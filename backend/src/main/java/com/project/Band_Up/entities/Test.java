@@ -43,8 +43,4 @@ public class Test {
     @Column(name = "create_at", nullable = false, updatable = false)
     private LocalDateTime createAt;
 
-
-
-
-
 }
