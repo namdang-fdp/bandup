@@ -1,14 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Clock, Headphones } from 'lucide-react';
-import ProgressDialog from '@/components/progress-dialog';
+import ProgressDialog, { Question } from '@/components/progress-dialog';
 import QuestionPanel from '@/components/question-panel';
 import AudioPlayer from '@/components/audio-player';
-import { mockListeningSections } from '../../constants/sample-data';
 import { NotFound } from './not-found';
+import {
+    ListeningQuestion,
+    useGetListeningWithQuestions,
+} from '@/lib/service/test/question';
+import LiquidLoading from './ui/liquid-loader';
 
 type ListeningTestProps = {
     mode?: string;
@@ -19,19 +25,38 @@ export function ListeningTest({
     mode = 'full',
     sections = [],
 }: ListeningTestProps) {
+    const {
+        data: listeningSections,
+        isLoading: isSectionsLoading,
+        error: isSectionsError,
+    } = useGetListeningWithQuestions(sections);
+
     const availableSections =
         mode === 'full'
-            ? mockListeningSections
-            : mockListeningSections.filter((section) =>
+            ? listeningSections
+            : listeningSections?.filter((section) =>
                   sections.includes(section.id),
               );
 
-    const [currentSection, setCurrentSection] = useState(
-        availableSections[0]?.id ?? '',
-    );
-    const [answers, setAnswers] = useState<Record<number, string>>({});
-    const [timeRemaining, setTimeRemaining] = useState(2400);
+    const [currentSection, setCurrentSection] = useState('');
+    const [timeRemaining, setTimeRemaining] = useState(0);
     const [isTestStarted, setIsTestStarted] = useState(false);
+    const [answers, setAnswers] = useState<Record<string, string>>({});
+
+    useEffect(() => {
+        if (availableSections && availableSections.length > 0) {
+            if (!currentSection) {
+                setCurrentSection(availableSections[0].id);
+            }
+
+            if (!isTestStarted && timeRemaining === 0) {
+                const totalTime = availableSections.reduce((total, section) => {
+                    return total + section.timeLimitSeconds;
+                }, 0);
+                setTimeRemaining(totalTime);
+            }
+        }
+    }, [availableSections, currentSection, isTestStarted, timeRemaining]);
 
     useEffect(() => {
         if (!isTestStarted) return;
@@ -56,37 +81,59 @@ export function ListeningTest({
         return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
     };
 
-    const handleAnswerChange = (questionId: number, answer: string) => {
+    const handleAnswerChange = (questionId: string, answer: string) => {
         setAnswers((prev) => ({ ...prev, [questionId]: answer }));
     };
 
-    const getTotalQuestions = () => {
-        return availableSections.reduce(
+    const normalizeListeningQuestion = (
+        listeningQuestion: ListeningQuestion,
+    ): Question => {
+        return {
+            id: listeningQuestion.content.questionNumber,
+            type: listeningQuestion.content.type,
+            question: `Question ${listeningQuestion.content.questionNumber}`,
+        };
+    };
+
+    const totalQuestions =
+        availableSections?.reduce(
             (total, section) => total + section.questions.length,
             0,
-        );
-    };
+        ) ?? 0;
 
-    const getAnsweredQuestions = () => {
-        return Object.keys(answers).filter(
-            (key) => answers[Number.parseInt(key)].trim() !== '',
-        ).length;
-    };
+    const getUnansweredQuestions = (): Question[] => {
+        if (!availableSections) return [];
 
-    const getUnansweredQuestions = () => {
         const allQuestions = availableSections.flatMap(
             (section) => section.questions,
-        );
-        return allQuestions.filter(
+        ) as unknown as ListeningQuestion[];
+
+        const unansweredListeningQuestions = allQuestions.filter(
             (q) => !answers[q.id] || answers[q.id].trim() === '',
         );
+
+        return unansweredListeningQuestions.map(normalizeListeningQuestion);
     };
 
-    const currentSectionData = availableSections.find(
+    const answeredQuestions = totalQuestions - getUnansweredQuestions().length;
+
+    const currentSectionData = availableSections?.find(
         (s) => s.id === currentSection,
     );
 
-    if (availableSections.length === 0) {
+    if (availableSections?.length === 0) {
+        return <NotFound />;
+    }
+
+    if (isSectionsLoading) {
+        return (
+            <div className="bg-background flex min-h-screen w-full items-center justify-center rounded-lg border p-4">
+                <LiquidLoading />
+            </div>
+        );
+    }
+
+    if (isSectionsError) {
         return <NotFound />;
     }
 
@@ -116,8 +163,8 @@ export function ListeningTest({
                             </div>
 
                             <ProgressDialog
-                                totalQuestions={getTotalQuestions()}
-                                answeredQuestions={getAnsweredQuestions()}
+                                totalQuestions={totalQuestions}
+                                answeredQuestions={answeredQuestions}
                                 unansweredQuestions={getUnansweredQuestions()}
                             />
 
@@ -144,23 +191,105 @@ export function ListeningTest({
             <div className="container mx-auto px-4 py-6">
                 <div className="grid h-[calc(100vh-140px)] grid-cols-1 gap-6 lg:grid-cols-3">
                     <div className="lg:col-span-2">
+                        <Card className="h-full">
+                            <CardHeader className="pb-4">
+                                <div className="flex items-center justify-between">
+                                    <CardTitle className="text-lg text-balance">
+                                        Audio Player
+                                    </CardTitle>
+                                    <Badge
+                                        variant="outline"
+                                        className="text-xs"
+                                    >
+                                        {availableSections
+                                            ? availableSections.findIndex(
+                                                  (s) =>
+                                                      s.id === currentSection,
+                                              ) + 1
+                                            : 0}{' '}
+                                        of {availableSections?.length ?? 0}
+                                    </Badge>
+                                </div>
+
+                                <Tabs
+                                    value={currentSection}
+                                    onValueChange={setCurrentSection}
+                                    className="w-full"
+                                >
+                                    {availableSections &&
+                                        availableSections.length > 1 && (
+                                            <TabsList
+                                                className={`bg-muted grid w-full ${
+                                                    availableSections.length ===
+                                                    2
+                                                        ? 'grid-cols-2'
+                                                        : availableSections.length ===
+                                                            3
+                                                          ? 'grid-cols-3'
+                                                          : 'grid-cols-4'
+                                                }`}
+                                            >
+                                                {availableSections.map(
+                                                    (section) => (
+                                                        <TabsTrigger
+                                                            key={section.id}
+                                                            value={section.id}
+                                                            className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-sm"
+                                                        >
+                                                            Section{' '}
+                                                            {section.orderIndex}
+                                                        </TabsTrigger>
+                                                    ),
+                                                )}
+                                            </TabsList>
+                                        )}
+                                </Tabs>
+                            </CardHeader>
+
+                            <CardContent className="p-0">
+                                <div className="h-full overflow-auto">
+                                    {currentSectionData &&
+                                        availableSections && (
+                                            <AudioPlayer
+                                                sections={availableSections.map(
+                                                    (section) => ({
+                                                        id: section.id,
+                                                        title: section.title,
+                                                        audioUrl:
+                                                            section.cloudfrontUrl ||
+                                                            '',
+                                                        duration:
+                                                            section.timeLimitSeconds,
+                                                        metadata:
+                                                            section.metadata,
+                                                    }),
+                                                )}
+                                                currentSection={currentSection}
+                                                onSectionChange={
+                                                    setCurrentSection
+                                                }
+                                                isTestStarted={isTestStarted}
+                                                onTestStart={() =>
+                                                    setIsTestStarted(true)
+                                                }
+                                            />
+                                        )}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    <div className="lg:col-span-1">
                         {currentSectionData && (
                             <QuestionPanel
-                                questions={currentSectionData.questions}
+                                questions={
+                                    currentSectionData.questions as unknown as ListeningQuestion[]
+                                }
                                 answers={answers}
                                 onAnswerChange={handleAnswerChange}
                                 passageTitle={currentSectionData.title}
                             />
                         )}
-                    </div>
-                    <div className="lg:col-span-1">
-                        <AudioPlayer
-                            sections={availableSections}
-                            currentSection={currentSection}
-                            onSectionChange={setCurrentSection}
-                            isTestStarted={isTestStarted}
-                            onTestStart={() => setIsTestStarted(true)}
-                        />
                     </div>
                 </div>
             </div>
