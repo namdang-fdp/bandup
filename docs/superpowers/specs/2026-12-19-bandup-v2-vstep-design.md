@@ -63,9 +63,10 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
 
 ### E0. Nền tảng
 
-1. **Gỡ AWS, chạy trên VPS.**
+0. **Nguyên tắc: chuẩn chỉ từ đầu, không phải đập đi xây lại.** Mục tiêu không phải code thật nhanh. Trước khi thêm tính năng: audit backend và frontend hiện có, refactor kiến trúc, bổ sung khung kiến trúc còn thiếu; sau đó mới thêm code tính năng.
+1. **Chuyển lên VPS.** Tài nguyên AWS đã được gỡ sau kỳ thực tập; việc còn lại là gỡ phần code còn phụ thuộc AWS và chạy trên VPS.
    - File: S3 → **MinIO** sẵn có trên VPS (giao diện tương thích S3, code upload giữ gần như nguyên). Bỏ link ký CloudFront, thay bằng presigned URL của MinIO hoặc stream qua backend.
-   - Hàng đợi: SQS → **Redis** sẵn có.
+   - Hàng đợi/job nền: SQS → **JobRunr** trong Spring Boot (lưu job trên Postgres, có retry, lịch chạy, dashboard). Redis chỉ còn dùng cho cache, giới hạn tần suất, trạng thái tạm.
    - Lambda chấm Writing/Speaking, flashcard RAG → gộp vào service AI mới (mục 6).
    - Triển khai: Docker Compose + **nginx** sẵn có trên VPS, domain sẵn có.
    - Thư mục `aws-infrastructure/` (Terraform, Lambda) giữ lại trong repo làm lịch sử, không dùng nữa.
@@ -74,7 +75,8 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
 3. **Gói Pro và khoá tính năng AI.** Dùng sẵn `Subscriptions` (gói `PREMIUM`, cờ `isLifeTime`). Hai tài khoản của vợ chồng chủ dự án là Premium trọn đời. Mọi tính năng gọi AI kiểm tra gói trước khi gọi.
 4. **Sổ chi phí AI.** Mỗi lần gọi AI ghi: người dùng, tính năng, nhà cung cấp, model, đơn vị tính (token, giây audio, ký tự), chi phí ước tính. Có ngưỡng cảnh báo theo tháng. Tham khảo `api/docs/ai-cost.md` của RoleCue.
 5. **Ghi sự kiện làm bài** từ ngày đầu (chi tiết ở E4), kể cả trước khi có phần phân tích.
-6. **Đa ngôn ngữ giao diện (i18n).** Giao diện hiện chỉ có tiếng Anh, chưa có thư viện i18n. Thêm i18n cho toàn bộ frontend: **tiếng Việt mặc định**, tiếng Anh chọn qua dropdown. Lựa chọn lưu theo tài khoản. Chuỗi mới từ đây trở đi đều viết qua i18n.
+6. **Đăng nhập: service Better Auth standalone**, thay phần auth tự viết hiện tại (Spring Security + JWT + Google OAuth). Service này lo toàn bộ hạ tầng và logic đăng nhập (email/mật khẩu, Google, phiên, quên mật khẩu, 2FA nếu cần), lưu phiên trong Postgres. Spring Boot và ai-service chỉ **xác minh phiên** với service auth (theo cách RoleCue: gửi cookie phiên sang service auth, cache kết quả ngắn hạn) rồi ánh xạ người dùng sang tài khoản nghiệp vụ. Không còn tự phát hành JWT trong Spring.
+7. **Đa ngôn ngữ giao diện (i18n).** Giao diện hiện chỉ có tiếng Anh, chưa có thư viện i18n. Thêm i18n cho toàn bộ frontend: **tiếng Việt mặc định**, tiếng Anh chọn qua dropdown. Lựa chọn lưu theo tài khoản. Chuỗi mới từ đây trở đi đều viết qua i18n.
 
 ### E1. Từ vựng
 
@@ -189,10 +191,12 @@ Trình duyệt / app Android
    │
  nginx (VPS, domain sẵn có)
    ├── frontend   Next.js 15 (hiện có)
-   ├── backend    Spring Boot 3.5 (hiện có) — nghiệp vụ
+   ├── auth       Better Auth standalone (mới) — đăng nhập, phiên
+   │                 Postgres (schema riêng)
+   ├── backend    Spring Boot 3.5 (hiện có) — nghiệp vụ, JobRunr
    │                 Postgres, Redis, MinIO
    └── ai-service Python (mới) — mọi thứ liên quan AI
-                     Redis (hàng đợi job), MinIO (audio)
+                     MinIO (audio)
                      Microsoft Foundry (LLM, đa phương thức), Azure AI Speech
 ```
 
@@ -201,29 +205,37 @@ Trình duyệt / app Android
 **ai-service (Python)** giữ: lớp nhà cung cấp chung (Foundry hôm nay, bên khác khi hết credit), sổ chi phí AI; chấm Viết; chấm Nói và giám khảo live; sửa câu ở "biến ý thành câu"; sinh đề + đọc audio; nhập đề (OCR, tách cấu trúc); bổ sung thông tin mục từ. Gộp các phần Python rời rạc hiện có (`writing_ai`, `speaking_ai`, `flashcard`, `ai-services`, Lambda evaluators) vào đây.
 
 **Giao tiếp**
-- backend → ai-service: REST cho tác vụ nhanh; job qua Redis cho tác vụ dài (chấm, sinh đề, OCR); kết quả trả về backend.
-- Phòng nói live: trình duyệt nối WebSocket thẳng tới ai-service bằng token ngắn hạn do backend cấp (backend kiểm tra đăng nhập và gói). Giao thức tham khảo `docs/interview-ws-protocol.md` của RoleCue.
+- Đăng nhập: trình duyệt nói chuyện với service auth; backend và ai-service xác minh phiên với service auth.
+- backend → ai-service: REST. Tác vụ dài (chấm, sinh đề, OCR) là job **JobRunr** trong backend, job gọi ai-service rồi lưu kết quả; JobRunr lo retry và theo dõi.
+- Phòng nói live: trình duyệt nối WebSocket thẳng tới ai-service bằng token ngắn hạn do backend cấp (backend kiểm tra phiên và gói). Giao thức tham khảo `docs/interview-ws-protocol.md` của RoleCue.
 - Mọi lời gọi AI đi qua ai-service để có một chỗ ghi chi phí và khoá theo gói.
 
 **Hạ tầng** (VPS `dorriss-server`: x86_64, 8 vCPU, 7,8 GiB RAM, còn khoảng 4,9 GiB khả dụng, đĩa còn 58 GB; chạy chung với nhiều app khác như liftping, opengym, kaneo, bộ giám sát):
 
 - **Không dựng thêm dịch vụ nền**, dùng các dịch vụ dùng chung sẵn có, mỗi thứ tách riêng cho BandUp:
-  - Postgres: database và user riêng `bandup` trên `core_postgres18`.
+  - Postgres: database và user riêng `bandup` trên `core_postgres18` (service auth dùng schema riêng trong cùng database hoặc database riêng `bandup_auth`).
   - Redis: `core_redis`, dùng DB index riêng và tiền tố khoá `bandup:`.
   - MinIO: `core_minio`, bucket riêng `bandup-*` và access key riêng chỉ có quyền trên các bucket đó.
 - **Đường vào**: Cloudflare Tunnel (`cloudflared_tunnel`) → `core_nginx` → các container BandUp trên mạng Docker dùng chung, theo một subdomain của domain sẵn có. WebSocket phòng nói đi qua Tunnel, nên phải có ping giữ kết nối.
 - **Build và triển khai**: không build trên VPS (build JVM và Next.js nặng, VPS đang chạy chung). GitHub Actions trên fork build image và đẩy lên GHCR; VPS kéo về và chạy qua **doco-cd** sẵn có (cách opengym đang làm). Bỏ Jenkinsfile và các buildspec của AWS khỏi luồng triển khai.
 - **Giới hạn bộ nhớ** cho từng container BandUp trong compose (ước tính tổng khoảng 1–1,3 GiB: Spring Boot giới hạn heap JVM, Next.js chạy bản standalone, ai-service Python), để không ảnh hưởng các app khác.
 - **Giám sát**: nối vào Prometheus/Grafana/Loki sẵn có (metrics từ Spring Actuator và ai-service, log qua promtail).
-- Secrets qua file env trên VPS, không commit.
+- **Secrets mã hoá bằng SOPS** và commit vào git; doco-cd (GitOps) giải mã khi triển khai. Không có secret dạng chữ thường trong repo.
 
-**Quy trình code**: fork về tài khoản chủ dự án; `origin` = fork, `upstream` = repo org; không đẩy lên org. Mỗi tính năng một nhánh + PR, chủ dự án review. Phần nào sửa thì viết test (backend hiện gần như không có test).
+**Quy trình code**: fork về tài khoản chủ dự án; `origin` = fork, `upstream` = repo org; không đẩy lên org. Mỗi task một nhánh + PR, chủ dự án review; Claude không tự merge/push main khi chưa được yêu cầu. Phần nào sửa thì viết test (backend hiện gần như không có test).
+
+**Quản lý công việc**: **Kaneo** là nơi giữ trạng thái task (project BandUp). Repo giữ thiết kế, ADR và code. Không chép checklist trạng thái vào repo.
 
 ## 7. Thứ tự đề xuất
 
 Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nhanh). Ưu tiên của thiết kế là **không phải đập đi xây lại**: mỗi phần xây một lần với chỗ cắm cho phần sau. Thứ tự:
 
-1. **E0 nền tảng** (gỡ AWS, chạy trên VPS, Foundry thay Gemini, i18n, gói/sổ chi phí, bảng sự kiện) + **E1 từ vựng** + nhắc học qua email (một phần E5).
+1. **E0 nền tảng**, theo đúng trình tự:
+   1. Audit backend, audit frontend (cùng chủ dự án).
+   2. Refactor kiến trúc theo kết quả audit; gỡ code phụ thuộc AWS.
+   3. Bổ sung khung kiến trúc còn thiếu: service auth Better Auth, khung ai-service, JobRunr, adapter kỳ thi, i18n, gói/sổ chi phí, bảng sự kiện, CI/CD (GitHub Actions → GHCR → doco-cd + SOPS).
+   4. Chạy trên VPS.
+   Sau E0 mới làm **E1 từ vựng** + nhắc học qua email (một phần E5).
 2. **Adapter VSTEP + E2 nhập đề** (đề mẫu ULIS trước, sau đó sách) + **E3 Nghe/Đọc/dictation/Viết**.
 3. **E4 thi thử full, suy luận độ tự tin, kết quả, tiến độ** + **bộ máy giám khảo Nói ở chế độ thi thử** (bám kịch bản) + **E2 AI sinh đề**.
 4. **E3 Nói chế độ luyện** (giám khảo hỏi thêm tự nhiên).
@@ -249,6 +261,12 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 - Ngôn ngữ giải thích của AI: mỗi người tự chọn.
 - Nhắc học kiểu Duolingo.
 - Kiến trúc A: Spring Boot + một service AI Python.
+- Đăng nhập: service Better Auth standalone thay auth tự viết (như RoleCue).
+- Job nền: JobRunr.
+- Mục tiêu là chuẩn chỉ từ đầu, không phải code nhanh. Giai đoạn 1: audit BE/FE → refactor kiến trúc → bổ sung khung kiến trúc → rồi mới thêm code tính năng.
+- Tài nguyên AWS đã gỡ từ trước; chỉ còn chuyển lên VPS.
+- Triển khai GitOps bằng doco-cd, secrets bằng SOPS.
+- Quản lý task bằng Kaneo.
 
 ## 9. Những điều Claude tự quyết (chủ dự án kiểm tra khi duyệt)
 
@@ -270,7 +288,8 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 - Thuật toán lặp lại ngắt quãng (SM-2, FSRS...).
 - Model cụ thể trên Foundry cho từng tác vụ (chọn theo chi phí/chất lượng, đo bằng sổ chi phí).
 - Mở rộng `Deck`/`Card` hiện có hay tạo mô hình mục từ mới cho kho từ VSTEP.
-- Thư viện hàng đợi job trên Redis, framework web cho ai-service.
+- Framework web cho ai-service.
+- Cách Spring xác minh phiên Better Auth (mặc định theo RoleCue: gọi service auth + cache ngắn; phương án JWT/JWKS ghi vào ADR nếu chọn).
 - Chi tiết schema bảng sự kiện, cách lấy mẫu/tóm tắt sự kiện.
 - Công thức quy đổi số câu đúng Nghe/Đọc ra thang 10 (ULIS không công bố bảng quy đổi chính thức; mặc định số câu đúng / tổng số câu × 10, làm tròn 0.5, ghi rõ là ước tính).
 - Trọng số các tiêu chí chấm Viết/Nói (ULIS không công bố; chọn hợp lý và ghi rõ).
