@@ -193,7 +193,7 @@ Trình duyệt / app Android
    ├── frontend   Next.js 15 (hiện có)
    ├── auth       Better Auth standalone (mới) — đăng nhập, phiên
    │                 Postgres (schema riêng)
-   ├── backend    Spring Boot 3.5 (hiện có) — nghiệp vụ, JobRunr
+   ├── backend    Spring Boot 4 + Java 25 (nâng từ 3.5) — nghiệp vụ, JobRunr
    │                 Postgres, Redis, MinIO
    └── ai-service Python (mới) — mọi thứ liên quan AI
                      MinIO (audio)
@@ -267,6 +267,9 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 - Tài nguyên AWS đã gỡ từ trước; chỉ còn chuyển lên VPS.
 - Triển khai GitOps bằng doco-cd, secrets bằng SOPS.
 - Quản lý task bằng Kaneo.
+- Nâng backend lên **Spring Boot 4 + Java 25** (API versioning có sẵn của Spring Framework 7).
+- Redis/cache: Spring Cache cho cache đọc + helper có kiểu cho các dùng khác; quy ước chi tiết trong `docs/audit/backend.md` mục 6.
+- Thiết kế lại DB hoàn toàn (Flyway baseline sạch), sau khi chốt ranh giới module.
 
 ## 9. Những điều Claude tự quyết (chủ dự án kiểm tra khi duyệt)
 

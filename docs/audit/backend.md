@@ -449,9 +449,14 @@ Chủ dự án đã chốt:
 4. **Migration**: **Flyway**, baseline viết lại schema sạch (DB mới, dữ liệu AWS đã mất).
 5. **JSON**: **camelCase**. Tiền tố **`/api/v1`** nhưng version **quản lý tập trung**, không viết cứng `v1` vào từng controller như hiện tại (`/api/v1/evaluations/...`). Ghi chú kỹ thuật: Spring Framework 7 (Spring Boot 4, phát hành 11/2025) có sẵn API versioning (thuộc tính `version` trên `@RequestMapping`, cấu hình chiến lược path/header một chỗ). Spring Boot 3.5 hiện tại không có → đề xuất cân nhắc **nâng lên Spring Boot 4** trong BAND-4 (cùng dòng với LiftPing đang dùng Boot 4.1); nếu ở lại 3.5 thì làm bằng cấu hình path prefix tập trung.
 6. **AI gọi đồng bộ trong transaction** (mục 3.3): ghi nhận, xử lý bằng JobRunr.
+7. **Nâng nền tảng lên Spring Boot 4 + Java 25** (chốt 2026-12-20). Dùng API versioning có sẵn của Spring Framework 7 cho `/api/v1`. JobRunr hỗ trợ Spring Boot 4 từ v8.3 (`jobrunr-spring-boot-4-starter`) và JDK 25 chính thức từ v8.1. Lưu ý khi nâng: Boot 4 tách starter thành module (`spring-boot-starter-webmvc`…), chuyển sang Jackson 3; có recipe OpenRewrite `UpgradeSpringBoot_4_0` hỗ trợ.
+8. **Redis/cache — cách kết hợp** (chốt 2026-12-20):
+   - Cache đọc dùng **Spring Cache** (`@Cacheable`/`@CacheEvict`) trên `RedisCacheManager`, với quy ước bắt buộc: mỗi module khai báo tên cache + TTL ở một chỗ; chỉ cache DTO/record, không cache entity; xoá cache khai báo trên hàm ghi của module sở hữu dữ liệu; xoá xuyên module đi qua event.
+   - Mọi dùng Redis khác (giới hạn tần suất, trạng thái tạm, khoá) đi qua **một helper có kiểu**, bắt buộc tiền tố `bandup:` + TTL. Service không dùng `RedisTemplate` trần. Dùng composition (inject helper), không bắt service kế thừa abstract class.
+   - Chưa cache gì cho đến khi đo thấy cần; chỉ đặt sẵn quy ước.
+9. **Thiết kế lại DB hoàn toàn** (chốt 2026-12-20), làm sau khi chốt ranh giới module (DB theo module).
 
 Còn mở, bàn tiếp ở BAND-4:
 
 1. **Modular monolith**: có chuyển sang không; nếu có thì danh sách module và quy tắc giao tiếp giữa module (tầng trên gọi tầng dưới bằng gì, tầng dưới báo ngược lên bằng gì, có cần broker hay chỉ cần event trong tiến trình), cách kiểm tra ranh giới (Spring Modulith / ArchUnit).
-2. **Cách dùng Redis/cache**: tự quản lý key + invalidate trong service qua một lớp dùng chung, hay dùng framework (Spring Cache), hay kết hợp.
-3. **Thiết kế DB mới** (mục 3.10): chủ dự án xem sơ đồ hiện tại rồi góp ý.
+2. **Thiết kế DB mới** theo từng module, sau khi chốt modular monolith.
