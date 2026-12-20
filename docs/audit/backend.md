@@ -143,6 +143,276 @@ Hướng xử lý (BAND-4): từ chối mặc định; xác minh phiên Better A
 - `findAll()` trên bảng có thể lớn: `TestServiceImpl:45`, `BlogStatServiceImpl:33,80`, `DeleteAttemptOngoingImpl:43`.
 - Cấu hình crawl với đường dẫn ổ D: nằm trong `application.properties` dùng chung cho mọi môi trường.
 
+## 3.10 Thiết kế database hiện tại
+
+Sinh tự động từ 28 entity JPA (schema thật do `ddl-auto` tạo ra cũng theo đúng các entity này). Sơ đồ đầy đủ (cột + quan hệ):
+
+```mermaid
+erDiagram
+    Account {
+        UUID id PK
+        Role role
+        String email
+        String phone
+        String password
+        String name
+        Gender gender
+        String address
+        String avatarKey
+        LocalDate birthday
+        Integer bestSession
+        boolean isActive
+        LocalDateTime createdAt
+    }
+    AiEvaluation {
+        UUID id PK
+        EvalType evalType
+        String aiResponse
+        Double overallBand
+        LocalDateTime createdAt
+    }
+    Answer {
+        UUID id PK
+        String answerContent
+        boolean isCorrect
+        List_Map_String_Object__ mistakes
+        String s3AudioUrl
+        double accuracy
+        LocalDateTime createAt
+    }
+    Attempt {
+        UUID id PK
+        LocalDateTime startAt
+        LocalDateTime submitAt
+        Status status
+        Integer score
+        Double overallBand
+    }
+    AttemptSection {
+        UUID id PK
+        Status status
+        LocalDateTime startAt
+    }
+    BlogPost {
+        UUID id PK
+        String title
+        String titleImg
+        String content
+        long numberOfReader
+        LocalDateTime publishedDate
+        LocalDateTime updatedDate
+    }
+    BlogReact {
+        UUID id PK
+        ReactType reactType
+        LocalDateTime createdAt
+    }
+    BlogStat {
+        UUID id PK
+        LocalDateTime recordedAt
+        float avgReadTime
+        float avgEngagement
+        int totalBlogs
+        long totalViews
+    }
+    Card {
+        UUID id PK
+        String front
+        String back
+    }
+    Comment {
+        UUID id PK
+        String content
+        LocalDateTime createAt
+    }
+    Deck {
+        UUID id PK
+        String title
+        String description
+        int learnerNumber
+        boolean isPublic
+        String password
+        LocalDateTime createdAt
+    }
+    Friend {
+        UUID id PK
+        Status status
+        LocalDateTime requestedAt
+        LocalDateTime acceptedAt
+    }
+    Media {
+        UUID id PK
+        String s3Key
+        LocalDateTime createAt
+    }
+    Question {
+        UUID id PK
+        String type
+        Map_String_Object_ content
+        String difficult
+        String script
+        Boolean isActive
+        LocalDateTime createAt
+        Status status
+    }
+    QuizletStat {
+        UUID id PK
+        int totalLearners
+        int totalCards
+        int activeDecks
+        float completionRate
+        LocalDateTime recordedAt
+    }
+    Reply {
+        UUID id PK
+        String content
+        LocalDateTime createAt
+    }
+    Room {
+        UUID id PK
+        String roomName
+        String description
+        Boolean privateRoom
+        UUID creatorId
+        String roomCode
+        LocalDateTime createAt
+    }
+    RoomChat {
+        UUID id PK
+        String content
+        List_String_ images
+        Date createdAt
+    }
+    RoomMember {
+        UUID id PK
+        Role role
+        LocalDateTime joinedAt
+        Boolean isActive
+    }
+    RoomStat {
+        UUID id PK
+        LocalDateTime recordedAt
+        int activeMembers
+        int privateRooms
+        int publicRooms
+        int totalRooms
+    }
+    Section {
+        UUID id PK
+        String title
+        Integer orderIndex
+        BigInteger timeLimitSeconds
+        String metadata
+        Status status
+    }
+    StudyInterval {
+        UUID id PK
+        SessionMode type
+        Integer orderIndex
+        LocalDateTime startAt
+        LocalDateTime endedAt
+        LocalDateTime pingedAt
+        BigInteger totalPauseSeconds
+        LocalDateTime pauseAt
+        BigInteger duration
+        Status status
+    }
+    StudyProgress {
+        UUID id PK
+    }
+    StudySession {
+        UUID id PK
+        SessionMode mode
+        BigInteger focusTime
+        BigInteger shortBreak
+        BigInteger longBreak
+        Integer cycles
+        LocalDateTime startedAt
+        LocalDateTime endedAt
+        BigInteger totalFocusTime
+        Status status
+        LocalDateTime createAt
+    }
+    Subscriptions {
+        UUID id PK
+        SubscriptionType subscriptionType
+        String description
+        LocalDate startDate
+        LocalDate endDate
+        boolean isLifeTime
+        LocalDateTime createdAt
+    }
+    Tag {
+        UUID id PK
+        String name
+    }
+    Task {
+        UUID id PK
+        String title
+        String description
+        Boolean completed
+        LocalDateTime createAt
+    }
+    Test {
+        UUID id PK
+        String skillName
+        String title
+        Integer numberOfPeople
+        BigInteger durationSeconds
+        String difficult
+        LocalDateTime createAt
+        Status status
+    }
+    Answer ||--|| AiEvaluation : answer
+    Question ||--o{ Answer : question
+    AttemptSection ||--o{ Answer : attemptSection
+    Account ||--o{ Attempt : user
+    Test ||--o{ Attempt : test
+    Attempt ||--o{ AttemptSection : attempt
+    Section ||--o{ AttemptSection : section
+    Account ||--o{ BlogPost : author
+    BlogPost }o--o{ Tag : tags
+    BlogPost ||--o{ BlogReact : blogPost
+    Account ||--o{ BlogReact : reactAuthor
+    Deck ||--o{ Card : deck
+    Account ||--o{ Comment : user
+    Test ||--o{ Comment : test
+    BlogPost ||--o{ Comment : blogPost
+    Account ||--o{ Deck : account
+    Account ||--o{ Friend : user
+    Account ||--o{ Friend : friend
+    Section ||--o{ Media : section
+    Question ||--o{ Media : question
+    Section ||--o{ Question : section
+    Account ||--o{ Reply : user
+    Comment ||--o{ Reply : comment
+    Account ||--o{ RoomChat : account
+    Room ||--o{ RoomChat : room
+    Account ||--o{ RoomMember : user
+    Room ||--o{ RoomMember : room
+    Test ||--o{ Section : test
+    StudySession ||--o{ StudyInterval : studySession
+    Account ||--o{ StudyProgress : account
+    Deck ||--o{ StudyProgress : deck
+    Account ||--o{ StudySession : user
+    Room ||--o{ StudySession : room
+    Account ||--o{ Subscriptions : account
+    Account ||--o{ Task : account
+    Account ||--o{ Test : user
+```
+
+Nhận xét:
+
+- 🟠 **Không có index nào** được khai báo (0 `@Index`). Postgres không tự tạo index cho khoá ngoại, nên mọi truy vấn theo `user_id`, `attempt_id`, `section_id`, `test_id`… đều quét bảng.
+- 🟠 **Email tài khoản không unique ở DB** (`Account.email` chỉ `@NotNull`); trùng lặp chỉ chặn bằng `existsByEmail` ở ứng dụng (có race, phân biệt hoa thường). Cả schema chỉ có 3 ràng buộc unique (`AiEvaluation.answer_id`, `Friend(user_id, friend_id)`, `Room.code`).
+- 🟡 **Quan hệ đa hình bằng nhiều khoá ngoại nullable**: `Comment` trỏ tới `Test` *hoặc* `BlogPost`; `Media` trỏ tới `Section` *hoặc* `Question`. Không có ràng buộc "đúng một trong hai".
+- 🟡 **Không có dữ liệu ôn tập theo thẻ**: `StudyProgress` chỉ có `account` + `deck`, không lưu gì về tiến độ từng thẻ → không làm được lặp lại ngắt quãng (E1) trên mô hình này.
+- 🟡 **Điểm và kết quả AI kiểu IELTS**: `Attempt.score`/`overallBand`, `AiEvaluation.overallBand` + `aiResponse` dạng chuỗi (JSON để trong `text`).
+- 🟡 **Bảng thống kê chụp nhanh toàn cục** (`BlogStat`, `QuizletStat`, `RoomStat`): job ghi số tổng mỗi ngày/giờ, không gắn với thực thể nào; dữ liệu tính lại được từ bảng gốc.
+- 🟡 **Kiểu dữ liệu và đặt tên không nhất quán**: `createAt` / `createdAt` / `requestedAt`; `difficult` (chuỗi tự do) ở cả `Test` và `Question`; thời lượng dùng `BigInteger`; `Section.metadata` là `text` trong khi `Question.content` là `jsonb`; `s3Key` / `s3AudioUrl` / `avatarKey` gắn tên nhà cung cấp; 16/28 entity không đặt tên bảng tường minh.
+- 🟡 **Dữ liệu cá nhân dư thừa** trong `Account`: `password`, `phone`, `address`, `gender`, `birthday`. Mật khẩu chuyển sang Better Auth; các trường còn lại cần hỏi lại có dùng không.
+- Đánh giá chung: mô hình đề/bài làm (`Test → Section → Question`, `Attempt → AttemptSection → Answer`) **dùng lại được về hình dạng**; phần còn lại cần thiết kế lại cùng lúc với Flyway baseline (BAND-4).
+
 ---
 
 ## 4. Những gì hết vai trò sau thiết kế v2
@@ -169,10 +439,19 @@ Hướng xử lý (BAND-4): từ chối mặc định; xác minh phiên Better A
 - **Tích hợp PayOS** có xác minh webhook (làm lại phần lưu trạng thái khi mở thanh toán).
 - **Logic nghiệp vụ** của phòng học, phiên học, flashcard/deck, blog: giữ hành vi, chuyển vào cấu trúc domain mới, không đầu tư thêm.
 
-## 6. Câu hỏi để chốt ở BAND-4
+## 6. Quyết định sau review (2026-12-20)
 
-1. Swagger: giữ springdoc chỉ để sinh spec (cho type frontend) + Bruno, hay bỏ hẳn OpenAPI? (mục #12)
-2. Ánh xạ DTO: MapStruct hay ánh xạ tay vào record? (mục 3.8)
-3. Cấu trúc package theo domain cụ thể: danh sách module (`identity`, `exam`, `attempt`, `vocabulary`, `content`, `ai`, `room`, `blog`, `billing`, `analytics`…) và quy tắc phụ thuộc giữa chúng; có cần kiểm tra ranh giới bằng ArchUnit/Spring Modulith không.
-4. Dữ liệu cũ: DB mới hoàn toàn (dữ liệu AWS đã mất) → Flyway baseline viết lại schema sạch thay vì sinh từ `ddl-auto` hiện tại.
-5. Quy ước API: snake_case hay camelCase cho JSON; tiền tố `/api/v1`.
+Chủ dự án đã chốt:
+
+1. **Phân quyền**: RBAC + `@PreAuthorize`, từ chối mặc định (mục 3.2).
+2. **Tài liệu API**: **Swagger + Bruno**. Swagger (springdoc) phải có ghi chú API đầy đủ: tag theo module, summary + mô tả cho từng endpoint, mô tả tham số/body, liệt kê mã lỗi có thể trả về. Bruno là bộ request cho chủ dự án dùng, commit trong repo.
+3. **Ánh xạ DTO**: **MapStruct** (bỏ ModelMapper).
+4. **Migration**: **Flyway**, baseline viết lại schema sạch (DB mới, dữ liệu AWS đã mất).
+5. **JSON**: **camelCase**. Tiền tố **`/api/v1`** nhưng version **quản lý tập trung**, không viết cứng `v1` vào từng controller như hiện tại (`/api/v1/evaluations/...`). Ghi chú kỹ thuật: Spring Framework 7 (Spring Boot 4, phát hành 11/2025) có sẵn API versioning (thuộc tính `version` trên `@RequestMapping`, cấu hình chiến lược path/header một chỗ). Spring Boot 3.5 hiện tại không có → đề xuất cân nhắc **nâng lên Spring Boot 4** trong BAND-4 (cùng dòng với LiftPing đang dùng Boot 4.1); nếu ở lại 3.5 thì làm bằng cấu hình path prefix tập trung.
+6. **AI gọi đồng bộ trong transaction** (mục 3.3): ghi nhận, xử lý bằng JobRunr.
+
+Còn mở, bàn tiếp ở BAND-4:
+
+1. **Modular monolith**: có chuyển sang không; nếu có thì danh sách module và quy tắc giao tiếp giữa module (tầng trên gọi tầng dưới bằng gì, tầng dưới báo ngược lên bằng gì, có cần broker hay chỉ cần event trong tiến trình), cách kiểm tra ranh giới (Spring Modulith / ArchUnit).
+2. **Cách dùng Redis/cache**: tự quản lý key + invalidate trong service qua một lớp dùng chung, hay dùng framework (Spring Cache), hay kết hợp.
+3. **Thiết kế DB mới** (mục 3.10): chủ dự án xem sơ đồ hiện tại rồi góp ý.
