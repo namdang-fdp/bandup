@@ -1,0 +1,108 @@
+# Kiến trúc backend: modular monolith
+
+- Trạng thái: đã chốt với owner (2026-12-20), BAND-5
+- Nền tảng: Spring Boot 4, Java 25, Spring Modulith 2, ArchUnit
+
+## 1. Quyết định
+
+Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một lần, nhưng ranh giới module được máy kiểm tra (Spring Modulith `ApplicationModules.of(...).verify()` + test ArchUnit trong CI). Không tách microservice.
+
+## 2. Module và tầng
+
+| Tầng | Module | Trách nhiệm |
+|---|---|---|
+| Quan sát | `analytics` | sự kiện làm bài, suy luận độ tự tin, tiến độ, sẵn sàng, thống kê câu hỏi |
+| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, nhắc học (email/push) |
+| Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
+| Học | `vocabulary` | kho từ cá nhân, ôn lặp lại ngắt quãng, "biến ý thành câu" |
+| Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
+| Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
+| Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |
+| (chưa phát triển) | `room` | phòng học, phiên học, task |
+| (chưa phát triển) | `community` | blog, bình luận, bạn bè |
+
+`room` và `community` là module chính thức: refactor theo đúng cấu trúc chung như các module khác, rồi để đó, tạm thời không phát triển tính năng mới.
+
+Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter kỹ thuật).
+
+## 3. Quy tắc giao tiếp
+
+1. **Tầng trên gọi tầng dưới**: gọi đồng bộ, **chỉ qua API công khai** của module (`api/`: interface + DTO record). Không đụng entity/repository của module khác.
+2. **Tầng dưới báo lên, module cùng tầng báo nhau**: **chỉ bằng domain event** (record trong `event/`), nghe bằng `@ApplicationModuleListener` (chạy sau commit). Event publication registry của Spring Modulith lưu trên Postgres để không mất event khi lỗi/sập.
+3. **Không dùng broker.** Không dùng Kafka (`core_kafka` trên VPS). Đường lui khi cần tách service: event externalization của Spring Modulith.
+4. **Event khác job.** Event = chuyện đã xảy ra. Job JobRunr = việc cần làm, có retry, có lịch (gọi ai-service, sinh đề, OCR, nhắc học). Listener có thể tạo job.
+5. **Transaction không vượt module.** Nhất quán giữa module là nhất quán sau qua event. Listener phải idempotent.
+6. **Dữ liệu**: mỗi module một schema Postgres riêng. **Không có khoá ngoại xuyên module**, không quan hệ JPA xuyên module, chỉ lưu ID; dữ liệu liên quan được dọn qua event.
+7. **Màn hình tổng hợp**: frontend gọi nhiều API, hoặc module tầng trên giữ read model cập nhật qua event. Không có module trung gian join mọi thứ.
+
+## 4. Cấu trúc package
+
+```
+com.bandup
+├── common/                  không nghiệp vụ, không import modules/
+│   ├── config/              Swagger, CORS, API versioning, Jackson
+│   ├── exception/           ErrorCode, ApiException, GlobalExceptionHandler
+│   ├── response/            ApiResponse (envelope), PageResponse
+│   └── security/            CurrentUser, annotation RBAC
+├── infrastructure/          adapter kỹ thuật, không import modules/
+│   ├── auth/                xác minh phiên Better Auth
+│   ├── persistence/         BaseEntity, UuidV7
+│   ├── cache/redis/         keys/, helper/ (tiền tố bandup:, TTL bắt buộc)
+│   ├── storage/             MinIO (presign)
+│   ├── ai/                  client ai-service
+│   ├── mail/                Resend
+│   └── job/                 cấu hình JobRunr
+└── modules/
+    └── <module>/
+        ├── api/             CỔNG DUY NHẤT cho module khác: <Module>Api + api/dto (record)
+        ├── event/           event module phát ra (public)
+        │   └── listener/    nghe event của module khác
+        ├── controller/      chỉ nhận request, gọi service, trả ApiResponse
+        ├── dto/
+        │   ├── request/
+        │   └── response/
+        ├── service/         interface
+        │   └── impl/        cài đặt
+        ├── entity/
+        ├── repository/
+        ├── mapper/          MapStruct
+        ├── enumType/
+        ├── policy/          luật nghiệp vụ thay được (vd. ScoringPolicy)
+        ├── job/             job JobRunr
+        ├── exception/       mã lỗi của module (enum implements ErrorCode)
+        └── package-info.java  mô tả module + dependency cho Modulith
+```
+
+### Module to chia mảng con
+
+Chỉ `practice` và `content`. Mỗi mảng con dùng lại đúng bộ thư mục chuẩn (`controller/`, `service/impl/`, `entity/`, `repository/`, ...). `api/` và `event/` chỉ có **một** ở cấp module.
+
+| Module | Mảng con |
+|---|---|
+| `practice` | `attempt` (làm bài, lưu đáp án, nộp) · `scoring` (chấm Nghe/Đọc, policy IELTS/VSTEP, job chấm AI Viết/Nói) · `speaking` (phiên giám khảo live) · `mockexam` (phòng thi thử full) |
+| `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Duyệt → Xuất bản, nguồn đề, cờ lỗi) · `importing` (nhập đề ảnh/PDF) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) |
+
+- Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity của mảng kia; **không** dùng `repository` của mảng khác.
+- Danh sách mảng con **cố định**. Thêm mảng con = quyết định có ghi chép: sửa tài liệu này và test cùng lúc. Agent không tự tạo mảng mới.
+- Các module khác không có mảng con.
+
+## 5. Luật kiểm tra tự động
+
+Viết thành test ArchUnit, mỗi luật có `because(...)` giải thích lý do; Spring Modulith `verify()` kiểm ranh giới module và phụ thuộc vòng.
+
+1. Module khác chỉ được import `api..` và `event` (không gồm `event.listener`).
+2. Controller chỉ gọi service; không gọi repository, không nhận/trả entity.
+3. Entity không rời module (không nằm trong `api`, `event`, `dto`).
+4. Repository chỉ dùng trong `service.impl` và `job` của chính module (chính mảng con).
+5. Listener chỉ ở `event.listener`; job chỉ ở `job`; mapper chỉ ở `mapper`.
+6. Module không dùng trực tiếp `RedisTemplate`, `RestTemplate`/`RestClient`, client S3/MinIO, SDK email: phải qua `infrastructure`.
+7. Hậu tố tên bắt buộc: `*Controller`, `*Service`/`*ServiceImpl`, `*Repository`, `*Mapper`, `*Request`/`*Response`, `*Event`, `*Listener`, `*Job`, `*Policy`.
+8. `common` và `infrastructure` không import `modules`.
+
+## 6. Quy ước khác đã chốt
+
+- API: tiền tố `/api/v1`, version quản lý tập trung bằng API versioning của Spring Framework 7; JSON camelCase; envelope `{success, data, meta?}` / `{success: false, error: {code, message, details?}}`; frontend dịch thông điệp theo `error.code`.
+- Phân quyền: RBAC + `@PreAuthorize`, từ chối mặc định.
+- Tài liệu API: Swagger (springdoc) có ghi chú đầy đủ + bộ request Bruno trong repo.
+- Ánh xạ: MapStruct. Migration: Flyway. Job: JobRunr.
+- Redis: Spring Cache cho cache đọc (tên cache + TTL khai báo theo module, chỉ cache DTO, xoá cache trên hàm ghi, xuyên module qua event); mọi dùng khác qua helper có kiểu. Chưa cache gì cho đến khi đo thấy cần.

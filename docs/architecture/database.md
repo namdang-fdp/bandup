@@ -1,0 +1,52 @@
+# Thiết kế database v2
+
+- Trạng thái: bản thiết kế (BAND-6), owner đã duyệt content + practice; chưa phải migration Flyway
+- Sơ đồ: [`db/bandup-db.drawio`](db/bandup-db.drawio) — mỗi module một trang
+- DDL thiết kế: `db/<module>.sql` (dùng để sinh sơ đồ và làm nền cho Flyway baseline)
+
+## Quy ước
+
+- Mỗi module một schema Postgres (tên schema = tên module).
+- Tên bảng, cột: `snake_case`.
+- Khoá chính: UUID v7.
+- Thời gian: `timestamptz`, lưu UTC. Bảng có `created_at`, `updated_at` khi dữ liệu thay đổi được.
+- Trạng thái và mã phân loại: `text` + `CHECK`, không dùng enum của Postgres.
+- Dữ liệu cấu trúc linh hoạt (nội dung câu hỏi, đáp án, phản hồi AI, payload sự kiện): `jsonb`.
+- **Không có khoá ngoại xuyên module**: cột trỏ sang module khác (`user_id`, `test_id`, `question_id`, ...) chỉ lưu ID.
+- Khoá ngoại trong cùng module luôn có index.
+- Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
+- `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
+
+## Tổng quan: 9 module, 63 bảng
+
+| Module | Số bảng | Bảng |
+|---|---|---|
+| identity | 6 | user_account, learner_profile, role, permission, role_permission, user_role |
+| billing | 6 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage |
+| content | 15 | test, section, question_group, question, media_asset, test_review, question_flag, import_job, import_file, generation_job, topic, topic_prompt, topic_idea, topic_expression, sentence_frame |
+| practice | 7 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session |
+| vocabulary | 7 | deck, vocab_item, review_state, review_log, vocab_import, idea_exercise, missing_term |
+| analytics | 5 | attempt_event, question_signal, user_baseline, skill_progress, question_stat |
+| engagement | 5 | goal_setting, daily_activity, streak, reminder, push_device |
+| room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
+| community | 6 | post, tag, post_tag, post_reaction, comment, friendship |
+
+Không tính trong 63 bảng:
+
+- Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
+- Sổ chi phí AI trong ai-service (chưa thiết kế).
+- Bảng của framework: `flyway_schema_history` (mỗi schema), `event_publication` (Spring Modulith), `jobrunr_*`.
+
+## Quyết định thiết kế đã duyệt
+
+- Đề có 4 tầng `test → section → question_group → question`. `question_group` cho nhiều câu dùng chung hướng dẫn/audio (một hội thoại VSTEP Listening, "Questions 1–5" IELTS).
+- `part_code`, `question_type` là chuỗi do adapter kỳ thi kiểm tra.
+- Đề đã xuất bản **bất biến**; sửa = tạo bản nháp mới trỏ về bản cũ qua `derived_from_test_id`. Bài làm luôn trỏ đúng phiên bản đề.
+- Điểm lưu trung tính: `raw_score`, `max_score`, `scaled_score`, `scale`, `level`, `is_estimate`, `scoring_policy` (có phiên bản).
+
+## Còn phải làm
+
+- Danh sách index và ràng buộc `CHECK` chi tiết cho từng bảng.
+- Flyway: baseline V1 theo từng schema; dữ liệu dev ở location riêng chỉ bật profile `dev`.
+- Thiết kế sổ chi phí AI trong ai-service.
+- Định dạng sơ đồ theo template `RoleCue-Database-Diagram.drawio` (chờ owner gửi file).
