@@ -57,7 +57,7 @@ Các điểm đã kiểm trong mã nguồn JobRunr 9.1.1 và Modulith 2.2:
 
 **Hai lớp idempotent (quy ước cho mọi job sau này):**
 
-1. **ID job ổn định**, suy ra từ ID nghiệp vụ, ví dụ UUID v5 theo `(loại việc, id bài chấm)`. Lớp này chặn trùng khi listener chạy lại.
+1. **ID job ổn định**, suy ra từ ID nghiệp vụ, ví dụ `JobIds.stable(loại việc, id bài chấm)`. Lớp này chặn trùng khi listener chạy lại.
 2. **Ghi kết quả có điều kiện**: `UPDATE … SET … WHERE id = ? AND status = 'PENDING'`. Nếu không có dòng nào được cập nhật thì bỏ qua. Đây là bảo đảm thật, áp dụng cả khi job retry sau khi đã ghi kết quả, hoặc job bị tạo lại sau khi JobRunr đã xoá job cũ.
 
 **Lỗi tạm và lỗi dữ liệu:**
@@ -105,12 +105,24 @@ sh backend/mvnw -f backend/pom.xml spotless:apply
 sh backend/mvnw -f backend/pom.xml verify
 ```
 
+## Khác với plan ban đầu (ghi lại khi làm)
+
+- **Không dùng abandon policy của Modulith.** Store JDBC của Modulith 2.2 không lưu được trạng thái ABANDONED, nên abandon thực chất là đánh dấu xong, và `completion-mode: delete` xoá luôn dòng đó. `PublicationResubmitJob` vì vậy chỉ gửi lại publication có `completion_attempts < 5`; quá ngưỡng thì publication nằm lại ở FAILED. Mỗi lần khởi động lại vẫn phát lại nó thêm một lần.
+- **Dashboard không bind được `127.0.0.1`**: JobRunr nghe trên mọi interface và không có tuỳ chọn host. Profile `dev` bắt buộc `JOBRUNR_DASHBOARD_USER`/`JOBRUNR_DASHBOARD_PASSWORD`, và compose không publish port 8000.
+- **Không cần filter log lỗi riêng**: JobRunr tự log ERROR kèm job id khi job hết retry, và log WARN khi còn retry.
+- **Thứ tự khởi động** dùng SPI `DatabaseInitializerDetector` của Boot (`ModuleMigrationsInitializerDetector`). Storage provider của JobRunr đã mang sẵn `@DependsOnDatabaseInitialization`.
+- **ID job** dùng `UUID.nameUUIDFromBytes` (UUID v3, có sẵn trong JDK) thay vì v5. Hai loại đều ổn định theo tên.
+- **Bảng fixture** tạo bằng DDL trong `FixtureApp`, không đặt trong `db/test/fixture/`. Không thêm `JobConfiguration`, vì cấu hình nằm hết trong `application.yml`.
+- **Background server JobRunr vẫn chạy trong các test context cũ** (`HealthEndpointTest`, `ApiContractTest`). Test vẫn xanh và không chậm đi đáng kể, nên không tắt.
+- **`FixtureApp` truyền override bằng tham số dòng lệnh**, vì `SpringApplicationBuilder.properties()` chỉ đặt giá trị mặc định và bị `application.yml` ghi đè.
+- **Fixture đặt ở `com.bandup.modules.practice` trong test**: Modulith `verify()` và ArchUnit vẫn xanh.
+
 ## Giả định do tôi chọn (owner sửa được)
 
 - Phiên bản: JobRunr 9.1.1, Modulith 2.2.0 (đã có BOM). Không thêm thư viện nào khác, trừ Awaitility nếu `spring-modulith-starter-test` chưa kéo sẵn.
 - Schema tên `platform` (không phải `infra`/`jobs`) vì nó chứa bảng của nhiều framework.
 - `poll-interval` của JobRunr để mặc định 15 giây ở prod, test hạ xuống mức tối thiểu JobRunr cho phép.
-- UUID v5 cho ID job để không cần lưu thêm ánh xạ.
+- ID job suy ra theo tên (xem "Khác với plan") để không cần lưu thêm ánh xạ.
 
 ## Rủi ro
 
