@@ -108,9 +108,42 @@ jobs:
         continue-on-error: true
         run: sh mvnw -B --no-transfer-progress verify
 
+  trivy-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &install-trivy
+        name: Install Trivy
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+      - name: Block secrets and misconfigurations at every severity
+        run: |
+          report="$RUNNER_TEMP/policy.json"
+          "$RUNNER_TEMP/trivy" fs --scanners secret,misconfig --format json --output "$report" .
+          # Only print paths and rule IDs, never matching source lines.
+          jq -c '.Results[] | {Target, rules: [ .Secrets[]?.RuleID, .Misconfigurations[]?.ID ]} | select(.rules | length > 0)' "$report"
+          jq -e '[.Results[] | (.Secrets[]?, .Misconfigurations[]?)] | length == 0' "$report"
+
+  trivy-vuln:
+    runs-on: ubuntu-24.04
+    steps:
+      - *checkout
+      - *install-trivy
+      - name: Report HIGH and CRITICAL vulnerabilities
+        run: |
+          "$RUNNER_TEMP/trivy" fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --format json --output "$RUNNER_TEMP/vuln.json" .
+          jq -r '[.Results[].Vulnerabilities[]?] | group_by(.Severity)[] | "- \(.[0].Severity) findings = \(length)"' "$RUNNER_TEMP/vuln.json" >> "$GITHUB_STEP_SUMMARY"
+          jq -c '.Results[] | .Target as $path | .Vulnerabilities[]? | [$path, .PkgName, .VulnerabilityID, .Severity, .FixedVersion]' "$RUNNER_TEMP/vuln.json"
+
   checks:
     if: always()
-    needs: [changes, gitleaks, frontend]
+    needs: [changes, gitleaks, frontend, trivy-policy, trivy-vuln]
     runs-on: ubuntu-24.04
     steps:
       - name: Verify required results
@@ -118,8 +151,12 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           FRONTEND: ${{ needs.frontend.result }}
           EXPECTED: ${{ needs.changes.outputs.frontend == 'true' && 'success' || 'skipped' }}
+          POLICY: ${{ needs.trivy-policy.result }}
+          VULN_SCAN: ${{ needs.trivy-vuln.result }}
           LEAKS: ${{ needs.gitleaks.result }}
         run: |
           test "$CHANGES" = success
           test "$LEAKS" = success
           test "$FRONTEND" = "$EXPECTED"
+          test "$POLICY" = success
+          test "$VULN_SCAN" = success
