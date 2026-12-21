@@ -1,0 +1,27 @@
+meta {
+  name: Allowed
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/contract
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: reader
+  password: {{process.env.CONTRACT_PASSWORD}}
+}
+
+tests {
+  test("HTTP and JSON", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.contain("application/json");
+  });
+  test("Contract", function () {
+    const body = res.getBody();
+    expect(body).to.deep.equal({success: true, data: {displayName: "Demo"}});
+  });
+}

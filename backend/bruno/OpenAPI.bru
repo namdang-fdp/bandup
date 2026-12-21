@@ -1,0 +1,30 @@
+meta {
+  name: OpenAPI
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/v3/api-docs
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP and JSON", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getHeader("content-type")).to.contain("application/json");
+  });
+  test("Contract", function () {
+    const body = res.getBody();
+    expect(body.openapi).to.match(/^3[.]/);
+    const op = body.paths["/api/v1/contract"].get;
+    expect(op.tags).to.include("Contract");
+    expect(op.security[0]).to.have.property("fixture");
+    expect(op.summary).to.be.a("string").and.not.empty;
+    expect(op.description).to.be.a("string").and.not.empty;
+    for (const status of ["200", "401", "403"]) {
+      expect(op.responses[status].content["application/json"].schema).to.be.an("object");
+    }
+  });
+}

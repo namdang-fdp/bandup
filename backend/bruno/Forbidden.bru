@@ -1,0 +1,30 @@
+meta {
+  name: Forbidden
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/contract
+  body: none
+  auth: basic
+}
+
+auth:basic {
+  username: guest
+  password: {{process.env.CONTRACT_PASSWORD}}
+}
+
+tests {
+  test("HTTP and JSON", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getHeader("content-type")).to.contain("application/json");
+  });
+  test("Contract", function () {
+    const body = res.getBody();
+    expect(body.success).to.equal(false);
+    expect(body).not.to.have.property("data");
+    expect(body.error.code).to.equal("FORBIDDEN");
+    expect(body.error.message).to.be.a("string").and.not.empty;
+  });
+}
