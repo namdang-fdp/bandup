@@ -91,4 +91,7 @@ USER appuser
 
 EXPOSE 8080
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -fsS --max-time 4 http://127.0.0.1:8080/api/health | grep -qx OK
+
 ENTRYPOINT [ "java", "org.springframework.boot.loader.launch.JarLauncher" ]

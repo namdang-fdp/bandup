@@ -38,4 +38,7 @@ COPY --from=builder /app/package.json ./package.json
 
 EXPOSE 3000
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD ["bun", "-e", "const r = await fetch('http://127.0.0.1:' + process.env.PORT + '/', { method: 'HEAD', redirect: 'manual' }); process.exit(r.ok ? 0 : 1)"]
+
 ENTRYPOINT ["bun", "run", "server.js"]
