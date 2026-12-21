@@ -1,22 +1,23 @@
 package com.bandup.infrastructure.database;
 
-import javax.sql.DataSource;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 
+import javax.sql.DataSource;
+
 /** Migrates every module schema when the context starts; the dev profile also loads the dev seed. */
 @Configuration(proxyBeanMethods = false)
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 class MigrationConfig implements InitializingBean {
-
-    private final DataSource dataSource;
-    private final Environment environment;
-
-    MigrationConfig(DataSource dataSource, Environment environment) {
-        this.dataSource = dataSource;
-        this.environment = environment;
-    }
+    DataSource dataSource;
+    Environment environment;
 
     @Override
     public void afterPropertiesSet() {
