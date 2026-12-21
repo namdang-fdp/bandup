@@ -50,8 +50,9 @@ final class FixtureApp {
                                         .registerSingleton(
                                                 "testTypeExcludeFilter",
                                                 new TestComponentsExcluded()))
-                        .properties(all.toArray(String[]::new))
-                        .run();
+                        // Command-line arguments, unlike builder properties, override
+                        // application.yml.
+                        .run(all.stream().map(p -> "--" + p).toArray(String[]::new));
         // The fixture table lives only in tests; created after Flyway built the practice schema.
         context.getBean(JdbcTemplate.class)
                 .execute(
