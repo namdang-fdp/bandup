@@ -7,6 +7,9 @@ spring:
     name: bandup-backend
 
 management:
+  health:
+    redis:
+      enabled: false # No mandatory Redis consumers yet.
   endpoints:
     web:
       exposure:
