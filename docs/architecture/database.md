@@ -1,8 +1,10 @@
 # Thiết kế database v2
 
-- Trạng thái: bản thiết kế (BAND-6), owner đã duyệt content + practice; chưa phải migration Flyway
+- Trạng thái: bản thiết kế (BAND-6), owner đã duyệt cả 9 module (2026-12-21); chưa phải migration Flyway
 - Sơ đồ: [`db/bandup-db.drawio`](db/bandup-db.drawio) — mỗi module một trang
 - DDL thiết kế: `db/<module>.sql` (dùng để sinh sơ đồ và làm nền cho Flyway baseline)
+- Sơ đồ được sinh lại từ DDL bằng `python3 tools/er-diagram/relayout_er.py docs/architecture/db` (chạy từ gốc repo): mỗi quan hệ nối **từ dòng khoá ngoại sang dòng khoá chính** (crow's foot), bảng cha bên trái, bảng con bên phải, mỗi đường một rãnh riêng. Sửa `.sql` rồi chạy lại, không kéo đường tay.
+- `db/auth.sql`: schema `auth` của Better Auth, **chỉ để tham chiếu** (không đưa vào Flyway), vẽ ở trang identity. Liên kết `identity.app_user.auth_user_id` → `auth.user.id` là liên kết logic (nét đứt, không có FK).
 
 ## Quy ước
 
@@ -21,7 +23,7 @@
 
 | Module | Số bảng | Bảng |
 |---|---|---|
-| identity | 6 | user_account, learner_profile, role, permission, role_permission, user_role |
+| identity | 6 | app_user, learner_profile, role, permission, role_permission, user_role |
 | billing | 6 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage |
 | content | 15 | test, section, question_group, question, media_asset, test_review, question_flag, import_job, import_file, generation_job, topic, topic_prompt, topic_idea, topic_expression, sentence_frame |
 | practice | 7 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session |
@@ -49,4 +51,4 @@ Không tính trong 63 bảng:
 - Danh sách index và ràng buộc `CHECK` chi tiết cho từng bảng.
 - Flyway: baseline V1 theo từng schema; dữ liệu dev ở location riêng chỉ bật profile `dev`.
 - Thiết kế sổ chi phí AI trong ai-service.
-- Định dạng sơ đồ theo template `RoleCue-Database-Diagram.drawio` (chờ owner gửi file).
+- Phong cách sơ đồ (màu, font, kiểu tiêu đề bảng) theo template `RoleCue-Database-Diagram.drawio`: chỉ là việc **trình bày**, không chặn thiết kế; chờ owner gửi file.

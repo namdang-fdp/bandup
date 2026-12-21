@@ -1,8 +1,7 @@
 -- Module identity — schema "identity". Đăng nhập/phiên do Better Auth (schema riêng của service auth).
-CREATE TABLE identity.user_account (
+CREATE TABLE identity.app_user (
   id            uuid PRIMARY KEY,
-  auth_user_id  text NOT NULL UNIQUE,         -- id người dùng bên Better Auth
-  email         text NOT NULL UNIQUE,
+  auth_user_id  text NOT NULL UNIQUE,         -- id người dùng bên Better Auth; email/mật khẩu/Google đều do Better Auth giữ
   display_name  text NOT NULL,
   avatar_key    text,
   status        text NOT NULL,                -- ACTIVE | SUSPENDED | DELETED
@@ -12,7 +11,7 @@ CREATE TABLE identity.user_account (
 );
 
 CREATE TABLE identity.learner_profile (
-  user_id             uuid PRIMARY KEY REFERENCES identity.user_account(id),
+  user_id             uuid PRIMARY KEY REFERENCES identity.app_user(id),
   target_exam         text NOT NULL,          -- VSTEP | IELTS
   target_level        text NOT NULL,          -- B1 | B2 | C1 | band
   exam_date           date,
@@ -45,7 +44,7 @@ CREATE TABLE identity.role_permission (
 );
 
 CREATE TABLE identity.user_role (
-  user_id     uuid NOT NULL REFERENCES identity.user_account(id),
+  user_id     uuid NOT NULL REFERENCES identity.app_user(id),
   role_id     uuid NOT NULL REFERENCES identity.role(id),
   granted_by  uuid,
   granted_at  timestamptz NOT NULL,
