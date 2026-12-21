@@ -15,7 +15,7 @@ import javax.sql.DataSource;
 @Configuration(proxyBeanMethods = false)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-class MigrationConfig implements InitializingBean {
+class MigrationConfiguration implements InitializingBean {
     DataSource dataSource;
     Environment environment;
 
