@@ -1,0 +1,186 @@
+-- Module content — schema "content". Bản thiết kế (BAND-6), chưa phải migration Flyway.
+-- Quy ước: snake_case, PK uuid v7, timestamptz UTC, trạng thái = text + CHECK,
+-- không FK xuyên module (user id của identity chỉ lưu ID).
+
+-- ===== catalog =====
+CREATE TABLE content.test (
+  id                    uuid PRIMARY KEY,
+  exam_code             text NOT NULL,          -- IELTS | VSTEP
+  kind                  text NOT NULL,          -- FULL | SKILL | PART
+  title                 text NOT NULL,
+  description           text,
+  difficulty            text,                   -- theo adapter: B1|B2|C1 (VSTEP), band (IELTS)
+  duration_seconds      int,
+  status                text NOT NULL,          -- DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED
+  source_type           text NOT NULL,          -- OFFICIAL_SAMPLE | BOOK | COMMUNITY | AI_GENERATED | CRAWLED
+  source_ref            text,
+  derived_from_test_id  uuid REFERENCES content.test(id),
+  created_by            uuid NOT NULL,
+  published_at          timestamptz,
+  created_at            timestamptz NOT NULL,
+  updated_at            timestamptz NOT NULL
+);
+
+CREATE TABLE content.section (
+  id                uuid PRIMARY KEY,
+  test_id           uuid NOT NULL REFERENCES content.test(id),
+  order_index       int NOT NULL,
+  skill             text NOT NULL,              -- LISTENING | READING | WRITING | SPEAKING
+  part_code         text NOT NULL,              -- adapter: VSTEP L1..L3, R1..R4, W1, W2, S1..S3
+  title             text,
+  instructions      text,
+  duration_seconds  int,
+  content           jsonb,                      -- passage, transcript, đề bài
+  created_at        timestamptz NOT NULL,
+  updated_at        timestamptz NOT NULL
+);
+
+CREATE TABLE content.question_group (
+  id             uuid PRIMARY KEY,
+  section_id     uuid NOT NULL REFERENCES content.section(id),
+  order_index    int NOT NULL,
+  question_type  text NOT NULL,                 -- MCQ_SINGLE | GAP_FILL | MATCHING | TFNG | ESSAY | SPEAKING_PROMPT ...
+  instructions   text,
+  content        jsonb,
+  created_at     timestamptz NOT NULL,
+  updated_at     timestamptz NOT NULL
+);
+
+CREATE TABLE content.question (
+  id           uuid PRIMARY KEY,
+  group_id     uuid NOT NULL REFERENCES content.question_group(id),
+  order_index  int NOT NULL,
+  number       int NOT NULL,
+  prompt       jsonb NOT NULL,
+  answer_key   jsonb,
+  explanation  jsonb,
+  points       numeric(6,2) NOT NULL,
+  created_at   timestamptz NOT NULL,
+  updated_at   timestamptz NOT NULL
+);
+
+CREATE TABLE content.media_asset (
+  id           uuid PRIMARY KEY,
+  section_id   uuid REFERENCES content.section(id),
+  group_id     uuid REFERENCES content.question_group(id),
+  question_id  uuid REFERENCES content.question(id),
+  kind         text NOT NULL,                   -- AUDIO | IMAGE
+  object_key   text NOT NULL,
+  mime_type    text NOT NULL,
+  duration_ms  int,
+  size_bytes   bigint,
+  order_index  int NOT NULL,
+  created_at   timestamptz NOT NULL
+  -- CHECK (num_nonnulls(section_id, group_id, question_id) = 1)
+);
+
+-- ===== review =====
+CREATE TABLE content.test_review (
+  id          uuid PRIMARY KEY,
+  test_id     uuid NOT NULL REFERENCES content.test(id),
+  action      text NOT NULL,                    -- SUBMIT | APPROVE | REQUEST_CHANGES | PUBLISH | ARCHIVE
+  actor_id    uuid NOT NULL,
+  note        text,
+  created_at  timestamptz NOT NULL
+);
+
+CREATE TABLE content.question_flag (
+  id           uuid PRIMARY KEY,
+  question_id  uuid NOT NULL REFERENCES content.question(id),
+  reason       text NOT NULL,                   -- LOW_CORRECT_RATE | HIGH_CORRECT_RATE | DISTRACTOR_TRAP | USER_REPORT
+  detail       jsonb,
+  status       text NOT NULL,                   -- OPEN | RESOLVED | DISMISSED
+  resolved_by  uuid,
+  resolved_at  timestamptz,
+  created_at   timestamptz NOT NULL
+);
+
+-- ===== importing =====
+CREATE TABLE content.import_job (
+  id             uuid PRIMARY KEY,
+  source_type    text NOT NULL,
+  source_ref     text,
+  status         text NOT NULL,                 -- UPLOADED | EXTRACTING | NEEDS_REVIEW | COMPLETED | FAILED
+  test_id        uuid REFERENCES content.test(id),
+  requested_by   uuid NOT NULL,
+  background_job_id uuid,
+  error          text,
+  created_at     timestamptz NOT NULL,
+  updated_at     timestamptz NOT NULL
+);
+
+CREATE TABLE content.import_file (
+  id             uuid PRIMARY KEY,
+  import_job_id  uuid NOT NULL REFERENCES content.import_job(id),
+  order_index    int NOT NULL,
+  object_key     text NOT NULL,
+  mime_type      text NOT NULL,
+  page_count     int,
+  created_at     timestamptz NOT NULL
+);
+
+-- ===== generation =====
+CREATE TABLE content.generation_job (
+  id                uuid PRIMARY KEY,
+  exam_code         text NOT NULL,
+  spec              jsonb NOT NULL,             -- kỹ năng, phần, bậc, chủ đề
+  status            text NOT NULL,              -- QUEUED | RUNNING | NEEDS_REVIEW | COMPLETED | FAILED
+  test_id           uuid REFERENCES content.test(id),
+  requested_by      uuid NOT NULL,
+  model             text,
+  prompt_version    text,
+  background_job_id uuid,
+  error             text,
+  created_at        timestamptz NOT NULL,
+  updated_at        timestamptz NOT NULL
+);
+
+-- ===== topic =====
+CREATE TABLE content.topic (
+  id           uuid PRIMARY KEY,
+  exam_code    text NOT NULL,
+  skill        text NOT NULL,                   -- WRITING | SPEAKING
+  slug         text NOT NULL,
+  title_vi     text NOT NULL,
+  title_en     text NOT NULL,
+  status       text NOT NULL,                   -- DRAFT | IN_REVIEW | PUBLISHED | ARCHIVED
+  source_type  text NOT NULL,
+  created_at   timestamptz NOT NULL,
+  updated_at   timestamptz NOT NULL
+);
+
+CREATE TABLE content.topic_prompt (
+  id          uuid PRIMARY KEY,
+  topic_id    uuid NOT NULL REFERENCES content.topic(id),
+  level       text NOT NULL,                    -- B1 | B2 | C1
+  prompt_en   text NOT NULL,
+  prompt_vi   text,
+  created_at  timestamptz NOT NULL
+);
+
+CREATE TABLE content.topic_idea (
+  id           uuid PRIMARY KEY,
+  topic_id     uuid NOT NULL REFERENCES content.topic(id),
+  order_index  int NOT NULL,
+  idea_vi      text NOT NULL,
+  created_at   timestamptz NOT NULL
+);
+
+CREATE TABLE content.topic_expression (
+  id              uuid PRIMARY KEY,
+  idea_id         uuid NOT NULL REFERENCES content.topic_idea(id),
+  level           text NOT NULL,                -- B1 | B2 | C1
+  text_en         text NOT NULL,
+  translation_vi  text NOT NULL,
+  explanation     jsonb,
+  created_at      timestamptz NOT NULL
+);
+
+CREATE TABLE content.sentence_frame (
+  id              uuid PRIMARY KEY,
+  topic_id        uuid NOT NULL REFERENCES content.topic(id),
+  level           text NOT NULL,
+  frame_en        text NOT NULL,
+  translation_vi  text NOT NULL,
+  created_at      timestamptz NOT NULL
+);
