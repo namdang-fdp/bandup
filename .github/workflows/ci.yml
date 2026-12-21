@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       frontend: ${{ steps.paths.outputs.frontend }}
+      auth: ${{ steps.paths.outputs.auth }}
       backend: ${{ steps.paths.outputs.backend }}
       workflow: ${{ steps.paths.outputs.workflow }}
     steps:
@@ -34,14 +35,16 @@ jobs:
             range="$BASE...$HEAD_SHA"
           fi
           git diff --no-renames --name-only -z "$range" > "$RUNNER_TEMP/paths"
-          frontend=false backend=false workflow=false
+          frontend=false auth=false backend=false workflow=false
           while IFS= read -r -d '' file; do
             case "$file" in
               frontend/*) frontend=true ;;
-              backend/*) backend=true ;;
-              .github/workflows/ci.yml) workflow=true; frontend=true; backend=true ;;
+              auth/*|compose.yml) auth=true ;;
+              backend/*) auth=true; backend=true ;;
+              .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true ;;
             esac
           done < "$RUNNER_TEMP/paths"
+          echo "auth=$auth" >> "$GITHUB_OUTPUT"
           printf 'frontend=%s\nbackend=%s\nworkflow=%s\n' "$frontend" "$backend" "$workflow" >> "$GITHUB_OUTPUT"
 
   gitleaks:
@@ -89,6 +92,41 @@ jobs:
       - run: bun run lint
       - run: bun run check-types
       - run: bun run build
+
+  auth:
+    needs: changes
+    if: needs.changes.outputs.auth == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Auth checks
+        working-directory: auth
+        run: |
+          bun install --frozen-lockfile
+          bun run lint
+          bun run format:check
+          bun run typecheck
+          bun run test:unit
+          bun run build
+      - name: Package Spring for the cross-service tests
+        working-directory: backend
+        run: sh mvnw -B --no-transfer-progress package -DskipTests
+      - name: PostgreSQL integration and cookie flow through Caddy
+        working-directory: auth
+        run: bun run test:cross
 
   backend:
     needs: changes
@@ -156,7 +194,7 @@ jobs:
 
   checks:
     if: always()
-    needs: [changes, gitleaks, frontend, backend, trivy-policy, trivy-vuln]
+    needs: [changes, gitleaks, frontend, auth, backend, trivy-policy, trivy-vuln]
     runs-on: ubuntu-24.04
     steps:
       - name: Verify required results
@@ -164,6 +202,8 @@ jobs:
           CHANGES: ${{ needs.changes.result }}
           FRONTEND: ${{ needs.frontend.result }}
           EXPECTED: ${{ needs.changes.outputs.frontend == 'true' && 'success' || 'skipped' }}
+          AUTH: ${{ needs.auth.result }}
+          EXPECTED_AUTH: ${{ needs.changes.outputs.auth == 'true' && 'success' || 'skipped' }}
           BACKEND: ${{ needs.backend.result }}
           EXPECTED_BACKEND: ${{ needs.changes.outputs.backend == 'true' && 'success' || 'skipped' }}
           POLICY: ${{ needs.trivy-policy.result }}
@@ -173,6 +213,7 @@ jobs:
           test "$CHANGES" = success
           test "$LEAKS" = success
           test "$FRONTEND" = "$EXPECTED"
+          test "$AUTH" = "$EXPECTED_AUTH"
           test "$BACKEND" = "$EXPECTED_BACKEND"
           test "$POLICY" = success
           test "$VULN_SCAN" = success

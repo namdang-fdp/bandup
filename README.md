@@ -6,7 +6,7 @@ supports both exams through an exam adapter. It started as an AWS internship
 project (IELTS trial tests) and is now maintained as an independent project.
 
 > **Status: work in progress.** The v2 backend skeleton exists in `backend/`
-> (health check and the database schema). The code in `backend-legacy/` and `frontend/` is the v1
+> (health, database schema and session verification). The code in `backend-legacy/` and `frontend/` is the v1
 > implementation, which is being ported module by module and then removed. The
 > frontend still calls v1 endpoints that the new backend does not serve yet.
 
@@ -40,6 +40,7 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 
 | Path | Content |
 |---|---|
+| [auth/](auth/README.md) | Better Auth, provider callbacks, MFA and auth migrations |
 | `backend/` | v2 Spring Boot skeleton (Java 25, Spring Boot 4) |
 | `backend-legacy/` | Read-only v1 Spring Boot backend, kept only for comparison while porting |
 | `frontend/` | v1 Next.js frontend, to be rewritten |
@@ -66,22 +67,8 @@ cd backend
 ./mvnw verify            # build, run migrations on a clean Postgres 18, run the tests
 ```
 
-Run the app against a local database. Put `PG_USER`, `PG_PASS` and `PG_DB` in a
-git-ignored `.env`, start Postgres, then start the backend with the `dev` profile
-(loads sample data; never use it anywhere but your machine):
-
-```sh
-docker compose up -d postgres      # Postgres 18, empty; Flyway creates the schemas
-cd backend
-BANDUP_DB_URL=jdbc:postgresql://localhost:5432/$PG_DB BANDUP_DB_USER=$PG_USER BANDUP_DB_PASSWORD=$PG_PASS \
-  SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
-curl localhost:8080/actuator/health
-```
-
-Flyway migrates each module schema on startup. Postgres 18 stores data in a
-different directory layout than 16, so a `pgdata` volume created by the old
-Postgres 16 service must be removed (`docker compose down -v`) before the first start.
+For local sign-in, see the [auth stack instructions](auth/README.md). The
+Compose provisioner separates Spring and auth database privileges. Reserve
+PG_USER for bootstrap only. Keep existing volumes and back up before upgrading.
 
 See the [Bruno contract checks](backend/bruno/README.md) for the test-only v1 endpoint and OpenAPI document.
-
-The rest of the stack is not runnable yet.

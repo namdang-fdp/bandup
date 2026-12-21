@@ -2,7 +2,7 @@ services:
   postgres:
     image: postgres:18
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: ${PG_USER}
       POSTGRES_PASSWORD: ${PG_PASS}
@@ -15,6 +15,67 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+  provision:
+    image: postgres:18
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${PG_USER}
+      PGPASSWORD: ${PG_PASS}
+      PGDATABASE: ${PG_DB}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      SPRING_DB_PASSWORD: ${SPRING_DB_PASSWORD}
+    volumes:
+      - ./auth/provision.sql:/provision.sql:ro
+    command: ["psql", "-X", "-f", "/provision.sql"]
+
+  migrate:
+    build: ./auth
+    image: bandup-auth:${AUTH_IMAGE_TAG:-local}
+    command: ["bun", "dist/migrate.js"]
+    healthcheck:
+      disable: true
+    environment: &auth-db
+      BETTER_AUTH_DATABASE_URL: postgres://bandup_auth:${AUTH_DB_PASSWORD}@postgres:5432/${PG_DB}
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+
+  auth:
+    image: bandup-auth:${AUTH_IMAGE_TAG:-local}
+    env_file:
+      - path: ./auth/.env
+        required: false
+    environment:
+      <<: *auth-db
+      AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
+      APP_URL: http://localhost:3000
+      MAILPIT_HOST: mailpit
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+
+  proxy:
+    image: caddy:2.10.2-alpine
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./auth/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      auth:
+        condition: service_healthy
+      backend:
+        condition: service_started
 
   redis:
     image: redis:7
@@ -36,18 +97,20 @@ services:
     image: ${REGISTRY}/band-up-backend:${BACKEND_TAG}
     environment:
       BANDUP_DB_URL: jdbc:postgresql://postgres:5432/${PG_DB}
-      BANDUP_DB_USER: ${PG_USER}
-      BANDUP_DB_PASSWORD: ${PG_PASS}
+      BANDUP_DB_USER: bandup_app
+      BANDUP_DB_PASSWORD: ${SPRING_DB_PASSWORD}
+      AUTH_UPSTREAM_URL: http://auth:3001
+      AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
+      APP_URL: http://localhost:3000
     depends_on:
-      postgres:
-        condition: service_healthy
+      provision:
+        condition: service_completed_successfully
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
 
   frontend:
     image: ${REGISTRY}/band-up-frontend:${FRONTEND_TAG}
-    ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+
     env_file:
       - path: ./frontend/.env.frontend
         required: false # absent on a fresh checkout; only the frontend needs it
