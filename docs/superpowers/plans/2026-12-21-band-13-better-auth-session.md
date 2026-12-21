@@ -1,8 +1,8 @@
 # BAND-13 — Kế hoạch triển khai Better Auth và Spring Session Adapter
 
-**Chờ owner review · 21/12/2026** · [Spec và 24 quyết định](../specs/2026-12-21-band-13-better-auth-session-design.md) · [Kaneo](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/qtuqryjugou9i5gl3wz1u6wv)
+**Owner đã duyệt · 21/12/2026** · [Spec và 24 quyết định](../specs/2026-12-21-band-13-better-auth-session-design.md) · [Kaneo](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/qtuqryjugou9i5gl3wz1u6wv)
 
-Một nhánh `feature/band-13-better-auth-session`, một PR tiếng Anh. Các đường dẫn dưới đây tính từ gốc repo. Thư mục auth/ và lệnh Bun dưới đây là đầu ra dự kiến. Chưa chạy các bước triển khai.
+Một nhánh `feature/band-13-better-auth-session`, một PR tiếng Anh. Các đường dẫn dưới đây tính từ gốc repo. Thư mục auth/ và lệnh Bun dưới đây là đầu ra dự kiến. Xem [hướng dẫn chạy](../../../auth/README.md) và bằng chứng trên Kaneo.
 
 ## 0. Chốt phạm vi
 

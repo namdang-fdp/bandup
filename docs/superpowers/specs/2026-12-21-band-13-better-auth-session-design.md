@@ -1,8 +1,8 @@
 # BAND-13 — Better Auth và xác minh phiên trong Spring
 
-**Bản nháp để owner review · 21/12/2026** · [Kaneo BAND-13](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/qtuqryjugou9i5gl3wz1u6wv) · [Kế hoạch triển khai](../plans/2026-12-21-band-13-better-auth-session.md)
+**Owner đã duyệt spec và plan · 21/12/2026** · [Kaneo BAND-13](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/qtuqryjugou9i5gl3wz1u6wv) · [Kế hoạch triển khai](../plans/2026-12-21-band-13-better-auth-session.md)
 
-BAND-4, 11, 12 đã Done. Owner đã chọn phương án cho 24 câu hỏi. Bản này ghi lại phạm vi mở rộng so với Kaneo và đề xuất cách triển khai. Chưa triển khai code. Owner duyệt phần xác minh phiên của [ADR-002](../../adr/002-session.md) tại Q14. Trạng thái Proposed của D7 về Speaking giữ nguyên.
+BAND-4, 11, 12 đã Done. Owner đã chọn phương án cho 24 câu hỏi. Bản này ghi lại phạm vi mở rộng so với Kaneo và đề xuất cách triển khai. Owner duyệt phần xác minh phiên của [ADR-002](../../adr/002-session.md) tại Q14. Trạng thái Proposed của D7 về Speaking giữ nguyên.
 
 ## Kết quả cần đạt và ranh giới
 
@@ -100,4 +100,4 @@ Phân biệt phản hồi không có phiên hợp lệ theo hợp đồng với 
 
 Kiểm thử độc lập và xuyên service qua proxy với PostgreSQL 18 thật, mock OAuth, Mailpit và CI. Chi tiết từng ca trong [plan](../plans/2026-12-21-band-13-better-auth-session.md). Không dựng UI tạm. Ghi riêng kết quả OAuth thật khi owner cấu hình app. Mock không chứng minh cấu hình callback thật.
 
-**Đề nghị owner review kỹ** cách xử lý provider thiếu bằng chứng email, hợp đồng /me, phân quyền DB và cơ chế giới hạn phiên admin ở BAND-19. Đây là các chi tiết triển khai đề xuất. Việc chuyển ánh xạ từ BAND-19, mở rộng provider và phạm vi test cần được đồng bộ trên Kaneo trước khi code.
+**Đã review** cách xử lý provider thiếu bằng chứng email, hợp đồng /me, phân quyền DB và cơ chế giới hạn phiên admin ở BAND-19. Đây là các chi tiết triển khai đề xuất. Việc chuyển ánh xạ từ BAND-19, mở rộng provider và phạm vi test đã được đồng bộ trên Kaneo.
