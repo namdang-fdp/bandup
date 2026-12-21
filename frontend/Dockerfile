@@ -1,4 +1,4 @@
-FROM oven/bun:1.1.26 AS installer
+FROM oven/bun:1.4.5 AS installer
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build
 
-FROM oven/bun:1.1.26 AS runner
+FROM oven/bun:1.4.5 AS runner
 
 WORKDIR /app
 
@@ -28,8 +28,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-RUN adduser --system --uid 1001 nextjs
-USER nextjs
+USER bun
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
