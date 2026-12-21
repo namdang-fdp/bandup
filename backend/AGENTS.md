@@ -1,0 +1,27 @@
+# Spring backend v2
+
+Apply [repository rules](../AGENTS.md). This file belongs in the new backend/ when moving legacy sources. Use Java 25, Spring Boot 4 and Spring Modulith 2. Follow the [package tree and dependency matrix](../docs/architecture/modules.md).
+
+Under com.bandup.modules.<module> declare package-info.java, expose api/ interfaces with api/dto records and public event/ records. Keep event/listener, controller, dto/request, dto/response, service/impl, entity, repository, mapper, enumType, policy, job and exception internal. Use MapStruct. Only practice (attempt, scoring, speaking, mockexam) and content (catalog, review, importing, generation, topic) have slices. Cross slices via service interfaces. Reading sibling entities is allowed within the module. Adding slices requires a design and test change.
+
+Call lower layers synchronously via API only. Coordinate peers and upward flows with durable events and idempotent @ApplicationModuleListener handlers after commit. Keep transactions local. Use JobRunr for retryable work outside request transactions. Use Flyway per schema and ID references across modules. Never enable automatic DDL updates.
+
+## Architecture tests
+
+Run ApplicationModules.of(...).verify() and assert discovery of all nine modules. Give each ArchUnit rule a because(...) clause.
+
+1. Cross-module imports target only api.. or direct event records, never event.listener.
+2. Controllers call services only and never accept or return entities.
+3. Entities stay internal and out of api, event and DTO signatures.
+4. Only service.impl and job within the same module and slice access its repositories.
+5. Place listeners in event.listener, jobs in job and mappers in mapper.
+6. Route RedisTemplate, RestTemplate/RestClient, S3/MinIO and email SDK access through infrastructure.
+7. Enforce suffixes Controller, Service, ServiceImpl, Repository, Mapper, Request, Response, Event, Listener, Job and Policy for their respective roles.
+8. Neither common nor infrastructure imports modules.
+
+## API and storage
+
+- Configure Spring API versioning centrally for /api/v1. Use camelCase JSON, `{success:true,data,meta?}` or `{success:false,error:{code,message,details?}}`. Map module ErrorCode enums through ApiException and GlobalExceptionHandler. Use appropriate HTTP statuses and stable codes for translation. Never leak stack traces or answer keys.
+- Deny by default. Enforce RBAC with @PreAuthorize and resource ownership. Test anonymous, forbidden and allowed requests. Document module tags, summaries, descriptions, parameters, bodies and errors in springdoc. Commit Bruno examples.
+- Use Spring Cache only after measuring. Declare names and TTL per module, cache DTOs only, evict on writes and invalidate across modules via events. Inject typed helpers for other Redis operations. Require bandup: prefix and TTL for every key.
+- Run Maven verify with architecture, migration and behavior tests before PR. Record any skipped checks.

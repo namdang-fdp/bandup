@@ -1,0 +1,20 @@
+# Quyết định kiến trúc BAND-4
+
+Đọc cùng [kiến trúc đích](../architecture/target.md). Accepted ghi lại lựa chọn đã duyệt. Proposed chờ owner quyết trong PR trước khi code. Khi thay một quyết định đã duyệt, tạo ADR mới và liên kết hai chiều.
+
+| ADR | Phạm vi | Câu cần duyệt |
+|---|---|---|
+| [001](001-modules.md) | Module và schema | BAND-5/6 đã chốt |
+| [002](002-session.md) | Phiên và quyền live | D7 |
+| [003](003-jobs.md) | Event và JobRunr | Cách phục hồi |
+| [004](004-exams.md) | Adapter thi | Chính sách điểm |
+| [005](005-ai.md) | AI và chi phí | D1, D3, D4 |
+| [006](006-storage.md) | MinIO và nguồn dữ liệu | D5 |
+| [007](007-locale.md) | i18n | F1 |
+| [008](008-events.md) | Sự kiện làm bài | Thu thập và tính lại |
+| [009](009-delivery.md) | CI và GitOps | D2, D6, D8 |
+| [010](010-vps.md) | VPS chung | Cách ly và đo tải |
+| [011](011-web.md) | Next.js và API | F2–F8 |
+| [012](012-port.md) | Hướng B đã chốt | Điều kiện chuyển |
+
+F1–F8 theo thứ tự [audit frontend §7](../audit/frontend.md#7-cần-owner-quyết). D1–D8 theo [audit AI và hạ tầng §8](../audit/ai-and-infra.md). Các đề xuất chi tiết nằm tại ADR tương ứng.

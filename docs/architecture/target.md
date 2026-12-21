@@ -1,0 +1,50 @@
+# Kiến trúc đích và thứ tự chuyển đổi BandUp v2
+
+BAND-4 · 2026-12-21 · Hướng B đã chọn. Các [ADR đề xuất](../adr/README.md) cần owner duyệt trước khi triển khai. Đây là thiết kế đích. Kaneo giữ trạng thái và tiêu chí nghiệm thu.
+
+## Đường đi của yêu cầu
+
+```text
+Web / Android → Cloudflare Tunnel → core_nginx
+                                    ├─ /              → Next.js
+                                    ├─ /api/auth/*    → Better Auth → auth
+                                    ├─ /api/v1/*      → Spring      → 9 schema nghiệp vụ
+                                    ├─ /ws/speaking   → ai-service  → ai_cost
+                                    └─ host media     → MinIO (URL ký)
+
+Spring → Better Auth (xác minh phiên)
+Spring → ai-service (REST nội bộ) → Foundry / Azure Speech
+ai-service → Spring (đổi vé, kiểm lại phiên và gói)
+```
+
+Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service riêng và không đi qua route công khai. Mobile là client tương lai, luồng dưới đây áp dụng cho web.
+
+1. **Đăng nhập** — Better Auth đặt cookie. Spring xác minh phiên, identity ánh xạ tài khoản và kiểm quyền. Next đồng bộ ngôn ngữ hồ sơ. [ADR-002](../adr/002-session.md) và [ADR-007](../adr/007-locale.md).
+2. **Làm bài** — Practice lấy đề bất biến từ ContentApi, ghi bài và đáp án trong schema riêng. Khi nộp, kiểm chủ bài và trạng thái, lấy khoá chấm nội bộ rồi ghi kết quả và phát event. Analytics nhận lô hành vi riêng. Engagement và analytics cập nhật sau commit, không giữ người học chờ. [ADR-004](../adr/004-exams.md) và [ADR-008](../adr/008-events.md).
+3. **Chấm bất đồng bộ** — Practice kiểm quyền và giữ lượt ở billing bằng khoá yêu cầu trước khi ghi việc chờ. Nếu ghi thất bại, giải phóng lượt bằng thao tác bù có thể lặp và đối soát lượt treo. Listener tạo job gọi AI ngoài transaction. AI ghi chi phí từng lần thử. Practice lưu kết quả, phát event để billing chốt hoặc hoàn lượt theo chính sách. [ADR-003](../adr/003-jobs.md) và [ADR-005](../adr/005-ai.md).
+4. **Nói live** — Spring cấp vé theo phòng. AI đổi vé, kiểm quyền định kỳ và lưu audio bằng quyền giới hạn. Practice nhận kết quả theo ID phiên qua API nội bộ có chống trùng. [ADR-006](../adr/006-storage.md).
+
+## Dữ liệu và migration
+
+Giữ [ranh giới module](modules.md) và [thiết kế 63 bảng](database.md). DDL trong [db/](db/) là đầu vào thiết kế, chưa chạy thẳng trên production.
+
+- Khởi tạo DB sạch. Tạo role và schema trước khi chạy migration. Mỗi module có location Flyway riêng, default schema tương ứng, history riêng và V1 riêng. Chạy đủ chín bộ trước khi Hibernate validate. Lỗi ở bất kỳ schema nào thì dừng khởi động, kiểm tra history từng schema trước khi tiếp tục.
+- Hoàn thiện CHECK, UNIQUE phục vụ idempotency và index FK nội bộ. Không thêm FK xuyên module. Seed dev qua location riêng. Better Auth tự migrate auth, loại auth.sql khỏi Flyway. AI quản lý ai_cost. Tách bảng kỹ thuật của Modulith và JobRunr khỏi 63 bảng và kiểm phiên bản khi nâng thư viện.
+- CI chạy từ DB rỗng, chạy lại, kiểm checksum, số bảng và ràng buộc. Sau V1 chỉ thêm migration mới. Thay đổi phá tương thích phải qua bước thêm cột, chuyển dữ liệu và đổi ứng dụng trước khi bỏ cột. Sao lưu và thử restore trước thay đổi không đảo được. Không nhập DB AWS cũ hoặc seed crawl.
+- Đối chiếu [audit backend](../audit/backend.md), [frontend](../audit/frontend.md) và [AI/hạ tầng](../audit/ai-and-infra.md) bằng fixture hợp lệ. Không coi hành vi lộ đáp án, truy cập chéo hoặc HTML chưa lọc là chức năng phải giữ.
+
+## Khung còn thiếu và trình tự thực hiện
+
+BAND-8 dọn repo trước BAND-9 dựng CI. Sau khi owner duyệt BAND-4 và CI nền sẵn sàng, chạy các nhánh dưới đây theo quan hệ chặn trên Kaneo. Mỗi task có PR riêng và bằng chứng nghiệm thu.
+
+| Chặng | Task | Kết quả cần đạt |
+|---|---|---|
+| 2 | BAND-10 → 11, 12 | Tách legacy, dựng Spring, kiểm module/API và baseline song song |
+| 2 | BAND-13, 14, 15, 16 | Auth, event/job, MinIO và AI có test độc lập |
+| 2 | BAND-17 → 18 | Next 16, bảo vệ tạm, proxy, kiểu sinh và i18n |
+| 3 | BAND-19 → 20 → 21 → 22 | Identity → catalog → quản trị content → bài làm và điểm khách quan |
+| 3 | BAND-23 → 24 | Billing trước khi bật chấm AI và phiên nói |
+| 3 | BAND-25 đến 29 | Vocabulary, analytics, engagement, room và community sau luồng làm bài |
+| 3 | BAND-30 → 31 → 32 | Đối chiếu legacy, kiểm bản phát hành ở staging rồi VPS khi được phép |
+
+Chỉ chuyển route đã đạt kiểm thử. Giữ chức năng mới ngoài phạm vi port. Xem [điều kiện nghỉ legacy](../adr/012-port.md), [GitOps](../adr/009-delivery.md) và [ngân sách VPS](../adr/010-vps.md). Link Claude Design, rubric chưa xác thực, kho lưu dữ liệu riêng và quyền deploy cần được bổ sung ở task tương ứng.
