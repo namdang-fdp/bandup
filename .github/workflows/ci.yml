@@ -1,0 +1,177 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      frontend: ${{ steps.paths.outputs.frontend }}
+      backend: ${{ steps.paths.outputs.backend }}
+      workflow: ${{ steps.paths.outputs.workflow }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          range="$BASE..$HEAD_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            range="$BASE...$HEAD_SHA"
+          fi
+          git diff --no-renames --name-only -z "$range" > "$RUNNER_TEMP/paths"
+          frontend=false backend=false workflow=false
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              frontend/*) frontend=true ;;
+              backend/*) backend=true ;;
+              .github/workflows/ci.yml) workflow=true; frontend=true ;;
+            esac
+          done < "$RUNNER_TEMP/paths"
+          printf 'frontend=%s\nbackend=%s\nworkflow=%s\n' "$frontend" "$backend" "$workflow" >> "$GITHUB_OUTPUT"
+
+  gitleaks:
+    needs: changes
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install Gitleaks
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+      - name: Scan every commit introduced by the PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --log-opts="$BASE..$HEAD_SHA"'
+      - name: Scan full reachable history
+        if: github.event_name == 'push' || needs.changes.outputs.workflow == 'true'
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --log-opts=HEAD'
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: '1.4.5'
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run check-types
+      - run: bun run build
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      # The legacy context test requires deployment configuration. Gate the new app in BAND-10.
+      - name: Verify legacy backend (advisory)
+        working-directory: backend
+        continue-on-error: true
+        run: sh mvnw -B --no-transfer-progress verify
+
+  trivy-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &install-trivy
+        name: Install Trivy
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tar.gz
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum -c -
+          tar -xzf trivy.tar.gz trivy
+      - name: Block secrets and misconfigurations at every severity
+        run: |
+          report="$RUNNER_TEMP/policy.json"
+          "$RUNNER_TEMP/trivy" fs --offline-scan --scanners secret,misconfig --format json --output "$report" .
+          # Only print paths and rule IDs, never matching source lines.
+          jq -c '.Results[] | {Target, rules: [ .Secrets[]?.RuleID, .Misconfigurations[]?.ID ]} | select(.rules | length > 0)' "$report"
+          jq -e '[.Results[] | (.Secrets[]?, .Misconfigurations[]?)] | length == 0' "$report"
+
+  trivy-vuln:
+    runs-on: ubuntu-24.04
+    steps:
+      - *checkout
+      - *install-trivy
+      # Shared runner IPs can be rate-limited by Maven Central.
+      - name: Resolve Maven dependencies via the Google Central mirror
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'XML'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-central</id>
+                <mirrorOf>central</mirrorOf>
+                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
+      - name: Report HIGH and CRITICAL vulnerabilities
+        run: |
+          "$RUNNER_TEMP/trivy" fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --format json --output "$RUNNER_TEMP/vuln.json" .
+          jq -r '[.Results[].Vulnerabilities[]?] | group_by(.Severity)[] | "- \(.[0].Severity) findings = \(length)"' "$RUNNER_TEMP/vuln.json" >> "$GITHUB_STEP_SUMMARY"
+          jq -c '.Results[] | .Target as $path | .Vulnerabilities[]? | [$path, .PkgName, .VulnerabilityID, .Severity, .FixedVersion]' "$RUNNER_TEMP/vuln.json"
+
+  checks:
+    if: always()
+    needs: [changes, gitleaks, frontend, trivy-policy, trivy-vuln]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify required results
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          EXPECTED: ${{ needs.changes.outputs.frontend == 'true' && 'success' || 'skipped' }}
+          POLICY: ${{ needs.trivy-policy.result }}
+          VULN_SCAN: ${{ needs.trivy-vuln.result }}
+          LEAKS: ${{ needs.gitleaks.result }}
+        run: |
+          test "$CHANGES" = success
+          test "$LEAKS" = success
+          test "$FRONTEND" = "$EXPECTED"
+          test "$POLICY" = success
+          test "$VULN_SCAN" = success
