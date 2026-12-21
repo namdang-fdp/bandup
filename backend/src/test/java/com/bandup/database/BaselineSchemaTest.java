@@ -67,7 +67,7 @@ class BaselineSchemaTest {
     }
 
     @Test
-    void nothingOutsideTheNineSchemasAndNoTablesOwnedByOtherComponents() {
+    void onlyPlatformLivesOutsideTheNineSchemasAndNoTablesOwnedByOtherComponents() {
         assertThat(
                         jdbc.queryForList(
                                 "SELECT table_schema || '.' || table_name FROM information_schema.tables"
@@ -75,7 +75,8 @@ class BaselineSchemaTest {
                                         + " AND table_type = 'BASE TABLE'",
                                 String.class,
                                 (Object) ModuleMigrations.MODULES.toArray(String[]::new)))
-                .isEmpty();
+                .containsExactlyInAnyOrder(
+                        "platform.event_publication", "platform.flyway_schema_history");
         assertThat(
                         jdbc.queryForList(
                                 "SELECT table_name FROM information_schema.tables WHERE table_schema = ANY(?)"

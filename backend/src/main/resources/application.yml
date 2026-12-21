@@ -3,6 +3,14 @@ spring:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   modulith:
     detection-strategy: explicitly-annotated
+    events:
+      jdbc:
+        schema: platform
+        schema-initialization:
+          enabled: false # Flyway owns platform.event_publication (db/platform).
+      # Single backend instance (ADR-010): replaying unfinished publications on boot is safe.
+      republish-outstanding-events-on-restart: true
+      completion-mode: delete
   application:
     name: bandup-backend
   datasource:
@@ -12,6 +20,14 @@ spring:
   flyway:
     # Migrations run per module schema in ModuleMigrations, not through Boot's single-Flyway setup.
     enabled: false
+
+jobrunr:
+  database:
+    table-prefix: platform. # JobRunr migrates its own tables into the platform schema.
+  background-job-server:
+    enabled: true
+  dashboard:
+    enabled: false # No login; enabled only by the dev profile on localhost.
 
 management:
   health:
