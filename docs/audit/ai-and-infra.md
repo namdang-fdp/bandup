@@ -23,21 +23,22 @@ Năm việc quan trọng nhất:
 4. 🟠 **Không có kiểm tra chất lượng và bảo mật trong CI**: không test backend (đúng 1 test rỗng), frontend chỉ chạy lint + `tsc`, không gitleaks, không Trivy, không hadolint, workflow dùng action cũ (`login-action@v2`, `build-push-action@v4`, `ssh-action@v0.1.7`) và tag `latest` (mục 4).
 5. 🟠 **Compose hiện tại không dùng được trên VPS dùng chung**: Postgres 16 + Redis 7 tự dựng, **Redis mở cổng mà không đặt mật khẩu** (biến `REDIS_PASSWORD` không được lệnh `redis-server` dùng, `compose.yml:20-24`), không giới hạn bộ nhớ, không healthcheck cho backend/frontend, mount khoá CloudFront (mục 4.3).
 
-Tin tốt: gitleaks (bản 8.30.1, cấu hình mặc định) quét cây làm việc và **1065 commit** của bản fork này, **0 phát hiện**; mô hình prompt "JSON có cấu trúc theo tiêu chí + trích câu gốc + gợi ý sửa" dùng lại được; có sẵn dữ liệu và mẫu RoleCue/LiftPing để bắt chước cho sổ chi phí, routing, CI và GitOps (mục 2, 4, 5). Lưu ý: số 1065 là số commit gitleaks quét, còn `git log` đếm 1498 (khác nhau vì gitleaks bỏ commit merge không có diff); kết luận "sạch" chỉ áp dụng cho bản fork này, không nói gì về repo org gốc.
+Tin tốt: gitleaks (bản 8.30.1, cấu hình mặc định) quét cây làm việc và **1065 commit** của bản fork này, **0 phát hiện**; mô hình prompt "JSON có cấu trúc theo tiêu chí + trích câu gốc + gợi ý sửa" dùng lại được; có sẵn dữ liệu và mẫu RoleCue/LiftPing để bắt chước cho sổ chi phí, routing, CI và GitOps (mục 2, 4, 5). Lưu ý: gitleaks báo quét 1065 commit, trong khi `git rev-list --all` đếm 1500 commit (1086 không tính merge); chênh lệch này **chưa được giải thích**, nên không ghi "đã quét toàn bộ lịch sử". Kết luận "sạch" chỉ áp dụng cho các commit gitleaks đã quét trong bản fork này, không nói gì về repo org gốc.
 
 ---
 
 ## 2. Câu 1 — Phần Python nào gộp vào ai-service mới, phần nào bỏ
 
-### 2.1 Hiện trạng: sáu cách gọi Gemini, ba bản chấm Viết, hai bản chấm Nói
+### 2.1 Hiện trạng: bốn cách gọi Gemini ở bảy nơi, ba bản chấm Viết, hai bản chấm Nói
 
 | Nơi | Cách gọi Gemini | Ghi chú |
 |---|---|---|
 | `ai-services/src/gemini_client.py` | REST `generateContent` bằng `requests` | Bản "production", dùng bởi Lambda |
 | `writing_ai/writing_evaluator.py:63`, `speaking_ai/gemini_evaluator.py:62` | REST tự viết, key trong URL | Prototype CLI |
 | `aws-infrastructure/lambda/shared/faiss_helper.py` | REST (embedding) | Nhánh RAG |
-| `flashcard/generator_gemini.py`, `flashcard/rag/` | SDK `google-generativeai`, `langchain-google-genai` | RAG local |
-| `crawler/web_scraping/parser/gemini_enhancement/gemini_client.py` | SDK `google-genai` | Phân loại dạng câu hỏi |
+| `flashcard/generator_gemini.py:8` | SDK `google-generativeai` (theo dòng `import`) | RAG local |
+| `flashcard/rag/` (và bản Lambda `lambda/rag_flashcard/`) | `langchain-google-genai` (theo `requirements.txt`; chưa đọc hết mã) | RAG nhúng vector |
+| `crawler/web_scraping/parser/gemini_enhancement/gemini_client.py:14-15` | SDK `google-genai` (theo dòng `import`) | Phân loại dạng câu hỏi |
 
 Chấm Viết có 3 bản (`writing_ai/writing_evaluator.py` 645 dòng, `ai-services/src/writing_evaluator.py` 233 dòng, `lambda/writing_evaluator/lambda_handler.py` 563 dòng); chấm Nói có 2 bản độc lập (`speaking_ai/` 904+637 dòng và `ai-services/src/speaking_evaluator.py` 949 dòng) cộng bản Lambda 536 dòng. **Bản dùng thật** là `ai-services/src/` qua lớp bọc Lambda; backend gọi **đồng bộ** một URL (`WritingAiEvaluationServiceImpl.java:273-285`, header `x-api-key`), không dùng đường SQS/DynamoDB/`evaluation_status` đã dựng sẵn (không có chỗ nào trong backend poll trạng thái job).
 
@@ -48,7 +49,7 @@ Chấm Viết có 3 bản (`writing_ai/writing_evaluator.py` 645 dòng, `ai-serv
 | **Lớp nhà cung cấp** (`gemini_client.py`) | 🔁 Viết lại trên Foundry, **giữ ý tưởng** | Giữ: retry có backoff, ngắt mạch, bảng model theo tính năng (`:98-111`), thu `usage` mỗi lần gọi. Bỏ: REST Gemini, key trong URL, ngắt mạch dùng chung (xem 2.3). RoleCue gọi Azure Foundry qua endpoint kiểu OpenAI v1, tên *deployment* là tên model; BandUp theo cùng cách để dùng chung kinh nghiệm và để đổi nhà cung cấp bằng cấu hình. |
 | **Sổ chi phí AI** | ➕ Làm mới, theo `ai-cost.md` của RoleCue | Hiện chỉ có log chi phí từng lần (`gemini_client.py:232-234`) và giá cứng trong class (`:117-121`), không lưu. Xem 2.4. |
 | **Chấm Viết** (`ai-services/src/writing_evaluator.py`) | ✏️ Giữ khung, viết lại nội dung | Khung giữ: `Pydantic` request/response, kiểm tra số từ tối thiểu (`:28-29,42-46`), snap điểm về bước 0.5 (`:214-228`), `quoted_examples`. Sửa: điểm thiếu phải **báo lỗi, không điền 6.0**; tiêu chí và thang theo VSTEP; không cache theo `session_id` mà không băm nội dung (xem 2.3). |
-| **Chấm Nói** (`ai-services/src/speaking_evaluator.py`) | 🔁 Thay kiến trúc | Hiện: **một** lần gọi Gemini "audio gốc" vừa chép lời vừa chấm (`gemini_client.py:263-440`). v2 theo spec là chuỗi Azure Speech (nhận giọng + chấm phát âm) → LLM → Azure Speech (đọc). Không có tương đương "audio gốc" trên Foundry cho việc này, và phát âm phải lấy từ Azure chứ không để LLM "nghe". Gần 500/949 dòng là **mã chết** (xem 2.5). |
+| **Chấm Nói** (`ai-services/src/speaking_evaluator.py`) | 🔁 Thay kiến trúc | Hiện: **một** lần gọi Gemini "audio gốc" vừa chép lời vừa chấm (`gemini_client.py:263-440`). v2 theo spec là chuỗi Azure Speech (nhận giọng + chấm phát âm) → LLM → Azure Speech (đọc). Spec đã chọn chuỗi này (mục 4 E3.4, mục 5) và phát âm lấy từ Azure Speech có chấm phát âm, nên đường "audio gốc" không giữ. Khoảng 420/949 dòng là **mã chết** (xem 2.5). |
 | **Bộ đệm** (`cache_manager.py`) | ✏️ Bỏ, thay bằng helper Redis chung | Khoá `eval:{session_id}` không tiền tố `bandup:` (`:49,81`), không băm nội dung; `WritingEvaluator` mặc định không có Redis nên cache **không bao giờ bật** (`ai-services/src/writing_evaluator.py:37`). Phải theo quy ước Redis ở `docs/audit/backend.md` §6.8. |
 | **Validator** (`validators.py`, `schemas.py`) | ✏️ Giữ `schemas.py` làm gốc, bỏ `validators.py` | Schema Pydantic dùng lại được (`CriterionFeedback`, `QuotedExample`, `EvaluationMetadata` có `token_usage`, `estimated_cost`, `prompt_version`, `prompt_hash`: đúng thứ sổ chi phí cần). `validators.py` trùng việc với Pydantic, và đang kiểm theo IELTS 1-9. |
 | **Sinh flashcard** (`ai-services/src/flashcard_generator.py`) | ✏️ Giữ mẫu "chia lô + khoá cache + danh sách loại cho phép" cho E1 | Mẫu chia ngữ cảnh 12.000 ký tự và sinh mỗi lô 5 thẻ (`:46-60,183-215`) dùng được cho "AI bổ sung mục từ" và "bộ chủ đề". Bỏ: tải PDF từ S3 (`boto3`), PyPDF2 (chỉ lấy chữ, không OCR), prompt "IELTS academic coach". |
@@ -65,7 +66,7 @@ Chấm Viết có 3 bản (`writing_ai/writing_evaluator.py` 645 dòng, `ai-serv
 - 🟠 **Điểm bịa khi thiếu**: `evaluation.get("overall_band", 6.0)` và mặc định 6.0 ở từng tiêu chí (`ai-services/src/writing_evaluator.py:84-88`), `_ensure_band` đổi giá trị hỏng thành 6.0 (`:214-218`). Người dùng sẽ thấy "6.0" cho một bài mà mô hình không chấm được. Phải lỗi → job retry → trạng thái thất bại.
 - 🟡 **`maxOutputTokens` 2048** cho đầu ra JSON dài (`gemini_client.py:206`, Nói 4096 ở `:382`): nguy cơ cắt giữa JSON; cách xử lý hiện tại là tìm `{`…`}` bằng `find/rfind` rồi parse (`writing_evaluator.py:171-172`). Dùng structured output (JSON schema) của API + xác nhận bằng Pydantic.
 - 🟡 **Key trong URL + rethrow nguyên thông báo lỗi** (`gemini_client.py:187,350`, `:248-249`): `requests` đưa URL vào thông báo lỗi nên key có thể vào log. Dùng header xác thực.
-- 🟡 **Gọi đồng bộ, `time.sleep` trong retry, `requests` chặn luồng** (`:159-164`): ai-service dùng client bất đồng bộ.
+- 🟡 **Gọi đồng bộ, `time.sleep` trong retry, `requests` chặn luồng** (`:166`): ai-service dùng client bất đồng bộ.
 - ⚪ Thang IELTS rải khắp nơi: "Most candidates score 5.5-7.0. Band 8+ is rare" (`speaking_evaluator.py:504`, `lambda/writing_evaluator/lambda_handler.py:461`) và "most essays fall between 5.0 and 7.5" (`ai-services/src/writing_evaluator.py:157`) là neo điểm của IELTS, sẽ làm lệch điểm VSTEP.
 - ⚪ `evaluation_id`/`session_id` không phải khoá tự nhiên của một bài nộp; ai-service cần `submissionId` do backend cấp để idempotent (job JobRunr có thể chạy lại).
 
@@ -82,7 +83,7 @@ Từ code cũ chỉ giữ ý: `EvaluationMetadata` (`schemas.py:20-35`) và côn
 
 ### 2.5 Mã chết trong bản "production" (`ai-services/src/speaking_evaluator.py`)
 
-Các hàm này chỉ được **định nghĩa một lần**, không nơi nào gọi (đếm bằng `grep -c`): `_transcribe_audio` (`:255`), `_analyze_fluency/_lexical_resource/_grammatical_range` (`:298-418`), `_build_evaluation_prompt` (`:420`), `_parse_gemini_response` (`:508`), các `_calculate_*_band` (`:688-755`); `_load_whisper_model` chỉ được gọi từ mã chết, và `openai-whisper` không có trong `requirements.txt`. `generate_learning_guide` (`:757`) cũng không được Lambda gọi. Tức nhánh "Whisper + chỉ số heuristic → prompt" đã bị bỏ khi chuyển sang audio gốc của Gemini.
+Các hàm sau **chỉ xuất hiện đúng một lần** (dòng `def`) trong file, `evaluate_speaking` không gọi chúng (đếm bằng `grep -c`): `_transcribe_audio` (`:255`), `_analyze_fluency/_lexical_resource/_grammatical_range` (`:298-418`), `_build_evaluation_prompt` (`:420`), `_parse_gemini_response` (`:508`). Nhóm còn lại **chết gián tiếp**: `_create_fallback_evaluation` (`:637`) và các `_calculate_*_band` (`:688-755`) có được gọi, nhưng chỉ từ nhánh chết ở trên; `_load_whisper_model` (`:94`) chỉ được `_transcribe_audio` gọi, và `openai-whisper` không có trong `ai-services/requirements.txt`. `generate_learning_guide` (`:757`) không được Lambda gọi (grep trong `aws-infrastructure/lambda` không thấy). Tổng cộng khoảng 420 dòng (`:94-106`, `:255-542`, `:637-755`) trên 949 dòng. Tức nhánh "Whisper + chỉ số heuristic → prompt" đã bị bỏ khi chuyển sang audio gốc của Gemini.
 
 Nhánh chết này lại **trùng với thiết kế v2**: phiên âm có sẵn → thêm chỉ số (tốc độ nói, số lần ậm ừ, từ nối, tỉ lệ từ vựng, độ dài câu) vào prompt cho LLM chấm. Với Azure Speech, các chỉ số đó đến từ thời điểm từng từ mà Azure trả về (spec E4), nên khung `_build_evaluation_prompt` (`:420-506`) đáng đọc lại khi viết bộ chấm Nói; mã Whisper bỏ hẳn.
 
@@ -101,6 +102,22 @@ ai-service/
 
 Routing theo tác vụ như RoleCue: mỗi tác vụ có `provider:model` + danh sách fallback có thứ tự, bỏ qua nhà cung cấp trả 429 đến hết `Retry-After`, khi tất cả bận trả `AI_SERVICE_BUSY` (backend/JobRunr retry). Khoá chỉ lấy từ env.
 
+### 2.7 Phòng nói live và xác thực: RoleCue làm gì, BandUp có gì để dùng lại
+
+**Phía BandUp: không có gì để dùng lại.** Không có mã WebSocket hay phiên live nào trong phần Python (chấm Nói hiện là một lần gọi đồng bộ trên bản ghi âm đã nộp). Backend có STOMP `/ws` cho phòng học chung (`docs/audit/backend.md` §3.2), không liên quan. Xác thực backend → AI hiện là **một** `x-api-key` dùng chung cho cả ba URL (`WritingAiEvaluationServiceImpl.java:273`, `SpeakingAiEvaluationServiceImpl.java:258`, `FlashCardGenServiceImpl.java:202`; chung biến `API_KEY`, mục 5.2).
+
+**Giao thức RoleCue** (`docs/interview-ws-protocol.md`, v1; đã đọc §1-3 và §6-11; xem mục 9 về phần chưa đọc) cho thấy những điểm đáng bê sang ai-service Python, vì spec (mục 6) đã chọn tham khảo nó:
+
+- **Server làm chủ** trạng thái: server quyết định câu hỏi, có hỏi thêm không, khi nào nghe, khi nào câu trả lời được tính, khi nào kết thúc; client chỉ báo "đã phát xong lượt của giám khảo" và gửi câu trả lời. Đây chính là chỗ cắm "chế độ" (thi thử bám kịch bản / luyện hỏi thêm) mà spec E3.4 yêu cầu: cùng một bộ máy, đổi bộ quyết định "hỏi thêm".
+- **Khung tin** có phiên bản (`v`), `stream` + `seq` tăng đúng 1 để loại tin trùng/cũ; tin `session.sync` mở đầu mỗi kết nối chứa **toàn bộ trạng thái**, nên không cần phát lại tin bị mất.
+- **Idempotent hai lớp**: theo `id` tin nhắn (nhớ 256 lệnh gần nhất) và theo **vị trí** câu trả lời lưu bền trong DB (ràng buộc một lượt cho mỗi `(phiên, vị trí)`), đúng cho cả khi server khởi động lại. Khớp với nhu cầu idempotent của job JobRunr (mục 2.3).
+- **Một socket cho mỗi phiên** (socket mới đóng socket cũ bằng mã `4001`); mã đóng riêng cho từng tình huống (`4000` sai giao thức, `4002` đăng nhập hết hiệu lực, `4003` phiên không nhận câu trả lời); `1008` flood.
+- **Kiểm tra trước khi nâng cấp** bằng HTTP thường: UUID hợp lệ, phiên đăng nhập hợp lệ, **`Origin` nằm trong danh sách** (chống chiếm WebSocket chéo trang), phiên thuộc đúng người; subprotocol có phiên bản (`rolecue.interview.v1`).
+- **Giữ kết nối** `ping` mỗi 25 giây, đóng nếu 60 giây không có khung nào; timeout ghi 10 giây; giới hạn kích thước khung, độ dài ghi âm một câu trả lời, số lỗi giao thức. Điều này trùng điều spec cảnh báo: WebSocket đi qua Cloudflare Tunnel → `core_nginx` phải có ping (cũng áp dụng cho STOMP `/ws` hiện có của phòng học).
+- Câu trả lời nói là **một bản ghi hoàn chỉnh cho mỗi câu** (gửi theo từng chunk ≤256 KiB, giới hạn 4 MiB), server chép lời bằng giao diện `Transcriber` (có `Duration`, lỗi `ErrNoSpeech`), trả **bản nháp** để người học xác nhận/ghi lại; **không ghi log audio hay transcript**. BandUp (nhận giọng Azure Speech) có thể dùng cùng ranh giới này.
+
+**Khác biệt cần chủ dự án chốt (mục 8, D7):** RoleCue xác thực socket bằng **cookie phiên Better Auth**, không có token trong URL, và server kiểm lại đăng nhập mỗi 60 giây (đóng `4002`). Spec BandUp (mục 6) viết khác: trình duyệt nối thẳng ai-service bằng **token ngắn hạn do backend cấp** (backend kiểm phiên và gói). Hai cách đều chạy được; cách của spec cần quy định thời hạn token, việc nó có dùng một lần không, và cách ai-service kiểm lại gói/hết phiên trong lúc đang nói. Cách của RoleCue cần ai-service và Better Auth chung miền cookie.
+
 ---
 
 ## 3. Câu 2 — Prompt và tiêu chí chấm nào dùng lại cho VSTEP
@@ -118,7 +135,7 @@ Routing theo tác vụ như RoleCue: mỗi tác vụ có `provider:model` + danh
 | Cụm "BE REALISTIC: Most candidates score 5.5-7.0…" | 🗑️ Không | Neo điểm IELTS; dùng bài mẫu có điểm (từ sách) để hiệu chỉnh VSTEP (spec mục 11). |
 | Prompt phân loại dạng câu hỏi (`crawler/…/prompt_builder.py`) | ⚪ Tham khảo | Không phải prompt nhập đề. |
 
-Ghi thêm cho BAND-4: **mọi prompt đưa vào file có `prompt_version`** (băm nội dung) để đọc lại điểm theo phiên bản (`EvaluationMetadata` đã có chỗ). Đề nên lưu ngoài code Python, dạng file văn bản có phiên bản, để người review đọc được mà không cần đọc Python.
+Ghi thêm cho BAND-4: **mọi prompt đưa vào file có `prompt_version`** (băm nội dung) để đọc lại điểm theo phiên bản (`EvaluationMetadata` đã có chỗ). Prompt nên lưu ngoài code Python, dạng file văn bản có phiên bản, để người review đọc được mà không cần đọc Python.
 
 ---
 
@@ -136,7 +153,7 @@ Ghi thêm cho BAND-4: **mọi prompt đưa vào file có `prompt_version`** (bă
 | `backend/buildspec-backend.yml`, `frontend/buildspec-frontend.yml` | CodeBuild → ECR → `imagedefinitions.json` | Hardcode account (`:5` mỗi file). Cho CodePipeline/ECS, hết vai trò. |
 | Test | Backend: 1 file (`BandUpApplicationTests.java`, không assert); frontend: không có script test | Không có gì để CI chạy. Dockerfile backend build với `-DskipTests` (`:41`). |
 | Quét bảo mật | Không gitleaks, không Trivy, không hadolint, không audit phụ thuộc, không SBOM | — |
-| Action | `docker/login-action@v2`, `build-push-action@v4`, `setup-buildx@v2`, `ssh-action@v0.1.7`; `bun-version: latest` (`check.yaml:26`); không pin SHA | Chuỗi cung ứng: dùng tag trôi. RoleCue pin theo SHA. |
+| Action | `docker/login-action@v2`, `build-push-action@v4`, `setup-buildx@v2`, `ssh-action@v0.1.7`; `bun-version: latest` (`check.yaml:27`); không pin SHA | Chuỗi cung ứng: dùng tag trôi. RoleCue pin theo SHA. |
 | Cache/đồng thời | Không `concurrency`, không cache | Mỗi push chạy chồng nhau. |
 
 ### 4.2 Image không hợp doco-cd/VPS
@@ -146,14 +163,14 @@ Yêu cầu từ spec (mục 6) và mẫu LiftPing: VPS **chỉ kéo image đã b
 - Chỉ frontend được đẩy lên GHCR; backend đẩy lên Docker Hub cá nhân, `latest`. Chưa có image cho ai-service và service auth.
 - Image không có `HEALTHCHECK` (cả hai Dockerfile) nên compose không biết khi nào sẵn sàng; `depends_on` của frontend không có điều kiện (`compose.yml:63-64`).
 - Backend: không đặt giới hạn heap (`ENTRYPOINT` ở `Dockerfile:96` không có cờ JVM); container có thể bị OOM-kill lẫn các app khác trên VPS khi không có `mem_limit`.
-- Backend chạy root (🔴, xem 1.2). Frontend có `USER nextjs` (`frontend/Dockerfile:31-32`) nhưng lệnh chạy là `bun` image `1.1.26` trong khi build bằng `node:20-bullseye-slim` (`:9`): hai runtime, base image cũ.
+- Backend chạy root (🔴, xem mục 1, ý 2). Frontend có `USER nextjs` (`frontend/Dockerfile:31-32`) nhưng lệnh chạy là `bun` image `1.1.26` trong khi build bằng `node:20-bullseye-slim` (`:9`): hai runtime, base image cũ.
 - Frontend: hai lockfile cùng tồn tại (`bun.lock`, `package-lock.json`); Dockerfile cài bằng bun nhưng build bằng `npm run build`; `NEXT_PUBLIC_BACKEND_URL` đặt trong compose (`:62`) **không có mã nào đọc** (mã đọc `API_URL`/`WS_URL` ở `frontend/src/lib/service/api-url.ts:4,8`); `WS_URL` còn được đọc trong **client component** (`app/room/[id]/chatting-room.tsx:76`, file có `'use client'`), nơi Next chỉ nhúng biến `NEXT_PUBLIC_*` → ở production luôn rơi về địa chỉ localhost. (Thuộc phạm vi BAND-2, ghi ở đây vì liên quan cấu hình build.)
 - Base image backend là `eclipse-temurin:21` (`:12,69`); đích là Java 25 + Spring Boot 4 (`docs/architecture/modules.md`). `mvnw help:evaluate` chạy 2 lần chỉ để đặt tên jar (`:42`), chậm; nên đặt `<finalName>`.
 - Phần tốt giữ lại: nhiều tầng, cache Maven bằng `--mount=type=cache`, giải nén layer Spring Boot, `COPY ./src` chỉ copy mã (nên `.env.backend` không lọt vào image dù `.dockerignore` không chặn nó).
 
 ### 4.3 `compose.yml`
 
-- 🟠 `redis` mở cổng ra host (`:21-22`) và nhận `REDIS_PASSWORD` làm biến môi trường nhưng lệnh khởi động không có `--requirepass` (`:20`): biến không có tác dụng với image Redis → Redis không mật khẩu. Tương tự Postgres mở `5432` (`:4-5`). Trên VPS dùng chung, dùng `core_postgres18`/`core_redis` qua mạng Docker, **không** mở cổng và không tự dựng.
+- 🟠 `redis` mở cổng ra host (`:21-22`) và nhận `REDIS_PASSWORD` làm biến môi trường nhưng lệnh khởi động không có `--requirepass` (`:20`): biến không có tác dụng với image Redis → Redis không mật khẩu. Tương tự Postgres mở `5432` (`:4-5`). Trên VPS dùng chung, dùng `core_postgres18`/`core_redis` qua mạng Docker, **không** mở cổng và không tự dựng; đường vào là Cloudflare Tunnel → `core_nginx` nên service BandUp cũng không cần `ports:` công khai.
 - Postgres `16` (`:3`) so với `core_postgres18` của VPS: khác bản chính.
 - Mount khoá riêng CloudFront từ đường dẫn máy chủ (`:46,48`): hết vai trò khi bỏ CloudFront.
 - Không `mem_limit`, không `restart`, không healthcheck cho backend/frontend, không mạng ngoài.
@@ -186,7 +203,7 @@ Quy tắc cứng: **không có bước nào SSH/ build trên VPS**; PR **không 
 
 ### 4.5 Giới hạn bộ nhớ (đề xuất, chưa đo)
 
-Spec ước tính tổng 1-1,3 GiB; đề xuất `mem_limit` để cùng nhau khoảng 1,3 GiB: backend ~640 MB (`-XX:MaxRAMPercentage=70`), frontend ~192 MB (Next standalone), ai-service ~256 MB (không dùng `librosa`/`torch`/`whisper`, xem 5.3), auth ~192 MB (Bun). **Đây là số ước tính từ loại tiến trình, chưa đo trên image thật** (không build trong audit này). Đo `docker stats` ở lần chạy thật đầu tiên rồi chỉnh.
+Spec ước tính tổng 1-1,3 GiB; đề xuất `mem_limit` để cùng nhau khoảng 1,3 GiB: backend ~640 MB (`-XX:MaxRAMPercentage=70`), frontend ~192 MB (Next standalone), ai-service ~256 MB (không dùng `librosa`/`torch`/`whisper`, xem 2.2 và 2.5), auth ~192 MB (Bun). **Đây là số ước tính từ loại tiến trình, chưa đo trên image thật** (không build trong audit này). Đo `docker stats` ở lần chạy thật đầu tiên rồi chỉnh.
 
 ---
 
@@ -197,7 +214,7 @@ Spec ước tính tổng 1-1,3 GiB; đề xuất `mem_limit` để cùng nhau kh
 - Ba file `.env` ngoài git: `.env` (gốc, cho Compose), `backend/.env.backend`, `frontend/.env.frontend`, mô tả trong `README.md:108-250`. Tên được liệt kê ở README, không có `.env.example` trong repo.
 - Backend đọc **40 biến môi trường** qua `application.properties` (`${...}`): nhóm JWT (4), AWS/S3/CloudFront (10), Google OAuth (3), VNPay (3), SMTP (6), Redis (3), Postgres/JPA (4), URL (2), AI (4: 3 URL + `API_KEY` dùng chung), tên ứng dụng (1) (xem 5.2 để biết số phận từng nhóm).
 - Chặn commit file nhạy cảm chỉ bằng `.gitignore` gốc 4 dòng (`.idea/workspace.xml`, `.env`, `backend/.env.backend`, `frontend/.env.frontend`). 🟡 Đây chính là cách secret từng lọt lịch sử (`docs/audit/backend.md` §3.1).
-- 🟡 **Mẫu bỏ sót**: `backend/.gitignore:6` ghi `keys/*.pem` nhưng Dockerfile (comment) và `.dockerignore` dùng thư mục `key/` (`Dockerfile:83`); `backend/.gitignore:36` dùng `*.env` không khớp `.env.backend` (đuôi là `.backend`); `data-seed/.gitignore` chỉ có `.env`; `frontend/.gitignore:33-34` (`.env*`) là mẫu đúng nhất. Không có `.gitignore` nào cho Python (`__pycache__`, `.venv`, `output/`) hay cho `aws-infrastructure/` (`*.tfstate`, `.terraform/`, `terraform.tfvars`, `build/`). `variables.tf`/`secrets.tf` có khoá Gemini dạng biến Terraform: một `terraform.tfvars` thật dễ bị commit nhầm.
+- 🟡 **Mẫu bỏ sót**: `backend/.gitignore:6` ghi `keys/*.pem` nhưng dòng comment trong Dockerfile dùng thư mục `key/` (`Dockerfile:83`) và `.dockerignore` không chặn khoá; `backend/.gitignore:36` dùng `*.env` không khớp `.env.backend` (đuôi là `.backend`); `data-seed/.gitignore` chỉ có `.env`; `frontend/.gitignore:33-34` (`.env*`) là mẫu đúng nhất. Không có `.gitignore` nào cho Python (`__pycache__`, `.venv`, `output/`) hay cho `aws-infrastructure/` (`*.tfstate`, `.terraform/`, `terraform.tfvars`, `build/`). `variables.tf`/`secrets.tf` có khoá Gemini dạng biến Terraform: một `terraform.tfvars` thật dễ bị commit nhầm.
 - `compose.yml` đưa mật khẩu qua biến môi trường thường (`:7-8,41-42`); `README.md` dùng mật khẩu mặc định yếu cho Postgres làm ví dụ.
 - Giá trị mặc định có sẵn trong code (không phải secret thật nhưng là rủi ro): `data-seed/seed.ts:9-11` có chuỗi kết nối với mật khẩu dev; `frontend/src/lib/service/api-url.ts:4,8` rơi về localhost khi thiếu biến (không báo lỗi khi cấu hình sai trên production).
 - Phía AWS cũ: khoá Gemini nằm trong Secrets Manager qua biến Terraform (`aws-infrastructure/terraform/secrets.tf`), Lambda đọc qua `shared/secrets_helper.py` có cache. Đó là mô hình tốt, nhưng gắn với AWS: sẽ bỏ cùng Lambda.
@@ -262,7 +279,7 @@ Toàn bộ thư mục giữ nguyên; **chỉ thêm** (đề xuất, mức nhỏ)
 
 | Đường dẫn | Quyết định | Lý do |
 |---|---|---|
-| `crawler/web_scraping/parser/` (16,2 nghìn dòng, kể cả `gemini_enhancement/` 5 nghìn dòng) | 🗑️ Xoá | Cào một trang luyện thi bên thứ ba (`url_generator.py:18`), phụ thuộc Gemini + Firecrawl, chạy trên Windows; backend đã định gỡ công cụ crawl (`docs/audit/backend.md` §2 #5); spec v2: "không crawl". Công cụ nhập đề của E2 viết mới. |
+| `crawler/web_scraping/parser/` (16,2 nghìn dòng, kể cả `gemini_enhancement/` 5 nghìn dòng) | 🗑️ Xoá | Cào một trang luyện thi bên thứ ba (`url_generator.py:18`), phụ thuộc Gemini, khai báo thêm Firecrawl trong `requirements.txt` (không thấy dùng trong `parser/*.py`), chạy trên Windows; backend đã định gỡ công cụ crawl (`docs/audit/backend.md` §2 #5); spec v2: "không crawl". Công cụ nhập đề của E2 viết mới. |
 | `crawler/web_scraping/IELTS_PROCESSING_COMPLETE_GUIDE.md`, `requirements.txt` | 🗑️ Xoá | Hướng dẫn riêng của công cụ trên, đường dẫn ổ `e:\`. |
 | `crawler/test_viewer/` | 🗑️ Xoá | Trình xem Flask cho JSON crawler, có `start.bat`. |
 | `crawler/web_scraping/parsed/` (10 file, 472 KB) và `parsed_enhanced/` (10 file, 504 KB) | ➡️ **Chuyển ra khỏi repo public** (kho riêng của chủ dự án) | Xem 6.3.1: nội dung bên thứ ba, chưa có cấu trúc câu hỏi; spec ghi "còn dùng để nhập lại IELTS sau". |
@@ -271,7 +288,7 @@ Toàn bộ thư mục giữ nguyên; **chỉ thêm** (đề xuất, mức nhỏ)
 #### 6.3.1 Dữ liệu crawler: còn dùng được không (đo trên 20 file)
 
 - Mỗi file là một đề Đọc IELTS: 3 đoạn văn (HTML) + 40 đáp án = 10 đề × 3 đoạn × 40 đáp án ở **cả hai** thư mục (đo bằng script đọc JSON, không có đề thiếu đáp án).
-- Trường: `passages[]` (HTML), `answers.passage{1-3}` (`html`, `answers[]`), `metadata`; `parsed_enhanced` thêm `questionTypes` (40 mã loại câu/đề). **Không có trường `questions` có cấu trúc**: câu hỏi nằm lẫn trong HTML của đoạn văn (cả 10 đề đều có markup câu hỏi trong `content`). Muốn nhập vào `Question` phải tách thêm một lần nữa (công cụ nhập đề E2 làm việc này).
+- Trường: `passages[]` (HTML), `answers.passage{1-3}` (`html`, `answers[]`), `metadata`; `parsed_enhanced` thêm `questionTypes` (40 mã loại câu/đề). **Không có trường `questions` có cấu trúc.** Script tìm dấu hiệu câu hỏi (thẻ `<input` hoặc chữ "Questions N") trong `content` thấy ở **10/30 đoạn** (mỗi đề đúng một đoạn); câu hỏi của 20 đoạn còn lại nằm ở đâu thì chưa xác định (có thể trong `answers.*.html`, chưa kiểm). Nên muốn nhập vào `Question` phải tách thêm một lần nữa (công cụ nhập đề E2 làm việc này).
 - Nhiễm quảng cáo: 4/10 file `parsed` còn ảnh từ máy chủ quảng cáo (`ad.plus`); `parsed_enhanced` đã lọc gần hết, còn 2 file trỏ ảnh về trang nguồn.
 - Chỉ có **Đọc IELTS** (không có Nghe/Nói/Viết đã cào xong dù hướng dẫn nói 111/50/50/24 đề); không có audio.
 - 🟠 **Vấn đề bản quyền**: đây là nội dung cào từ một trang luyện thi, commit vào repo **public**; trong khi spec mục 3 ghi "không crawl" và "đề từ sách/cộng đồng chỉ dùng riêng". Cần chủ dự án quyết định (mục 8, D5). Gỡ khỏi cây không xoá khỏi lịch sử.
@@ -323,6 +340,8 @@ Toàn bộ thư mục giữ nguyên; **chỉ thêm** (đề xuất, mức nhỏ)
 | D4 | Có xoá `ai-services/` khi chuyển, chấp nhận Lambda cũ (trong `aws-infrastructure/`) không còn build được? | Có: đã là lịch sử (spec). |
 | D5 | JSON Đọc IELTS cào từ trang bên thứ ba và mp3 Nói mẫu: gỡ khỏi repo public? Gỡ khỏi cây không xoá khỏi lịch sử, muốn xoá hẳn phải viết lại lịch sử (repo vừa được làm sạch một lần). | Gỡ khỏi cây ngay; lưu bản cần dùng ở kho riêng; không cào lại. |
 | D6 | Mức chặn của Trivy: HIGH/CRITICAL chặn hay chỉ báo cáo ở giai đoạn đầu? | Misconfig+secret chặn, lỗ hổng chỉ báo cáo (như RoleCue) rồi siết dần. |
+| D7 | Xác thực phòng nói live: **token ngắn hạn do backend cấp** (spec mục 6) hay **cookie phiên Better Auth** như RoleCue (2.7)? | Quyết ở BAND-4; nếu giữ token: một lần dùng, hết hạn ngắn, ai-service kiểm lại gói theo chu kỳ. |
+| D8 | Tắt hai workflow hiện có ngay (`check.yaml`, `deploy.yaml`) cho tới khi có CI mới? Mục 1 ý 1 chỉ đúng nếu Actions đang bật và các secret deploy còn hiệu lực (chưa kiểm). | Tắt (vô hiệu hoá Actions trên fork hoặc xoá hai file) trước, viết CI mới sau. |
 
 ---
 
@@ -332,7 +351,9 @@ Toàn bộ thư mục giữ nguyên; **chỉ thêm** (đề xuất, mức nhỏ)
 - **doco-cd và VPS**: chưa đọc tài liệu doco-cd; chưa thấy cấu hình `opengym`; chưa xác nhận phiên bản Redis/pgvector có trên `core_*`, cấu hình mạng `infrastructure` dùng chung, hay chỗ đặt khoá giải mã. Mẫu lấy từ repo deploy của LiftPing.
 - **Tiêu chí chấm Viết VSTEP và trọng số**: chưa có nguồn; không điền.
 - **Chi phí Foundry/Azure Speech** thực tế: dựa vào ước tính của spec (mục 5) và số hạn mức F0 từ `ai-cost.md` của RoleCue (ghi tại ngày 2026-12-10), chưa kiểm với hợp đồng/deployment của BandUp.
-- **RoleCue**: bản đang đọc **lùi 28 commit** so với nhánh gốc của nó (checkout cục bộ), nên tài liệu có thể đã đổi; chỉ đọc cấu hình routing trong `.env.example` và tiêu đề kiểu dữ liệu của `config/ai.go`, **chưa** đọc mã provider/fallback chi tiết và chưa đọc `auth/` (Better Auth) ngoài README; kiến trúc xác minh phiên của Spring/ai-service vẫn là mục để ngỏ ở spec mục 10.
+- **RoleCue**: bản đang đọc **lùi 28 commit** so với nhánh gốc của nó (checkout cục bộ), nên tài liệu có thể đã đổi. Đã đọc: `ai-cost.md` (đủ), `interview-ws-protocol.md` (**khoảng 330/795 dòng**: §1-3 là kết nối, khung tin, trạng thái; §6-11 là giới hạn, mã đóng, kết nối lại, ranh giới STT, cấu hình, socket nghe), `ci.yml` (đủ phần ci + publish), `secret-scan-history.yml`, `.gitleaks.toml`. **Chưa đọc**: §4-5 của giao thức (lược đồ từng loại tin, hỏi thêm, câu hỏi ngược), mã engine/hub bằng Go, mã provider/fallback chi tiết (chỉ đọc chú thích routing trong `.env.example` và tên kiểu trong `config/ai.go`), và `auth/` (Better Auth) ngoài README đầu trang. Cách Spring/ai-service xác minh phiên vẫn là mục để ngỏ ở spec mục 10.
+- **Chạy CI cũ**: chưa kiểm fork có bật GitHub Actions hay còn secret `DOCKER_*`/`SERVER_*`; kết luận 🔴 ở mục 1 ý 1 dựa trên nội dung file workflow, không dựa trên lịch sử chạy. Cũng chưa kiểm namespace GHCR hardcode trong `deploy.yaml:43-44` (thuộc org cũ) còn quyền ghi hay không.
+- **Cloudflare Tunnel → `core_nginx`**: không có cấu hình nào trên máy audit; chỉ có phần liên quan WebSocket ở 2.7 (ping giữ kết nối) và `compose` bỏ cổng công khai (4.3).
 - **PayOS**: biến cấu hình không nằm trong `application.properties`; chưa tìm nơi nạp.
 - **`gitleaks`**: chỉ quét bản fork này với cấu hình mặc định (không có `.gitleaks.toml`); chưa quét repo org gốc; chưa quét ảnh/Docker layer.
 - Phần **frontend** (cả Dockerfile) chỉ đọc ở mức hạ tầng; nội dung thuộc BAND-2.
