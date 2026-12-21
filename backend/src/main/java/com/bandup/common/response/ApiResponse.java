@@ -1,6 +1,7 @@
 package com.bandup.common.response;
 
 import com.bandup.common.exception.ErrorCode;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)

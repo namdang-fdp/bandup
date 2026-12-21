@@ -1,2 +1,4 @@
-@org.springframework.modulith.ApplicationModule(id = "billing")
+@ApplicationModule(id = "billing")
 package com.bandup.modules.billing;
+
+import org.springframework.modulith.ApplicationModule;

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+    "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+    "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Only the rules Spotless cannot enforce. Formatting, import order and unused imports
+  belong to Spotless (run `sh mvnw spotless:apply`).
+-->
+<module name="Checker">
+  <property name="severity" value="error"/>
+  <property name="charset" value="UTF-8"/>
+  <module name="SuppressionFilter">
+    <property name="file" value="${checkstyle.suppressions.file}"/>
+  </module>
+  <module name="TreeWalker">
+    <module name="AvoidStarImport"/>
+    <!-- Import the type instead of spelling out a fully qualified name in code. -->
+    <module name="RegexpSinglelineJava">
+      <!-- The swagger ApiResponse annotation clashes with com.bandup.common.response.ApiResponse,
+           and Java has no import aliases, so that one name stays qualified. -->
+      <property name="format"
+                value="^(?!\s*(import|package)\s).*\b(?!io\.swagger\.v3\.oas\.annotations\.responses\.ApiResponse\b)(java|javax|jakarta|org|com|io|lombok|net|tools)\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*\.[A-Z]"/>
+      <property name="ignoreComments" value="true"/>
+      <property name="message"
+                value="Import the type instead of using its fully qualified name."/>
+    </module>
+  </module>
+</module>

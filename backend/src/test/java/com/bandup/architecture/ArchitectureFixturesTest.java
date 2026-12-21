@@ -2,9 +2,6 @@ package com.bandup.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.tngtech.archunit.base.DescribedPredicate;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -16,6 +13,9 @@ import java.util.List;
 import java.util.Set;
 
 import javax.tools.ToolProvider;
+
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
 
 // Compile outside the application classpath so intentional violations cannot pollute Modulith.
 class ArchitectureFixturesTest {
@@ -171,14 +171,13 @@ class ArchitectureFixturesTest {
             assertThat(report.getDetails())
                     .as(example.toString())
                     .isNotEmpty()
-                    .allSatisfy(
-                            detail ->
-                                    assertThat(detail)
-                                            .startsWith(example.bad + " must ")
-                                            .contains(
-                                                    rule.getDescription()
-                                                            .split(", because")[0]
-                                                            .replace("classes should ", "")));
+                    .allSatisfy(detail ->
+                            assertThat(detail)
+                                    .startsWith(example.bad + " must ")
+                                    .contains(
+                                            rule.getDescription()
+                                                    .split(", because")[0]
+                                                    .replace("classes should ", "")));
         }
     }
 }

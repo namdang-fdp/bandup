@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+  <!-- ArchUnit predicates and generated fixture sources name classes in string literals on purpose. -->
+  <suppress checks="RegexpSinglelineJava" files="[\\/]architecture[\\/]"/>
+</suppressions>

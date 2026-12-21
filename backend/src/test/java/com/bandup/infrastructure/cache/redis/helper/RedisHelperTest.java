@@ -1,15 +1,20 @@
 package com.bandup.infrastructure.cache.redis.helper;
 
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
-import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
+
+import java.time.Duration;
 
 class RedisHelperTest {
     private final StringRedisTemplate redis = mock(StringRedisTemplate.class);
@@ -26,7 +31,10 @@ class RedisHelperTest {
 
     @Test
     void missingOrUnusableExpiry() {
-        for (var ttl : new Duration[] {null, Duration.ZERO, Duration.ofSeconds(-1), Duration.ofNanos(999999)}) {
+        for (var ttl :
+                new Duration[] {
+                    null, Duration.ZERO, Duration.ofSeconds(-1), Duration.ofNanos(999999)
+                }) {
             assertThatIllegalArgumentException()
                     .isThrownBy(() -> helper.put("bandup:key", "value", ttl));
         }
@@ -36,7 +44,7 @@ class RedisHelperTest {
     @Test
     void writesWithExpiryInOneCall() {
         @SuppressWarnings("unchecked")
-        ValueOperations<String,String> values = mock(ValueOperations.class);
+        ValueOperations<String, String> values = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(values);
         helper.put("bandup:key", "value", Duration.ofMillis(1));
         verify(redis).opsForValue();

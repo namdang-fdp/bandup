@@ -3,16 +3,19 @@ package com.bandup.database;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.infrastructure.database.ModuleMigrations;
-import java.sql.Connection;
-import java.sql.SQLException;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Connection;
+import java.sql.SQLException;
+
 /**
- * One representative case per kind of constraint in V1 (enum CHECK, numeric CHECK, cross-column CHECK,
- * UNIQUE, partial and expression UNIQUE, NULLS NOT DISTINCT). Foreign keys are switched off for the
- * session so rows can be inserted without building their parents. 23514 = CHECK, 23505 = UNIQUE.
+ * One representative case per kind of constraint in V1 (enum CHECK, numeric CHECK, cross-column
+ * CHECK, UNIQUE, partial and expression UNIQUE, NULLS NOT DISTINCT). Foreign keys are switched off
+ * for the session so rows can be inserted without building their parents. 23514 = CHECK, 23505 =
+ * UNIQUE.
  */
 class ConstraintsTest {
 
@@ -49,23 +52,56 @@ class ConstraintsTest {
 
     private static String plan(String code, String period, long price) {
         return "INSERT INTO billing.plan (id, code, name, price_vnd, period, is_active, created_at, updated_at)"
-                + " VALUES (gen_random_uuid(), '" + code + "', 'n', " + price + ", '" + period + "', true, " + NOW + ", " + NOW + ")";
+                + " VALUES (gen_random_uuid(), '"
+                + code
+                + "', 'n', "
+                + price
+                + ", '"
+                + period
+                + "', true, "
+                + NOW
+                + ", "
+                + NOW
+                + ")";
     }
 
     private static String subscription(String user, String status, String startsAt, String endsAt) {
         return "INSERT INTO billing.subscription (id, user_id, plan_id, status, source, starts_at, ends_at, created_at, updated_at)"
-                + " VALUES (gen_random_uuid(), " + user + ", gen_random_uuid(), '" + status + "', 'PAYMENT', "
-                + startsAt + ", " + endsAt + ", " + NOW + ", " + NOW + ")";
+                + " VALUES (gen_random_uuid(), "
+                + user
+                + ", gen_random_uuid(), '"
+                + status
+                + "', 'PAYMENT', "
+                + startsAt
+                + ", "
+                + endsAt
+                + ", "
+                + NOW
+                + ", "
+                + NOW
+                + ")";
     }
 
     private static String friendship(String requester, String addressee) {
         return "INSERT INTO community.friendship (id, requester_id, addressee_id, status, requested_at)"
-                + " VALUES (gen_random_uuid(), " + requester + ", " + addressee + ", 'PENDING', " + NOW + ")";
+                + " VALUES (gen_random_uuid(), "
+                + requester
+                + ", "
+                + addressee
+                + ", 'PENDING', "
+                + NOW
+                + ")";
     }
 
     private static String score(String policy) {
         return "INSERT INTO practice.score_result (id, attempt_id, scoring_policy, scaled_score, scale, is_estimate, computed_at)"
-                + " VALUES (gen_random_uuid(), " + U1 + ", '" + policy + "', 5, 'IELTS_BAND_9', false, " + NOW + ")";
+                + " VALUES (gen_random_uuid(), "
+                + U1
+                + ", '"
+                + policy
+                + "', 5, 'IELTS_BAND_9', false, "
+                + NOW
+                + ")";
     }
 
     @Test
@@ -81,7 +117,8 @@ class ConstraintsTest {
 
     @Test
     void crossColumnCheckRejectsASubscriptionThatEndsBeforeItStarts() {
-        assertThat(run(subscription(U1, "EXPIRED", "'2026-02-01'", "'2026-01-01'"))).isEqualTo(CHECK);
+        assertThat(run(subscription(U1, "EXPIRED", "'2026-02-01'", "'2026-01-01'")))
+                .isEqualTo(CHECK);
     }
 
     @Test

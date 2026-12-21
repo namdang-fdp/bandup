@@ -1,9 +1,10 @@
 package com.bandup.database;
 
-import javax.sql.DataSource;
 import org.postgresql.ds.PGSimpleDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.PostgreSQLContainer;
+
+import javax.sql.DataSource;
 
 /** One shared Postgres 18 for the whole test run. */
 public final class PostgresTestBase {
@@ -25,7 +26,8 @@ public final class PostgresTestBase {
 
     /** A fresh, empty database inside the shared container; Flyway creates the schemas. */
     public static DataSource freshDatabase(String name) throws Exception {
-        try (var c = admin(POSTGRES.getDatabaseName()).getConnection(); var s = c.createStatement()) {
+        try (var c = admin(POSTGRES.getDatabaseName()).getConnection();
+                var s = c.createStatement()) {
             s.execute("DROP DATABASE IF EXISTS " + name + " WITH (FORCE)");
             s.execute("CREATE DATABASE " + name);
         }

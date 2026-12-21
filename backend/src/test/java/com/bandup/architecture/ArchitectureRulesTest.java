@@ -2,14 +2,6 @@ package com.bandup.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 
-import com.tngtech.archunit.core.domain.JavaClass;
-import com.tngtech.archunit.core.importer.ClassFileImporter;
-import com.tngtech.archunit.core.importer.ImportOption;
-import com.tngtech.archunit.lang.ArchCondition;
-import com.tngtech.archunit.lang.ArchRule;
-import com.tngtech.archunit.lang.ConditionEvents;
-import com.tngtech.archunit.lang.SimpleConditionEvent;
-
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -17,6 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchCondition;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 
 class ArchitectureRulesTest {
     private static final String ROOT = "com.bandup.modules.";
@@ -135,12 +135,11 @@ class ArchitectureRulesTest {
         boolean listener =
                 name.endsWith("Listener")
                         || c.getMethods().stream()
-                                .anyMatch(
-                                        m ->
-                                                m.isAnnotatedWith(
-                                                                "org.springframework.modulith.events.ApplicationModuleListener")
-                                                        || m.isAnnotatedWith(
-                                                                "org.springframework.context.event.EventListener"));
+                                .anyMatch(m ->
+                                        m.isAnnotatedWith(
+                                                        "org.springframework.modulith.events.ApplicationModuleListener")
+                                                || m.isAnnotatedWith(
+                                                        "org.springframework.context.event.EventListener"));
         boolean job =
                 name.endsWith("Job")
                         || c.getMethods().stream()
@@ -206,17 +205,15 @@ class ArchitectureRulesTest {
                             "HTTP must not implement business logic",
                             (c, f, all) ->
                                     !f.in("controller")
-                                            || all.test(
-                                                    t -> {
-                                                        var d = Location.of(t);
-                                                        return !entity(t)
-                                                                && !d.in(
-                                                                        "com.bandup.infrastructure")
-                                                                && (!d.business()
-                                                                        || d.in("dto")
-                                                                        || d.role.equals("service")
-                                                                                && t.isInterface());
-                                                    })),
+                                            || all.test(t -> {
+                                                var d = Location.of(t);
+                                                return !entity(t)
+                                                        && !d.in("com.bandup.infrastructure")
+                                                        && (!d.business()
+                                                                || d.in("dto")
+                                                                || d.role.equals("service")
+                                                                        && t.isInterface());
+                                            })),
                     rule(
                             "exclude entities from contracts",
                             "persistence must stay internal",
@@ -227,15 +224,14 @@ class ArchitectureRulesTest {
                             "restrict repository access to local implementations and jobs",
                             "writes belong to the owning slice",
                             (c, f, all) ->
-                                    all.test(
-                                            t -> {
-                                                var d = Location.of(t);
-                                                return !d.in("repository")
-                                                        || f.module.equals(d.module)
-                                                                && f.slice.equals(d.slice)
-                                                                && (f.role.equals("service.impl")
-                                                                        || f.role.equals("job"));
-                                            })),
+                                    all.test(t -> {
+                                        var d = Location.of(t);
+                                        return !d.in("repository")
+                                                || f.module.equals(d.module)
+                                                        && f.slice.equals(d.slice)
+                                                        && (f.role.equals("service.impl")
+                                                                || f.role.equals("job"));
+                                    })),
                     rule(
                             "place listeners, jobs and mappers by role",
                             "entry points must be discoverable",
@@ -256,10 +252,9 @@ class ArchitectureRulesTest {
                                             || f.role.equals("mapper")
                                                     && c.getSimpleName().endsWith("MapperImpl")
                                                     && c.getRawInterfaces().stream()
-                                                            .anyMatch(
-                                                                    i ->
-                                                                            i.isAnnotatedWith(
-                                                                                    "org.mapstruct.Mapper"))),
+                                                            .anyMatch(i ->
+                                                                    i.isAnnotatedWith(
+                                                                            "org.mapstruct.Mapper"))),
                     rule(
                             "keep shared code independent",
                             "common and infrastructure cannot depend on business modules",

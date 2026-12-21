@@ -1,2 +1,4 @@
-@org.springframework.modulith.ApplicationModule(id = "vocabulary")
+@ApplicationModule(id = "vocabulary")
 package com.bandup.modules.vocabulary;
+
+import org.springframework.modulith.ApplicationModule;
