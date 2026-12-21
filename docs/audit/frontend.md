@@ -133,7 +133,7 @@ Khi Better Auth vào:
 | Thành phần | Xử lý |
 |---|---|
 | `svc/auth/api.ts` (login, register, OTP, quên/đặt lại mật khẩu, refresh, logout) | **Thay** bằng `authClient` của Better Auth + `useSession`; xoá `useRefreshToken`, `AutoRefeshToken` |
-| `useUser` + `localStorage['user']` | **Thay** bằng `useSession` + hook `useMe` gọi `GET /me` (người dùng nghiệp vụ: `user_account` + `learner_profile`) |
+| `useUser` + `localStorage['user']` | **Thay** bằng `useSession` + hook `useMe` gọi `GET /me` (người dùng nghiệp vụ: `app_user` + `learner_profile`) |
 | Form đăng nhập/đăng ký/OTP (`…/app/auth/**`) | **Đập** phần giao diện; **giữ** schema zod (`svc/auth/type.ts`: mật khẩu ≥6 ký tự, hoa/thường/số/ký tự đặc biệt) sau khi chuyển thông điệp sang khoá i18n |
 | `useRegisterProfile` (ngày sinh `dd-MM-yyyy`, địa chỉ, SĐT, giới tính) | **Đập**: `learner_profile` v2 là `target_exam`, `target_level`, `exam_date`, `ui_locale`, `explanation_locale`, `timezone` (mô hình DB v2) |
 | `User` (`svc/account/type.ts`) | **Thay**: avatar theo `avatar_key` (không còn `cloudFrontUrl`), không `role: string` |
@@ -219,7 +219,7 @@ Quy ước: **Giữ** = dùng nguyên, **Sửa** = giữ logic và hình dạng,
 | `index.ts` (`fetchWrapper`, `deserialize`, `throwIfError`, `buildParams`, `Pagination`) | 69 | **Sửa** (giữ vai trò cổng duy nhất) | Envelope `{success,data,meta}`/`{success:false,error:{code,…}}`; `Pagination` → `meta`; xử lý 401; ném `ApiError extends Error` có `code`; bỏ `parseBoolean` |
 | `api-url.ts` | 9 | **Thay** | Bỏ Server Action; đường dẫn tương đối `/api/v1` hoặc biến `NEXT_PUBLIC_*` (mục 3.4) |
 | `auth/` | 433 | **Thay** | Better Auth (mục 3.6). Chỉ giữ ý tưởng schema mật khẩu |
-| `account/` | 121 | **Sửa** | `GET /me` (`user_account` + `learner_profile`); avatar theo `avatar_key`; bỏ cache `localStorage` |
+| `account/` | 121 | **Sửa** | `GET /me` (`app_user` + `learner_profile`); avatar theo `avatar_key`; bỏ cache `localStorage` |
 | `attempt/` | 741 | **Sửa (giữ logic)** | Luồng create attempt → section → submit → chấm giữ; điểm chuyển sang trường trung tính; bỏ `toast`/`router`/`localStorage`; sửa N+1; chấm AI chạy theo job (frontend theo dõi trạng thái, backend BAND-1 3.3) |
 | `test/` + `test/question/` + `test/section/` | 68+386+31 | **Sửa** | Mô hình đề v2 có tầng `question_group` (`test → section → question_group → question`); kiểu theo `exam_type`; bỏ `correctAnswer` khỏi kiểu câu hỏi khi làm bài |
 | `dictation/` | 464 | **Sửa** | Tách tên khỏi "danh sách đề"; chạy trên audio VSTEP Nghe (spec dòng 126) |
