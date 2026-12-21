@@ -21,7 +21,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.constraints.Min;
 
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
@@ -192,8 +194,9 @@ class ApiContractTest {
     @Tag(name = "Contract")
     @SecurityScheme(name = "fixture", type = SecuritySchemeType.HTTP, scheme = "basic")
     @RequiredArgsConstructor
+    @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
     static class SampleController {
-        private final SampleMapper sampleMapper;
+        SampleMapper sampleMapper;
 
         @GetMapping("/contract")
         @PreAuthorize("hasRole('READER')")

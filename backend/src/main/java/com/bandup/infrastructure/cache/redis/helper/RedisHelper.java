@@ -1,6 +1,8 @@
 package com.bandup.infrastructure.cache.redis.helper;
 
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -9,9 +11,10 @@ import java.time.Duration;
 
 @Component
 @RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public final class RedisHelper {
     private static final String PREFIX = "bandup:";
-    private final StringRedisTemplate redis;
+    StringRedisTemplate redis;
 
     public void put(String key, String value, Duration ttl) {
         if (key == null || !key.startsWith(PREFIX) || key.substring(PREFIX.length()).isBlank()) {

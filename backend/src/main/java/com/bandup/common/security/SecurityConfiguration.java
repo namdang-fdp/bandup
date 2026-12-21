@@ -5,7 +5,9 @@ import com.bandup.common.response.ApiResponse;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,8 +24,9 @@ import java.io.IOException;
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SecurityConfiguration {
-    private final ObjectMapper mapper;
+    ObjectMapper mapper;
 
     @Bean
     SecurityFilterChain defaults(HttpSecurity http) throws Exception {
