@@ -30,7 +30,7 @@ public final class ModuleMigrations {
         if (seed) {
             for (String module : MODULES) {
                 if (hasLocation(SEED_ROOT + "/" + module)) {
-                    run(flyway(dataSource, module, SEED_ROOT + "/" + module, SEED_HISTORY_TABLE), module);
+                    run(seedFlyway(dataSource, module), module);
                 }
             }
         }
@@ -46,6 +46,18 @@ public final class ModuleMigrations {
                 .createSchemas(false) // provisioning creates schemas; a missing one must stop startup
                 .cleanDisabled(true)
                 .validateOnMigrate(true)
+                .load();
+    }
+
+    /**
+     * The seed has its own history table in a schema that is already populated, so Flyway needs a baseline
+     * row (version 0) to accept it; V1 of the seed still runs.
+     */
+    public static Flyway seedFlyway(DataSource dataSource, String module) {
+        return Flyway.configure()
+                .configuration(flyway(dataSource, module, SEED_ROOT + "/" + module, SEED_HISTORY_TABLE).getConfiguration())
+                .baselineOnMigrate(true)
+                .baselineVersion("0")
                 .load();
     }
 
