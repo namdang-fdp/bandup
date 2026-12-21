@@ -11,6 +11,11 @@ spring:
       # Single backend instance (ADR-010): replaying unfinished publications on boot is safe.
       republish-outstanding-events-on-restart: true
       completion-mode: delete
+      # Rows stuck mid-flight while the app runs turn FAILED, so PublicationResubmitJob retries them.
+      staleness:
+        published: PT10M
+        processing: PT10M
+        resubmitted: PT10M
   application:
     name: bandup-backend
   datasource:

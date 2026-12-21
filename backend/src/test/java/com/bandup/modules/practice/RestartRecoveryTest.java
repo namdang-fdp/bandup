@@ -49,6 +49,8 @@ class RestartRecoveryTest {
                                                     + " WHERE completion_date IS NULL",
                                             Integer.class)
                                     == 1);
+            // A killed process leaves the row mid-flight rather than FAILED; replay must cover it.
+            jdbc.update("UPDATE platform.event_publication SET status = 'PROCESSING'");
         }
         FixtureTaskListener.CRASH_AFTER_ENQUEUE.set(false);
 
