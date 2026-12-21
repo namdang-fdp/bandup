@@ -1,0 +1,25 @@
+meta {
+  name: Anonymous
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/contract
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP and JSON", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getHeader("content-type")).to.contain("application/json");
+  });
+  test("Contract", function () {
+    const body = res.getBody();
+    expect(body.success).to.equal(false);
+    expect(body).not.to.have.property("data");
+    expect(body.error.code).to.equal("UNAUTHORIZED");
+    expect(body.error.message).to.be.a("string").and.not.empty;
+  });
+}

@@ -1,8 +1,15 @@
 spring:
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  modulith:
+    detection-strategy: explicitly-annotated
   application:
     name: bandup-backend
 
 management:
+  health:
+    redis:
+      enabled: false # No mandatory Redis consumers yet.
   endpoints:
     web:
       exposure:
@@ -10,3 +17,7 @@ management:
   endpoint:
     health:
       show-details: never
+
+springdoc:
+  api-docs:
+    enabled: false

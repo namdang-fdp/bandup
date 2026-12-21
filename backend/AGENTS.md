@@ -6,6 +6,12 @@ Under com.bandup.modules.<module> declare package-info.java, expose api/ interfa
 
 Call lower layers synchronously via API only. Coordinate peers and upward flows with durable events and idempotent @ApplicationModuleListener handlers after commit. Keep transactions local. Use JobRunr for retryable work outside request transactions. Use Flyway per schema and ID references across modules. Never enable automatic DDL updates.
 
+## Lombok and constructor injection
+
+- For stateless controllers, service implementations, infrastructure adapters, helpers, event listeners, jobs and policies with injected dependencies, put `@RequiredArgsConstructor` and `@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)` on the class. Declare dependencies without repeating `private final`. Keep explicit constructors when validation or custom initialization is required.
+- Use the same convention on configuration classes when all instance fields are immutable dependencies. Keep field defaults local to each class. Do not enable project-wide defaults in `lombok.config`.
+- Avoid both annotations on JPA entities. Use Java records for DTOs, requests, responses and public events.
+
 ## Architecture tests
 
 Run ApplicationModules.of(...).verify() and assert discovery of all nine modules. Give each ArchUnit rule a because(...) clause.

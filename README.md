@@ -68,4 +68,6 @@ cd backend
 curl localhost:8080/actuator/health
 ```
 
+See the [Bruno contract checks](backend/bruno/README.md) for the test-only v1 endpoint and OpenAPI document.
+
 The rest of the stack is not runnable yet.
