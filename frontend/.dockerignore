@@ -1,6 +1,7 @@
 .git
 node_modules
-.next/cache
+.next
 *.log
 Dockerfile
 docker-compose.yml
+.env*

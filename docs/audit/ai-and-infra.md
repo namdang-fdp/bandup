@@ -256,7 +256,7 @@ Spec ước tính tổng 1-1,3 GiB; đề xuất `mem_limit` để cùng nhau kh
 
 ## 6. Câu 3 — Danh sách dọn dẹp repo
 
-Quy tắc: **mỗi dòng đúng một quyết định**. 🗑️ xoá khỏi cây (lịch sử git vẫn giữ); 📦 giữ nguyên làm lịch sử (spec quyết định chỉ cho `aws-infrastructure/`); ➡️ chuyển (nơi đích ghi rõ); ✏️/🔁 giữ nhưng sửa/viết lại. **Không thực hiện trong task này**, chỉ đề xuất cho BAND-4/refactor.
+Quy tắc: **mỗi dòng đúng một quyết định**. 🗑️ xoá khỏi cây (lịch sử git vẫn giữ); 📦 giữ nguyên làm lịch sử (spec quyết định chỉ cho `aws-infrastructure/`); ➡️ chuyển (nơi đích ghi rõ); ✏️/🔁 giữ nhưng sửa/viết lại. Đây là đề xuất của BAND-3; phần đã thực hiện ghi ở 6.5.
 
 ### 6.1 Python AI
 
@@ -309,10 +309,17 @@ Toàn bộ thư mục giữ nguyên; **chỉ thêm** (đề xuất, mức nhỏ)
 | `frontend/Dockerfile`, `frontend/.dockerignore` | ✏️ Sửa (tạm) | Frontend sẽ viết lại (BAND-2); trong lúc đó: một runtime, base image còn hỗ trợ, `HEALTHCHECK`, `.dockerignore` thêm `.env*`, `.next`. |
 | `frontend/package-lock.json` | 🗑️ Xoá | Giữ `bun.lock` (Dockerfile, CI, RoleCue đều dùng bun). |
 | `.gitignore` (gốc), `backend/.gitignore`, `data-seed/.gitignore` | ✏️ Sửa | Theo 5.1/5.4 (`data-seed/` bị xoá nên bỏ luôn). |
-| `docs/bandup-architecture.jpg` | 🗑️ Xoá (khi README mới có sơ đồ thay) | Sơ đồ kiến trúc AWS cũ (CloudFront, ECS Fargate, API Gateway→SQS→Lambda→DynamoDB, Cognito, Bedrock); **không khớp** code thật (code dùng JWT tự viết và Gemini, không Cognito/Bedrock) nên còn gây hiểu nhầm. |
+| `docs/bandup-architecture.jpg` | 🗑️ Xoá (đã xoá ở `b41a2e9`; README mới dùng sơ đồ mermaid) | Sơ đồ kiến trúc AWS cũ (CloudFront, ECS Fargate, API Gateway→SQS→Lambda→DynamoDB, Cognito, Bedrock); **không khớp** code thật (code dùng JWT tự viết và Gemini, không Cognito/Bedrock) nên còn gây hiểu nhầm. |
 | `README.md` (gốc) | ✏️ Viết lại | Sau BAND-4 (`docs/audit/backend.md` §2 #1). |
 
 > Các mục ngoài phạm vi (`backend/src/main/resources/static/*.html`, `test-data-quizlet-stat.sql`, `frontend/public/` 59 MB ảnh nền) thuộc BAND-1/BAND-2; ghi lại để khỏi sót: `frontend/public/` chiếm 59 MB trong 30 file (mỗi ảnh nền phòng 2–7 MB), nên được tối ưu hoặc đưa lên MinIO khi viết lại frontend.
+
+### 6.5 Trạng thái thực hiện (BAND-8, 2026-12-21)
+
+- **Đã xoá:** `.github/workflows/` (cả hai file), `Jenkinsfile`, hai file `buildspec`, `backend/README.Docker.md`, `writing_ai/`, `speaking_ai/`, `flashcard/`, `crawler/`, `data-seed/`, `frontend/package-lock.json`.
+- **Đã sửa:** `.gitignore` gốc, `backend/.dockerignore`, `frontend/.dockerignore`; thêm `aws-infrastructure/README.md`; viết lại `README.md` gốc.
+- **Quyết định D5:** JSON Đọc IELTS (`crawler/web_scraping/parsed*`) bị xoá hẳn khỏi cây, **không lưu bản sao**; chủ dự án chấp nhận chỉ còn trong lịch sử git. Không tạo tag lưu trữ.
+- **Chưa làm (thuộc task khác):** `ai-services/` (đợi ai-service mới), `compose.yml`, hai Dockerfile, `backend/.gitignore`, CI mới (BAND-9).
 
 ---
 
