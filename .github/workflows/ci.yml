@@ -125,7 +125,7 @@ jobs:
       - name: Block secrets and misconfigurations at every severity
         run: |
           report="$RUNNER_TEMP/policy.json"
-          "$RUNNER_TEMP/trivy" fs --scanners secret,misconfig --format json --output "$report" .
+          "$RUNNER_TEMP/trivy" fs --offline-scan --scanners secret,misconfig --format json --output "$report" .
           # Only print paths and rule IDs, never matching source lines.
           jq -c '.Results[] | {Target, rules: [ .Secrets[]?.RuleID, .Misconfigurations[]?.ID ]} | select(.rules | length > 0)' "$report"
           jq -e '[.Results[] | (.Secrets[]?, .Misconfigurations[]?)] | length == 0' "$report"
@@ -135,6 +135,21 @@ jobs:
     steps:
       - *checkout
       - *install-trivy
+      # Shared runner IPs can be rate-limited by Maven Central.
+      - name: Resolve Maven dependencies via the Google Central mirror
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'XML'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-central</id>
+                <mirrorOf>central</mirrorOf>
+                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
       - name: Report HIGH and CRITICAL vulnerabilities
         run: |
           "$RUNNER_TEMP/trivy" fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --format json --output "$RUNNER_TEMP/vuln.json" .
