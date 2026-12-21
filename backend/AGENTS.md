@@ -4,6 +4,8 @@ Apply [repository rules](../AGENTS.md). This file belongs in the new backend/ wh
 
 Under com.bandup.modules.<module> declare package-info.java, expose api/ interfaces with api/dto records and public event/ records. Keep event/listener, controller, dto/request, dto/response, service/impl, entity, repository, mapper, enumType, policy, job and exception internal. Use MapStruct. Only practice (attempt, scoring, speaking, mockexam) and content (catalog, review, importing, generation, topic) have slices. Cross slices via service interfaces. Reading sibling entities is allowed within the module. Adding slices requires a design and test change.
 
+Use Lombok @RequiredArgsConstructor for straightforward constructor injection. Keep explicit constructors for validation or custom initialization. Prefer Java records for immutable DTOs and events.
+
 Call lower layers synchronously via API only. Coordinate peers and upward flows with durable events and idempotent @ApplicationModuleListener handlers after commit. Keep transactions local. Use JobRunr for retryable work outside request transactions. Use Flyway per schema and ID references across modules. Never enable automatic DDL updates.
 
 ## Architecture tests

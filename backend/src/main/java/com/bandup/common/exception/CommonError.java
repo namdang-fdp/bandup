@@ -1,7 +1,10 @@
 package com.bandup.common.exception;
 
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.http.HttpStatus;
 
+@RequiredArgsConstructor
 public enum CommonError implements ErrorCode {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Authentication required"),
     FORBIDDEN(HttpStatus.FORBIDDEN, "Access denied"),
@@ -11,11 +14,6 @@ public enum CommonError implements ErrorCode {
 
     private final HttpStatus status;
     private final String message;
-
-    CommonError(HttpStatus status, String message) {
-        this.status = status;
-        this.message = message;
-    }
 
     public HttpStatus status() {
         return status;
