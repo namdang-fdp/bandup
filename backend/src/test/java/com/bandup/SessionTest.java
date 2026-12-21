@@ -1,0 +1,139 @@
+package com.bandup;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.bandup.database.PostgresTestBase;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import com.sun.net.httpserver.HttpServer;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class SessionTest {
+    static HttpServer upstream;
+    static final AtomicInteger calls = new AtomicInteger();
+    static final String user = UUID.randomUUID().toString();
+    static final String key = UUID.randomUUID().toString();
+
+    @Value("${local.server.port}")
+    int port;
+
+    @Autowired JdbcTemplate jdbc;
+
+    @DynamicPropertySource
+    static void configure(DynamicPropertyRegistry r) throws Exception {
+        PostgresTestBase.register(r);
+        upstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        upstream.createContext(
+                "/api/auth/get-session",
+                ex -> {
+                    calls.incrementAndGet();
+                    var headers = ex.getRequestHeaders();
+                    var cookie = headers.getFirst("Cookie");
+                    String json =
+                            switch (cookie) {
+                                case "bandup.session_token=valid" ->
+                                        "{\"user\":{\"id\":\""
+                                                + user
+                                                + "\",\"emailVerified\":true,\"name\":\"Demo\"},\"session\":{\"userId\":\""
+                                                + user
+                                                + "\",\"expiresAt\":\"2099-01-01T00:00:00Z\"}}";
+                                case "bandup.session_token=invalid" -> "null";
+                                default -> "{}";
+                            };
+                    if (!key.equals(headers.getFirst("X-Auth-Service"))
+                            || headers.containsKey("X-Role")) json = "{}";
+                    ex.getResponseHeaders().add("Set-Cookie", "bad=leak; Path=/");
+                    ex.getResponseHeaders()
+                            .add(
+                                    "Set-Cookie",
+                                    "bandup.session_token=wrong; Domain=example.org; Path=/; HttpOnly; SameSite=Lax");
+                    ex.sendResponseHeaders(cookie.endsWith("down") ? 500 : 200, json.length());
+                    try (var out = ex.getResponseBody()) {
+                        out.write(json.getBytes());
+                    }
+                });
+        upstream.start();
+        r.add("AUTH_UPSTREAM_URL", () -> "http://127.0.0.1:" + upstream.getAddress().getPort());
+        r.add("AUTH_SERVICE_KEY", () -> key);
+    }
+
+    @AfterAll
+    static void stop() {
+        upstream.stop(0);
+    }
+
+    HttpRequest request(String value) {
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth/me"))
+                .header("X-Role", "ADMIN")
+                .header("X-User-Id", "fake")
+                .header("Cookie", "other=value; bandup.session_token=" + value)
+                .build();
+    }
+
+    @Test
+    void verifiesEveryRequestAndNeverTrustsBrowserIdentity() throws Exception {
+        var client = HttpClient.newHttpClient();
+        var body = HttpResponse.BodyHandlers.ofString();
+        var noCsrf =
+                HttpRequest.newBuilder(request("valid"), (k, v) -> true)
+                        .POST(HttpRequest.BodyPublishers.ofString("{}"))
+                        .header("Origin", "http://localhost:3000")
+                        .build();
+        assertThat(client.send(noCsrf, body).statusCode()).isEqualTo(403);
+        var crossSite =
+                HttpRequest.newBuilder(request("valid"), (k, v) -> !k.equalsIgnoreCase("cookie"))
+                        .header("Origin", "https://example.org")
+                        .header("Cookie", "bandup.session_token=valid; XSRF-TOKEN=fixture")
+                        .header("X-XSRF-TOKEN", "fixture")
+                        .POST(HttpRequest.BodyPublishers.ofString("{}"))
+                        .build();
+        assertThat(client.send(crossSite, body).statusCode()).isEqualTo(403);
+        assertThat(calls.get()).isZero();
+        var a = client.sendAsync(request("valid"), body);
+        var b = client.sendAsync(request("valid"), body);
+        assertThat(a.get().statusCode()).isEqualTo(200);
+        assertThat(a.get().body())
+                .contains("Demo")
+                .doesNotContain(user, "fake")
+                .isEqualTo(b.get().body());
+        assertThat(a.get().headers().allValues("Set-Cookie"))
+                .noneMatch(v -> v.contains("wrong") || v.contains("leak"));
+        assertThat(calls.get()).isEqualTo(2);
+        assertThat(
+                        jdbc.update(
+                                "update identity.app_user set status='SUSPENDED' where auth_user_id=?",
+                                user))
+                .isEqualTo(1);
+        assertThat(client.send(request("valid"), body).statusCode()).isEqualTo(403);
+        jdbc.update("update identity.app_user set status='DELETED' where auth_user_id=?", user);
+        assertThat(client.send(request("valid"), body).statusCode()).isEqualTo(403);
+        assertThat(client.send(request("invalid"), body).statusCode()).isEqualTo(401);
+        assertThat(client.send(request("down"), body).statusCode()).isEqualTo(503);
+        assertThat(client.send(request("malformed"), body).statusCode()).isEqualTo(503);
+        assertThat(
+                        client.send(
+                                        HttpRequest.newBuilder(
+                                                        request("valid"),
+                                                        (k, v) -> !k.equalsIgnoreCase("cookie"))
+                                                .build(),
+                                        body)
+                                .statusCode())
+                .isEqualTo(401);
+    }
+}

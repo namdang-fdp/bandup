@@ -10,6 +10,7 @@ public enum CommonError implements ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "Access denied"),
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "Invalid request"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
+    AUTH_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Authentication unavailable"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error");
 
     private final HttpStatus status;

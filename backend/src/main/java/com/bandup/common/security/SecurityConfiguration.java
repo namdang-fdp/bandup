@@ -9,13 +9,16 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -29,11 +32,23 @@ public class SecurityConfiguration {
     ObjectMapper mapper;
 
     @Bean
-    SecurityFilterChain defaults(HttpSecurity http) throws Exception {
+    SecurityFilterChain defaults(
+            HttpSecurity http,
+            SessionVerifier verifier,
+            SessionVerifier.IdentityResolver identities,
+            @Value("${APP_URL:http://localhost:3000}") String origin)
+            throws Exception {
         return errors(http)
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .csrf(csrf -> csrf.spa())
+                .addFilterBefore(
+                        new SessionFilter(verifier, identities, this, origin),
+                        AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.GET, "/actuator/health")
                                 .permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")
+                                .authenticated()
                                 .anyRequest()
                                 .denyAll())
                 .build();
