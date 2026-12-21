@@ -17,13 +17,13 @@ Kế hoạch đã duyệt đi kèm [spec](../specs/2026-12-21-band-11-module-bou
 ## 3. Chuẩn JSON và version
 
 - [x] Trong common/config, common/response và common/exception, thêm versioning, envelope, ErrorCode, ApiException và advice. Dùng chung hàm tạo lỗi an toàn. Kiểm serialization với ObjectMapper thật của ứng dụng.
-- [x] Khai báo MapStruct và annotation processor cho Java 25, kể cả test compile. Tạo mapper và service mẫu trong test. Kiểm mapper được inject và trường displayName được ánh xạ đúng.
+- [x] Khai báo MapStruct và annotation processor cho Java 25, kể cả test compile. Inject mapper trực tiếp vào controller mẫu trong ApiContractTest. Kiểm mapper được inject và trường displayName được ánh xạ đúng.
 - [x] Chạy `./mvnw -B -ntp -Dtest=ApiContractTest clean test` với v1, thiếu version, v2, lỗi có và không có details, 400 và 500. Xác minh handler v1 không chạy cho URL sai.
 
 ## 4. Security và tài liệu API
 
 - [x] Trong common/security, thêm deny-by-default, method security, 401/403 JSON. Giữ CSRF cho thao tác ghi. Kiểm route không khai báo bị chặn cả khi đã xác thực. Giữ [HealthEndpointTest](../../../backend/src/test/java/com/bandup/HealthEndpointTest.java) và kiểm riêng danh sách mapping Actuator.
-- [x] Thêm springdoc tương thích Boot hiện tại. Tạo ContractTestApplication dưới src/test ngoài cây scan mặc định, import fixture tường minh. Chỉ bật docs, principal giả và GET mẫu khi chạy harness. Dùng lại filter chain chính, giới hạn ngoại lệ test đúng route. Dùng Basic trong test với hai tài khoản tổng hợp, lấy mật khẩu tạm từ môi trường, không ghi log.
+- [x] Thêm springdoc tương thích Boot hiện tại. Đặt fixture trong ApiContractTest. Chỉ bật docs, principal giả và GET mẫu trong context test. Dùng lại xử lý lỗi của security, giới hạn ngoại lệ test đúng route. JUnit tạo mật khẩu ngẫu nhiên và truyền cho Bruno qua biến môi trường của tiến trình con.
 - [x] Chạy `./mvnw -B -ntp -Dtest=HealthEndpointTest,ApiContractTest test`. Kiểm cả context mặc định và context test. Chứng minh 403 đến từ thiếu quyền trên GET, không do CSRF.
 
 ## 5. Redis độc lập với HTTP
@@ -34,5 +34,5 @@ Kế hoạch đã duyệt đi kèm [spec](../specs/2026-12-21-band-11-module-bou
 ## 6. Bruno và bằng chứng PR
 
 - [x] Tạo collection bruno/ và README. Xem [lệnh đã kiểm tra](../../../backend/bruno/README.md) với Bruno CLI 4.4.0. Các ca security, version và OpenAPI dùng chung ApiContractTest để kiểm tra trên cùng một server.
-- [x] Chạy `./mvnw -B -ntp clean verify` như CI từ cây sạch. Kiểm `jar tf target/backend-0.0.1-SNAPSHOT.jar` không chứa launcher, fixture hay tài khoản test. Chạy JAR thật và smoke test health, docs và endpoint mẫu.
+- [x] Chạy `./mvnw -B -ntp clean verify` như CI từ cây sạch. Kiểm `jar tf target/backend-0.0.1-SNAPSHOT.jar` không chứa Lombok, fixture hay tài khoản test. Chạy JAR thật và smoke test health, docs và endpoint mẫu.
 - [x] Kiểm link, đường dẫn, `git diff --cached --check` và nội dung staged. Ghi kết quả Maven, Bruno, smoke test và phần chưa chạy trong PR BAND-11. Chỉ push nhánh task lên origin namdang-fdp/bandup. Không merge.
