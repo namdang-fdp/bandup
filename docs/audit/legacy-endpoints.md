@@ -1,0 +1,275 @@
+# Endpoint của backend-legacy
+
+BAND-10 · nguồn: `backend-legacy/` tại commit `10819c1` · 147 endpoint
+
+Danh sách này **sinh một lần bằng script** từ annotation trong `backend-legacy/**/controllers/`, không cập nhật tay. Dùng để đối chiếu khi port từng module (xem [ADR-012](../adr/012-port.md)): cột cuối để trống cho bảng hành vi cần giữ, fixture và API mới của từng task port.
+
+- Audit [backend](backend.md) đếm 152 vì tính cả các dòng `@...Mapping` đang bị comment (code chết, không phải endpoint chạy được). Danh sách này chỉ có 147 endpoint đang hoạt động.
+- Mọi endpoint hiện mở công khai hoặc thiếu kiểm quyền (xem audit). Danh sách này **không** phải danh sách chức năng phải giữ.
+
+## AnswerController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/answers/ielts/test/{attemptId}` | `submitIeltsAnswerForTest` | |
+| DELETE | `/api/answers/{attemptSectionId}/{questionId}` | `deleteAnswer` | |
+| GET | `/api/answers/attempts/{attemptId}/answers` | `getAttemptAnswers` | |
+| POST | `/api/answers/writing/{attemptSectionId}/{questionId}/save` | `saveWritingAnswer` | |
+| POST | `/api/answers/speaking/{attemptSectionId}/upload-url` | `generateSpeakingUploadUrl` | |
+| POST | `/api/answers/speaking/{attemptSectionId}/save` | `saveSpeakingAnswer` | |
+
+## AttemptController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/attempts/{testId}` | `createAttempt` | |
+| GET | `/api/attempts/by-user/{userId}` | `getAllAttemptsByUserId` | |
+| GET | `/api/attempts/by-user/{userId}/by-test/{testId}` | `getAllAttemptsByUserIdAndTestId` | |
+| GET | `/api/attempts/{id}` | `getAttemptById` | |
+| GET | `/api/attempts/by-user/{userId}/by-status` | `getAttemptsByUserIdAndStatus` | |
+| PUT | `/api/attempts/{id}` | `updateAttempt` | |
+| DELETE | `/api/attempts/{id}` | `deleteAttempt` | |
+| GET | `/api/attempts/{attemptId}/detail` | `getAttemptDetail` | |
+
+## AttemptSectionController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/attempt-sections/{attemptId}/section/{sectionId}` | `createAttemptSection` | |
+| GET | `/api/attempt-sections/by-attempt/{attemptId}` | `getAllAttemptSectionsByAttemptId` | |
+| GET | `/api/attempt-sections/by-attempt/{attemptId}/by-status` | `getAttemptSectionsByAttemptIdAndStatus` | |
+| PATCH | `/api/attempt-sections/{id}/status` | `updateAttemptSectionStatus` | |
+| GET | `/api/attempt-sections/by-attempt/{attemptId}/by-section/{sectionId}` | `getAttemptSectionByAttemptIdAndSectionId` | |
+| DELETE | `/api/attempt-sections/{id}` | `deleteAttemptSection` | |
+
+## AuthenticationController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/auth/register` | `registerByEmail` | |
+| POST | `/api/auth/login` | `loginByEmail` | |
+| POST | `/api/auth/logout` | `logout` | |
+| POST | `/api/auth/refresh` | `refreshAccessToken` | |
+| POST | `/api/auth/verify` | `verifyOtp` | |
+| POST | `/api/auth/account/forget` | `forgetPassword` | |
+| POST | `/api/auth/account/verify` | `verifyForgetPassword` | |
+| POST | `/api/auth/account/reset-password` | `resetPassword` | |
+
+## BlogController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/blog/create` | `createBlogPost` | |
+| GET | `/api/blog/{blogPostId}` | `getBlogPostDetails` | |
+| POST | `/api/blog/{blogPostId}/read` | `addNumberOfReader` | |
+| GET | `/api/blog/search` | `getBlogPosts` | |
+| GET | `/api/blog/featured` | `getFeaturedBlogPosts` | |
+| GET | `/api/blog/tags` | `getAllTags` | |
+| POST | `/api/blog/{blogPostId}/react` | `reactToBlogPost` | |
+| GET | `/api/blog/stats` | `getBlogStats` | |
+| PUT | `/api/blog/{blogPostId}` | `updateBlogPost` | |
+| DELETE | `/api/blog/{blogPostId}` | `deleteBlogPost` | |
+
+## CardController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/quizlet/deck/{deckId}/card/create` | `createCard` | |
+| POST | `/api/quizlet/deck/{deckId}/card` | `getCards` | |
+| DELETE | `/api/quizlet/deck/card/{cardId}` | `deleteCard` | |
+| PUT | `/api/quizlet/deck/card/{cardId}/update` | `updateCard` | |
+
+## CommentController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/comments/{testId}` | `createComment` | |
+| GET | `/api/comments/by-test/{testId}` | `getCommentsByTestId` | |
+| PUT | `/api/comments/{commentId}` | `updateComment` | |
+| DELETE | `/api/comments/{commentId}` | `deleteComment` | |
+| GET | `/api/comments/count/by-test/{testId}` | `countCommentsByTestId` | |
+| POST | `/api/comments/blog/{blogId}` | `createBlogComment` | |
+
+## CrawTestController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/admin/craw-tests/reading/import-all` | `importAllReadingTests` | |
+| POST | `/api/admin/craw-tests/reading/import/{testNumber}` | `importSingleReadingTest` | |
+| POST | `/api/admin/craw-tests/reading/import-batch` | `importBatchReadingTests` | |
+| POST | `/api/admin/craw-tests/listening/import-all` | `importAllListeningTests` | |
+| POST | `/api/admin/craw-tests/listening/import-batch` | `importBatchListeningTests` | |
+| POST | `/api/admin/craw-tests/speaking/import-all` | `importAllSpeakingTests` | |
+| POST | `/api/admin/craw-tests/writing/import-all` | `importAllWritingTests` | |
+
+## DeckController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/quizlet/deck/create` | `createDeck` | |
+| POST | `/api/quizlet/deck/{deckId}` | `getDeck` | |
+| GET | `/api/quizlet/deck` | `getDecks` | |
+| DELETE | `/api/quizlet/deck/{deckId}/delete` | `deleteDeck` | |
+| PUT | `/api/quizlet/deck/{deckId}/update` | `updateDeck` | |
+| GET | `/api/quizlet/stats` | `getStats` | |
+| GET | `/api/quizlet/stats/completion-rate` | `getCompletionRate` | |
+| POST | `/api/quizlet/deck/{deckId}/add-learner` | `addLearner` | |
+
+## FlashCardController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/v1/flashcards/Document-upload-url` | `generateUploadUrl` | |
+| POST | `/api/v1/flashcards/FlashCard-generate` | `generateFlashCards` | |
+
+## MediaController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/media/presign` | `createPresignedUploadUrl` | |
+| POST | `/api/media` | `saveMediaRecord` | |
+| POST | `/api/media/media/bulk-save` | `saveMultipleMedia` | |
+| GET | `/api/media/signed-url` | `getSignedUrl` | |
+
+## PaymentController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/payment/url` | `createUrl` | |
+| POST | `/api/payment/webhook` | `handleWebhook` | |
+
+## ProfileController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| GET | `/api/profile/accounts` | `getAccounts` | |
+| POST | `/api/profile/update` | `updateProfile` | |
+| GET | `/api/profile/me` | `getMyProfile` | |
+| GET | `/api/profile/{userId}/avt-info` | `getUserAvatarInfo` | |
+| POST | `/api/profile/avatar/presign` | `createAvatarPresignedUrl` | |
+| POST | `/api/profile/avatar/save` | `saveAvatar` | |
+| GET | `/api/profile/avatar` | `getAvatar` | |
+| DELETE | `/api/profile/avatar` | `deleteAvatar` | |
+
+## QuestionController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/sections/{sectionId}/questions` | `createQuestion` | |
+| POST | `/api/sections/{sectionId}/questions/bulk` | `createMultipleQuestions` | |
+| GET | `/api/sections/{sectionId}/questions` | `getAllQuestionsBySectionId` | |
+| GET | `/api/questions/{id}` | `getQuestionById` | |
+| PUT | `/api/questions/{id}` | `updateQuestion` | |
+| DELETE | `/api/questions/{id}` | `deleteQuestion` | |
+
+## ReplyController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/replies/{commentId}` | `createReply` | |
+| GET | `/api/replies/by-comment/{commentId}` | `getAllRepliesByCommentId` | |
+| PUT | `/api/replies/{replyId}` | `updateReply` | |
+| DELETE | `/api/replies/{replyId}` | `deleteReply` | |
+
+## RoomController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/rooms` | `createRoom` | |
+| GET | `/api/rooms/{roomId}` | `getRoomById` | |
+| GET | `/api/rooms/code/{roomCode}` | `getRoomByCode` | |
+| GET | `/api/rooms/public` | `getAllPublicRooms` | |
+| POST | `/api/rooms/{roomId}/join` | `joinRoom` | |
+| POST | `/api/rooms/{roomId}/leave` | `leaveRoom` | |
+| DELETE | `/api/rooms/{roomId}/members/{targetUserId}` | `removeMember` | |
+| POST | `/api/rooms/{roomId}/transfer-host/{newHostId}` | `transferHost` | |
+| PUT | `/api/rooms/{roomId}` | `updateRoom` | |
+| DELETE | `/api/rooms/{roomId}` | `deleteRoom` | |
+| GET | `/api/rooms/check-user-in-room` | `checkUserInRoom` | |
+| GET | `/api/rooms/stats` | `getStats` | |
+| GET | `/api/rooms/analytics` | `getTopRoomsAnalytics` | |
+
+## SectionController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/sections/test/{testId}` | `createSection` | |
+| POST | `/api/sections/test/{testId}/bulk` | `createMultipleSections` | |
+| GET | `/api/sections/{id}` | `getSectionById` | |
+| GET | `/api/sections/test/{testId}` | `getSectionsByTestId` | |
+| PUT | `/api/sections/{id}` | `updateSection` | |
+| DELETE | `/api/sections/{id}` | `deleteSection` | |
+| DELETE | `/api/sections/{testId}` | `deletedSectionByTestIdandStatus` | |
+
+## SpeakingEvaluationController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/v1/evaluations/speaking/evaluate/{answerId}` | `evaluateSpeaking` | |
+| GET | `/api/v1/evaluations/speaking/answer/{answerId}` | `getEvaluationByAnswerId` | |
+| GET | `/api/v1/evaluations/speaking/attempts/{attemptId}/detail` | `getAttemptDetailWithEvaluations` | |
+
+## StatsController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| GET | `/api/stats/day` | `getDailyStats` | |
+| GET | `/api/stats/month` | `getMonthlyStats` | |
+| GET | `/api/stats/year` | `getYearlyStats` | |
+| GET | `/api/stats/session-overview` | `getOverviewStats` | |
+
+## StudySessionController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/study-sessions/create` | `createStudySession` | |
+| POST | `/api/study-sessions/{sessionId}/intervals/{intervalId}/start` | `startInterval` | |
+| PATCH | `/api/study-sessions/{sessionId}/intervals/{intervalId}/ping` | `pingInterval` | |
+| POST | `/api/study-sessions/{sessionId}/intervals/{intervalId}/pause` | `pauseInterval` | |
+| POST | `/api/study-sessions/{sessionId}/intervals/{intervalId}/resume` | `resumeInterval` | |
+| POST | `/api/study-sessions/{sessionId}/intervals/{intervalId}/end` | `endInterval` | |
+| POST | `/api/study-sessions/{sessionId}/intervals/{intervalId}/reset` | `resetInterval` | |
+| GET | `/api/study-sessions/status/{status}` | `getStudySessionsByStatus` | |
+| GET | `/api/study-sessions/top-users` | `getTopUsersByStudyTime` | |
+
+## TaskController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/tasks/create` | `createTask` | |
+| GET | `/api/tasks` | `getAllTasks` | |
+| GET | `/api/tasks/incomplete` | `getIncompleteTasks` | |
+| GET | `/api/tasks/completed` | `getCompletedTasks` | |
+| GET | `/api/tasks/today` | `getTodayTasks` | |
+| GET | `/api/tasks/by-date` | `getTasksByDate` | |
+| PUT | `/api/tasks/{taskId}` | `updateTask` | |
+| PATCH | `/api/tasks/{taskId}/toggle` | `toggleTaskCompletion` | |
+| DELETE | `/api/tasks/{taskId}` | `deleteTask` | |
+
+## TestApiController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| GET | `/api/health` | `health` | |
+
+## TestController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/tests` | `createTest` | |
+| GET | `/api/tests` | `getAllTests` | |
+| GET | `/api/tests/sorted` | `getAllTestsSorted` | |
+| GET | `/api/tests/{id}` | `getTestById` | |
+| POST | `/api/tests/{id}/increase-view` | `increaseViewCount` | |
+| GET | `/api/tests/by-skill` | `getBySkillName` | |
+| GET | `/api/tests/search` | `searchByTitle` | |
+| PUT | `/api/tests/{id}` | `updateTest` | |
+| DELETE | `/api/tests/{id}` | `deleteTest` | |
+| DELETE | `/api/tests/{userId}/by-status` | `deleteAllTestsByUserIdAndStatus` | |
+
+## WritingEvaluationController
+
+| Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
+|---|---|---|---|
+| POST | `/api/v1/evaluations/writing/evaluate/{answerId}` | `evaluateWriting` | |
+| GET | `/api/v1/evaluations/writing/attempts/{attemptId}/detail` | `getAttemptDetailWithEvaluations` | |

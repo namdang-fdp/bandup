@@ -5,9 +5,10 @@ VSTEP-first study tool** (B1 to C1) that keeps the existing IELTS content and
 supports both exams through an exam adapter. It started as an AWS internship
 project (IELTS trial tests) and is now maintained as an independent project.
 
-> **Status: work in progress.** v2 is being scaffolded and there is no way to
-> run it locally yet. The code in `backend/` and `frontend/` is the v1
-> implementation, which is being ported module by module and then removed.
+> **Status: work in progress.** The v2 backend skeleton exists in `backend/`
+> (health check only). The code in `backend-legacy/` and `frontend/` is the v1
+> implementation, which is being ported module by module and then removed. The
+> frontend still calls v1 endpoints that the new backend does not serve yet.
 
 ## Target stack
 
@@ -39,7 +40,8 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 
 | Path | Content |
 |---|---|
-| `backend/` | v1 Spring Boot backend, being replaced by the v2 skeleton |
+| `backend/` | v2 Spring Boot skeleton (Java 25, Spring Boot 4) |
+| `backend-legacy/` | Read-only v1 Spring Boot backend, kept only for comparison while porting |
 | `frontend/` | v1 Next.js frontend, to be rewritten |
 | `ai-services/` | v1 Python AI code, kept until the new ai-service exists |
 | `docs/` | Design, database design and audits (written in Vietnamese) |
@@ -57,11 +59,13 @@ history is available via `git log -- aws-infrastructure/`.
 
 ## Running locally
 
-Not available yet. This section will be filled in once the v2 backend
-skeleton lands.
+Backend (needs JDK 25):
 
-## Contributing
+```sh
+cd backend
+./mvnw verify            # build and run the tests
+./mvnw spring-boot:run   # start on :8080
+curl localhost:8080/actuator/health
+```
 
-Work is tracked in a private task board. Branches are named by type
-(`feat/`, `fix/`, `chore/`, `docs/`), every change goes through a pull request
-into `main`, and commits follow Conventional Commits.
+The rest of the stack is not runnable yet.
