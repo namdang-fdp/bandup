@@ -81,6 +81,13 @@ class ModuleMigrationsTest {
     }
 
     @Test
+    void aMissingLocationStopsStartupInsteadOfMigratingNothing() throws Exception {
+        DataSource ds = PostgresTestBase.freshDatabase("mm_missing");
+        assertThatThrownBy(() -> ModuleMigrations.migrate(ds, "classpath:db/does-not-exist", false))
+                .hasMessageContaining("identity");
+    }
+
+    @Test
     void cleanIsDisabled() throws Exception {
         DataSource ds = PostgresTestBase.freshDatabase("mm_clean");
         Flyway flyway = ModuleMigrations.flyway(ds, "identity", OK + "/identity", "flyway_schema_history");

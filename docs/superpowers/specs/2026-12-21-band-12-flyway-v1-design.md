@@ -75,8 +75,17 @@ Danh sách chín tên module là hằng số trong `ModuleMigrations`; BAND-11 s
 | `billing.feature_usage` | `UNIQUE (user_id, feature_code, period_start)` | |
 | `billing.subscription` | partial `UNIQUE (user_id) WHERE status = 'ACTIVE'` | một gói ACTIVE mỗi người |
 | `room.room_member` | partial `UNIQUE (room_id, user_id) WHERE left_at IS NULL` | |
-| số học | `price_vnd, amount_vnd ≥ 0`; `points ≥ 0`; mọi `*_count`, `reps`, `lapses`, `*_length` ≥ 0; `duration_*`, `time_limit_seconds`, `max_members` > 0; `sure_ratio` ∈ [0,1]; `ends_at > starts_at` | dữ liệu rác bị chặn tại DB |
+| số học | `price_vnd`, `amount_vnd`, `points`, `points_awarded`, `scaled_score`, `monthly_quota`, `used_count`, `*_ms`, `size_bytes`, `page_count`, `*_count`, `reps`, `lapses`, `*_length`, `target_*`, `minutes`, `*_done`, `paused_seconds`, `view_count` ≥ 0; `duration_seconds`, `time_limit_seconds`, `max_members` > 0; `sure_ratio` ∈ [0,1]; `ends_at > starts_at` | dữ liệu rác bị chặn tại DB |
+| `exam_code`, `skill`, `skill_progress.mode` | cùng tập giá trị với cột gốc (`IELTS\|VSTEP`; `LISTENING\|READING\|WRITING\|SPEAKING`; `PRACTICE\|MOCK_EXAM`) ở mọi bảng lặp lại chúng | thêm khi triển khai: thiết kế chỉ ghi comment ở một bảng, các bảng còn lại cùng miền |
 | `content.test` | `status = 'PUBLISHED'` ⇒ `published_at IS NOT NULL` | |
+
+## Khác với plan ban đầu (ghi lại khi làm)
+
+- Bảng `flyway_seed_history` có thêm hàng baseline version 0 vì schema đã có dữ liệu khi Flyway tạo bảng history thứ hai; V1 của seed vẫn chạy.
+- `failOnMissingLocations=true`: location sai chính tả làm dừng khởi động thay vì "không có gì để migrate".
+- `compose.yml`: `env_file` của frontend thành tuỳ chọn để `docker compose up postgres` chạy được trên checkout mới; volume Postgres đổi sang `/var/lib/postgresql` theo layout của image 18.
+- Không có `application-dev.yml` (không có gì để cấu hình); profile `dev` là công tắc duy nhất.
+- Các nhóm V1 được sinh một lần bằng script từ DDL thiết kế rồi kiểm từng cột, kiểu, NOT NULL, số PK/FK với DB sau migrate (0 lệch); commit gộp một lần thay vì theo nhóm.
 
 ## Giả định do tôi chọn (owner sửa được)
 

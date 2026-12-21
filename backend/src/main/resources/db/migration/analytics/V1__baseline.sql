@@ -37,7 +37,8 @@ CREATE TABLE analytics.question_signal (
   CONSTRAINT ck_question_signal_inferred_confidence CHECK (inferred_confidence IN ('SURE', 'UNSURE')),
   CONSTRAINT ck_question_signal_confirmed_confidence CHECK (confirmed_confidence IS NULL OR confirmed_confidence IN ('SURE', 'UNSURE')),
   CONSTRAINT ck_question_signal_change_count CHECK (change_count >= 0),
-  CONSTRAINT ck_question_signal_revisit_count CHECK (revisit_count >= 0)
+  CONSTRAINT ck_question_signal_revisit_count CHECK (revisit_count >= 0),
+  CONSTRAINT ck_question_signal_skill CHECK (skill IN ('LISTENING', 'READING', 'WRITING', 'SPEAKING'))
 );
 
 CREATE TABLE analytics.user_baseline (
@@ -50,7 +51,8 @@ CREATE TABLE analytics.user_baseline (
   updated_at timestamptz NOT NULL,
   CONSTRAINT pk_user_baseline PRIMARY KEY (id),
   CONSTRAINT uq_user_baseline_skill_type UNIQUE (user_id, skill, question_type),
-  CONSTRAINT ck_user_baseline_sample_size CHECK (sample_size >= 0)
+  CONSTRAINT ck_user_baseline_sample_size CHECK (sample_size >= 0),
+  CONSTRAINT ck_user_baseline_skill CHECK (skill IN ('LISTENING', 'READING', 'WRITING', 'SPEAKING'))
 );
 
 CREATE TABLE analytics.skill_progress (
@@ -65,7 +67,10 @@ CREATE TABLE analytics.skill_progress (
   recorded_at timestamptz NOT NULL,
   CONSTRAINT pk_skill_progress PRIMARY KEY (id),
   CONSTRAINT uq_skill_progress_skill UNIQUE (attempt_id, skill),
-  CONSTRAINT ck_skill_progress_sure_ratio CHECK (sure_ratio IS NULL OR sure_ratio BETWEEN 0 AND 1)
+  CONSTRAINT ck_skill_progress_sure_ratio CHECK (sure_ratio IS NULL OR sure_ratio BETWEEN 0 AND 1),
+  CONSTRAINT ck_skill_progress_exam_code CHECK (exam_code IN ('IELTS', 'VSTEP')),
+  CONSTRAINT ck_skill_progress_mode CHECK (mode IN ('PRACTICE', 'MOCK_EXAM')),
+  CONSTRAINT ck_skill_progress_skill CHECK (skill IN ('LISTENING', 'READING', 'WRITING', 'SPEAKING'))
 );
 
 CREATE TABLE analytics.question_stat (

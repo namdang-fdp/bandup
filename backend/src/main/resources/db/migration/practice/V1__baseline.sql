@@ -17,7 +17,8 @@ CREATE TABLE practice.attempt (
   CONSTRAINT pk_attempt PRIMARY KEY (id),
   CONSTRAINT ck_attempt_mode CHECK (mode IN ('PRACTICE', 'MOCK_EXAM')),
   CONSTRAINT ck_attempt_status CHECK (status IN ('IN_PROGRESS', 'SUBMITTED', 'GRADING', 'GRADED', 'ABANDONED')),
-  CONSTRAINT ck_attempt_time_limit_seconds CHECK (time_limit_seconds IS NULL OR time_limit_seconds > 0)
+  CONSTRAINT ck_attempt_time_limit_seconds CHECK (time_limit_seconds IS NULL OR time_limit_seconds > 0),
+  CONSTRAINT ck_attempt_exam_code CHECK (exam_code IN ('IELTS', 'VSTEP'))
 );
 
 CREATE TABLE practice.attempt_section (
@@ -37,7 +38,8 @@ CREATE TABLE practice.attempt_section (
   CONSTRAINT uq_attempt_section_order UNIQUE (attempt_id, order_index),
   CONSTRAINT fk_attempt_section_attempt_id FOREIGN KEY (attempt_id) REFERENCES practice.attempt (id),
   CONSTRAINT ck_attempt_section_status CHECK (status IN ('NOT_STARTED', 'IN_PROGRESS', 'SUBMITTED')),
-  CONSTRAINT ck_attempt_section_time_spent_ms CHECK (time_spent_ms IS NULL OR time_spent_ms >= 0)
+  CONSTRAINT ck_attempt_section_time_spent_ms CHECK (time_spent_ms IS NULL OR time_spent_ms >= 0),
+  CONSTRAINT ck_attempt_section_skill CHECK (skill IN ('LISTENING', 'READING', 'WRITING', 'SPEAKING'))
 );
 
 CREATE TABLE practice.answer (
@@ -91,7 +93,8 @@ CREATE TABLE practice.score_result (
   CONSTRAINT ck_score_result_scoring_policy CHECK (scoring_policy IN ('IELTS_V1', 'VSTEP_V1')),
   CONSTRAINT ck_score_result_scale CHECK (scale IN ('IELTS_BAND_9', 'VSTEP_10')),
   CONSTRAINT ck_score_result_level CHECK (level IS NULL OR level IN ('B1', 'B2', 'C1')),
-  CONSTRAINT ck_score_result_scaled_score CHECK (scaled_score >= 0)
+  CONSTRAINT ck_score_result_scaled_score CHECK (scaled_score >= 0),
+  CONSTRAINT ck_score_result_skill CHECK (skill IN ('LISTENING', 'READING', 'WRITING', 'SPEAKING'))
 );
 
 CREATE INDEX ix_score_result_attempt_section_id ON practice.score_result (attempt_section_id);
@@ -114,7 +117,8 @@ CREATE TABLE practice.speaking_session (
   CONSTRAINT fk_speaking_session_attempt_section_id FOREIGN KEY (attempt_section_id) REFERENCES practice.attempt_section (id),
   CONSTRAINT ck_speaking_session_mode CHECK (mode IN ('PRACTICE', 'EXAM')),
   CONSTRAINT ck_speaking_session_status CHECK (status IN ('CREATED', 'LIVE', 'ENDED', 'FAILED')),
-  CONSTRAINT ck_speaking_session_duration_ms CHECK (duration_ms IS NULL OR duration_ms >= 0)
+  CONSTRAINT ck_speaking_session_duration_ms CHECK (duration_ms IS NULL OR duration_ms >= 0),
+  CONSTRAINT ck_speaking_session_exam_code CHECK (exam_code IN ('IELTS', 'VSTEP'))
 );
 
 CREATE INDEX ix_speaking_session_attempt_section_id ON practice.speaking_session (attempt_section_id);

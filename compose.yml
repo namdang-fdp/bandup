@@ -50,7 +50,8 @@ services:
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     env_file:
-      - ./frontend/.env.frontend
+      - path: ./frontend/.env.frontend
+        required: false # absent on a fresh checkout; only the frontend needs it
     environment:
       NEXT_PUBLIC_BACKEND_URL: "http://backend:8080"
     depends_on:

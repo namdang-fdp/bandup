@@ -5,7 +5,11 @@ import java.util.List;
 /**
  * Closed value sets, transcribed by hand from the comments in docs/architecture/db/*.sql (the design),
  * not from the migrations, so a missing or wrong CHECK in V1 fails a test.
- * Format: schema.table.column=VALUE|VALUE. Columns the exam adapter validates stay out on purpose.
+ * Format: schema.table.column=VALUE|VALUE.
+ * Left out on purpose: columns the exam adapter validates (part_code, question_type, difficulty, target_level,
+ * rubric_code, feature_code), rows-as-data codes (role.code, permission.code, plan.code), and columns whose
+ * design comment lists no values (source_type outside content.test, provider, study_interval.status, level on
+ * sentence_frame).
  */
 final class CheckDomains {
 
@@ -68,6 +72,18 @@ final class CheckDomains {
             "room.study_interval.type=FOCUS|SHORT_BREAK|LONG_BREAK",
             "community.post.status=DRAFT|PUBLISHED|ARCHIVED",
             "community.post_reaction.type=LIKE|LOVE|INSIGHTFUL",
+            // Same domains as the columns above, applied to the other tables that repeat them.
+            "content.generation_job.exam_code=IELTS|VSTEP",
+            "content.topic.exam_code=IELTS|VSTEP",
+            "practice.attempt.exam_code=IELTS|VSTEP",
+            "practice.speaking_session.exam_code=IELTS|VSTEP",
+            "analytics.skill_progress.exam_code=IELTS|VSTEP",
+            "analytics.skill_progress.mode=PRACTICE|MOCK_EXAM",
+            "practice.attempt_section.skill=LISTENING|READING|WRITING|SPEAKING",
+            "practice.score_result.skill=LISTENING|READING|WRITING|SPEAKING",
+            "analytics.question_signal.skill=LISTENING|READING|WRITING|SPEAKING",
+            "analytics.user_baseline.skill=LISTENING|READING|WRITING|SPEAKING",
+            "analytics.skill_progress.skill=LISTENING|READING|WRITING|SPEAKING",
             "community.friendship.status=PENDING|ACCEPTED|DECLINED|BLOCKED");
 
     private CheckDomains() {}

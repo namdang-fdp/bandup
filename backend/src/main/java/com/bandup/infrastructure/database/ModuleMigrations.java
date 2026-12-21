@@ -44,6 +44,7 @@ public final class ModuleMigrations {
                 .table(historyTable)
                 .locations(location)
                 .createSchemas(false) // provisioning creates schemas; a missing one must stop startup
+                .failOnMissingLocations(true) // a typo'd location must not look like "nothing to migrate"
                 .cleanDisabled(true)
                 .validateOnMigrate(true)
                 .load();

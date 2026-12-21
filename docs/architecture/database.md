@@ -51,6 +51,7 @@ Không tính trong 63 bảng:
 - Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Chín bộ chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
 - Schema do script `backend/db/provision/01-schemas.sql` tạo trước (compose và test nạp tự động; trên VPS do người vận hành chạy bằng role `bandup`). Flyway không tạo schema. Không có schema `auth`.
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
+- Seed dev có role/plan cùng mã với dữ liệu tham chiếu sẽ có ở V2: migration V2 của BAND-19 và billing phải dùng `ON CONFLICT DO NOTHING` (hoặc bỏ phần trùng khỏi seed) để DB dev đã seed vẫn migrate được.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
 - Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.

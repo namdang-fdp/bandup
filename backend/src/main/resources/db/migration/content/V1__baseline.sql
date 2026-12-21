@@ -184,7 +184,8 @@ CREATE TABLE content.generation_job (
   updated_at timestamptz NOT NULL,
   CONSTRAINT pk_generation_job PRIMARY KEY (id),
   CONSTRAINT fk_generation_job_test_id FOREIGN KEY (test_id) REFERENCES content.test (id),
-  CONSTRAINT ck_generation_job_status CHECK (status IN ('QUEUED', 'RUNNING', 'NEEDS_REVIEW', 'COMPLETED', 'FAILED'))
+  CONSTRAINT ck_generation_job_status CHECK (status IN ('QUEUED', 'RUNNING', 'NEEDS_REVIEW', 'COMPLETED', 'FAILED')),
+  CONSTRAINT ck_generation_job_exam_code CHECK (exam_code IN ('IELTS', 'VSTEP'))
 );
 
 CREATE INDEX ix_generation_job_test_id ON content.generation_job (test_id);
@@ -203,7 +204,8 @@ CREATE TABLE content.topic (
   CONSTRAINT pk_topic PRIMARY KEY (id),
   CONSTRAINT uq_topic_slug UNIQUE (exam_code, skill, slug),
   CONSTRAINT ck_topic_skill CHECK (skill IN ('WRITING', 'SPEAKING')),
-  CONSTRAINT ck_topic_status CHECK (status IN ('DRAFT', 'IN_REVIEW', 'PUBLISHED', 'ARCHIVED'))
+  CONSTRAINT ck_topic_status CHECK (status IN ('DRAFT', 'IN_REVIEW', 'PUBLISHED', 'ARCHIVED')),
+  CONSTRAINT ck_topic_exam_code CHECK (exam_code IN ('IELTS', 'VSTEP'))
 );
 
 CREATE TABLE content.topic_prompt (
