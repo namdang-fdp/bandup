@@ -45,7 +45,6 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 | `frontend/` | v1 Next.js frontend, to be rewritten |
 | `ai-services/` | v1 Python AI code, kept until the new ai-service exists |
 | `docs/` | Design, database design and audits (written in Vietnamese) |
-| `tools/` | Developer tooling, such as the ER diagram generator |
 
 The v1 AWS Terraform and Lambda sources were removed in BAND-9. Their
 history is available via `git log -- aws-infrastructure/`.

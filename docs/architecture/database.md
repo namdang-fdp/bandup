@@ -2,8 +2,7 @@
 
 - Trạng thái: bản thiết kế (BAND-6), owner đã duyệt cả 9 module (2026-12-21); chưa phải migration Flyway
 - Sơ đồ: [`db/bandup-db.drawio`](db/bandup-db.drawio) — mỗi module một trang
-- DDL thiết kế: `db/<module>.sql` (dùng để sinh sơ đồ và làm nền cho Flyway baseline)
-- Sơ đồ được sinh lại từ DDL bằng `python3 tools/er-diagram/relayout_er.py docs/architecture/db` (chạy từ gốc repo): mỗi quan hệ nối **từ dòng khoá ngoại sang dòng khoá chính** (crow's foot), bảng cha bên trái, bảng con bên phải, mỗi đường một rãnh riêng. Sửa `.sql` rồi chạy lại, không kéo đường tay.
+- DDL thiết kế: `db/<module>.sql` (làm nền cho Flyway baseline)
 - `db/auth.sql`: schema `auth` của Better Auth, **chỉ để tham chiếu** (không đưa vào Flyway), vẽ ở trang identity. Liên kết `identity.app_user.auth_user_id` → `auth.user.id` là liên kết logic (nét đứt, không có FK).
 
 ## Quy ước
