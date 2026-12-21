@@ -1,6 +1,6 @@
 # BAND-11 — Ranh giới module và hợp đồng API
 
-Bản nháp để owner duyệt trước khi code · [Kaneo](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/zceg9r79asylavbpy6w7lcvz) · [Kế hoạch](../plans/2026-12-21-band-11-module-boundaries-api.md)
+Owner đã duyệt ngày 2026-12-21 · [Kaneo](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/zceg9r79asylavbpy6w7lcvz) · [Kế hoạch](../plans/2026-12-21-band-11-module-boundaries-api.md)
 
 ## Mục tiêu và giới hạn
 
@@ -18,7 +18,7 @@ Dưới `com.bandup.modules`, khai báo từng module bằng `package-info.java`
 | content | identity, billing |
 | practice, vocabulary | content, identity, billing |
 | analytics, engagement | practice, vocabulary, content, identity, billing |
-| room, community | Đề xuất đóng cả hai chiều đến khi có luồng được duyệt |
+| room, community | Đóng cả hai chiều đến khi có luồng được duyệt |
 
 Named interface `api` gồm interface trực tiếp và record ở `api.dto`. Interface `event` chỉ gồm record trực tiếp, loại `event.listener`. Chiều đồng bộ xét từ bên gọi. Với luồng ngang hoặc đi lên, listener phụ thuộc kiểu event của bên phát. Kiểm riêng loại dependency, cấm vòng kể cả khi từng cạnh hợp lệ. Giữ đúng danh sách slice ở §4 ma trận, chỉ gọi service interface hoặc đọc entity khi qua slice cùng module.
 
@@ -50,7 +50,7 @@ Owner chọn fixture đơn giản chỉ ở `src/test`, bind loopback khi chạy
 
 Bruno kiểm status, content type và cấu trúc từng dòng. JUnit kiểm thêm details tùy chọn, lỗi nghiệp vụ, validation 400, lỗi bất ngờ 500 đã ẩn nội dung, đường dẫn sai version và route chưa được cấp phép. Mô tả tham số và body khi có. OpenAPI dùng định dạng chuẩn riêng.
 
-**Đề xuất cho JAR mặc định** — Chỉ cho phép GET /actuator/health trả UP không chi tiết. Tắt springdoc và Swagger UI ngoài test, không có user mặc định, form login hay endpoint mẫu. Từ chối mọi route khác. Giữ kiểm tra env/beans không được expose tại lớp mapping nếu security trả 401 trước MVC. Không thêm ngoại lệ công khai để giữ 404.
+**JAR mặc định** — Chỉ cho phép GET /actuator/health trả UP không chi tiết. Tắt springdoc và Swagger UI ngoài test, không có user mặc định, form login hay endpoint mẫu. Từ chối mọi route khác. Giữ kiểm tra env/beans không được expose tại lớp mapping nếu security trả 401 trước MVC. Không thêm ngoại lệ công khai để giữ 404.
 
 ## Redis
 

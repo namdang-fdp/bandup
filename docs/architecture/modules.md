@@ -22,6 +22,7 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | (chưa phát triển) | `community` | blog, bình luận, bạn bè |
 
 `room` và `community` là module chính thức: refactor theo đúng cấu trúc chung như các module khác, rồi để đó, tạm thời không phát triển tính năng mới.
+BAND-11 · Owner duyệt giữ hai module này độc lập. Chặn phụ thuộc tới và từ module nghiệp vụ khác, kể cả sự kiện, đến khi cập nhật thiết kế và test khi port.
 
 Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter kỹ thuật).
 
