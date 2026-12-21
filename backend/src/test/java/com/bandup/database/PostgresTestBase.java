@@ -51,7 +51,7 @@ public final class PostgresTestBase {
         return ds;
     }
 
-    private static String url(String database) {
+    public static String url(String database) {
         return POSTGRES.getJdbcUrl().replaceFirst("/[^/?]+(\\?|$)", "/" + database + "$1");
     }
 }
