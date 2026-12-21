@@ -60,7 +60,9 @@ class RestartRecoveryTest {
                             "DONE".equals(status(jdbc, id))
                                     && count(jdbc, "platform.event_publication") == 0);
             assertThat(jobs(jdbc)).isEqualTo(1);
-            assertThat(jdbc.queryForObject("SELECT id FROM platform.jobrunr_jobs", String.class))
+            assertThat(
+                            jdbc.queryForObject(
+                                    "SELECT id FROM " + FixtureApp.FIXTURE_JOBS, String.class))
                     .isEqualTo(JobIds.stable(FixtureTaskJob.KIND, id).toString());
             assertThat(
                             jdbc.queryForObject(
@@ -72,7 +74,7 @@ class RestartRecoveryTest {
     }
 
     private static int jobs(JdbcTemplate jdbc) {
-        return count(jdbc, "platform.jobrunr_jobs");
+        return count(jdbc, FixtureApp.FIXTURE_JOBS);
     }
 
     private static int count(JdbcTemplate jdbc, String table) {

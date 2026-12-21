@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.bandup.database.PostgresTestBase;
+import com.bandup.infrastructure.job.JobIds;
 import com.bandup.modules.practice.job.FixtureTaskJob;
 import com.bandup.modules.practice.service.FixtureTaskService;
 
@@ -55,8 +56,10 @@ class JobIdempotencyTest {
                         "SUCCEEDED"
                                 .equals(
                                         jdbc.queryForObject(
-                                                "SELECT state FROM platform.jobrunr_jobs",
-                                                String.class)));
+                                                "SELECT state FROM platform.jobrunr_jobs WHERE id = ?",
+                                                String.class,
+                                                JobIds.stable(FixtureTaskJob.KIND, id)
+                                                        .toString())));
         assertThat(task(id))
                 .containsEntry("status", "DONE")
                 .containsEntry("attempts", 2)

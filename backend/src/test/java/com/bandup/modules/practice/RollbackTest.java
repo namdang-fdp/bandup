@@ -61,7 +61,7 @@ class RollbackTest {
                                                 String.class,
                                                 id)));
         assertThat(count("platform.event_publication")).isZero(); // completion-mode delete
-        assertThat(count("platform.jobrunr_jobs")).isEqualTo(1);
+        assertThat(count(FixtureApp.FIXTURE_JOBS)).isEqualTo(1);
     }
 
     /** Rows in the task, publication and job tables. */
@@ -70,7 +70,7 @@ class RollbackTest {
                 + "/"
                 + count("platform.event_publication")
                 + "/"
-                + count("platform.jobrunr_jobs");
+                + count(FixtureApp.FIXTURE_JOBS);
     }
 
     private static int count(String table) {

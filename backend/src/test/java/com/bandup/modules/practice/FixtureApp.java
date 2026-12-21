@@ -24,6 +24,9 @@ import java.util.List;
  */
 final class FixtureApp {
 
+    /** Jobs the fixture enqueued; the recurring publication resubmit job also lives there. */
+    static final String FIXTURE_JOBS = "platform.jobrunr_jobs WHERE recurringjobid IS NULL";
+
     private FixtureApp() {}
 
     static ConfigurableApplicationContext start(String database, String... properties) {
