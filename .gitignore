@@ -1,4 +1,17 @@
-.idea/workspace.xml
+# Secrets and local env files
 .env
-backend/.env.backend
-frontend/.env.frontend
+.env.*
+!.env.example
+*.pem
+key*/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Build output and dependencies
+node_modules/
+target/
+.next/
+*.log
