@@ -108,7 +108,8 @@ sh backend/mvnw -f backend/pom.xml verify
 ## Khác với plan ban đầu (ghi lại khi làm)
 
 - **Không dùng abandon policy của Modulith.** Store JDBC của Modulith 2.2 không lưu được trạng thái ABANDONED, nên abandon thực chất là đánh dấu xong, và `completion-mode: delete` xoá luôn dòng đó. `PublicationResubmitJob` vì vậy chỉ gửi lại publication có `completion_attempts < 5`; quá ngưỡng thì publication nằm lại ở FAILED. Mỗi lần khởi động lại vẫn phát lại nó thêm một lần.
-- **Dashboard không bind được `127.0.0.1`**: JobRunr nghe trên mọi interface và không có tuỳ chọn host. Profile `dev` bắt buộc `JOBRUNR_DASHBOARD_USER`/`JOBRUNR_DASHBOARD_PASSWORD`, và compose không publish port 8000.
+- **Dashboard không bind được `127.0.0.1`**: JobRunr nghe trên mọi interface và không có tuỳ chọn host. Profile `dev` bắt buộc `JOBRUNR_DASHBOARD_USER`/`JOBRUNR_DASHBOARD_PASSWORD`, và compose không publish port 8000. `DevSeedTest` kiểm: không đăng nhập thì 401, có đăng nhập thì 200.
+- **Thêm staleness** (`spring.modulith.events.staleness.*` = 10 phút) để đúng ý "lỗi hoặc treo" của Q2: dòng kẹt chuyển sang FAILED rồi được job định kỳ gửi lại. `StalePublicationTest` kiểm việc này, đồng thời kiểm JobRunr tự chạy job theo lịch. `RestartRecoveryTest` đặt dòng ở PROCESSING trước khi "sập" để giống lúc process bị kill.
 - **Không cần filter log lỗi riêng**: JobRunr tự log ERROR kèm job id khi job hết retry, và log WARN khi còn retry.
 - **Thứ tự khởi động** dùng SPI `DatabaseInitializerDetector` của Boot (`ModuleMigrationsInitializerDetector`). Storage provider của JobRunr đã mang sẵn `@DependsOnDatabaseInitialization`.
 - **ID job** dùng `UUID.nameUUIDFromBytes` (UUID v3, có sẵn trong JDK) thay vì v5. Hai loại đều ổn định theo tên.

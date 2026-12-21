@@ -12,9 +12,19 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 
+import java.net.ServerSocket;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+
 import javax.sql.DataSource;
 
 class DevSeedTest {
+
+    private static final int DASHBOARD_PORT = freePort();
 
     private static int count(JdbcTemplate jdbc, String table) {
         return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
@@ -94,6 +104,28 @@ class DevSeedTest {
     }
 
     @Test
+    void devDashboardRequiresTheLogin() throws Exception {
+        try (var context = start("app_dashboard", "dev")) {
+            var http = HttpClient.newHttpClient();
+            var url = URI.create("http://localhost:" + DASHBOARD_PORT + "/dashboard/");
+            var anonymous =
+                    http.send(
+                            HttpRequest.newBuilder(url).build(),
+                            HttpResponse.BodyHandlers.ofString());
+            var login =
+                    "Basic "
+                            + Base64.getEncoder()
+                                    .encodeToString("dev:dev".getBytes(StandardCharsets.UTF_8));
+            var authorized =
+                    http.send(
+                            HttpRequest.newBuilder(url).header("Authorization", login).build(),
+                            HttpResponse.BodyHandlers.ofString());
+            assertThat(anonymous.statusCode()).isEqualTo(401);
+            assertThat(authorized.statusCode()).isEqualTo(200);
+        }
+    }
+
+    @Test
     void devTogetherWithProdRefusesToStart() {
         assertThatThrownBy(() -> start("app_both", "dev", "prod"))
                 .hasRootCauseMessage(
@@ -123,7 +155,15 @@ class DevSeedTest {
                         "BANDUP_DB_PASSWORD=" + PostgresTestBase.POSTGRES.getPassword(),
                         "JOBRUNR_DASHBOARD_USER=dev",
                         "JOBRUNR_DASHBOARD_PASSWORD=dev",
-                        "jobrunr.dashboard.port=0")
+                        "jobrunr.dashboard.port=" + DASHBOARD_PORT)
                 .run();
+    }
+
+    private static int freePort() {
+        try (var socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 }
