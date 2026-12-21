@@ -3,6 +3,7 @@ package com.bandup.database;
 import java.nio.file.Path;
 import javax.sql.DataSource;
 import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 
@@ -19,6 +20,13 @@ public final class PostgresTestBase {
     }
 
     private PostgresTestBase() {}
+
+    /** Points the application datasource at the shared container. */
+    public static void register(DynamicPropertyRegistry registry) {
+        registry.add("BANDUP_DB_URL", POSTGRES::getJdbcUrl);
+        registry.add("BANDUP_DB_USER", POSTGRES::getUsername);
+        registry.add("BANDUP_DB_PASSWORD", POSTGRES::getPassword);
+    }
 
     /** A fresh database inside the shared container, with the nine empty schemas provisioned. */
     public static DataSource freshDatabase(String name) throws Exception {

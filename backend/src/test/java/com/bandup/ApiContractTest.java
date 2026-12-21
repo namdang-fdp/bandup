@@ -8,6 +8,7 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.common.exception.ErrorCode;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SecurityConfiguration;
+import com.bandup.database.PostgresTestBase;
 
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
@@ -44,6 +45,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -66,6 +69,11 @@ import java.util.UUID;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"server.address=127.0.0.1", "springdoc.api-docs.enabled=true"})
 class ApiContractTest {
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        PostgresTestBase.register(registry);
+    }
     private static final String PASSWORD = UUID.randomUUID().toString();
 
     @Value("${local.server.port}")

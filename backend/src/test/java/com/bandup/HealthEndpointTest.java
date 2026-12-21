@@ -25,9 +25,7 @@ class HealthEndpointTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        registry.add("BANDUP_DB_URL", PostgresTestBase.POSTGRES::getJdbcUrl);
-        registry.add("BANDUP_DB_USER", PostgresTestBase.POSTGRES::getUsername);
-        registry.add("BANDUP_DB_PASSWORD", PostgresTestBase.POSTGRES::getPassword);
+        PostgresTestBase.register(registry);
     }
 
     private HttpResponse<String> get(String path) throws Exception {

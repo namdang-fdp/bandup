@@ -90,9 +90,10 @@ class DevSeedTest {
         PostgresTestBase.freshDatabase(database);
         String url = PostgresTestBase.POSTGRES.getJdbcUrl().replaceFirst("/[^/?]+(\\?|$)", "/" + database + "$1");
         return new SpringApplicationBuilder(BandUpApplication.class)
-                .web(WebApplicationType.NONE)
+                .web(WebApplicationType.SERVLET)
                 .profiles(profiles)
                 .properties(
+                        "server.port=0",
                         "BANDUP_DB_URL=" + url,
                         "BANDUP_DB_USER=" + PostgresTestBase.POSTGRES.getUsername(),
                         "BANDUP_DB_PASSWORD=" + PostgresTestBase.POSTGRES.getPassword())
