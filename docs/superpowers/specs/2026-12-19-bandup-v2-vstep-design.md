@@ -69,7 +69,7 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
    - Hàng đợi/job nền: SQS → **JobRunr** trong Spring Boot (lưu job trên Postgres, có retry, lịch chạy, dashboard). Redis chỉ còn dùng cho cache, giới hạn tần suất, trạng thái tạm.
    - Lambda chấm Writing/Speaking, flashcard RAG → gộp vào service AI mới (mục 6).
    - Triển khai: Docker Compose + **nginx** sẵn có trên VPS, domain sẵn có.
-   - Thư mục `aws-infrastructure/` (Terraform, Lambda) giữ lại trong repo làm lịch sử, không dùng nữa.
+   - Gỡ thư mục `aws-infrastructure/` (Terraform, Lambda) khỏi cây mã nguồn. Khi cần đối chiếu v1, tra lịch sử Git.
    - **Dữ liệu cũ trên AWS đã mất hết** (database, S3). Không có việc chuyển dữ liệu. Phần IELTS chạy trên database mới; đề IELTS nếu cần sẽ nhập lại sau qua chính công cụ nhập đề ở E2 (`crawler/web_scraping/parsed` còn JSON bài đọc, không có audio).
 2. **Adapter kỳ thi IELTS/VSTEP trong Spring Boot.** Mỗi đề có loại kỳ thi. Theo loại kỳ thi: cấu trúc phần/section, dạng câu hỏi cho phép, cách tính điểm (IELTS band 9; VSTEP thang 10 + quy đổi bậc), bộ tiêu chí chấm AI cho Viết/Nói. Code IELTS hiện có chạy y như cũ.
 3. **Gói Pro và khoá tính năng AI.** Dùng sẵn `Subscriptions` (gói `PREMIUM`, cờ `isLifeTime`). Hai tài khoản của vợ chồng chủ dự án là Premium trọn đời. Mọi tính năng gọi AI kiểm tra gói trước khi gọi.
@@ -282,7 +282,7 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 - Viết: tóm tắt các lần dừng/xoá ở trình duyệt thay vì ghi từng phím.
 - Phòng nói bản đầu là 2D; 3D để E7.
 - Blog, phòng học chung, flashcard IELTS: giữ nguyên, không đầu tư, không xoá.
-- `aws-infrastructure/` giữ trong repo làm lịch sử.
+- BAND-9 gỡ `aws-infrastructure/` theo quyết định của owner. Mã hạ tầng AWS v1 chỉ còn trong lịch sử Git.
 - Hạ tầng: dùng chung Postgres 18 / Redis / MinIO sẵn có trên VPS, tách theo database/DB index/bucket riêng; build ở GitHub Actions → GHCR, triển khai qua doco-cd; đi vào qua Cloudflare Tunnel + `core_nginx`; giới hạn bộ nhớ từng container.
 - Thứ tự giai đoạn ở mục 7.
 

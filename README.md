@@ -42,9 +42,11 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 | `backend/` | v1 Spring Boot backend, being replaced by the v2 skeleton |
 | `frontend/` | v1 Next.js frontend, to be rewritten |
 | `ai-services/` | v1 Python AI code, kept until the new ai-service exists |
-| `aws-infrastructure/` | Archived v1 AWS code, not used and not run |
 | `docs/` | Design, database design and audits (written in Vietnamese) |
 | `tools/` | Developer tooling, such as the ER diagram generator |
+
+The v1 AWS Terraform and Lambda sources were removed in BAND-9. Their
+history is available via `git log -- aws-infrastructure/`.
 
 ## Documentation
 
