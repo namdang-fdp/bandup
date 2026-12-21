@@ -10,13 +10,22 @@ COPY src src/
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B package -DskipTests \
     && mv target/backend-*.jar target/app.jar
 
+# Split the jar into layers so a code-only change re-pushes just the small application layer.
+FROM eclipse-temurin:25-jdk-jammy AS extract
+WORKDIR /extract
+COPY --from=build /build/target/app.jar app.jar
+RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination extracted
+
 FROM eclipse-temurin:25-jre-jammy AS final
 WORKDIR /app
 ARG UID=10001
 RUN adduser --disabled-password --gecos "" --home "/nonexistent" --shell "/sbin/nologin" --no-create-home --uid "${UID}" appuser
-COPY --from=build /build/target/app.jar app.jar
+COPY --from=extract /extract/extracted/dependencies/ ./
+COPY --from=extract /extract/extracted/spring-boot-loader/ ./
+COPY --from=extract /extract/extracted/snapshot-dependencies/ ./
+COPY --from=extract /extract/extracted/application/ ./
 USER appuser
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "org.springframework.boot.loader.launch.JarLauncher"]
