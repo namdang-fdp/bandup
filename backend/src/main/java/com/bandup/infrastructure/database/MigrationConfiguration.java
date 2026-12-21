@@ -11,7 +11,9 @@ import org.springframework.core.env.Profiles;
 
 import javax.sql.DataSource;
 
-/** Migrates every module schema when the context starts; the dev profile also loads the dev seed. */
+/**
+ * Migrates every module schema when the context starts; the dev profile also loads the dev seed.
+ */
 @Configuration(proxyBeanMethods = false)
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -23,7 +25,8 @@ class MigrationConfiguration implements InitializingBean {
     public void afterPropertiesSet() {
         boolean dev = environment.acceptsProfiles(Profiles.of("dev"));
         if (dev && environment.acceptsProfiles(Profiles.of("prod"))) {
-            throw new IllegalStateException("Profiles dev and prod are both active; dev seed data must never reach prod");
+            throw new IllegalStateException(
+                    "Profiles dev and prod are both active; dev seed data must never reach prod");
         }
         ModuleMigrations.migrate(dataSource, ModuleMigrations.MIGRATION_ROOT, dev);
     }

@@ -31,22 +31,19 @@ public class SecurityConfiguration {
     @Bean
     SecurityFilterChain defaults(HttpSecurity http) throws Exception {
         return errors(http)
-                .authorizeHttpRequests(
-                        auth ->
-                                auth.requestMatchers(HttpMethod.GET, "/actuator/health")
-                                        .permitAll()
-                                        .anyRequest()
-                                        .denyAll())
+                .authorizeHttpRequests(auth ->
+                        auth.requestMatchers(HttpMethod.GET, "/actuator/health")
+                                .permitAll()
+                                .anyRequest()
+                                .denyAll())
                 .build();
     }
 
     public HttpSecurity errors(HttpSecurity http) throws Exception {
-        return http.exceptionHandling(
-                errors ->
-                        errors.authenticationEntryPoint(
-                                        (req, res, e) -> write(res, CommonError.UNAUTHORIZED))
-                                .accessDeniedHandler(
-                                        (req, res, e) -> write(res, CommonError.FORBIDDEN)));
+        return http.exceptionHandling(errors ->
+                errors.authenticationEntryPoint(
+                                (req, res, e) -> write(res, CommonError.UNAUTHORIZED))
+                        .accessDeniedHandler((req, res, e) -> write(res, CommonError.FORBIDDEN)));
     }
 
     public void write(HttpServletResponse response, CommonError code) throws IOException {

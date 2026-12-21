@@ -10,16 +10,6 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SecurityConfiguration;
 import com.bandup.database.PostgresTestBase;
 
-import io.swagger.v3.oas.annotations.Hidden;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.security.SecurityScheme;
-import io.swagger.v3.oas.annotations.tags.Tag;
-
 import jakarta.validation.constraints.Min;
 
 import lombok.AccessLevel;
@@ -65,6 +55,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {"server.address=127.0.0.1", "springdoc.api-docs.enabled=true"})
@@ -74,6 +74,7 @@ class ApiContractTest {
     static void database(DynamicPropertyRegistry registry) {
         PostgresTestBase.register(registry);
     }
+
     private static final String PASSWORD = UUID.randomUUID().toString();
 
     @Value("${local.server.port}")
@@ -171,24 +172,21 @@ class ApiContractTest {
         SecurityFilterChain contract(HttpSecurity http, SecurityConfiguration security)
                 throws Exception {
             return security.errors(http.securityMatcher("/api/**", "/v3/api-docs"))
-                    .httpBasic(
-                            basic ->
-                                    basic.authenticationEntryPoint(
-                                            (req, res, e) ->
-                                                    security.write(res, CommonError.UNAUTHORIZED)))
-                    .authorizeHttpRequests(
-                            auth ->
-                                    auth.requestMatchers(HttpMethod.GET, "/v3/api-docs")
-                                            .permitAll()
-                                            .requestMatchers(
-                                                    HttpMethod.GET,
-                                                    "/api/v1/contract",
-                                                    "/api/v1/errors/*",
-                                                    "/api/v2/contract",
-                                                    "/api/contract")
-                                            .authenticated()
-                                            .anyRequest()
-                                            .denyAll())
+                    .httpBasic(basic ->
+                            basic.authenticationEntryPoint(
+                                    (req, res, e) -> security.write(res, CommonError.UNAUTHORIZED)))
+                    .authorizeHttpRequests(auth ->
+                            auth.requestMatchers(HttpMethod.GET, "/v3/api-docs")
+                                    .permitAll()
+                                    .requestMatchers(
+                                            HttpMethod.GET,
+                                            "/api/v1/contract",
+                                            "/api/v1/errors/*",
+                                            "/api/v2/contract",
+                                            "/api/contract")
+                                    .authenticated()
+                                    .anyRequest()
+                                    .denyAll())
                     .build();
         }
     }

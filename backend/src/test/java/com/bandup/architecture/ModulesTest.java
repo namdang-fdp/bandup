@@ -7,10 +7,11 @@ import com.bandup.modules.content.api.FixtureApi;
 import com.bandup.modules.content.api.dto.FixtureView;
 import com.bandup.modules.content.event.FixtureEvent;
 import com.bandup.modules.content.event.listener.FixtureListener;
-import com.tngtech.archunit.core.importer.ImportOption;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
+
+import com.tngtech.archunit.core.importer.ImportOption;
 
 class ModulesTest {
     @Test
@@ -27,11 +28,10 @@ class ModulesTest {
                         "engagement",
                         "room",
                         "community");
-        modules.forEach(
-                module -> {
-                    assertThat(module.getNamedInterfaces().getByName("api")).isPresent();
-                    assertThat(module.getNamedInterfaces().getByName("event")).isPresent();
-                });
+        modules.forEach(module -> {
+            assertThat(module.getNamedInterfaces().getByName("api")).isPresent();
+            assertThat(module.getNamedInterfaces().getByName("event")).isPresent();
+        });
         modules.verify();
     }
 

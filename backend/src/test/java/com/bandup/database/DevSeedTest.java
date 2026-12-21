@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.BandUpApplication;
 import com.bandup.infrastructure.database.ModuleMigrations;
-import javax.sql.DataSource;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import javax.sql.DataSource;
 
 class DevSeedTest {
 
@@ -19,7 +21,10 @@ class DevSeedTest {
     }
 
     private static boolean seedHistoryExists(JdbcTemplate jdbc, String schema) {
-        return jdbc.queryForObject("SELECT to_regclass(?) IS NOT NULL", Boolean.class, schema + ".flyway_seed_history");
+        return jdbc.queryForObject(
+                "SELECT to_regclass(?) IS NOT NULL",
+                Boolean.class,
+                schema + ".flyway_seed_history");
     }
 
     @Test
@@ -41,20 +46,32 @@ class DevSeedTest {
         assertThat(count(jdbc, "identity.app_user")).isEqualTo(2);
         assertThat(count(jdbc, "billing.plan")).isEqualTo(2);
         assertThat(count(jdbc, "content.topic")).isEqualTo(2);
-        assertThat(count(jdbc, "practice.attempt")).as("modules without a seed stay empty").isZero();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM identity.flyway_seed_history WHERE success AND version = '1'", Integer.class))
+        assertThat(count(jdbc, "practice.attempt"))
+                .as("modules without a seed stay empty")
+                .isZero();
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM identity.flyway_seed_history WHERE success AND version = '1'",
+                                Integer.class))
                 .isEqualTo(1);
 
         ModuleMigrations.migrate(ds, ModuleMigrations.MIGRATION_ROOT, true);
 
         assertThat(count(jdbc, "identity.role")).isEqualTo(3);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM identity.flyway_seed_history WHERE version = '1'", Integer.class)).isEqualTo(1);
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM identity.flyway_seed_history WHERE version = '1'",
+                                Integer.class))
+                .isEqualTo(1);
     }
 
     @Test
     void seedHistoryNeverMixesWithTheSchemaHistory() throws Exception {
         var jdbc = new JdbcTemplate(freshMigrated("seed_split", true));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM identity.flyway_schema_history WHERE version IS NOT NULL", Integer.class))
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM identity.flyway_schema_history WHERE version IS NOT NULL",
+                                Integer.class))
                 .isEqualTo(1);
     }
 
@@ -63,21 +80,24 @@ class DevSeedTest {
     @Test
     void defaultProfileStartsWithoutSeed() throws Exception {
         try (var context = start("app_default")) {
-            assertThat(count(new JdbcTemplate(context.getBean(DataSource.class)), "identity.role")).isZero();
+            assertThat(count(new JdbcTemplate(context.getBean(DataSource.class)), "identity.role"))
+                    .isZero();
         }
     }
 
     @Test
     void devProfileSeeds() throws Exception {
         try (var context = start("app_dev", "dev")) {
-            assertThat(count(new JdbcTemplate(context.getBean(DataSource.class)), "identity.role")).isEqualTo(3);
+            assertThat(count(new JdbcTemplate(context.getBean(DataSource.class)), "identity.role"))
+                    .isEqualTo(3);
         }
     }
 
     @Test
     void devTogetherWithProdRefusesToStart() {
         assertThatThrownBy(() -> start("app_both", "dev", "prod"))
-                .hasRootCauseMessage("Profiles dev and prod are both active; dev seed data must never reach prod");
+                .hasRootCauseMessage(
+                        "Profiles dev and prod are both active; dev seed data must never reach prod");
     }
 
     private static DataSource freshMigrated(String name, boolean seed) throws Exception {
@@ -86,9 +106,13 @@ class DevSeedTest {
         return ds;
     }
 
-    private static ConfigurableApplicationContext start(String database, String... profiles) throws Exception {
+    private static ConfigurableApplicationContext start(String database, String... profiles)
+            throws Exception {
         PostgresTestBase.freshDatabase(database);
-        String url = PostgresTestBase.POSTGRES.getJdbcUrl().replaceFirst("/[^/?]+(\\?|$)", "/" + database + "$1");
+        String url =
+                PostgresTestBase.POSTGRES
+                        .getJdbcUrl()
+                        .replaceFirst("/[^/?]+(\\?|$)", "/" + database + "$1");
         return new SpringApplicationBuilder(BandUpApplication.class)
                 .web(WebApplicationType.SERVLET)
                 .profiles(profiles)
