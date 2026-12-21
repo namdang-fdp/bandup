@@ -71,7 +71,7 @@ git-ignored `.env`, start Postgres, then start the backend with the `dev` profil
 (loads sample data; never use it anywhere but your machine):
 
 ```sh
-docker compose up -d postgres      # Postgres 18; creates the nine empty schemas
+docker compose up -d postgres      # Postgres 18, empty; Flyway creates the schemas
 cd backend
 BANDUP_DB_URL=jdbc:postgresql://localhost:5432/$PG_DB BANDUP_DB_USER=$PG_USER BANDUP_DB_PASSWORD=$PG_PASS \
   SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run

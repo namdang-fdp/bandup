@@ -43,7 +43,7 @@ public final class ModuleMigrations {
                 .defaultSchema(schema)
                 .table(historyTable)
                 .locations(location)
-                .createSchemas(false) // provisioning creates schemas; a missing one must stop startup
+                .createSchemas(true) // Flyway creates the module schema; the app role owns the database
                 .failOnMissingLocations(true) // a typo'd location must not look like "nothing to migrate"
                 .cleanDisabled(true)
                 .validateOnMigrate(true)

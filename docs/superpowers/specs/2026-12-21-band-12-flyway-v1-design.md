@@ -12,7 +12,7 @@ Biến [thiết kế 63 bảng](../../architecture/database.md) thành migration
 2. **Hoàn thiện ràng buộc** trong V1 (chi tiết ở mục dưới): `CHECK` cho mọi cột trạng thái/mã đóng, `UNIQUE` phục vụ idempotency, index cho mọi FK trong module. Không thêm FK xuyên schema.
 3. **Chạy migration lúc khởi động.** Chín bean Flyway, chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community; lỗi ở schema nào thì dừng khởi động. `clean` tắt ở mọi profile.
 4. **Seed dev riêng.** Location `db/dev/<module>/`, history riêng `flyway_seed_history`, chỉ bật khi profile `dev`. Không có seed khi chạy `prod`.
-5. **Tạo schema/role trước migration.** Script provisioning `backend/db/provision/01-schemas.sql` (ngoài classpath, app không tự chạy). Compose và Testcontainers nạp script này.
+5. **Flyway tự tạo schema.** Mỗi instance có `createSchemas=true`; role `bandup` là chủ database nên đủ quyền. Không có script provisioning.
 6. **Hạ tầng test/chạy.** Thêm datasource + Testcontainers `postgres:18`; compose nâng Postgres 16 → 18 và nối `backend` vào DB (BAND-10 để lại việc này cho BAND-12).
 7. **Tài liệu.** Cập nhật `database.md` (trạng thái, nguồn sự thật, cách xử lý khi migration lỗi) và README mục chạy local.
 
@@ -32,7 +32,6 @@ Chạy script deploy cũ. Đưa secret, `.env` hoặc dữ liệu thật vào Gi
 
 ```
 backend/
-  db/provision/01-schemas.sql                 tạo 9 schema + quyền (chạy bởi DBA/compose/Testcontainers)
   src/main/resources/db/migration/<module>/   V1__baseline.sql ×9          (mọi profile)
   src/main/resources/db/dev/<module>/         V1__dev_seed.sql             (chỉ profile dev, có thể thiếu ở module trống)
   src/main/java/com/bandup/infrastructure/database/
@@ -92,7 +91,7 @@ Danh sách chín tên module là hằng số trong `ModuleMigrations`; BAND-11 s
 - **Không có default cột và trigger.** Ứng dụng sinh UUID v7 và `created_at`/`updated_at`, đúng thiết kế đã duyệt. Seed dùng `uuidv7()` của Postgres 18 hoặc UUID cố định.
 - **FK trong module mặc định `NO ACTION`**, không `CASCADE`: xoá mềm (`deleted_at`, `status`) và dọn qua event theo `modules.md`.
 - **Một role DB cho app và migration** (`bandup`, theo ADR-010), sở hữu cả chín schema. Không tách role migrator ở V1.
-- **Flyway không tạo schema** (`createSchemas=false`): script provisioning tạo; thiếu schema thì dừng khởi động.
+- **Flyway tạo schema** (`createSchemas=true`). Tách role migrate khỏi role app về sau thì role migrate cần `CREATE` trên database.
 - **Đề đã xuất bản bất biến** do tầng dịch vụ đảm bảo, không bằng trigger DB.
 - **Nguồn sự thật sau V1 là migration.** `docs/architecture/db/*.sql` và `bandup-db.drawio` giữ làm snapshot thiết kế, thêm ghi chú ở `database.md`. Không sinh lại sơ đồ trong task này.
 
@@ -119,7 +118,7 @@ Oracle của test 7 là bảng giá trị chép tay từ comment thiết kế (`
 ```
 Test + verify:  cd backend && ./mvnw -B verify          (cần Docker)
 Một test:       cd backend && ./mvnw -B test -Dtest=ModuleMigrationsTest
-DB local:       docker compose up -d postgres            (Postgres 18, nạp 01-schemas.sql)
+DB local:       docker compose up -d postgres            (Postgres 18, DB trống)
 ```
 
 CI giữ nguyên job `backend` (`mvnw verify`); runner `ubuntu-24.04` có Docker. Cần xác nhận trên PR.
@@ -145,7 +144,7 @@ Tổng hợp, không bản quyền, gắn nhãn `DEV SAMPLE`: 3 role + vài perm
 ## Cần owner quyết
 
 - **Q1.** V1 chỉ chứa DDL; dữ liệu tham chiếu prod (role/permission/plan) do BAND-19 và task billing thêm bằng migration V2? *(đề xuất: đồng ý; seed dev có sẵn để làm việc)*. Hệ quả: tới BAND-19, prod chưa có role.
-- **Q2.** Một role `bandup` cho app + migration, schema do script provisioning tạo? *(đề xuất: đồng ý)*
+- **Q2.** Một role `bandup` cho app + migration, schema do Flyway tạo? (đổi sau review: ban đầu đề xuất script provisioning) *(đề xuất: đồng ý)*
 - **Q3.** Seed dev dùng history riêng `flyway_seed_history`, tránh va số phiên bản với V2… của prod? *(đề xuất: đồng ý)*
 - **Q4.** Bảng "Ràng buộc bổ sung" ở trên có đúng ý không (đặc biệt `community.comment`, `friendship`, gói ACTIVE duy nhất)?
 - **Q5.** Thêm dependency: `spring-boot-starter-jdbc`, `spring-boot-starter-flyway`, `flyway-database-postgresql`, `postgresql`, `testcontainers-postgresql`, `testcontainers-junit-jupiter`, `spring-boot-testcontainers`. Chấp nhận?
