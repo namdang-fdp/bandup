@@ -1,5 +1,7 @@
 # Audit backend (Spring Boot) — BAND-1
 
+> Từ BAND-10, mã nguồn được audit nằm ở `backend-legacy/` (nội dung và lịch sử không đổi). Các đường dẫn `backend/…` bên dưới là đường dẫn tại thời điểm audit.
+
 - Ngày: 2026-12-20
 - Phạm vi: `backend/` tại commit `dfdcbef` (main, 2026-02-01)
 - Cách làm: chủ dự án audit bằng mắt trước (16 mục); Claude đối chiếu từng mục với code, ghi bằng chứng (file:dòng, số liệu), rồi bổ sung phát hiện mới.
