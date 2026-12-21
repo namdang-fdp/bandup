@@ -2,11 +2,14 @@ package com.bandup;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bandup.database.PostgresTestBase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.actuate.endpoint.web.WebEndpointsSupplier;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -19,6 +22,13 @@ class HealthEndpointTest {
 
     @Value("${local.server.port}")
     int port;
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) {
+        registry.add("BANDUP_DB_URL", PostgresTestBase.POSTGRES::getJdbcUrl);
+        registry.add("BANDUP_DB_USER", PostgresTestBase.POSTGRES::getUsername);
+        registry.add("BANDUP_DB_PASSWORD", PostgresTestBase.POSTGRES::getPassword);
+    }
 
     private HttpResponse<String> get(String path) throws Exception {
         var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).build();
