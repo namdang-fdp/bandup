@@ -44,3 +44,15 @@ management:
 springdoc:
   api-docs:
     enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+jobrunr:
+  dashboard:
+    # Port 8000 on all interfaces, so it always asks for a login; never published by compose.
+    enabled: true
+    username: ${JOBRUNR_DASHBOARD_USER}
+    password: ${JOBRUNR_DASHBOARD_PASSWORD}

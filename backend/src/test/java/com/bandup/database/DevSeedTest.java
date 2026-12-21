@@ -120,7 +120,10 @@ class DevSeedTest {
                         "server.port=0",
                         "BANDUP_DB_URL=" + url,
                         "BANDUP_DB_USER=" + PostgresTestBase.POSTGRES.getUsername(),
-                        "BANDUP_DB_PASSWORD=" + PostgresTestBase.POSTGRES.getPassword())
+                        "BANDUP_DB_PASSWORD=" + PostgresTestBase.POSTGRES.getPassword(),
+                        "JOBRUNR_DASHBOARD_USER=dev",
+                        "JOBRUNR_DASHBOARD_PASSWORD=dev",
+                        "jobrunr.dashboard.port=0")
                 .run();
     }
 }

@@ -2,6 +2,7 @@ package com.bandup.database;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.jobrunr.dashboard.JobRunrDashboardWebServer;
 import org.jobrunr.storage.StorageProvider;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,12 @@ class PlatformSchemaTest {
                     .contains("migrationConfiguration");
         }
         assertThat(beanFactory.getBeanNamesForType(StorageProvider.class)).isNotEmpty();
+    }
+
+    @Test
+    void dashboardIsOffOutsideTheDevProfile() {
+        // It has no route through Spring Security; dev turns it on behind a login.
+        assertThat(beanFactory.getBeanNamesForType(JobRunrDashboardWebServer.class)).isEmpty();
     }
 
     @Test
