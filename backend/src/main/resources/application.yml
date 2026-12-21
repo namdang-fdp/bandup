@@ -5,6 +5,13 @@ spring:
     detection-strategy: explicitly-annotated
   application:
     name: bandup-backend
+  datasource:
+    url: ${BANDUP_DB_URL}
+    username: ${BANDUP_DB_USER}
+    password: ${BANDUP_DB_PASSWORD}
+  flyway:
+    # Migrations run per module schema in ModuleMigrations, not through Boot's single-Flyway setup.
+    enabled: false
 
 management:
   health:

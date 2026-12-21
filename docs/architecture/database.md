@@ -1,8 +1,8 @@
 # Thiết kế database v2
 
-- Trạng thái: bản thiết kế (BAND-6), owner đã duyệt cả 9 module (2026-12-21); chưa phải migration Flyway
+- Trạng thái: thiết kế BAND-6 (owner duyệt cả 9 module, 2026-12-21) đã thành migration Flyway V1 ở BAND-12. **Nguồn sự thật là migration** trong `backend/src/main/resources/db/migration/<module>/`; `db/*.sql` và sơ đồ giữ làm snapshot thiết kế, không sinh lại khi migration đổi
 - Sơ đồ: [`db/bandup-db.drawio`](db/bandup-db.drawio) — mỗi module một trang
-- DDL thiết kế: `db/<module>.sql` (dùng để sinh sơ đồ và làm nền cho Flyway baseline)
+- DDL thiết kế: `db/<module>.sql` (dùng để sinh sơ đồ; V1 được chuyển từ đây, rồi bổ sung CHECK, UNIQUE và index FK)
 - Sơ đồ được sinh lại từ DDL bằng `python3 tools/er-diagram/relayout_er.py docs/architecture/db` (chạy từ gốc repo): mỗi quan hệ nối **từ dòng khoá ngoại sang dòng khoá chính** (crow's foot), bảng cha bên trái, bảng con bên phải, mỗi đường một rãnh riêng. Sửa `.sql` rồi chạy lại, không kéo đường tay.
 - `db/auth.sql`: schema `auth` của Better Auth, **chỉ để tham chiếu** (không đưa vào Flyway), vẽ ở trang identity. Liên kết `identity.app_user.auth_user_id` → `auth.user.id` là liên kết logic (nét đứt, không có FK).
 
@@ -46,9 +46,24 @@ Không tính trong 63 bảng:
 - Đề đã xuất bản **bất biến**; sửa = tạo bản nháp mới trỏ về bản cũ qua `derived_from_test_id`. Bài làm luôn trỏ đúng phiên bản đề.
 - Điểm lưu trung tính: `raw_score`, `max_score`, `scaled_score`, `scale`, `level`, `is_estimate`, `scoring_policy` (có phiên bản).
 
+## Migration (BAND-12)
+
+- Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Chín bộ chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
+- Flyway tự tạo schema của từng module (`createSchemas=true`) bằng role `bandup`, chủ sở hữu database. Nếu sau này tách role migrate khỏi role app thì role migrate cần quyền `CREATE` trên database. Không có schema `auth`.
+- V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
+- Seed dev có role/plan cùng mã với dữ liệu tham chiếu sẽ có ở V2: migration V2 của BAND-19 và billing phải dùng `ON CONFLICT DO NOTHING` (hoặc bỏ phần trùng khỏi seed) để DB dev đã seed vẫn migrate được.
+- Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
+- Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
+- Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.
+- Sau V1 chỉ thêm migration mới, không sửa V1.
+
+## Khi migration lỗi
+
+1. Ứng dụng dừng với thông báo `Flyway migration failed for schema <tên>`. Postgres chạy DDL trong transaction nên bộ lỗi được hoàn tác; các schema đứng trước nó đã xong.
+2. Xem `SELECT version, success, checksum FROM <schema>.flyway_schema_history` của schema lỗi và các schema trước đó.
+3. Sửa bằng migration mới, không sửa file đã chạy trên môi trường nào (checksum sẽ lệch và `validate` lỗi). Trước thay đổi không đảo được thì sao lưu và thử restore.
+
 ## Còn phải làm
 
-- Danh sách index và ràng buộc `CHECK` chi tiết cho từng bảng.
-- Flyway: baseline V1 theo từng schema; dữ liệu dev ở location riêng chỉ bật profile `dev`.
-- Thiết kế sổ chi phí AI trong ai-service.
+- Thiết kế sổ chi phí AI trong ai-service (BAND-16).
 - Phong cách sơ đồ (màu, font, kiểu tiêu đề bảng) theo template `RoleCue-Database-Diagram.drawio`: chỉ là việc **trình bày**, không chặn thiết kế; chờ owner gửi file.
