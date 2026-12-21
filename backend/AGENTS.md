@@ -12,6 +12,11 @@ Call lower layers synchronously via API only. Coordinate peers and upward flows 
 - Use the same convention on configuration classes when all instance fields are immutable dependencies. Keep field defaults local to each class. Do not enable project-wide defaults in `lombok.config`.
 - Avoid both annotations on JPA entities. Use Java records for DTOs, requests, responses and public events.
 
+## Formatting and imports
+
+- Run `sh mvnw spotless:apply` before committing. `mvnw verify` fails when Spotless (google-java-format AOSP, import groups: static, `com.bandup`, `jakarta`, `lombok`, `org`, `tools`, `java`, `javax`) or Checkstyle reports a violation.
+- Import types instead of writing fully qualified names in code; only a real name clash may stay qualified (for example the swagger `ApiResponse` next to `com.bandup.common.response.ApiResponse`). Do not use star imports.
+
 ## Architecture tests
 
 Run ApplicationModules.of(...).verify() and assert discovery of all nine modules. Give each ArchUnit rule a because(...) clause.
