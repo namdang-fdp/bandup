@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.infrastructure.database.ModuleMigrations;
 import java.util.List;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -64,7 +65,7 @@ class SchemaGuardsTest {
                 .anyMatch(s -> s.startsWith("neg_c.partial."));
     }
 
-    private static javax.sql.DataSource migrated(String name) throws Exception {
+    private static DataSource migrated(String name) throws Exception {
         var ds = PostgresTestBase.freshDatabase(name);
         ModuleMigrations.migrate(ds, ModuleMigrations.MIGRATION_ROOT, false);
         return ds;

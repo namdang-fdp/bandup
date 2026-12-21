@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.infrastructure.database.ModuleMigrations;
+import java.util.ArrayList;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -87,7 +88,7 @@ class ModuleMigrationsTest {
 
     /** Checksums plus every column, so any drift after a re-run shows up. */
     private static String snapshot(JdbcTemplate jdbc) {
-        var parts = new java.util.ArrayList<String>();
+        var parts = new ArrayList<String>();
         for (String module : ModuleMigrations.MODULES) {
             parts.add(jdbc.queryForList("SELECT version, checksum, success FROM " + module + ".flyway_schema_history ORDER BY installed_rank").toString());
         }

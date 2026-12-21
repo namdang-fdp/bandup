@@ -3,6 +3,7 @@ package com.bandup.database;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.infrastructure.database.ModuleMigrations;
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.stream.Collectors;
 import javax.sql.DataSource;
@@ -82,7 +83,7 @@ class BaselineSchemaTest {
     /** Checksums, columns, constraints and indexes: any drift after a re-run changes this string. */
     private static String snapshot() {
         var schemas = (Object) ModuleMigrations.MODULES.toArray(String[]::new);
-        var parts = new java.util.ArrayList<String>();
+        var parts = new ArrayList<String>();
         for (String module : ModuleMigrations.MODULES) {
             parts.add(jdbc.queryForList(
                             "SELECT version, checksum, success FROM " + module + ".flyway_schema_history ORDER BY installed_rank")
