@@ -1,0 +1,109 @@
+-- Module practice — schema "practice". Bản thiết kế (BAND-6), chưa phải migration Flyway.
+-- test_id, section_id, question_id, user_id trỏ sang module khác: chỉ lưu ID, không FK.
+
+-- ===== attempt =====
+CREATE TABLE practice.attempt (
+  id                  uuid PRIMARY KEY,
+  user_id             uuid NOT NULL,
+  test_id             uuid NOT NULL,
+  exam_code           text NOT NULL,
+  mode                text NOT NULL,            -- PRACTICE | MOCK_EXAM
+  status              text NOT NULL,            -- IN_PROGRESS | SUBMITTED | GRADING | GRADED | ABANDONED
+  time_limit_seconds  int,
+  started_at          timestamptz NOT NULL,
+  submitted_at        timestamptz,
+  graded_at           timestamptz,
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL
+);
+
+CREATE TABLE practice.attempt_section (
+  id             uuid PRIMARY KEY,
+  attempt_id     uuid NOT NULL REFERENCES practice.attempt(id),
+  section_id     uuid NOT NULL,
+  order_index    int NOT NULL,
+  skill          text NOT NULL,
+  part_code      text NOT NULL,
+  status         text NOT NULL,                 -- NOT_STARTED | IN_PROGRESS | SUBMITTED
+  started_at     timestamptz,
+  submitted_at   timestamptz,
+  time_spent_ms  bigint,
+  created_at     timestamptz NOT NULL,
+  updated_at     timestamptz NOT NULL
+);
+
+CREATE TABLE practice.answer (
+  id                  uuid PRIMARY KEY,
+  attempt_section_id  uuid NOT NULL REFERENCES practice.attempt_section(id),
+  question_id         uuid NOT NULL,
+  response            jsonb,                    -- lựa chọn, chữ, object_key audio
+  is_correct          boolean,
+  points_awarded      numeric(6,2),
+  marked_for_review   boolean NOT NULL,
+  answered_at         timestamptz,
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL
+);
+
+-- ===== mockexam =====
+CREATE TABLE practice.mock_exam_run (
+  id                  uuid PRIMARY KEY,
+  attempt_id          uuid NOT NULL UNIQUE REFERENCES practice.attempt(id),
+  current_section_id  uuid,
+  section_started_at  timestamptz,
+  section_deadline_at timestamptz,
+  audio_played        jsonb,                    -- audio đã phát (chỉ phát 1 lần)
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL
+);
+
+-- ===== scoring =====
+CREATE TABLE practice.score_result (
+  id                  uuid PRIMARY KEY,
+  attempt_id          uuid NOT NULL REFERENCES practice.attempt(id),
+  attempt_section_id  uuid REFERENCES practice.attempt_section(id),
+  skill               text,                     -- null = điểm tổng
+  scoring_policy      text NOT NULL,            -- IELTS_V1 | VSTEP_V1
+  raw_score           numeric(8,2),
+  max_score           numeric(8,2),
+  scaled_score        numeric(5,2) NOT NULL,
+  scale               text NOT NULL,            -- IELTS_BAND_9 | VSTEP_10
+  level               text,                     -- B1 | B2 | C1 (VSTEP)
+  is_estimate         boolean NOT NULL,
+  computed_at         timestamptz NOT NULL
+);
+
+CREATE TABLE practice.ai_grading (
+  id                  uuid PRIMARY KEY,
+  answer_id           uuid REFERENCES practice.answer(id),
+  speaking_session_id uuid REFERENCES practice.speaking_session(id),
+  kind                text NOT NULL,            -- WRITING | SPEAKING
+  status              text NOT NULL,            -- QUEUED | RUNNING | SUCCEEDED | FAILED
+  rubric_code         text NOT NULL,            -- VSTEP_W1_V1, VSTEP_SPEAKING_V1, IELTS_W2_V1 ...
+  model               text,
+  criteria            jsonb,                    -- điểm từng tiêu chí
+  feedback            jsonb,                    -- sửa lỗi, bản nâng cấp, cụm từ gợi ý
+  overall_score       numeric(5,2),
+  background_job_id   uuid,
+  error               text,
+  requested_at        timestamptz NOT NULL,
+  completed_at        timestamptz
+  -- CHECK (num_nonnulls(answer_id, speaking_session_id) = 1)
+);
+
+-- ===== speaking =====
+CREATE TABLE practice.speaking_session (
+  id                  uuid PRIMARY KEY,
+  user_id             uuid NOT NULL,
+  attempt_section_id  uuid REFERENCES practice.attempt_section(id),
+  exam_code           text NOT NULL,
+  mode                text NOT NULL,            -- PRACTICE | EXAM
+  status              text NOT NULL,            -- CREATED | LIVE | ENDED | FAILED
+  recording_key       text,
+  transcript          jsonb,                    -- các lượt nói + thời điểm từng từ
+  duration_ms         bigint,
+  started_at          timestamptz,
+  ended_at            timestamptz,
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL
+);
