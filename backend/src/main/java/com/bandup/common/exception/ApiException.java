@@ -7,10 +7,15 @@ public final class ApiException extends RuntimeException {
     /** Only supply public, client-safe details. */
     public ApiException(ErrorCode code, Object details) {
         super(code.message());
-        this.code=code;
-        this.details=details;
+        this.code = code;
+        this.details = details;
     }
 
-    ErrorCode code(){return code;}
-    Object details(){return details;}
+    ErrorCode code() {
+        return code;
+    }
+
+    Object details() {
+        return details;
+    }
 }
