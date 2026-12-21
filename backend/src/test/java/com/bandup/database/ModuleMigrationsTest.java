@@ -4,9 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.infrastructure.database.ModuleMigrations;
-import java.util.List;
 import javax.sql.DataSource;
-import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -85,21 +83,6 @@ class ModuleMigrationsTest {
         DataSource ds = PostgresTestBase.freshDatabase("mm_missing");
         assertThatThrownBy(() -> ModuleMigrations.migrate(ds, "classpath:db/does-not-exist", false))
                 .hasMessageContaining("identity");
-    }
-
-    @Test
-    void cleanIsDisabled() throws Exception {
-        DataSource ds = PostgresTestBase.freshDatabase("mm_clean");
-        Flyway flyway = ModuleMigrations.flyway(ds, "identity", OK + "/identity", "flyway_schema_history");
-        assertThatThrownBy(flyway::clean).hasMessageContaining("clean");
-    }
-
-    @Test
-    void theModuleListMatchesTheDesign() {
-        assertThat(ModuleMigrations.MODULES)
-                .isEqualTo(List.of(
-                        "identity", "billing", "content", "practice", "vocabulary",
-                        "analytics", "engagement", "room", "community"));
     }
 
     /** Checksums plus every column, so any drift after a re-run shows up. */

@@ -19,7 +19,7 @@ Biến [thiết kế 63 bảng](../../architecture/database.md) thành migration
 ## Ngoài phạm vi
 
 - Schema `auth` (Better Auth tự migrate, BAND-13). `ai_cost` (ai-service, BAND-16). Bảng `event_publication` và `jobrunr_*` (BAND-14).
-- JPA, entity, repository, Hibernate validate (task port module). Thứ tự "migration trước Hibernate validate" được ghi lại và chốt ở task đầu tiên có entity (BAND-19), BAND-12 chỉ cung cấp một bean `moduleMigrations` để `@DependsOn`.
+- JPA, entity, repository, Hibernate validate (task port module). Thứ tự "migration trước Hibernate validate" được ghi lại và chốt ở task đầu tiên có entity (BAND-19), BAND-12 chỉ chạy migration khi context khởi động (`MigrationConfig`); task đó tự chốt cách sắp thứ tự.
 - Dữ liệu tham chiếu thật cho prod (role, permission, plan): xem Q1.
 - Trigger, giá trị mặc định cột, `ON DELETE CASCADE`, ràng buộc bất biến đề đã xuất bản ở mức DB (xem "Giả định").
 - Nhập DB AWS cũ hoặc seed crawl (target.md cấm).
@@ -36,7 +36,7 @@ backend/
   src/main/resources/db/dev/<module>/         V1__dev_seed.sql             (chỉ profile dev, có thể thiếu ở module trống)
   src/main/java/com/bandup/infrastructure/database/
       ModuleMigrations.java                   chạy tuần tự, fail-fast, clean tắt
-      MigrationConfig.java                    bean moduleMigrations, bean seed @Profile("dev")
+      MigrationConfig.java                    chạy migration lúc khởi động, bật seed khi profile dev
   src/test/java/com/bandup/database/          xem "Kiểm thử"
 ```
 
@@ -105,13 +105,13 @@ Danh sách chín tên module là hằng số trong `ModuleMigrations`; BAND-11 s
 | 4 | `validate` xanh cho cả chín schema | `Flyway.validate()` |
 | 5 | Không có FK xuyên schema | `pg_constraint` contype `f` có `connamespace ≠ confrelid.relnamespace` = 0; **test âm**: schema tạm có FK xuyên được bắt |
 | 6 | Mọi FK có index dẫn đầu bằng cột FK | truy vấn `pg_index`; test âm với bảng tạm thiếu index |
-| 7 | CHECK sai bị từ chối | bảng test theo cột (SQLSTATE `23514`); mỗi giá trị hợp lệ được nhận, một giá trị ngoài tập bị từ chối; thêm các CHECK ở bảng trên và UNIQUE (`23505`). Helper tự điền cột NOT NULL theo kiểu, test chỉ nêu cột đang thử |
+| 7 | CHECK sai bị từ chối | 7 test, mỗi loại ràng buộc một ca đại diện: CHECK enum, CHECK số, CHECK nhiều cột, UNIQUE, UNIQUE từng phần, UNIQUE theo biểu thức, `NULLS NOT DISTINCT` (SQLSTATE `23514`/`23505`). Không kiểm từng CHECK của 63 bảng |
 | 8 | Lỗi một schema thì dừng khởi động | location lỗi trỏ vào bộ test; exception, các schema sau không chạy |
 | 9 | Seed: profile mặc định không có `flyway_seed_history` và `identity.role` rỗng; profile `dev` có seed; chạy lại seed không đổi; `dev`+`prod` cùng bật thì context lỗi | `ApplicationContextRunner`/`@SpringBootTest` theo profile |
 | 10 | `clean` bị tắt | `Flyway.clean()` ném lỗi |
 | 11 | `/actuator/health` vẫn `UP` với DB | `HealthEndpointTest` chuyển sang container |
 
-Oracle của test 7 là bảng giá trị chép tay từ comment thiết kế (`CheckDomains` trong test), độc lập với V1, để bắt cả CHECK thiếu lẫn thừa.
+Test 7 chủ ý gọn: các CHECK còn lại được bảo vệ bởi review và bởi bản so sánh cột với DDL thiết kế, không bởi test từng cột.
 
 ## Lệnh
 
