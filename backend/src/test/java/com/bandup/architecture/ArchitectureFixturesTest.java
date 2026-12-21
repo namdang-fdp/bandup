@@ -2,14 +2,18 @@ package com.bandup.architecture;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
-import java.nio.file.*;
-import java.util.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 import javax.tools.ToolProvider;
 
@@ -157,7 +161,7 @@ class ArchitectureFixturesTest {
             var report =
                     rule.evaluate(
                                     classes.that(
-                                            com.tngtech.archunit.base.DescribedPredicate.describe(
+                                            DescribedPredicate.describe(
                                                     "fixture pair",
                                                     c ->
                                                             c.getName().equals(example.good)

@@ -1,6 +1,7 @@
 package com.bandupcontract;
 
-import org.mapstruct.*;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.springframework.stereotype.Service;
 
 @Service

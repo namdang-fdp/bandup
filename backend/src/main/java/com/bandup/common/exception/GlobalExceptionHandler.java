@@ -2,9 +2,14 @@ package com.bandup.common.exception;
 
 import com.bandup.common.response.ApiResponse;
 
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.ErrorResponse;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -14,23 +19,16 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.failure(e.code(), e.details()));
     }
 
-    @ExceptionHandler
-    ResponseEntity<ApiResponse<Void>> invalid(org.springframework.beans.TypeMismatchException e) {
-        return ResponseEntity.badRequest()
-                .body(ApiResponse.failure(CommonError.INVALID_REQUEST, null));
-    }
-
-    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class})
-    ResponseEntity<ApiResponse<Void>> unreadable() {
+    @ExceptionHandler({TypeMismatchException.class, HttpMessageNotReadableException.class})
+    ResponseEntity<ApiResponse<Void>> invalidRequest() {
         return ResponseEntity.badRequest()
                 .body(ApiResponse.failure(CommonError.INVALID_REQUEST, null));
     }
 
     @ExceptionHandler
     ResponseEntity<ApiResponse<Void>> unexpected(Exception e) {
-        if (e instanceof org.springframework.security.access.AccessDeniedException denied)
-            throw denied;
-        if (e instanceof org.springframework.security.core.AuthenticationException auth) throw auth;
+        if (e instanceof AccessDeniedException denied) throw denied;
+        if (e instanceof AuthenticationException auth) throw auth;
         if (e instanceof ErrorResponse web && web.getStatusCode().is4xxClientError()) {
             var code =
                     web.getStatusCode().value() == 404

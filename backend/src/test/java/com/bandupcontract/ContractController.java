@@ -1,19 +1,30 @@
 package com.bandupcontract;
 
 import com.bandup.common.config.ApiConfiguration;
-import com.bandup.common.exception.*;
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.ErrorCode;
 import com.bandup.common.response.ApiResponse;
 
-import io.swagger.v3.oas.annotations.*;
+import io.swagger.v3.oas.annotations.Hidden;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
-import io.swagger.v3.oas.annotations.media.*;
-import io.swagger.v3.oas.annotations.responses.*;
-import io.swagger.v3.oas.annotations.security.*;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.annotations.tags.Tag;
+
+import jakarta.validation.constraints.Min;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping(
@@ -55,9 +66,8 @@ class ContractController {
 
     @Hidden
     @GetMapping("/errors/{id}")
-    public void errors(@PathVariable @jakarta.validation.constraints.Min(0) int id) {
-        if (id == 1)
-            throw new ApiException(FixtureError.CONFLICT, java.util.Map.of("field", "sample"));
+    public void errors(@PathVariable @Min(0) int id) {
+        if (id == 1) throw new ApiException(FixtureError.CONFLICT, Map.of("field", "sample"));
         throw new IllegalStateException("private answer");
     }
 

@@ -3,14 +3,19 @@ package com.bandupcontract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import tools.jackson.databind.*;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
-import java.net.http.*;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.Base64;
+import java.util.List;
 
 @SpringBootTest(
         classes = ContractTestApplication.class,
@@ -84,7 +89,7 @@ class ApiContractTest {
         var op = get("/v3/api-docs", null, 200).at("/paths/~1api~1v1~1contract/get");
         assertThat(op.at("/tags/0").asString()).isEqualTo("Contract");
         assertThat(op.at("/security/0").has("fixture")).isTrue();
-        for (String key : java.util.List.of("summary", "description"))
+        for (String key : List.of("summary", "description"))
             assertThat(op.path(key).asString()).isNotBlank();
         for (int status : new int[] {200, 401, 403})
             assertThat(
