@@ -1,0 +1,111 @@
+package com.bandup.database;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.bandup.infrastructure.database.ModuleMigrations;
+import java.util.List;
+import javax.sql.DataSource;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+class ModuleMigrationsTest {
+
+    private static final String OK = "classpath:db/test/ok";
+
+    @Test
+    void everyModuleSchemaGetsItsOwnHistory() throws Exception {
+        DataSource ds = PostgresTestBase.freshDatabase("mm_history");
+        ModuleMigrations.migrate(ds, OK, false);
+
+        var jdbc = new JdbcTemplate(ds);
+        for (String module : ModuleMigrations.MODULES) {
+            var rows = jdbc.queryForList(
+                    "SELECT version, success FROM " + module + ".flyway_schema_history WHERE version IS NOT NULL");
+            assertThat(rows).as(module).hasSize(1);
+            assertThat(rows.get(0)).containsEntry("version", "1").containsEntry("success", true);
+        }
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM information_schema.tables WHERE table_name = 'flyway_schema_history'",
+                        Integer.class))
+                .isEqualTo(9);
+    }
+
+    @Test
+    void runningAgainChangesNothing() throws Exception {
+        DataSource ds = PostgresTestBase.freshDatabase("mm_rerun");
+        ModuleMigrations.migrate(ds, OK, false);
+        var jdbc = new JdbcTemplate(ds);
+        String before = snapshot(jdbc);
+
+        ModuleMigrations.migrate(ds, OK, false);
+
+        assertThat(snapshot(jdbc)).isEqualTo(before);
+        for (String module : ModuleMigrations.MODULES) {
+            assertThat(ModuleMigrations.flyway(ds, module, OK + "/" + module, "flyway_schema_history")
+                            .migrate()
+                            .migrationsExecuted)
+                    .as(module)
+                    .isZero();
+        }
+    }
+
+    @Test
+    void validateIsGreenForEverySchema() throws Exception {
+        DataSource ds = PostgresTestBase.freshDatabase("mm_validate");
+        ModuleMigrations.migrate(ds, OK, false);
+        for (String module : ModuleMigrations.MODULES) {
+            var result = ModuleMigrations.flyway(ds, module, OK + "/" + module, "flyway_schema_history").validateWithResult();
+            assertThat(result.validationSuccessful).as(module).isTrue();
+        }
+    }
+
+    @Test
+    void aBrokenSchemaStopsStartupAndLaterSchemasStayEmpty() throws Exception {
+        DataSource ds = PostgresTestBase.freshDatabase("mm_broken");
+
+        assertThatThrownBy(() -> ModuleMigrations.migrate(ds, "classpath:db/test/broken", false))
+                .hasMessageContaining("billing");
+
+        var jdbc = new JdbcTemplate(ds);
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'content'", Integer.class))
+                .isZero();
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM information_schema.tables"
+                                + " WHERE table_schema = 'billing' AND table_name = 'probe'",
+                        Integer.class))
+                .as("failed migration is rolled back")
+                .isZero();
+    }
+
+    @Test
+    void cleanIsDisabled() throws Exception {
+        DataSource ds = PostgresTestBase.freshDatabase("mm_clean");
+        Flyway flyway = ModuleMigrations.flyway(ds, "identity", OK + "/identity", "flyway_schema_history");
+        assertThatThrownBy(flyway::clean).hasMessageContaining("clean");
+    }
+
+    @Test
+    void theModuleListMatchesTheDesign() {
+        assertThat(ModuleMigrations.MODULES)
+                .isEqualTo(List.of(
+                        "identity", "billing", "content", "practice", "vocabulary",
+                        "analytics", "engagement", "room", "community"));
+    }
+
+    /** Checksums plus every column, so any drift after a re-run shows up. */
+    private static String snapshot(JdbcTemplate jdbc) {
+        var parts = new java.util.ArrayList<String>();
+        for (String module : ModuleMigrations.MODULES) {
+            parts.add(jdbc.queryForList("SELECT version, checksum, success FROM " + module + ".flyway_schema_history ORDER BY installed_rank").toString());
+        }
+        parts.add(jdbc.queryForList(
+                        "SELECT table_schema, table_name, column_name, data_type, is_nullable FROM information_schema.columns"
+                                + " WHERE table_schema = ANY(?) ORDER BY 1,2,ordinal_position",
+                        (Object) ModuleMigrations.MODULES.toArray(String[]::new))
+                .toString());
+        return String.join("\n", parts);
+    }
+}
