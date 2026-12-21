@@ -1,0 +1,409 @@
+import { it, expect, beforeAll, afterAll } from "vitest";
+import { randomUUID } from "node:crypto";
+import { createOTP } from "@better-auth/utils/otp";
+import { symmetricEncrypt } from "better-auth/crypto";
+import { database, migrate } from "../../src/db";
+import { createService } from "../../src/auth";
+const origin = "http://localhost:3000";
+const secret = randomUUID() + randomUUID();
+const db = database(process.env.TEST_DATABASE_URL!);
+const mail: { event: string; url?: string }[] = [];
+const config = {
+  origin,
+  secret,
+  serviceKey: randomUUID(),
+  retention: 90,
+  providers: {
+    google: { clientId: "fixture", clientSecret: randomUUID() },
+    facebook: { clientId: "fixture", clientSecret: randomUUID() },
+    github: { clientId: "fixture", clientSecret: randomUUID() },
+  },
+};
+let app: ReturnType<typeof createService>;
+beforeAll(async () => {
+  await db.query("create schema if not exists auth");
+  await migrate(db);
+  app = createService(config, db, async (msg) => {
+    mail.push(msg);
+  });
+});
+afterAll(async () => {
+  await db.end();
+});
+function request(path: string, body?: object, cookie = "") {
+  return app(
+    new Request(origin + "/api/auth/" + path, {
+      method: body ? "POST" : "GET",
+      headers: { origin, cookie, "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    }),
+  );
+}
+const cookies = (r: Response) =>
+  r.headers
+    .getSetCookie()
+    .map((v) => v.split(";")[0])
+    .join("; ");
+it.each(["github", "facebook", "google"])(
+  "defers a new %s link and session until one successful MFA completion",
+  async (provider) => {
+    const id = randomUUID(),
+      email = id + "@example.test",
+      key = randomUUID();
+    await db.query(
+      'insert into "user"(id,email,name,"emailVerified",factor) values($1,$2,$1,true,$3)',
+      [id, email, await symmetricEncrypt({ key: secret, data: key })],
+    );
+    const { vi } = await import("vitest");
+
+    const mock = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input) => {
+        const url = String(input instanceof Request ? input.url : input);
+        if (url.includes("googleapis.com/token")) {
+          const payload = Buffer.from(
+            JSON.stringify({ sub: id, email, email_verified: true }),
+          ).toString("base64url");
+          return Response.json({
+            access_token: "fake",
+            id_token: "e30." + payload + ".fixture",
+            token_type: "bearer",
+          });
+        }
+        if (url.includes("debug_token"))
+          return Response.json({
+            data: { app_id: "fixture", user_id: id, is_valid: true },
+          });
+        if (url.includes("graph.facebook.com/me"))
+          return Response.json({
+            id,
+            email,
+            name: "Tester",
+            picture: { data: { url: "" } },
+          });
+        if (url.includes("access_token"))
+          return Response.json({
+            access_token: "fake",
+            token_type: "bearer",
+            scope: "user:email",
+          });
+        if (url.includes("emails"))
+          return Response.json([{ email, verified: true, primary: true }]);
+        if (url.includes("api.github.com"))
+          return Response.json({ id, email, login: "demo" });
+        throw Error("Unexpected fetch");
+      });
+    try {
+      const start = await request("sign-in/social", { provider });
+      expect(start.status).toBe(200);
+      const state = new URL(
+        ((await start.json()) as { url: string }).url,
+      ).searchParams.get("state");
+      const route =
+        "callback/" + provider + "?state=" + state + "&code=fixture";
+      let callback = await request(route, undefined, cookies(start));
+      if (provider === "facebook") {
+        expect(cookies(callback)).toContain("provider_proof");
+        const proof = mail
+          .findLast((m) => m.event === "verify")!
+          .url!.split("/api/auth/")[1];
+        callback = await request(proof, undefined, cookies(callback));
+      }
+      expect((await request(route, undefined, cookies(start))).ok).toBe(false);
+      expect(callback.status).toBe(200);
+      expect(cookies(callback)).not.toContain("session_token");
+      expect(cookies(callback)).toContain("pending");
+      const count = async () =>
+        (
+          await db.query(
+            'select (select count(*) from account where "userId"=$1)::int links,(select count(*) from session where "userId"=$1)::int sessions',
+            [id],
+          )
+        ).rows[0];
+      expect(await count()).toEqual({ links: 0, sessions: 0 });
+      const code = await createOTP(key).totp();
+      expect((await request("two-factor/verify", { code })).ok).toBe(false);
+      expect(
+        (
+          await request(
+            "two-factor/verify",
+            { code: "invalid" },
+            cookies(callback),
+          )
+        ).ok,
+      ).toBe(false);
+      const results = await Promise.all(
+        [1, 2].map(() =>
+          request("two-factor/verify", { code }, cookies(callback)),
+        ),
+      );
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      expect(await count()).toEqual({ links: 1, sessions: 1 });
+      const session = await request(
+        "get-session",
+        undefined,
+        cookies(results.find((r) => r.ok)!),
+      );
+      expect(((await session.json()) as { user: { id: string } }).user.id).toBe(
+        id,
+      );
+      const again = await request("sign-in/social", { provider });
+      const secondState = new URL(
+        ((await again.json()) as { url: string }).url,
+      ).searchParams.get("state");
+      let second = await request(
+        "callback/" + provider + "?state=" + secondState + "&code=again",
+        undefined,
+        cookies(again),
+      );
+      if (provider === "facebook") {
+        const proof = mail
+          .findLast((m) => m.event === "verify")!
+          .url!.split("/api/auth/")[1];
+        second = await request(proof, undefined, cookies(second));
+      }
+      expect(cookies(second)).toContain("pending");
+      expect(await count()).toEqual({ links: 1, sessions: 1 });
+      await db.query(
+        "update challenge set expires_at=now()-interval '1 minute' where subject=$1",
+        [id],
+      );
+      expect(
+        (await request("two-factor/verify", { code }, cookies(second))).ok,
+      ).toBe(false);
+    } finally {
+      mock.mockRestore();
+    }
+  },
+);
+it("requires verified email, supports MFA enrollment and revokes other devices", async () => {
+  const email = randomUUID() + "@example.test",
+    password = randomUUID(),
+    data = { email, password };
+  expect((await request("sign-up/email", { ...data, name: "Demo" })).ok).toBe(
+    true,
+  );
+  expect((await request("sign-in/email", data)).ok).toBe(false);
+  const verify = mail
+    .findLast((m) => m.event === "verify")!
+    .url!.split("/api/auth/")[1];
+  expect([200, 302]).toContain((await request(verify)).status);
+  const one = cookies(await request("sign-in/email", data));
+  const two = cookies(await request("sign-in/email", data));
+  expect(one).toContain("session_token");
+  const enrollment = await request("manage/enroll", { password }, one);
+  expect(enrollment.status).toBe(200);
+  const { uri } = (await enrollment.json()) as { uri: string };
+  const { base32 } = await import("@better-auth/utils/base32");
+  const code = await createOTP(
+    base32.decode(new URL(uri).searchParams.get("secret")!),
+  ).totp();
+  const confirmed = await request("manage/enable", { code }, one);
+  expect(confirmed.status).toBe(200);
+  const { backupCodes } = (await confirmed.json()) as { backupCodes: string[] };
+  expect(backupCodes).toHaveLength(10);
+  expect(
+    await (await request("get-session", undefined, two)).json(),
+  ).toBeNull();
+  const pending = cookies(await request("sign-in/email", data));
+  expect(pending).toContain("pending");
+  const done = await request(
+    "two-factor/verify",
+    { code: backupCodes[0] },
+    pending,
+  );
+  expect(cookies(done)).toContain("session_token");
+  expect(
+    (await request("two-factor/verify", { code: backupCodes[0] }, pending)).ok,
+  ).toBe(false);
+  expect((await request("sign-out", {}, one)).ok).toBe(true);
+  expect(
+    await (await request("get-session", undefined, one)).json(),
+  ).toBeNull();
+});
+async function signup() {
+  const email = randomUUID() + "@example.test",
+    password = randomUUID();
+  await request("sign-up/email", { email, password, name: "Tester" });
+  const verify = mail
+    .findLast((m) => m.event === "verify")!
+    .url!.split("/api/auth/")[1];
+  expect((await request(verify)).ok).toBe(true);
+  const cookie = cookies(await request("sign-in/email", { email, password }));
+  return { email, password, cookie };
+}
+it("keeps the user id on double confirmation and revokes all sessions", async () => {
+  const { email, password, cookie } = await signup();
+  const next = randomUUID() + "@example.test";
+  const id = async (v: string) =>
+    (await db.query('select id from "user" where email=$1', [v])).rows[0]?.id;
+  const original = await id(email);
+  expect(
+    (await request("manage/email", { email: next, password }, cookie)).ok,
+  ).toBe(true);
+  const [first, second] = mail
+    .filter((m) => m.event === "confirm")
+    .slice(-2)
+    .map((m) => m.url!.split("/api/auth/")[1]);
+  expect((await request(first)).ok).toBe(true);
+  expect(await id(next)).toBeUndefined();
+  expect((await request(second)).ok).toBe(true);
+  expect(await id(next)).toBe(original);
+  expect(await id(email)).toBeUndefined();
+  expect(
+    await (await request("get-session", undefined, cookie)).json(),
+  ).toBeNull();
+});
+it("hides reset account existence, consumes once, revokes sessions and blocks stale tokens", async () => {
+  const { email, password, cookie } = await signup();
+  const other = cookies(await request("sign-in/email", { email, password }));
+  const changed = randomUUID();
+  expect(
+    (
+      await request(
+        "manage/password",
+        { password, newPassword: changed },
+        cookie,
+      )
+    ).ok,
+  ).toBe(true);
+  expect(
+    await (await request("get-session", undefined, other)).json(),
+  ).toBeNull();
+  expect(
+    await (await request("get-session", undefined, cookie)).json(),
+  ).not.toBeNull();
+  const forgot = (email: string) =>
+    request("request-password-reset", { email }).then((r) => r.json());
+  expect(await forgot(email)).toEqual(await forgot("absent@example.test"));
+  const token = mail.findLast((m) => m.event === "reset")!.url!.split("#")[1];
+  const reset = () =>
+    request("reset-password", { token, newPassword: randomUUID() });
+  expect((await reset()).ok).toBe(true);
+  expect((await reset()).ok).toBe(false);
+  expect(
+    await (await request("get-session", undefined, cookie)).json(),
+  ).toBeNull();
+});
+it("protects the public boundary and omits tokens from session listings", async () => {
+  const { cookie } = await signup();
+  const list = await request("manage/list", {}, cookie);
+  expect(list.status).toBe(200);
+  expect(await list.text()).not.toContain("token");
+  expect((await request("admin/ban-user", {}, cookie)).status).toBe(404);
+  expect((await request("delete-user", {}, cookie)).status).toBe(404);
+  expect((await request("provider/github", {}, cookie)).status).toBe(404);
+  const wrong = new Request(origin + "/api/auth/sign-out", {
+    method: "POST",
+    headers: { origin: "https://other.test", cookie },
+  });
+  expect((await app(wrong)).status).toBe(403);
+  expect(
+    (await request("manage/unlink", { provider: "github" }, cookie)).ok,
+  ).toBe(false);
+});
+it("replays migrations safely, rejects checksum drift and expires only old audit events", async () => {
+  const { ready } = await import("../../src/db");
+  const { cleanup } = await import("../../src/audit");
+  await Promise.all([migrate(db), migrate(db)]);
+  expect(await ready(db)).toBe(true);
+  const { rows } = await db.query(
+    "select name,checksum from migration_history order by name limit 1",
+  );
+  await db.query(
+    "update migration_history set checksum='incorrect' where name=$1",
+    [rows[0].name],
+  );
+  try {
+    await expect(migrate(db)).rejects.toThrow("history mismatch");
+  } finally {
+    await db.query("update migration_history set checksum=$1 where name=$2", [
+      rows[0].checksum,
+      rows[0].name,
+    ]);
+  }
+  const event = randomUUID();
+  await db.query(
+    "insert into audit_log(event_type,outcome,created_at) values($1,'success',now()-interval '91 days'),($1,'success',now()-interval '89 days')",
+    [event],
+  );
+  await Promise.all([cleanup(db, 90), cleanup(db, 90)]);
+  expect(
+    (await db.query("select * from audit_log where event_type=$1", [event]))
+      .rowCount,
+  ).toBe(1);
+});
+it("requires recent service-authorized MFA and never restores unlocked sessions", async () => {
+  const { administer } = await import("../../src/internal");
+  const { email, password, cookie } = await signup();
+  const subject = (
+    await db.query('select id from "user" where email=$1', [email])
+  ).rows[0].id;
+  const action = {
+    subject,
+    action: "lock",
+    reason: "policy",
+    proof: randomUUID(),
+  };
+  const authorized = async () => ({
+    adminId: "fixture",
+    identityChecked: true,
+    reauthenticatedAt: Date.now(),
+  });
+  const send = async () => {};
+  await expect(
+    administer(db, send, async () => null, action),
+  ).rejects.toThrow();
+  await expect(
+    administer(db, send, authorized, { ...action, reason: "" }),
+  ).rejects.toThrow();
+  await administer(db, send, authorized, action);
+  expect((await request("sign-in/email", { email, password })).ok).toBe(false);
+  await administer(db, send, authorized, { ...action, action: "unlock" });
+  expect(
+    await (await request("get-session", undefined, cookie)).json(),
+  ).toBeNull();
+  await administer(db, send, authorized, { ...action, action: "recovery" });
+  const restricted = cookies(
+    await request("sign-in/email", { email, password }),
+  );
+  expect(
+    await (await request("get-session", undefined, restricted)).json(),
+  ).toBeNull();
+  expect((await request("manage/enroll", { password }, restricted)).ok).toBe(
+    true,
+  );
+});
+it("requires service credentials for the Spring session endpoint", async () => {
+  expect((await request("get-session?disableCookieCache=true")).status).toBe(
+    403,
+  );
+});
+it("does not return the pending cookie on a missing provider email", async () => {
+  const { vi } = await import("vitest");
+  const mock = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async (input) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("access_token"))
+        return Response.json({ access_token: "fixture" });
+      if (url.includes("emails")) return Response.json([]);
+      return Response.json({ id: randomUUID(), login: "fixture" });
+    });
+  try {
+    const start = await request("sign-in/social", { provider: "github" });
+    const state = new URL(
+      ((await start.json()) as { url: string }).url,
+    ).searchParams.get("state");
+    const callback = await request(
+      "callback/github?state=" + state + "&code=fixture",
+      undefined,
+      cookies(start),
+    );
+    expect(callback.ok).toBe(false);
+    expect(cookies(callback)).not.toContain("pending=");
+    expect(cookies(callback)).not.toContain("session_token=");
+  } finally {
+    mock.mockRestore();
+  }
+});
