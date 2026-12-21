@@ -67,6 +67,7 @@ RUN java -Djarmode=layertools -jar target/app.jar extract --destination target/e
 # If reproducibility is important, consider using a specific digest SHA, like
 # eclipse-temurin@sha256:99cede493dfd88720b610eb8077c8688d3cca50003d76d1d539b0efc8cca72b4.
 FROM eclipse-temurin:21-jre-jammy AS final
+WORKDIR /app
 
 # Create a non-privileged user that the app will run under.
 # See https://docs.docker.com/go/dockerfile-user-best-practices/
@@ -79,9 +80,6 @@ RUN adduser \
     --no-create-home \
     --uid "${UID}" \
     appuser
-# RUN mkdir -p /app/keys && chown appuser:appuser /app/keys
-# COPY key/private_key.pem /app/keys/cloudfront-private-key.pem
-# RUN chown appuser:appuser /app/keys/cloudfront-private-key.pem && chmod 600 /app/keys/cloudfront-private-key.pem
 
 # Copy the executable from the "package" stage.
 COPY --from=extract build/target/extracted/dependencies/ ./
@@ -89,7 +87,7 @@ COPY --from=extract build/target/extracted/spring-boot-loader/ ./
 COPY --from=extract build/target/extracted/snapshot-dependencies/ ./
 COPY --from=extract build/target/extracted/application/ ./
 
-# USER appuser
+USER appuser
 
 EXPOSE 8080
 
