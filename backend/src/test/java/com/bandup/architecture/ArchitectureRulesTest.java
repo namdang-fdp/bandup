@@ -70,6 +70,8 @@ class ArchitectureRulesTest {
 
         boolean valid(JavaClass type) {
             if (!business()) return true;
+            if (!LEVEL.containsKey(module) && !Set.of("community", "room").contains(module))
+                return false;
             return switch (role) {
                 case "api" -> slice.isEmpty() && type.isInterface();
                 case "api.dto", "event" -> slice.isEmpty() && type.isRecord();
@@ -90,7 +92,9 @@ class ArchitectureRulesTest {
             if (!LEVEL.containsKey(module) || !LEVEL.containsKey(target.module)) return false;
             if (target.role.equals("event"))
                 return role.equals("event.listener") && type.isRecord();
-            return LEVEL.get(module) > LEVEL.get(target.module) && target.in("api");
+            return LEVEL.get(module) > LEVEL.get(target.module)
+                    && (target.role.equals("api") && type.isInterface()
+                            || target.role.equals("api.dto") && type.isRecord());
         }
     }
 
@@ -200,6 +204,8 @@ class ArchitectureRulesTest {
                                                     t -> {
                                                         var d = Location.of(t);
                                                         return !entity(t)
+                                                                && !d.in(
+                                                                        "com.bandup.infrastructure")
                                                                 && (!d.business()
                                                                         || d.in("dto")
                                                                         || d.role.equals("service")

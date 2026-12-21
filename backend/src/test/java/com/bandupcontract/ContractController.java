@@ -55,7 +55,7 @@ class ContractController {
 
     @Hidden
     @GetMapping("/errors/{id}")
-    public void errors(@PathVariable int id) {
+    public void errors(@PathVariable @jakarta.validation.constraints.Min(0) int id) {
         if (id == 1)
             throw new ApiException(FixtureError.CONFLICT, java.util.Map.of("field", "sample"));
         throw new IllegalStateException("private answer");

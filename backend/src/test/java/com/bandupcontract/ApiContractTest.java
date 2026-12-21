@@ -74,6 +74,7 @@ class ApiContractTest {
                 .isEqualTo("sample");
         failure(base + "0", "reader", 500, "INTERNAL_ERROR");
         failure(base + "bad", "reader", 400, "INVALID_REQUEST");
+        failure(base + "-1", "reader", 400, "INVALID_REQUEST");
         failure("/api/v2/contract", "reader", 404, "NOT_FOUND");
         failure("/api/contract", "reader", 404, "NOT_FOUND");
     }

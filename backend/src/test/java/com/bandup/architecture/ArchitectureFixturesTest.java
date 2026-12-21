@@ -64,6 +64,15 @@ class ArchitectureFixturesTest {
                 field(
                         impl + "PeerServiceImpl",
                         source("modules.vocabulary.api.WordApi", "interface # {}")));
+        pair(1, valid, source("modules.unregistered.api.ExtraApi", "interface # {}"));
+        pair(
+                1,
+                valid,
+                field(
+                        impl + "BypassServiceImpl",
+                        source(
+                                "modules.content.catalog.repository.ItemRepository",
+                                "interface # {}")));
         pair(1, listener, field(impl + "InternalServiceImpl", listener));
         pair(
                 1,
@@ -113,8 +122,26 @@ class ArchitectureFixturesTest {
         String client = "org.springframework.web.client.RestClient";
         pair(
                 6,
+                field(
+                        "infrastructure.RedisAdapter",
+                        "org.springframework.data.redis.core.StringRedisTemplate"),
+                field(
+                        impl + "RedisServiceImpl",
+                        "org.springframework.data.redis.core.StringRedisTemplate"));
+        pair(
+                6,
+                field(
+                        "infrastructure.LegacyAdapter",
+                        "org.springframework.web.client.RestTemplate"),
+                field(impl + "LegacyServiceImpl", "org.springframework.web.client.RestTemplate"));
+        pair(
+                6,
                 field("infrastructure.HttpAdapter", client),
                 field(impl + "DirectServiceImpl", client));
+        pair(
+                2,
+                endpoint,
+                field(controller + "BypassController", "com.bandup.infrastructure.HttpAdapter"));
         for (String pkg : List.of("common", "infrastructure"))
             pair(8, field(pkg + ".Value", "String"), field(pkg + ".Coupled", api));
 
