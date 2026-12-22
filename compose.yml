@@ -26,8 +26,7 @@ services:
       PGUSER: ${PG_USER}
       PGPASSWORD: ${PG_PASS}
       PGDATABASE: ${PG_DB}
-      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD}
-      SPRING_DB_PASSWORD: ${SPRING_DB_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
     volumes:
       - ./auth/provision.sql:/provision.sql:ro
     command: ["psql", "-X", "-f", "/provision.sql"]
@@ -39,7 +38,7 @@ services:
     healthcheck:
       disable: true
     environment: &auth-db
-      BETTER_AUTH_DATABASE_URL: postgres://bandup_auth:${AUTH_DB_PASSWORD}@postgres:5432/${PG_DB}
+      BETTER_AUTH_DATABASE_URL: postgres://bandup_app:${APP_DB_PASSWORD}@postgres:5432/${PG_DB}
     depends_on:
       provision:
         condition: service_completed_successfully
@@ -98,7 +97,7 @@ services:
     environment:
       BANDUP_DB_URL: jdbc:postgresql://postgres:5432/${PG_DB}
       BANDUP_DB_USER: bandup_app
-      BANDUP_DB_PASSWORD: ${SPRING_DB_PASSWORD}
+      BANDUP_DB_PASSWORD: ${APP_DB_PASSWORD}
       AUTH_UPSTREAM_URL: http://auth:3001
       AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
       APP_URL: http://localhost:3000

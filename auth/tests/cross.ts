@@ -74,16 +74,6 @@ async function signIn() {
 }
 try {
   await waitFor(async () => (await request(path)).status === 401);
-  for (const [role, table] of [
-    ["bandup_app", "auth.session"],
-    ["bandup_auth", "identity.app_user"],
-  ]) {
-    const privileges = await db.query(
-      "select has_table_privilege($1,$2,'select,insert,update,delete') as allowed",
-      [role, table],
-    );
-    assert.equal(privileges.rows[0].allowed, false);
-  }
   assert.equal(
     (
       await request("/api/auth/sign-up/email", {
@@ -164,7 +154,7 @@ try {
   );
   assert.equal((await request(path, undefined, second)).status, 401);
   console.log(
-    "Passed: DB isolation, spoofed headers, signup, Mailpit verification, concurrent /me, renewal, suspension, outage/recovery, logout, expiry",
+    "Passed: spoofed headers, signup, Mailpit verification, concurrent /me, renewal, suspension, outage/recovery, logout, expiry",
   );
   const jar = (res: Response) =>
     res.headers

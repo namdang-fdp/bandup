@@ -4,7 +4,7 @@ BAND-13 uses Bun 1.4.5, Better Auth 1.7.7 and PostgreSQL 18. The [approved desig
 
 ## Local development
 
-Use Docker Compose v2.24 or later. Preserve existing env files. For a fresh checkout create a private root `.env` with `PG_USER` (e.g. bootstrap), `PG_DB=bandup`, `REGISTRY=local`, `BACKEND_TAG=dev`, `FRONTEND_TAG=dev` and four independent random hex values for `PG_PASS`, `SPRING_DB_PASSWORD`, `AUTH_DB_PASSWORD` and `AUTH_SERVICE_KEY`. Use a password manager or 32 random bytes per value. Keep DB passwords URL-safe. In `auth/.env` set `BETTER_AUTH_SECRET` to another independent value. The root service key is injected into both applications by Compose. See [.env.example](.env.example) for provider pairs. Empty pairs disable providers. Never send secrets through chat or commit them.
+Use Docker Compose v2.24 or later. Preserve existing env files. For a fresh checkout copy the root [.env.example](../.env.example) to `.env` and fill `PG_USER` (e.g. bootstrap), `PG_DB=bandup`, `REGISTRY=local`, `BACKEND_TAG=dev`, `FRONTEND_TAG=dev` and three independent random hex values for `PG_PASS`, `APP_DB_PASSWORD` and `AUTH_SERVICE_KEY`. Use a password manager or 32 random bytes per value. Keep DB passwords URL-safe. Copy `auth/.env.example` to `auth/.env` and set `BETTER_AUTH_SECRET` to another independent value. The root service key is injected into both applications by Compose. See [.env.example](.env.example) for provider pairs. Empty pairs disable providers. Never send secrets through chat or commit them.
 
 From the repo root, build the images and run the API stack without the legacy web app.
 
@@ -17,7 +17,7 @@ docker compose ps -a
 
 Use http://localhost:3000 for requests and http://localhost:8025 for Mailpit. The two setup jobs should exit with status zero. The proxy routes other paths to the optional frontend. There is no new login or reset UI here. Use [Bruno](bruno/) with its cookie jar and private local variables. Skip Verify MFA for accounts without a second factor. The BAND-11 fixture collection runs separately.
 
-**Existing databases.** Back up first. The local [provisioner](provision.sql) creates roles if absent and transfers the nine legacy Flyway schemas and tables owned by the bootstrap login to bandup_app. It cannot rotate existing passwords. Use a dedicated local database. For managed deployments provision equivalent grants separately. Spring and auth must never use the bootstrap credentials.
+**Existing databases.** Back up first. The local [provisioner](provision.sql) creates roles if absent and transfers the nine legacy Flyway schemas and tables owned by the bootstrap login to bandup_app, which also owns the auth schema. It cannot rotate existing passwords. Use a dedicated local database. For managed deployments provision equivalent grants separately. Spring and auth share bandup_app and must never use the bootstrap credentials.
 
 ## HTTP contract
 
@@ -69,7 +69,7 @@ bun run test:cross
 
 ## Production handoff
 
-- Use SOPS. Set APP_URL=https://bandup.dorriss.com in both services, AUTH_UPSTREAM_URL=http://auth:3001 in Spring on a trusted network, shared AUTH_SERVICE_KEY, BETTER_AUTH_DATABASE_URL for bandup_auth, BETTER_AUTH_SECRET, EMAIL_FROM and RESEND_API_KEY. Use TLS outside a trusted network. Keep the signing/encryption key stable. The local Compose file forces localhost and Mailpit.
+- Use SOPS. Set APP_URL=https://bandup.dorriss.com in both services, AUTH_UPSTREAM_URL=http://auth:3001 in Spring on a trusted network, shared AUTH_SERVICE_KEY, BETTER_AUTH_DATABASE_URL for bandup_app, BETTER_AUTH_SECRET, EMAIL_FROM and RESEND_API_KEY. Use TLS outside a trusted network. Keep the signing/encryption key stable. The local Compose file forces localhost and Mailpit.
 - Mirror [Caddy](Caddyfile) in core_nginx. Pass cookies and all Set-Cookie headers independently. Strip client service, identity and role headers. Set X-Bandup-Client-Ip from the trusted edge only. Disable URL/query and body logging for auth requests, including upstream errors. Keep port 3001, health checks and internal actions private.
 - Run `bun dist/migrate.js` in the image before rollout. The source equivalent is `bun run db:migrate`. On checksum mismatch stop and inspect auth.migration_history. Never edit an applied migration. Add a new numbered SQL migration. Test restore on an isolated copy before destructive changes. Roll back the runtime only if schema-compatible.
 - Check /healthz for the process and /readyz for migration readiness. Check failed mail delivery and audit writes separately. Notices are best effort. New-device notices compare the user agent with existing sessions. This is a heuristic. Auth removes expired proofs and audit entries older than AUTH_AUDIT_RETENTION_DAYS (default 90) daily.

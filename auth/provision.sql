@@ -1,22 +1,15 @@
 -- Run once per local database as the bootstrap owner. Never pass secrets on the CLI.
 \set ON_ERROR_STOP on
-\getenv auth_pass AUTH_DB_PASSWORD
-\getenv spring_pass SPRING_DB_PASSWORD
+\getenv app_pass APP_DB_PASSWORD
 
 BEGIN;
 
-SELECT format('CREATE ROLE bandup_auth LOGIN PASSWORD %L', :'auth_pass')
-WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bandup_auth')
-\gexec
-
-SELECT format('CREATE ROLE bandup_app LOGIN PASSWORD %L', :'spring_pass')
+SELECT format('CREATE ROLE bandup_app LOGIN PASSWORD %L', :'app_pass')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bandup_app')
 \gexec
 
-CREATE SCHEMA IF NOT EXISTS auth AUTHORIZATION bandup_auth;
-REVOKE ALL ON SCHEMA auth FROM public, bandup_app;
-
--- The existing local bootstrap role created all nine schemas via Flyway.
+-- One application role owns every schema: auth plus the nine Flyway schemas.
+-- The existing local bootstrap role created the nine module schemas via Flyway.
 -- Transfer only the known application schemas and their objects on upgrade.
 DO $$
 DECLARE
@@ -24,7 +17,7 @@ DECLARE
   obj record;
 BEGIN
   FOREACH s IN ARRAY ARRAY[
-    'identity', 'billing', 'content', 'practice', 'vocabulary',
+    'auth', 'identity', 'billing', 'content', 'practice', 'vocabulary',
     'analytics', 'engagement', 'room', 'community'
   ] LOOP
     IF NOT EXISTS (SELECT FROM pg_namespace WHERE nspname = s) THEN
@@ -39,7 +32,7 @@ BEGIN
         EXECUTE format('ALTER TABLE %I.%I OWNER TO bandup_app', s, obj.tablename);
       END LOOP;
     END IF;
-    EXECUTE format('REVOKE ALL ON SCHEMA %I FROM public, bandup_auth', s);
+    EXECUTE format('REVOKE ALL ON SCHEMA %I FROM public', s);
   END LOOP;
 END $$;
 
