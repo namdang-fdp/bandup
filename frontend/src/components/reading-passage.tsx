@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeHtml } from '@/components/safe-html';
 import { useEffect, useState, useMemo } from 'react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -176,12 +177,9 @@ export default function ReadingPassage({
                     {questionsHtml && (
                         <ScrollArea className="custom-scrollbar min-h-0 flex-1 rounded-md border">
                             <div className="space-y-4 p-6">
-                                <div
-                                    className="questions-section"
-                                    dangerouslySetInnerHTML={{
-                                        __html: questionsHtml,
-                                    }}
-                                />
+                                <div className="questions-section">
+                                    <SafeHtml html={questionsHtml} />
+                                </div>
                             </div>
                         </ScrollArea>
                     )}

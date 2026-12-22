@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeHtml } from '@/components/safe-html';
 import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -89,9 +90,9 @@ export default function WritingEditor({
 
                 <CardContent className="h-[calc(100%-80px)] space-y-4 overflow-y-auto">
                     <div className="bg-muted/50 space-y-3 rounded-lg p-4">
-                        <div
+                        <SafeHtml
                             className="text-primary prose prose-sm max-w-none text-sm font-medium"
-                            dangerouslySetInnerHTML={{ __html: content }}
+                            html={content}
                         />
                     </div>
 
@@ -255,9 +256,9 @@ export default function WritingEditor({
                         {instructions}
                     </div>
 
-                    <div
+                    <SafeHtml
                         className="text-primary prose prose-sm max-w-none text-sm font-medium"
-                        dangerouslySetInnerHTML={{ __html: content }}
+                        html={content}
                     />
                 </div>
 

@@ -20,6 +20,11 @@ const eslintConfig = [
       "next-env.d.ts",
     ],
   },
+  { rules: { "react/no-danger": "error" } },
+  {
+    files: ["src/components/safe-html.tsx", "src/components/ui/chart.tsx"],
+    rules: { "react/no-danger": "off" },
+  },
 ];
 
 export default eslintConfig;

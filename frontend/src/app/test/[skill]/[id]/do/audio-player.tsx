@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeHtml } from '@/components/safe-html';
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -282,11 +283,9 @@ export default function AudioPlayer({
                     </CardHeader>
                     <CardContent className="h-[calc(100%-80px)] p-0">
                         <ScrollArea className="h-full">
-                            <div
+                            <SafeHtml
                                 className="prose prose-sm dark:prose-invert max-w-none p-6"
-                                dangerouslySetInnerHTML={{
-                                    __html: htmlContent,
-                                }}
+                                html={htmlContent}
                             />
                         </ScrollArea>
                     </CardContent>
