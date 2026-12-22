@@ -71,6 +71,11 @@ For local sign-in, see the [auth stack instructions](auth/README.md). The
 Compose provisioner separates Spring and auth database privileges. Reserve
 PG_USER for bootstrap only. Keep existing volumes and back up before upgrading.
 
+For file storage, set `MINIO_ROOT_PASSWORD` and `STORAGE_SECRET_KEY` in `.env`
+and run `docker compose up -d minio-provision`. It starts MinIO and creates the
+private bucket, the application user and the cleanup rule. Browsers reach files
+at `http://media.localhost:3000` through the proxy (or your `PROXY_PORT`).
+
 Event publications and JobRunr tables live in the `platform` schema.
 
 See the [Bruno contract checks](backend/bruno/README.md) for the test-only v1 endpoint and OpenAPI document.

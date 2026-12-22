@@ -98,7 +98,7 @@ backend/src/main/java/com/bandup/infrastructure/storage/
     StorageConfiguration.java   hai MinioClient
     StorageProperties.java      bandup.storage.*
 backend/src/main/java/com/bandup/common/exception/CommonError.java   thêm STORAGE_UNAVAILABLE
-backend/storage/provision.sh, policy.json   bucket, user, quyền, lifecycle (compose và test dùng chung)
+backend/storage/provision.sh   bucket, user, quyền, lifecycle (compose và test dùng chung)
 backend/src/test/java/com/bandup/infrastructure/storage/   ObjectStorageTest, StorageStack
 auth/Caddyfile                  host media.localhost
 compose.yml, .env.example       service minio, minio-provision
@@ -118,7 +118,9 @@ MinIO `RELEASE.2026-08-04`, SDK Java 9.0.4, Caddy 2.10.2:
 - Trên Maven, `okhttp` 5.5.1 do SDK kéo về là jar rỗng. Phải khai báo thêm `okhttp-jvm`.
 - Image thử mặc định cho mọi origin (CORS), nên không cần cấu hình riêng. Quyền nằm ở chữ ký, không ở cookie. Cách này cũng không đòi đổi `core_minio` dùng chung.
 
-Chưa thử: trình duyệt thật, bản MinIO cũ trên VPS, chữ ký qua Cloudflare và nginx.
+Khi làm (2026-12-22) đã thử thêm bằng Chrome, khác origin, có theo dõi tiến độ: tải 204, quá cỡ 400, đọc lại 200.
+
+Chưa thử: bản MinIO cũ trên VPS, chữ ký qua Cloudflare và nginx.
 
 ## Kiểm thử
 
