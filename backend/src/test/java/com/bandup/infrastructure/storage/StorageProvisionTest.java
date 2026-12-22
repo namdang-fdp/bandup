@@ -7,9 +7,12 @@ import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.errors.ErrorResponseException;
+import okhttp3.Request;
 
 class StorageProvisionTest {
     @Test
@@ -36,5 +39,20 @@ class StorageProvisionTest {
                 .isInstanceOfSatisfying(
                         ErrorResponseException.class,
                         e -> assertThat(e.errorResponse().code()).isEqualTo("AccessDenied"));
+    }
+
+    @Test
+    void proxyExposesOnlyTheBucket() throws Exception {
+        assertThat(status("/")).isEqualTo(404);
+        assertThat(status("/minio/admin/v3/info")).isEqualTo(404);
+        assertThat(status("/bandup-media")).isEqualTo(403);
+        assertThat(status("/bandup-media/media/x")).isEqualTo(403);
+    }
+
+    private static int status(String path) throws IOException {
+        var request = new Request.Builder().url(StorageStack.publicUrl() + path).build();
+        try (var response = StorageStack.http().newCall(request).execute()) {
+            return response.code();
+        }
     }
 }

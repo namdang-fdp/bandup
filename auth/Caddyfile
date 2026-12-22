@@ -1,3 +1,14 @@
+# Signed media only. Caddy keeps the Host header, which is part of the signature.
+http://media.localhost:3000 {
+  @bucket path /bandup-media /bandup-media/*
+  handle @bucket {
+    reverse_proxy minio:9000
+  }
+  handle {
+    respond 404
+  }
+}
+
 :3000 {
   header Referrer-Policy no-referrer
   request_header -X-Auth-Service
