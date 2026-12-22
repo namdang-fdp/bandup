@@ -96,6 +96,13 @@ class ObjectStorageTest {
         assertFails(
                 CommonError.STORAGE_UNAVAILABLE,
                 () -> unconfigured.presignUpload(AUDIO, owner, "audio/webm"));
+        assertFails(
+                CommonError.STORAGE_UNAVAILABLE,
+                () -> unconfigured.promote(AUDIO, owner, uploadKey(owner)));
+        assertFails(
+                CommonError.STORAGE_UNAVAILABLE,
+                () -> unconfigured.presignRead(mediaKey(), Duration.ofMinutes(1)));
+        assertFails(CommonError.STORAGE_UNAVAILABLE, () -> unconfigured.delete(mediaKey()));
     }
 
     @Test
@@ -108,6 +115,136 @@ class ObjectStorageTest {
                 }) {
             assertThatThrownBy(policy).isInstanceOf(IllegalArgumentException.class);
         }
+    }
+
+    @Test
+    void promotesAndReadsBackThroughTheProxy() throws IOException {
+        var stored = storage.promote(AUDIO, owner, uploaded("0123456789"));
+        assertThat(stored.key()).matches("media/test-audio/" + UUID_PATTERN);
+        assertThat(stored.contentType()).isEqualTo("audio/webm");
+        assertThat(stored.size()).isEqualTo(10);
+
+        var url = storage.presignRead(stored.key(), Duration.ofMinutes(1));
+        assertThat(url).startsWith(StorageStack.publicUrl() + "/bandup-media/" + stored.key());
+        assertThat(get(url)).isEqualTo(new Reply(200, "0123456789"));
+        var part = new Request.Builder().url(url).header("Range", "bytes=0-1").build();
+        assertThat(send(part)).isEqualTo(new Reply(206, "01"));
+    }
+
+    @Test
+    void rejectsAnotherOwner() throws IOException {
+        var key = uploaded("hello");
+        var image = new UploadPolicy("test-image", Set.of("audio/webm"), 10);
+        assertFails(CommonError.FORBIDDEN, () -> storage.promote(AUDIO, UUID.randomUUID(), key));
+        assertFails(CommonError.FORBIDDEN, () -> storage.promote(image, owner, key));
+    }
+
+    @Test
+    void rejectsCraftedKeys() {
+        var offline = storage("http://localhost:1", StorageStack.SECRET_KEY, Clock.systemUTC());
+        var id = UUID.randomUUID();
+        for (String key :
+                new String[] {
+                    null,
+                    "",
+                    mediaKey(),
+                    "tmp/test-audio/" + owner + "/",
+                    "tmp/test-audio/" + owner + "/../" + id,
+                    "tmp/test-audio/" + owner + "/" + id + "/x",
+                    "tmp/test-audio/" + owner + "/" + id + "\n"
+                }) {
+            assertFails(CommonError.FORBIDDEN, () -> offline.promote(AUDIO, owner, key));
+        }
+    }
+
+    @Test
+    void rejectsObjectOutsideThePolicy() throws IOException {
+        var key = uploaded("0123456789");
+        var smaller = new UploadPolicy("test-audio", Set.of("audio/webm"), 5);
+        var otherType = new UploadPolicy("test-audio", Set.of("audio/mpeg"), 10);
+        assertFails(CommonError.INVALID_REQUEST, () -> storage.promote(smaller, owner, key));
+        assertFails(CommonError.INVALID_REQUEST, () -> storage.promote(otherType, owner, key));
+    }
+
+    @Test
+    void reportsMissingUpload() {
+        assertFails(CommonError.NOT_FOUND, () -> storage.promote(AUDIO, owner, uploadKey(owner)));
+    }
+
+    @Test
+    void laterUploadCannotChangeThePromotedObject() throws IOException {
+        var upload = storage.presignUpload(AUDIO, owner, "audio/webm");
+        post(upload, "original".getBytes());
+        var stored = storage.promote(AUDIO, owner, upload.key());
+        assertThat(post(upload, "changed".getBytes()).status()).isEqualTo(204);
+        assertThat(get(storage.presignRead(stored.key(), Duration.ofMinutes(1))).text())
+                .isEqualTo("original");
+    }
+
+    @Test
+    void promotingTwiceGivesTwoObjects() throws IOException {
+        var key = uploaded("hello");
+        assertThat(storage.promote(AUDIO, owner, key).key())
+                .isNotEqualTo(storage.promote(AUDIO, owner, key).key());
+    }
+
+    @Test
+    void readExpires() throws Exception {
+        var stored = storage.promote(AUDIO, owner, uploaded("hello"));
+        var url = storage.presignRead(stored.key(), Duration.ofSeconds(1));
+        int status = 0;
+        for (int i = 0; i < 20 && status != 403; i++) {
+            Thread.sleep(250);
+            status = get(url).status();
+        }
+        assertThat(status).isEqualTo(403);
+    }
+
+    @Test
+    void readRejectsBadInput() {
+        for (ThrowingCallable read :
+                new ThrowingCallable[] {
+                    () -> storage.presignRead(uploadKey(owner), Duration.ofMinutes(1)),
+                    () -> storage.presignRead(null, Duration.ofMinutes(1)),
+                    () -> storage.presignRead(mediaKey(), Duration.ZERO),
+                    () -> storage.presignRead(mediaKey(), Duration.ofMinutes(61))
+                }) {
+            assertThatThrownBy(read).isInstanceOf(IllegalArgumentException.class);
+        }
+    }
+
+    @Test
+    void deleteIsRepeatable() throws IOException {
+        var key = storage.promote(AUDIO, owner, uploaded("hello")).key();
+        var url = storage.presignRead(key, Duration.ofMinutes(1));
+        storage.delete(key);
+        storage.delete(key);
+        assertThat(get(url).status()).isEqualTo(404);
+        assertThatThrownBy(() -> storage.delete(uploadKey(owner)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void reportsOutage() {
+        var offline = storage("http://localhost:1", StorageStack.SECRET_KEY, Clock.systemUTC());
+        assertFails(
+                CommonError.STORAGE_UNAVAILABLE,
+                () -> offline.promote(AUDIO, owner, uploadKey(owner)));
+        assertFails(CommonError.STORAGE_UNAVAILABLE, () -> offline.delete(mediaKey()));
+    }
+
+    private String uploaded(String content) throws IOException {
+        var upload = storage.presignUpload(AUDIO, owner, "audio/webm");
+        assertThat(post(upload, content.getBytes()).status()).isEqualTo(204);
+        return upload.key();
+    }
+
+    private static String uploadKey(UUID owner) {
+        return "tmp/test-audio/" + owner + "/" + UUID.randomUUID();
+    }
+
+    private static String mediaKey() {
+        return "media/test-audio/" + UUID.randomUUID();
     }
 
     private static ObjectStorage storage(String endpoint, String secretKey, Clock clock) {
@@ -137,10 +274,10 @@ class ObjectStorageTest {
         return new ObjectStorage.Upload(upload.key(), upload.url(), fields, upload.expiresAt());
     }
 
-    private record Reply(int status, String text) {}
+    record Reply(int status, String text) {}
 
     /** Sends the form as a browser does: signed fields first, then the file with its own type. */
-    private static Reply post(ObjectStorage.Upload upload, byte[] content) throws IOException {
+    static Reply post(ObjectStorage.Upload upload, byte[] content) throws IOException {
         var form = new MultipartBody.Builder().setType(MultipartBody.FORM);
         for (Map.Entry<String, String> field : upload.fields().entrySet())
             form.addFormDataPart(field.getKey(), field.getValue());
@@ -148,7 +285,14 @@ class ObjectStorageTest {
                 "file",
                 "recording",
                 RequestBody.create(content, MediaType.get("audio/webm;codecs=opus")));
-        var request = new Request.Builder().url(upload.url()).post(form.build()).build();
+        return send(new Request.Builder().url(upload.url()).post(form.build()).build());
+    }
+
+    static Reply get(String url) throws IOException {
+        return send(new Request.Builder().url(url).build());
+    }
+
+    private static Reply send(Request request) throws IOException {
         try (var response = HTTP.newCall(request).execute()) {
             return new Reply(response.code(), response.body().string());
         }

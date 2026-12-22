@@ -19,8 +19,15 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import io.minio.CopyObjectArgs;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.Http;
 import io.minio.MinioClient;
 import io.minio.PostPolicy;
+import io.minio.RemoveObjectArgs;
+import io.minio.SourceObject;
+import io.minio.StatObjectArgs;
+import io.minio.errors.ErrorResponseException;
 import io.minio.errors.MinioException;
 
 /**
@@ -34,7 +41,12 @@ public class ObjectStorage {
     /** The client posts every field unchanged, then the file as the last part. */
     public record Upload(String key, String url, Map<String, String> fields, Instant expiresAt) {}
 
+    public record StoredObject(String key, String contentType, long size) {}
+
     private static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
+    private static final Duration MAX_READ_TTL = Duration.ofHours(1);
+    private static final String MEDIA = "media/";
+    private static final String ID = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 
     MinioClient storageClient;
     MinioClient storageSigner;
@@ -77,6 +89,70 @@ public class ObjectStorage {
         });
     }
 
+    /**
+     * Copies a checked upload to a new permanent key. The signed form can still overwrite the
+     * temporary object, never the copy. Call it outside a database transaction, and delete the copy
+     * if storing its key fails.
+     */
+    public StoredObject promote(UploadPolicy policy, UUID ownerId, String uploadKey) {
+        String prefix = uploadPrefix(policy, ownerId);
+        if (uploadKey == null
+                || !uploadKey.startsWith(prefix)
+                || !uploadKey.substring(prefix.length()).matches(ID))
+            throw new ApiException(CommonError.FORBIDDEN, null);
+        String bucket = properties.bucket();
+        return call(() -> {
+            var upload =
+                    storageClient.statObject(
+                            StatObjectArgs.builder().bucket(bucket).object(uploadKey).build());
+            if (upload.size() < 1
+                    || upload.size() > policy.maxBytes()
+                    || !policy.contentTypes().contains(upload.contentType()))
+                throw new ApiException(CommonError.INVALID_REQUEST, null);
+            String key = MEDIA + policy.purpose() + "/" + UUID.randomUUID();
+            // The ETag condition refuses an object replaced after the check above.
+            var source =
+                    SourceObject.builder()
+                            .bucket(bucket)
+                            .object(uploadKey)
+                            .matchETag(upload.etag())
+                            .build();
+            storageClient.copyObject(
+                    CopyObjectArgs.builder().bucket(bucket).object(key).source(source).build());
+            return new StoredObject(key, upload.contentType(), upload.size());
+        });
+    }
+
+    /** Does not check access: the calling module must, every time. */
+    public String presignRead(String key, Duration ttl) {
+        requireMediaKey(key);
+        if (ttl.toSeconds() < 1 || ttl.compareTo(MAX_READ_TTL) > 0)
+            throw new IllegalArgumentException("Expected a lifetime from one second to one hour");
+        return call(() ->
+                storageSigner.getPresignedObjectUrl(
+                        GetPresignedObjectUrlArgs.builder()
+                                .method(Http.Method.GET)
+                                .bucket(properties.bucket())
+                                .object(key)
+                                .expiry((int) ttl.toSeconds())
+                                .build()));
+    }
+
+    /** Succeeds when the object is already gone. */
+    public void delete(String key) {
+        requireMediaKey(key);
+        call(() -> {
+            storageClient.removeObject(
+                    RemoveObjectArgs.builder().bucket(properties.bucket()).object(key).build());
+            return null;
+        });
+    }
+
+    private static void requireMediaKey(String key) {
+        if (key == null || !key.startsWith(MEDIA))
+            throw new IllegalArgumentException("Expected the key of a promoted object");
+    }
+
     private static String uploadPrefix(UploadPolicy policy, UUID ownerId) {
         return "tmp/" + policy.purpose() + "/" + ownerId + "/";
     }
@@ -97,6 +173,13 @@ public class ObjectStorage {
         if (!properties.configured()) throw new ApiException(CommonError.STORAGE_UNAVAILABLE, null);
         try {
             return call.run();
+        } catch (ErrorResponseException e) {
+            String code = e.errorResponse().code();
+            if (code.equals("NoSuchKey")) throw new ApiException(CommonError.NOT_FOUND, null);
+            if (code.equals("PreconditionFailed"))
+                throw new ApiException(CommonError.INVALID_REQUEST, null);
+            log.error("Storage refused a call: {}", code);
+            throw new ApiException(CommonError.STORAGE_UNAVAILABLE, null);
         } catch (MinioException | IllegalStateException e) {
             log.error("Storage call failed: {}", e.getClass().getSimpleName());
             throw new ApiException(CommonError.STORAGE_UNAVAILABLE, null);
