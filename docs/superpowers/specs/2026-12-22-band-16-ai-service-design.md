@@ -1,6 +1,6 @@
 # BAND-16 — Dựng ai-service, provider và sổ chi phí
 
-Trạng thái: **chờ owner duyệt Q1–Q8** · 2026-12-22 · Task: BAND-16 · Phụ thuộc: BAND-4, BAND-11, BAND-12 (xong) · Mở khoá: BAND-21, BAND-24
+Trạng thái: **chờ owner duyệt Q1–Q9** · 2026-12-22 · Task: BAND-16 · Phụ thuộc: BAND-4, BAND-11, BAND-12 (xong) · Mở khoá: BAND-21, BAND-24
 
 ## Mục đích
 
@@ -60,7 +60,7 @@ sequenceDiagram
 | `FAILED` | Trả lại đúng lỗi cũ, không gọi provider |
 | `RUNNING`, còn hạn giữ | 503 `OPERATION_IN_PROGRESS` + `Retry-After` |
 | `RUNNING`, hết hạn giữ (process trước đã chết) | Attempt `STARTED` chuyển `UNKNOWN`, chạy tiếp |
-| `RETRYABLE` | Chạy tiếp |
+| `RETRYABLE` | Attempt còn kẹt ở `STARTED` (nếu có) chuyển `UNKNOWN`, chạy tiếp |
 
 Hạn giữ bằng tổng thời gian cho phép của use case cộng 30 giây. Khi ghi kết quả, service kiểm hạn giữ vẫn là của mình, nên một lần chạy cũ không ghi đè lần mới.
 
@@ -138,7 +138,7 @@ erDiagram
 - Token cache của Azure tính như token thường, tức hơi dư. Tách giá khi làm adapter thật.
 - `user_id` là `identity.app_user.id`, không có khoá ngoại xuyên schema.
 
-Migration là file `.sql` đánh số, chạy bằng lệnh riêng, có history, checksum và advisory lock, đúng kiểu [auth](../../../auth/src/db.ts). Role DB là `bandup_app` dùng chung, theo quyết định của owner ngày 22/12. ADR-010 còn ghi "role riêng theo service" nên cần sửa cho khớp.
+Migration là file `.sql` đánh số, chạy bằng lệnh riêng, có history, checksum và advisory lock, đúng kiểu [auth](../../../auth/src/db.ts). Role DB đề xuất là `bandup_app` dùng chung (Q9).
 
 ## Hợp đồng
 
@@ -231,10 +231,18 @@ Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres th�
 
 - **Service giữ request tới khi AI xong**, có thể một hai phút. Client Java ở BAND-24 phải đặt timeout dài hơn tổng thời gian của use case.
 - **Use case nhiều bước chạy lại từ bước đầu** nếu bước sau lỗi. Chấp nhận tới khi có use case như vậy.
-- **Role DB chung**: ai-service đọc ghi được mọi schema ở mức DB. Đây là service sẽ nhận nội dung người dùng qua socket công khai, nên rủi ro cao hơn auth. Vẫn theo quyết định đã có, owner có thể đổi ở đây.
+- **Role DB chung**: nếu ai-service bị chiếm quyền thì mọi schema bị lộ, kể cả hash mật khẩu và token phiên. Xem Q9.
 - **Xung đột file** `compose.yml`, `ci.yml`, `README.md` với BAND-18 và BAND-31 đang làm song song.
 
+## Bàn giao
+
+- **BAND-24:** bảng mã lỗi ở trên, timeout client dài hơn tổng thời gian use case, nối `verify_ticket` với API đổi vé của Spring, kiểm lại phiên mỗi 60 giây, route công khai `/ws/speaking` ở proxy, interface STT và TTS.
+- **BAND-31:** thêm image `ai-service`, chạy `python -m bandup_ai.migrate` trước khi khởi động.
+- **BAND-32:** tạo schema `ai_cost` trên `core_postgres18`, nginx không bao giờ đưa `/internal/*` tới ai-service, đặt giới hạn bộ nhớ theo số đo ở task này.
+
 ## Giả định do tôi chọn (owner sửa được)
+
+- ADR-005 liệt kê người dùng, feature, provider, model và tiền tệ trên từng dòng gọi. Thiết kế này lấy chúng qua khoá ngoại tới `operation` và `price`. Hai bảng đó không sửa các cột này sau khi ghi, nên thông tin tương đương.
 
 - Tên package `bandup_ai`, cổng trong container 8000, cổng local `AI_PORT` 31606 chỉ mở trên `127.0.0.1`.
 - Smoke: 10 giây mỗi lần gọi, 30 giây cả operation.
@@ -251,3 +259,4 @@ Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres th�
 - **Q6. Truy vấn sổ bằng SQLAlchemy ORM, migration bằng file SQL.** Đề xuất vậy vì giống cặp JPA và Flyway ở backend. SQL tay qua psycopg ít thư viện hơn.
 - **Q7. Xoá `ai-services/` ngay trong PR này**, ở commit cuối sau khi smoke xanh. Phương án khác là chỉ giao bảng đối chiếu rồi xoá sau.
 - **Q8. Tạo task mới cho adapter Foundry và Azure Speech** kèm cảnh báo ngưỡng tháng. Đề xuất có, đặt sau BAND-16 và trước khi bật chấm thật. Tôi chưa tạo gì trên Kaneo.
+- **Q9. Role DB.** Ngày 22/12 bạn chọn một role `bandup_app` cho Spring và auth, còn ADR-010 ghi role riêng theo service. ai-service khác hai service kia ở chỗ sẽ nhận dữ liệu qua socket công khai. Đề xuất vẫn dùng chung cho nhất quán, xem lại trước khi mở socket ở BAND-24. Phương án khác: role `bandup_ai` chỉ sở hữu `ai_cost`, thêm một mật khẩu và vài dòng trong `provision.sql`.

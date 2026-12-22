@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **Gate:** pending owner approval of Q1–Q8 in the spec. This plan assumes every proposed answer. Other answers change: Q2 → Task 3; Q3 → drop Task 5; Q4 → Task 3 Step 5; Q5 → Task 4 Step 5; Q6 → Task 2; Q7 → drop Task 7 Step 3.
+> **Gate:** pending owner approval of Q1–Q9 in the spec. This plan assumes every proposed answer. Other answers change: Q2 → Task 3; Q3 → drop Task 5; Q4 → Task 3 Step 5; Q5 → Task 4 Step 5; Q6 → Task 2; Q7 → drop Task 7 Step 3; Q9 → Task 2 Step 7, the Compose URL in Task 6 and the ADR-010 edit in Task 7.
 
 **Goal:** One Python service runs every AI call once per request ID, records what each call cost, and falls back between providers, proven with a fake provider.
 
@@ -76,7 +76,7 @@
     - `finish(claim, status: str, *, result: dict | None = None, failure_reason: str | None = None) -> None`: raises `LeaseLost`.
     - `totals(start: datetime, end: datetime) -> list[CostRow]`, `CostRow(feature, provider, model, currency, calls, cost, unconfirmed_cost)`.
     - `purge_results(before: datetime) -> int`, `ping() -> None`.
-  - `conftest.py` fixtures: `engine` (Postgres 18, role and schemas from the real `auth/provision.sql`, migrated as `bandup_app`; tables truncated except `price` between tests) and `ledger`.
+  - `conftest.py` fixtures: `engine` (Postgres 18, role and schemas from the real `auth/provision.sql`, migrated as `bandup_app`; tables truncated except `price` between tests) and `ledger`. `provision.sql` uses `\getenv` and `\gexec`, so run it with `psql` inside the container with `APP_DB_PASSWORD` in its environment.
 
 - [ ] **Step 1: Write `001_ledger.sql`.** Constraint names follow the backend baselines (`pk_`, `fk_`, `uq_`, `ck_`, `ix_`).
   - `ai_cost.price`: `id uuid`, `provider text`, `model text`, `unit text` in `TOKEN|SECOND|CHARACTER`, `input_per_million numeric(14,6)`, `output_per_million numeric(14,6)`, `currency text` = `USD`, `effective_from timestamptz`; unique `(provider, model, effective_from)`; prices `>= 0`.
@@ -88,6 +88,7 @@
   - `test_two_claims_race`: `asyncio.gather` of two identical claims gives one `Claim` and one `InProgress`.
   - `test_changed_fingerprint_is_refused`, for a running and a finished operation.
   - `test_expired_lease_is_taken_over`: claim with a lease of −1 second, start one attempt, claim again: the attempt is `UNKNOWN` with `cost IS NULL`.
+  - `test_resume_closes_stuck_attempts`: start an attempt, `finish(claim, "RETRYABLE")` without finishing it, claim again: the attempt is `UNKNOWN`.
   - `test_late_run_cannot_overwrite`: after that takeover, `start_attempt` and `finish` with the first claim raise `LeaseLost`, and `finish_attempt` leaves the `UNKNOWN` row unchanged.
   - `test_free_failures_do_not_use_up_attempts`: ten `FAILED` attempts, then six `UNKNOWN`; the next `start_attempt` raises `AttemptsExhausted`.
   - `test_totals_count_unknown_cost_at_the_maximum`: costs 0.5 confirmed, `UNKNOWN` with max 2, `FAILED` 0 give `calls=3`, `cost=Decimal("2.5")`, `unconfirmed_cost=2`; an attempt exactly at `end` is excluded.
@@ -95,7 +96,7 @@
   - `test_missing_price`: `prices(["fake:none"])` raises `LookupError` naming it.
 - [ ] **Step 4: Run them.** Expected: FAIL, modules missing.
 - [ ] **Step 5: Implement `migrate.py`** with psycopg in one transaction: `pg_advisory_xact_lock(160016)`, table `ai_cost.migration_history(name, checksum, applied_at)`, SHA-256 checksums, files in name order. It mirrors `auth/src/db.ts`. On failure the command prints one line without the URL and exits 1.
-- [ ] **Step 6: Implement `ledger.py`.** `claim`: insert with `ON CONFLICT DO NOTHING`, then `SELECT ... FOR UPDATE` and apply the spec's request ID table, using the database clock. `start_attempt` locks the operation row, checks the lease, then numbers the attempt per step. `finish_attempt` updates only rows still `STARTED`. Use an engine with `pool_pre_ping=True` and a 5-second connect timeout.
+- [ ] **Step 6: Implement `ledger.py`.** `claim`: insert with `ON CONFLICT DO NOTHING`, then `SELECT ... FOR UPDATE` and apply the spec's request ID table, using the database clock; every resumed claim turns leftover `STARTED` attempts into `UNKNOWN`. `start_attempt` locks the operation row, checks the lease, then numbers the attempt per step. `finish_attempt` updates only rows still `STARTED`. Use an engine with `pool_pre_ping=True` and a 5-second connect timeout.
 - [ ] **Step 7: Add `ai_cost` to `auth/provision.sql`** and run `uv run pytest`. Expected: PASS. Then from `backend/` run `sh mvnw test -Dtest=BaselineSchemaTest`. Expected: PASS (it asserts Flyway creates no `ai_cost` table).
 - [ ] **Step 8: Commit** as `feat(ai): add the ai_cost schema and its migration command (BAND-16)` and `feat(ai): record operations, attempts and costs in the ledger (BAND-16)`.
 
@@ -193,8 +194,8 @@
 - Create: `ai-service/Dockerfile`, `.dockerignore`, `tests/smoke.sh`, `README.md`
 - Modify: `compose.yml`, `.env.example`, `.github/workflows/ci.yml`
 
-- [ ] **Step 1: Write `tests/smoke.sh`**, modelled on `auth/tests/stack.sh`: random project name, volume and image tag, random secrets, `--env-file /dev/null`, free ports, `trap` cleanup. It runs `docker compose up --build --wait ai-service`, then with `curl` asserts: no key 401; smoke 200; the same request again 200; `/internal/v1/costs` shows `calls` 1. Run it. Expected: FAIL, no such service.
-- [ ] **Step 2: Write the `Dockerfile`.** Build stage with `ghcr.io/astral-sh/uv:0.14.0` and `uv sync --locked --no-dev --no-editable`; runtime `python:3.14-slim`, both pinned by digest; copy `.venv` and `migrations/`; numeric non-root user; healthcheck on `/readyz` using Python's `urllib`. Command: `uvicorn bandup_ai.main:app --factory --host 0.0.0.0 --port 8000 --ws-ping-interval 25 --ws-ping-timeout 60 --ws-max-size 65536 --timeout-graceful-shutdown 25`.
+- [ ] **Step 1: Write `tests/smoke.sh`**, modelled on `auth/tests/stack.sh`: random project name, volume and image tag, random secrets, `--env-file /dev/null`, `trap` cleanup, and the same `REGISTRY`, `BACKEND_TAG` and `FRONTEND_TAG` exports. Find free ports with `python3`, since this CI job has no Bun. It runs `docker compose up --build --wait ai-service`, then with `curl` asserts: no key 401; smoke 200; the same request again 200; `/internal/v1/costs` shows `calls` 1. Run it. Expected: FAIL, no such service.
+- [ ] **Step 2: Write the `Dockerfile`.** Build and runtime stages both use `python:3.14-slim`, so the venv's interpreter path matches; `COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv` in the build stage only, then `uv sync --locked --no-dev --no-editable`. Pin both images by digest; copy `.venv` and `migrations/`; numeric non-root user; healthcheck on `/readyz` using Python's `urllib`. Command: `uvicorn bandup_ai.main:app --factory --host 0.0.0.0 --port 8000 --ws-ping-interval 25 --ws-ping-timeout 60 --ws-max-size 65536 --timeout-graceful-shutdown 25`.
 - [ ] **Step 3: Extend `compose.yml`.** `ai-migrate` (build `./ai-service`, image `bandup-ai:${AI_IMAGE_TAG:-local}`, runs `python -m bandup_ai.migrate`, healthcheck disabled, after `provision` completes) and `ai-service` (same image, after `ai-migrate`, port `127.0.0.1:${AI_PORT:-8000}:8000`, `stop_grace_period: 30s`). Environment: `AI_DATABASE_URL: postgresql+psycopg://bandup_app:${APP_DB_PASSWORD}@postgres:5432/${PG_DB}`, `AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}`, `AI_PROVIDER: fake`, `APP_URL` as in `auth`. Add `AI_SERVICE_KEY=` to `.env.example` and change "Five" to "Six". `migrate.py` strips the `+psycopg` suffix.
 - [ ] **Step 4: Run `sh ai-service/tests/smoke.sh` from the root.** Expected: exit 0 and no container or volume left. Then add a random `AI_SERVICE_KEY`, `AI_PORT=31606` and a worktree image tag to the ignored `.env` without printing them, and run `docker compose up -d --wait ai-service`. Expected: healthy.
 - [ ] **Step 5: Add the CI job.** In `changes`: output `ai`, set by `ai-service/*`, and by `auth/provision.sql` and `compose.yml` in addition to `auth`, and by the workflow file. The `case` stops at the first match, so those two paths need their own lines above `auth/*|compose.yml`. Job `ai`: checkout, `astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2` with uv 0.14.0 and its cache, `uv sync --locked`, ruff check, ruff format check, mypy, pytest, `smoke.sh`. Add `ai` to `checks.needs` with `AI` and `EXPECTED_AI`, like the other jobs.
@@ -206,11 +207,11 @@
 ### Task 7: Decisions, documentation and legacy removal
 
 **Files:**
-- Modify: `docs/adr/005-ai.md`, `002-session.md` (D7), `010-vps.md`, `docs/adr/README.md`, `docs/architecture/database.md`, `README.md`, the spec's status line
+- Modify: `docs/adr/005-ai.md`, `002-session.md` (D7), `010-vps.md`, `docs/adr/README.md`, `docs/architecture/database.md`, `auth/README.md`, `README.md`, the spec's status line
 - Delete: `ai-services/`
 
 - [ ] **Step 1: Update the decisions** with the owner's answers and the approval date. ADR-005 to Accepted: a timed-out call counts at its maximum cost and may be retried up to 6 paid calls; results are kept 7 days; STT and TTS interfaces arrive with BAND-24. D7 to Accepted. ADR-010: one `bandup_app` role, per the 2026-12-22 decision.
-- [ ] **Step 2: Update `database.md`**: replace both "not designed" lines with the three `ai_cost` tables and their migration command; the 63-table count is unchanged. Commit steps 1 and 2 as `docs(ai): accept ADR-005 and describe the cost ledger (BAND-16)`.
+- [ ] **Step 2: Update `database.md`**: replace both "not designed" lines with the three `ai_cost` tables and their migration command; the 63-table count is unchanged. Add `ai_cost` where `database.md` and `auth/README.md` describe what `provision.sql` creates. Commit steps 1 and 2 as `docs(ai): accept ADR-005 and describe the cost ledger (BAND-16)`.
 - [ ] **Step 3: Delete `ai-services/`** after `smoke.sh` passes, replace its row in the root `README.md` with `ai-service/`, and run `git grep -n 'ai-services'`. Expected: only historical docs under `docs/`. Commit `chore: remove the v1 ai-services prototype (BAND-16)`.
 - [ ] **Step 4: Final check.** Merge the latest `origin/main`, resolve `compose.yml`, `ci.yml` and `README.md`, then rerun the Global Constraints checks, `smoke.sh`, `test:cross` and gitleaks on the branch. Check relative links in changed docs.
 - [ ] **Step 5: Hand off.** When the owner asks: push, open one English PR with evidence, limits and memory figures, move BAND-16 to In Review and comment. Note for BAND-24: the REST contract, client timeout above the use case deadline, `verify_ticket`, the 60-second recheck and the `/ws/speaking` proxy route.
