@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
     output: 'standalone',
+    // Agent rules live in the root AGENTS.md; do not generate another file here.
+    agentRules: false,
+    experimental: { agentUpgrade: false },
     images: {
         remotePatterns: [
             {
