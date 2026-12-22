@@ -1,0 +1,62 @@
+import shutil
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import psycopg
+import pytest
+from conftest import MIGRATIONS
+
+from bandup_ai.migrate import MigrationError, migrate
+
+
+@pytest.fixture
+def empty_schema(provisioned_url: str) -> Iterator[str]:
+    """The session database again, with ai_cost emptied before and re-migrated after."""
+    plain = provisioned_url.replace("+psycopg", "")
+
+    # bandup_app may not create schemas, so drop only what is inside.
+    def clear() -> None:
+        with psycopg.connect(plain) as db:
+            db.execute(
+                "DROP TABLE IF EXISTS ai_cost.attempt, ai_cost.operation, ai_cost.price,"
+                " ai_cost.migration_history"
+            )
+
+    clear()
+    yield provisioned_url
+    clear()
+    migrate(provisioned_url, MIGRATIONS)
+
+
+def test_applies_each_file_once(empty_schema: str) -> None:
+    assert migrate(empty_schema, MIGRATIONS) == ["001_ledger.sql"]
+    assert migrate(empty_schema, MIGRATIONS) == []
+
+
+def test_concurrent_runs_apply_it_once(empty_schema: str) -> None:
+    with ThreadPoolExecutor(2) as pool:
+        runs = list(pool.map(lambda _: migrate(empty_schema, MIGRATIONS), range(2)))
+    assert sorted(runs) == [[], ["001_ledger.sql"]]
+
+
+def test_refuses_a_changed_or_missing_file(empty_schema: str, tmp_path: Path) -> None:
+    copy = tmp_path / "migrations"
+    shutil.copytree(MIGRATIONS, copy)
+    migrate(empty_schema, copy)
+    file = copy / "001_ledger.sql"
+    file.write_text(file.read_text() + "\n")
+    with pytest.raises(MigrationError, match="001_ledger.sql"):
+        migrate(empty_schema, copy)
+    file.rename(copy / "002_renamed.sql")
+    with pytest.raises(MigrationError, match="001_ledger.sql"):
+        migrate(empty_schema, copy)
+
+
+def test_a_failing_file_leaves_nothing_behind(empty_schema: str, tmp_path: Path) -> None:
+    copy = tmp_path / "migrations"
+    shutil.copytree(MIGRATIONS, copy)
+    (copy / "002_broken.sql").write_text("CREATE TABLE ai_cost.half (id int); SELECT nonsense;")
+    with pytest.raises(psycopg.Error):
+        migrate(empty_schema, copy)
+    assert migrate(empty_schema, MIGRATIONS) == ["001_ledger.sql"]
