@@ -13,7 +13,8 @@ import {
 import { X, BookOpen, Brain, TestTubes, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import FlashcardPlayer from '../../flashcard-player';
-import { DeckCard } from '@/lib/service/flashcard';
+import { MissingDeck } from '../../missing-deck';
+import { useStoredDeck } from '@/hooks/use-stored-deck';
 
 export default function MemorizePage({
     params,
@@ -21,8 +22,9 @@ export default function MemorizePage({
     params: Promise<{ id: string }>;
 }) {
     const { id } = React.use(params);
-    const raw = localStorage.getItem(`deck:${id}`);
-    const deckCard: DeckCard = raw ? JSON.parse(raw) : null;
+    const deckCard = useStoredDeck(id);
+
+    if (!deckCard) return <MissingDeck />;
 
     return (
         <div className="bg-background flex min-h-screen flex-col">

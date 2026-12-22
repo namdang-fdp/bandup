@@ -1,23 +1,15 @@
 'use client';
 
 import DeckForm from '../../new/deck-form';
-import type { CreateDeckFormValues } from '@/lib/service/flashcard';
+import { MissingDeck } from '../../missing-deck';
+import { useStoredDeck } from '@/hooks/use-stored-deck';
+import type { CreateDeckFormValues, DeckCard } from '@/lib/service/flashcard';
 import { useParams } from 'next/navigation';
 import { useMemo } from 'react';
 
 export default function UpdateDeckPage() {
     const { id } = useParams<{ id: string }>();
-    const raw = localStorage.getItem(`deck:${id}`);
-    const deck = raw
-        ? (JSON.parse(raw) as {
-              id: string;
-              title: string;
-              description: string;
-              public: boolean;
-              password?: string;
-              cards: { front: string; back: string }[];
-          })
-        : null;
+    const deck = useStoredDeck(id) as (DeckCard & { password?: string }) | null;
 
     const initialValues: Partial<CreateDeckFormValues> & { id?: string } =
         useMemo(
@@ -31,6 +23,8 @@ export default function UpdateDeckPage() {
             }),
             [deck, id],
         );
+
+    if (!deck) return <MissingDeck />;
 
     return (
         <div className="mx-auto mt-14 p-8">

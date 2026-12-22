@@ -4,13 +4,14 @@ import React from 'react';
 import { useState } from 'react';
 import { TestStartDialog } from '@/components/test-start-dialog';
 import { TestInterface } from '@/components/test-interface';
+import { useStoredDeck } from '@/hooks/use-stored-deck';
 import { DeckCard } from '@/lib/service/flashcard';
 import { useParams, useRouter } from 'next/navigation';
+import { MissingDeck } from '../../missing-deck';
 
 export default function TestPage() {
     const { id } = useParams<{ id: string }>();
-    const raw = localStorage.getItem(`deck:${id}`);
-    const deckCard: DeckCard = raw ? JSON.parse(raw) : null;
+    const deckCard = useStoredDeck(id);
     const [hasStarted, setHasStarted] = useState(false);
     const [deck, setDeck] = useState<DeckCard | null>(null);
     const router = useRouter();
@@ -25,7 +26,7 @@ export default function TestPage() {
         router.push(`/flashcard/${id}`);
     };
 
-    console.log(deckCard);
+    if (!deckCard) return <MissingDeck />;
 
     return (
         <div className="bg-background min-h-screen">

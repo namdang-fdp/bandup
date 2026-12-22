@@ -1,6 +1,7 @@
 'use client';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import FlashcardPlayer from '../flashcard-player';
+import { MissingDeck } from '../missing-deck';
 import { AccountPicture } from '@/components/ui/account-picture';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,8 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useDeleteDeck, DeckCard } from '@/lib/service/flashcard';
+import { useStoredDeck } from '@/hooks/use-stored-deck';
+import { useDeleteDeck } from '@/lib/service/flashcard';
 import { useUser } from '@/lib/service/account';
 import {
     BookOpenCheck,
@@ -29,15 +31,15 @@ export default function FlashcardDetailPage() {
     const [open, setOpen] = useState(false);
     const router = useRouter();
     const { id } = useParams<{ id: string }>();
-    const raw = localStorage.getItem(`deck:${id}`);
-    const deckCard: DeckCard = raw ? JSON.parse(raw) : null;
-    const totalCards = deckCard?.cards.length;
+    const deckCard = useStoredDeck(id);
     const deleteMutation = useDeleteDeck();
     const user = useUser();
     const isOwner = user?.id === deckCard?.authorId ? true : false;
     const handleDelete = () => {
         setOpen(true);
     };
+
+    if (!deckCard) return <MissingDeck />;
 
     return (
         <div className="mt-20 min-h-screen bg-gray-50 dark:bg-[#0a092d]">
@@ -202,7 +204,7 @@ export default function FlashcardDetailPage() {
             <div className="mx-auto max-w-7xl px-6 py-8">
                 <div className="mb-6 flex items-center justify-between">
                     <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-                        Terms in this set ({totalCards})
+                        Terms in this set ({deckCard.cards.length})
                     </h2>
                 </div>
 
