@@ -46,7 +46,13 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.GET, "/actuator/health")
                                 .permitAll()
-                                .requestMatchers(HttpMethod.GET, "/api/v1/auth/me")
+                                .requestMatchers(
+                                        HttpMethod.GET, "/api/v1/auth/me", "/api/v1/profile")
+                                .authenticated()
+                                .requestMatchers(
+                                        HttpMethod.PUT,
+                                        "/api/v1/profile",
+                                        "/api/v1/profile/ui-locale")
                                 .authenticated()
                                 .anyRequest()
                                 .denyAll())
