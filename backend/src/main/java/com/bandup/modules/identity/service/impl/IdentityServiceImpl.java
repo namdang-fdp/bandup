@@ -5,9 +5,16 @@ import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.modules.identity.entity.AppUser;
+import com.bandup.modules.identity.entity.Permission;
+import com.bandup.modules.identity.entity.Role;
+import com.bandup.modules.identity.entity.UserRole;
 import com.bandup.modules.identity.enumType.AccountStatus;
 import com.bandup.modules.identity.mapper.AppUserMapper;
+import com.bandup.modules.identity.policy.AdminAccessPolicy;
 import com.bandup.modules.identity.repository.AppUserRepository;
+import com.bandup.modules.identity.repository.RoleRepository;
+import com.bandup.modules.identity.repository.UserRoleRepository;
+import com.bandup.modules.identity.service.RoleService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +22,12 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +35,11 @@ import java.util.TreeSet;
 public class IdentityServiceImpl implements SessionAuthenticator {
     BetterAuthAdapter auth;
     AppUserRepository users;
+    RoleRepository roles;
+    UserRoleRepository userRoles;
+    RoleService roleService;
+    AdminAccessPolicy adminPolicy;
+    TransactionTemplate transaction;
     AppUserMapper mapper;
 
     // Not @Transactional: the HTTP call must not hold a DB connection, and the re-read in
@@ -45,13 +61,44 @@ public class IdentityServiceImpl implements SessionAuthenticator {
         if (user.getStatus() != AccountStatus.ACTIVE) {
             return new Session(null, CommonError.FORBIDDEN, result.cookie());
         }
-        return new Session(
-                mapper.toPrincipal(user, new TreeSet<>(), AdminAccess.NONE), null, result.cookie());
+        return new Session(principal(user, result), null, result.cookie());
+    }
+
+    private Principal principal(AppUser user, BetterAuthAdapter.Result session) {
+        List<Role> granted = roles.findByUserId(user.getId());
+        if (adminPolicy.isInitialAdmin(session.email()) && !isAdmin(granted)) {
+            roleService.bootstrapAdmin(user.getId());
+            // Read again either way: a concurrent request may have been the one that granted it.
+            granted = roles.findByUserId(user.getId());
+        }
+        AdminAccess access =
+                isAdmin(granted)
+                        ? adminPolicy.evaluate(session.signedInAt(), session.mfa(), Instant.now())
+                        : AdminAccess.NONE;
+        var permissions =
+                granted.stream()
+                        .filter(role ->
+                                !role.getCode().equals(Role.ADMIN) || access == AdminAccess.GRANTED)
+                        .flatMap(role -> role.getPermissions().stream())
+                        .map(Permission::getCode)
+                        .collect(Collectors.toCollection(TreeSet::new));
+        return mapper.toPrincipal(user, permissions, access);
+    }
+
+    private static boolean isAdmin(List<Role> roles) {
+        return roles.stream().anyMatch(role -> role.getCode().equals(Role.ADMIN));
     }
 
     private AppUser provision(String subject, String name) {
         try {
-            return users.saveAndFlush(new AppUser(subject, name.isBlank() ? "Người học" : name));
+            return transaction.execute(status -> {
+                AppUser user =
+                        users.saveAndFlush(
+                                new AppUser(subject, name.isBlank() ? "Người học" : name));
+                Role learner = roles.findByCode(Role.USER).orElseThrow();
+                userRoles.save(new UserRole(user.getId(), learner.getId(), null));
+                return user;
+            });
         } catch (DataIntegrityViolationException e) {
             // A concurrent first request won: the unique index on auth_user_id allows one row.
             return users.findByAuthUserId(subject).orElseThrow(() -> e);
