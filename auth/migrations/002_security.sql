@@ -1,17 +1,39 @@
-alter table "user" add column factor text, add column backups text,
- add column locked boolean not null default false, add column revision integer not null default 0,
- add column last_step bigint, add column reset_factor boolean not null default false;
-alter table account add unique ("providerId","accountId"), add unique ("userId","providerId");
-create table challenge (
- digest text primary key, purpose text not null, subject text not null,
- payload jsonb not null, expires_at timestamptz not null
+-- BAND-13 security state: MFA, account lock, one-time challenges and the audit log.
+
+ALTER TABLE "user"
+  ADD COLUMN factor text,
+  ADD COLUMN backups text,
+  ADD COLUMN locked boolean NOT NULL DEFAULT false,
+  ADD COLUMN revision integer NOT NULL DEFAULT 0,
+  ADD COLUMN last_step bigint,
+  ADD COLUMN reset_factor boolean NOT NULL DEFAULT false;
+
+ALTER TABLE account
+  ADD UNIQUE ("providerId", "accountId"),
+  ADD UNIQUE ("userId", "providerId");
+
+CREATE TABLE challenge (
+  digest text PRIMARY KEY,
+  purpose text NOT NULL,
+  subject text NOT NULL,
+  payload jsonb NOT NULL,
+  expires_at timestamptz NOT NULL
 );
-create index challenge_subject on challenge(subject);
-create index challenge_expiry on challenge(expires_at);
-create table audit_log (
- id uuid primary key default gen_random_uuid(), user_id text,
- event_type text not null, outcome text not null, reason text,
- ip_address inet, user_agent varchar(256), provider text, email_hash text,
- created_at timestamptz not null default now()
+
+CREATE INDEX challenge_subject ON challenge (subject);
+CREATE INDEX challenge_expiry ON challenge (expires_at);
+
+CREATE TABLE audit_log (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id text,
+  event_type text NOT NULL,
+  outcome text NOT NULL,
+  reason text,
+  ip_address inet,
+  user_agent varchar(256),
+  provider text,
+  email_hash text,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
-create index audit_created on audit_log(created_at);
+
+CREATE INDEX audit_created ON audit_log (created_at);
