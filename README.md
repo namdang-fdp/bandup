@@ -71,4 +71,6 @@ For local sign-in, see the [auth stack instructions](auth/README.md). The
 Compose provisioner separates Spring and auth database privileges. Reserve
 PG_USER for bootstrap only. Keep existing volumes and back up before upgrading.
 
+Event publications and JobRunr tables live in the `platform` schema.
+
 See the [Bruno contract checks](backend/bruno/README.md) for the test-only v1 endpoint and OpenAPI document.

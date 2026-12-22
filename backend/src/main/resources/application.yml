@@ -3,6 +3,19 @@ spring:
     exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
   modulith:
     detection-strategy: explicitly-annotated
+    events:
+      jdbc:
+        schema: platform
+        schema-initialization:
+          enabled: false # Flyway owns platform.event_publication (db/platform).
+      # Single backend instance (ADR-010): replaying unfinished publications on boot is safe.
+      republish-outstanding-events-on-restart: true
+      completion-mode: delete
+      # Rows stuck mid-flight while the app runs turn FAILED, so PublicationResubmitJob retries them.
+      staleness:
+        published: PT10M
+        processing: PT10M
+        resubmitted: PT10M
   application:
     name: bandup-backend
   datasource:
@@ -22,6 +35,14 @@ bandup:
     upstream-url: ${AUTH_UPSTREAM_URL:http://localhost:3001}
     service-key: ${AUTH_SERVICE_KEY:}
     app-url: ${APP_URL:http://localhost:3000}
+
+jobrunr:
+  database:
+    table-prefix: platform. # JobRunr migrates its own tables into the platform schema.
+  background-job-server:
+    enabled: true
+  dashboard:
+    enabled: false # Stays off: outside Spring Security and listens on all interfaces.
 
 management:
   health:

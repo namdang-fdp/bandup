@@ -37,7 +37,7 @@ Không tính trong 63 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Sổ chi phí AI trong ai-service (chưa thiết kế).
-- Bảng của framework: `flyway_schema_history` (mỗi schema), `event_publication` (Spring Modulith), `jobrunr_*`.
+- Bảng của framework: `flyway_schema_history` (mỗi schema); `event_publication` (Spring Modulith) và `jobrunr_*` trong schema kỹ thuật `platform` (BAND-14).
 
 ## Quyết định thiết kế đã duyệt
 
@@ -48,6 +48,7 @@ Không tính trong 63 bảng:
 
 ## Migration (BAND-12)
 
+- Schema `platform` migrate trước tiên từ `db/platform/`. Flyway tạo `event_publication` bằng DDL v2 chép nguyên văn từ Modulith. JobRunr tự migrate `jobrunr_*` vào schema này qua `table-prefix: platform.`. `PlatformDriftTest` đỏ khi nâng Modulith làm đổi DDL đó. JobRunr storage chỉ khởi động sau migration (`ModuleMigrationsInitializerDetector`).
 - Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Chín bộ chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
 - BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema nghiệp vụ và schema auth cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.

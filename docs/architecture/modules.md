@@ -52,7 +52,7 @@ com.bandup
 │   ├── storage/             MinIO (presign)
 │   ├── ai/                  client ai-service
 │   ├── mail/                Resend
-│   └── job/                 cấu hình JobRunr
+│   └── job/                 JobIds, job kỹ thuật (gửi lại publication)
 └── modules/
     └── <module>/
         ├── api/             CỔNG DUY NHẤT cho module khác: <Module>Api + api/dto (record)

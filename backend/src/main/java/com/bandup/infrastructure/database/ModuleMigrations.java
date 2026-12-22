@@ -8,8 +8,9 @@ import java.util.List;
 import javax.sql.DataSource;
 
 /**
- * Runs Flyway once per module schema, in a fixed order, each with its own history table. The first
- * failure stops the run, so the application never starts on a half-migrated database.
+ * Runs Flyway for the technical {@code platform} schema, then once per module schema in a fixed
+ * order, each with its own history table. The first failure stops the run, so the application never
+ * starts on a half-migrated database.
  */
 public final class ModuleMigrations {
 
@@ -25,6 +26,10 @@ public final class ModuleMigrations {
                     "room",
                     "community");
 
+    /** Framework tables (Modulith event publications, JobRunr), kept apart from the modules. */
+    public static final String PLATFORM_SCHEMA = "platform";
+
+    public static final String PLATFORM_LOCATION = "classpath:db/platform";
     public static final String MIGRATION_ROOT = "classpath:db/migration";
     public static final String SEED_ROOT = "classpath:db/dev";
     public static final String HISTORY_TABLE = "flyway_schema_history";
@@ -33,9 +38,11 @@ public final class ModuleMigrations {
     private ModuleMigrations() {}
 
     /**
-     * Migrates every module; with {@code seed} also applies the dev seed (its own history table).
+     * Migrates {@code platform} and every module; with {@code seed} also applies the dev seed (its
+     * own history table).
      */
     public static void migrate(DataSource dataSource, String migrationRoot, boolean seed) {
+        run(flyway(dataSource, PLATFORM_SCHEMA, PLATFORM_LOCATION, HISTORY_TABLE), PLATFORM_SCHEMA);
         for (String module : MODULES) {
             run(flyway(dataSource, module, migrationRoot + "/" + module, HISTORY_TABLE), module);
         }
