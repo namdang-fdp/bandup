@@ -10,7 +10,11 @@ public record ApiResponse<T>(boolean success, T data, Object meta, ApiError erro
     public record ApiError(String code, String message, Object details) {}
 
     public static <T> ApiResponse<T> ok(T data) {
-        return new ApiResponse<>(true, data, null, null);
+        return ok(data, null);
+    }
+
+    public static <T> ApiResponse<T> ok(T data, Object meta) {
+        return new ApiResponse<>(true, data, meta, null);
     }
 
     public static ApiResponse<Void> failure(ErrorCode code, Object details) {

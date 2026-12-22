@@ -54,6 +54,10 @@ public class SecurityConfiguration {
                                         "/api/v1/profile",
                                         "/api/v1/profile/ui-locale")
                                 .authenticated()
+                                .requestMatchers(HttpMethod.GET, "/api/v1/admin/users")
+                                .authenticated()
+                                .requestMatchers("/api/v1/admin/users/*/roles/*")
+                                .authenticated()
                                 .anyRequest()
                                 .denyAll())
                 .build();
