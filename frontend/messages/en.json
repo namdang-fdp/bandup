@@ -1,0 +1,26 @@
+{
+    "site": {
+        "description": "VSTEP exam practice platform"
+    },
+    "landing": {
+        "status": "A new version is on the way."
+    },
+    "locale": {
+        "label": "Interface language"
+    },
+    "errors": {
+        "UNKNOWN": "Something went wrong. Please try again.",
+        "NETWORK_ERROR": "Could not connect. Check your network and try again.",
+        "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again later.",
+        "RATE_LIMITED": "Too many attempts. Try again in {seconds} seconds.",
+        "UNAUTHORIZED": "Your session has ended. Please sign in again.",
+        "FORBIDDEN": "You do not have permission to do this.",
+        "INVALID_REQUEST": "The submitted information is not valid.",
+        "NOT_FOUND": "This content could not be found.",
+        "AUTH_UNAVAILABLE": "Could not check your session. Please try again later.",
+        "STORAGE_UNAVAILABLE": "File storage is temporarily unavailable. Please try again later.",
+        "INTERNAL_ERROR": "The system ran into a problem. Please try again later.",
+        "INVALID_PROFILE": "Some profile details are not valid.",
+        "OWN_ROLE_CHANGE": "You cannot change your own role."
+    }
+}

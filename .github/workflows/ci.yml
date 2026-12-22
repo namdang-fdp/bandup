@@ -46,6 +46,8 @@ jobs:
               auth/Caddyfile) auth=true; backend=true ;; # The storage tests run behind it.
               auth/bruno/*) auth=true; backend=true ;; # ApiContractTest reads them
               auth/*|compose.yml) auth=true ;;
+              # The frontend generates types from the document and translates every error code.
+              backend/openapi.json|backend/src/main/java/*Error.java) frontend=true; auth=true; backend=true ;;
               backend/*) auth=true; backend=true ;;
               .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true ;;
             esac
@@ -108,6 +110,10 @@ jobs:
           path: ~/.bun/install/cache
           key: bun-packages-frontend-${{ runner.os }}-${{ hashFiles('frontend/bun.lock') }}
       - run: bun install --frozen-lockfile
+      - name: Check that the API types match the backend document
+        run: |
+          bun run api:types
+          git diff --exit-code -- src/lib/api/schema.d.ts
       - run: bun run lint
       - run: bun run check-types
       - run: bun run test

@@ -1,0 +1,25 @@
+import type { AxiosResponse } from 'axios';
+import type { Locale } from '@/i18n/locale';
+import { apiClient } from '@/lib/api/client';
+import type { components } from '@/lib/api/schema';
+
+type Schemas = components['schemas'];
+export type Session = Schemas['Principal'];
+export type Profile = Schemas['ProfileResponse'];
+export type ProfileUpdate = Schemas['UpdateProfileRequest'];
+
+const unwrap = <T>({ data }: AxiosResponse<{ data: T }>) => data.data;
+
+export const getSession = () =>
+    apiClient.get<{ data: Session }>('/auth/me').then(unwrap);
+
+export const getProfile = () =>
+    apiClient.get<{ data: Profile }>('/profile').then(unwrap);
+
+export const updateProfile = (update: ProfileUpdate) =>
+    apiClient.put<{ data: Profile }>('/profile', update).then(unwrap);
+
+export const updateUiLocale = (uiLocale: Locale) =>
+    apiClient
+        .put<{ data: Profile }>('/profile/ui-locale', { uiLocale })
+        .then(unwrap);
