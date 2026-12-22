@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Trang chủ</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top">
+    <img src="assets/brand/bandup-symbol-color.svg" alt="BandUp" style="height: 30px; width: auto;">
+    <div class="row" style="gap: 8px;"><span class="chip chip-sm c-streak"><span class="ico ico-sm i-flame" aria-hidden="true"></span>7</span><span class="chip chip-sm c-coin"><span class="ico ico-sm i-coins" aria-hidden="true"></span>1.240</span><button type="button" class="icon-btn icon-btn-sm" aria-label="Thông báo"><span class="ico ico-sm i-bell" aria-hidden="true"></span></button></div>
+  </div>
+  <div class="p-body">
+    <section style="background: var(--brand); color: var(--brand-foreground); border-radius: var(--radius-xl); padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden;">
+      <img src="assets/brand/bu-hello.svg" alt="" style="position: absolute; right: -6px; top: 6px; width: 92px; height: 92px;">
+      <h1 style="font: 800 24px/1.2 var(--font-display); margin: 0; max-width: 230px;">Chào Ngân, ôn chủ đề Môi trường nhé!</h1>
+      <div style="display: flex; flex-direction: column; gap: 6px;"><div class="row between body-strong" style="font-size: 14px;"><span>Hiện tại 5.5</span><span>Mục tiêu 6.0</span></div><div style="height: 10px; border-radius: 999px; background: rgb(255 255 255 / .7);"><div style="width: 92%; height: 100%; border-radius: 999px; background: var(--primary);"></div></div></div>
+      <x-import component-from-global-scope="BandUp.Button" variant="on-brand" style="width: 100%;">Ôn tiếp 12 từ</x-import>
+    </section>
+    <section class="card" style="padding: 16px 18px; gap: 4px;">
+      <div class="row between"><h2 class="h3" style="margin: 0; font-size: 18px;">Nhiệm vụ hôm nay</h2><span class="caption muted">1/3</span></div>
+      <div class="list-row" style="padding: 10px 0;"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-check" aria-hidden="true"></span></span><span class="body" style="flex: 1; text-decoration: line-through; color: var(--muted-foreground);">Ôn 15 từ đến hạn</span></div>
+      <div class="list-row" style="padding: 10px 0;"><span class="tile tile-sm t-sun"><span class="ico ico-sm i-wand-sparkles" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">3 câu biến ý thành câu</span><span class="ico i-chevron-right muted" aria-hidden="true"></span></div>
+      <div class="list-row" style="padding: 10px 0;"><span class="tile tile-sm t-listen"><span class="ico ico-sm i-headphones" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Nghe ngắn · 5 phút</span><span class="ico i-chevron-right muted" aria-hidden="true"></span></div>
+    </section>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px;">
+      <div class="card" style="padding: 14px 16px; gap: 6px;"><span class="tile tile-sm t-speak"><span class="ico ico-sm i-mic" aria-hidden="true"></span></span><p class="body-strong">Nói 2 phút</p><p class="caption muted">Một câu Phần 1</p></div>
+      <div class="card" style="padding: 14px 16px; gap: 6px;"><span class="tile tile-sm t-brand"><span class="ico ico-sm i-keyboard" aria-hidden="true"></span></span><p class="body-strong">Việt → Anh</p><p class="caption muted">9 từ đến hạn</p></div>
+    </div>
+    <p class="caption muted" style="text-align: center;">Thi thử full dùng trên laptop nha.</p>
+  </div>
+  <dc-import name="PhoneTabs" active="home" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

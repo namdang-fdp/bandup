@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Dictation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.sn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-md)}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="practice" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="row" style="gap: 12px;"><span class="tile t-info"><span class="ico i-ear" aria-hidden="true"></span></span><div><h1 class="h2" style="margin: 0;">Dictation · Nghe chép</h1><p class="caption muted">Audio Nghe Phần 2 · 7 VSTEP Tests · Test 3</p></div></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+          <section class="card" style="gap: 20px; border-radius: var(--radius-xl); padding: 32px;">
+            <div class="row between"><span class="caption muted" style="font-weight: 800;">CÂU 4 / 12</span><span class="caption muted">Nghe bao nhiêu lần cũng được</span></div>
+            <div class="row" style="gap: 12px; flex-wrap: wrap; justify-content: center;">
+              <x-import component-from-global-scope="BandUp.Button" size="lg"><span class="ico i-play" aria-hidden="true"></span>Nghe</x-import>
+              <x-import component-from-global-scope="BandUp.Button" size="lg" variant="secondary"><span class="ico i-audio-lines" aria-hidden="true"></span>Nghe chậm</x-import>
+              <x-import component-from-global-scope="BandUp.Button" size="lg" variant="outline"><span class="ico i-rotate-ccw" aria-hidden="true"></span>Từ đầu câu</x-import>
+            </div>
+            <div class="field"><label for="dt">Bạn nghe được gì?</label><textarea id="dt" class="input" rows="3" style="font-size: 18px; line-height: 30px;">Have you thought about going by train? It only take little longer</textarea></div>
+            <div style="border-radius: var(--radius-lg); background: var(--muted); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;">
+              <p class="body-strong">Kết quả · đúng 12/14 từ</p>
+              <p style="font: 600 18px/32px var(--font-sans); margin: 0;"><mark class="mark-keep">Have you thought about going by train? It only</mark> <span class="old">take</span> <span class="new">takes</span> <mark class="mark-gap">a</mark> <mark class="mark-keep">little longer</mark><mark class="mark-gap">,</mark> <mark class="mark-gap" style="color: var(--muted-foreground);">and the station is right next to your hotel.</mark></p>
+              <p class="caption muted">Xanh: nghe đúng · gạch đỏ: sai, bản đúng ngay sau · vàng: bạn còn thiếu</p>
+            </div>
+            <div class="row between" style="flex-wrap: wrap; gap: 12px;"><x-import component-from-global-scope="BandUp.Button" variant="ghost">Xem đáp án cả câu</x-import><x-import component-from-global-scope="BandUp.Button">Câu tiếp<span class="ico i-arrow-right" aria-hidden="true"></span></x-import></div>
+          </section>
+        </div>
+        <aside class="card" style="flex: 1 1 280px; gap: 6px;" aria-label="Các câu">
+          <h2 class="h3" style="margin: 0 0 8px;">Các câu</h2>
+          <div class="sn"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-check" aria-hidden="true"></span></span><span class="body" style="flex: 1;">Câu 1</span><span class="caption muted">100%</span></div>
+          <div class="sn"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-check" aria-hidden="true"></span></span><span class="body" style="flex: 1;">Câu 2</span><span class="caption muted">92%</span></div>
+          <div class="sn"><span class="tile tile-sm t-sun"><span class="ico ico-sm i-circle-help" aria-hidden="true"></span></span><span class="body" style="flex: 1;">Câu 3</span><span class="caption muted">70%</span></div>
+          <div class="sn" style="background: var(--brand-soft);"><span class="tile tile-sm" style="background: var(--card); color: var(--brand-text);"><span class="ico ico-sm i-pen-line" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1; color: var(--brand-text);">Câu 4</span><span class="caption brand-text">đang làm</span></div>
+          <div class="sn"><span class="tile tile-sm t-muted"><span class="ico ico-sm i-square" aria-hidden="true"></span></span><span class="body muted" style="flex: 1;">Câu 5 – 12</span></div>
+          <div style="margin-top: 10px; padding-top: 14px; border-top: 2px solid var(--border);"><p class="caption muted">Từ bạn hay nghe sót</p><div class="row" style="flex-wrap: wrap; gap: 6px; margin-top: 8px;"><span class="chip chip-sm c-muted">a / the</span><span class="chip chip-sm c-muted">-s ngôi thứ ba</span><span class="chip chip-sm c-muted">than</span></div></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":990}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

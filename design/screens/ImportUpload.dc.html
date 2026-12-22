@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhập đề – tải lên</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="import" user="Minh" target="C1" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 1080px;">
+      <div class="topbar">
+        <div><p class="caption muted">Nhập đề · bước 1 / 2</p><h1 class="h1" style="margin: 0;">Tải nguồn đề lên</h1></div>
+      </div>
+      <section class="card" style="gap: 16px;">
+        <h2 class="h3" style="margin: 0;">Nguồn</h2>
+        <div class="grid-4">
+          <label class="card-flat" style="gap: 6px; cursor: pointer; border-color: var(--primary); background: var(--accent);"><input type="radio" name="s" checked style="width: 20px; height: 20px; accent-color: var(--primary);"><span class="body-strong">Sách</span><span class="caption muted">Chỉ dùng riêng</span></label>
+          <label class="card-flat" style="gap: 6px; cursor: pointer;"><input type="radio" name="s" style="width: 20px; height: 20px; accent-color: var(--primary);"><span class="body-strong">Đề mẫu chính thức</span><span class="caption muted">ULIS</span></label>
+          <label class="card-flat" style="gap: 6px; cursor: pointer;"><input type="radio" name="s" style="width: 20px; height: 20px; accent-color: var(--primary);"><span class="body-strong">Bài chia sẻ</span><span class="caption muted">Tự chụp lại · chỉ dùng riêng</span></label>
+          <label class="card-flat" style="gap: 6px; cursor: pointer;"><input type="radio" name="s" style="width: 20px; height: 20px; accent-color: var(--primary);"><span class="body-strong">Dán chữ</span><span class="caption muted">Đề Viết/Nói ngắn</span></label>
+        </div>
+      </section>
+      <section style="border: 3px dashed var(--input); border-radius: var(--radius-xl); background: var(--card); padding: 40px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;">
+        <span class="tile t-brand" style="width: 64px; height: 64px;"><span class="ico ico-xl i-upload" aria-hidden="true"></span></span>
+        <p class="h3">Kéo thả ảnh chụp, PDF hoặc file scan vào đây</p>
+        <p class="body muted">JPG, PNG, PDF · tối đa 30 trang mỗi lần · audio MP3 cho phần Nghe</p>
+        <x-import component-from-global-scope="BandUp.Button" variant="secondary">Chọn file</x-import>
+      </section>
+      <section class="card" style="gap: 6px;">
+        <h2 class="h3" style="margin: 0 0 6px;">Đã chọn · 4 file</h2>
+        <div class="list-row"><span class="tile tile-sm t-read"><span class="ico ico-sm i-image" aria-hidden="true"></span></span><span class="body" style="flex: 1;">trang-42.jpg</span><span class="caption muted">2,1 MB</span><span class="ico i-circle-check" aria-hidden="true" style="color: var(--success);"></span></div>
+        <div class="list-row"><span class="tile tile-sm t-read"><span class="ico ico-sm i-image" aria-hidden="true"></span></span><span class="body" style="flex: 1;">trang-43.jpg</span><span class="caption muted">2,3 MB</span><span class="ico i-circle-check" aria-hidden="true" style="color: var(--success);"></span></div>
+        <div class="list-row"><span class="tile tile-sm t-read"><span class="ico ico-sm i-file-text" aria-hidden="true"></span></span><span class="body" style="flex: 1;">dap-an-tr180.pdf</span><span class="caption muted">640 KB</span><span class="ico i-circle-check" aria-hidden="true" style="color: var(--success);"></span></div>
+        <div class="list-row"><span class="tile tile-sm t-listen"><span class="ico ico-sm i-audio-lines" aria-hidden="true"></span></span><span class="body" style="flex: 1;">test3-part2.mp3 <span class="caption muted">· tải từ mã QR trong sách</span></span><span class="caption muted">8,4 MB</span><div class="track" style="width: 80px;"><div class="fill" style="width: 60%;"></div></div></div>
+      </section>
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <span class="caption muted">AI đọc bằng mô hình đa phương thức, tách thành bài đọc, câu hỏi, đáp án và transcript.</span>
+        <a href="ImportExam.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg"><span class="ico i-scan-text" aria-hidden="true"></span>Đọc và tách đề</a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1190}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

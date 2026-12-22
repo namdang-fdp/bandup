@@ -1,0 +1,927 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-19T16:32:08Z"
+ },
+ "title": "BandUp v2 – Thiết kế lại web + app",
+ "launch": {
+  "view": "canvas",
+  "page": "p1"
+ },
+ "pages": [
+  {
+   "id": "p1",
+   "name": "1 · Bắt đầu & tài khoản"
+  },
+  {
+   "id": "p2",
+   "name": "2 · Học hằng ngày"
+  },
+  {
+   "id": "p3",
+   "name": "3 · Luyện kỹ năng"
+  },
+  {
+   "id": "p4",
+   "name": "4 · Thi thử & tiến độ"
+  },
+  {
+   "id": "p5",
+   "name": "5 · Quản trị đề"
+  },
+  {
+   "id": "p6",
+   "name": "6 · IELTS giữ nguyên"
+  },
+  {
+   "id": "p7",
+   "name": "7 · App Android & nhắc học"
+  },
+  {
+   "id": "p0",
+   "name": "0 · Thành phần dùng chung"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2380,
+   "title": "Trang giới thiệu (/)",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Login.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Đăng nhập (/auth/login)",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Onboarding.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Đăng ký + đặt mục tiêu",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Account.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1300,
+   "title": "Tài khoản & cài đặt (/account)",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ResetPassword.dc.html": {
+   "x": 0,
+   "y": 2500,
+   "w": 1440,
+   "h": 660,
+   "title": "Quên / đặt lại mật khẩu",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "OnboardingHabit.dc.html": {
+   "x": 1520,
+   "y": 2500,
+   "w": 1440,
+   "h": 800,
+   "title": "Đăng ký · bước 3 thói quen",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ProLocked.dc.html": {
+   "x": 3040,
+   "y": 2500,
+   "w": 1440,
+   "h": 900,
+   "title": "Tính năng AI bị khoá (tài khoản thường)",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "NotFound.dc.html": {
+   "x": 4560,
+   "y": 2500,
+   "w": 1440,
+   "h": 800,
+   "title": "Không tìm thấy trang (404)",
+   "page": "p1",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1470,
+   "title": "Trang chủ (/home)",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Vocab.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "title": "Kho từ",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ReviewEnVi.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Ôn từ: Anh → Việt",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ReviewViEn.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Ôn từ: Việt → Anh (gõ)",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "VocabImport.dc.html": {
+   "x": 0,
+   "y": 1590,
+   "w": 1440,
+   "h": 1150,
+   "title": "Nhập file từ vựng",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Topic.dc.html": {
+   "x": 1520,
+   "y": 1590,
+   "w": 1440,
+   "h": 1300,
+   "title": "Chủ đề VSTEP",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "IdeaBefore.dc.html": {
+   "x": 3040,
+   "y": 1590,
+   "w": 1440,
+   "h": 990,
+   "title": "Biến ý thành câu · trước khi nộp",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "IdeaAfter.dc.html": {
+   "x": 4560,
+   "y": 1590,
+   "w": 1440,
+   "h": 1400,
+   "title": "Biến ý thành câu · sau khi nộp",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "IdeaTopics.dc.html": {
+   "x": 0,
+   "y": 3110,
+   "w": 1440,
+   "h": 1200,
+   "title": "Biến ý thành câu · chọn câu hỏi",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "VocabAdd.dc.html": {
+   "x": 1520,
+   "y": 3110,
+   "w": 1440,
+   "h": 1000,
+   "title": "Thêm / sửa mục từ",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ReviewDone.dc.html": {
+   "x": 3040,
+   "y": 3110,
+   "w": 1440,
+   "h": 890,
+   "title": "Ôn từ · hoàn thành buổi ôn",
+   "page": "p2",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Practice.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1200,
+   "title": "Luyện kỹ năng",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ReadingPractice.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Luyện Đọc · có giải thích",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ListeningPractice.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1190,
+   "title": "Luyện Nghe theo phần",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Dictation.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 990,
+   "title": "Dictation",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WritingPractice.dc.html": {
+   "x": 0,
+   "y": 1320,
+   "w": 1440,
+   "h": 950,
+   "title": "Luyện Viết · đang làm",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WritingResult.dc.html": {
+   "x": 1520,
+   "y": 1320,
+   "w": 1440,
+   "h": 1500,
+   "title": "Kết quả Viết",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SpeakingRoom.dc.html": {
+   "x": 3040,
+   "y": 1320,
+   "w": 1440,
+   "h": 760,
+   "title": "Phòng nói 2D · luyện",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SpeakingResult.dc.html": {
+   "x": 4560,
+   "y": 1320,
+   "w": 1440,
+   "h": 1400,
+   "title": "Kết quả Nói",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TestDetail.dc.html": {
+   "x": 0,
+   "y": 2940,
+   "w": 1440,
+   "h": 1100,
+   "title": "Chi tiết đề (/test/[skill]/[id])",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "WritingPick.dc.html": {
+   "x": 1520,
+   "y": 2940,
+   "w": 1440,
+   "h": 1100,
+   "title": "Viết · chọn đề",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SpeakingSetup.dc.html": {
+   "x": 3040,
+   "y": 2940,
+   "w": 1440,
+   "h": 1000,
+   "title": "Nói · chọn chế độ và chủ đề",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DictationList.dc.html": {
+   "x": 4560,
+   "y": 2940,
+   "w": 1440,
+   "h": 1000,
+   "title": "Dictation · chọn bài",
+   "page": "p3",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamLobby.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1070,
+   "title": "Thi thử · trước khi vào",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamListening.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1060,
+   "title": "Phòng thi · Nghe",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamReading.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Phòng thi · Đọc",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamWriting.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Phòng thi · Viết",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamSpeaking.dc.html": {
+   "x": 0,
+   "y": 1190,
+   "w": 1440,
+   "h": 700,
+   "title": "Phòng thi · Nói",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ResultConfirm.dc.html": {
+   "x": 1520,
+   "y": 1190,
+   "w": 1440,
+   "h": 1050,
+   "title": "Kết quả · xác nhận phân vân",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Result.dc.html": {
+   "x": 3040,
+   "y": 1190,
+   "w": 1440,
+   "h": 1600,
+   "title": "Kết quả thi thử",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Progress.dc.html": {
+   "x": 4560,
+   "y": 1190,
+   "w": 1440,
+   "h": 1300,
+   "title": "Tiến độ",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "History.dc.html": {
+   "x": 0,
+   "y": 2910,
+   "w": 1440,
+   "h": 1000,
+   "title": "Lịch sử làm bài",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamBreak.dc.html": {
+   "x": 1520,
+   "y": 2910,
+   "w": 1440,
+   "h": 520,
+   "title": "Phòng thi · chuyển kỹ năng",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamSubmit.dc.html": {
+   "x": 3040,
+   "y": 2910,
+   "w": 1440,
+   "h": 900,
+   "title": "Phòng thi · xác nhận nộp bài",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExamReview.dc.html": {
+   "x": 4560,
+   "y": 2910,
+   "w": 1440,
+   "h": 1300,
+   "title": "Xem lại bài (/history/[id])",
+   "page": "p4",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ReviewQueue.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Đề chờ duyệt",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ImportExam.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1150,
+   "title": "Nhập đề · duyệt OCR",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Flagged.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Câu hỏi tự báo lỗi",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AdminOverview.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1500,
+   "title": "Quản trị & chi phí AI",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AIGenerate.dc.html": {
+   "x": 0,
+   "y": 1620,
+   "w": 1440,
+   "h": 1100,
+   "title": "Sinh đề bằng AI",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ImportUpload.dc.html": {
+   "x": 1520,
+   "y": 1620,
+   "w": 1440,
+   "h": 1190,
+   "title": "Nhập đề · bước 1 tải lên",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AdminUsers.dc.html": {
+   "x": 3040,
+   "y": 1620,
+   "w": 1440,
+   "h": 1000,
+   "title": "Người dùng & vai trò",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AdminContent.dc.html": {
+   "x": 4560,
+   "y": 1620,
+   "w": 1440,
+   "h": 1100,
+   "title": "Nội dung cũ (blog, flashcard, dictation, phòng)",
+   "page": "p5",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Blog.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1100,
+   "title": "Blog",
+   "page": "p6",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Room.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Phòng học chung",
+   "page": "p6",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "FlashcardIelts.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 1000,
+   "title": "Flashcard IELTS",
+   "page": "p6",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BlogDetail.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 1400,
+   "title": "Blog · bài viết",
+   "page": "p6",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BlogEditor.dc.html": {
+   "x": 0,
+   "y": 1520,
+   "w": 1440,
+   "h": 1000,
+   "title": "Blog · viết / sửa bài",
+   "page": "p6",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "FlashcardLearn.dc.html": {
+   "x": 1520,
+   "y": 1520,
+   "w": 1440,
+   "h": 760,
+   "title": "Flashcard · học thẻ",
+   "page": "p6",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "FlashcardTest.dc.html": {
+   "x": 3040,
+   "y": 1520,
+   "w": 1440,
+   "h": 950,
+   "title": "Flashcard · kiểm tra",
+   "page": "p6",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AHome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Trang chủ",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "AReview.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Ôn từ Việt → Anh",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "AIdea.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Biến ý thành câu",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "AFeedback.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Phản hồi sau khi nộp",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "AListen.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Luyện nghe ngắn",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "ASpeak.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Luyện nói ngắn",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "AProgress.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Tiến độ & chuỗi",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "AProfile.dc.html": {
+   "x": 3290,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "App · Hồ sơ & nhắc học",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "EmailReminder.dc.html": {
+   "x": 3760,
+   "y": 0,
+   "w": 600,
+   "h": 1020,
+   "title": "Email nhắc học",
+   "page": "p7"
+  },
+  "ALogin.dc.html": {
+   "x": 0,
+   "y": 1140,
+   "w": 390,
+   "h": 844,
+   "title": "App · Đăng nhập",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "AVocab.dc.html": {
+   "x": 470,
+   "y": 1140,
+   "w": 390,
+   "h": 844,
+   "title": "App · Kho từ",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "ASpeakResult.dc.html": {
+   "x": 940,
+   "y": 1140,
+   "w": 390,
+   "h": 844,
+   "title": "App · Kết quả nói ngắn",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "ADone.dc.html": {
+   "x": 1410,
+   "y": 1140,
+   "w": 390,
+   "h": 844,
+   "title": "App · Xong mục tiêu ngày",
+   "page": "p7",
+   "is_interactive": true
+  },
+  "Sidebar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 248,
+   "h": 1040,
+   "title": "Thanh bên (dùng chung)",
+   "page": "p0"
+  },
+  "TopChips.dc.html": {
+   "x": 328,
+   "y": 0,
+   "w": 300,
+   "h": 44,
+   "title": "Chip đầu trang (dùng chung)",
+   "page": "p0"
+  },
+  "PhoneTabs.dc.html": {
+   "x": 708,
+   "y": 0,
+   "w": 390,
+   "h": 76,
+   "title": "Thanh tab app (dùng chung)",
+   "page": "p0"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Login.dc.html",
+  "Onboarding.dc.html",
+  "Account.dc.html",
+  "ResetPassword.dc.html",
+  "OnboardingHabit.dc.html",
+  "ProLocked.dc.html",
+  "NotFound.dc.html",
+  "Home.dc.html",
+  "Vocab.dc.html",
+  "ReviewEnVi.dc.html",
+  "ReviewViEn.dc.html",
+  "VocabImport.dc.html",
+  "Topic.dc.html",
+  "IdeaBefore.dc.html",
+  "IdeaAfter.dc.html",
+  "IdeaTopics.dc.html",
+  "VocabAdd.dc.html",
+  "ReviewDone.dc.html",
+  "Practice.dc.html",
+  "ReadingPractice.dc.html",
+  "ListeningPractice.dc.html",
+  "Dictation.dc.html",
+  "WritingPractice.dc.html",
+  "WritingResult.dc.html",
+  "SpeakingRoom.dc.html",
+  "SpeakingResult.dc.html",
+  "TestDetail.dc.html",
+  "WritingPick.dc.html",
+  "SpeakingSetup.dc.html",
+  "DictationList.dc.html",
+  "ExamLobby.dc.html",
+  "ExamListening.dc.html",
+  "ExamReading.dc.html",
+  "ExamWriting.dc.html",
+  "ExamSpeaking.dc.html",
+  "ResultConfirm.dc.html",
+  "Result.dc.html",
+  "Progress.dc.html",
+  "History.dc.html",
+  "ExamBreak.dc.html",
+  "ExamSubmit.dc.html",
+  "ExamReview.dc.html",
+  "ReviewQueue.dc.html",
+  "ImportExam.dc.html",
+  "Flagged.dc.html",
+  "AdminOverview.dc.html",
+  "AIGenerate.dc.html",
+  "ImportUpload.dc.html",
+  "AdminUsers.dc.html",
+  "AdminContent.dc.html",
+  "Blog.dc.html",
+  "Room.dc.html",
+  "FlashcardIelts.dc.html",
+  "BlogDetail.dc.html",
+  "BlogEditor.dc.html",
+  "FlashcardLearn.dc.html",
+  "FlashcardTest.dc.html",
+  "AHome.dc.html",
+  "AReview.dc.html",
+  "AIdea.dc.html",
+  "AFeedback.dc.html",
+  "AListen.dc.html",
+  "ASpeak.dc.html",
+  "AProgress.dc.html",
+  "AProfile.dc.html",
+  "EmailReminder.dc.html",
+  "ALogin.dc.html",
+  "AVocab.dc.html",
+  "ASpeakResult.dc.html",
+  "ADone.dc.html",
+  "Sidebar.dc.html",
+  "TopChips.dc.html",
+  "PhoneTabs.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Bắt đầu & tài khoản",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "p1"
+  },
+  "t2": {
+   "x": 0,
+   "y": -300,
+   "text": "Học hằng ngày",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "p2"
+  },
+  "t3": {
+   "x": 0,
+   "y": -300,
+   "text": "Luyện kỹ năng",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "p3"
+  },
+  "t4": {
+   "x": 0,
+   "y": -300,
+   "text": "Thi thử & tiến độ",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "p4"
+  },
+  "t5": {
+   "x": 0,
+   "y": -300,
+   "text": "Quản trị đề",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "p5"
+  },
+  "t6": {
+   "x": 0,
+   "y": -300,
+   "text": "IELTS giữ nguyên (chỉ đổi giao diện)",
+   "kind": "title1",
+   "maxW": 6000,
+   "page": "p6"
+  },
+  "t7": {
+   "x": 0,
+   "y": -300,
+   "text": "App Android & nhắc học",
+   "kind": "title1",
+   "maxW": 4360,
+   "page": "p7"
+  },
+  "t0": {
+   "x": 0,
+   "y": -300,
+   "text": "Thành phần dùng chung",
+   "kind": "title1",
+   "maxW": 1200,
+   "page": "p0"
+  },
+  "n0": {
+   "x": 0,
+   "y": 1180,
+   "w": 520,
+   "text": "Sidebar, TopChips và PhoneTabs được các màn hình nhúng lại (dc-import). Sửa ở đây là mọi màn hình đổi theo.",
+   "page": "p0",
+   "fill": "pink"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Band-Up design system",
+   "namespace": "bandup",
+   "artifact": null,
+   "version": null,
+   "copiedAt": "2026-12-19T16:32:08Z"
+  }
+ ]
+}

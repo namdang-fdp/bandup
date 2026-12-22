@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Phản hồi sau khi nộp</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.phone .bu-fb{padding:18px;gap:16px}.phone .bu-fb__bu{width:52px;height:52px}.phone .bu-fb__praise{font-size:18px}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top">
+    <a href="AIdea.dc.html" class="icon-btn icon-btn-sm" aria-label="Quay lại"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span></a>
+    <p class="body-strong">Phản hồi · câu 2/3</p>
+    <span class="chip chip-sm c-coin">+20</span>
+  </div>
+  <div class="p-body" style="overflow-y: auto; gap: 12px;">
+    <x-import component-from-global-scope="BandUp.FeedbackCard" praise="Ý rõ ràng, câu đầu rất tự nhiên!" mascot-src="assets/brand/bu-proud.svg" segments="{{segments}}" sample="{{sample}}" missing="{{missing}}"></x-import>
+    <a href="#up" class="card" style="flex-direction: row; align-items: center; gap: 12px; padding: 14px 16px; text-decoration: none; background: var(--mark-upgrade); box-shadow: none;"><x-import component-from-global-scope="BandUp.LevelBadge" level="C1"></x-import><span class="body-strong" style="flex: 1;">Xem bản nâng một bậc</span><span class="ico i-chevron-right" aria-hidden="true"></span></a>
+    <div class="row" style="gap: 10px;"><div style="flex: 1;"><button type="button" class="bu-btn bu-btn--outline bu-btn--lg" style="width: 100%;">Nói lại</button></div><div style="flex: 1;"><button type="button" class="bu-btn bu-btn--primary bu-btn--lg bu-btn--pop" style="width: 100%;">Câu tiếp</button></div></div>
+  </div>
+  <dc-import name="PhoneTabs" active="idea" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      segments: [ { kind: 'keep', text: 'I usually bring' }, { text: ' ' }, { kind: 'gap', text: 'túi vải', fix: 'a cloth bag' }, { kind: 'keep', text: ' to the market' }, { text: ' and I ' }, { kind: 'fix', text: 'try to not use plastic bag.', fix: 'try not to use plastic bags.' } ],
+      sample: { level: 'B2', en: 'I usually bring a cloth bag to the market to cut down on single-use plastic.', vi: 'Em thường mang túi vải đi chợ để hạn chế đồ nhựa dùng một lần.', note: '“cut down on” = cắt giảm.' },
+      missing: [ { vi: 'túi vải', en: 'a cloth bag', saved: true }, { vi: 'phân loại rác', en: 'sort waste' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

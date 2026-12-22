@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Biến ý thành câu – phản hồi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="idea" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 1080px;">
+      <div class="topbar">
+        <div class="row" style="gap: 12px;"><h1 class="h2" style="margin: 0;">Biến ý thành câu</h1><span class="chip chip-sm c-line">Môi trường</span><span class="chip chip-sm c-muted">Câu 2/3</span></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+
+      <section class="card-flat" style="gap: 6px; padding: 18px 22px;">
+        <p class="caption muted" style="font-weight: 800;">Câu hỏi</p>
+        <p class="body-strong" style="font-size: 17px;">What do you usually do to protect the environment in your daily life?</p>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <div style="flex: 999 1 560px; min-width: 0;">
+          <x-import component-from-global-scope="BandUp.FeedbackCard" praise="Ý rất rõ ràng! Bạn đã nói được hai việc cụ thể, câu đầu dùng “usually” rất tự nhiên." mascot-src="assets/brand/bu-proud.svg" segments="{{segments}}" sample="{{sample}}" upgrade="{{upgrade}}" missing="{{missing}}"></x-import>
+        </div>
+        <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+          <section class="card" style="gap: 12px;">
+            <h2 class="h3" style="margin: 0;">Lỗi bạn hay gặp</h2>
+            <div class="list-row"><span class="tile tile-sm t-bad"><span class="ico ico-sm i-repeat" aria-hidden="true"></span></span><div><p class="body-strong">try to not → try not to</p><p class="caption muted">Gặp 3 lần tuần này</p></div></div>
+            <div class="list-row"><span class="tile tile-sm t-bad"><span class="ico ico-sm i-repeat" aria-hidden="true"></span></span><div><p class="body-strong">Danh từ số nhiều</p><p class="caption muted">plastic bag → plastic bags</p></div></div>
+          </section>
+          <section class="card" style="gap: 10px;">
+            <h2 class="h3" style="margin: 0;">Chấm theo bậc B2</h2>
+            <p class="body muted">Câu mẫu ở bậc mục tiêu của bạn. Bản nâng lên C1 để bạn thấy bước tiếp theo.</p>
+            <a href="Account.dc.html" class="caption" style="font-weight: 800;">Đổi bậc mục tiêu</a>
+          </section>
+        </aside>
+      </div>
+
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <a href="IdeaBefore.dc.html" class="bu-btn bu-btn--outline"><span class="ico i-rotate-ccw" aria-hidden="true"></span>Viết lại câu này</a>
+        <a href="IdeaTopics.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Câu tiếp theo<span class="ico i-arrow-right" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      segments: [
+        { kind: 'keep', text: 'I usually bring' }, { text: ' ' },
+        { kind: 'gap', text: 'túi vải', fix: 'a cloth bag' },
+        { kind: 'keep', text: ' to the market' }, { text: ' and I ' },
+        { kind: 'fix', text: 'try to not use plastic bag.', fix: 'try not to use plastic bags.' },
+        { text: ' Sometimes I ' },
+        { kind: 'gap', text: 'phân loại rác', fix: 'sort my waste' },
+        { kind: 'keep', text: ' at home.' }
+      ],
+      sample: { level: 'B2', en: 'I usually bring a cloth bag to the market to cut down on single-use plastic, and I sort my waste at home.', vi: 'Em thường mang túi vải đi chợ để hạn chế đồ nhựa dùng một lần, và phân loại rác ở nhà.', note: '“cut down on” = cắt giảm, tự nhiên hơn “reduce” khi nói.' },
+      upgrade: { level: 'C1', en: 'I make a point of taking a cloth bag whenever I go to the market, and sorting household waste has become second nature to me.', vi: 'Em luôn cố mang túi vải mỗi khi đi chợ, và phân loại rác đã thành thói quen tự nhiên của em.', note: '“make a point of doing” = cố ý làm đều đặn; “second nature” = thói quen tự nhiên.' },
+      missing: [ { vi: 'túi vải', en: 'a cloth bag', saved: true }, { vi: 'phân loại rác', en: 'sort waste' }, { vi: 'đồ nhựa dùng một lần', en: 'single-use plastic' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

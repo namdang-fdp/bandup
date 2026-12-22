@@ -1,0 +1,44 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: var(--background, #fdf6f9); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--background, #fdf6f9); }
+  svg { position: absolute; inset: 0; }
+  .brand { fill: var(--brand, #ba4374); }
+  .card { fill: var(--card, #ffffff); }
+  .soft { fill: var(--secondary, #ffe7f0); }
+  .sun { fill: var(--sun, #fbd452); }
+  .ink { fill: var(--foreground, #351d2d); }
+  .text { position: absolute; left: 48px; bottom: 40px; max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-display, "Baloo 2", "Nunito", system-ui, sans-serif); font-size: 104px; line-height: .95; font-weight: 800; letter-spacing: -0.01em; color: var(--foreground, #351d2d); }
+  .tag { margin: 14px 0 0; font-family: var(--font-sans, "Nunito", system-ui, sans-serif); font-size: 14px; line-height: 20px; font-weight: 600; color: var(--muted-foreground, #77616f); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+    <!--
+      blocks: brand slab 380×320 (bleeds top/right/bottom, left corners radius-xl 32) · sun, card, secondary pills 56 wide · one foreground dot r 20
+      arrangement: one tall pink slab on the right; four pills rise from its bottom edge, one step each, the tallest in sun
+      pattern: soft, friendly, large radii (the README's "vui, tròn trịa") as pills from radius-full, echoing the logo's rising stroke
+      scales: pill width 56 (space-12 + space-2), gap space-6 (24), rise per step 48 (space-12), slab at x 600, corners radius-xl / radius-full
+    -->
+    <rect class="brand" x="600" y="-16" width="392" height="320" rx="32"/>
+    <circle class="ink" cx="600" cy="72" r="20"/>
+    <rect class="soft" x="664" y="200" width="56" height="140" rx="28"/>
+    <rect class="card" x="744" y="152" width="56" height="188" rx="28"/>
+    <rect class="soft" x="824" y="104" width="56" height="236" rx="28"/>
+    <rect class="sun"  x="904" y="56"  width="56" height="284" rx="28"/>
+  </svg>
+  <div class="text">
+    <h1 class="name">BandUp</h1>
+    <p class="tag">Ôn VSTEP mỗi ngày, lên bậc từng chút một.</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thanh bên</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<sc-if value="{{expanded}}" hint-placeholder-val="{{true}}">
+<nav class="side" aria-label="Điều hướng ứng dụng" style="min-height: 100%; font-family: var(--font-sans); color: var(--sidebar-foreground);">
+  <div class="row between" style="padding: 4px 4px 8px 10px;">
+    <a href="Home.dc.html" style="display: block;"><img src="assets/brand/bandup-horizontal-color.svg" alt="BandUp – về trang chủ" style="height: 34px; width: auto; display: block;"></a>
+    <button type="button" class="side-toggle" aria-label="Thu gọn thanh bên" title="Thu gọn"><span class="ico ico-sm i-chevron-left" aria-hidden="true"></span></button>
+  </div>
+  <div class="side-sec">
+    <p class="side-h">Học</p>
+    <sc-for list="{{learn}}" as="item" hint-placeholder-count="6">
+      <a href="{{item.href}}" class="nav-item {{item.cls}}"><span class="ico {{item.icon}}" aria-hidden="true"></span>{{item.label}}<sc-if value="{{item.badge}}" hint-placeholder-val="{{false}}"><span class="nav-badge">{{item.badge}}</span></sc-if></a>
+    </sc-for>
+  </div>
+  <sc-if value="{{reviewer}}" hint-placeholder-val="{{true}}">
+    <div class="side-sec">
+      <p class="side-h">Duyệt đề</p>
+      <sc-for list="{{review}}" as="item" hint-placeholder-count="4">
+        <a href="{{item.href}}" class="nav-item {{item.cls}}"><span class="ico {{item.icon}}" aria-hidden="true"></span>{{item.label}}<sc-if value="{{item.badge}}" hint-placeholder-val="{{false}}"><span class="nav-badge">{{item.badge}}</span></sc-if></a>
+      </sc-for>
+    </div>
+  </sc-if>
+  <div class="side-sec">
+    <p class="side-h">Khác</p>
+    <sc-for list="{{more}}" as="item" hint-placeholder-count="3">
+      <a href="{{item.href}}" class="nav-item {{item.cls}}"><span class="ico {{item.icon}}" aria-hidden="true"></span>{{item.label}}</a>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px;">
+    <a href="Account.dc.html" class="nav-item {{settingsCls}}"><span class="ico i-settings" aria-hidden="true"></span>Cài đặt</a>
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius-lg); background: var(--sidebar-accent);">
+      <span class="avatar" style="background: var(--card);">{{initial}}</span>
+      <div style="flex: 1; min-width: 0;">
+        <p style="font: var(--text-body-strong); margin: 0;">{{name}}</p>
+        <p style="font: var(--text-caption); margin: 0; opacity: .9;">Mục tiêu {{target}}</p>
+      </div>
+      <sc-if value="{{pro}}" hint-placeholder-val="{{true}}"><span class="chip chip-sm c-pro"><span class="ico ico-sm i-crown" aria-hidden="true"></span>PRO</span></sc-if>
+    </div>
+  </div>
+</nav>
+</sc-if>
+<sc-if value="{{collapsed}}" hint-placeholder-val="{{false}}">
+<nav class="side is-collapsed" aria-label="Điều hướng ứng dụng" style="min-height: 100%; font-family: var(--font-sans); color: var(--sidebar-foreground);">
+  <a href="Home.dc.html" style="display: block; padding: 4px 0 2px;"><img src="assets/brand/bandup-symbol-color.svg" alt="BandUp – về trang chủ" style="height: 34px; width: 34px; display: block;"></a>
+  <button type="button" class="side-toggle" aria-label="Mở rộng thanh bên" title="Mở rộng"><span class="ico ico-sm i-chevron-right" aria-hidden="true"></span></button>
+  <div class="side-sec">
+    <sc-for list="{{learn}}" as="item" hint-placeholder-count="6">
+      <a href="{{item.href}}" class="nav-item {{item.cls}}" title="{{item.label}}" aria-label="{{item.label}}"><span class="ico {{item.icon}}" aria-hidden="true"></span><sc-if value="{{item.badge}}" hint-placeholder-val="{{false}}"><span class="nav-dot" aria-hidden="true"></span></sc-if></a>
+    </sc-for>
+  </div>
+  <sc-if value="{{reviewer}}" hint-placeholder-val="{{true}}">
+    <span class="side-sep" aria-hidden="true"></span>
+    <div class="side-sec">
+      <sc-for list="{{review}}" as="item" hint-placeholder-count="4">
+        <a href="{{item.href}}" class="nav-item {{item.cls}}" title="{{item.label}}" aria-label="{{item.label}}"><span class="ico {{item.icon}}" aria-hidden="true"></span><sc-if value="{{item.badge}}" hint-placeholder-val="{{false}}"><span class="nav-dot" aria-hidden="true"></span></sc-if></a>
+      </sc-for>
+    </div>
+  </sc-if>
+  <span class="side-sep" aria-hidden="true"></span>
+  <div class="side-sec">
+    <sc-for list="{{more}}" as="item" hint-placeholder-count="3">
+      <a href="{{item.href}}" class="nav-item {{item.cls}}" title="{{item.label}}" aria-label="{{item.label}}"><span class="ico {{item.icon}}" aria-hidden="true"></span></a>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+    <a href="Account.dc.html" class="nav-item {{settingsCls}}" title="Cài đặt" aria-label="Cài đặt"><span class="ico i-settings" aria-hidden="true"></span></a>
+    <span class="avatar" style="background: var(--card);" title="{{name}} · mục tiêu {{target}}">{{initial}}</span>
+  </div>
+</nav>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","vocab","idea","practice","exam","progress","queue","import","flagged","admin","flash","blog","room","settings"],"default":"home"},"reviewer":{"editor":"boolean","default":true},"pro":{"editor":"boolean","default":true},"collapsed":{"editor":"boolean","default":false},"user":{"editor":"text","default":"Ngân"},"target":{"editor":"text","default":"B2"},"$preview":{"width":248,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'home';
+    const mk = (xs) => xs.map(([key, label, icon, href, badge]) => ({ label, icon, href, badge: badge || '', cls: key === a ? 'is-active' : '' }));
+    const name = this.props.user ?? 'Ngân';
+    return {
+      learn: mk([
+        ['home', 'Trang chủ', 'i-house', 'Home.dc.html'],
+        ['vocab', 'Từ vựng', 'i-book-open-text', 'Vocab.dc.html', '12'],
+        ['idea', 'Biến ý thành câu', 'i-wand-sparkles', 'IdeaTopics.dc.html'],
+        ['practice', 'Luyện kỹ năng', 'i-layers', 'Practice.dc.html'],
+        ['exam', 'Thi thử', 'i-clipboard-check', 'ExamLobby.dc.html'],
+        ['progress', 'Tiến độ', 'i-chart-line', 'Progress.dc.html']
+      ]),
+      review: mk([
+        ['queue', 'Đề chờ duyệt', 'i-list-checks', 'ReviewQueue.dc.html', '5'],
+        ['import', 'Nhập đề', 'i-scan-text', 'ImportExam.dc.html'],
+        ['flagged', 'Câu cần xem lại', 'i-flag', 'Flagged.dc.html', '3'],
+        ['admin', 'Quản trị & chi phí AI', 'i-wallet', 'AdminOverview.dc.html']
+      ]),
+      more: mk([
+        ['flash', 'Flashcard IELTS', 'i-library', 'FlashcardIelts.dc.html'],
+        ['blog', 'Blog', 'i-newspaper', 'Blog.dc.html'],
+        ['room', 'Phòng học chung', 'i-users-round', 'Room.dc.html']
+      ]),
+      reviewer: this.props.reviewer ?? true, pro: this.props.pro ?? true,
+      collapsed: !!this.props.collapsed, expanded: !this.props.collapsed,
+      settingsCls: a === 'settings' ? 'is-active' : '',
+      name, initial: name.charAt(0), target: this.props.target ?? 'B2'
+    };
+  }
+}
+</script>
+</body>
+</html>

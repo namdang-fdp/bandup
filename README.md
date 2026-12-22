@@ -6,9 +6,9 @@ supports both exams through an exam adapter. It started as an AWS internship
 project (IELTS trial tests) and is now maintained as an independent project.
 
 > **Status: work in progress.** The v2 backend skeleton exists in `backend/`
-> (health, database schema and session verification). The code in `backend-legacy/` and `frontend/` is the v1
-> implementation, which is being ported module by module and then removed. The
-> frontend still calls v1 endpoints that the new backend does not serve yet.
+> (health, database schema and session verification). `frontend/` holds the v2
+> structure and a placeholder page; the v1 screens were removed in BAND-38. The code in
+> `backend-legacy/` is the v1 implementation, which is being ported module by module and then removed.
 
 ## Target stack
 
@@ -43,8 +43,9 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 | [auth/](auth/README.md) | Better Auth, provider callbacks, MFA and auth migrations |
 | `backend/` | v2 Spring Boot skeleton (Java 25, Spring Boot 4) |
 | `backend-legacy/` | Read-only v1 Spring Boot backend, kept only for comparison while porting |
-| `frontend/` | v1 Next.js frontend, to be rewritten |
+| [frontend/](frontend/README.md) | v2 Next.js app: structure and shared UI, screens to come |
 | `ai-services/` | v1 Python AI code, kept until the new ai-service exists |
+| [design/](design/README.md) | UI reference: screens, tokens, logo and mascot (written in Vietnamese) |
 | `docs/` | Design, database design and audits (written in Vietnamese) |
 | `tools/` | Developer tooling, such as the ER diagram generator |
 

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đề chờ duyệt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.dr{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--radius-md)}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="queue" user="Minh" target="C1" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <h1 class="h1" style="margin: 0;">Đề chờ duyệt</h1>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;">
+          <a href="ImportUpload.dc.html" class="bu-btn bu-btn--outline bu-btn--sm"><span class="ico i-scan-text" aria-hidden="true"></span>Nhập đề</a>
+          <a href="AIGenerate.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--sm"><span class="ico i-sparkles" aria-hidden="true"></span>Sinh đề bằng AI</a>
+        </div>
+      </div>
+      <div class="seg" role="tablist" aria-label="Trạng thái"><button type="button" class="seg-btn on" role="tab" aria-selected="true">Nháp · 5</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Đã xuất bản · 41</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Đã từ chối · 3</button></div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 2 1 400px; gap: 4px; padding: 16px;" aria-label="Danh sách nháp">
+          <div class="dr" style="background: var(--accent); box-shadow: inset 0 0 0 2px var(--primary);"><span class="tile tile-sm t-listen"><span class="ico ico-sm i-headphones" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Bộ AI #14 · Nghe đủ 3 phần</p><p class="caption muted">35 câu · 3 audio · sinh lúc 20:10</p></div><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);">AI sinh</span></div>
+          <div class="dr"><span class="tile tile-sm t-read"><span class="ico ico-sm i-book-open" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">10 bộ Đọc hiểu · Đề 6</p><p class="caption muted">40 câu · nhập từ ảnh chụp</p></div><span class="chip chip-sm c-muted">Sách</span></div>
+          <div class="dr"><span class="tile tile-sm t-speak"><span class="ico ico-sm i-mic" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Đề Nói · chủ đề Công nghệ</p><p class="caption muted">3 phần · từ bài chia sẻ</p></div><span class="chip chip-sm" style="background: var(--coin-soft); color: var(--coin-text);">Cộng đồng</span></div>
+          <div class="dr"><span class="tile tile-sm t-write"><span class="ico ico-sm i-pen-line" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Viết · 2 task · Giáo dục</p><p class="caption muted">sinh lúc hôm qua</p></div><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);">AI sinh</span></div>
+          <div class="dr"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-book-open-text" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Chủ đề từ vựng · Sức khoẻ</p><p class="caption muted">4 bộ ý · khung câu B1–C1</p></div><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);">AI sinh</span></div>
+        </section>
+
+        <section class="card" style="flex: 3 1 560px; gap: 16px;" aria-label="Xem trước">
+          <div class="row between" style="flex-wrap: wrap; gap: 10px;">
+            <div><p class="caption muted">Nháp · Nghe Phần 2 · hội thoại 1 / 4</p><h2 class="h3" style="margin: 0;">Bộ AI #14 · Nghe</h2></div>
+            <div class="row" style="gap: 8px;"><span class="chip chip-sm c-muted">Mẫu độ khó: Đề mẫu ULIS</span><span class="chip chip-sm c-muted">Chi phí 0,08 USD</span></div>
+          </div>
+          <div style="border-radius: var(--radius-md); background: var(--muted); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;">
+            <div class="row" style="gap: 12px; flex-wrap: wrap;"><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe audio" style="color: var(--skill-listening);"><span class="ico ico-sm i-play" aria-hidden="true"></span></button><span class="body-strong">Audio Azure Speech · 2 giọng</span><span class="chip chip-sm c-line">Nam · en-GB</span><span class="chip chip-sm c-line">Nữ · en-US</span><span class="timer muted" style="margin-left: auto;">01:48</span></div>
+            <p class="body" style="line-height: 26px;"><b>Woman:</b> Hi, I’d like to change my booking for the Da Lat tour. <br><b>Man:</b> Of course. The Friday flights are fully booked, I’m afraid. Have you thought about going by train?</p>
+          </div>
+          <div class="card-flat" style="gap: 10px; padding: 16px;">
+            <div class="row between"><p class="body-strong">Câu 10. What does the man suggest?</p><button type="button" class="icon-btn icon-btn-sm" aria-label="Sửa câu 10"><span class="ico ico-sm i-square-pen" aria-hidden="true"></span></button></div>
+            <div class="opt" style="cursor: default;"><span class="optk">A</span>Taking an earlier flight</div>
+            <div class="opt right" style="cursor: default;"><span class="optk" style="background: var(--success); border-color: var(--success); color: var(--primary-foreground);">B</span>Travelling by train instead</div>
+            <div class="opt" style="cursor: default;"><span class="optk">C</span>Cancelling the tour</div>
+          </div>
+          <div class="row" style="gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--warning-soft);"><span class="ico i-triangle-alert" aria-hidden="true" style="color: var(--warning);"></span><p class="body">Câu 11 có hai đáp án gần đúng (A và B). Nên sửa trước khi xuất bản.</p></div>
+          <div class="row between" style="flex-wrap: wrap; gap: 10px;">
+            <x-import component-from-global-scope="BandUp.Button" variant="ghost">Từ chối</x-import>
+            <div class="row" style="gap: 10px;"><x-import component-from-global-scope="BandUp.Button" variant="outline"><span class="ico i-square-pen" aria-hidden="true"></span>Sửa đề</x-import><x-import component-from-global-scope="BandUp.Button"><span class="ico i-check" aria-hidden="true"></span>Xuất bản</x-import></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

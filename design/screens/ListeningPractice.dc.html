@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Luyện Nghe theo phần</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="practice" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 1080px;">
+      <div class="topbar">
+        <div class="row" style="gap: 12px;"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><div><h1 class="h2" style="margin: 0;">Nghe · Phần 2 · Hội thoại</h1><p class="caption muted">7 VSTEP Tests · Test 3 · câu 9–12</p></div></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+
+      <section class="card" style="gap: 16px;" aria-label="Trình phát audio">
+        <div class="row" style="gap: 16px; flex-wrap: wrap;">
+          <button type="button" aria-label="Tạm dừng" style="width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--skill-listening); color: var(--primary-foreground); display: flex; align-items: center; justify-content: center; cursor: pointer;"><span class="ico ico-lg i-pause" aria-hidden="true"></span></button>
+          <div style="flex: 1 1 300px; min-width: 0; display: flex; align-items: center; gap: 3px; height: 48px;" aria-hidden="true">
+            <sc-for list="{{bars}}" as="b" hint-placeholder-count="60"><span style="flex: 1; border-radius: 3px; height: {{b.h}}px; background: {{b.c}};"></span></sc-for>
+          </div>
+          <span class="timer">01:12 / 02:40</span>
+        </div>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;">
+          <x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm"><span class="ico i-rotate-ccw" aria-hidden="true"></span>Lùi 5 giây</x-import>
+          <div class="seg" aria-label="Tốc độ"><button type="button" class="seg-btn">0.75×</button><button type="button" class="seg-btn on">1×</button><button type="button" class="seg-btn">1.25×</button></div>
+          <span class="caption muted" style="margin-left: auto;">Chế độ luyện được nghe lại. Trong thi thử audio chỉ phát một lần.</span>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <div class="card" style="gap: 10px;">
+          <p class="body-strong">9. Why is the woman calling the travel agency?</p>
+          <div class="opt right"><span class="optk" style="border-color: var(--success); background: var(--success); color: var(--primary-foreground);">A</span>To change the date of her trip</div>
+          <div class="opt"><span class="optk">B</span>To ask about a refund</div>
+          <div class="opt"><span class="optk">C</span>To book a hotel room</div>
+        </div>
+        <div class="card" style="gap: 10px;">
+          <p class="body-strong">10. What does the man suggest?</p>
+          <div class="opt wrong"><span class="optk" style="border-color: var(--destructive); color: var(--destructive);">A</span>Taking an earlier flight</div>
+          <div class="opt right"><span class="optk" style="border-color: var(--success); background: var(--success); color: var(--primary-foreground);">B</span>Travelling by train instead</div>
+          <div class="opt"><span class="optk">C</span>Cancelling the tour</div>
+        </div>
+        <div class="card" style="gap: 10px;">
+          <p class="body-strong">11. How much will the change cost?</p>
+          <div class="opt sel"><span class="optk">A</span>Nothing</div>
+          <div class="opt"><span class="optk">B</span>Ten dollars</div>
+          <div class="opt"><span class="optk">C</span>Twenty dollars</div>
+        </div>
+        <div class="card" style="gap: 10px;">
+          <p class="body-strong">12. When will the woman receive confirmation?</p>
+          <div class="opt"><span class="optk">A</span>Tonight</div>
+          <div class="opt"><span class="optk">B</span>Tomorrow morning</div>
+          <div class="opt"><span class="optk">C</span>In two days</div>
+        </div>
+      </div>
+
+      <section class="card" style="gap: 12px;" aria-labelledby="ts">
+        <div class="row between"><h2 id="ts" class="h3" style="margin: 0;">Transcript câu 10</h2><span class="caption muted">Hiện sau khi bạn trả lời</span></div>
+        <p class="body" style="font-size: 16px; line-height: 28px;"><b>Man:</b> The flights on Friday are fully booked, I’m afraid. <mark class="mark-keep">Have you thought about going by train? It only takes a little longer</mark>, and the station is right next to your hotel.</p>
+        <p class="caption muted">Bạn chọn A vì nghe thấy “flights”, nhưng anh ấy nói chuyến bay đã kín chỗ rồi gợi ý đi tàu. Mẹo: chờ nghe câu gợi ý (“Have you thought about…”).</p>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;"><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm"><span class="ico i-ear" aria-hidden="true"></span>Chép chính tả đoạn này</x-import><x-import component-from-global-scope="BandUp.Button" variant="ghost" size="sm"><span class="ico i-bookmark" aria-hidden="true"></span>Lưu “fully booked”</x-import></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1190}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const bars = Array.from({ length: 60 }, (_, i) => ({ h: 10 + Math.round(Math.abs(Math.sin(i * 0.7) * 26 + Math.sin(i * 1.9) * 10)), c: i < 27 ? 'var(--skill-listening)' : 'var(--skill-listening-soft)' }));
+    return { bars };
+  }
+}
+</script>
+</body>
+</html>

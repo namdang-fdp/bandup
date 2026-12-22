@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang chủ</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="home" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><p class="caption muted">Thứ Bảy, 19/12/2026</p><h1 class="h2" style="margin: 0;">Trang chủ</h1></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+
+      <x-import component-from-global-scope="BandUp.HeroCard" title="Chào Ngân, hôm nay mình ôn chủ đề Môi trường nhé!" description="3 nhiệm vụ nhỏ, khoảng 20 phút là xong." current="{{cur}}" target="{{tgt}}" meta="{{meta}}" primary-action="{{primary}}" secondary-action="{{secondary}}" mascot-src="assets/brand/bu-hello.svg" mascot-alt="Bu vẫy tay chào"></x-import>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6);">
+        <section class="card" style="flex: 2 1 520px;" aria-labelledby="mission">
+          <div class="row between">
+            <h2 id="mission" class="h3" style="margin: 0;">Nhiệm vụ hôm nay</h2>
+            <div class="row" style="gap: 10px;">
+              <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Xong 1 trên 3 nhiệm vụ"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--muted)" stroke-width="6"></circle><circle cx="22" cy="22" r="18" fill="none" stroke="var(--success)" stroke-width="6" stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="75" transform="rotate(-90 22 22)"></circle></svg>
+              <span class="body-strong">1/3</span>
+            </div>
+          </div>
+          <div>
+            <div class="list-row"><span class="tile t-ok"><span class="ico i-check" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong" style="text-decoration: line-through; color: var(--muted-foreground);">Ôn 15 từ đến hạn</p><p class="caption muted">Xong lúc 7:42 · nhớ tốt 13/15</p></div><span class="chip chip-sm c-coin">+30</span></div>
+            <div class="list-row"><span class="tile t-sun"><span class="ico i-wand-sparkles" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Biến ý thành câu · Môi trường</p><p class="caption muted">3 câu · khoảng 8 phút</p></div><a href="IdeaTopics.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--sm">Làm ngay</a></div>
+            <div class="list-row"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Luyện Nghe · Phần 2 hội thoại</p><p class="caption muted">Phần bạn đang yếu nhất · 10 phút</p></div><a href="ListeningPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Bắt đầu</a></div>
+          </div>
+        </section>
+
+        <section class="card" style="flex: 1 1 300px;" aria-labelledby="streak">
+          <div class="row between"><h2 id="streak" class="h3" style="margin: 0;">Chuỗi 7 ngày</h2><span class="ico ico-lg i-flame" aria-hidden="true" style="color: var(--brand-text);"></span></div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; text-align: center;">
+            <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 6px;"><span class="caption muted">{{d.k}}</span><span style="width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {{d.bg}}; color: {{d.fg}};"><span class="ico ico-sm {{d.icon}}" aria-hidden="true"></span></span></div>
+            </sc-for>
+          </div>
+          <p class="body muted">Học thêm hôm nay là chuỗi lên 8 ngày.</p>
+        </section>
+      </div>
+
+      <section style="display: flex; flex-direction: column; gap: 16px;" aria-labelledby="skills">
+        <div class="row between"><h2 id="skills" class="h2" style="margin: 0;">Bốn kỹ năng</h2><a href="Progress.dc.html" class="label" style="text-decoration: none;">Xem tiến độ</a></div>
+        <div class="grid-4">
+          <a href="ListeningPractice.dc.html" class="card" style="text-decoration: none; gap: 12px;"><div class="row between"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><span class="score" style="font-size: 32px;">5.0</span></div><p class="body-strong">Nghe</p><p class="chip chip-sm c-muted" style="align-self: flex-start;">Yếu: Phần 2</p></a>
+          <a href="ReadingPractice.dc.html" class="card" style="text-decoration: none; gap: 12px;"><div class="row between"><span class="tile t-read"><span class="ico i-book-open" aria-hidden="true"></span></span><span class="score" style="font-size: 32px;">6.5</span></div><p class="body-strong">Đọc</p><p class="chip chip-sm c-muted" style="align-self: flex-start;">Yếu: Bài 4</p></a>
+          <a href="WritingPractice.dc.html" class="card" style="text-decoration: none; gap: 12px;"><div class="row between"><span class="tile t-write"><span class="ico i-pen-line" aria-hidden="true"></span></span><span class="score" style="font-size: 32px;">5.0</span></div><p class="body-strong">Viết <span class="est">ước tính</span></p><p class="chip chip-sm c-muted" style="align-self: flex-start;">Yếu: Task 2</p></a>
+          <a href="SpeakingRoom.dc.html" class="card" style="text-decoration: none; gap: 12px;"><div class="row between"><span class="tile t-speak"><span class="ico i-mic" aria-hidden="true"></span></span><span class="score" style="font-size: 32px;">5.5</span></div><p class="body-strong">Nói <span class="est">ước tính</span></p><p class="chip chip-sm c-muted" style="align-self: flex-start;">Yếu: Phần 2</p></a>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card" aria-labelledby="miss">
+          <div class="row between"><h2 id="miss" class="h3" style="margin: 0;">Từ bạn còn thiếu gần đây</h2><span class="caption muted">từ “Biến ý thành câu”</span></div>
+          <div class="row" style="flex-wrap: wrap; gap: 8px;">
+            <span class="chip" style="background: var(--mark-gap);"><span class="muted">túi vải</span>a cloth bag</span>
+            <span class="chip" style="background: var(--mark-gap);"><span class="muted">phân loại rác</span>sort waste</span>
+            <span class="chip" style="background: var(--mark-gap);"><span class="muted">tiết kiệm điện</span>save electricity</span>
+            <span class="chip" style="background: var(--mark-gap);"><span class="muted">ô nhiễm</span>pollution</span>
+          </div>
+          <a href="ReviewViEn.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Ôn 4 từ này</a>
+        </section>
+        <section class="card" aria-labelledby="last">
+          <div class="row between"><h2 id="last" class="h3" style="margin: 0;">Thi thử gần nhất</h2><span class="caption muted">12/12/2026</span></div>
+          <div class="row" style="gap: 16px; flex-wrap: wrap;"><span class="score">5.5</span><x-import component-from-global-scope="BandUp.LevelBadge" level="B1" estimated="{{yes}}" size="lg"></x-import></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><div class="row between caption"><span>Câu làm chắc chắn</span><span>63%</span></div><div class="track"><div class="fill" style="width: 63%; background: var(--success);"></div></div></div>
+          <p class="body muted">Còn 0.5 điểm nữa là chạm B2. Lần tới thử tập trung Nghe Phần 2 nhé.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1470}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const days = [['T2', 1], ['T3', 1], ['T4', 1], ['T5', 1], ['T6', 1], ['T7', 1], ['CN', 0]];
+    return {
+      yes: true, cur: 5.5, tgt: 6.0,
+      meta: ['Mục tiêu B2', 'Thi tháng 3/2027 · còn 12 tuần', 'Chuỗi 7 ngày'],
+      primary: { label: 'Ôn tiếp 12 từ' },
+      secondary: { label: 'Vào thi thử' },
+      week: days.map(([k, on], i) => ({ k, bg: on ? 'var(--primary)' : 'var(--muted)', fg: on ? 'var(--primary-foreground)' : 'var(--muted-foreground)', icon: on ? 'i-flame' : 'i-star' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

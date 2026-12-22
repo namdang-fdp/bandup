@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thêm mục từ</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="vocab" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 1080px;">
+      <div class="topbar">
+        <div><a href="Vocab.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Từ vựng</a><h1 class="h1" style="margin: 0;">Thêm mục từ</h1></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 2 1 360px; gap: 16px;" aria-label="Bạn nhập">
+          <h2 class="h3" style="margin: 0;">Bạn nhập</h2>
+          <div class="field"><label for="w">Từ hoặc cụm từ tiếng Anh</label><input id="w" class="input" value="raise awareness of" style="font-weight: 700;"></div>
+          <div class="field"><label for="m">Nghĩa tiếng Việt <span class="muted" style="font-weight: 600;">(không bắt buộc)</span></label><input id="m" class="input" value="nâng cao nhận thức về"></div>
+          <div class="field"><label for="tp">Chủ đề</label><select id="tp" class="input"><option selected>Môi trường</option><option>Giáo dục</option><option>Công nghệ</option><option>Sức khoẻ</option></select></div>
+          <div class="field"><span class="flabel">Ôn theo chiều</span><div class="row" style="gap: 16px; flex-wrap: wrap;"><label class="row body" style="gap: 8px;"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: var(--primary);">Anh → Việt</label><label class="row body" style="gap: 8px;"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: var(--primary);">Việt → Anh</label></div></div>
+          <x-import component-from-global-scope="BandUp.Button" variant="secondary"><span class="ico i-sparkles" aria-hidden="true"></span>Để AI bổ sung phần còn thiếu</x-import>
+        </section>
+        <section class="card" style="flex: 3 1 480px; gap: 14px;" aria-label="AI bổ sung">
+          <div class="row between"><h2 class="h3" style="margin: 0;">AI đã bổ sung</h2><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>sửa được từng ô</span></div>
+          <div class="grid-2" style="gap: 12px;">
+            <div class="field"><label for="ipa">Phiên âm</label><input id="ipa" class="input" value="/reɪz əˈweənəs əv/"></div>
+            <div class="field"><span class="flabel">Phát âm</span><div class="row" style="gap: 10px; height: 48px;"><button type="button" class="icon-btn" aria-label="Nghe phát âm" style="color: var(--brand-text);"><span class="ico i-volume-2" aria-hidden="true"></span></button><span class="caption muted">Giọng en-GB · tạo bằng Azure Speech</span></div></div>
+          </div>
+          <div class="field"><label for="ex">Câu ví dụ</label><textarea id="ex" class="input" rows="2">Schools should run campaigns to raise awareness of plastic waste.</textarea></div>
+          <div class="field"><label for="exv">Dịch câu ví dụ</label><input id="exv" class="input" value="Trường học nên tổ chức chiến dịch nâng cao nhận thức về rác thải nhựa."></div>
+          <div class="field"><span class="flabel">Cụm hay đi kèm</span><div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip chip-sm c-streak">raise public awareness</span><span class="chip chip-sm c-streak">awareness campaign</span><span class="chip chip-sm c-line"><span class="ico ico-sm i-plus" aria-hidden="true"></span>Thêm cụm</span></div></div>
+          <p class="caption muted">Nguồn: Tự nhập · chi phí AI ước tính dưới 0,001 USD</p>
+          <div class="row between" style="flex-wrap: wrap; gap: 10px; padding-top: 6px;">
+            <a href="Vocab.dc.html" class="bu-btn bu-btn--ghost">Huỷ</a>
+            <a href="Vocab.dc.html" class="bu-btn bu-btn--primary bu-btn--pop"><span class="ico i-check" aria-hidden="true"></span>Lưu vào kho từ</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

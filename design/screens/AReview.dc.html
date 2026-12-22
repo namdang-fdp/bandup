@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Ôn từ Việt sang Anh</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top" style="gap: 12px;">
+    <a href="AHome.dc.html" class="icon-btn icon-btn-sm" aria-label="Thoát"><span class="ico ico-sm i-x" aria-hidden="true"></span></a>
+    <div class="track" style="flex: 1; height: 12px;"><div class="fill" style="width: 33%;"></div></div>
+    <span class="body-strong">3/9</span>
+  </div>
+  <div class="p-body" style="gap: 18px;">
+    <div class="seg" style="align-self: center;"><span class="seg-btn">Anh → Việt</span><span class="seg-btn on">Việt → Anh</span></div>
+    <section class="card" style="border-radius: var(--radius-xl); padding: 24px 20px; gap: 14px; align-items: center; text-align: center;">
+      <span class="chip chip-sm c-line">Môi trường</span>
+      <h1 style="font: 800 38px/1.2 var(--font-display); margin: 0;">phân loại rác</h1>
+      <p class="body muted">“Toà nhà yêu cầu cư dân ___ hằng ngày.”</p>
+    </section>
+    <div class="field"><label for="a">Gõ bằng tiếng Anh</label><input id="a" class="input" value="sort waste" style="height: 56px; font-size: 20px; font-weight: 700; border-color: var(--success);" autocomplete="off"></div>
+    <div style="border-radius: var(--radius-lg); background: var(--success-soft); padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start;">
+      <img src="assets/brand/bu-happy.svg" alt="" style="width: 64px; height: 64px; flex: none;">
+      <div style="display: flex; flex-direction: column; gap: 4px;"><p class="body-strong" style="color: var(--success);">Chính xác, giỏi quá!</p><p class="caption">Our building asks residents to <b>sort waste</b> every day.</p><p class="caption muted">Ôn lại sau 4 ngày</p></div>
+    </div>
+    <div style="margin-top: auto;"><a href="ADone.dc.html" class="bu-btn bu-btn--primary bu-btn--lg bu-btn--pop" style="width: 100%; box-sizing: border-box;">Tiếp tục</a></div>
+  </div>
+  <dc-import name="PhoneTabs" active="vocab" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

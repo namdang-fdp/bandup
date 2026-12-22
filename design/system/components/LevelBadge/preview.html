@@ -1,0 +1,13 @@
+<!-- @dsCard group="VSTEP" height=130 subtitle="Bậc từ điểm trung bình /10" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; padding: 20px; background: var(--background); font-family: var(--font-sans); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+</style></head><body><div id="root"></div>
+<script>
+var h = React.createElement, L = window.BandUp.LevelBadge;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
+  h('div', { className: 'row' }, h(L, { level: 'B1' }), h(L, { level: 'B2' }), h(L, { level: 'C1' }), h(L, { level: 'none' })),
+  h('div', { className: 'row' }, h(L, { score: 5.5 }), h(L, { score: 6.5, estimated: true }), h(L, { score: 8.5 }), h(L, { score: 3.5, label: 'Điểm xuất phát' })),
+  h('div', { className: 'row' }, h(L, { score: 7.0, size: 'lg', estimated: true }))));
+</script></body></html>

@@ -1,0 +1,18 @@
+<!-- @dsCard group="Trang chủ" height=420 width=960 subtitle="Thẻ hero hồng với Bu" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; padding: 20px; background: var(--background); }
+</style></head><body><div id="root"></div>
+<script>
+var h = React.createElement;
+var play = h('svg', { viewBox: '0 0 24 24', fill: 'currentColor' }, h('path', { d: 'M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z' }));
+ReactDOM.createRoot(document.getElementById('root')).render(h(window.BandUp.HeroCard, {
+  title: 'Chào Mai, hôm nay mình ôn chủ đề Môi trường nhé!',
+  description: 'Học 12 từ mới và viết 3 câu, khoảng 15 phút. Sẵn sàng chưa nào?',
+  current: 5.0, target: 6.5,
+  meta: ['Mục tiêu: B2', 'Ngày thi: 15/03/2027 (còn 86 ngày)'],
+  primaryAction: { label: 'Học tiếp', icon: play },
+  secondaryAction: { label: 'Xem lộ trình' },
+  mascotSrc: '../../assets/Mascot/bu-hello.svg', mascotAlt: 'Bu vẫy tay chào'
+}));
+</script></body></html>

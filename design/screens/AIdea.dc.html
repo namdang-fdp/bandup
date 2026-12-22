@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Biến ý thành câu</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top">
+    <a href="AHome.dc.html" class="icon-btn icon-btn-sm" aria-label="Quay lại"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span></a>
+    <p class="body-strong">Biến ý thành câu · 2/3</p>
+    <span class="chip chip-sm c-line">Môi trường</span>
+  </div>
+  <div class="p-body" style="gap: 16px;">
+    <section class="card" style="padding: 18px; gap: 10px;">
+      <div class="row between"><span class="caption muted" style="font-weight: 800;">Câu hỏi</span><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe câu hỏi" style="color: var(--brand-text);"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></button></div>
+      <p style="font: 700 19px/28px var(--font-sans); margin: 0;">What do you usually do to protect the environment?</p>
+      <p class="caption muted">Hằng ngày bạn thường làm gì để bảo vệ môi trường?</p>
+    </section>
+    <div class="seg" style="align-self: center;"><span class="seg-btn"><span class="ico ico-sm i-pen-line" aria-hidden="true"></span>Viết</span><span class="seg-btn on"><span class="ico ico-sm i-mic" aria-hidden="true"></span>Nói</span></div>
+    <section class="card-flat" style="padding: 16px; gap: 8px; border-style: dashed;">
+      <p class="caption" style="color: var(--skill-speaking); font-weight: 800;">Đang nghe bạn nói…</p>
+      <p class="body" style="font-size: 17px; line-height: 28px;">I usually bring <mark class="mark-gap">túi vải</mark> to the market and I try to not use plastic bag…</p>
+    </section>
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: auto;">
+      <div style="display: flex; align-items: center; gap: 4px; height: 36px;" aria-hidden="true"><sc-for list="{{bars}}" as="b" hint-placeholder-count="28"><span style="width: 5px; border-radius: 3px; height: {{b}}px; background: var(--skill-speaking);"></span></sc-for></div>
+      <button type="button" aria-label="Dừng ghi âm" style="width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--skill-speaking); color: var(--primary-foreground); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px var(--skill-speaking-soft);"><span class="ico ico-xl i-square" aria-hidden="true"></span></button>
+      <span class="timer muted">00:14</span>
+    </div>
+    <p class="caption muted" style="text-align: center;">Chỗ nào chưa biết, cứ nói tiếng Việt cũng được.</p>
+    <a href="AFeedback.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg" style="width: 100%; box-sizing: border-box;">Nộp</a>
+  </div>
+  <dc-import name="PhoneTabs" active="idea" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { bars: Array.from({ length: 28 }, (_, i) => 6 + Math.round(Math.abs(Math.sin(i * 0.6) * 18 + Math.cos(i * 1.4) * 8))) }; }
+}
+</script>
+</body>
+</html>

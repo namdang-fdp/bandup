@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tính năng AI bị khoá</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="idea" user="Lan" target="B1" reviewer="{{no}}" pro="{{no}}" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 980px;">
+      <div class="topbar"><div class="row" style="gap: 12px;"><h1 class="h2" style="margin: 0;">Biến ý thành câu</h1><span class="chip chip-sm c-muted">Tài khoản thường</span></div><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+      <section class="card" style="border-radius: var(--radius-xl); padding: 40px; gap: 20px; align-items: center; text-align: center;">
+        <img src="assets/brand/bu-sad.svg" alt="" style="width: 120px; height: 120px;">
+        <span class="chip c-pro"><span class="ico i-crown" aria-hidden="true"></span>Cần gói PRO</span>
+        <h2 class="h1" style="margin: 0; max-width: 620px;">Phần này cần AI để sửa câu cho bạn</h2>
+        <p class="lead muted" style="max-width: 560px;">Biến ý thành câu, chấm Viết, giám khảo Nói, sinh đề và bổ sung mục từ đều dùng AI nên chỉ mở cho tài khoản PRO.</p>
+        <div class="grid-3" style="width: 100%; text-align: left; margin-top: 8px;">
+          <div class="card-flat" style="gap: 8px;"><span class="row body-strong" style="gap: 8px;"><span class="ico i-check" aria-hidden="true" style="color: var(--success);"></span>Vẫn dùng được</span><p class="caption muted">Kho từ, ôn hai chiều, luyện Nghe/Đọc, dictation, thi thử Nghe/Đọc</p></div>
+          <div class="card-flat" style="gap: 8px;"><span class="row body-strong" style="gap: 8px;"><span class="ico i-lock" aria-hidden="true" style="color: var(--brand-text);"></span>Cần PRO</span><p class="caption muted">Biến ý thành câu, chấm Viết, phòng nói, AI bổ sung mục từ</p></div>
+          <div class="card-flat" style="gap: 8px;"><span class="row body-strong" style="gap: 8px;"><span class="ico i-info" aria-hidden="true" style="color: var(--info);"></span>Ở bản này</span><p class="caption muted">Chưa mở nạp tiền. Liên hệ quản trị để được cấp gói.</p></div>
+        </div>
+        <div class="row" style="gap: 12px; flex-wrap: wrap; justify-content: center;">
+          <a href="Vocab.dc.html" class="bu-btn bu-btn--primary bu-btn--pop">Ôn từ vựng thay thế</a>
+          <a href="Account.dc.html" class="bu-btn bu-btn--outline">Xem gói của tôi</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

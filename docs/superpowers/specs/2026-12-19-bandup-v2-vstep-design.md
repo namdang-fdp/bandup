@@ -11,11 +11,11 @@
 
 BandUp là nền tảng luyện IELTS do nhóm OJT xây trong kỳ thực tập tại AWS (Next.js 15 + Spring Boot 3.5/Java 21, AI chấm Writing/Speaking bằng Gemini qua AWS Lambda, file qua S3 + CloudFront). Repo dừng phát triển từ 02/2026.
 
-Hồi sinh BandUp thành **công cụ ôn thi VSTEP thật** cho hai người dùng đầu tiên:
+Hồi sinh BandUp thành **công cụ ôn thi VSTEP thật** cho hai nhóm người dùng đầu tiên:
 
-- **Chủ dự án**: thi VSTEP để nộp hồ sơ thạc sĩ, nhắm **C1** (nền IELTS 6.0 năm 2022).
-- **Vợ chủ dự án**: thi VSTEP để đủ chuẩn ra trường, nhắm **B1/B2**. Nền tiếng Anh yếu; khó khăn lớn nhất là *có ý tưởng nhưng không biết dùng từ gì, đặt câu thế nào*. Thích Duolingo.
-- Cả hai dự định **thi vào tháng 3/2027**.
+- **Người nhắm C1**: đã có nền tiếng Anh khá.
+- **Người nhắm B1/B2**: nền còn yếu, khó khăn lớn nhất là *có ý tưởng nhưng không biết dùng từ gì, đặt câu thế nào*.
+- Mốc thi dự kiến đầu tiên: **tháng 3/2027**.
 
 Mục đích phụ: dự án đang nằm trong CV như sản phẩm kỳ thực tập AWS. Bản v2 cho câu chuyện "tiếp tục bảo trì, dùng thật, ôn thật và đạt bậc X".
 
@@ -41,7 +41,7 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
 1. Hai người dùng ôn VSTEP được trên BandUp hằng ngày, đủ 4 kỹ năng + từ vựng + thi thử, trước kỳ thi tháng 3/2027.
 2. Giải quyết đúng khó khăn của người dùng yếu: biến ý tưởng thành câu tiếng Anh, và nhớ được những từ mình thiếu.
 3. Thi thử cho biết điểm, bậc, *và* cảm giác làm bài (hiểu thật hay làm mò) mà không bắt người dùng bấm thêm gì trong lúc thi.
-4. Chạy trên VPS sẵn có, chi phí AI nằm trong 100 USD credit sinh viên trên Microsoft Foundry và đổi được nhà cung cấp khi hết credit.
+4. Chạy trên VPS sẵn có, chi phí AI nằm trong ngân sách credit có hạn trên Microsoft Foundry và đổi được nhà cung cấp khi hết credit.
 5. Giữ nguyên toàn bộ phần IELTS để phát triển tiếp sau này.
 
 **Không làm (trong v2)**
@@ -72,7 +72,7 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
    - Gỡ thư mục `aws-infrastructure/` (Terraform, Lambda) khỏi cây mã nguồn. Khi cần đối chiếu v1, tra lịch sử Git.
    - **Dữ liệu cũ trên AWS đã mất hết** (database, S3). Không có việc chuyển dữ liệu. Phần IELTS chạy trên database mới; đề IELTS nếu cần sẽ nhập lại sau qua chính công cụ nhập đề ở E2 (`crawler/web_scraping/parsed` còn JSON bài đọc, không có audio).
 2. **Adapter kỳ thi IELTS/VSTEP trong Spring Boot.** Mỗi đề có loại kỳ thi. Theo loại kỳ thi: cấu trúc phần/section, dạng câu hỏi cho phép, cách tính điểm (IELTS band 9; VSTEP thang 10 + quy đổi bậc), bộ tiêu chí chấm AI cho Viết/Nói. Code IELTS hiện có chạy y như cũ.
-3. **Gói Pro và khoá tính năng AI.** Dùng sẵn `Subscriptions` (gói `PREMIUM`, cờ `isLifeTime`). Hai tài khoản của vợ chồng chủ dự án là Premium trọn đời. Mọi tính năng gọi AI kiểm tra gói trước khi gọi.
+3. **Gói Pro và khoá tính năng AI.** Dùng sẵn `Subscriptions` (gói `PREMIUM`, cờ `isLifeTime`). Một số tài khoản được cấp Premium trọn đời. Mọi tính năng gọi AI kiểm tra gói trước khi gọi.
 4. **Sổ chi phí AI.** Mỗi lần gọi AI ghi: người dùng, tính năng, nhà cung cấp, model, đơn vị tính (token, giây audio, ký tự), chi phí ước tính. Có ngưỡng cảnh báo theo tháng. Tham khảo `api/docs/ai-cost.md` của RoleCue.
 5. **Ghi sự kiện làm bài** từ ngày đầu (chi tiết ở E4), kể cả trước khi có phần phân tích.
 6. **Đăng nhập: service Better Auth standalone**, thay phần auth tự viết hiện tại (Spring Security + JWT + Google OAuth). Service này lo toàn bộ hạ tầng và logic đăng nhập (email/mật khẩu, Google, phiên, quên mật khẩu, 2FA nếu cần), lưu phiên trong Postgres. Spring Boot và ai-service chỉ **xác minh phiên** với service auth (theo cách RoleCue: gửi cookie phiên sang service auth, cache kết quả ngắn hạn) rồi ánh xạ người dùng sang tài khoản nghiệp vụ. Không còn tự phát hành JWT trong Spring.
@@ -244,18 +244,18 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 
 ## 8. Quyết định của chủ dự án
 
-- Kỳ thi VSTEP; chồng nhắm C1, vợ nhắm B1/B2; thi tháng 3/2027.
+- Kỳ thi VSTEP; hỗ trợ mục tiêu B1/B2 và C1; mốc thi tháng 3/2027.
 - Giữ IELTS, thêm VSTEP qua adapter trong Spring Boot; không đập xây lại.
 - Fork, không contribute thẳng vào org; clone tại `~/Projects/work/bandup`.
 - Bỏ toàn bộ AWS; dùng VPS, domain, MinIO, Redis, Docker Compose, nginx sẵn có.
-- Bỏ Gemini, chuyển sang Microsoft Foundry (tài khoản Azure for Students của vợ). Đã xác nhận: deploy được **gpt-5.4 mini** và các model khác; còn **97 USD**; subscription hết hạn **08/2027**. Tài khoản này **dùng chung với RoleCue**, nên BandUp dùng deployment/khoá riêng để tách chi phí, và sổ chi phí của BandUp chỉ tính phần của BandUp.
+- Bỏ Gemini, chuyển sang Microsoft Foundry. Đã xác nhận: deploy được **gpt-5.4 mini** và các model khác. BandUp dùng deployment/khoá riêng để tách chi phí, và sổ chi phí của BandUp chỉ tính phần của BandUp.
 - Dữ liệu trên AWS đã mất; không chuyển dữ liệu.
 - Giao diện: tiếng Việt mặc định, tiếng Anh chọn qua dropdown; làm i18n.
 - Thứ tự: thi thử full đưa lên trước, giám khảo Nói chế độ luyện đẩy xuống sau.
 - Nguồn đề theo hướng C, hai luồng: AI sinh đề có người duyệt (sau này có role riêng, có thể mở đăng đề); chủ dự án tự nhập đề từ bài chia sẻ và sách.
 - Từ vựng là Epic riêng; người học tự làm trước, gợi ý chỉ hiện sau khi nộp; câu mẫu kèm bản dịch tiếng Việt và giải thích.
 - Nói: giám khảo AI trực tiếp, xây theo cách RoleCue.
-- Gói thường/Pro; hai vợ chồng Pro trọn đời; tài khoản thường khoá tính năng AI.
+- Gói thường/Pro; Pro trọn đời cấp thủ công; tài khoản thường khoá tính năng AI.
 - Kết quả thi thử: điểm + cảm giác làm bài; độ tự tin suy luận từ hành vi, xác nhận một lần ở trang kết quả; công cụ DA/DE cơ bản, không ML phức tạp.
 - Đa số dùng laptop; có app riêng, **chỉ Android**.
 - Ngôn ngữ giải thích của AI: mỗi người tự chọn.
@@ -300,7 +300,7 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 
 ## 11. Rủi ro và điểm cần theo dõi
 
-- **Credit Foundry có hạn và dùng chung với RoleCue** (97 USD, hết hạn 08/2027): deployment/khoá riêng cho BandUp, sổ chi phí + cảnh báo ngưỡng; lớp nhà cung cấp để đổi sang bên khác.
+- **Credit Foundry có hạn**: deployment/khoá riêng cho BandUp, sổ chi phí + cảnh báo ngưỡng; lớp nhà cung cấp để đổi sang bên khác.
 - **Chất lượng chấm AI so với giám khảo thật**: hiệu chỉnh bằng bài mẫu có điểm (từ sách) trước khi tin điểm; hiển thị điểm là "ước tính".
 - **Chất lượng đề AI sinh**: người duyệt + câu hỏi tự báo lỗi.
 - **Tín hiệu hành vi nhiễu**: luật đơn giản + bước xác nhận; không coi kết quả suy luận là tuyệt đối.

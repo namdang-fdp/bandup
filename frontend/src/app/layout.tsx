@@ -1,23 +1,22 @@
 import type { Metadata } from 'next';
-import { ThemeProvider } from '@/components/theme-provider';
-import ClientLayout from './client-layout';
-import QueryProvider from './query-provider';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { site } from '@/config/site';
+import { AppProviders } from '@/providers/app-providers';
 import './globals.css';
 
 export const metadata: Metadata = {
-    title: 'BandUp',
-    description: 'BandUp Ielts Learning App',
+    title: { default: site.name, template: `%s | ${site.name}` },
+    description: site.description,
 };
 
 const geistSans = Geist({
     variable: '--font-geist-sans',
-    subsets: ['latin'],
+    subsets: ['latin', 'vietnamese'],
 });
 
 const geistMono = Geist_Mono({
     variable: '--font-geist-mono',
-    subsets: ['latin'],
+    subsets: ['latin', 'vietnamese'],
 });
 
 export default function RootLayout({
@@ -27,21 +26,12 @@ export default function RootLayout({
 }) {
     return (
         <html
-            lang="en"
+            lang="vi"
             suppressHydrationWarning
             className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
             <body>
-                <ThemeProvider
-                    attribute="class"
-                    defaultTheme="light"
-                    enableSystem
-                    disableTransitionOnChange
-                >
-                    <QueryProvider>
-                        <ClientLayout>{children}</ClientLayout>
-                    </QueryProvider>
-                </ThemeProvider>
+                <AppProviders>{children}</AppProviders>
             </body>
         </html>
     );

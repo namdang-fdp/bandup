@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Kho từ</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top"><h1 class="h2" style="margin: 0;">Từ vựng</h1><button type="button" class="icon-btn icon-btn-sm" aria-label="Thêm từ"><span class="ico ico-sm i-plus" aria-hidden="true"></span></button></div>
+  <div class="p-body" style="gap: 12px;">
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px;">
+      <a href="AReview.dc.html" class="card" style="padding: 14px; gap: 6px; text-decoration: none; background: var(--brand); color: var(--brand-foreground); box-shadow: none;"><span class="ico i-eye" aria-hidden="true"></span><p class="body-strong">Anh → Việt</p><p class="caption">12 từ đến hạn</p></a>
+      <a href="AReview.dc.html" class="card" style="padding: 14px; gap: 6px; text-decoration: none;"><span class="ico i-keyboard" aria-hidden="true" style="color: var(--brand-text);"></span><p class="body-strong">Việt → Anh</p><p class="caption muted">9 từ đến hạn</p></a>
+    </div>
+    <div style="position: relative;"><span class="ico ico-sm i-search muted" aria-hidden="true" style="position: absolute; left: 14px; top: 14px;"></span><input class="input" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ" style="padding-left: 40px;"></div>
+    <div class="row" style="gap: 6px; flex-wrap: wrap;"><span class="chip chip-sm c-on">Tất cả</span><span class="chip chip-sm c-line">Đến hạn</span><span class="chip chip-sm c-line">Từ khó</span><span class="chip chip-sm c-line">Còn thiếu</span></div>
+    <section class="card" style="padding: 4px 16px; gap: 0;">
+      <div class="list-row"><div style="flex: 1; min-width: 0;"><p class="body-strong">cut down on</p><p class="caption muted">cắt giảm · Môi trường</p></div><span class="row" style="gap: 4px;" aria-label="Anh → Việt nhớ tốt, Việt → Anh sắp đến hạn"><span class="dot" style="background: var(--success);"></span><span class="dot" style="background: var(--warning);"></span></span></div>
+      <div class="list-row"><div style="flex: 1; min-width: 0;"><p class="body-strong">a cloth bag</p><p class="caption muted">túi vải · từ còn thiếu</p></div><span class="row" style="gap: 4px;" aria-label="Anh → Việt sắp đến hạn, Việt → Anh hay quên"><span class="dot" style="background: var(--warning);"></span><span class="dot" style="background: var(--destructive);"></span></span></div>
+      <div class="list-row"><div style="flex: 1; min-width: 0;"><p class="body-strong">commute</p><p class="caption muted">đi lại · Giao thông</p></div><span class="row" style="gap: 4px;" aria-label="Cả hai chiều nhớ tốt"><span class="dot" style="background: var(--success);"></span><span class="dot" style="background: var(--success);"></span></span></div>
+      <div class="list-row"><div style="flex: 1; min-width: 0;"><p class="body-strong">take up</p><p class="caption muted">bắt đầu (sở thích) · Sở thích</p></div><span class="row" style="gap: 4px;" aria-label="Cả hai chiều hay quên"><span class="dot" style="background: var(--destructive);"></span><span class="dot" style="background: var(--destructive);"></span></span></div>
+      <div class="list-row"><div style="flex: 1; min-width: 0;"><p class="body-strong">affordable</p><p class="caption muted">giá phải chăng · Mua sắm</p></div><span class="row" style="gap: 4px;" aria-label="Cả hai chiều nhớ tốt"><span class="dot" style="background: var(--success);"></span><span class="dot" style="background: var(--success);"></span></span></div>
+    </section>
+    <p class="caption muted" style="text-align: center;">486 mục từ · chấm trái Anh → Việt, chấm phải Việt → Anh</p>
+  </div>
+  <dc-import name="PhoneTabs" active="vocab" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

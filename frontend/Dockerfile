@@ -6,7 +6,7 @@ COPY package.json bun.lock ./
 
 RUN bun install --frozen-lockfile
 
-FROM node:20-bullseye-slim AS builder
+FROM node:24-bookworm-slim AS builder
 
 WORKDIR /app
 

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đăng ký – đặt mục tiêu</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); display: flex; flex-direction: column;">
+  <header style="padding: 20px clamp(16px,4vw,48px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+    <img src="assets/brand/bandup-horizontal-color.svg" alt="BandUp" style="height: 36px; width: auto;">
+    <ol class="row" style="gap: 8px; flex-wrap: wrap;" aria-label="Các bước">
+      <li class="chip chip-sm t-ok" style="background: var(--success-soft); color: var(--success);"><span class="ico ico-sm i-check" aria-hidden="true"></span>1 · Tài khoản</li>
+      <li class="chip chip-sm c-on" aria-current="step">2 · Mục tiêu</li>
+      <li class="chip chip-sm c-muted">3 · Thói quen</li>
+    </ol>
+  </header>
+  <main style="flex: 1; width: 100%; max-width: 1080px; margin: 0 auto; padding: 16px clamp(16px,4vw,48px) 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px;">
+    <div class="row" style="gap: 20px; align-items: center;">
+      <img src="assets/brand/bu-hello.svg" alt="" style="width: 104px; height: 104px; flex: none;">
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <h1 class="h1" style="margin: 0;">Chào Ngân! Mình đặt mục tiêu nhé</h1>
+        <p class="lead muted">Bậc mục tiêu quyết định câu mẫu, cách chấm và bản “nâng một bậc” mà bạn sẽ thấy.</p>
+      </div>
+    </div>
+
+    <section class="card" style="gap: 18px;" aria-labelledby="lv">
+      <h2 id="lv" class="h3" style="margin: 0;">Bạn cần đạt bậc nào?</h2>
+      <div class="grid-3" style="gap: 16px;">
+        <label class="card-flat" style="gap: 10px; cursor: pointer;"><div class="row between"><x-import component-from-global-scope="BandUp.LevelBadge" level="B1" size="lg"></x-import><input type="radio" name="lv" style="width: 22px; height: 22px; accent-color: var(--primary);"></div><p class="body-strong">Trung bình 4.0 – 5.5</p><p class="caption muted">Thường là chuẩn đầu ra đại học.</p></label>
+        <label class="card-flat" style="gap: 10px; cursor: pointer; border-color: var(--primary); background: var(--accent);"><div class="row between"><x-import component-from-global-scope="BandUp.LevelBadge" level="B2" size="lg"></x-import><input type="radio" name="lv" checked style="width: 22px; height: 22px; accent-color: var(--primary);"></div><p class="body-strong">Trung bình 6.0 – 8.0</p><p class="caption muted">Hồ sơ cao học, nhiều vị trí công việc.</p></label>
+        <label class="card-flat" style="gap: 10px; cursor: pointer;"><div class="row between"><x-import component-from-global-scope="BandUp.LevelBadge" level="C1" size="lg"></x-import><input type="radio" name="lv" style="width: 22px; height: 22px; accent-color: var(--primary);"></div><p class="body-strong">Trung bình 8.5 – 10</p><p class="caption muted">Nghiên cứu sinh, giảng dạy.</p></label>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card" style="gap: 16px;">
+        <h2 class="h3" style="margin: 0;">Ngày thi dự kiến</h2>
+        <div class="field"><label for="d">Tháng thi</label><input id="d" class="input" type="month" value="2027-03"></div>
+        <p class="row caption" style="gap: 8px; color: var(--info);"><span class="ico ico-sm i-calendar" aria-hidden="true"></span>Còn khoảng 12 tuần. Lộ trình sẽ chia đều theo số tuần này.</p>
+      </section>
+      <section class="card" style="gap: 16px;">
+        <h2 class="h3" style="margin: 0;">Bạn đang ở đâu?</h2>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <label class="opt sel"><input type="radio" name="st" checked style="accent-color: var(--primary); margin-top: 4px;"><span><b>Làm bài kiểm tra nhanh</b><br><span class="caption muted">15 phút, Nghe + Đọc + một câu Viết</span></span></label>
+          <label class="opt"><input type="radio" name="st" style="accent-color: var(--primary); margin-top: 4px;"><span><b>Mình đã có điểm cũ</b><br><span class="caption muted">Nhập điểm IELTS/VSTEP gần nhất</span></span></label>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="gap: 16px;">
+      <h2 class="h3" style="margin: 0;">AI giải thích bằng ngôn ngữ nào?</h2>
+      <div class="seg" role="radiogroup" aria-label="Ngôn ngữ giải thích">
+        <button type="button" class="seg-btn on" role="radio" aria-checked="true">Tiếng Việt</button>
+        <button type="button" class="seg-btn" role="radio" aria-checked="false">English</button>
+      </div>
+      <p class="caption muted">Câu mẫu luôn bằng tiếng Anh, có bản dịch tiếng Việt đi kèm. Đổi lại được trong Cài đặt.</p>
+    </section>
+
+    <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+      <a href="Login.dc.html" class="bu-btn bu-btn--ghost"><span class="ico i-arrow-left" aria-hidden="true"></span>Quay lại</a>
+      <a href="OnboardingHabit.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Tiếp tục<span class="ico i-arrow-right" aria-hidden="true"></span></a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

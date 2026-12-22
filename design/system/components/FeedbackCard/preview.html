@@ -1,0 +1,24 @@
+<!-- @dsCard group="Luyện tập" height=760 width=720 subtitle="Biến ý thành câu, sau khi nộp" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; padding: 20px; background: var(--background); }
+</style></head><body><div id="root"></div>
+<script>
+var h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(window.BandUp.FeedbackCard, {
+  mascotSrc: '../../assets/Mascot/bu-proud.svg',
+  praise: 'Ý rất hay! Cấu trúc "I usually…" bạn dùng chuẩn rồi đó.',
+  segments: [
+    { kind: 'keep', text: 'I usually bring' },
+    { text: ' ' },
+    { kind: 'gap', text: 'túi vải', fix: 'a cloth bag' },
+    { text: ' ' },
+    { kind: 'fix', text: 'for go', fix: 'when I go' },
+    { text: ' ' },
+    { kind: 'keep', text: 'to the market.' }
+  ],
+  sample: { level: 'B1', en: 'I usually bring a cloth bag when I go to the market.', vi: 'Em thường mang túi vải khi đi chợ.', note: '"when I go" = khi em đi; sau "for" không dùng động từ nguyên mẫu.' },
+  upgrade: { level: 'B2', en: 'I usually bring a cloth bag to cut down on single-use plastic.', vi: 'Em thường mang túi vải để hạn chế đồ nhựa dùng một lần.', note: '"cut down on" = cắt giảm, tự nhiên hơn "reduce".' },
+  missing: [ { vi: 'túi vải', en: 'cloth bag' }, { vi: 'đồ nhựa dùng một lần', en: 'single-use plastic' } ]
+}));
+</script></body></html>

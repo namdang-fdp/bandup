@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Tiến độ và chuỗi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top"><h1 class="h2" style="margin: 0;">Tiến độ</h1><a href="AProfile.dc.html" class="icon-btn icon-btn-sm" aria-label="Cài đặt"><span class="ico ico-sm i-settings" aria-hidden="true"></span></a></div>
+  <div class="p-body" style="gap: 14px;">
+    <section style="background: var(--brand); color: var(--brand-foreground); border-radius: var(--radius-xl); padding: 18px 20px; display: flex; align-items: center; gap: 14px;">
+      <img src="assets/brand/bu-celebrate.svg" alt="" style="width: 80px; height: 80px; flex: none;">
+      <div><p style="font: 800 26px/1.15 var(--font-display); margin: 0;">Chuỗi 7 ngày!</p><p class="body">Dài nhất 12 ngày</p></div>
+    </section>
+    <section class="card" style="padding: 16px; gap: 10px;">
+      <p class="body-strong">Tháng 12</p>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px;">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="21"><span style="aspect-ratio: 1; border-radius: 8px; background: {{d.bg}}; display: flex; align-items: center; justify-content: center; font: 700 11px var(--font-sans); color: {{d.fg}};">{{d.n}}</span></sc-for>
+      </div>
+    </section>
+    <section class="card" style="padding: 16px; gap: 10px;">
+      <div class="row between"><p class="body-strong">Thi thử gần nhất</p><x-import component-from-global-scope="BandUp.LevelBadge" level="B2" score="{{six}}" estimated="{{yes}}"></x-import></div>
+      <div style="display: flex; align-items: flex-end; gap: 10px; height: 80px;" role="img" aria-label="Điểm 5 lần thi thử: 4.5, 5.0, 5.5, 5.5, 6.0">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="5"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;"><span class="caption">{{b.v}}</span><span style="width: 100%; border-radius: 6px 6px 0 0; height: {{b.h}}px; background: {{b.c}};"></span></div></sc-for>
+      </div>
+      <p class="caption muted">Cần thêm 2 lần B2 liên tiếp để “sẵn sàng đi thi”.</p>
+    </section>
+  </div>
+  <dc-import name="PhoneTabs" active="me" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const days = Array.from({ length: 21 }, (_, i) => { const n = i + 1; const on = n >= 13 && n <= 19 || [3, 4, 5, 8, 9].includes(n); const today = n === 19; return { n, bg: today ? 'var(--brand-deep)' : on ? 'var(--primary)' : 'var(--muted)', fg: on || today ? 'var(--primary-foreground)' : 'var(--muted-foreground)' }; });
+    const vs = [4.5, 5.0, 5.5, 5.5, 6.0];
+    return { yes: true, six: 6, days, bars: vs.map((v, i) => ({ v: v.toFixed(1), h: Math.round((v - 3) * 18), c: i === 4 ? 'var(--chart-1)' : 'var(--brand-soft)' })) };
+  }
+}
+</script>
+</body>
+</html>

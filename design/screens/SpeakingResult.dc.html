@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kết quả Nói</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.crit{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,180px) 44px;gap:12px;align-items:center}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="practice" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="row" style="gap: 12px;"><span class="tile t-speak"><span class="ico i-mic" aria-hidden="true"></span></span><div><h1 class="h2" style="margin: 0;">Kết quả Nói</h1><p class="caption muted">3 phần · 11 phút 40 giây · chủ đề Môi trường</p></div></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6);">
+        <section class="card" style="flex: 1 1 320px; align-items: center; text-align: center; gap: 12px; border-radius: var(--radius-xl);">
+          <span class="score">5.5</span>
+          <x-import component-from-global-scope="BandUp.LevelBadge" level="B1" estimated="{{yes}}" size="lg"></x-import>
+          <p class="body muted">Bạn nói trôi hơn lần trước rất nhiều, Phần 2 lập luận chặt chẽ!</p>
+        </section>
+        <section class="card" style="flex: 2 1 520px; gap: 14px;">
+          <h2 class="h3" style="margin: 0;">5 tiêu chí theo ULIS</h2>
+          <div class="crit"><span class="body">Ngữ pháp</span><div class="track"><div class="fill" style="width: 50%; background: var(--skill-speaking);"></div></div><span class="body-strong">5.0</span></div>
+          <div class="crit"><span class="body">Từ vựng</span><div class="track"><div class="fill" style="width: 60%; background: var(--skill-speaking);"></div></div><span class="body-strong">6.0</span></div>
+          <div class="crit"><span class="body">Phát âm</span><div class="track"><div class="fill" style="width: 50%; background: var(--skill-speaking);"></div></div><span class="body-strong">5.0</span></div>
+          <div class="crit"><span class="body">Độ lưu loát</span><div class="track"><div class="fill" style="width: 55%; background: var(--skill-speaking);"></div></div><span class="body-strong">5.5</span></div>
+          <div class="crit"><span class="body">Bố cục nội dung</span><div class="track"><div class="fill" style="width: 65%; background: var(--skill-speaking);"></div></div><span class="body-strong">6.5</span></div>
+          <p class="caption muted">Điểm ước tính. ULIS không công bố trọng số, BandUp đang tính đều 5 tiêu chí.</p>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 2 1 560px; gap: 16px;" aria-labelledby="tr">
+          <div class="row between" style="flex-wrap: wrap; gap: 10px;">
+            <h2 id="tr" class="h3" style="margin: 0;">Transcript</h2>
+            <div class="seg"><button type="button" class="seg-btn">Phần 1</button><button type="button" class="seg-btn on">Phần 2</button><button type="button" class="seg-btn">Phần 3</button></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px; font: 500 16px/30px var(--font-sans);">
+            <p><b class="muted">Giám khảo:</b> Which solution do you think is the best?</p>
+            <p><b style="color: var(--skill-speaking);">Bạn:</b> In my opinion, the best <span class="pron">solution</span> is to fine people who drop litter. <span class="hes">ngừng 3s</span> Because when they have to pay money, they will <span class="pron">remember</span> and not do it again. <span class="hes">ừm</span> Putting more bins is good, but people are <span class="hes">tự sửa</span> people still throw rubbish on the street if nobody <span class="pron">checks</span>.</p>
+            <p><b class="muted">Giám khảo:</b> But some people may not be able to afford the fine…</p>
+            <p><b style="color: var(--skill-speaking);">Bạn:</b> I think the fine should be small, but enough to make people remember. <span class="hes">ừm</span> And the money can be used to <span class="pron">clean</span> the <span class="pron">environment</span>.</p>
+          </div>
+          <div class="row caption muted" style="gap: 16px; flex-wrap: wrap;"><span><span class="pron">gạch sóng</span>: phát âm chưa chuẩn</span><span><span class="hes">ừm</span> ngập ngừng, ngừng lâu, tự sửa</span></div>
+        </section>
+        <aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+          <section class="card" style="gap: 6px;">
+            <h2 class="h3" style="margin: 0 0 6px;">Từ cần luyện phát âm</h2>
+            <div class="list-row"><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe mẫu solution" style="color: var(--brand-text);"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></button><div style="flex: 1;"><p class="body-strong">solution</p><p class="caption muted">/səˈluːʃn/ · nhấn âm 2</p></div><span class="chip chip-sm t-bad" style="background: var(--destructive-soft); color: var(--destructive);">48%</span></div>
+            <div class="list-row"><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe mẫu environment" style="color: var(--brand-text);"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></button><div style="flex: 1;"><p class="body-strong">environment</p><p class="caption muted">/ɪnˈvaɪrənmənt/</p></div><span class="chip chip-sm" style="background: var(--destructive-soft); color: var(--destructive);">55%</span></div>
+            <div class="list-row"><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe mẫu checks" style="color: var(--brand-text);"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></button><div style="flex: 1;"><p class="body-strong">checks</p><p class="caption muted">/tʃeks/ · đừng nuốt âm /s/</p></div><span class="chip chip-sm" style="background: var(--warning-soft); color: var(--warning);">62%</span></div>
+          </section>
+          <section class="card" style="gap: 10px; background: var(--mark-upgrade); box-shadow: none;">
+            <div class="row" style="gap: 8px;"><p class="body-strong">Nói hay hơn một bậc</p><x-import component-from-global-scope="BandUp.LevelBadge" level="B2"></x-import></div>
+            <p class="body-strong">“The revenue from fines could be reinvested in keeping the streets clean.”</p>
+            <p class="caption muted">Tiền phạt có thể được dùng lại để giữ đường phố sạch sẽ.</p>
+            <x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">+ Lưu “reinvest in”</x-import>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

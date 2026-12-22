@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ôn từ Việt sang Anh</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); display: flex; flex-direction: column;">
+  <header style="display: flex; align-items: center; gap: 16px; padding: 20px clamp(16px,4vw,48px);">
+    <a href="Vocab.dc.html" class="icon-btn" aria-label="Thoát buổi ôn"><span class="ico i-x" aria-hidden="true"></span></a>
+    <div class="track" style="flex: 1; height: 14px;" role="progressbar" aria-valuemin="0" aria-valuemax="9" aria-valuenow="3" aria-label="Đã ôn 3 trên 9 từ"><div class="fill" style="width: 33%;"></div></div>
+    <span class="body-strong">3/9</span>
+    <span class="chip c-streak"><span class="ico i-flame" aria-hidden="true"></span>7</span>
+  </header>
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px clamp(16px,4vw,48px) 48px;">
+    <div class="seg" aria-label="Chiều ôn"><a href="ReviewEnVi.dc.html" class="seg-btn" style="text-decoration: none;"><span class="ico ico-sm i-eye" aria-hidden="true"></span>Anh → Việt</a><span class="seg-btn on"><span class="ico ico-sm i-keyboard" aria-hidden="true"></span>Việt → Anh</span></div>
+    <section class="card" style="width: 100%; max-width: 680px; border-radius: var(--radius-xl); padding: 40px; gap: 22px;">
+      <div class="row between"><span class="chip chip-sm c-line">Môi trường</span><span class="caption muted">Gõ từ tiếng Anh</span></div>
+      <h1 class="display" style="margin: 0; text-align: center;">túi vải</h1>
+      <p class="body muted" style="text-align: center;">“Em thường mang ___ khi đi chợ.”</p>
+      <div class="field">
+        <label for="ans">Câu trả lời của bạn</label>
+        <input id="ans" class="input" style="height: 56px; font-size: 20px; font-weight: 700; border-color: {{border}};" value="{{val}}" onChange="{{onType}}" autocomplete="off" spellcheck="false">
+      </div>
+      <sc-if value="{{checked}}" hint-placeholder-val="{{true}}">
+        <div style="border-radius: var(--radius-lg); padding: 16px 18px; background: {{fbBg}}; display: flex; gap: 14px; align-items: flex-start;">
+          <span class="tile tile-sm" style="background: var(--card); color: {{fbFg}};"><span class="ico ico-sm {{fbIcon}}" aria-hidden="true"></span></span>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <p class="body-strong" style="color: {{fbFg}};">{{fbTitle}}</p>
+            <p class="body">Đáp án: <b>a cloth bag</b> <span class="muted">/ə klɒθ bæɡ/</span></p>
+            <p class="caption muted">I usually bring a cloth bag to the market.</p>
+          </div>
+        </div>
+      </sc-if>
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <x-import component-from-global-scope="BandUp.Button" variant="ghost" on-click="{{skip}}">Không nhớ, xem đáp án</x-import>
+        <sc-if value="{{notChecked}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="BandUp.Button" size="lg" on-click="{{check}}">Kiểm tra</x-import></sc-if>
+        <sc-if value="{{checked}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="BandUp.Button" size="lg" on-click="{{next}}">Tiếp tục<span class="ico i-arrow-right" aria-hidden="true"></span></x-import></sc-if>
+      </div>
+    </section>
+    <p class="caption muted">Mẹo: gõ cả mạo từ “a/an/the” nếu có. Sai chính tả nhẹ vẫn được tính “gần đúng”.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { val: 'a clot bag', checked: true }; }
+  renderVals() {
+    const v = (this.state.val || '').trim().toLowerCase();
+    const exact = v === 'a cloth bag';
+    const near = !exact && (v === 'cloth bag' || v === 'a clot bag' || v === 'a cloth bags' || v === 'a clothbag');
+    const checked = this.state.checked;
+    const kind = exact ? 'ok' : near ? 'near' : 'bad';
+    const F = {
+      ok: ['var(--success-soft)', 'var(--success)', 'i-circle-check', 'Chính xác, giỏi quá!'],
+      near: ['var(--warning-soft)', 'var(--warning)', 'i-circle-help', 'Gần đúng rồi! Chú ý chính tả nhé.'],
+      bad: ['var(--destructive-soft)', 'var(--destructive)', 'i-circle-alert', 'Chưa đúng, mình ôn lại từ này sớm nha.']
+    }[kind];
+    return {
+      val: this.state.val, checked, notChecked: !checked,
+      border: checked ? F[1] : 'var(--input)',
+      fbBg: F[0], fbFg: F[1], fbIcon: F[2], fbTitle: F[3],
+      onType: (e) => this.setState({ val: e.target.value, checked: false }),
+      check: () => this.setState({ checked: true }),
+      skip: () => this.setState({ val: '', checked: true }),
+      next: () => this.setState({ val: '', checked: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chi tiết đề</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.pt{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:2px solid var(--border)}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="practice" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><a href="Practice.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Luyện kỹ năng</a><div class="row" style="gap: 12px; flex-wrap: wrap;"><h1 class="h1" style="margin: 0;">Đề mẫu chính thức ULIS</h1><span class="chip chip-sm" style="background: var(--success-soft); color: var(--success);"><span class="ico ico-sm i-shield-check" aria-hidden="true"></span>Đề mẫu</span></div></div>
+        <a href="ExamLobby.dc.html" class="bu-btn bu-btn--primary bu-btn--pop">Làm cả đề như thi thật</a>
+      </div>
+      <div class="grid-2">
+        <section class="card" style="gap: 0;">
+          <div class="row" style="gap: 12px; margin-bottom: 8px;"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><div style="flex: 1;"><h2 class="h3" style="margin: 0;">Nghe · 35 câu</h2><p class="caption muted">Lần gần nhất 6.0 · 21/35</p></div></div>
+          <div class="pt"><span class="body" style="flex: 1;">Phần 1 · Thông báo ngắn · 8 câu</span><span class="caption muted">6/8</span><a href="ListeningPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Luyện</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Phần 2 · Hội thoại · 12 câu</span><span class="caption" style="color: var(--destructive);">5/12</span><a href="ListeningPractice.dc.html" class="bu-btn bu-btn--primary bu-btn--sm">Luyện</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Phần 3 · Bài giảng · 15 câu</span><span class="caption muted">10/15</span><a href="ListeningPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Luyện</a></div>
+          <div class="pt"><span class="ico i-ear muted" aria-hidden="true"></span><span class="body" style="flex: 1;">Dictation trên audio đề này</span><a href="Dictation.dc.html" class="bu-btn bu-btn--ghost bu-btn--sm">Mở</a></div>
+        </section>
+        <section class="card" style="gap: 0;">
+          <div class="row" style="gap: 12px; margin-bottom: 8px;"><span class="tile t-read"><span class="ico i-book-open" aria-hidden="true"></span></span><div style="flex: 1;"><h2 class="h3" style="margin: 0;">Đọc · 40 câu</h2><p class="caption muted">Lần gần nhất 7.0 · 28/40</p></div></div>
+          <div class="pt"><span class="body" style="flex: 1;">Bài 1 · 10 câu</span><span class="caption muted">8/10</span><a href="ReadingPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Luyện</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Bài 2 · 10 câu</span><span class="caption muted">7/10</span><a href="ReadingPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Luyện</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Bài 3 · 10 câu</span><span class="caption muted">7/10</span><a href="ReadingPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Luyện</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Bài 4 · 10 câu</span><span class="caption" style="color: var(--destructive);">6/10</span><a href="ReadingPractice.dc.html" class="bu-btn bu-btn--primary bu-btn--sm">Luyện</a></div>
+        </section>
+        <section class="card" style="gap: 0;">
+          <div class="row" style="gap: 12px; margin-bottom: 8px;"><span class="tile t-write"><span class="ico i-pen-line" aria-hidden="true"></span></span><div style="flex: 1;"><h2 class="h3" style="margin: 0;">Viết · 2 task</h2><p class="caption muted">Lần gần nhất 5.0 · ước tính</p></div></div>
+          <div class="pt"><span class="body" style="flex: 1;">Task 1 · Thư cho bạn · ≥120 từ</span><a href="WritingPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Viết</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Task 2 · Bài luận · ≥250 từ</span><a href="WritingPractice.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Viết</a></div>
+        </section>
+        <section class="card" style="gap: 0;">
+          <div class="row" style="gap: 12px; margin-bottom: 8px;"><span class="tile t-speak"><span class="ico i-mic" aria-hidden="true"></span></span><div style="flex: 1;"><h2 class="h3" style="margin: 0;">Nói · 3 phần</h2><p class="caption muted">Lần gần nhất 5.5 · ước tính</p></div></div>
+          <div class="pt"><span class="body" style="flex: 1;">Phần 1 · Tương tác xã hội</span><a href="SpeakingSetup.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Nói</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Phần 2 · Thảo luận giải pháp</span><a href="SpeakingSetup.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Nói</a></div>
+          <div class="pt"><span class="body" style="flex: 1;">Phần 3 · Phát triển chủ đề</span><a href="SpeakingSetup.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Nói</a></div>
+        </section>
+      </div>
+      <section class="card" style="gap: 8px;">
+        <h2 class="h3" style="margin: 0 0 6px;">Các lần làm đề này</h2>
+        <div class="list-row"><span class="caption muted" style="width: 60px;">05/12</span><span class="body" style="flex: 1;">Thi thử #3 · 4 kỹ năng</span><span class="body-strong">5.5</span><a href="ExamReview.dc.html" class="label" style="text-decoration: none;">Xem lại</a></div>
+        <div class="list-row"><span class="caption muted" style="width: 60px;">15/12</span><span class="body" style="flex: 1;">Đọc · Bài 2</span><span class="body-strong">7/10</span><a href="ReadingPractice.dc.html" class="label" style="text-decoration: none;">Xem lại</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

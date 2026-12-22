@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Xong mục tiêu ngày</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div style="flex: 1; background: var(--brand); color: var(--brand-foreground); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px 24px; text-align: center;">
+    <img src="assets/brand/bu-celebrate.svg" alt="Bu ăn mừng" style="width: 170px; height: 170px;">
+    <h1 style="font: 800 32px/1.15 var(--font-display); margin: 0;">Xong mục tiêu hôm nay!</h1>
+    <p class="lead">20 phút · 3/3 nhiệm vụ</p>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; width: 100%;">
+      <div style="background: rgb(255 255 255 / .6); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 4px; align-items: center;"><span class="ico ico-lg i-flame" aria-hidden="true"></span><span style="font: 800 24px var(--font-display);">8 ngày</span><span class="caption">chuỗi học</span></div>
+      <div style="background: rgb(255 255 255 / .6); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 4px; align-items: center;"><span class="ico ico-lg i-coins" aria-hidden="true"></span><span style="font: 800 24px var(--font-display);">+70</span><span class="caption">điểm hôm nay</span></div>
+    </div>
+    <p class="body">Mai Bu nhắc lúc 20:00 nha. Ngủ ngon!</p>
+  </div>
+  <div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 10px; background: var(--brand);">
+    <a href="AHome.dc.html" class="bu-btn bu-btn--on-brand bu-btn--lg" style="width: 100%; box-sizing: border-box;">Về trang chủ</a>
+    <a href="AProgress.dc.html" class="bu-btn bu-btn--on-brand-soft" style="width: 100%; box-sizing: border-box;">Xem tiến độ</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

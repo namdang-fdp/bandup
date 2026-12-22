@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Luyện kỹ năng</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="practice" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar"><h1 class="h1" style="margin: 0;">Luyện kỹ năng</h1><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+
+      <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));">
+        <a href="ListeningPractice.dc.html" class="card" style="text-decoration: none; gap: 10px; box-shadow: inset 0 0 0 3px var(--skill-listening), var(--shadow-sm);"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><p class="h3">Nghe</p><p class="caption muted">3 phần · 35 câu</p></a>
+        <a href="ReadingPractice.dc.html" class="card" style="text-decoration: none; gap: 10px;"><span class="tile t-read"><span class="ico i-book-open" aria-hidden="true"></span></span><p class="h3">Đọc</p><p class="caption muted">4 bài · 40 câu</p></a>
+        <a href="WritingPick.dc.html" class="card" style="text-decoration: none; gap: 10px;"><span class="tile t-write"><span class="ico i-pen-line" aria-hidden="true"></span></span><p class="h3">Viết</p><p class="caption muted">Task 1 · Task 2</p></a>
+        <a href="SpeakingSetup.dc.html" class="card" style="text-decoration: none; gap: 10px;"><span class="tile t-speak"><span class="ico i-mic" aria-hidden="true"></span></span><p class="h3">Nói</p><p class="caption muted">Giám khảo AI · 3 phần</p></a>
+        <a href="DictationList.dc.html" class="card" style="text-decoration: none; gap: 10px;"><span class="tile t-info"><span class="ico i-ear" aria-hidden="true"></span></span><p class="h3">Dictation</p><p class="caption muted">Nghe chép trên audio VSTEP</p></a>
+      </div>
+
+      <section class="card" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px; background: var(--skill-listening-soft); box-shadow: none;">
+        <div style="flex: 1 1 320px; min-width: 0;"><p class="h3">Nghe Phần 2 đang kéo điểm xuống</p><p class="body">3 lần gần nhất bạn đúng 5/12, và đổi đáp án nhiều nhất ở phần này. Luyện riêng 1 lượt nhé?</p></div>
+        <a href="ListeningPractice.dc.html" class="bu-btn bu-btn--primary bu-btn--pop">Luyện Phần 2</a>
+      </section>
+
+      <section class="card" style="gap: 16px;" aria-labelledby="parts">
+        <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+          <h2 id="parts" class="h3" style="margin: 0;">Nghe · luyện theo phần</h2>
+          <div class="row" style="gap: 10px; flex-wrap: wrap;"><span class="caption muted">Nguồn đề</span>
+            <div class="seg"><button type="button" class="seg-btn on">Tất cả</button><button type="button" class="seg-btn">Đề mẫu</button><button type="button" class="seg-btn">Sách</button><button type="button" class="seg-btn">AI sinh</button></div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card-flat" style="gap: 10px;"><div class="row between"><p class="body-strong">Phần 1 · Thông báo ngắn</p><span class="chip chip-sm c-muted">8 câu</span></div><div class="track"><div class="fill" style="width: 75%; background: var(--skill-listening);"></div></div><p class="caption muted">Đúng trung bình 6/8 · 14 lượt</p><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">Luyện</x-import></div>
+          <div class="card-flat" style="gap: 10px; border-color: var(--skill-listening);"><div class="row between"><p class="body-strong">Phần 2 · Hội thoại</p><span class="chip chip-sm c-muted">12 câu</span></div><div class="track"><div class="fill" style="width: 42%; background: var(--skill-listening);"></div></div><p class="caption muted">Đúng trung bình 5/12 · 9 lượt</p><x-import component-from-global-scope="BandUp.Button" size="sm">Luyện</x-import></div>
+          <div class="card-flat" style="gap: 10px;"><div class="row between"><p class="body-strong">Phần 3 · Bài giảng</p><span class="chip chip-sm c-muted">15 câu</span></div><div class="track"><div class="fill" style="width: 60%; background: var(--skill-listening);"></div></div><p class="caption muted">Đúng trung bình 9/15 · 7 lượt</p><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">Luyện</x-import></div>
+        </div>
+      </section>
+
+      <section class="card" style="gap: 8px;" aria-labelledby="sets">
+        <h2 id="sets" class="h3" style="margin: 0 0 8px;">Bộ đề</h2>
+        <div class="scroll-x">
+          <table class="tbl" style="min-width: 760px;">
+            <thead><tr><th scope="col">Đề</th><th scope="col">Nguồn</th><th scope="col">Đã làm</th><th scope="col">Điểm Nghe</th><th scope="col"><span style="position: absolute; left: -9999px;">Hành động</span></th></tr></thead>
+            <tbody>
+              <tr><td class="body-strong"><a href="TestDetail.dc.html" style="color: var(--foreground);">Đề mẫu chính thức ULIS</a></td><td><span class="chip chip-sm" style="background: var(--success-soft); color: var(--success);"><span class="ico ico-sm i-shield-check" aria-hidden="true"></span>Đề mẫu</span></td><td>2 lần</td><td>6.0</td><td style="text-align: right;"><x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm">Làm lại</x-import></td></tr>
+              <tr><td class="body-strong">7 VSTEP Tests · Test 3</td><td><span class="chip chip-sm c-muted"><span class="ico ico-sm i-book-open" aria-hidden="true"></span>Sách</span></td><td>1 lần</td><td>5.0</td><td style="text-align: right;"><x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm">Làm lại</x-import></td></tr>
+              <tr><td class="body-strong">Luyện thi 4 kỹ năng · Đề 5</td><td><span class="chip chip-sm c-muted"><span class="ico ico-sm i-book-open" aria-hidden="true"></span>Sách</span></td><td>Chưa làm</td><td class="muted">—</td><td style="text-align: right;"><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">Bắt đầu</x-import></td></tr>
+              <tr><td class="body-strong">Bộ AI #12 · Chủ đề Công việc</td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI sinh · đã duyệt</span></td><td>Chưa làm</td><td class="muted">—</td><td style="text-align: right;"><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">Bắt đầu</x-import></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

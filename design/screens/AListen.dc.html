@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Luyện nghe ngắn</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.opt{padding:10px 14px;font-size:15px}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top"><h1 class="h2" style="margin: 0;">Luyện nhanh</h1><span class="chip chip-sm c-streak"><span class="ico ico-sm i-flame" aria-hidden="true"></span>7</span></div>
+  <div class="p-body" style="gap: 14px;">
+    <div class="seg" style="align-self: flex-start;"><span class="seg-btn on"><span class="ico ico-sm i-headphones" aria-hidden="true"></span>Nghe</span><span class="seg-btn">Nói</span><span class="seg-btn">Dictation</span></div>
+    <section class="card" style="padding: 16px; gap: 12px;">
+      <div class="row" style="gap: 12px;">
+        <button type="button" aria-label="Phát" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--skill-listening); color: var(--primary-foreground); display: flex; align-items: center; justify-content: center; flex: none;"><span class="ico i-play" aria-hidden="true"></span></button>
+        <div style="flex: 1; min-width: 0;"><p class="body-strong">Thông báo ở nhà ga</p><p class="caption muted">Phần 1 · 0:38 · nghe lại thoải mái</p></div>
+        <span class="chip chip-sm c-line">1×</span>
+      </div>
+      <div class="track" style="height: 6px;"><div class="fill" style="width: 0%; background: var(--skill-listening);"></div></div>
+    </section>
+    <section class="card" style="padding: 16px; gap: 10px;">
+      <p class="caption muted" style="font-weight: 800;">CÂU 1 / 3</p>
+      <p class="body-strong" style="font-size: 16px;">Why is the train delayed?</p>
+      <div class="opt"><span class="optk">A</span>Bad weather</div>
+      <div class="opt sel"><span class="optk">B</span>A technical problem</div>
+      <div class="opt"><span class="optk">C</span>A strike</div>
+      <div class="opt"><span class="optk">D</span>Track repairs</div>
+    </section>
+    <button type="button" class="bu-btn bu-btn--primary bu-btn--lg bu-btn--pop" style="width: 100%;">Kiểm tra</button>
+    <div class="card" style="flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px;"><span class="tile tile-sm t-info"><span class="ico ico-sm i-ear" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">Dictation 5 phút</p><p class="caption muted">Chép lại 6 câu</p></div><span class="ico i-chevron-right muted" aria-hidden="true"></span></div>
+  </div>
+  <dc-import name="PhoneTabs" active="practice" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

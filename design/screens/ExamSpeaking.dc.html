@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phòng thi – Nói</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.idea{padding:12px 16px;border:2px solid var(--border);border-radius:var(--radius-md);background:var(--card);font:600 16px/24px var(--font-sans)}</style>
+</helmet>
+<div class="exam" data-theme="exam">
+  <header class="exam-bar">
+    <div class="row" style="gap: 16px;"><img src="assets/brand/bandup-horizontal-black.svg" alt="BandUp" style="height: 24px; width: auto; opacity: .8;"><span style="width: 2px; height: 24px; background: var(--border);"></span><p class="body-strong">Nói · Phần 3 / 3 · Phát triển chủ đề</p></div>
+    <div class="row" style="gap: 16px;"><span class="row timer" style="gap: 8px; font-size: 20px;" role="timer" aria-label="Thời gian còn lại của phần"><span class="ico i-clock" aria-hidden="true"></span>02:10</span><a href="ResultConfirm.dc.html" class="bu-btn bu-btn--primary bu-btn--sm">Nộp bài</a></div>
+  </header>
+  <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 32px clamp(16px,3vw,40px); box-sizing: border-box; display: flex; flex-direction: column; gap: 28px;">
+    <section class="card-flat" style="flex-direction: row; gap: 18px; align-items: flex-start; padding: 22px 24px;">
+      <span class="tile t-muted" style="width: 56px; height: 56px; border-radius: 50%;"><span class="ico ico-lg i-user" aria-hidden="true"></span></span>
+      <div style="display: flex; flex-direction: column; gap: 6px;"><p class="caption muted">Giám khảo</p><p style="font: 600 19px/30px var(--font-sans); margin: 0;">Now talk about the topic below. You can use the ideas given and your own ideas. You have up to 3 minutes.</p></div>
+    </section>
+    <section style="display: flex; flex-direction: column; align-items: center; gap: 18px;" aria-label="Chủ đề">
+      <div style="padding: 16px 26px; border-radius: var(--radius-lg); background: var(--primary); color: var(--primary-foreground); font: 700 20px/28px var(--font-sans); text-align: center;">Reading books has many benefits for young people</div>
+      <div class="grid-3" style="width: 100%;">
+        <div class="idea">improve imagination</div>
+        <div class="idea">learn new words</div>
+        <div class="idea">reduce screen time</div>
+        <div class="idea" style="border-style: dashed; color: var(--muted-foreground);">your own ideas</div>
+      </div>
+    </section>
+    <section class="card-flat" style="align-items: center; gap: 14px; padding: 24px;" aria-label="Ghi âm">
+      <div class="row" style="gap: 10px;"><span class="dot" style="width: 12px; height: 12px; background: var(--destructive);"></span><p class="body-strong">Đang ghi âm</p></div>
+      <div style="display: flex; align-items: center; gap: 4px; height: 44px;" aria-hidden="true">
+        <sc-for list="{{bars}}" as="b" hint-placeholder-count="48"><span style="width: 5px; border-radius: 3px; height: {{b}}px; background: var(--primary);"></span></sc-for>
+      </div>
+      <div class="track" style="width: min(100%, 480px); height: 6px;"><div class="fill" style="width: 28%;"></div></div>
+      <p class="caption muted">Sau phần này là câu hỏi thảo luận của giám khảo.</p>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() { return { no: false, bars: Array.from({ length: 48 }, (_, i) => 6 + Math.round(Math.abs(Math.sin(i * 0.5) * 22 + Math.cos(i * 1.7) * 10))) }; }
+}
+</script>
+</body>
+</html>
