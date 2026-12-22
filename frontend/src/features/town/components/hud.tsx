@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { C } from '../engine/palette';
 import { MOODS, moodNames, type Mood } from '../engine/sky';
 
@@ -8,10 +8,23 @@ const plate =
     'border-2 border-[#351d2d] rounded-[9px_7px_10px_6px/7px_10px_6px_9px] font-bold leading-none';
 const button = `${plate} cursor-pointer px-3.5 pt-2.5 pb-2 shadow-[0_4px_0_#351d2d] outline-offset-3 outline-[#ba4374] hover:-translate-y-px hover:shadow-[0_5px_0_#351d2d] focus-visible:outline-3 active:translate-y-[3px] active:shadow-[0_1px_0_#351d2d] aria-pressed:translate-y-[3px] aria-pressed:shadow-[0_1px_0_#351d2d]`;
 
-type HudProps = { mood: Mood; onMood: (mood: Mood) => void };
+type HudProps = {
+    mood: Mood;
+    onMood: (mood: Mood) => void;
+    onEnter: () => void;
+};
 
-export function Hud({ mood, onMood }: HudProps) {
+function onLockChange(onChange: () => void) {
+    document.addEventListener('pointerlockchange', onChange);
+    return () => document.removeEventListener('pointerlockchange', onChange);
+}
+
+export function Hud({ mood, onMood, onEnter }: HudProps) {
     const t = useTranslations('town');
+    const locked = useSyncExternalStore(
+        onLockChange,
+        () => !!document.pointerLockElement,
+    );
 
     useEffect(() => {
         const press = (event: KeyboardEvent) => {
@@ -24,7 +37,17 @@ export function Hud({ mood, onMood }: HudProps) {
     }, [onMood]);
 
     return (
-        <div className="pointer-events-none absolute inset-0 flex flex-wrap items-start justify-between gap-3 p-4.5 *:pointer-events-auto">
+        <div
+            className="pointer-events-none absolute inset-0 flex flex-wrap items-start justify-between gap-3 p-4.5 *:pointer-events-auto"
+            onClick={(event) => {
+                // After a mouse click Space means jump again. Keyboard users keep their place.
+                if (
+                    event.detail &&
+                    document.activeElement instanceof HTMLElement
+                )
+                    document.activeElement.blur();
+            }}
+        >
             <Link href="/" className={`${button} bg-[#fff4e6]`}>
                 {t('leave')}
             </Link>
@@ -45,6 +68,22 @@ export function Hud({ mood, onMood }: HudProps) {
                     </button>
                 ))}
             </nav>
+            {!locked && (
+                <button
+                    type="button"
+                    className={`${button} absolute bottom-21 left-1/2 -translate-x-1/2 bg-[#fbd452] px-5.5 pt-3.5 pb-2.5 text-[22px]`}
+                    onClick={onEnter}
+                >
+                    {t('enter')}
+                </button>
+            )}
+            <p
+                className={`${plate} pointer-events-none! absolute bottom-4.5 left-4.5 max-w-[calc(100%-2.25rem)] bg-[#fff4e6] px-3.5 pt-2.5 pb-2 text-[15px] leading-normal font-medium`}
+            >
+                {t.rich('keys', {
+                    k: (key) => <b className="ml-2.5 first:ml-0">{key}</b>,
+                })}
+            </p>
         </div>
     );
 }

@@ -1,0 +1,97 @@
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useRef, useState } from 'react';
+import type { Group, Mesh } from 'three';
+import { buildBody, HIP, SHOULDER } from '../engine/body';
+import { createPlayer, stepPlayer } from '../engine/player';
+import type { TownState } from '../engine/town';
+import { createView } from '../engine/view';
+import type { Place } from '../engine/walk';
+
+export function Player({ town, place }: { town: TownState; place: Place }) {
+    const canvas = useThree(({ gl }) => gl.domElement);
+    const [body] = useState(buildBody);
+    const [me] = useState(() => createPlayer(place));
+    const [view] = useState(() => createView(me, town.controls.look.zoom));
+    const root = useRef<Group>(null);
+    const rig = useRef<Group>(null);
+    const shadow = useRef<Mesh>(null);
+
+    useEffect(() => town.controls.connect(canvas), [town, canvas]);
+
+    useFrame(({ camera, clock }, elapsed) => {
+        if (!root.current || !rig.current || !shadow.current) return;
+        const { look, read } = town.controls;
+        const input = read();
+        stepPlayer(me, input, look.yaw, elapsed, place);
+        const { x, z, y, air, face, stride, pace } = me;
+
+        const time = clock.elapsedTime;
+        const swing = Math.sin(stride) * pace * (input.run ? 0.95 : 0.62);
+        root.current.position.set(x, y + air, z);
+        root.current.rotation.y = face;
+        const [, head, leftLeg, rightLeg, leftArm, rightArm] =
+            rig.current.children;
+        rig.current.position.y = Math.abs(Math.cos(stride)) * 0.045 * pace;
+        rig.current.rotation.x = pace * (input.run ? 0.16 : 0.05);
+        rig.current.scale.y = 1 + Math.sin(time * 2.2) * 0.012 * (1 - pace);
+        leftLeg.rotation.x = air ? 0.5 : swing;
+        rightLeg.rotation.x = air ? -0.4 : -swing;
+        leftArm.rotation.set(air ? -1.2 : -swing * 0.9, 0, -0.16 - air);
+        rightArm.rotation.set(air ? -1.2 : swing * 0.9, 0, 0.16 + air);
+        head.rotation.set(
+            0,
+            Math.sin(time * 0.5) * 0.25 * (1 - pace),
+            Math.sin(stride) * 0.04 * pace,
+        );
+        shadow.current.position.set(x, y + 0.018, z);
+        shadow.current.scale.setScalar(1 - Math.min(0.5, air));
+
+        const distance = view.follow(camera, me, look, elapsed, place);
+        // Squeezed against a wall: look through your own eyes.
+        root.current.visible = distance > 0.95;
+    });
+
+    const { toon } = town.materials;
+    return (
+        <>
+            <group ref={root}>
+                <group ref={rig}>
+                    <mesh geometry={body.torso} material={toon} receiveShadow />
+                    <mesh
+                        geometry={body.head}
+                        material={toon}
+                        position-y={0.84}
+                        receiveShadow
+                    />
+                    {[-1, 1].map((side) => (
+                        <mesh
+                            key={side}
+                            geometry={body.leg}
+                            material={toon}
+                            position={[side * 0.095, HIP, 0]}
+                            receiveShadow
+                        />
+                    ))}
+                    {[-1, 1].map((side) => (
+                        <mesh
+                            key={side}
+                            geometry={body.arm}
+                            material={toon}
+                            position={[side * 0.19, SHOULDER, 0]}
+                            receiveShadow
+                        />
+                    ))}
+                </group>
+            </group>
+            <mesh ref={shadow} rotation-x={-Math.PI / 2} layers={1}>
+                <circleGeometry args={[0.27, 20]} />
+                <meshBasicMaterial
+                    color="#4a3a72"
+                    transparent
+                    opacity={0.42}
+                    depthWrite={false}
+                />
+            </mesh>
+        </>
+    );
+}

@@ -6,8 +6,9 @@ import { PCFShadowMap, type PerspectiveCamera } from 'three';
 import { createTown, type TownState } from '../engine/town';
 import { signFamily } from '../fonts';
 import { useMood } from '../hooks/use-mood';
-import { buildYard } from '../maps/yard';
+import { buildYard, yardPlace } from '../maps/yard';
 import { Hud } from './hud';
+import { Player } from './player';
 import { Sky } from './sky';
 
 function Ink({ ink }: { ink: TownState['ink'] }) {
@@ -42,7 +43,7 @@ function Yard({ materials }: { materials: TownState['materials'] }) {
 }
 
 export function Scene() {
-    const [town] = useState(createTown);
+    const [town] = useState(() => createTown(yardPlace));
     const [mood, setMood] = useMood();
     useEffect(() => () => town.dispose(), [town]);
     return (
@@ -53,18 +54,14 @@ export function Scene() {
                 shadows={{ type: PCFShadowMap, autoUpdate: false }}
                 dpr={[1.25, 1.5]}
                 gl={{ antialias: false }}
-                camera={{
-                    fov: 42,
-                    near: 0.2,
-                    far: 90,
-                    position: [0.7, 2.6, 10],
-                }}
+                camera={{ fov: 42, near: 0.2, far: 90 }}
             >
                 <Sky mood={mood} town={town} />
                 <Yard materials={town.materials} />
+                <Player town={town} place={yardPlace} />
                 <Ink ink={town.ink} />
             </Canvas>
-            <Hud mood={mood} onMood={setMood} />
+            <Hud mood={mood} onMood={setMood} onEnter={town.controls.lock} />
         </>
     );
 }
