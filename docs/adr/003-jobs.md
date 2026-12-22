@@ -1,6 +1,6 @@
 # ADR-003 — Sự kiện đã xảy ra và việc cần chạy
 
-Proposed · 2026-12-21 · BAND-4
+Accepted (BAND-14) · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -15,3 +15,13 @@ Job đọc snapshot bằng ID, kết thúc transaction, gọi REST với khoá i
 ## Hệ quả và kiểm chứng
 
 Có thể nhận trùng. Test dừng sau enqueue và trước ghi kết quả, chạy lại chỉ sinh một kết quả và một lượt trừ gói. Theo dõi tuổi publication và job thất bại.
+
+## Cách phục hồi (duyệt ở BAND-14)
+
+- Bảng `event_publication` và `jobrunr_*` nằm trong schema kỹ thuật `platform`, không thuộc chín module.
+- Khởi động lại thì phát lại mọi publication chưa xong, kể cả dòng kẹt ở PUBLISHED hoặc PROCESSING sau khi process bị kill. Cách này chỉ an toàn khi chạy một instance (ADR-010).
+- Khi app vẫn chạy, publication kẹt quá 10 phút ở PUBLISHED, PROCESSING hoặc RESUBMITTED sẽ bị staleness của Modulith chuyển sang FAILED, để job định kỳ nhặt lại.
+- Job định kỳ `platform.resubmit-event-publications` chạy mỗi 5 phút, gửi lại publication lỗi đã quá 10 phút, tối đa 5 lần. Quá ngưỡng thì publication nằm lại ở trạng thái FAILED để người vận hành xử lý. Mỗi lần khởi động lại vẫn phát lại nó thêm một lần.
+- Publication xong thì xoá (`completion-mode: delete`), nên bảng chỉ còn việc dở hoặc lỗi.
+- Chống trùng hai lớp. Lớp 1: ID job cố định, tính từ ID nghiệp vụ (`JobIds.stable`). Lớp 2: chỉ ghi kết quả khi bản ghi còn `PENDING`. Lớp 2 là bảo đảm thật, vì JobRunr xoá job đã xong sau 36 giờ.
+- Lỗi vĩnh viễn: job FAILED trong `platform.jobrunr_jobs` và JobRunr log ERROR kèm job id; publication FAILED đọc được bằng SQL. Health không chuyển DOWN. Dashboard JobRunr tắt.

@@ -78,6 +78,8 @@ BANDUP_DB_URL=jdbc:postgresql://localhost:5432/$PG_DB BANDUP_DB_USER=$PG_USER BA
 curl localhost:8080/actuator/health
 ```
 
+Event publications and JobRunr tables live in the `platform` schema.
+
 Flyway migrates each module schema on startup. Postgres 18 stores data in a
 different directory layout than 16, so a `pgdata` volume created by the old
 Postgres 16 service must be removed (`docker compose down -v`) before the first start.
