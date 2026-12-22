@@ -149,14 +149,6 @@ services:
   frontend:
     image: ${REGISTRY}/band-up-frontend:${FRONTEND_TAG}
 
-    env_file:
-      - path: ./frontend/.env.frontend
-        required: false # absent on a fresh checkout; only the frontend needs it
-    environment:
-      NEXT_PUBLIC_BACKEND_URL: "http://backend:8080"
-    depends_on:
-      - backend
-
 volumes:
   pgdata:
     name: ${PG_VOL:-pgdata}
