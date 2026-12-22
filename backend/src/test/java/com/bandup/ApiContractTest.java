@@ -50,10 +50,14 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import io.swagger.v3.oas.annotations.Hidden;
 import io.swagger.v3.oas.annotations.Operation;
@@ -149,6 +153,34 @@ class ApiContractTest {
                                     .isObject())
                     .as(op.toString())
                     .isTrue();
+    }
+
+    /** The session requests live in auth/bruno: they need the sign-in requests next to them. */
+    @Test
+    void brunoMatchesOpenApi() throws Exception {
+        var request =
+                Pattern.compile(
+                        "^(get|post|put|delete) \\{\\s+url: http://localhost:3000(/api/v1/[^\\s?]+)",
+                        Pattern.MULTILINE);
+        var bruno = new TreeSet<String>();
+        try (var files = Files.list(Path.of("../auth/bruno"))) {
+            for (var file : files.filter(f -> f.toString().endsWith(".bru")).toList()) {
+                var match = request.matcher(Files.readString(file));
+                if (match.find())
+                    bruno.add(
+                            match.group(1)
+                                    + " "
+                                    + match.group(2).replace("{{", "{").replace("}}", "}"));
+            }
+        }
+        var documented = new TreeSet<String>();
+        for (var path : get("/v3/api-docs", null, 200).path("paths").properties()) {
+            if (path.getKey().startsWith("/api/v1/contract")) continue;
+            path.getValue()
+                    .propertyNames()
+                    .forEach(method -> documented.add(method + " " + path.getKey()));
+        }
+        assertThat(documented).hasSizeGreaterThan(1).isEqualTo(bruno);
     }
 
     @TestConfiguration(proxyBeanMethods = false)

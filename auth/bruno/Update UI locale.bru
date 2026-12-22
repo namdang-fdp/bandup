@@ -1,0 +1,25 @@
+meta {
+  name: Update UI locale
+  type: http
+  seq: 7
+}
+
+put {
+  url: http://localhost:3000/api/v1/profile/ui-locale
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"uiLocale":"en"}
+}
+
+docs {
+  Set xsrf to the value of the XSRF-TOKEN cookie that any GET under /api/v1 returns.
+}

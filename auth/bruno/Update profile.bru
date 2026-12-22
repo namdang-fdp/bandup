@@ -1,0 +1,25 @@
+meta {
+  name: Update profile
+  type: http
+  seq: 6
+}
+
+put {
+  url: http://localhost:3000/api/v1/profile
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"displayName":"Demo","targetExam":"VSTEP","targetLevel":"C1","examDate":"2027-03-14","explanationLocale":"vi","timezone":"Asia/Ho_Chi_Minh"}
+}
+
+docs {
+  Set xsrf to the value of the XSRF-TOKEN cookie that any GET under /api/v1 returns.
+}
