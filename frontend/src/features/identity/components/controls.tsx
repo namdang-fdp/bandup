@@ -16,7 +16,7 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { fontVariables } from '../fonts';
-import { useIdentity } from './preview';
+import { useIdentity } from './session';
 
 export function Logo() {
     return (
@@ -35,7 +35,7 @@ export function Language() {
     const { t, locale, setLocale } = useIdentity();
     return (
         <label className="between">
-            {t('Ngôn ngữ', 'Language')}
+            {t('language')}
             <select
                 className="language"
                 value={locale}
@@ -72,11 +72,7 @@ export function Password({
             <button
                 type="button"
                 onClick={() => show(!visible)}
-                aria-label={
-                    visible
-                        ? t('Ẩn mật khẩu', 'Hide password')
-                        : t('Hiện mật khẩu', 'Show password')
-                }
+                aria-label={visible ? t('hidePassword') : t('showPassword')}
             >
                 {visible ? <EyeOff size={19} /> : <Eye size={19} />}
             </button>
@@ -87,10 +83,11 @@ export function Code({ backup = false }: { backup?: boolean }) {
     const { t } = useIdentity();
     return backup ? (
         <label>
-            {t('Mã dự phòng', 'Backup code')}
+            {t('backupCode')}
             <input
                 className="field"
                 autoComplete="off"
+                name="code"
                 required
                 minLength={16}
                 maxLength={16}
@@ -98,8 +95,9 @@ export function Code({ backup = false }: { backup?: boolean }) {
         </label>
     ) : (
         <label>
-            {t('Mã xác thực', 'Verification code')}
+            {t('verificationCode')}
             <InputOTP
+                name="code"
                 maxLength={6}
                 pattern="^[0-9]+$"
                 required
@@ -134,9 +132,7 @@ export function AuthCard({
         <>
             <header className="between mast">
                 <Logo />
-                <Link href="/auth/login">
-                    {t('Về đăng nhập', 'Back to sign in')}
-                </Link>
+                <Link href="/auth/login">{t('backToSignIn')}</Link>
             </header>
             <main className="panel auth-card">
                 <span className="tile">
@@ -176,7 +172,7 @@ export function Modal({
                 <DialogDescription>{description}</DialogDescription>
                 {children}
                 <button type="button" className="text-action" onClick={close}>
-                    {t('Đóng', 'Close')}
+                    {t('close')}
                 </button>
             </DialogContent>
         </Dialog>

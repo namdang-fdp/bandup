@@ -19,7 +19,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { fontVariables } from '../fonts';
-import { useIdentity } from './preview';
+import { useAccount } from './session';
 
 export function Workspace({
     title,
@@ -28,23 +28,27 @@ export function Workspace({
     title: string;
     children: ReactNode;
 }) {
-    const { profile, t, locale, setLocale, signOut } = useIdentity();
+    const { session, profile, t, locale, setLocale, signOut } = useAccount();
     const [expanded, setExpanded] = useState(false);
     const path = usePathname();
     const items = [
-        { href: '/account', label: t('Hồ sơ', 'Profile'), icon: UserRound },
+        { href: '/account', label: t('profile'), icon: UserRound },
         {
             href: '/account/security',
-            label: t('Bảo mật', 'Security'),
+            label: t('security'),
             icon: ShieldCheck,
         },
-        { href: '/admin/users', label: t('Người dùng', 'Users'), icon: Users },
-    ];
+        { href: '/admin/users', label: t('users'), icon: Users },
+    ].filter(
+        (item) =>
+            item.href !== '/admin/users' ||
+            session.permissions.includes('user:manage'),
+    );
     return (
         <div className="account-shell">
             <nav
                 className={expanded ? 'rail expanded' : 'rail'}
-                aria-label={t('Tài khoản', 'Account')}
+                aria-label={t('account')}
             >
                 <Link href="/">
                     <Image
@@ -56,7 +60,7 @@ export function Workspace({
                 </Link>
                 <button
                     aria-expanded={expanded}
-                    aria-label={t('Thu gọn hoặc mở rộng', 'Toggle sidebar')}
+                    aria-label={t('toggleSidebar')}
                     onClick={() => setExpanded(!expanded)}
                 >
                     <PanelLeft />
@@ -76,7 +80,7 @@ export function Workspace({
                 <DropdownMenu>
                     <DropdownMenuTrigger
                         className="avatar"
-                        aria-label={t('Menu tài khoản', 'Account menu')}
+                        aria-label={t('accountMenu')}
                     >
                         {profile.name.slice(0, 1).toUpperCase()}
                     </DropdownMenuTrigger>
@@ -98,11 +102,11 @@ export function Workspace({
                             }
                         >
                             <Languages />
-                            {t('English', 'Tiếng Việt')}
+                            {t('tiNgViT')}
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={signOut}>
                             <LogOut />
-                            {t('Đăng xuất', 'Sign out')}
+                            {t('signOut')}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

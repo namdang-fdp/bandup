@@ -1,55 +1,52 @@
 'use client';
 
-import { useState } from 'react';
+import { auth, consumeResetToken } from '../api/auth';
+import { ApiError } from '@/lib/api/errors';
+import { useAction } from './session';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { Mail, LockKeyhole } from 'lucide-react';
-import { useIdentity } from './preview';
+import { useIdentity } from './session';
 import { AuthCard, Password } from './controls';
 
 export function ForgotPassword() {
     const { t } = useIdentity();
+    const { pending, run, feedback } = useAction();
     const [sent, setSent] = useState(false);
     return (
-        <AuthCard icon={Mail} title={t('Quên mật khẩu', 'Forgot password')}>
-            <p>
-                {t(
-                    'Nhập email đã đăng ký. Liên kết đặt lại mật khẩu có hiệu lực trong 30 phút.',
-                    'Enter your email. The reset link is valid for 30 minutes.',
-                )}
-            </p>
+        <AuthCard icon={Mail} title={t('forgotPasswordAlt')}>
+            <p>{t('enterYourEmailTheResetLink')}</p>
             <form
                 className="stack"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    setSent(true);
+                    const email = new FormData(e.currentTarget).get('email');
+                    void run(async () => {
+                        await auth('request-password-reset', { email });
+                        setSent(true);
+                    });
                 }}
             >
                 <label>
                     Email
                     <input
                         type="email"
+                        name="email"
                         required
                         className="field"
                         onChange={() => setSent(false)}
                     />
                 </label>
-                <button className="primary">
-                    {sent
-                        ? t('Gửi lại thư', 'Resend email')
-                        : t('Gửi đường dẫn', 'Send reset link')}
+                {feedback}
+                <button disabled={pending} className="primary">
+                    {sent ? t('resendEmail') : t('sendResetLink')}
                 </button>
             </form>
             {sent && (
                 <>
                     <p className="success" role="status">
-                        {t(
-                            'Nếu địa chỉ này phù hợp, bạn sẽ nhận được thư. Nhớ kiểm tra cả thư rác nhé.',
-                            'If this address is eligible, you’ll receive an email. Check your spam folder too.',
-                        )}
+                        {t('ifThisAddressIsEligibleYou')}
                     </p>
-                    <Link href="/reset-password">
-                        {t('Xem thử liên kết trong thư', 'Preview reset link')}
-                    </Link>
                 </>
             )}
         </AuthCard>
@@ -58,32 +55,31 @@ export function ForgotPassword() {
 
 export function ResetPassword() {
     const { t } = useIdentity();
+    const { pending, run, feedback } = useAction();
+    const token = useRef<string | null>(null);
+
     const [step, setStep] = useState<'edit' | 'invalid' | 'saved'>('edit');
+    useEffect(() => {
+        token.current ??= consumeResetToken();
+        if (!token.current) queueMicrotask(() => setStep('invalid'));
+    }, []);
     const [error, setError] = useState(false);
     return (
-        <AuthCard
-            icon={LockKeyhole}
-            title={t('Đặt mật khẩu mới', 'Reset password')}
-        >
+        <AuthCard icon={LockKeyhole} title={t('resetPassword')}>
             {step === 'saved' ? (
                 <>
                     <p role="status" className="success">
-                        {t('Đã đặt lại mật khẩu.', 'Password reset.')}
+                        {t('passwordReset')}
                     </p>
                     <Link className="primary" href="/auth/login">
-                        {t('Đăng nhập', 'Sign in')}
+                        {t('signIn')}
                     </Link>
                 </>
             ) : step === 'invalid' ? (
                 <>
-                    <p role="alert">
-                        {t(
-                            'Liên kết không hợp lệ hoặc đã hết hạn.',
-                            'Invalid or expired link.',
-                        )}
-                    </p>
+                    <p role="alert">{t('invalidOrExpiredLink')}</p>
                     <Link href="/auth/forgot-password">
-                        {t('Xin liên kết mới', 'Request another link')}
+                        {t('requestAnotherLink')}
                     </Link>
                 </>
             ) : (
@@ -96,40 +92,37 @@ export function ResetPassword() {
                         const form = new FormData(e.currentTarget);
                         if (form.get('password') !== form.get('confirm'))
                             setError(true);
-                        else setStep('saved');
+                        else
+                            void run(async () => {
+                                try {
+                                    await auth('reset-password', {
+                                        token: token.current,
+                                        newPassword: form.get('password'),
+                                    });
+                                    token.current = null;
+                                    setStep('saved');
+                                } catch (e) {
+                                    if (
+                                        e instanceof ApiError &&
+                                        e.code === 'INVALID_TOKEN'
+                                    ) {
+                                        setStep('invalid');
+                                        return;
+                                    }
+                                    throw e;
+                                }
+                            });
                     }}
                 >
-                    <Password
-                        name="password"
-                        label={t('Mật khẩu mới', 'New password')}
-                    />
-                    <Password
-                        name="confirm"
-                        label={t('Nhập lại mật khẩu', 'Confirm password')}
-                    />
+                    <Password name="password" label={t('newPassword')} />
+                    <Password name="confirm" label={t('confirmPassword')} />
                     {error && (
-                        <small role="alert">
-                            {t(
-                                'Hai mật khẩu chưa khớp.',
-                                'Passwords do not match.',
-                            )}
-                        </small>
+                        <small role="alert">{t('passwordsDoNotMatch')}</small>
                     )}
-                    <p>
-                        {t(
-                            'Mọi phiên đăng nhập cũ sẽ bị đăng xuất.',
-                            'All existing sessions will be signed out.',
-                        )}
-                    </p>
-                    <button className="primary">
-                        {t('Lưu mật khẩu', 'Save password')}
-                    </button>
-                    <button
-                        type="button"
-                        className="text-action"
-                        onClick={() => setStep('invalid')}
-                    >
-                        {t('Xem thử liên kết hết hạn', 'Preview expired link')}
+                    <p>{t('allExistingSessionsWillBeSigned')}</p>
+                    {feedback}
+                    <button disabled={pending} className="primary">
+                        {t('savePassword')}
                     </button>
                 </form>
             )}

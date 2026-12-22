@@ -27,11 +27,8 @@ Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [
 - AdminUsers sửa cả gói PRO, phần này thuộc billing (BAND-23), chưa có API.
 - Mục tiêu mỗi ngày và nhắc học trong Account chưa có trong API hồ sơ.
 
-## Bản xem thử BAND-36
+## Bản tích hợp BAND-36
 
-Chạy `(cd frontend && bun run dev -p 33605)`, mở [Đăng nhập](http://localhost:33605/auth/login). Dùng thanh trên cùng để chọn màn, đổi vi/en hoặc thử trạng thái đang tải và lỗi. Chỉ nhập dữ liệu mẫu. Các thao tác diễn ra trong bộ nhớ và mất khi tải lại. Bản production trả 404 cho các trang này đến khi hoàn thành tích hợp.
+Chạy theo [README frontend](../frontend/README.md), mở `/auth/login` qua proxy. Các trang dùng phiên thật, email thử gửi tới Mailpit. Bảng trên mô tả nguồn thiết kế ban đầu. Xem [kế hoạch nghiệm thu](../docs/superpowers/plans/2026-12-22-band-36-identity-screens.md).
 
-- [Đăng nhập trên desktop](evidence/band-36/login.png) theo Login.
-- [Xác thực hai bước trên điện thoại](evidence/band-36/two-factor.png) tự dựng từ token và InputOTP.
-
-Ảnh chụp bằng Chromium đã ẩn nút công cụ Next.js. Phần nối API và tiêu chí nghiệm thu qua proxy nằm trong [kế hoạch BAND-36](../docs/superpowers/plans/2026-12-22-band-36-identity-screens.md).
+Ảnh chụp Chromium qua proxy gồm [đăng nhập trên desktop](evidence/band-36/login.png) và [xác thực hai bước trên điện thoại](evidence/band-36/two-factor.png). Ảnh đã ẩn nút công cụ Next.js.

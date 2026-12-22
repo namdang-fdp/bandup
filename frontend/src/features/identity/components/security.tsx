@@ -1,7 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import { QRCodeSVG } from 'qrcode.react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { auth, social, type Overview } from '../api/auth';
+import { useAction, endSession } from './session';
+import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { useRouter } from 'next/navigation';
 import {
     ChevronRight,
@@ -12,7 +16,7 @@ import {
     Monitor,
     Smartphone,
 } from 'lucide-react';
-import { useIdentity } from './preview';
+import { useAccount } from './session';
 import { Workspace } from './workspace';
 import { Code, Modal, Password } from './controls';
 
@@ -28,89 +32,70 @@ type Action =
     | 'revoke'
     | 'all';
 export function Security() {
+    const { t, locale, session } = useAccount();
+    const client = useQueryClient();
+    const overview = useQuery({
+        queryKey: ['security', session.id],
+        queryFn: () => auth<Overview>('manage/list'),
+    });
+    const message = useErrorMessage();
+    const { run, pending, feedback, reset } = useAction();
     const {
-        t,
-        providers,
-        setProviders,
-        mfa,
-        setMfa,
-        sessions,
-        setSessions,
-        signOut,
-    } = useIdentity();
+        providers = [],
+        twoFactor: mfa = false,
+        sessions = [],
+    } = overview.data ?? {};
+    const password = providers.includes('credential');
+    const [uri, setUri] = useState('');
+    const [codes, setCodes] = useState<string[]>([]);
+    function close() {
+        show(null);
+        setCodes([]);
+        setUri('');
+        reset();
+    }
     const [action, show] = useState<Action | null>(null);
     const [target, setTarget] = useState('');
+    const [backup, setBackup] = useState(false);
     const [notice, setNotice] = useState(false);
     const [error, setError] = useState(false);
-    const [generation, setGeneration] = useState(0);
+
     const router = useRouter();
-    const linked = providers.includes(target);
+    const linked = providers.includes(target.toLowerCase());
     const labels = {
-        password: t('Đổi mật khẩu', 'Change password'),
-        email: t('Đổi email', 'Change email'),
-        enable: t('Bật xác thực hai bước', 'Enable two-step verification'),
-        scan: t('Quét mã QR', 'Scan the QR code'),
-        disable: t('Tắt xác thực hai bước', 'Disable two-step verification'),
-        codes: t('Mã dự phòng', 'Backup codes'),
-        regenerate: t('Tạo lại mã dự phòng', 'Replace backup codes'),
-        provider:
-            (linked ? t('Gỡ liên kết', 'Unlink') : t('Liên kết', 'Link')) +
-            ' ' +
-            target,
-        revoke: t('Thu hồi phiên', 'Revoke session'),
-        all: t('Đăng xuất mọi thiết bị', 'Sign out everywhere'),
+        password: password ? t('changePassword') : t('setPassword'),
+        email: t('changeEmail'),
+        enable: t('enableTwoStepVerification'),
+        scan: t('scanTheQrCode'),
+        disable: t('disableTwoStepVerification'),
+        codes: t('backupCodes'),
+        regenerate: t('replaceBackupCodes'),
+        provider: (linked ? t('unlink') : t('link')) + ' ' + target,
+        revoke: t('revokeSession'),
+        all: t('signOutEverywhere'),
     };
-    const rotates = t(
-        'Các phiên khác sẽ bị đăng xuất.',
-        'Other sessions will be signed out.',
-    );
+    const rotates = t('otherSessionsWillBeSignedOut');
     const descriptions = {
         password: rotates,
         enable: rotates,
         disable: rotates,
-        scan: t(
-            'Mã QR minh hoạ. Nhập 6 chữ số bất kỳ để xem bước tiếp theo.',
-            'Sample QR code. Enter any 6 digits to preview the next step.',
-        ),
-        codes: t(
-            'Đây là mã mẫu. Khi sử dụng thật, hãy lưu riêng cả 10 mã trước khi đóng.',
-            'Sample codes only. In the app, save all 10 privately before closing.',
-        ),
-        regenerate:
-            t(
-                'Các mã cũ sẽ hết hiệu lực.',
-                'Your old codes will stop working.',
-            ) +
-            ' ' +
-            rotates,
-        email: t(
-            'Xác nhận ở cả hai địa chỉ trong vòng 30 phút.',
-            'Confirm both addresses within 30 minutes.',
-        ),
+        scan: t('scanWithYourAuthenticatorAndEnter'),
+        codes: t('saveAll10CodesPrivatelyBefore'),
+        regenerate: t('yourOldCodesWillStopWorking') + ' ' + rotates,
+        email: t('confirmBothAddressesWithin30Minutes'),
         provider: linked
-            ? t(
-                  'Bạn vẫn có thể đăng nhập bằng mật khẩu.',
-                  'You can still sign in with a password.',
-              )
-            : t(
-                  'Xem thử liên kết phương thức đăng nhập này.',
-                  'Preview linking this sign-in method.',
-              ),
+            ? t('youCanStillSignInWith')
+            : t('continueWithTheProviderToConfirm'),
         revoke:
-            target +
+            (sessions.find((s) => s.id === target)?.userAgent ?? '') +
             ' · ' +
-            t(
-                'Thiết bị này sẽ mất quyền truy cập.',
-                'This device will lose access.',
-            ),
-        all: t(
-            'Bạn sẽ phải đăng nhập lại trên tất cả thiết bị.',
-            'You will need to sign in again on every device.',
-        ),
+            t('thisDeviceWillLoseAccess'),
+        all: t('youWillNeedToSignIn'),
     };
     function start(kind: Action, item = '') {
         setNotice(false);
         setTarget(item);
+        setBackup(false);
         setError(false);
         show(kind);
     }
@@ -126,50 +111,73 @@ export function Security() {
             setError(true);
             return;
         }
-        if (action === 'enable') {
-            show('scan');
-            return;
-        }
-        if (action === 'email') {
-            router.push('/auth/verify-email?result=change-pending');
-            show(null);
-            return;
-        }
-        if (
-            action === 'all' ||
-            (action === 'revoke' && target === sessions[0])
-        ) {
-            show(null);
-            signOut();
-            return;
-        }
-        if (action === 'revoke')
-            setSessions(sessions.filter((s) => s !== target));
-        if (action === 'provider')
-            setProviders(
-                linked
-                    ? providers.filter((p) => p !== target)
-                    : [...providers, target],
-            );
-        if (
-            ['password', 'disable', 'scan', 'regenerate'].includes(action ?? '')
-        )
-            setSessions(sessions.slice(0, 1));
-        if (action === 'disable') setMfa(false);
-        if (action === 'scan' || action === 'regenerate') {
-            setMfa(true);
-            setGeneration(generation + 1);
-            show('codes');
-            return;
-        }
-        setNotice(true);
-        show(null);
+        if (!action || action === 'codes') return;
+        void run(async () => {
+            if (action === 'provider' && !linked) {
+                await social(target, true);
+                return;
+            }
+            const endpoint = {
+                provider: 'unlink',
+                password: 'password',
+                email: 'email',
+                enable: 'enroll',
+                scan: 'enable',
+                disable: 'disable',
+                regenerate: 'regenerate',
+                revoke: 'revoke',
+                all: 'revoke-all',
+            }[action];
+            const result = await auth('manage/' + endpoint, {
+                password: data.get('password') ?? undefined,
+                code: data.get('code') ?? undefined,
+                email: data.get('email') ?? undefined,
+                newPassword: data.get('new') ?? undefined,
+                id: action === 'revoke' ? target : undefined,
+                provider:
+                    action === 'provider' ? target.toLowerCase() : undefined,
+            });
+            if (action === 'enable' && result.uri) {
+                setUri(result.uri);
+                show('scan');
+                return;
+            }
+            if (action === 'email') {
+                close();
+                router.push('/auth/verify-email?result=change-pending');
+                return;
+            }
+            if (
+                action === 'all' ||
+                (action === 'revoke' &&
+                    sessions.some((s) => s.current && s.id === target))
+            ) {
+                endSession();
+                return;
+            }
+            if (result.backupCodes) {
+                setCodes(result.backupCodes);
+                setUri('');
+                show('codes');
+            } else {
+                close();
+                setNotice(true);
+            }
+            await overview.refetch();
+            await client.invalidateQueries({ queryKey: ['session'] });
+        });
     }
+    if (!overview.data || overview.error)
+        return (
+            <p role="status">
+                {overview.error ? message(overview.error) : t('waiting')}
+            </p>
+        );
     return (
-        <Workspace title={t('Bảo mật tài khoản', 'Account security')}>
+        <Workspace title={t('accountSecurity')}>
             {notice && (
                 <p role="status" className="success">
-                    {t('Đã cập nhật trong bản xem thử.', 'Updated in preview.')}
+                    {t('updated')}
                 </p>
             )}
             <section className="panel">
@@ -177,7 +185,7 @@ export function Security() {
                     <span className="tile">
                         <Fingerprint />
                     </span>
-                    {t('Đăng nhập và xác thực', 'Sign-in and verification')}
+                    {t('signInAndVerification')}
                 </h2>
                 <button className="entry" onClick={() => start('password')}>
                     <KeyRound />
@@ -186,20 +194,15 @@ export function Security() {
                 </button>
                 <button
                     className="entry"
-                    disabled={!!providers.length}
+                    disabled={!password || providers.length !== 1}
                     onClick={() => start('email')}
                 >
                     <Mail />
                     {labels.email}
                     <ChevronRight />
                 </button>
-                {!!providers.length && (
-                    <small>
-                        {t(
-                            'Gỡ liên kết OAuth trước khi đổi email.',
-                            'Unlink social accounts before changing email.',
-                        )}
-                    </small>
+                {(!password || providers.length !== 1) && (
+                    <small>{t('setAPasswordAndUnlinkSocial')}</small>
                 )}
                 <button
                     className="entry"
@@ -225,19 +228,23 @@ export function Security() {
                     <span className="tile blue">
                         <Link2 />
                     </span>
-                    {t('Tài khoản liên kết', 'Linked accounts')}
+                    {t('linkedAccounts')}
                 </h2>
                 {['Google', 'Facebook'].map((p) => (
                     <button
                         className="entry"
                         key={p}
+                        disabled={
+                            providers.length === 1 &&
+                            providers.includes(p.toLowerCase())
+                        }
                         onClick={() => start('provider', p)}
                     >
                         {p}
                         <span className="text-action">
-                            {providers.includes(p)
-                                ? t('Gỡ liên kết', 'Unlink')
-                                : t('Liên kết', 'Link')}
+                            {providers.includes(p.toLowerCase())
+                                ? t('unlink')
+                                : t('link')}
                         </span>
                     </button>
                 ))}
@@ -247,29 +254,31 @@ export function Security() {
                     <span className="tile">
                         <Monitor />
                     </span>
-                    {t('Phiên đăng nhập', 'Sessions')}
+                    {t('sessions')}
                 </h2>
-                {sessions.map((session, i) => (
-                    <div className="entry" key={session}>
+                {sessions.map((session) => (
+                    <div className="entry" key={session.id}>
                         <div>
-                            <strong>{session}</strong>{' '}
-                            {i === 0 && (
-                                <span className="badge">
-                                    {t('Phiên này', 'Current')}
-                                </span>
+                            <strong>{session.userAgent || t('device')}</strong>{' '}
+                            {session.current && (
+                                <span className="badge">{t('current')}</span>
                             )}
                             <small>
-                                {t(
-                                    'Tạo ngày 20/12/2026 · Hết hạn 19/01/2027',
-                                    'Created Dec 20, 2026 · Expires Jan 19, 2027',
+                                {t('createdAlt')}{' '}
+                                {new Date(session.createdAt).toLocaleString(
+                                    locale,
+                                )}{' '}
+                                · {t('expires')}{' '}
+                                {new Date(session.expiresAt).toLocaleString(
+                                    locale,
                                 )}
                             </small>
                         </div>
                         <button
                             className="text-action"
-                            onClick={() => start('revoke', session)}
+                            onClick={() => start('revoke', session.id)}
                         >
-                            {t('Thu hồi', 'Revoke')}
+                            {t('revoke')}
                         </button>
                     </div>
                 ))}
@@ -282,15 +291,12 @@ export function Security() {
                     key={action}
                     title={labels[action]}
                     description={descriptions[action]}
-                    close={() => show(null)}
+                    close={close}
                 >
                     {action === 'codes' ? (
                         <div className="pair">
-                            {Array.from({ length: 10 }, (_, i) => (
-                                <code key={i}>
-                                    DEMO-{generation}-
-                                    {String(i + 1).padStart(2, '0')}
-                                </code>
+                            {codes.map((code) => (
+                                <code key={code}>{code}</code>
                             ))}
                         </div>
                     ) : (
@@ -303,27 +309,25 @@ export function Security() {
                             }}
                         >
                             {action === 'scan' && (
-                                <Image
-                                    src="/preview-qr.svg"
-                                    alt={t('Mã QR mẫu', 'Sample QR code')}
-                                    className="self-center"
-                                    width={160}
-                                    height={160}
+                                <QRCodeSVG
+                                    value={uri}
+                                    size={180}
+                                    marginSize={4}
                                 />
                             )}
-                            {needsPassword && (
+                            {needsPassword && password && (
                                 <Password
-                                    label={t(
-                                        'Mật khẩu hiện tại',
-                                        'Current password',
-                                    )}
+                                    name="password"
+                                    autoComplete="current-password"
+                                    label={t('currentPassword')}
                                 />
                             )}
                             {action === 'email' && (
                                 <label>
-                                    {t('Email mới', 'New email')}
+                                    {t('newEmail')}
                                     <input
                                         type="email"
+                                        name="email"
                                         className="field"
                                         required
                                     />
@@ -333,33 +337,43 @@ export function Security() {
                                 <>
                                     <Password
                                         name="new"
-                                        label={t(
-                                            'Mật khẩu mới',
-                                            'New password',
-                                        )}
+                                        label={t('newPassword')}
                                     />
                                     <Password
                                         name="repeat"
-                                        label={t(
-                                            'Nhập lại mật khẩu mới',
-                                            'Confirm new password',
-                                        )}
+                                        label={t('confirmNewPassword')}
                                     />
                                     {error && (
                                         <small role="alert">
-                                            {t(
-                                                'Mật khẩu chưa khớp.',
-                                                'Passwords do not match.',
-                                            )}
+                                            {t('passwordsDoNotMatchAlt')}
                                         </small>
                                     )}
                                 </>
                             )}
                             {(action === 'scan' ||
                                 action === 'regenerate' ||
-                                (mfa && needsPassword)) && <Code />}
-                            <button className="primary">
-                                {t('Xác nhận', 'Confirm')}
+                                (mfa && needsPassword)) && (
+                                <>
+                                    <Code
+                                        backup={backup}
+                                        key={String(backup)}
+                                    />
+                                    {action !== 'scan' && (
+                                        <button
+                                            type="button"
+                                            className="text-action"
+                                            onClick={() => setBackup(!backup)}
+                                        >
+                                            {backup
+                                                ? t('useAuthenticatorApp')
+                                                : t('useABackupCode')}
+                                        </button>
+                                    )}
+                                </>
+                            )}
+                            {feedback}
+                            <button disabled={pending} className="primary">
+                                {t('confirm')}
                             </button>
                         </form>
                     )}

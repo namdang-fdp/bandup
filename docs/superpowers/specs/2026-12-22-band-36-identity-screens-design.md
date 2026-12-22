@@ -8,7 +8,7 @@ Người học có thể tạo tài khoản, đăng nhập, lấy lại quyền 
 
 Đã đối chiếu hai comment và quan hệ chặn trên Kaneo ngày 22/12. [BAND-38](https://github.com/namdang-fdp/bandup/pull/20) đã đưa design vào Git và xoá màn v1. Dựng mới theo [cấu trúc frontend](../../../frontend/README.md). Owner đã chốt tự dựng phần thiếu theo design system và chỉ cho đăng nhập bằng Google, Facebook ngoài email. Không thêm Microsoft hay nút GitHub. Giữ khả năng tương thích của service auth với client cũ.
 
-[BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda) còn chặn phần nối API. Owner cho triển khai giao diện ngay. Bản xem thử chỉ chạy ở môi trường development, dùng dữ liệu minh hoạ trong bộ nhớ, không gửi thông tin, tạo phiên hoặc cấp quyền. Tắt các trang này ở production cho tới khi tích hợp guard và API thật. Sau BAND-18, thay dữ liệu minh hoạ bằng tích hợp thật rồi nghiệm thu qua proxy. Dùng lại proxy, kiểu OpenAPI, xử lý lỗi, locale và API hồ sơ của task đó. Không chốt thay các phần Proposed trong [ADR-007](../../adr/007-locale.md) và [ADR-011](../../adr/011-web.md).
+[BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda) đã merge qua [PR #21](https://github.com/namdang-fdp/bandup/pull/21). Bản tích hợp thay toàn bộ dữ liệu xem thử. Dùng lại proxy, kiểu OpenAPI, xử lý lỗi, locale và API hồ sơ của task đó. Không chốt thay các phần Proposed trong [ADR-007](../../adr/007-locale.md) và [ADR-011](../../adr/011-web.md).
 
 | Quyết định | Owner duyệt ngày 22/12/2026 | Lý do |
 |---|---|---|

@@ -90,7 +90,7 @@
         background: var(--destructive-soft);
         text-align: center;
     }
-    & :is(.inline, .actions, .between, .entry, .preview-bar, .pair) {
+    & :is(.inline, .actions, .between, .entry, .pair) {
         display: flex;
         align-items: center;
         gap: 12px;
@@ -230,25 +230,10 @@
         border-radius: 16px;
         padding: 8px 12px;
     }
-    & .preview-bar {
-        min-height: 40px;
-        padding: 6px 20px;
-        background: var(--card);
-        border-bottom: 1px solid var(--border);
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--muted-foreground);
-        justify-content: center;
+    & .identity-page {
+        min-height: 100svh;
     }
-    & .preview-bar select {
-        font-weight: 800;
-        max-width: 48%;
-        color: var(--foreground);
-    }
-    & .preview-page {
-        min-height: calc(100svh - 40px);
-    }
-    & .preview-page[inert] {
+    & .identity-page[inert] {
         opacity: 0.55;
     }
     & .auth-split {
@@ -464,14 +449,6 @@
         }
     }
     @media (max-width: 760px) {
-        & .preview-bar {
-            gap: 4px 12px;
-            padding: 5px 10px;
-        }
-        & .preview-bar span {
-            width: 100%;
-            text-align: center;
-        }
         & .auth-split {
             display: block;
         }

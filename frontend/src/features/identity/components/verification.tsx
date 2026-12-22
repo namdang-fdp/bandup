@@ -2,48 +2,46 @@
 
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { auth } from '../api/auth';
+import { useAction } from './session';
+import { useSearchParams } from 'next/navigation';
 import { MailCheck, ShieldCheck, MailWarning } from 'lucide-react';
 import { AuthCard, Code } from './controls';
-import { useIdentity } from './preview';
+import { useIdentity } from './session';
 
 export function TwoFactor() {
     const { t } = useIdentity();
     const [backup, setBackup] = useState(false);
-    const router = useRouter();
+    const { pending, run, feedback } = useAction();
     return (
-        <AuthCard
-            icon={ShieldCheck}
-            title={t('Xác thực hai bước', 'Two-step verification')}
-        >
+        <AuthCard icon={ShieldCheck} title={t('twoStepVerification')}>
             <p>
                 {backup
-                    ? t(
-                          'Nhập một mã dự phòng chưa dùng.',
-                          'Enter an unused backup code.',
-                      )
-                    : t(
-                          'Nhập 6 chữ số từ ứng dụng xác thực. Mã đăng nhập phải được gửi trong 5 phút.',
-                          'Enter the 6 digits from your authenticator app within 5 minutes.',
-                      )}
+                    ? t('enterAnUnusedBackupCode')
+                    : t('enterThe6DigitsFromYour')}
             </p>
             <form
                 className="stack"
                 onSubmit={(e) => {
                     e.preventDefault();
-                    router.push('/account');
+                    const code = new FormData(e.currentTarget).get('code');
+                    void run(async () => {
+                        await auth('two-factor/verify', { code });
+                        location.replace('/account');
+                    });
                 }}
             >
                 <Code key={String(backup)} backup={backup} />
-                <button className="primary">{t('Xác nhận', 'Verify')}</button>
+                {feedback}
+                <button disabled={pending} className="primary">
+                    {t('verify')}
+                </button>
                 <button
                     className="text-action"
                     type="button"
                     onClick={() => setBackup(!backup)}
                 >
-                    {backup
-                        ? t('Dùng ứng dụng xác thực', 'Use authenticator app')
-                        : t('Dùng mã dự phòng', 'Use a backup code')}
+                    {backup ? t('useAuthenticatorApp') : t('useABackupCode')}
                 </button>
             </form>
         </AuthCard>
@@ -60,49 +58,35 @@ export function VerifyEmail() {
 
 function EmailResult() {
     const result = useSearchParams().get('result');
-    const { t, mfa } = useIdentity();
+    const { t } = useIdentity();
+    const { pending: busy, run, feedback } = useAction();
     const [sent, setSent] = useState(false);
     const provider = result === 'provider-pending';
     const invalid = result === 'invalid';
     const done = result === 'verified' || result === 'changed';
     const pending = result === 'change-pending';
     const title = invalid
-        ? t('Liên kết đã hết hạn', 'Link expired')
+        ? t('linkExpired')
         : done
           ? result === 'changed'
-              ? t('Đã đổi email', 'Email changed')
-              : t('Đã xác minh email', 'Email verified')
-          : t('Kiểm tra hộp thư', 'Check your inbox');
+              ? t('emailChanged')
+              : t('emailVerified')
+          : t('checkYourInbox');
     const message = provider
-        ? t(
-              'Mở thư xác nhận trên trình duyệt này trong 10 phút.',
-              'Open the confirmation email in this browser within 10 minutes.',
-          )
+        ? t('openTheConfirmationEmailInThis')
         : pending
-          ? t(
-                'Hãy mở thư ở địa chỉ còn lại trong 30 phút để hoàn tất.',
-                'Confirm the other address within 30 minutes to finish.',
-            )
+          ? t('confirmTheOtherAddressWithin30')
           : invalid
-            ? t(
-                  'Liên kết không hợp lệ hoặc đã được dùng. Hãy yêu cầu thư mới.',
-                  'This link is invalid or used. Request a new email.',
-              )
+            ? t('thisLinkIsInvalidOrUsed')
             : done
-              ? t(
-                    'Bạn có thể đăng nhập bằng địa chỉ đã xác minh.',
-                    'You can now sign in with your verified address.',
-                )
-              : t(
-                    'Mở liên kết trong thư trong vòng 24 giờ. Nếu chưa thấy, bạn nhớ kiểm tra thư rác nhé.',
-                    'Open the link within 24 hours. Check your spam folder if you can’t find it.',
-                );
+              ? t('youCanNowSignInWith')
+              : t('openTheLinkWithin24Hours');
     return (
         <AuthCard icon={invalid ? MailWarning : MailCheck} title={title}>
             <p>{message}</p>
             {done ? (
                 <Link className="primary" href="/auth/login">
-                    {t('Đăng nhập', 'Sign in')}
+                    {t('signIn')}
                 </Link>
             ) : (
                 <>
@@ -111,7 +95,15 @@ function EmailResult() {
                             className="stack"
                             onSubmit={(e) => {
                                 e.preventDefault();
-                                setSent(true);
+                                const email = new FormData(e.currentTarget).get(
+                                    'email',
+                                );
+                                void run(async () => {
+                                    await auth('send-verification-email', {
+                                        email,
+                                    });
+                                    setSent(true);
+                                });
                             }}
                         >
                             <label>
@@ -119,48 +111,24 @@ function EmailResult() {
                                 <input
                                     className="field"
                                     type="email"
+                                    name="email"
                                     required
                                     onChange={() => setSent(false)}
                                 />
                             </label>
                             {sent && (
                                 <p className="success" role="status">
-                                    {t(
-                                        'Đã gửi lại thư mẫu.',
-                                        'Sample email resent.',
-                                    )}
+                                    {t('ifEligibleYouWillReceiveAn')}
                                 </p>
                             )}
-                            <button className="primary">
-                                {t('Gửi lại thư', 'Resend email')}
+                            {feedback}
+                            <button disabled={busy} className="primary">
+                                {t('resendEmail')}
                             </button>
                             <Link href="/auth/register">
-                                {t('Dùng địa chỉ khác', 'Use another email')}
+                                {t('useAnotherEmail')}
                             </Link>
                         </form>
-                    )}
-                    {(!invalid || sent) && (
-                        <Link
-                            href={
-                                pending
-                                    ? '/auth/verify-email?result=changed'
-                                    : provider
-                                      ? mfa
-                                          ? '/auth/2fa'
-                                          : '/account'
-                                      : '/auth/verify-email?result=verified'
-                            }
-                        >
-                            {t('Xem thử khi mở thư', 'Preview opening email')}
-                        </Link>
-                    )}
-                    {!invalid && !pending && !provider && (
-                        <Link href="/auth/verify-email?result=invalid">
-                            {t(
-                                'Xem thử liên kết hết hạn',
-                                'Preview expired link',
-                            )}
-                        </Link>
                     )}
                 </>
             )}

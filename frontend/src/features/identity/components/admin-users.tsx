@@ -2,114 +2,129 @@
 
 import { useState } from 'react';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
-import { useIdentity } from './preview';
+import { useAccount } from './session';
 import { Modal } from './controls';
 import { Workspace } from './workspace';
 
+import { useQuery } from '@tanstack/react-query';
+import { apiClient } from '@/lib/api/client';
+import type { components } from '@/lib/api/schema';
+import { useAction } from './session';
+import { useErrorMessage } from '@/lib/hooks/use-error-message';
 type Role = 'USER' | 'ADMIN' | 'CONTENT_REVIEWER';
-type Member = { id: number; name: string; roles: Role[] };
-const sample: Member[] = [
-    'An',
-    'Minh',
-    'Lan',
-    'Hà',
-    'Thi',
-    'Bình',
-    'Linh',
-    'Vy',
-].map((name, id) => ({
-    id,
-    name,
-    roles:
-        id === 0
-            ? ['USER', 'ADMIN']
-            : id === 1
-              ? ['USER', 'CONTENT_REVIEWER']
-              : ['USER'],
-}));
-const pageSize = 5;
-
+type Member = components['schemas']['UserResponse'];
+const pageSize = 20;
 export function AdminUsers() {
-    const { t, profile } = useIdentity();
-    const [users, setUsers] = useState(sample);
+    const { t, session, locale } = useAccount();
     const [page, setPage] = useState(0);
+    const { run, pending, feedback, reset } = useAction();
+    const message = useErrorMessage();
+    const allowed = session.permissions.includes('user:manage');
+    const list = useQuery({
+        queryKey: ['users', session.id, page],
+        enabled: allowed,
+        queryFn: async () =>
+            (
+                await apiClient.get<{
+                    data: Member[];
+                    meta: { total: number };
+                }>('/admin/users', { params: { page, size: pageSize } })
+            ).data,
+    });
+    const users = list.data?.data ?? [];
+    const total = list.data?.meta.total ?? 0;
     const [selected, select] = useState<Member | null>(null);
     const [role, pick] = useState<Role>('CONTENT_REVIEWER');
     const labels: Record<Role, string> = {
-        USER: t('Học viên', 'Learner'),
-        CONTENT_REVIEWER: t('Người duyệt đề', 'Reviewer'),
-        ADMIN: t('Quản trị', 'Admin'),
+        USER: t('learner'),
+        CONTENT_REVIEWER: t('reviewer'),
+        ADMIN: t('admin'),
     };
     const revoke = selected?.roles.includes(role);
-    const verb = revoke
-        ? t('Gỡ vai trò', 'Revoke role')
-        : t('Cấp vai trò', 'Grant role');
+    const verb = revoke ? t('revokeRole') : t('grantRole');
+    if (!allowed || list.error)
+        return (
+            <p role="alert">{list.error ? message(list.error) : t('denied')}</p>
+        );
     return (
-        <Workspace title={t('Người dùng và vai trò', 'Users and roles')}>
+        <Workspace title={t('usersAndRoles')}>
             <section className="panel">
                 <div className="member headings">
                     {[
-                        t('Người dùng', 'User'),
-                        t('Trạng thái', 'Status'),
-                        t('Vai trò', 'Roles'),
-                        t('Ngày tạo', 'Created'),
-                        t('Thao tác', 'Actions'),
+                        t('user'),
+                        t('status'),
+                        t('roles'),
+                        t('created'),
+                        t('actions'),
                     ].map((text) => (
                         <strong key={text}>{text}</strong>
                     ))}
                 </div>
-                {users
-                    .slice(page * pageSize, (page + 1) * pageSize)
-                    .map((user) => (
-                        <div className="member" key={user.id}>
-                            <strong className="inline">
-                                <span className="avatar">
-                                    {(user.id ? user.name : profile.name)[0]}
-                                </span>
-                                {user.id ? user.name : profile.name}
-                            </strong>
-                            <span>{t('Hoạt động', 'Active')}</span>
-                            <div className="inline">
-                                {user.roles.length
-                                    ? user.roles.map((code) => (
-                                          <span className="badge" key={code}>
-                                              {labels[code]}
-                                          </span>
-                                      ))
-                                    : '—'}
-                            </div>
-                            <time dateTime="2026-12-19">19/12/2026</time>
-                            {user.id === 0 ? (
-                                <small>{t('Bạn', 'You')}</small>
-                            ) : (
-                                <button
-                                    className="text-action"
-                                    onClick={() => {
-                                        pick('CONTENT_REVIEWER');
-                                        select(user);
-                                    }}
-                                >
-                                    {t('Sửa', 'Edit')}
-                                </button>
-                            )}
+                {list.isPending ? (
+                    <p>{t('waiting')}</p>
+                ) : (
+                    !total && <p>{t('noUsersYet')}</p>
+                )}
+                {users.map((user) => (
+                    <div className="member" key={user.id}>
+                        <strong className="inline">
+                            <span className="avatar">
+                                {user.displayName[0]}
+                            </span>
+                            {user.displayName}
+                        </strong>
+                        <span>
+                            {user.status === 'ACTIVE'
+                                ? t('active')
+                                : user.status === 'DELETED'
+                                  ? t('deleted')
+                                  : t('suspended')}
+                        </span>
+                        <div className="inline">
+                            {user.roles.length
+                                ? user.roles.map((code) => (
+                                      <span className="badge" key={code}>
+                                          {labels[code as Role] ?? code}
+                                      </span>
+                                  ))
+                                : '—'}
                         </div>
-                    ))}
+                        <time dateTime={user.createdAt}>
+                            {new Date(user.createdAt).toLocaleDateString(
+                                locale,
+                            )}
+                        </time>
+                        {user.id === session.id ? (
+                            <small>{t('you')}</small>
+                        ) : (
+                            <button
+                                className="text-action"
+                                onClick={() => {
+                                    pick('CONTENT_REVIEWER');
+                                    select(user);
+                                }}
+                            >
+                                {t('edit')}
+                            </button>
+                        )}
+                    </div>
+                ))}
                 <div className="actions">
                     <button
                         className="outline-action"
                         disabled={!page}
-                        aria-label={t('Trang trước', 'Previous page')}
+                        aria-label={t('previousPage')}
                         onClick={() => setPage(page - 1)}
                     >
                         <ChevronLeft />
                     </button>
                     <span aria-live="polite">
-                        {page + 1} / {Math.ceil(users.length / pageSize)}
+                        {page + 1} / {Math.max(1, Math.ceil(total / pageSize))}
                     </span>
                     <button
                         className="outline-action"
-                        disabled={(page + 1) * pageSize >= users.length}
-                        aria-label={t('Trang sau', 'Next page')}
+                        disabled={(page + 1) * pageSize >= total}
+                        aria-label={t('nextPage')}
                         onClick={() => setPage(page + 1)}
                     >
                         <ChevronRight />
@@ -118,17 +133,17 @@ export function AdminUsers() {
             </section>
             {selected && (
                 <Modal
-                    title={
-                        t('Sửa vai trò', 'Edit roles') + ' · ' + selected.name
-                    }
-                    description={t(
-                        'Thay đổi từng vai trò cho tài khoản này.',
-                        'Change one role at a time for this account.',
-                    )}
-                    close={() => select(null)}
+                    title={t('editRoles') + ' · ' + selected.displayName}
+                    description={t('changeOneRoleAtATime')}
+                    close={() => {
+                        if (!pending) {
+                            select(null);
+                            reset();
+                        }
+                    }}
                 >
                     <label>
-                        {t('Vai trò', 'Role')}
+                        {t('role')}
                         <select
                             className="field"
                             value={role}
@@ -141,21 +156,24 @@ export function AdminUsers() {
                             ))}
                         </select>
                     </label>
+                    {feedback}
                     <button
+                        disabled={pending}
                         className="primary"
-                        onClick={() => {
-                            const roles = revoke
-                                ? selected.roles.filter((code) => code !== role)
-                                : [...selected.roles, role];
-                            setUsers(
-                                users.map((user) =>
-                                    user.id === selected.id
-                                        ? { ...user, roles }
-                                        : user,
-                                ),
-                            );
-                            select(null);
-                        }}
+                        onClick={() =>
+                            run(async () => {
+                                await apiClient.request({
+                                    url:
+                                        '/admin/users/' +
+                                        encodeURIComponent(selected.id) +
+                                        '/roles/' +
+                                        role,
+                                    method: revoke ? 'DELETE' : 'PUT',
+                                });
+                                select(null);
+                                await list.refetch();
+                            })
+                        }
                     >
                         {verb} · {labels[role]}
                     </button>

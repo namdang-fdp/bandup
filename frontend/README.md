@@ -20,6 +20,12 @@ behind the proxy and reloads on save. Do not open the dev server directly: Sprin
 and auth reject writes from any other origin. Set
 `COMPOSE_FILE=compose.yml:compose.dev.yml` in `.env` to drop the `-f` flags.
 
+Open `/auth/login` or `/auth/register` on the proxy. Use Mailpit for local verification
+and password reset. Account settings live under `/account` and `/account/security`.
+The server checks `user:manage` before rendering `/admin/users` using
+`SPRING_INTERNAL_URL` (default `http://backend:8080`). Set it only to a trusted
+internal Spring origin. The browser always uses the public proxy.
+
 ## Structure
 
 Same layout as [RoleCue](https://github.com/cog-forge/rolecue/tree/main/frontend).

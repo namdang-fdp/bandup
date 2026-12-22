@@ -5,7 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Languages, Target } from 'lucide-react';
-import { useIdentity, type ProfileDraft } from './preview';
+import { useAccount, useAction, type ProfileDraft } from './session';
+import { useUpdateProfile } from '../hooks/use-identity';
 import { Workspace } from './workspace';
 import { Language, Logo } from './controls';
 import { levels, validGoal, validZone } from '../schemas/identity';
@@ -18,7 +19,9 @@ export function Profile() {
 }
 
 function ProfileForm({ onboarding }: { onboarding: boolean }) {
-    const { profile, setProfile, t, signOut } = useIdentity();
+    const { mutateAsync: save } = useUpdateProfile();
+    const { pending, run, feedback } = useAction();
+    const { profile, t, signOut } = useAccount();
     const [draft, setDraft] = useState(profile);
     const [saved, setSaved] = useState(false);
     const [invalid, setInvalid] = useState(false);
@@ -40,9 +43,18 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                     setInvalid(true);
                     return;
                 }
-                setProfile({ ...draft, name: draft.name.trim() });
-                setSaved(true);
-                if (onboarding) router.push('/account');
+                void run(async () => {
+                    await save({
+                        displayName: draft.name.trim(),
+                        targetExam: draft.exam || null,
+                        targetLevel: draft.level || null,
+                        examDate: draft.date || null,
+                        timezone: draft.zone,
+                        explanationLocale: draft.explanation,
+                    });
+                    setSaved(true);
+                    if (onboarding) router.push('/account');
+                });
             }}
         >
             {!onboarding && (
@@ -52,31 +64,18 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                     </span>
                     <div>
                         <h2>{profile.name}</h2>
-                        <p>demo@example.test</p>
                     </div>
                     <Link href="/account/security" className="outline-action">
-                        {t('Bảo mật tài khoản', 'Account security')}
+                        {t('accountSecurity')}
                         <ArrowRight size={17} />
                     </Link>
                 </section>
             )}
             {!onboarding && !profile.exam && (
                 <section className="panel">
-                    <h2>
-                        {t(
-                            'Bạn muốn đạt bậc nào?',
-                            'What’s your target level?',
-                        )}
-                    </h2>
-                    <p>
-                        {t(
-                            'Chọn kỳ thi và mục tiêu học của bạn. Bạn có thể thay đổi sau.',
-                            'Choose your exam and target. You can change them later.',
-                        )}
-                    </p>
-                    <Link href="/account/goal">
-                        {t('Đặt mục tiêu', 'Set a goal')}
-                    </Link>
+                    <h2>{t('whatSYourTargetLevel')}</h2>
+                    <p>{t('chooseYourExamAndTargetYou')}</p>
+                    <Link href="/account/goal">{t('setAGoal')}</Link>
                 </section>
             )}
             <div className="cards">
@@ -85,10 +84,10 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                         <span className="tile">
                             <Target />
                         </span>
-                        {t('Mục tiêu', 'Study goal')}
+                        {t('studyGoal')}
                     </h2>
                     <label>
-                        {t('Kỳ thi', 'Exam')}
+                        {t('exam')}
                         <select
                             className="field"
                             value={draft.exam}
@@ -100,16 +99,14 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                                 })
                             }
                         >
-                            <option value="">
-                                {t('Chưa chọn', 'Not set')}
-                            </option>
+                            <option value="">{t('notSet')}</option>
                             <option>VSTEP</option>
                             <option>IELTS</option>
                         </select>
                     </label>
                     {isVstep && (
                         <fieldset>
-                            <legend>{t('Bậc mục tiêu', 'Target level')}</legend>
+                            <legend>{t('targetLevel')}</legend>
                             <div
                                 className={
                                     onboarding ? 'level-cards' : 'segments'
@@ -141,7 +138,7 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                     )}
                     {draft.exam === 'IELTS' && (
                         <label>
-                            {t('Điểm mục tiêu', 'Target band')}
+                            {t('targetBand')}
                             <select
                                 className="field"
                                 value={draft.level}
@@ -149,9 +146,7 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                                     change({ level: e.target.value })
                                 }
                             >
-                                <option value="">
-                                    {t('Chọn điểm', 'Select a band')}
-                                </option>
+                                <option value="">{t('selectABand')}</option>
                                 {levels.IELTS.map((level) => (
                                     <option key={level}>{level}</option>
                                 ))}
@@ -160,14 +155,11 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                     )}
                     {invalid && !goalValid && (
                         <small role="alert">
-                            {t(
-                                'Chọn bậc hoặc điểm mục tiêu.',
-                                'Choose a target level or band.',
-                            )}
+                            {t('chooseATargetLevelOrBand')}
                         </small>
                     )}
                     <label>
-                        {t('Ngày thi dự kiến', 'Exam date')}
+                        {t('examDate')}
                         <input
                             className="field"
                             type="date"
@@ -179,10 +171,7 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                     </label>
                     {!onboarding && profile.exam && (
                         <Link href="/account/goal">
-                            {t(
-                                'Hướng dẫn đặt mục tiêu',
-                                'Set a goal step by step',
-                            )}
+                            {t('setAGoalStepByStep')}
                         </Link>
                     )}
                 </section>
@@ -191,10 +180,10 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                         <span className="tile blue">
                             <Languages />
                         </span>
-                        {t('Thông tin cá nhân', 'Personal details')}
+                        {t('personalDetails')}
                     </h2>
                     <label>
-                        {t('Tên hiển thị', 'Display name')}
+                        {t('displayName')}
                         <input
                             className="field"
                             required
@@ -205,7 +194,7 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                         />
                     </label>
                     <label>
-                        {t('Múi giờ', 'Time zone')}
+                        {t('timeZone')}
                         <input
                             className="field"
                             list="zones"
@@ -226,15 +215,11 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                         ))}
                     </datalist>
                     {invalid && !zoneValid && (
-                        <small role="alert">
-                            {t('Múi giờ không hợp lệ.', 'Invalid time zone.')}
-                        </small>
+                        <small role="alert">{t('invalidTimeZone')}</small>
                     )}
                     <Language />
                     <fieldset>
-                        <legend>
-                            {t('AI giải thích bằng', 'AI explanations in')}
-                        </legend>
+                        <legend>{t('aiExplanationsIn')}</legend>
                         <div className="segments">
                             {(['vi', 'en'] as const).map((lang) => (
                                 <button
@@ -252,14 +237,15 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                     </fieldset>
                 </section>
             </div>
+            {feedback}
             {saved && (
                 <p role="status" className="success">
-                    {t('Đã lưu trong bản xem thử.', 'Saved in preview.')}
+                    {t('changesSaved')}
                 </p>
             )}
             <div className="actions">
                 {onboarding ? (
-                    <Link href="/account">{t('Bỏ qua', 'Skip')}</Link>
+                    <Link href="/account">{t('skip')}</Link>
                 ) : (
                     <>
                         <button
@@ -267,36 +253,33 @@ function ProfileForm({ onboarding }: { onboarding: boolean }) {
                             onClick={signOut}
                             className="text-action"
                         >
-                            {t('Đăng xuất', 'Sign out')}
+                            {t('signOut')}
                         </button>
                         <button
                             className="outline-action"
                             type="button"
                             onClick={() => change(profile)}
                         >
-                            {t('Huỷ', 'Cancel')}
+                            {t('cancel')}
                         </button>
                     </>
                 )}
-                <button className="primary">
-                    {onboarding
-                        ? t('Hoàn tất', 'Finish')
-                        : t('Lưu thay đổi', 'Save changes')}
+                <button disabled={pending} className="primary">
+                    {onboarding ? t('finish') : t('saveChanges')}
                 </button>
             </div>
         </form>
     );
-    if (!onboarding)
-        return <Workspace title={t('Cài đặt', 'Settings')}>{form}</Workspace>;
+    if (!onboarding) return <Workspace title={t('settings')}>{form}</Workspace>;
     return (
         <main className="account-body">
             <header className="between">
                 <Logo />
-                <strong>{t('2 / 2 · Mục tiêu', '2 / 2 · Goal')}</strong>
+                <strong>{t('22Goal')}</strong>
             </header>
             <div className="inline">
                 <Image src="/bu-hello.svg" width={90} height={90} alt="" />
-                <h1>{t('Mình đặt mục tiêu nhé!', 'Let’s set a goal!')}</h1>
+                <h1>{t('letSSetAGoal')}</h1>
             </div>
             {form}
         </main>

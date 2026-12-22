@@ -42,7 +42,13 @@ const threeChunks = process.env.SMOKE_URL
       );
 
 const checks: Check[] = [
-    ...routes.map((path) => ({ path, status: 200 })),
+    ...routes.map((path) => ({
+        path,
+        status:
+            path.startsWith('/account') || path.startsWith('/admin')
+                ? 307
+                : 200,
+    })),
     {
         path: '/',
         status: 200,
@@ -99,6 +105,7 @@ async function run(
 ) {
     try {
         const response = await fetch(base + path, {
+            redirect: 'manual',
             headers: locale ? { cookie: `NEXT_LOCALE=${locale}` } : {},
             signal: AbortSignal.timeout(20_000),
         });
