@@ -8,6 +8,24 @@
     "locale": {
         "label": "Ngôn ngữ giao diện"
     },
+    "town": {
+        "title": "Hẻm Bậc Thang",
+        "loading": "Đang dựng con hẻm…",
+        "needMouse": "Con hẻm cần máy tính có chuột và bàn phím.",
+        "needWebgl": "Trình duyệt này chưa vẽ được cảnh 3D. Hãy cập nhật trình duyệt hoặc bật tăng tốc phần cứng rồi tải lại trang.",
+        "leave": "Về trang chủ",
+        "enter": "Bấm để đi lượn",
+        "sky": "Bầu trời",
+        "moods": {
+            "morning": "Sáng",
+            "noon": "Trưa",
+            "dusk": "Chiều tà",
+            "night": "Tối"
+        },
+        "mute": "Tắt tiếng",
+        "unmute": "Bật tiếng",
+        "keys": "<k>WASD</k> đi <k>Chuột</k> nhìn <k>Shift</k> chạy <k>Space</k> nhảy <k>1–4</k> đổi trời <k>M</k> tiếng <k>Esc</k> thả chuột"
+    },
     "errors": {
         "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại.",
         "NETWORK_ERROR": "Không kết nối được. Kiểm tra mạng rồi thử lại.",

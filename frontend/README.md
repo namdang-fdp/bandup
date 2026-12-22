@@ -46,6 +46,27 @@ Create a folder when it gets its first file.
   holds only client state. Do not copy server data into a store.
 - Icons come from `lucide-react`.
 
+## The alley
+
+`/alley` is a 3D place drawn with React Three Fiber ([design](../docs/superpowers/specs/2026-12-22-band-41-town-engine-design.md)).
+Nothing links to it yet and search engines are told to stay away. To look at it
+without the rest of the stack, run `bun run dev` here and open
+http://localhost:3000/alley.
+
+| Path in `src/features/town/` | Content                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| `engine/`                    | Rules and drawing without React: ink, shapes, sky, walking, controls, sound |
+| `maps/`                      | One file per place: its shapes, and what is solid                           |
+| `components/`                | Thin: they call the engine once a frame                                     |
+
+- Only `components/scene.tsx` and what it imports may import `three`, so other
+  pages stay light. The smoke test checks the home page.
+- Whatever makes sound, listens or holds GPU memory belongs to `createTown()`, and
+  its `dispose()` must let go of it.
+- `tests/town-probe.js` measures frame time and what is left behind after leaving.
+  Load it before the page (a DevTools init script) and call `townProbe.frames()` or
+  `townProbe.left()`. Measure the production build.
+
 ## Calling the API
 
 - `src/lib/api/schema.d.ts` is generated. After `backend/openapi.json` changes, run
