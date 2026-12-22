@@ -7,6 +7,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from testcontainers.community.postgres import PostgresContainer
 
+from bandup_ai.ledger import Ledger
 from bandup_ai.migrate import migrate
 
 ROOT = Path(__file__).parents[2]
@@ -47,3 +48,8 @@ async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
         await connection.execute(text("TRUNCATE ai_cost.operation, ai_cost.attempt"))
     yield engine
     await engine.dispose()
+
+
+@pytest.fixture
+def ledger(engine: AsyncEngine) -> Ledger:
+    return Ledger(engine)
