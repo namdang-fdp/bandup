@@ -232,6 +232,51 @@ async function signup() {
   const cookie = cookies(await request("sign-in/email", { email, password }));
   return { email, password, cookie };
 }
+it("reports MFA only to the service caller and never leaks the secret", async () => {
+  const { email, password, cookie } = await signup();
+  const asService = async (cookie: string) => {
+    const res = await app(
+      new Request(origin + "/api/auth/get-session?disableCookieCache=true", {
+        headers: { cookie, "x-auth-service": config.serviceKey },
+      }),
+    );
+    const text = await res.text();
+    expect(text).not.toMatch(/factor|backups|"token"/);
+    return JSON.parse(text) as {
+      mfa: boolean;
+      user: { email: string };
+      session: { createdAt: string; expiresAt: string };
+    };
+  };
+  const before = await asService(cookie);
+  expect(before).toMatchObject({ mfa: false, user: { email } });
+  const enrollment = await request("manage/enroll", { password }, cookie);
+  const { uri } = (await enrollment.json()) as { uri: string };
+  const { base32 } = await import("@better-auth/utils/base32");
+  const code = await createOTP(
+    base32.decode(new URL(uri).searchParams.get("secret")!),
+  ).totp();
+  expect((await request("manage/enable", { code }, cookie)).ok).toBe(true);
+  expect((await asService(cookie)).mfa).toBe(true);
+  expect(
+    await (await request("get-session", undefined, cookie)).json(),
+  ).not.toHaveProperty("mfa");
+
+  // Renewal extends the session but must not make the sign-in look recent.
+  await db.query(
+    `update session set "createdAt"="createdAt"-interval '13 hours',"expiresAt"=now()+interval '20 days'
+     where "userId"=(select id from "user" where email=$1)`,
+    [email],
+  );
+  await asService(cookie);
+  const renewed = await asService(cookie);
+  expect(Date.parse(renewed.session.expiresAt)).toBeGreaterThan(
+    Date.now() + 29 * 86400000,
+  );
+  expect(Date.parse(renewed.session.createdAt)).toBe(
+    Date.parse(before.session.createdAt) - 13 * 3600000,
+  );
+});
 it("keeps the user id on double confirmation and revokes all sessions", async () => {
   const { email, password, cookie } = await signup();
   const next = randomUUID() + "@example.test";

@@ -109,12 +109,18 @@ export function gateway(
         delete session.session.token;
         const status = (
           await pool.query(
-            'select locked,reset_factor from "user" where id=$1',
+            'select locked,reset_factor,factor is not null as mfa from "user" where id=$1',
             [session.user.id],
           )
         ).rows[0];
         if (!status || status.locked || status.reset_factor)
           return Response.json(null, { headers: out });
+        // An account with a factor only holds sessions that passed it, so this speaks for the session.
+        if (headers.has("x-auth-service"))
+          return Response.json(
+            { ...session, mfa: status.mfa },
+            { headers: out },
+          );
       }
       return Response.json(session, { headers: out });
     }
