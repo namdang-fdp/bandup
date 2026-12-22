@@ -36,7 +36,7 @@
 Không tính trong 63 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
-- Sổ chi phí AI trong ai-service (chưa thiết kế).
+- Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
 - Bảng của framework: `flyway_schema_history` (mỗi schema); `event_publication` (Spring Modulith) và `jobrunr_*` trong schema kỹ thuật `platform` (BAND-14).
 
 ## Quyết định thiết kế đã duyệt
@@ -50,7 +50,7 @@ Không tính trong 63 bảng:
 
 - Schema `platform` migrate trước tiên từ `db/platform/`. Flyway tạo `event_publication` bằng DDL v2 chép nguyên văn từ Modulith. JobRunr tự migrate `jobrunr_*` vào schema này qua `table-prefix: platform.`. `PlatformDriftTest` đỏ khi nâng Modulith làm đổi DDL đó. JobRunr storage chỉ khởi động sau migration (`ModuleMigrationsInitializerDetector`).
 - Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Chín bộ chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
-- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema nghiệp vụ và schema auth cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
+- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema nghiệp vụ, schema auth, platform và ai_cost cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. [Migration ai_cost](../../ai-service/migrations/) theo cùng cách, chạy bằng `python -m bandup_ai.migrate`. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
 - V2 của identity (BAND-19) thêm ba role, ba permission, cho phép `target_exam`, `target_level`, `ui_locale` trống và thêm `role.bootstrapped_at`. Seed dev không còn chứa role và permission, nên checksum của nó đổi: DB từng chạy profile `dev` trước BAND-19 phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
 - V2 của billing sẽ gặp đúng việc này với `plan`: bỏ phần trùng khỏi seed dev, dùng `ON CONFLICT DO NOTHING` trong migration.
@@ -67,5 +67,4 @@ Không tính trong 63 bảng:
 
 ## Còn phải làm
 
-- Thiết kế sổ chi phí AI trong ai-service (BAND-16).
 - Phong cách sơ đồ (màu, font, kiểu tiêu đề bảng) theo template `RoleCue-Database-Diagram.drawio`: chỉ là việc **trình bày**, không chặn thiết kế; chờ owner gửi file.

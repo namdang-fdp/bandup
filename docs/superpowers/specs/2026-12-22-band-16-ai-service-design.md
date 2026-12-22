@@ -17,7 +17,7 @@ Mọi lần gọi AI của BandUp đi qua một service Python. Service này đ�
 
 ## Ngoài phạm vi
 
-- Adapter Foundry, Azure Speech và khoá thật. Có task Kaneo riêng (Q8).
+- Adapter Foundry, Azure Speech và khoá thật. Làm ở BAND-39 (Q8).
 - Prompt, rubric, chấm Viết/Nói, OCR, sinh đề. Mỗi tính năng thêm endpoint của nó.
 - Interface STT và TTS. Viết khi BAND-24 có luồng gọi thật để biết hình dạng. Sổ chi phí đã chứa được giây và ký tự.
 - Client Java trong `infrastructure/ai` (BAND-24).
@@ -171,7 +171,8 @@ ai-service/
   src/bandup_ai/
     main.py          tạo app, nối các phần, vòng xoá kết quả cũ
     config.py        đọc và kiểm biến môi trường
-    api.py           REST, khoá service, phong bì lỗi
+    api.py           khoá service, phong bì lỗi
+    routes.py        endpoint smoke và costs
     operations.py    bộ chạy operation
     providers.py     interface LLM, loại lỗi, provider giả
     ledger.py        ba entity và mọi truy vấn sổ
@@ -205,7 +206,7 @@ Bản cũ đọc lại được bằng `git show 4346872:ai-services/...`. Lý d
 - **Lỗi 422 mặc định của FastAPI chép lại nguyên giá trị người gửi** (thử bằng một bài viết giả, bài viết nằm trong response). Phải thay handler này.
 - `TestClient` của Starlette báo `httpx` đã lỗi thời và yêu cầu `httpx2`; dùng `httpx2` thì chạy.
 
-Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres thật, bộ nhớ của container.
+Khi làm (2026-12-22) đã thử thêm trên Postgres 18 và image thật: hai request cùng `requestId` tới cùng lúc chỉ gọi provider một lần, client ngắt giữa chừng vẫn lưu được kết quả, container dùng khoảng 80 MiB với provider giả.
 
 ## Kiểm thử
 
@@ -256,5 +257,5 @@ Q2, Q3, Q8 duyệt riêng từng câu. Các câu còn lại theo đề xuất.
 - **Q5. Giữ kết quả 7 ngày** để job chạy lại không trả tiền lần nữa. Dài hơn thì an toàn cho chạy lại, ngắn hơn thì ít lưu nội dung học viên.
 - **Q6. Truy vấn sổ bằng SQLAlchemy ORM, migration bằng file SQL.** Đề xuất vậy vì giống cặp JPA và Flyway ở backend. SQL tay qua psycopg ít thư viện hơn.
 - **Q7. Xoá `ai-services/` ngay trong PR này**, ở commit cuối sau khi smoke xanh. Phương án khác là chỉ giao bảng đối chiếu rồi xoá sau.
-- **Q8. Task riêng cho adapter Foundry và Azure Speech** kèm cảnh báo ngưỡng tháng, đặt sau BAND-16 và trước khi bật chấm thật.
+- **Q8. Task riêng cho adapter Foundry và Azure Speech** kèm cảnh báo ngưỡng tháng, đặt sau BAND-16 và trước khi bật chấm thật. Đã tạo: BAND-39.
 - **Q9. Role DB.** Ngày 22/12 bạn chọn một role `bandup_app` cho Spring và auth, còn ADR-010 ghi role riêng theo service. ai-service khác hai service kia ở chỗ sẽ nhận dữ liệu qua socket công khai. Đề xuất vẫn dùng chung cho nhất quán, xem lại trước khi mở socket ở BAND-24. Phương án khác: role `bandup_ai` chỉ sở hữu `ai_cost`, thêm một mật khẩu và vài dòng trong `provision.sql`.
