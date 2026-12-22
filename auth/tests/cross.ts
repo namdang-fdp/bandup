@@ -33,7 +33,7 @@ const db = new pg.Pool({
   user: "bootstrap",
   password: process.env.PG_PASS,
 });
-const origin = "http://localhost:3000";
+const origin = "http://localhost:" + process.env.PROXY_PORT;
 const mail = "http://localhost:" + process.env.MAILPIT_PORT + "/api/v1/";
 const email = randomUUID() + "@example.test";
 const password = randomUUID();

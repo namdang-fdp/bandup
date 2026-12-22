@@ -10,7 +10,13 @@ PG_PASS=$(random_value)
 APP_DB_PASSWORD=$(random_value)
 AUTH_SERVICE_KEY=$(random_value)
 TEST_AUTH_SECRET=$(random_value)
-export PG_USER=bootstrap PG_DB=bandup POSTGRES_PORT=35432 BACKEND_PORT=38080 MAILPIT_PORT=38025
+# Free ports, so several checkouts can run this at the same time.
+PORTS=$(bun -e 'const s = [1, 2, 3, 4].map(() => Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data() {} } })); console.log(s.map((x) => x.port).join(" ")); s.forEach((x) => x.stop());')
+read -r POSTGRES_PORT BACKEND_PORT MAILPIT_PORT PROXY_PORT <<EOF
+$PORTS
+EOF
+export POSTGRES_PORT BACKEND_PORT MAILPIT_PORT PROXY_PORT
+export PG_USER=bootstrap PG_DB=bandup
 export REGISTRY=local FRONTEND_TAG=local BACKEND_TAG=local
 export CROSS_PROJECT PG_PASS APP_DB_PASSWORD AUTH_SERVICE_KEY TEST_AUTH_SECRET
 compose_test() {
