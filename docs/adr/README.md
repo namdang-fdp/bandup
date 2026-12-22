@@ -14,7 +14,7 @@
 | [008](008-events.md) | Sự kiện làm bài | Thu thập và tính lại |
 | [009](009-delivery.md) | CI và GitOps | D2, D6, D8 |
 | [010](010-vps.md) | VPS chung | Cách ly và đo tải |
-| [011](011-web.md) | Next.js và API | F2–F8 |
+| [011](011-web.md) | Next.js và API | F2, F8 đã duyệt (BAND-17), F3–F7 chờ duyệt |
 | [012](012-port.md) | Hướng B đã chốt | Điều kiện chuyển |
 
 F1–F8 theo thứ tự [audit frontend §7](../audit/frontend.md#7-cần-owner-quyết). D1–D8 theo [audit AI và hạ tầng §8](../audit/ai-and-infra.md). Các đề xuất chi tiết nằm tại ADR tương ứng.
