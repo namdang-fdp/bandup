@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **Gate:** pending owner approval of Q1–Q9 in the spec. This plan assumes every proposed answer. Other answers change: Q2 → Task 3; Q3 → drop Task 5; Q4 → Task 3 Step 5; Q5 → Task 4 Step 5; Q6 → Task 2; Q7 → drop Task 7 Step 3; Q9 → Task 2 Step 7, the Compose URL in Task 6 and the ADR-010 edit in Task 7.
+> **Gate:** owner approved the spec (2026-12-22), with the WebSocket shell moved to BAND-24. Inline execution.
 
 **Goal:** One Python service runs every AI call once per request ID, records what each call cost, and falls back between providers, proven with a fake provider.
 
-**Architecture:** FastAPI routes validate and authenticate, then hand typed use cases to `OperationRunner`. The runner claims an operation in PostgreSQL, records each attempt with a worst-case cost before calling a provider, and stores the result for replay. The WebSocket shell only authenticates.
+**Architecture:** FastAPI routes validate and authenticate, then hand typed use cases to `OperationRunner`. The runner claims an operation in PostgreSQL, records each attempt with a worst-case cost before calling a provider, and stores the result for replay.
 
 **Tech Stack:** Python 3.14, uv 0.14.0, FastAPI 0.168.4, uvicorn 0.58.0, SQLAlchemy 2.1.10 (async, psycopg 3.3.10), PostgreSQL 18, pytest, Testcontainers.
 
@@ -15,7 +15,7 @@
 ## Global Constraints
 
 - Branch `feature/band-16-ai-service`, one PR, atomic English commits ending with the Co-Authored-By line. Push only to `origin` when the owner asks. Never merge.
-- Runtime dependencies only: `fastapi`, `uvicorn`, `websockets`, `sqlalchemy[asyncio]`, `psycopg[binary]`. Dev only: `pytest`, `pytest-asyncio`, `testcontainers`, `httpx2`, `ruff`, `mypy`.
+- Runtime dependencies only: `fastapi`, `uvicorn`, `sqlalchemy[asyncio]`, `psycopg[binary]`. Dev only: `pytest`, `pytest-asyncio`, `testcontainers`, `httpx2`, `ruff`, `mypy`.
 - JSON is camelCase in the envelope `{success:true,data}` or `{success:false,error:{code,message,details?}}`.
 - Never log or return input text, results, tickets, keys or provider error bodies. Log request ID, step, attempt, model, status and duration.
 - `.sql` files are multi-line with uppercase keywords, one column per line, like `backend/src/main/resources/db/migration/billing/V1__baseline.sql`.
@@ -29,7 +29,7 @@
 2. Vietnamese text: the worst-case cost counts UTF-8 bytes, not characters (Task 3).
 3. The same input with JSON keys in another order, or an uppercase UUID, is the same request, not `REQUEST_ID_REUSED` (Task 4).
 4. A run that lost its lease finishes late: it must not overwrite the newer run (Task 2).
-5. A binary or non-JSON first WebSocket frame closes with 4000, not a server error (Task 5).
+5. A provider failure message that quotes the learner's text never reaches the log or the response (Task 3).
 
 ---
 
@@ -41,7 +41,7 @@
 
 **Interfaces:**
 - Produces:
-  - `config.Settings`: frozen Pydantic model with `service_key: SecretStr`, `database_url: SecretStr`, `provider: Literal["fake"]`, `app_url: str`; `Settings.from_env(env: Mapping[str, str]) -> Settings` reads `AI_SERVICE_KEY`, `AI_DATABASE_URL`, `AI_PROVIDER`, `APP_URL`.
+  - `config.Settings`: frozen Pydantic model with `service_key: SecretStr`, `database_url: SecretStr`, `provider: Literal["fake"]`; `Settings.from_env(env: Mapping[str, str]) -> Settings` reads `AI_SERVICE_KEY`, `AI_DATABASE_URL`, `AI_PROVIDER`.
   - `api.ApiError(status: int, code: str, message: str, details: dict | None = None, retry_after: int | None = None)`, an exception rendered as the error envelope.
   - `api.internal_router: APIRouter`, prefix `/internal/v1`, whose dependency checks the bearer key.
   - `main.create_app(settings: Settings) -> FastAPI`, and `main.app() -> FastAPI` as the uvicorn factory.
@@ -164,39 +164,15 @@
 - [ ] **Step 6: Run `uv run pytest`.** Expected: PASS.
 - [ ] **Step 7: Commit** `feat(ai): expose the smoke operation and cost totals over internal REST (BAND-16)`.
 
-### Task 5: WebSocket shell
-
-**Files:**
-- Create: `ai-service/src/bandup_ai/live.py`
-- Modify: `ai-service/src/bandup_ai/main.py`
-- Test: `ai-service/tests/test_live.py`
-
-**Interfaces:**
-- Produces: `LiveSession(session_id: UUID, user_id: UUID)`; `TicketVerifier = Callable[[str], Awaitable[LiveSession | None]]`; `async deny_all(ticket: str) -> None`; `live_router(app_url: str, verify: TicketVerifier, first_frame_timeout: float = 5) -> APIRouter`. `create_app` takes `verify_ticket: TicketVerifier = deny_all`.
-
-- [ ] **Step 1: Write failing tests**, with a verifier that accepts only `"good"`.
-  - Missing or foreign `Origin`: rejected before accept, verifier not called.
-  - Missing subprotocol `bandup.speaking.v1`: rejected before accept.
-  - `{"type":"session.start","ticket":"good"}`: receives `{"type":"session.ready"}` and the agreed subprotocol.
-  - Ticket `"bad"`, and any ticket with the default verifier: close 4002.
-  - Binary frame, invalid JSON, a JSON array, another `type`, a missing ticket and a 5 KiB frame: close 4000 each.
-  - No frame within a 0.05 s timeout: close 4000.
-  - Verifier raises: close 1011, and the ticket is not in `caplog.text`.
-  - Any frame after `session.ready`: close 4000.
-- [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Compare `Origin` exactly with `app_url`. Validate the frame with a strict Pydantic model. A client that leaves early ends the handler quietly.
-- [ ] **Step 4: Run `uv run pytest`.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat(ai): authenticate speaking sockets with a first-frame ticket (BAND-16)`.
-
-### Task 6: Container, Compose, smoke and CI
+### Task 5: Container, Compose, smoke and CI
 
 **Files:**
 - Create: `ai-service/Dockerfile`, `.dockerignore`, `tests/smoke.sh`, `README.md`
 - Modify: `compose.yml`, `.env.example`, `.github/workflows/ci.yml`
 
 - [ ] **Step 1: Write `tests/smoke.sh`**, modelled on `auth/tests/stack.sh`: random project name, volume and image tag, random secrets, `--env-file /dev/null`, `trap` cleanup, and the same `REGISTRY`, `BACKEND_TAG` and `FRONTEND_TAG` exports. Find free ports with `python3`, since this CI job has no Bun. It runs `docker compose up --build --wait ai-service`, then with `curl` asserts: no key 401; smoke 200; the same request again 200; `/internal/v1/costs` shows `calls` 1. Run it. Expected: FAIL, no such service.
-- [ ] **Step 2: Write the `Dockerfile`.** Build and runtime stages both use `python:3.14-slim`, so the venv's interpreter path matches; `COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv` in the build stage only, then `uv sync --locked --no-dev --no-editable`. Pin both images by digest; copy `.venv` and `migrations/`; numeric non-root user; healthcheck on `/readyz` using Python's `urllib`. Command: `uvicorn bandup_ai.main:app --factory --host 0.0.0.0 --port 8000 --ws-ping-interval 25 --ws-ping-timeout 60 --ws-max-size 65536 --timeout-graceful-shutdown 25`.
-- [ ] **Step 3: Extend `compose.yml`.** `ai-migrate` (build `./ai-service`, image `bandup-ai:${AI_IMAGE_TAG:-local}`, runs `python -m bandup_ai.migrate`, healthcheck disabled, after `provision` completes) and `ai-service` (same image, after `ai-migrate`, port `127.0.0.1:${AI_PORT:-8000}:8000`, `stop_grace_period: 30s`). Environment: `AI_DATABASE_URL: postgresql+psycopg://bandup_app:${APP_DB_PASSWORD}@postgres:5432/${PG_DB}`, `AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}`, `AI_PROVIDER: fake`, `APP_URL` as in `auth`. Add `AI_SERVICE_KEY=` to `.env.example` and change "Five" to "Six". `migrate.py` strips the `+psycopg` suffix.
+- [ ] **Step 2: Write the `Dockerfile`.** Build and runtime stages both use `python:3.14-slim`, so the venv's interpreter path matches; `COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv` in the build stage only, then `uv sync --locked --no-dev --no-editable`. Pin both images by digest; copy `.venv` and `migrations/`; numeric non-root user; healthcheck on `/readyz` using Python's `urllib`. Command: `uvicorn bandup_ai.main:app --factory --host 0.0.0.0 --port 8000 --timeout-graceful-shutdown 25`.
+- [ ] **Step 3: Extend `compose.yml`.** `ai-migrate` (build `./ai-service`, image `bandup-ai:${AI_IMAGE_TAG:-local}`, runs `python -m bandup_ai.migrate`, healthcheck disabled, after `provision` completes) and `ai-service` (same image, after `ai-migrate`, port `127.0.0.1:${AI_PORT:-8000}:8000`, `stop_grace_period: 30s`). Environment: `AI_DATABASE_URL: postgresql+psycopg://bandup_app:${APP_DB_PASSWORD}@postgres:5432/${PG_DB}`, `AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}`, `AI_PROVIDER: fake`. Add `AI_SERVICE_KEY=` to `.env.example` and change "Five" to "Six". `migrate.py` strips the `+psycopg` suffix.
 - [ ] **Step 4: Run `sh ai-service/tests/smoke.sh` from the root.** Expected: exit 0 and no container or volume left. Then add a random `AI_SERVICE_KEY`, `AI_PORT=31606` and a worktree image tag to the ignored `.env` without printing them, and run `docker compose up -d --wait ai-service`. Expected: healthy.
 - [ ] **Step 5: Add the CI job.** In `changes`: output `ai`, set by `ai-service/*`, and by `auth/provision.sql` and `compose.yml` in addition to `auth`, and by the workflow file. The `case` stops at the first match, so those two paths need their own lines above `auth/*|compose.yml`. Job `ai`: checkout, `astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2` with uv 0.14.0 and its cache, `uv sync --locked`, ruff check, ruff format check, mypy, pytest, `smoke.sh`. Add `ai` to `checks.needs` with `AI` and `EXPECTED_AI`, like the other jobs.
 - [ ] **Step 6: Verify the shared pieces.** From `backend/`: `sh mvnw -B package -DskipTests`; from `auth/`: `bun run test:cross`. Expected: PASS with no ai-service started. Run Trivy as CI does (`fs --offline-scan --scanners secret,misconfig .`). Expected: 0 findings.
@@ -204,14 +180,14 @@
 - [ ] **Step 8: Write `README.md`** in English: purpose, local run, variables, how to add a use case, how to add a price, error table link, what is fake.
 - [ ] **Step 9: Commit** as `build(ai): add the container image and Compose services (BAND-16)` and `ci: test the AI service and run its free smoke test (BAND-16)`.
 
-### Task 7: Decisions, documentation and legacy removal
+### Task 6: Decisions, documentation and legacy removal
 
 **Files:**
-- Modify: `docs/adr/005-ai.md`, `002-session.md` (D7), `010-vps.md`, `docs/adr/README.md`, `docs/architecture/database.md`, `auth/README.md`, `README.md`, the spec's status line
+- Modify: `docs/adr/005-ai.md`, `010-vps.md`, `docs/adr/README.md`, `docs/architecture/database.md`, `auth/README.md`, `README.md`, the spec's status line
 - Delete: `ai-services/`
 
-- [ ] **Step 1: Update the decisions** with the owner's answers and the approval date. ADR-005 to Accepted: a timed-out call counts at its maximum cost and may be retried up to 6 paid calls; results are kept 7 days; STT and TTS interfaces arrive with BAND-24. D7 to Accepted. ADR-010: one `bandup_app` role, per the 2026-12-22 decision.
+- [ ] **Step 1: Update the decisions** with the owner's answers and the approval date. ADR-005 to Accepted: a timed-out call counts at its maximum cost and may be retried up to 6 paid calls; results are kept 7 days; STT and TTS interfaces arrive with BAND-24. ADR-010: one `bandup_app` role, per the 2026-12-22 decision.
 - [ ] **Step 2: Update `database.md`**: replace both "not designed" lines with the three `ai_cost` tables and their migration command; the 63-table count is unchanged. Add `ai_cost` where `database.md` and `auth/README.md` describe what `provision.sql` creates. Commit steps 1 and 2 as `docs(ai): accept ADR-005 and describe the cost ledger (BAND-16)`.
 - [ ] **Step 3: Delete `ai-services/`** after `smoke.sh` passes, replace its row in the root `README.md` with `ai-service/`, and run `git grep -n 'ai-services'`. Expected: only historical docs under `docs/`. Commit `chore: remove the v1 ai-services prototype (BAND-16)`.
 - [ ] **Step 4: Final check.** Merge the latest `origin/main`, resolve `compose.yml`, `ci.yml` and `README.md`, then rerun the Global Constraints checks, `smoke.sh`, `test:cross` and gitleaks on the branch. Check relative links in changed docs.
-- [ ] **Step 5: Hand off.** When the owner asks: push, open one English PR with evidence, limits and memory figures, move BAND-16 to In Review and comment. Note for BAND-24: the REST contract, client timeout above the use case deadline, `verify_ticket`, the 60-second recheck and the `/ws/speaking` proxy route.
+- [ ] **Step 5: Hand off.** When the owner asks: push, open one English PR with evidence, limits and memory figures, move BAND-16 to In Review and comment. Note for BAND-24: the REST contract, client timeout above the use case deadline, and the whole speaking WebSocket with D7.

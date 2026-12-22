@@ -1,6 +1,6 @@
 # BAND-16 — Dựng ai-service, provider và sổ chi phí
 
-Trạng thái: **chờ owner duyệt Q1–Q9** · 2026-12-22 · Task: BAND-16 · Phụ thuộc: BAND-4, BAND-11, BAND-12 (xong) · Mở khoá: BAND-21, BAND-24
+Trạng thái: **owner đã duyệt** (2026-12-22): Q3 dời WebSocket sang BAND-24, các câu khác theo đề xuất · 2026-12-22 · Task: BAND-16 · Phụ thuộc: BAND-4, BAND-11, BAND-12 (xong) · Mở khoá: BAND-21, BAND-24
 
 ## Mục đích
 
@@ -13,22 +13,22 @@ Mọi lần gọi AI của BandUp đi qua một service Python. Service này đ�
 3. **Bộ chạy operation**: chống trùng, thử lại, chuyển provider dự phòng, giới hạn thời gian và số lần.
 4. **Sổ chi phí** trong schema `ai_cost`, migration riêng, API đọc tổng.
 5. **Provider giả** cho LLM.
-6. **Vỏ WebSocket** `/ws/speaking`: kiểm Origin và vé ở frame đầu (Q3).
-7. **Compose, CI, smoke** không tốn phí. **Bảng đối chiếu** `ai-services/` rồi xoá thư mục đó (Q7).
+6. **Compose, CI, smoke** không tốn phí. **Bảng đối chiếu** `ai-services/` rồi xoá thư mục đó (Q7).
 
 ## Ngoài phạm vi
 
-- Adapter Foundry, Azure Speech và khoá thật. **Hiện chưa có task Kaneo nào làm phần này** (BAND-24 cũng ghi "provider giả"), xem Q8.
+- Adapter Foundry, Azure Speech và khoá thật. Có task Kaneo riêng (Q8).
 - Prompt, rubric, chấm Viết/Nói, OCR, sinh đề. Mỗi tính năng thêm endpoint của nó.
 - Interface STT và TTS. Viết khi BAND-24 có luồng gọi thật để biết hình dạng. Sổ chi phí đã chứa được giây và ký tự.
-- Client Java trong `infrastructure/ai`, API đổi vé ở Spring, giao thức lượt nói, kiểm lại phiên mỗi 60 giây, route công khai `/ws/speaking` ở proxy (BAND-24).
+- Client Java trong `infrastructure/ai` (BAND-24).
+- WebSocket `/ws/speaking`, vé phòng nói và D7 của ADR-002 (BAND-24, Q3).
 - Cảnh báo ngưỡng chi phí tháng. Chưa có chi phí thật. Làm cùng adapter thật.
 - Ngắt mạch (circuit breaker), Redis, metrics. JobRunr đã giãn cách các lần thử lại.
 - Đưa image lên GHCR và VPS (sau BAND-31).
 
 ## Không được làm
 
-Ghi prompt, bài viết, kết quả, vé hay khoá vào log. Gọi provider khi chưa ghi được sổ. Bịa điểm hay kết quả khi AI trả sai dạng. Mở `/internal/*` ra ngoài. Khởi động bằng provider giả khi không ai yêu cầu (`AI_PROVIDER` bắt buộc, không có mặc định).
+Ghi prompt, bài viết, kết quả hay khoá vào log. Gọi provider khi chưa ghi được sổ. Bịa điểm hay kết quả khi AI trả sai dạng. Mở `/internal/*` ra ngoài. Khởi động bằng provider giả khi không ai yêu cầu (`AI_PROVIDER` bắt buộc, không có mặc định).
 
 ## Cơ chế
 
@@ -149,7 +149,6 @@ Xác thực bằng `Authorization: Bearer <AI_SERVICE_KEY>`, tối thiểu 32 k�
 | `POST /internal/v1/smoke` | `{requestId, userId, input:{text}}` → `{requestId, provider, model, result:{text}}`. Chỉ có khi `AI_PROVIDER=fake` |
 | `GET /internal/v1/costs?from=&to=` | Tổng theo feature, provider, model trong `[from, to)` UTC: `calls`, `cost`, `unconfirmedCost`, `currency` |
 | `GET /healthz`, `GET /readyz` | Không cần khoá. `readyz` kiểm DB |
-| `WS /ws/speaking` | Xem dưới |
 
 Mỗi use case sau này có endpoint kiểu riêng (ví dụ `/internal/v1/writing-gradings`) và dùng chung bộ chạy operation. Không có endpoint nhận prompt tự do: prompt thuộc về ai-service.
 
@@ -163,8 +162,6 @@ Mỗi use case sau này có endpoint kiểu riêng (ví dụ `/internal/v1/writi
 | 422 | `AI_FAILED`, `details.reason` = `REJECTED` hoặc `ATTEMPTS_EXHAUSTED` | Dừng, ghi lỗi, cho chạy lại bằng ID mới |
 | 503 | `OPERATION_IN_PROGRESS`, `AI_UNAVAILABLE`, `LEDGER_UNAVAILABLE` | Ném lỗi để thử lại |
 
-**WebSocket.** Subprotocol `bandup.speaking.v1`. Origin khác `APP_URL` bị từ chối trước khi nâng cấp (HTTP 403). Frame đầu phải tới trong 5 giây, tối đa 4 KiB, dạng `{"type":"session.start","ticket":"..."}`. Vé hợp lệ nhận `{"type":"session.ready"}`. Đóng bằng `4000` khi sai giao thức hoặc quá giờ, `4002` khi vé không hợp lệ, `1011` khi không kiểm được vé. Bộ kiểm vé là một hàm truyền vào. **Bản chạy thật từ chối mọi vé** cho tới khi BAND-24 nối với Spring. Sau `session.ready` chưa nhận gì: frame tiếp theo đóng `4000`. Ping mỗi 25 giây.
-
 ## Cấu trúc
 
 ```
@@ -175,7 +172,6 @@ ai-service/
     main.py          tạo app, nối các phần, vòng xoá kết quả cũ
     config.py        đọc và kiểm biến môi trường
     api.py           REST, khoá service, phong bì lỗi
-    live.py          vỏ WebSocket
     operations.py    bộ chạy operation
     providers.py     interface LLM, loại lỗi, provider giả
     ledger.py        ba entity và mọi truy vấn sổ
@@ -183,7 +179,7 @@ ai-service/
   tests/             pytest với Postgres 18 thật, smoke.sh
 ```
 
-Thư viện chạy: `fastapi`, `uvicorn`, `websockets`, `sqlalchemy[asyncio]`, `psycopg[binary]`. Thư viện dev: `pytest`, `pytest-asyncio`, `testcontainers`, `httpx2`, `ruff`, `mypy`. Truy vấn sổ dùng SQLAlchemy ORM (Q6).
+Thư viện chạy: `fastapi`, `uvicorn`, `sqlalchemy[asyncio]`, `psycopg[binary]`. Thư viện dev: `pytest`, `pytest-asyncio`, `testcontainers`, `httpx2`, `ruff`, `mypy`. Truy vấn sổ dùng SQLAlchemy ORM (Q6).
 
 Sửa ngoài thư mục mới: `auth/provision.sql` (thêm schema `ai_cost`), `compose.yml`, `.env.example`, `ci.yml`, README, ADR-005, ADR-010, `database.md`. `proxy` và `backend` không phụ thuộc ai-service, nên `auth/tests/stack.sh` không đổi.
 
@@ -209,7 +205,7 @@ Bản cũ đọc lại được bằng `git show 4346872:ai-services/...`. Lý d
 - **Lỗi 422 mặc định của FastAPI chép lại nguyên giá trị người gửi** (thử bằng một bài viết giả, bài viết nằm trong response). Phải thay handler này.
 - `TestClient` của Starlette báo `httpx` đã lỗi thời và yêu cầu `httpx2`; dùng `httpx2` thì chạy.
 
-Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres thật, WebSocket qua proxy, bộ nhớ của container.
+Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres thật, bộ nhớ của container.
 
 ## Kiểm thử
 
@@ -219,7 +215,7 @@ Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres th�
 | Kaneo: fallback | Model đầu trả 429, model hai trả kết quả: 200, hai dòng attempt, dòng đầu phí 0 |
 | Kaneo: timeout | Model đầu treo: attempt `UNKNOWN`, tổng chi phí tính phí trần, model hai được gọi |
 | Kaneo: request trùng | Gọi lại sau khi xong: provider được gọi đúng một lần. Hai request cùng lúc: một 200, một 503. Cùng ID khác nội dung: 409 |
-| Kaneo: thiếu xác thực | Thiếu hoặc sai khoá: 401. WebSocket sai Origin, thiếu vé, sai vé: bị đóng |
+| Kaneo: thiếu xác thực | Thiếu hoặc sai khoá: 401 ở mọi route `/internal/*` |
 | Kaneo: ledger lỗi | Sổ hỏng trước khi gọi: 503 và provider không được gọi. Hỏng sau khi gọi: 503, attempt vẫn tính phí trần |
 | Kaneo: bảng đối chiếu legacy | Mục trên |
 | Process chết giữa chừng | Operation hết hạn giữ được chạy tiếp, attempt cũ thành `UNKNOWN` |
@@ -236,7 +232,7 @@ Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres th�
 
 ## Bàn giao
 
-- **BAND-24:** bảng mã lỗi ở trên, timeout client dài hơn tổng thời gian use case, nối `verify_ticket` với API đổi vé của Spring, kiểm lại phiên mỗi 60 giây, route công khai `/ws/speaking` ở proxy, interface STT và TTS.
+- **BAND-24:** bảng mã lỗi ở trên, timeout client dài hơn tổng thời gian use case, toàn bộ WebSocket phòng nói (kiểm Origin, vé ở frame đầu, kiểm lại phiên, route ở proxy), interface STT và TTS.
 - **BAND-31:** thêm image `ai-service`, chạy `python -m bandup_ai.migrate` trước khi khởi động.
 - **BAND-32:** tạo schema `ai_cost` trên `core_postgres18`, nginx không bao giờ đưa `/internal/*` tới ai-service, đặt giới hạn bộ nhớ theo số đo ở task này.
 
@@ -249,14 +245,16 @@ Chưa thử: chống trùng khi hai request tới cùng lúc trên Postgres th�
 - Giới hạn 6 lần gọi có thể tốn tiền, thời gian giữ thêm 30 giây.
 - Dòng giá của provider giả nằm luôn trong migration đầu, giá khác 0 để test được phép tính.
 
-## Cần owner quyết
+## Owner đã quyết (2026-12-22)
+
+Q2, Q3, Q8 duyệt riêng từng câu. Các câu còn lại theo đề xuất.
 
 - **Q1. Duyệt ADR-005 (D1, D3, D4)** với FastAPI, thư mục `ai-service/` và sổ do ai-service giữ. Đề xuất: duyệt, kèm sửa câu về timeout theo Q2.
 - **Q2. Timeout chưa rõ phí.** Đề xuất tính phí trần rồi cho gọi lại ngay, tối đa 6 lần. Phương án khác là treo operation tới khi có người đối soát, đúng chữ ADR hơn nhưng một lần timeout làm bài chấm đứng lại.
-- **Q3. WebSocket làm tới đâu, và D7.** Đề xuất duyệt D7 (vé một lần) và chỉ làm vỏ ở task này, từ chối mọi vé. Phương án khác: chuyển hẳn WSS sang BAND-24. Khi đó bỏ Task 5 của plan.
+- **Q3. WebSocket.** Dời hẳn sang BAND-24. Spring chưa cấp được vé, nên làm bây giờ chỉ có một socket từ chối mọi người. D7 quyết ở BAND-24.
 - **Q4. Sổ lỗi thì chặn cuộc gọi mới.** ADR ghi chặn, còn audit (mẫu RoleCue) khuyên sổ không bao giờ làm hỏng cuộc gọi. Đề xuất theo ADR: job tự thử lại nên chỉ chậm, đổi lại không có chi phí nào thoát sổ.
 - **Q5. Giữ kết quả 7 ngày** để job chạy lại không trả tiền lần nữa. Dài hơn thì an toàn cho chạy lại, ngắn hơn thì ít lưu nội dung học viên.
 - **Q6. Truy vấn sổ bằng SQLAlchemy ORM, migration bằng file SQL.** Đề xuất vậy vì giống cặp JPA và Flyway ở backend. SQL tay qua psycopg ít thư viện hơn.
 - **Q7. Xoá `ai-services/` ngay trong PR này**, ở commit cuối sau khi smoke xanh. Phương án khác là chỉ giao bảng đối chiếu rồi xoá sau.
-- **Q8. Tạo task mới cho adapter Foundry và Azure Speech** kèm cảnh báo ngưỡng tháng. Đề xuất có, đặt sau BAND-16 và trước khi bật chấm thật. Tôi chưa tạo gì trên Kaneo.
+- **Q8. Task riêng cho adapter Foundry và Azure Speech** kèm cảnh báo ngưỡng tháng, đặt sau BAND-16 và trước khi bật chấm thật.
 - **Q9. Role DB.** Ngày 22/12 bạn chọn một role `bandup_app` cho Spring và auth, còn ADR-010 ghi role riêng theo service. ai-service khác hai service kia ở chỗ sẽ nhận dữ liệu qua socket công khai. Đề xuất vẫn dùng chung cho nhất quán, xem lại trước khi mở socket ở BAND-24. Phương án khác: role `bandup_ai` chỉ sở hữu `ai_cost`, thêm một mật khẩu và vài dòng trong `provision.sql`.
