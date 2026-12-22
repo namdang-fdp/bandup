@@ -1,10 +1,10 @@
-# release: run-59 sha-e7b53c927e2d8cddefd99fb06463964390ba9067
+# release: run-63 sha-dd43da8cbd96b4662c9d0969e4a7c4cc495064a1
 # The release bot rewrites the line above and every image digest. See README.md.
 
 services:
   # Service names double as DNS names on the shared network, hence the prefix.
   bandup-migrate:
-    image: ghcr.io/namdang-fdp/bandup-auth@sha256:1401aef78d39c20f45e8bad8997bc2561018403a8600074b56d72c0ff72ceef6
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:4648f8fb0115afbc0e03261f31615ec03ceb55982c33404c2b7ae51a1ccc711a
     command: ["bun", "dist/migrate.js"]
     environment:
       BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
@@ -15,7 +15,7 @@ services:
     restart: "no"
 
   bandup-auth:
-    image: ghcr.io/namdang-fdp/bandup-auth@sha256:1401aef78d39c20f45e8bad8997bc2561018403a8600074b56d72c0ff72ceef6
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:4648f8fb0115afbc0e03261f31615ec03ceb55982c33404c2b7ae51a1ccc711a
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
@@ -37,7 +37,7 @@ services:
     restart: unless-stopped
 
   bandup-backend:
-    image: ghcr.io/namdang-fdp/bandup-backend@sha256:0b4cecb7b2988ef021cf69bbaf0b4a75f6bdd131b94793f3e8927406a5dcde5f
+    image: ghcr.io/namdang-fdp/bandup-backend@sha256:4e7f54029f615288e1ce52ecb7204ee97f09b26c3d025b64afb1058abc8d1db9
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_UPSTREAM_URL: http://bandup-auth:3001
@@ -61,7 +61,7 @@ services:
     restart: unless-stopped
 
   bandup-frontend:
-    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:a1abea4e7e52fc4855a1ace6b0620d05cddf33499ba5600022aa3be3703af004
+    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:710f5ebd292a43421b76ccd45ca622c2c644829b1e9ba6b2eb94dd97eab78e38
     networks: [infrastructure]
     depends_on:
       bandup-backend:
