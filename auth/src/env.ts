@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { Config } from "./auth";
 export function config(env: Record<string, string | undefined>): Config {
   const origin = z
-    .enum(["http://localhost:3000", "https://bandup.dorriss.com"])
+    .string()
+    .regex(/^(http:\/\/localhost:\d{4,5}|https:\/\/bandup\.dorriss\.com)$/)
     .parse(env.APP_URL);
   const secret = z.string().min(32).parse(env.BETTER_AUTH_SECRET);
   const serviceKey = z.string().min(32).parse(env.AUTH_SERVICE_KEY);

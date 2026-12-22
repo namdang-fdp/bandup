@@ -11,7 +11,21 @@ const env = {
 it("rejects partial credentials and ambiguous origins", () => {
   expect(config(env).retention).toBe(90);
   expect(() => config({ ...env, FACEBOOK_CLIENT_ID: "incomplete" })).toThrow();
-  expect(() => config({ ...env, APP_URL: "https://example.com" })).toThrow();
+  const origins = ["http://localhost:31904", "https://bandup.dorriss.com"];
+  for (const APP_URL of origins)
+    expect(config({ ...env, APP_URL }).origin).toBe(APP_URL);
+  for (const APP_URL of [
+    "https://example.com",
+    "https://bandup.dorriss.com.example.com",
+    "https://bandup.dorriss.com:3000",
+    "http://bandup.dorriss.com",
+    "http://localhost",
+    "http://localhost:3000/",
+    "http://localhost:3000@example.com",
+    "http://localhost.example.com:3000",
+    "http://localhost:3000\nhttps://example.com",
+  ])
+    expect(() => config({ ...env, APP_URL })).toThrow();
 });
 it("renders both locales and escapes HTML", async () => {
   expect(

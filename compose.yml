@@ -51,7 +51,7 @@ services:
     environment:
       <<: *auth-db
       AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
-      APP_URL: http://localhost:3000
+      APP_URL: http://localhost:${PROXY_PORT:-3000}
       MAILPIT_HOST: mailpit
     depends_on:
       migrate:
@@ -67,7 +67,7 @@ services:
   proxy:
     image: caddy:2.10.2-alpine
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${PROXY_PORT:-3000}:3000"
     volumes:
       - ./auth/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
@@ -100,7 +100,7 @@ services:
       BANDUP_DB_PASSWORD: ${APP_DB_PASSWORD}
       AUTH_UPSTREAM_URL: http://auth:3001
       AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
-      APP_URL: http://localhost:3000
+      APP_URL: http://localhost:${PROXY_PORT:-3000}
     depends_on:
       provision:
         condition: service_completed_successfully
