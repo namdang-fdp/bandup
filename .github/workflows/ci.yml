@@ -109,7 +109,15 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run check-types
+      - run: bun run test
+      - name: Cache the Next.js build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: frontend/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('frontend/bun.lock') }}-${{ hashFiles('frontend/src/**', 'frontend/*.ts', 'frontend/*.json') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('frontend/bun.lock') }}-
       - run: bun run build
+      - run: bun run test:smoke
 
   auth:
     needs: changes

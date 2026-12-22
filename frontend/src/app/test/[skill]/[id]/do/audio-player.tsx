@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeHtml } from '@/components/safe-html';
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -38,6 +39,13 @@ export default function AudioPlayer({
     const [volume, setVolume] = useState(1);
     const [isMuted, setIsMuted] = useState(false);
     const [hasStarted, setHasStarted] = useState(false);
+    const [shownSection, setShownSection] = useState(currentSection);
+
+    if (shownSection !== currentSection) {
+        setShownSection(currentSection);
+        setCurrentTime(0);
+        setIsPlaying(false);
+    }
 
     const currentSectionData = sections.find((s) => s.id === currentSection);
 
@@ -91,8 +99,6 @@ export default function AudioPlayer({
     }, [volume, isMuted]);
 
     useEffect(() => {
-        setCurrentTime(0);
-        setIsPlaying(false);
         if (audioRef.current) {
             audioRef.current.currentTime = 0;
         }
@@ -282,11 +288,9 @@ export default function AudioPlayer({
                     </CardHeader>
                     <CardContent className="h-[calc(100%-80px)] p-0">
                         <ScrollArea className="h-full">
-                            <div
+                            <SafeHtml
                                 className="prose prose-sm dark:prose-invert max-w-none p-6"
-                                dangerouslySetInnerHTML={{
-                                    __html: htmlContent,
-                                }}
+                                html={htmlContent}
                             />
                         </ScrollArea>
                     </CardContent>

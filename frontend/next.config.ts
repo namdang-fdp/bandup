@@ -2,6 +2,9 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
     output: 'standalone',
+    // Agent rules live in the root AGENTS.md; do not generate another file here.
+    agentRules: false,
+    experimental: { agentUpgrade: false },
     images: {
         remotePatterns: [
             {
@@ -29,7 +32,7 @@ const nextConfig: NextConfig = {
                 hostname: 'd3s4wd2jidlo5b.cloudfront.net',
             },
         ],
-        domains: ['d3s4wd2jidlo5b.cloudfront.net', 'api.microlink.io'],
+        qualities: [75, 85, 90, 100],
     },
 };
 

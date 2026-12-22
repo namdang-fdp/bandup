@@ -1,5 +1,6 @@
 'use client';
 
+import { SafeHtml } from '@/components/safe-html';
 import { useEffect, useMemo, useState } from 'react';
 import { comments } from '../../../../constants/sample-data';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -232,11 +233,9 @@ export default function BlogPostPage() {
                         />
                     </div>
                 )}
-                <div
+                <SafeHtml
                     className="text-foreground max-w-none leading-relaxed [&_h1]:mb-4 [&_h1]:text-3xl [&_h1]:font-bold [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-bold [&_ol]:ml-6 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:ml-6 [&_ul]:list-disc"
-                    dangerouslySetInnerHTML={{
-                        __html: blogPost?.content || '',
-                    }}
+                    html={blogPost?.content || ''}
                 />{' '}
             </article>
             <div className="mx-auto max-w-4xl">
