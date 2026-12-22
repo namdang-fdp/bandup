@@ -12,7 +12,7 @@
 | [006](006-storage.md) | MinIO và nguồn dữ liệu | Đã duyệt (BAND-15), D5 chờ duyệt |
 | [007](007-locale.md) | i18n | F1: phần hồ sơ đã duyệt tại BAND-19, cookie và SSR chờ duyệt |
 | [008](008-events.md) | Sự kiện làm bài | Thu thập và tính lại |
-| [009](009-delivery.md) | CI và GitOps | D2, D6, D8 |
+| [009](009-delivery.md) | CI và GitOps | D2 đã duyệt (BAND-31), D8 đã xong (BAND-8), D6 chờ duyệt |
 | [010](010-vps.md) | VPS chung | Cách ly và đo tải |
 | [011](011-web.md) | Next.js và API | F2, F8 đã duyệt (BAND-17), F3–F7 chờ duyệt |
 | [012](012-port.md) | Hướng B đã chốt | Điều kiện chuyển |
