@@ -12,7 +12,8 @@ const command = z.object({
   reason: z.enum(["security", "lost_factor", "policy", "owner_request"]),
   proof: z.string().min(1),
 });
-// BAND-19 supplies a service-authenticated, single-use authorization verifier.
+// Waits for a task that supplies a service-authenticated, single-use authorization verifier
+// (deferred in the BAND-19 spec, Q5).
 // Deliberately not registered with the HTTP router.
 type Verify = (request: z.infer<typeof command>) => Promise<{
   adminId: string;

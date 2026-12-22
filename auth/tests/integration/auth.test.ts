@@ -277,6 +277,32 @@ it("reports MFA only to the service caller and never leaks the secret", async ()
     Date.parse(before.session.createdAt) - 13 * 3600000,
   );
 });
+it("does not vouch for a session revoked while it is being read", async () => {
+  const { email, cookie } = await signup();
+  const { vi } = await import("vitest");
+  const query = db.query.bind(db) as (...args: unknown[]) => Promise<unknown>;
+  // Another device enables MFA between session validation and the account check.
+  const spy = vi.spyOn(db, "query").mockImplementation((async (
+    ...args: unknown[]
+  ) => {
+    if (String(args[0]).includes("reset_factor")) {
+      const own = 'select id from "user" where email=$1';
+      await query(`delete from session where "userId"=(${own})`, [email]);
+      await query(`update "user" set factor='x' where id=(${own})`, [email]);
+    }
+    return query(...args);
+  }) as never);
+  try {
+    const res = await app(
+      new Request(origin + "/api/auth/get-session?disableCookieCache=true", {
+        headers: { cookie, "x-auth-service": config.serviceKey },
+      }),
+    );
+    expect(await res.json()).toBeNull();
+  } finally {
+    spy.mockRestore();
+  }
+});
 it("keeps the user id on double confirmation and revokes all sessions", async () => {
   const { email, password, cookie } = await signup();
   const next = randomUUID() + "@example.test";

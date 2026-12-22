@@ -101,7 +101,7 @@ export function gateway(
         out.append("Set-Cookie", cookie);
       const session = res.ok
         ? ((await res.json()) as {
-            session: { token?: string; userId: string };
+            session: { id: string; token?: string; userId: string };
             user: { id: string };
           } | null)
         : null;
@@ -109,13 +109,14 @@ export function gateway(
         delete session.session.token;
         const status = (
           await pool.query(
-            'select locked,reset_factor,factor is not null as mfa from "user" where id=$1',
-            [session.user.id],
+            'select locked,reset_factor,factor is not null as mfa from "user" u where id=$1 and exists(select 1 from session s where s.id=$2 and s."userId"=u.id)',
+            [session.user.id, session.session.id],
           )
         ).rows[0];
         if (!status || status.locked || status.reset_factor)
           return Response.json(null, { headers: out });
-        // An account with a factor only holds sessions that passed it, so this speaks for the session.
+        // An account with a factor only holds sessions that passed it, so this speaks for the
+        // session. The query above rereads the session: enabling MFA may just have revoked it.
         if (headers.has("x-auth-service"))
           return Response.json(
             { ...session, mfa: status.mfa },
