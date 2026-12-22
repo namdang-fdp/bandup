@@ -146,6 +146,32 @@ services:
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
 
+  ai-migrate:
+    build: ./ai-service
+    image: bandup-ai:${AI_IMAGE_TAG:-local}
+    command: ["python", "-m", "bandup_ai.migrate"]
+    healthcheck:
+      disable: true
+    environment: &ai-db
+      AI_DATABASE_URL: postgresql+psycopg://bandup_app:${APP_DB_PASSWORD}@postgres:5432/${PG_DB}
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+
+  # Internal only: never route /internal/* here from a proxy.
+  ai-service:
+    image: bandup-ai:${AI_IMAGE_TAG:-local}
+    environment:
+      <<: *ai-db
+      AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}
+      AI_PROVIDER: fake
+    depends_on:
+      ai-migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    ports:
+      - "127.0.0.1:${AI_PORT:-8000}:8000"
+
   frontend:
     image: ${REGISTRY}/band-up-frontend:${FRONTEND_TAG}
 
