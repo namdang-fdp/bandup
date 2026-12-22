@@ -9,17 +9,10 @@ export default defineConfig([
   {
     rules: {
       "react/no-danger": "error",
-      // New in eslint-config-next 16. Legacy screens still break these; restore
-      // the default errors as the screens are replaced.
-      "react-hooks/immutability": "warn",
-      "react-hooks/preserve-manual-memoization": "warn",
-      "react-hooks/purity": "warn",
-      "react-hooks/refs": "warn",
-      "react-hooks/set-state-in-effect": "warn",
     },
   },
   {
-    files: ["src/components/safe-html.tsx", "src/components/ui/chart.tsx"],
+    files: ["src/components/safe-html.tsx"],
     rules: { "react/no-danger": "off" },
   },
 ]);

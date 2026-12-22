@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
-import { sanitizeHtml } from './sanitize-html';
+import { sanitizeHtml } from '@/lib/sanitize-html';
 
 it.each([
     ['script', '<script>alert(1)</script>', ''],

@@ -3,7 +3,7 @@ import { act } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import { SafeHtml } from './safe-html';
+import { SafeHtml } from '@/components/safe-html';
 
 it('shows sanitized HTML after hydration without a mismatch', async () => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
