@@ -1,6 +1,6 @@
 # BAND-18 — Nối frontend với API, kiểu OpenAPI và song ngữ
 
-**Chờ owner duyệt Q1–Q5** · 22/12/2026 · [Kaneo BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda)
+**Owner đã duyệt Q1–Q5** · 22/12/2026 · [Kaneo BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda) · [Kế hoạch triển khai](../plans/2026-12-22-band-18-frontend-proxy-i18n.md)
 
 BAND-11, 13, 17, 19 và 38 đã Done. BAND-18 đang chặn BAND-36 (màn hình auth và hồ sơ) và BAND-30.
 
@@ -15,7 +15,7 @@ Frontend hiện chỉ có một trang chờ, chưa gọi API nào và chữ vi�
 
 **Ngoài phạm vi:** màn đăng nhập, đăng xuất, hồ sơ và chuyển hướng về trang đăng nhập (BAND-36), màn admin, deploy VPS (BAND-31, BAND-32).
 
-## Quyết định cần owner duyệt
+## Quyết định của owner
 
 | # | Câu hỏi | Đề xuất | Nếu chọn khác |
 |---|---|---|---|
