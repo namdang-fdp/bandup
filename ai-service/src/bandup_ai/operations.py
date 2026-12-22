@@ -204,9 +204,7 @@ class OperationRunner:
             return await self._run(use_case, request_id, user_id, payload)
         except LEDGER_DOWN as error:
             log.error("%s ledger unavailable: %s", request_id, type(error).__name__)
-            raise ApiError(
-                503, "LEDGER_UNAVAILABLE", "Cost ledger unavailable", retry_after=RETRY_AFTER
-            ) from None
+            raise ledger_unavailable() from None
         except InProgress as error:
             raise _in_progress(error.retry_after) from None
         except LeaseLost:
@@ -282,6 +280,10 @@ def _replay(replay: Replay) -> dict[str, Any]:
 
 def _failed(reason: str) -> ApiError:
     return ApiError(422, "AI_FAILED", "AI could not complete this request", {"reason": reason})
+
+
+def ledger_unavailable() -> ApiError:
+    return ApiError(503, "LEDGER_UNAVAILABLE", "Cost ledger unavailable", retry_after=RETRY_AFTER)
 
 
 def _in_progress(retry_after: int) -> ApiError:

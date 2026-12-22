@@ -23,6 +23,9 @@ def provisioned_url() -> Iterator[str]:
             "postgres:18", username="bootstrap", password=secrets.token_hex(16), dbname="bandup"
         )
         .with_env("APP_DB_PASSWORD", password)
+        # Throwaway data: keep it in memory and skip disk syncs.
+        .with_tmpfs_mount("/var/lib/postgresql")
+        .with_command("postgres -c fsync=off -c synchronous_commit=off")
         .with_volume_mapping(str(ROOT / "auth" / "provision.sql"), "/provision.sql", "ro")
     )
     with container:
