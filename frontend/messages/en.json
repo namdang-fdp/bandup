@@ -8,6 +8,24 @@
     "locale": {
         "label": "Interface language"
     },
+    "town": {
+        "title": "Hẻm Bậc Thang",
+        "loading": "Building the alley…",
+        "needMouse": "The alley needs a computer with a mouse and keyboard.",
+        "needWebgl": "This browser cannot draw the 3D scene. Update it or turn on hardware acceleration, then reload the page.",
+        "leave": "Back to home",
+        "enter": "Click to wander",
+        "sky": "Sky",
+        "moods": {
+            "morning": "Morning",
+            "noon": "Noon",
+            "dusk": "Dusk",
+            "night": "Night"
+        },
+        "mute": "Mute",
+        "unmute": "Unmute",
+        "keys": "<k>WASD</k> walk <k>Mouse</k> look <k>Shift</k> run <k>Space</k> jump <k>1–4</k> sky <k>M</k> sound <k>Esc</k> free the mouse"
+    },
     "errors": {
         "UNKNOWN": "Something went wrong. Please try again.",
         "NETWORK_ERROR": "Could not connect. Check your network and try again.",

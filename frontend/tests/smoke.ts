@@ -1,7 +1,7 @@
 // Requests every page of the built standalone server.
 // Run after `bun run build`, or set SMOKE_URL to test a running server.
 import { spawn } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
 import { dirname } from 'node:path';
 import en from '../messages/en.json';
@@ -13,6 +13,7 @@ type Check = {
     path: string;
     status: number;
     contains?: string[];
+    excludes?: string[];
     locale?: string;
 };
 
@@ -27,6 +28,18 @@ const routes = readdirSync(`${root}/src/app`, { recursive: true })
                 .replace(/\/\([^)]+\)/g, '')
                 .replace(/\[[^\]]+\]/g, 'x') || '/',
     );
+
+// The 3D code is large: only the pages that draw it may ask for it.
+const chunks = `${root}/.next/static/chunks`;
+const threeChunks = process.env.SMOKE_URL
+    ? []
+    : readdirSync(chunks).filter(
+          (file) =>
+              file.endsWith('.js') &&
+              readFileSync(`${chunks}/${file}`, 'utf8').includes(
+                  'WebGLRenderer',
+              ),
+      );
 
 const checks: Check[] = [
     ...routes.map((path) => ({ path, status: 200 })),
@@ -46,6 +59,13 @@ const checks: Check[] = [
         status: 200,
         locale: 'xx',
         contains: ['<html lang="vi"', vi.landing.status],
+    },
+    { path: '/', status: 200, excludes: threeChunks },
+    {
+        path: '/alley',
+        status: 200,
+        contains: [vi.town.title, 'content="noindex, nofollow"'],
+        excludes: threeChunks,
     },
     { path: '/does-not-exist', status: 404 },
 ];
@@ -75,7 +95,7 @@ async function waitUntilReady(base: string) {
 
 async function run(
     base: string,
-    { path, status, contains = [], locale }: Check,
+    { path, status, contains = [], excludes = [], locale }: Check,
 ) {
     try {
         const response = await fetch(base + path, {
@@ -87,7 +107,9 @@ async function run(
             return `${path}: expected ${status}, got ${response.status}`;
         }
         const missing = contains.filter((text) => !body.includes(text));
-        return missing.length && `${path}: missing ${missing.join(', ')}`;
+        if (missing.length) return `${path}: missing ${missing.join(', ')}`;
+        const extra = excludes.filter((text) => body.includes(text));
+        return extra.length && `${path}: must not have ${extra.join(', ')}`;
     } catch (error) {
         return `${path}: ${error}`;
     }
@@ -110,6 +132,9 @@ try {
     const results = await Promise.all(checks.map((check) => run(url, check)));
     const failures = results.filter(Boolean);
     if (!routes.length) failures.push('no routes found');
+    if (!process.env.SMOKE_URL && !threeChunks.length) {
+        failures.push('no 3D chunk found, so the size check proves nothing');
+    }
     failures.forEach((failure) => console.error(`FAIL ${failure}`));
     console.log(`${checks.length - failures.length}/${checks.length} passed`);
     process.exitCode = failures.length ? 1 : 0;
