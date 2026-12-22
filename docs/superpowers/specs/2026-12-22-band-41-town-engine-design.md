@@ -155,14 +155,18 @@ Chỉ để thử: viền giữa hai món, bóng đổ, đèn ban đêm, chữ c
 |---|---|---|
 | Spike | 16,6 / 17,2 / 17,6 ms | 53 / 50 / 46 |
 | Nền mới | 7,1 / 7,0 / 7,1 ms | 60 / 60 / 60 |
+| Nền mới, bật lại khử răng cưa 4x (đo riêng, ngay sau đó) | 16,7 / 16,4 / 16,4 ms | 51 / 54 / 54 |
+
+Phần nhẹ đi đến từ việc tắt khử răng cưa (Q1), không phải từ việc viết lại. Đổi Q1 thì nền mới nặng ngang spike.
 
 Hẻm nạp tạm để đo, không commit. Hai bên đều bỏ quán, Maggie, quạt, cánh hoa và vệt đèn.
 
 - **Sân thử:** 59–60 fps ở cả bốn buổi, GPU 5,3–5,8 ms.
-- **Ra vào 18 lần:** bộ lắng nghe 156 trước và 156 sau, 18 âm thanh đều `closed`, 18 bộ vẽ đều `lost`, chuột không khoá.
+- **Ra vào 18 lần:** bộ lắng nghe 156 trước và 156 sau, 18 âm thanh đều `closed`, 18 bộ vẽ đều `lost`.
 - **Trang chủ:** JavaScript 244.171 byte trước, 244.589 sau (nén). 418 byte này do Next chia lại các gói dùng chung khi có thêm một trang, không có code 3D. HTML thêm 430 byte vì chữ mới.
 - **Giả lập điện thoại:** hiện lời báo, không tải gói 3D.
-- **Chưa kiểm được:** khoá chuột thật và nghe bằng tai. Trình duyệt tự động từ chối khoá chuột, ở spike cũng vậy.
+- **Giảm chuyển động:** mây đứng yên hẳn sau 8 giây, bình thường thì trôi.
+- **Chưa kiểm được:** khoá chuột thật, thả chuột khi rời trang, và nghe bằng tai. Trình duyệt tự động từ chối khoá chuột, ở spike cũng vậy.
 
 ## Rủi ro và giới hạn
 

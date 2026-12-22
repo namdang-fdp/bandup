@@ -276,7 +276,7 @@ it('stays muted after coming back from a hidden tab');
 
 ## Phụ lục: `frontend/tests/town-probe.js`
 
-Đã chạy thử trên spike và trên bản build Next ngày 2026-12-22. BAND-42 đến 45 dùng lại để đo fps.
+Bản đang dùng là file trong repo, có thêm phần đếm listener gỡ bằng `AbortSignal`. Đã chạy thử trên spike và trên bản build Next ngày 2026-12-22. BAND-42 đến 45 dùng lại để đo fps.
 
 <details>
 <summary>Nội dung file</summary>
