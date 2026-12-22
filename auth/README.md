@@ -1,6 +1,6 @@
 # BandUp authentication
 
-BAND-13 uses Bun 1.4.5, Better Auth 1.7.7 and PostgreSQL 18. The [approved design](../docs/superpowers/specs/2026-12-21-band-13-better-auth-session-design.md) describes the boundary with BAND-19. Tooling and session policy were adapted selectively from RoleCue under its [MIT license](ROLECUE-LICENSE).
+BAND-13 uses Bun 1.4.5, Better Auth 1.7.7 and PostgreSQL 18. The [approved design](../docs/superpowers/specs/2026-12-21-band-13-better-auth-session-design.md) describes the boundary with BAND-19.
 
 ## Local development
 
