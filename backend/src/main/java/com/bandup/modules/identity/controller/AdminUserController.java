@@ -60,7 +60,10 @@ public class AdminUserController {
                 description = "Missing permission")
     })
     public ApiResponse<List<UserResponse>> list(
-            @Parameter(description = "First page is 0") @RequestParam(defaultValue = "0") @Min(0)
+            @Parameter(description = "First page is 0")
+                    @RequestParam(defaultValue = "0")
+                    @Min(0)
+                    @Max(100_000)
                     int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
         var users = roles.list(page, size);

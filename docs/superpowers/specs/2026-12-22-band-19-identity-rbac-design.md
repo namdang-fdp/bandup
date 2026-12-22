@@ -79,13 +79,13 @@ Hồ sơ không nhận ID user ở URL lẫn body, nên không có đường đ�
 
 | Trường | Luật |
 |---|---|
-| `displayName` | 1 đến 128 ký tự sau khi cắt khoảng trắng |
+| `displayName` | 1 đến 128 ký tự sau khi cắt khoảng trắng, không có ký tự điều khiển |
 | `targetExam`, `targetLevel` | Cùng trống hoặc cùng có. VSTEP: `B1`, `B2`, `C1`. IELTS: `1.0` đến `9.0`, bước 0.5 |
-| `examDate` | Trống hoặc ngày ISO. Cho phép ngày đã qua, vì sau khi thi vẫn phải sửa được hồ sơ |
+| `examDate` | Trống hoặc ngày ISO từ năm 2000 đến 2100. Cho phép ngày đã qua, vì sau khi thi vẫn phải sửa được hồ sơ |
 | `uiLocale`, `explanationLocale` | `vi` hoặc `en` |
 | `timezone` | Mã vùng IANA như `Asia/Ho_Chi_Minh` |
 
-Khi chưa có hồ sơ: `explanationLocale` là `vi`, `timezone` là `Asia/Ho_Chi_Minh`, các trường còn lại `null`. `uiLocale` là `null` cho đến khi user chọn, lúc đó client giữ ngôn ngữ trong cookie và lưu lên hồ sơ. Sai định dạng trả 400 `INVALID_REQUEST`. Mục tiêu không khớp kỳ thi hoặc múi giờ lạ trả 400 `INVALID_PROFILE`, kèm tên trường trong `details.field`. Identity tự kiểm trình độ mục tiêu, vì tầng nền không được gọi ngược lên adapter kỳ thi của content.
+Khi chưa có hồ sơ: `explanationLocale` là `vi`, `timezone` là `Asia/Ho_Chi_Minh`, các trường còn lại `null`. `uiLocale` là `null` cho đến khi user chọn, lúc đó client giữ ngôn ngữ trong cookie và lưu lên hồ sơ. Sai định dạng trả 400 `INVALID_REQUEST`. Mục tiêu không khớp kỳ thi, ngày thi ngoài khoảng hoặc múi giờ lạ trả 400 `INVALID_PROFILE`, kèm tên trường trong `details.field`. Identity tự kiểm trình độ mục tiêu, vì tầng nền không được gọi ngược lên adapter kỳ thi của content.
 
 ## Role và quyền
 

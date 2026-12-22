@@ -73,6 +73,11 @@ public class ProfileServiceImpl implements ProfileService {
         if ((exam == null) != (level == null) || exam != null && !exam.accepts(level)) {
             throw invalid("targetLevel");
         }
+        // A sanity bound: past dates stay valid, but LocalDate accepts years Postgres cannot store.
+        var date = request.examDate();
+        if (date != null && (date.getYear() < 2000 || date.getYear() > 2100)) {
+            throw invalid("examDate");
+        }
         if (!ZoneId.getAvailableZoneIds().contains(request.timezone())) throw invalid("timezone");
     }
 

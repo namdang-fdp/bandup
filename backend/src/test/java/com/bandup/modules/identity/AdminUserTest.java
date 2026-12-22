@@ -183,7 +183,8 @@ class AdminUserTest {
         assertThat(all.body().at("/meta/size").asInt()).isEqualTo(20);
         assertThat(all.data().path(2).path("roles").toString()).isEqualTo("[\"ADMIN\",\"USER\"]");
         assertThat(all.data().path(2).path("status").asString()).isEqualTo("ACTIVE");
-        for (String bad : List.of("size=101", "size=0", "page=-1", "page=x"))
+        for (String bad :
+                List.of("size=101", "size=0", "page=-1", "page=x", "size=100&page=30000000"))
             assertThat(api.send("GET", "/admin/users?" + bad, "admin", null).status())
                     .as(bad)
                     .isEqualTo(400);

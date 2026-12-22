@@ -142,6 +142,10 @@ class BaselineSchemaTest {
         before.execute(
                 "INSERT INTO identity.app_user (id, auth_user_id, display_name, status, created_at, updated_at)"
                         + " VALUES (gen_random_uuid(), 'old', 'Old', 'ACTIVE', now(), now())");
+        // A database the dev seed filled before BAND-19 already holds this role.
+        before.execute(
+                "INSERT INTO identity.role (id, code, name, created_at)"
+                        + " VALUES ('00000000-0000-7000-8000-000000000103', 'USER', 'Learner', now())");
 
         ModuleMigrations.migrate(old, ModuleMigrations.MIGRATION_ROOT, false);
 

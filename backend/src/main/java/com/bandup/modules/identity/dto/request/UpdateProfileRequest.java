@@ -13,7 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Replaces every field. The UI locale has its own request, so a stale form cannot undo it. */
 public record UpdateProfileRequest(
-        @NotBlank @Size(max = 128) String displayName,
+        @NotBlank @Size(max = 128) @Pattern(regexp = "\\P{Cntrl}*") String displayName,
         @Schema(description = "Null together with targetLevel clears the goal.")
                 TargetExam targetExam,
         @Schema(description = "VSTEP: B1, B2, C1. IELTS: 1.0 to 9.0 in steps of 0.5.")

@@ -143,6 +143,15 @@ class ProfileTest {
     }
 
     @Test
+    void rejectsValuesPostgresCannotStore() {
+        assertThat(api.send("PUT", PROFILE, me, valid("a\\u0000b")).status()).isEqualTo(400);
+        String farAway = json("Demo", null, null, "+999999999-01-01", "UTC");
+        var reply = api.send("PUT", PROFILE, me, farAway);
+        assertThat(reply.status()).isEqualTo(400);
+        assertThat(reply.body().at("/error/details/field").asString()).isEqualTo("examDate");
+    }
+
+    @Test
     void rejectsLongNamesAndUnknownLocales() {
         assertThat(api.send("PUT", PROFILE, me, valid("x".repeat(129))).status()).isEqualTo(400);
         assertThat(api.send("PUT", PROFILE, me, valid("x".repeat(128))).status()).isEqualTo(200);
