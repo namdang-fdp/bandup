@@ -11,7 +11,7 @@ KEY = "k" * 32
 AUTH = {"Authorization": f"Bearer {KEY}"}
 
 
-class Probe(BaseModel):
+class Probe(BaseModel, extra="forbid"):
     text: str
     n: int
 
@@ -84,3 +84,17 @@ def test_unknown_paths_use_the_error_envelope() -> None:
 
 def test_health_needs_no_key() -> None:
     assert client().get("/healthz").status_code == 200
+
+
+def test_the_key_is_checked_before_the_body_is_read() -> None:
+    response = client().post(
+        "/internal/v1/probe", content=b"{bad", headers={"Content-Type": "application/json"}
+    )
+    assert response.status_code == 401
+
+
+def test_unknown_field_names_are_not_repeated() -> None:
+    response = client().post(
+        "/internal/v1/probe", json={"text": "a", "n": 1, "SECRET ESSAY": 1}, headers=AUTH
+    )
+    assert response.json()["error"]["details"] == [{"field": "body", "type": "extra_forbidden"}]

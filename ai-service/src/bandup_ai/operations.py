@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import timedelta
@@ -23,6 +24,7 @@ from bandup_ai.ledger import (
     InProgress,
     LeaseLost,
     Ledger,
+    LedgerTimeout,
     Price,
     Replay,
 )
@@ -37,7 +39,9 @@ from bandup_ai.providers import (
 
 log = logging.getLogger(__name__)
 
-LEDGER_DOWN = (OperationalError, InterfaceError, PoolTimeout)
+# Worth another try. A LedgerTimeout is not: it already waited its full time.
+LEDGER_LOST = (OperationalError, InterfaceError, PoolTimeout)
+LEDGER_DOWN = (*LEDGER_LOST, LedgerTimeout)
 LEASE_MARGIN = 30.0
 WRITE_PAUSES = (0.2, 0.6)
 RETRY_AFTER = 30
@@ -56,6 +60,9 @@ class UseCase[I: BaseModel, O: BaseModel]:
     deadline: float
     routes: Mapping[str, Route]
     run: Callable[[Steps, I], Awaitable[O]]
+
+    def targets(self) -> set[str]:
+        return {target for route in self.routes.values() for target in route.targets}
 
 
 class NoAnswer(Exception):
@@ -84,7 +91,7 @@ async def _write(action: Callable[[], Awaitable[None]]) -> None:
     for pause in WRITE_PAUSES:
         try:
             return await action()
-        except LEDGER_DOWN:
+        except LEDGER_LOST:
             await asyncio.sleep(pause)
     await action()
 
@@ -96,27 +103,28 @@ class Steps:
         self,
         ledger: Ledger,
         providers: Mapping[str, LlmProvider],
-        prices: Mapping[str, Price],
         claim: Claim,
         routes: Mapping[str, Route],
     ) -> None:
         self._ledger = ledger
         self._providers = providers
-        self._prices = prices
+        self.prices: Mapping[str, Price] = {}
         self._claim = claim
         self._routes = routes
         self._open: tuple[str, int] | None = None
+        self._started = 0.0
         self.last_target = ""
 
     async def llm[T](self, step: str, system: str, user: str, parse: Callable[[str], T]) -> T:
         route = self._routes[step]
         request = LlmRequest(system, user, route.max_output_tokens)
         for target in route.targets:
-            price = self._prices[target]
+            price = self.prices[target]
             number = await self._ledger.start_attempt(
                 self._claim, step, price, worst_case(price, request)
             )
             self._open = (step, number)
+            self._started = time.monotonic()
             try:
                 async with asyncio.timeout(route.attempt_timeout):
                     reply = await self._providers[price.provider].complete(price.model, request)
@@ -139,9 +147,9 @@ class Steps:
             try:
                 # jsonb cannot hold NUL, and a result that cannot be stored cannot be replayed.
                 if "\x00" in reply.text or "\\u0000" in reply.text:
-                    raise ValueError
+                    raise ValueError("NUL")
                 output = parse(reply.text)
-            except ValueError:
+            except Exception:  # Whatever parse trips over, this output is unusable.
                 await self._close("INVALID_OUTPUT", target, reply=reply, cost=actual(price, reply))
                 continue
             await self._close("SUCCEEDED", target, reply=reply, cost=actual(price, reply))
@@ -166,13 +174,14 @@ class Steps:
         assert self._open is not None  # noqa: S101
         step, number = self._open
         log.info(
-            "%s %s #%d %s: %s %s",
+            "%s %s #%d %s: %s %s %.1fs",
             self._claim.request_id,
             step,
             number,
             target,
             status,
             error_code or "",
+            time.monotonic() - self._started,
         )
         await _write(
             lambda: self._ledger.finish_attempt(
@@ -190,12 +199,9 @@ class Steps:
 
 
 class OperationRunner:
-    def __init__(
-        self, ledger: Ledger, providers: Mapping[str, LlmProvider], prices: Mapping[str, Price]
-    ) -> None:
+    def __init__(self, ledger: Ledger, providers: Mapping[str, LlmProvider]) -> None:
         self._ledger = ledger
         self._providers = providers
-        self._prices = prices
 
     async def run[I: BaseModel, O: BaseModel](
         self, use_case: UseCase[I, O], request_id: UUID, user_id: UUID, payload: I
@@ -227,10 +233,20 @@ class OperationRunner:
         if isinstance(claim, Replay):
             return _replay(claim)
 
-        steps = Steps(self._ledger, self._providers, self._prices, claim, use_case.routes)
+        steps = Steps(self._ledger, self._providers, claim, use_case.routes)
         try:
             async with asyncio.timeout(use_case.deadline):
+                # Read every time: a price can take effect while the service runs.
+                steps.prices = await self._ledger.prices(use_case.targets())
                 output = await use_case.run(steps, payload)
+            provider, model = steps.last_target.split(":", 1)
+            answer = {
+                "provider": provider,
+                "model": model,
+                "result": output.model_dump(mode="json", by_alias=True),
+            }
+            await _write(lambda: self._ledger.finish(claim, "SUCCEEDED", result=answer))
+            return answer
         except ProviderRejected:
             await self._fail(claim, "REJECTED")
         except AttemptsExhausted:
@@ -249,15 +265,6 @@ class OperationRunner:
             # Release the operation now, so a retry does not wait for the lease to expire.
             await _write(lambda: self._ledger.finish(claim, "RETRYABLE"))
             raise
-
-        provider, model = steps.last_target.split(":", 1)
-        answer = {
-            "provider": provider,
-            "model": model,
-            "result": output.model_dump(mode="json", by_alias=True),
-        }
-        await _write(lambda: self._ledger.finish(claim, "SUCCEEDED", result=answer))
-        return answer
 
     async def _fail(self, claim: Claim, reason: str) -> Never:
         await _write(lambda: self._ledger.finish(claim, "FAILED", failure_reason=reason))

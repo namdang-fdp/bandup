@@ -93,7 +93,8 @@ Provider trả kết quả nhưng thiếu usage cũng để `cost` trống và t
 ### Khi sổ lỗi
 
 - Không ghi được **trước** khi gọi: 503 `LEDGER_UNAVAILABLE`, provider không bị gọi.
-- Không ghi được **sau** khi gọi: thử ghi lại 3 lần trong khoảng 1 giây rồi trả 503. Attempt còn `STARTED` nên vẫn được tính phí trần. Lần chạy sau sẽ gọi provider lại. Đây là trường hợp duy nhất có thể trả tiền hai lần dù đã có kết quả.
+- Không ghi được **sau** khi gọi: thử ghi lại 3 lần trong khoảng 1 giây rồi trả 503. Attempt còn `STARTED` nên vẫn được tính phí trần. Lần chạy sau sẽ gọi provider lại. Trường hợp tương tự là hết tổng thời gian đúng lúc đang ghi kết quả. Chỉ hai trường hợp này có thể trả tiền hai lần dù đã có kết quả, và cả hai lần đều nằm trong sổ.
+- DB treo không phản hồi: mỗi thao tác sổ bỏ cuộc sau 10 giây và trả 503.
 
 ### Lưu kết quả để trả lại
 
@@ -134,7 +135,7 @@ erDiagram
 
 - **`price`**: đơn giá có phiên bản. `unit` là `TOKEN`, `SECOND` hoặc `CHARACTER`, kèm giá vào và ra cho một triệu đơn vị, tiền tệ USD. Đổi giá là thêm dòng mới bằng migration, không sửa dòng cũ. Mỗi attempt trỏ tới đúng dòng giá đã dùng.
 - **`attempt`**: thêm số lượng vào/ra, mã lỗi ngắn, giờ bắt đầu và kết thúc (UTC). Provider, model, tiền tệ đọc qua `price`, người dùng và feature đọc qua `operation`, không chép lại.
-- Model được định tuyến mà không có giá thì service không khởi động.
+- Model được định tuyến mà không có giá thì service không khởi động. Giá được đọc lại ở mỗi lần chạy, nên giá mới có hiệu lực đúng giờ mà không cần khởi động lại.
 - Token cache của Azure tính như token thường, tức hơi dư. Tách giá khi làm adapter thật.
 - `user_id` là `identity.app_user.id`, không có khoá ngoại xuyên schema.
 
@@ -234,7 +235,7 @@ Khi làm (2026-12-22) đã thử thêm trên Postgres 18 và image thật: hai r
 ## Bàn giao
 
 - **BAND-24:** bảng mã lỗi ở trên, timeout client dài hơn tổng thời gian use case, toàn bộ WebSocket phòng nói (kiểm Origin, vé ở frame đầu, kiểm lại phiên, route ở proxy), interface STT và TTS.
-- **BAND-31:** thêm image `ai-service`, chạy `python -m bandup_ai.migrate` trước khi khởi động.
+- **BAND-31:** thêm image `ai-service`, chạy `python -m bandup_ai.migrate` trước khi khởi động. Lưu ý khi rollback: lệnh migration của image cũ từ chối chạy nếu DB đã có migration mới hơn, nên rollback phải bỏ qua bước này hoặc thêm migration sửa.
 - **BAND-32:** tạo schema `ai_cost` trên `core_postgres18`, nginx không bao giờ đưa `/internal/*` tới ai-service, đặt giới hạn bộ nhớ theo số đo ở task này.
 
 ## Giả định do tôi chọn (owner sửa được)

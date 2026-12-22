@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from bandup_ai.api import error_response, install_errors
+from bandup_ai.api import error_response, install
 from bandup_ai.config import Settings
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
@@ -44,6 +44,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     engine = create_async_engine(
         settings.database_url.get_secret_value(),
         pool_pre_ping=True,
+        hide_parameters=True,
         connect_args={"connect_timeout": 5, "options": "-c statement_timeout=5000"},
     )
     ledger = Ledger(engine)
@@ -51,18 +52,20 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        targets = {t for case in use_cases for route in case.routes.values() for t in route.targets}
-        prices = await ledger.prices(targets)
-        app.state.runner = OperationRunner(ledger, providers or {"fake": FakeLlm()}, prices)
+        try:
+            await ledger.prices({target for case in use_cases for target in case.targets()})
+        except LEDGER_DOWN as error:
+            # The driver's message can contain parts of the connection string.
+            raise RuntimeError(f"Database unavailable: {type(error).__name__}") from None
+        app.state.runner = OperationRunner(ledger, providers or {"fake": FakeLlm()})
         purging = asyncio.create_task(_purge_forever(ledger))
         yield
         purging.cancel()
         await engine.dispose()
 
     app = FastAPI(title="BandUp AI service", lifespan=lifespan)
-    app.state.settings = settings
     app.state.ledger = ledger
-    install_errors(app)
+    install(app, settings.service_key.get_secret_value())
     for failure in LEDGER_DOWN:
         app.add_exception_handler(failure, _ledger_down)
     app.include_router(costs_router())

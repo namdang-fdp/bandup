@@ -1,10 +1,12 @@
 """Everything that reads or writes the ai_cost schema."""
 
+import asyncio
 import math
-from collections.abc import Iterable
+from collections.abc import Callable, Coroutine, Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
+from functools import wraps
 from typing import Any, cast
 from uuid import UUID
 
@@ -15,6 +17,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 # Calls that may cost money, per operation. Free failures do not count.
 MAX_PAID_ATTEMPTS = 6
+# Above the connect and statement timeouts, which a frozen server does not enforce.
+LEDGER_TIMEOUT = 10.0
 
 
 class Base(DeclarativeBase):
@@ -116,14 +120,43 @@ class AttemptsExhausted(Exception):
     pass
 
 
+class LedgerTimeout(Exception):
+    pass
+
+
+def _bounded[**P, R](
+    method: Callable[P, Coroutine[Any, Any, R]],
+) -> Callable[P, Coroutine[Any, Any, R]]:
+    """Give up on a stuck call without waiting for its rollback, which would be stuck too."""
+
+    @wraps(method)
+    async def call(*args: P.args, **kwargs: P.kwargs) -> R:
+        task = asyncio.create_task(method(*args, **kwargs))
+        # Collect late errors, or asyncio logs them together with the statement's values.
+        task.add_done_callback(lambda done: done.cancelled() or done.exception())
+        try:
+            finished, _ = await asyncio.wait({task}, timeout=LEDGER_TIMEOUT)
+        except asyncio.CancelledError:
+            task.cancel()
+            raise
+        if not finished:
+            task.cancel()
+            raise LedgerTimeout
+        return task.result()
+
+    return call
+
+
 class Ledger:
     def __init__(self, engine: AsyncEngine) -> None:
         self._session = async_sessionmaker(engine, expire_on_commit=False)
 
+    @_bounded
     async def ping(self) -> None:
         async with self._session() as db:
             await db.execute(select(1))
 
+    @_bounded
     async def prices(self, targets: Iterable[str]) -> dict[str, Price]:
         async with self._session() as db:
             rows = await db.scalars(
@@ -138,6 +171,7 @@ class Ledger:
             raise LookupError(f"No price in ai_cost.price for {', '.join(missing)}")
         return {target: known[target] for target in wanted}
 
+    @_bounded
     async def claim(
         self, request_id: UUID, user_id: UUID, feature: str, fingerprint: str, lease: timedelta
     ) -> Claim | Replay:
@@ -177,6 +211,7 @@ class Ledger:
             operation.lease_until = now + lease
             return Claim(request_id, operation.lease_until)
 
+    @_bounded
     async def start_attempt(self, claim: Claim, step: str, price: Price, max_cost: Decimal) -> int:
         async with self._session.begin() as db:
             held = await db.scalar(
@@ -210,10 +245,12 @@ class Ledger:
             )
             return number
 
+    @_bounded
     async def exhausted(self, claim: Claim) -> bool:
         async with self._session() as db:
             return await self._paid_attempts(db, claim) >= MAX_PAID_ATTEMPTS
 
+    @_bounded
     async def finish_attempt(
         self,
         claim: Claim,
@@ -246,6 +283,7 @@ class Ledger:
                 )
             )
 
+    @_bounded
     async def finish(
         self,
         claim: Claim,
@@ -276,6 +314,7 @@ class Ledger:
             if done.rowcount == 0:
                 raise LeaseLost
 
+    @_bounded
     async def totals(self, start: datetime, end: datetime) -> list[CostRow]:
         counted = func.coalesce(Attempt.cost, Attempt.max_cost)
         unconfirmed = case((Attempt.cost.is_(None), Attempt.max_cost), else_=0)
@@ -292,6 +331,7 @@ class Ledger:
             )
             return [CostRow(*row) for row in rows]
 
+    @_bounded
     async def purge_results(self, before: datetime) -> int:
         async with self._session.begin() as db:
             done = cast(

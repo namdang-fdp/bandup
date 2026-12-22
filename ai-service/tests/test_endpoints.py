@@ -1,5 +1,6 @@
 import asyncio
 import re
+import traceback
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -246,3 +247,13 @@ async def test_purge_survives_a_database_error(
     closed, _ = build(re.sub(r"@[^/]+", "@127.0.0.1:1", database_url))
     await purge(closed.state.ledger)
     assert "OperationalError" in caplog.text
+
+
+async def test_a_startup_failure_hides_the_connection() -> None:
+    app, _ = build("postgresql+psycopg://user:hun@terB@127.0.0.1:1/none")
+    with pytest.raises(RuntimeError) as error:
+        async with serving(app):
+            pass
+    shown = "".join(traceback.format_exception(error.value))
+    assert "OperationalError" in shown
+    assert "terB" not in shown

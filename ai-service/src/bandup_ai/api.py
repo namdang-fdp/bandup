@@ -2,12 +2,12 @@ import hmac
 import logging
 import traceback
 from http import HTTPStatus
-from typing import Annotated, Any
+from typing import Any
 
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import HTTPBearer
 from starlette.exceptions import HTTPException
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -43,17 +43,25 @@ def ok(data: Any) -> dict[str, Any]:
     return {"success": True, "data": data}
 
 
-async def _require_service_key(
-    request: Request,
-    given: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))],
-) -> None:
-    expected: str = request.app.state.settings.service_key.get_secret_value()
-    if given is None or not hmac.compare_digest(given.credentials.encode(), expected.encode()):
-        raise ApiError(401, "UNAUTHENTICATED", "Service key required")
-
-
 def internal_router() -> APIRouter:
-    return APIRouter(prefix="/internal/v1", dependencies=[Depends(_require_service_key)])
+    # RequireServiceKey does the checking. This only shows the scheme in the API description.
+    return APIRouter(prefix="/internal/v1", dependencies=[Depends(HTTPBearer(auto_error=False))])
+
+
+class RequireServiceKey:
+    """Runs before routing, so a caller without the key cannot make the service read a body."""
+
+    def __init__(self, app: ASGIApp, key: str) -> None:
+        self.app = app
+        self.expected = f"Bearer {key}".encode()
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"].startswith("/internal/"):
+            given = dict(scope["headers"]).get(b"authorization", b"")
+            if not hmac.compare_digest(given, self.expected):
+                refusal = ApiError(401, "UNAUTHENTICATED", "Service key required")
+                return await error_response(refusal)(scope, receive, send)
+        await self.app(scope, receive, send)
 
 
 class HideUnexpectedErrors:
@@ -81,8 +89,9 @@ class HideUnexpectedErrors:
                 await error_response(failure)(scope, receive, send)
 
 
-def install_errors(app: FastAPI) -> None:
+def install(app: FastAPI, service_key: str) -> None:
     app.add_middleware(HideUnexpectedErrors)
+    app.add_middleware(RequireServiceKey, key=service_key)
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, error: ApiError) -> JSONResponse:
@@ -97,6 +106,13 @@ def install_errors(app: FastAPI) -> None:
     async def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
         # FastAPI's own handler returns the rejected input.
         details = [
-            {"field": ".".join(map(str, e["loc"])), "type": e["type"]} for e in error.errors()
+            {
+                # The last part of an unknown field's location is the name the caller sent.
+                "field": ".".join(
+                    map(str, e["loc"][:-1] if e["type"] == "extra_forbidden" else e["loc"])
+                ),
+                "type": e["type"],
+            }
+            for e in error.errors()
         ]
         return error_response(ApiError(400, "INVALID_REQUEST", "Invalid request", details))

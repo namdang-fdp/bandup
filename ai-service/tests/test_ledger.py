@@ -15,6 +15,7 @@ from bandup_ai.ledger import (
     InProgress,
     LeaseLost,
     Ledger,
+    LedgerTimeout,
     Price,
     Replay,
 )
@@ -194,3 +195,14 @@ async def test_newest_price_in_force_wins(ledger: Ledger, engine: AsyncEngine) -
     finally:
         async with engine.begin() as db:
             await db.execute(text("DELETE FROM ai_cost.price WHERE model = 'dated'"))
+
+
+async def test_a_frozen_database_does_not_hang_the_caller(
+    ledger: Ledger, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("bandup_ai.ledger.LEDGER_TIMEOUT", 0.3)
+    async with engine.begin() as db:
+        await db.execute(text("LOCK TABLE ai_cost.operation IN ACCESS EXCLUSIVE MODE"))
+        async with asyncio.timeout(5):
+            with pytest.raises(LedgerTimeout):
+                await claim(ledger, uuid4())

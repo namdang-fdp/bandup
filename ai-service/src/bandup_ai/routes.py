@@ -15,7 +15,7 @@ from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 
 
 class ApiModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, extra="forbid")
+    model_config = ConfigDict(alias_generator=to_camel, extra="forbid", allow_inf_nan=False)
 
 
 class SmokeText(ApiModel):
