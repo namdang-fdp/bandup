@@ -15,7 +15,7 @@ Nguồn tham chiếu giao diện cho web và app. Đây không phải code chạ
 
 ## Một số quyết định thiết kế cần biết khi code
 
-- **Đăng nhập:** Google, Facebook và Microsoft (cấu hình qua Better Auth). Thiết kế chỉ ghi tên, logo từng hãng lấy từ bộ nhận diện chính thức của họ.
+- **Đăng nhập:** Google và Facebook (cấu hình qua Better Auth). Thiết kế chỉ ghi tên, logo từng hãng lấy từ bộ nhận diện chính thức của họ.
 - **Thanh bên thu gọn được** thành dải 76px. Màn Tài khoản đang hiển thị trạng thái thu gọn. Nên lưu lựa chọn này cho từng người dùng.
 - **Ngôn ngữ giao diện:** tiếng Việt mặc định, có English. Ô chọn ngôn ngữ nằm trên navbar trang giới thiệu.
 - **Điểm do AI chấm** luôn ghi "ước tính". Kết quả thi có bảng 4 ô chắc/phân vân × đúng/sai, nổi bật ô "chắc mà sai".

@@ -2,6 +2,8 @@
 
 BAND-38 · 2026-12-22 · Danh sách 9 màn lấy từ comment BAND-36, **chờ owner chốt**. Đọc từ nội dung file `.dc.html`, chưa so từng màn bằng ảnh.
 
+Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [design system](system/README.md). Đăng nhập chỉ có Google và Facebook, bỏ Microsoft.
+
 | # | Màn hình | Design | Còn thiếu |
 |---|---|---|---|
 | 1 | Đăng ký | Một phần: [Onboarding](screens/Onboarding.dc.html) (bước 2), [OnboardingHabit](screens/OnboardingHabit.dc.html) (bước 3) | Bước 1 · Tài khoản: email, mật khẩu, OAuth |
@@ -22,6 +24,5 @@ BAND-38 · 2026-12-22 · Danh sách 9 màn lấy từ comment BAND-36, **chờ o
 
 ## Design lệch với hệ thống hiện tại
 
-- Login có nút Microsoft, service auth mới hỗ trợ Google và Facebook.
 - AdminUsers sửa cả gói PRO, phần này thuộc billing (BAND-23), chưa có API.
 - Mục tiêu mỗi ngày và nhắc học trong Account chưa có trong API hồ sơ.
