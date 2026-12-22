@@ -4,8 +4,10 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { Toaster } from '@/components/ui/sonner';
 import { useRefreshToken } from '@/lib/service/auth';
-import { useEffect } from 'react';
 import { initDeckAutoClear } from '@/lib/utils-client';
+
+// At load, not in an effect: a page effect would read the deck before it is cleared.
+if (typeof window !== 'undefined') initDeckAutoClear();
 
 function AutoRefeshToken() {
     useRefreshToken();
@@ -32,10 +34,6 @@ export default function ClientLayout({
         pathname.startsWith('/admin') ||
         pathname.startsWith('/dictation/') ||
         pathname.startsWith('/room');
-
-    useEffect(() => {
-        initDeckAutoClear();
-    }, []);
 
     return (
         <>
