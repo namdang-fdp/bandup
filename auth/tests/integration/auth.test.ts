@@ -30,11 +30,23 @@ beforeAll(async () => {
 afterAll(async () => {
   await db.end();
 });
-function request(path: string, body?: object, cookie = "") {
+const newIp = () =>
+  "2001:db8:" +
+  randomUUID().slice(0, 4) +
+  ":" +
+  randomUUID().slice(0, 4) +
+  "::1";
+// Each request comes from a new client unless the test is about rate limits.
+function request(path: string, body?: object, cookie = "", ip = newIp()) {
   return app(
     new Request(origin + "/api/auth/" + path, {
       method: body ? "POST" : "GET",
-      headers: { origin, cookie, "Content-Type": "application/json" },
+      headers: {
+        origin,
+        cookie,
+        "Content-Type": "application/json",
+        "x-bandup-client-ip": ip,
+      },
       body: body ? JSON.stringify(body) : undefined,
     }),
   );
@@ -372,6 +384,31 @@ it("protects the public boundary and omits tokens from session listings", async 
   expect(
     (await request("manage/unlink", { provider: "github" }, cookie)).ok,
   ).toBe(false);
+});
+it.each([
+  ["sign-in/email", 10, { email: "absent@example.test", password: "wrong" }],
+  ["sign-up/email", 5, { email: "bad", password: randomUUID(), name: "Demo" }],
+  ["two-factor/verify", 5, { code: "000000" }],
+  ["manage/enroll", 20, { password: "wrong" }],
+  ["request-password-reset", 3, { email: "absent@example.test" }],
+  ["send-verification-email", 3, { email: "absent@example.test" }],
+])("limits %s to %i attempts per client", async (path, max, body) => {
+  const ip = newIp();
+  for (let i = 0; i < max; i++)
+    expect((await request(path, body, "", ip)).status).not.toBe(429);
+  const blocked = await request(path, body, "", ip);
+  expect(blocked.status).toBe(429);
+  expect(Number(blocked.headers.get("x-retry-after"))).toBeGreaterThan(0);
+  expect((await request(path, body)).status).not.toBe(429);
+});
+it("never limits the session check that Spring makes for every request", async () => {
+  const check = () =>
+    app(
+      new Request(origin + "/api/auth/get-session?disableCookieCache=true", {
+        headers: { "x-auth-service": config.serviceKey },
+      }),
+    );
+  for (let i = 0; i < 150; i++) expect((await check()).status).toBe(200);
 });
 it("replays migrations safely, rejects checksum drift and expires only old audit events", async () => {
   const { ready } = await import("../../src/db");

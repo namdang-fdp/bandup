@@ -38,6 +38,7 @@ const mail = "http://localhost:" + process.env.MAILPIT_PORT + "/api/v1/";
 const password = randomUUID();
 const adminEmail = z.email().parse(process.env.INITIAL_ADMIN_EMAIL);
 const path = "/api/v1/auth/me";
+let spoofed = 0;
 function request(url: string, body?: object, cookie = "") {
   return fetch(origin + url, {
     redirect: "manual",
@@ -50,6 +51,7 @@ function request(url: string, body?: object, cookie = "") {
       "X-User-Id": "fake",
       "X-Role": "ADMIN",
       "X-Auth-Service": "spoof",
+      "X-Bandup-Client-Ip": "198.51.100." + ++spoofed,
     },
   });
 }
@@ -280,6 +282,12 @@ try {
     "GRANTED 200",
   );
   console.log("Passed: admin bootstrap, MFA requirement and 12 hour limit");
+
+  const reset = async () =>
+    (await request("/api/auth/request-password-reset", { email })).status;
+  for (let i = 0; i < 3; i++) assert.equal(await reset(), 200, "reset");
+  assert.equal(await reset(), 429, "a spoofed client IP must not reset limits");
+  console.log("Passed: rate limit keyed on the address Caddy sees");
 } finally {
   await db.end();
 }

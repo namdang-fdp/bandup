@@ -31,8 +31,20 @@ export function createService(c: Config, pool: Pool, send: Send) {
     socialProviders: c.providers,
     verification: { storeIdentifier: "hashed" },
     logger: { disabled: true },
-    rateLimit: { enabled: false },
+    // Per client IP and path, on top of the library defaults (sign-in/social, mail routes).
+    // shortcut: counters live in this process, use storage "database" before running replicas.
+    rateLimit: {
+      enabled: true,
+      customRules: {
+        "/password-login": { window: 60, max: 10 }, // public name: sign-in/email
+        "/sign-up/email": { window: 60, max: 5 },
+        "/two-factor/verify": { window: 60, max: 5 },
+        "/manage/*": { window: 60, max: 20 },
+        "/get-session": false, // Spring calls it on every request, without a client IP
+      },
+    },
     advanced: {
+      ipAddress: { ipAddressHeaders: ["x-bandup-client-ip"] },
       cookiePrefix: "bandup",
       useSecureCookies: c.origin.startsWith("https:"),
       defaultCookieAttributes: { sameSite: "lax", httpOnly: true, path: "/" },
