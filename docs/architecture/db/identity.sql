@@ -12,10 +12,10 @@ CREATE TABLE identity.app_user (
 
 CREATE TABLE identity.learner_profile (
   user_id             uuid PRIMARY KEY REFERENCES identity.app_user(id),
-  target_exam         text NOT NULL,          -- VSTEP | IELTS
-  target_level        text NOT NULL,          -- B1 | B2 | C1 | band
+  target_exam         text,                   -- VSTEP | IELTS, trống khi chưa khai
+  target_level        text,                   -- B1 | B2 | C1 | band, trống cùng target_exam
   exam_date           date,
-  ui_locale           text NOT NULL,          -- vi | en
+  ui_locale           text,                   -- vi | en, trống khi chưa chọn
   explanation_locale  text NOT NULL,          -- vi | en
   timezone            text NOT NULL,
   created_at          timestamptz NOT NULL,
@@ -26,7 +26,8 @@ CREATE TABLE identity.role (
   id          uuid PRIMARY KEY,
   code        text NOT NULL UNIQUE,           -- ADMIN | CONTENT_REVIEWER | USER
   name        text NOT NULL,
-  created_at  timestamptz NOT NULL
+  created_at  timestamptz NOT NULL,
+  bootstrapped_at timestamptz                 -- chỉ ở ADMIN: lúc cấp admin lần đầu
 );
 
 CREATE TABLE identity.permission (

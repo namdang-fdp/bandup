@@ -40,9 +40,15 @@ The base path is `/api/auth`. For every POST send JSON, the exact public Origin 
 | POST /manage/enroll then /manage/enable                               | Confirm password or use an OAuth-only session less than five minutes old. Scan the returned URI locally, then submit code. Save all ten backup codes privately                                                                         |
 | POST /manage/regenerate                                               | code. Replaces all old backup codes                                                                                                                                                                                                    |
 | POST /manage/disable, /manage/unlink, /manage/password, /manage/email | Supply current password when present, otherwise a recent OAuth session. Include code when MFA is enabled. Unlink needs provider, password needs newPassword and email needs the new email. Confirm both change links within 30 minutes |
-| GET /api/v1/auth/me (Spring, absolute path)                           | Active application UUID and displayName. Invalid session 401, inactive account 403, verification unavailable 503                                                                                                                       |
+| GET /api/v1/auth/me (Spring, absolute path)                           | Active application UUID, displayName, permissions and adminAccess. Invalid session 401, inactive account 403, verification unavailable 503                                                                                             |
 
 Better Auth handles provider exchange, state, password hashing, registration, email verification, reset, signed cookies and session validation. The BandUp plugin holds the user row lock across MFA verification, linking and session insertion. It never issues a session or inserts a new link before the challenge succeeds. The explicit route allowlist excludes alternate sign-in and admin endpoints. Recheck SQL and cookie behavior on each library upgrade.
+
+## First administrator
+
+Set `INITIAL_ADMIN_EMAIL` in the root `.env` and restart the backend. The verified account with that email receives ADMIN at its next `/api/v1` request, once per database. Revoking it later is permanent, even if the variable stays set.
+
+`adminAccess` in `/api/v1/auth/me` says what is missing. `MFA_REQUIRED`: call /manage/enroll, then /manage/enable. `REAUTH_REQUIRED`: the sign-in is over 12 hours old, so sign in again. `ADMIN_MFA_REQUIRED=false` skips MFA on a local http origin only. Spring refuses to start with it on https.
 
 ## Provider console redirects
 
@@ -69,8 +75,9 @@ bun run test:cross
 
 ## Production handoff
 
+- Deploy auth before Spring. Spring answers 503 until auth reports the `mfa` flag.
 - Use SOPS. Set APP_URL=https://bandup.dorriss.com in both services, AUTH_UPSTREAM_URL=http://auth:3001 in Spring on a trusted network, shared AUTH_SERVICE_KEY, BETTER_AUTH_DATABASE_URL for bandup_app, BETTER_AUTH_SECRET, EMAIL_FROM and RESEND_API_KEY. Use TLS outside a trusted network. Keep the signing/encryption key stable. The local Compose file forces localhost and Mailpit.
 - Mirror [Caddy](Caddyfile) in core_nginx. Pass cookies and all Set-Cookie headers independently. Strip client service, identity and role headers. Set X-Bandup-Client-Ip from the trusted edge only. Disable URL/query and body logging for auth requests, including upstream errors. Keep port 3001, health checks and internal actions private.
 - Run `bun dist/migrate.js` in the image before rollout. The source equivalent is `bun run db:migrate`. On checksum mismatch stop and inspect auth.migration_history. Never edit an applied migration. Add a new numbered SQL migration. Test restore on an isolated copy before destructive changes. Roll back the runtime only if schema-compatible.
 - Check /healthz for the process and /readyz for migration readiness. Check failed mail delivery and audit writes separately. Notices are best effort. New-device notices compare the user agent with existing sessions. This is a heuristic. Auth removes expired proofs and audit entries older than AUTH_AUDIT_RETENTION_DAYS (default 90) daily.
-- Public signup is enabled. Rate limiting is deliberately deferred. Review abuse protection before exposing this stack publicly. The internal admin command has no HTTP route until BAND-19 supplies a trusted verifier. The sole administrator must retain backup codes. There is no emergency bypass.
+- Public signup is enabled. Rate limiting is deliberately deferred. Review abuse protection before exposing this stack publicly. The internal admin command (lock, unlock, recovery, revoke) still has no HTTP route. It needs a separate task that supplies a trusted verifier. The sole administrator must retain backup codes. There is no emergency bypass.

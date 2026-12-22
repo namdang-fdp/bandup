@@ -5,12 +5,12 @@
 | ADR | Phạm vi | Câu cần duyệt |
 |---|---|---|
 | [001](001-modules.md) | Module và schema | BAND-5/6 đã chốt |
-| [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, D7 chờ duyệt |
+| [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, quyền admin tại BAND-19, D7 chờ duyệt |
 | [003](003-jobs.md) | Event và JobRunr | Đã duyệt (BAND-14) |
 | [004](004-exams.md) | Adapter thi | Chính sách điểm |
 | [005](005-ai.md) | AI và chi phí | D1, D3, D4 |
 | [006](006-storage.md) | MinIO và nguồn dữ liệu | Đã duyệt (BAND-15), D5 chờ duyệt |
-| [007](007-locale.md) | i18n | F1 |
+| [007](007-locale.md) | i18n | F1: phần hồ sơ đã duyệt tại BAND-19, cookie và SSR chờ duyệt |
 | [008](008-events.md) | Sự kiện làm bài | Thu thập và tính lại |
 | [009](009-delivery.md) | CI và GitOps | D2, D6, D8 |
 | [010](010-vps.md) | VPS chung | Cách ly và đo tải |

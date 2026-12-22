@@ -1,6 +1,6 @@
 # ADR-002 — Xác minh phiên và cấp quyền nói live
 
-Xác minh phiên **Accepted** (BAND-13, Q14) · D7 **Proposed** · 2026-12-21 · BAND-4
+Xác minh phiên **Accepted** (BAND-13, Q14) · Quyền admin **Accepted** (BAND-19) · D7 **Proposed** · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -9,6 +9,8 @@ JWT tự quản ở backend cũ không giải quyết phân quyền. JWT/JWKS gi
 ## Quyết định
 
 Better Auth standalone sở hữu schema auth. Spring chuyển riêng cookie phiên tới endpoint get-session nội bộ qua kênh tin cậy. Lấy user.id từ phiên hợp lệ, ánh xạ duy nhất qua identity.app_user.auth_user_id, kiểm trạng thái tài khoản, RBAC và quyền sở hữu ở backend. Không tin header user/role từ trình duyệt. Kiểm Origin và CSRF cho thao tác ghi dùng cookie. Ban đầu xác minh mỗi request. BAND-13 không cache. Nếu sau này có số liệu và owner duyệt, cache kết quả dương theo băm token tối đa 30 giây và không quá hạn phiên, bỏ qua cache cho admin, thanh toán và cấp vé. Phiên sai trả 401, thiếu quyền 403, auth lỗi trả 503.
+
+**Quyền (BAND-19)** — Spring đọc role và permission từ schema identity ở mỗi request, không cache. `@PreAuthorize` kiểm permission, không kiểm tên role. Role ADMIN chỉ dùng được khi tài khoản đã bật 2FA và phiên đăng nhập chưa quá 12 giờ. Khi không đủ, chỉ mất quyền từ ADMIN, tài khoản vẫn học bình thường. `INITIAL_ADMIN_EMAIL` nhận ADMIN đúng một lần, ghi dấu ở `identity.role.bootstrapped_at`. Chi tiết trong [spec BAND-19](../superpowers/specs/2026-12-22-band-19-identity-rbac-design.md).
 
 **D7** — Chọn vé opaque một lần, TTL 30 giây. Spring kiểm phiên và gói rồi lưu băm vé gắn user, phiên, speaking session và scope vào Redis. Client gửi vé trong frame đầu qua WSS sau kiểm Origin. AI đổi vé qua API nội bộ Spring có xác thực service, Spring tiêu thụ nguyên tử. Không đưa vé vào URL/log. Không nhận audio trước khi đổi vé. Mỗi 60 giây kiểm lại phiên và gói qua Spring, đóng khi mất quyền hoặc không xác minh được. Kết nối lại cần vé mới.
 
