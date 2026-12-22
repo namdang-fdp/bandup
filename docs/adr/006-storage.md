@@ -1,6 +1,6 @@
 # ADR-006 — Media riêng trên MinIO
 
-Proposed · 2026-12-21 · BAND-4
+Accepted (BAND-15), trừ D5 còn chờ duyệt · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -8,10 +8,22 @@ URL cố định kiểu CloudFront và upload tuỳ ý khó kiểm soát quyền
 
 ## Quyết định
 
-Dùng bucket private bandup-* trên core_minio. Module lưu bucket/key và metadata, không lưu URL ký. Spring kiểm quyền, cấp key ngẫu nhiên theo mục đích và URL ký ngắn hạn qua hostname proxy giữ nguyên host/path ký. Ràng buộc loại và kích thước bằng policy upload, kiểm object thực trước khi gắn vào đề/bài. Kiểm quyền lại khi cấp URL đọc. AI chỉ đọc object được giao bằng URL giới hạn. Dọn upload chưa hoàn tất theo TTL.
+Dùng bucket private bandup-* trên core_minio. Module lưu key và metadata, không lưu URL ký. Spring kiểm quyền, cấp key ngẫu nhiên theo mục đích và URL ký ngắn hạn qua hostname proxy giữ nguyên host/path ký. Ràng buộc loại và kích thước bằng policy upload, kiểm object thực trước khi gắn vào đề/bài. Kiểm quyền lại khi cấp URL đọc. AI chỉ đọc object được giao bằng URL giới hạn. Dọn upload chưa hoàn tất theo TTL.
 
 **D5** — Loại JSON crawl và mp3 mẫu khỏi cây public trong BAND-8. Owner xác nhận kho riêng cho JSON trước khi xoá. Không crawl lại, không seed dữ liệu chưa rõ quyền. Xử lý lịch sử là quyết định riêng.
 
 ## Hệ quả và kiểm chứng
 
 URL còn hiệu lực tới khi hết hạn. Test upload qua proxy, sai owner, sai loại, quá cỡ, URL hết hạn và dọn file mồ côi.
+
+## Cách làm (duyệt ở BAND-15)
+
+- Một bucket `bandup-media`, tên nằm trong cấu hình. DB chỉ lưu key.
+- Trình duyệt tải lên bằng form POST ký, hạn 10 phút, vào `tmp/<purpose>/<ownerId>/<uuid>`. MinIO chặn sai key, sai loại và sai cỡ.
+- `promote` kiểm chủ, cỡ và loại của object thật, rồi copy theo ETag sang `media/<purpose>/<uuid>`. Chỉ key `media/` được lưu vào DB. Form còn hạn không ghi đè được bản này.
+- URL đọc do module chọn thời hạn, tối đa 1 giờ. Module kiểm quyền trước mỗi lần cấp.
+- Lifecycle của MinIO xoá `tmp/` sau 1 ngày. MinIO quét nền nên có thể muộn hơn. Bản `media/` mồ côi do process chết trước khi ghi DB thì chấp nhận.
+- Loại file là do client khai, chưa kiểm nội dung thật. Xem lại khi mở cho người lạ hoặc nhập đề từ file.
+- Chưa có URL cho ai-service: URL ký theo host công khai, BAND-24 bổ sung.
+
+Chi tiết và phần bàn giao cho VPS: [spec BAND-15](../superpowers/specs/2026-12-22-band-15-minio-presign-design.md).

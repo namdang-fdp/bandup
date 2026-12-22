@@ -49,7 +49,7 @@ com.bandup
 │   ├── auth/                xác minh phiên Better Auth
 │   ├── persistence/         BaseEntity, UuidV7
 │   ├── cache/redis/         keys/, helper/ (tiền tố bandup:, TTL bắt buộc)
-│   ├── storage/             MinIO (presign)
+│   ├── storage/             ObjectStorage: form tải lên ký, promote, URL đọc, xoá (MinIO)
 │   ├── ai/                  client ai-service
 │   ├── mail/                Resend
 │   └── job/                 JobIds, job kỹ thuật (gửi lại publication)
