@@ -63,7 +63,7 @@ async function waitUntilReady(base: string) {
     const deadline = Date.now() + 30_000;
     while (Date.now() < deadline) {
         try {
-            await fetch(base);
+            await fetch(base, { signal: AbortSignal.timeout(2_000) });
             return;
         } catch {
             await new Promise((resolve) => setTimeout(resolve, 200));
