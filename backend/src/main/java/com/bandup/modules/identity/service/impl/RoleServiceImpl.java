@@ -47,7 +47,7 @@ public class RoleServiceImpl implements RoleService {
         Role admin = lockAdmin();
         if (admin.getBootstrappedAt() != null) return;
         admin.setBootstrappedAt(Instant.now());
-        userRoles.save(new UserRole(userId, admin.getId(), null));
+        userRoles.save(new UserRole(new UserRoleId(userId, admin.getId())));
         log.info("Bootstrapped the first administrator, user {}", userId);
     }
 
@@ -74,7 +74,9 @@ public class RoleServiceImpl implements RoleService {
     public UserResponse grant(UUID actorId, UUID userId, String role) {
         var change = authorize(actorId, userId, role);
         if (!userRoles.existsById(change.id())) {
-            userRoles.save(new UserRole(userId, change.id().roleId(), actorId));
+            var granted = new UserRole(change.id());
+            granted.setGrantedBy(actorId);
+            userRoles.save(granted);
             log.info("User {} granted role {} to user {}", actorId, role, userId);
         }
         return current(change.user());

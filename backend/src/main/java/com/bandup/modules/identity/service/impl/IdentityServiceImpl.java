@@ -8,6 +8,7 @@ import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.Permission;
 import com.bandup.modules.identity.entity.Role;
 import com.bandup.modules.identity.entity.UserRole;
+import com.bandup.modules.identity.entity.UserRoleId;
 import com.bandup.modules.identity.enumType.AccountStatus;
 import com.bandup.modules.identity.mapper.AppUserMapper;
 import com.bandup.modules.identity.policy.AdminAccessPolicy;
@@ -96,7 +97,7 @@ public class IdentityServiceImpl implements SessionAuthenticator {
                         users.saveAndFlush(
                                 new AppUser(subject, name.isBlank() ? "Người học" : name));
                 Role learner = roles.findByCode(Role.USER).orElseThrow();
-                userRoles.save(new UserRole(user.getId(), learner.getId(), null));
+                userRoles.save(new UserRole(new UserRoleId(user.getId(), learner.getId())));
                 return user;
             });
         } catch (DataIntegrityViolationException e) {
