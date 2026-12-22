@@ -11,6 +11,8 @@ const button = `${plate} cursor-pointer px-3.5 pt-2.5 pb-2 shadow-[0_4px_0_#351d
 type HudProps = {
     mood: Mood;
     onMood: (mood: Mood) => void;
+    muted: boolean;
+    onMute: () => void;
     onEnter: () => void;
 };
 
@@ -19,7 +21,7 @@ function onLockChange(onChange: () => void) {
     return () => document.removeEventListener('pointerlockchange', onChange);
 }
 
-export function Hud({ mood, onMood, onEnter }: HudProps) {
+export function Hud({ mood, onMood, muted, onMute, onEnter }: HudProps) {
     const t = useTranslations('town');
     const locked = useSyncExternalStore(
         onLockChange,
@@ -31,10 +33,11 @@ export function Hud({ mood, onMood, onEnter }: HudProps) {
             if (event.ctrlKey || event.altKey || event.metaKey) return;
             const name = moodNames[Number(event.code.replace('Digit', '')) - 1];
             if (name) onMood(name);
+            if (event.code === 'KeyM' && !event.repeat) onMute();
         };
         window.addEventListener('keydown', press);
         return () => window.removeEventListener('keydown', press);
-    }, [onMood]);
+    }, [onMood, onMute]);
 
     return (
         <div
@@ -67,6 +70,13 @@ export function Hud({ mood, onMood, onEnter }: HudProps) {
                         {t(`moods.${name}`)}
                     </button>
                 ))}
+                <button
+                    type="button"
+                    className={`${button} bg-[#fff4e6]`}
+                    onClick={onMute}
+                >
+                    {t(muted ? 'unmute' : 'mute')}
+                </button>
             </nav>
             {!locked && (
                 <button

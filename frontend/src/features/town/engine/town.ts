@@ -1,6 +1,7 @@
 import { createControls } from './controls';
 import { createInk } from './ink';
 import { createMaterials } from './materials';
+import { createSound } from './sound';
 import type { Place } from './walk';
 
 /**
@@ -10,11 +11,14 @@ import type { Place } from './walk';
 export function createTown(place: Place) {
     const materials = createMaterials();
     const ink = createInk();
+    const sound = createSound();
     return {
         materials,
         ink,
+        sound,
         controls: createControls(place.spawn.yaw),
         dispose() {
+            sound.stop();
             materials.dispose();
             ink.dispose();
         },

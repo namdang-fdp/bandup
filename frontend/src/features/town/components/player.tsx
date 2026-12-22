@@ -22,7 +22,17 @@ export function Player({ town, place }: { town: TownState; place: Place }) {
         if (!root.current || !rig.current || !shadow.current) return;
         const { look, read } = town.controls;
         const input = read();
-        stepPlayer(me, input, look.yaw, elapsed, place);
+        const { stepped, landed } = stepPlayer(
+            me,
+            input,
+            look.yaw,
+            elapsed,
+            place,
+        );
+        if (stepped || landed) {
+            const onPavement = place.groundAt(me.x, me.z) > 0;
+            town.sound.footstep(onPavement, input.run || landed);
+        }
         const { x, z, y, air, face, stride, pace } = me;
 
         const time = clock.elapsedTime;

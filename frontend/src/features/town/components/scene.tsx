@@ -45,7 +45,20 @@ function Yard({ materials }: { materials: TownState['materials'] }) {
 export function Scene() {
     const [town] = useState(() => createTown(yardPlace));
     const [mood, setMood] = useMood();
-    useEffect(() => () => town.dispose(), [town]);
+    const [muted, setMuted] = useState(false);
+
+    useEffect(() => {
+        const { start } = town.sound;
+        window.addEventListener('keydown', start);
+        window.addEventListener('pointerdown', start);
+        return () => {
+            window.removeEventListener('keydown', start);
+            window.removeEventListener('pointerdown', start);
+            town.dispose();
+        };
+    }, [town]);
+    useEffect(() => town.sound.setNight(mood === 'night'), [town, mood]);
+
     return (
         <>
             <Canvas
@@ -61,7 +74,13 @@ export function Scene() {
                 <Player town={town} place={yardPlace} />
                 <Ink ink={town.ink} />
             </Canvas>
-            <Hud mood={mood} onMood={setMood} onEnter={town.controls.lock} />
+            <Hud
+                mood={mood}
+                onMood={setMood}
+                muted={muted}
+                onMute={() => setMuted(town.sound.toggleMute())}
+                onEnter={town.controls.lock}
+            />
         </>
     );
 }
