@@ -35,6 +35,12 @@ bandup:
     upstream-url: ${AUTH_UPSTREAM_URL:http://localhost:3001}
     service-key: ${AUTH_SERVICE_KEY:}
     app-url: ${APP_URL:http://localhost:3000}
+  storage:
+    endpoint: ${STORAGE_ENDPOINT:http://localhost:9000}
+    public-url: ${STORAGE_PUBLIC_URL:http://media.localhost:3000} # Browsers use it; signatures cover it.
+    bucket: ${STORAGE_BUCKET:bandup-media}
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:} # Blank: the app boots, storage calls fail.
 
 jobrunr:
   database:
