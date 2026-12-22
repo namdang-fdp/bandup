@@ -12,7 +12,7 @@ Một nhánh `feature/band-13-better-auth-session`, một PR tiếng Anh. Các �
 
 ## 1. Chứng minh khả năng trì hoãn OAuth trước khi port RoleCue
 
-- [ ] Tạo auth/package.json, bun.lock, tsconfig strict và cấu hình Vitest. Ghim phiên bản Bun, Better Auth và pg sau kiểm tra tương thích. Kiểm tra giấy phép và giữ notice MIT cho phần lấy từ RoleCue.
+- [ ] Tạo auth/package.json, bun.lock, tsconfig strict và cấu hình Vitest. Ghim phiên bản Bun, Better Auth và pg sau kiểm tra tương thích.
 - [ ] Dựng fixture PostgreSQL 18 và provider giả trong auth/tests/integration. Tạo user đã bật TOTP, chạy callback cho cả liên kết đã có và liên kết mới cùng email. Tạm dừng trước TOTP rồi kiểm trực tiếp session/account bằng role test của auth và gọi get-session qua HTTP.
 - [ ] Chứng minh chưa có session mới hoặc liên kết mới. Sau mã hợp lệ chỉ có một phiên và đúng liên kết. Thử lại với hai lần hoàn tất đồng thời, callback phát lại, sai state, sai trình duyệt, quá 5 phút và user bị khóa trong lúc chờ.
 - [ ] Kiểm tra cả OAuth-only enrollment, đường tự đăng nhập sau xác minh email, API link trực tiếp và khả năng chuyển tiếp cookie gia hạn. Nếu không thể trì hoãn cả hai lần ghi qua API hỗ trợ, ghi kết quả và trình phương án thay thế trước khi tiếp tục phần phụ thuộc. Không vá thư viện hoặc hạ yêu cầu Q23.
@@ -21,7 +21,7 @@ Một nhánh `feature/band-13-better-auth-session`, một PR tiếng Anh. Các �
 
 - [ ] Tách credentials trong [compose.yml](../../../compose.yml), bổ sung bước cấp quyền có thể chạy lại trên volume mới và volume BAND-12. Tạo schema auth trước khi khởi động Spring. Kiểm tra quyền mặc định PUBLIC và search_path. Không đổi V1 hay dùng tài khoản khởi tạo DB làm runtime.
 - [ ] Tạo auth/migrations/ và lệnh `bun run db:migrate`. Khóa khi migrate, kiểm version/checksum, rollback khi lỗi. Đối chiếu schema sinh từ cấu hình plugin với SQL đã review. Test DB sạch, chạy lại, nâng phiên bản từ fixture trước, checksum sai, hai migrator đồng thời.
-- [ ] Test SQL thực bằng từng role. Spring vẫn migrate chín schema và không thể SELECT/INSERT bảng auth. Auth không đọc/ghi identity. Chạy lại test BAND-12 với schema auth tồn tại, giữ kiểm đếm 63 bảng nghiệp vụ.
+- [ ] Một role `bandup_app` cho cả hai service (owner đổi ngày 22/12/2026). Spring vẫn migrate chín schema. Chạy lại test BAND-12 với schema auth tồn tại, giữ kiểm đếm 63 bảng nghiệp vụ.
 - [ ] Tạo auth/src/env.ts, server.ts, handler.ts, auth.ts, options.ts, .env.example và Dockerfile. Kiểm startup khi thiếu secret/cặp OAuth, DB mất kết nối, migration chậm phiên bản, health/readiness và SIGTERM. Dùng dữ liệu giả, không sao chép .env hoặc cert RoleCue.
 
 ## 3. Email, audit và phiên cơ bản
@@ -41,7 +41,7 @@ Một nhánh `feature/band-13-better-auth-session`, một PR tiếng Anh. Các �
 
 - [ ] Dưới backend/src/main/java/com/bandup, bổ sung cổng xác minh ở common/security, HTTP adapter ở infrastructure và luồng xử lý tại modules/identity. Dùng RestClient có timeout, không theo redirect. Test upstream giả ghi nhận đúng một cookie, không nhận header giả, JWT hay cookie khác. Test response null, JSON lỗi, timeout, 5xx và Set-Cookie bất hợp lệ.
 - [ ] Mở rộng [SecurityConfiguration](../../../backend/src/main/java/com/bandup/common/security/SecurityConfiguration.java) và CommonError, giữ envelope và deny-by-default. Test 401/403/503, health, route lạ, Origin sai, thiếu hoặc sai CSRF trên endpoint ghi trong fixture test. Chạy lại bộ contract BAND-11.
-- [ ] Dùng JDBC trong repository identity và transaction tại service.impl. Hai request đầu song song cùng auth_user_id phải trả cùng UUID và chỉ một hàng. Kiểm tên trống, tên đã sửa, SUSPENDED, DELETED, lỗi DB, không tự sinh role/profile. Không giữ transaction khi gọi HTTP.
+- [ ] Dùng JPA/Hibernate trong repository identity (owner đổi ngày 22/12/2026, thay cho JDBC). Đề xuất chờ review: `ddl-auto=validate` sau khi Flyway chạy xong, không bọc transaction ngoài ở service.impl. Hai request đầu song song cùng auth_user_id phải trả cùng UUID và chỉ một hàng. Kiểm tên trống, tên đã sửa, SUSPENDED, DELETED, lỗi DB, không tự sinh role/profile. Không giữ transaction khi gọi HTTP.
 - [ ] Bổ sung controller /api/v1/auth/me, DTO record, OpenAPI và [Bruno](../../../backend/bruno/). Kiểm response chính xác, no-store và không lộ dữ liệu phiên. Kiểm Lombok, constructor injection, import và ranh giới qua Modulith/ArchUnit.
 
 ## 6. Proxy, kiểm thử xuyên service và CI

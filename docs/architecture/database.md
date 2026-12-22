@@ -49,7 +49,7 @@ Không tính trong 63 bảng:
 ## Migration (BAND-12)
 
 - Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Chín bộ chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
-- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema cho bandup_app và schema auth riêng cho bandup_auth. Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. Hai role không có quyền trên bảng của nhau.
+- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema nghiệp vụ và schema auth cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
 - Seed dev có role/plan cùng mã với dữ liệu tham chiếu sẽ có ở V2: migration V2 của BAND-19 và billing phải dùng `ON CONFLICT DO NOTHING` (hoặc bỏ phần trùng khỏi seed) để DB dev đã seed vẫn migrate được.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.

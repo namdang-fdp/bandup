@@ -137,7 +137,7 @@ Tổng hợp, không bản quyền, gắn nhãn `DEV SAMPLE`: 3 role + vài perm
 ## Rủi ro
 
 - **Testcontainers cần Docker** trên máy dev và CI; chưa có trong repo. Giảm: dùng một container singleton, ghi rõ trong README.
-- **Thứ tự migration trước Hibernate**: chưa có JPA nên chưa kiểm được; ghi vào PR và task BAND-19.
+- **Thứ tự migration trước Hibernate**: chưa có JPA nên chưa kiểm được; ghi vào PR và task BAND-19. **Cập nhật 22/12/2026:** BAND-13 thêm JPA và buộc EntityManagerFactory khởi tạo sau migration.
 - **Drift giữa DDL thiết kế và migration**: chấp nhận, ghi ở `database.md`; V1 là nguồn sự thật.
 - **Boot 4 tách starter**: tên artifact (`spring-boot-starter-flyway`, `flyway-database-postgresql`, `testcontainers-postgresql`) cần xác nhận khi thêm; BOM 4.2.1 đã có Flyway 12.11.0, Testcontainers 2.0.5, driver 42.7.15.
 
