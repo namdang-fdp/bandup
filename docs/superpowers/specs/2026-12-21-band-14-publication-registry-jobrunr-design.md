@@ -109,6 +109,7 @@ sh backend/mvnw -f backend/pom.xml verify
 
 - **Không dùng abandon policy của Modulith.** Store JDBC của Modulith 2.2 không lưu được trạng thái ABANDONED, nên abandon thực chất là đánh dấu xong, và `completion-mode: delete` xoá luôn dòng đó. `PublicationResubmitJob` vì vậy chỉ gửi lại publication có `completion_attempts < 5`; quá ngưỡng thì publication nằm lại ở FAILED. Mỗi lần khởi động lại vẫn phát lại nó thêm một lần.
 - **Bỏ dashboard JobRunr** (owner, 2026-12-22; thay Q5): Kaneo không yêu cầu, và dashboard không bind được `127.0.0.1`. Tắt ở mọi profile.
+- **Bỏ kiểm drift của JobRunr** (owner, 2026-12-22; thay một nửa test 6): JobRunr tự migrate bảng của nó. `PlatformDriftTest` chỉ còn so DDL của Modulith.
 - **Thêm staleness** (`spring.modulith.events.staleness.*` = 10 phút) để đúng ý "lỗi hoặc treo" của Q2: dòng kẹt chuyển sang FAILED rồi được job định kỳ gửi lại. `StalePublicationTest` kiểm việc này, đồng thời kiểm JobRunr tự chạy job theo lịch. `RestartRecoveryTest` đặt dòng ở PROCESSING trước khi "sập" để giống lúc process bị kill.
 - **Không cần filter log lỗi riêng**: JobRunr tự log ERROR kèm job id khi job hết retry, và log WARN khi còn retry.
 - **Thứ tự khởi động** dùng SPI `DatabaseInitializerDetector` của Boot (`ModuleMigrationsInitializerDetector`). Storage provider của JobRunr đã mang sẵn `@DependsOnDatabaseInitialization`.
