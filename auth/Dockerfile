@@ -2,6 +2,7 @@ FROM oven/bun:1.4.5 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --ignore-scripts
+COPY tsconfig.json ./
 COPY src ./src
 RUN bun run build && bun build src/migrate.ts --outdir=dist --target=bun --packages=external
 FROM oven/bun:1.4.5 AS runtime

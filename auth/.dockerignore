@@ -2,4 +2,5 @@
 !bun.lock
 !package.json
 !src/
+!tsconfig.json
 !migrations/

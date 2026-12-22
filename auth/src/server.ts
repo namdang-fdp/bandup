@@ -2,7 +2,7 @@ import { config } from "./env";
 import { database, ready } from "./db";
 import { createService } from "./auth";
 import { cleanup } from "./audit";
-import { mailer } from "./email";
+import { mailer } from "./email/mailer";
 async function start() {
   const c = config(process.env);
   const pool = database(process.env.BETTER_AUTH_DATABASE_URL!);

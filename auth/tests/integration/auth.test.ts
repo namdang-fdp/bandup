@@ -334,7 +334,7 @@ it("replays migrations safely, rejects checksum drift and expires only old audit
   ).toBe(1);
 });
 it("requires recent service-authorized MFA and never restores unlocked sessions", async () => {
-  const { administer } = await import("../../src/internal");
+  const { administer } = await import("../../src/admin/internal");
   const { email, password, cookie } = await signup();
   const subject = (
     await db.query('select id from "user" where email=$1', [email])

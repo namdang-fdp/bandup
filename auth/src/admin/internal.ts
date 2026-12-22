@@ -1,10 +1,10 @@
 import { z } from "zod";
 import type { Pool } from "pg";
-import { transaction } from "./db";
-import { deny } from "./security";
-import { notice } from "./audit";
-import type { Send } from "./auth";
-import { rotate } from "./manage";
+import { transaction } from "../db";
+import { deny } from "../security/challenge";
+import { notice } from "../audit";
+import type { Send } from "../auth";
+import { rotate } from "../account/sessions";
 
 const command = z.object({
   action: z.enum(["lock", "unlock", "recovery", "revoke"]),

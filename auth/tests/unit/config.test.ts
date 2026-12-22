@@ -1,8 +1,8 @@
 import { it, expect } from "vitest";
 import { randomUUID } from "node:crypto";
 import { config } from "../../src/env";
-import { template } from "../../src/email";
-import { passwordSchema } from "../../src/manage";
+import { template } from "../../src/email/render";
+import { passwordSchema } from "../../src/security/password-policy";
 const env = {
   APP_URL: "http://localhost:3000",
   BETTER_AUTH_SECRET: randomUUID(),

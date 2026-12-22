@@ -2,42 +2,12 @@ import { z } from "zod";
 import { APIError } from "better-auth/api";
 import { constantTimeEqual } from "better-auth/crypto";
 import type { Pool } from "pg";
-import type { Config, Send } from "./auth";
-import { audit, identify, record } from "./audit";
-import { confirmEmail, passwordSchema } from "./manage";
-import { digest } from "./db";
-const post = [
-  "sign-in/email",
-  "sign-up/email",
-  "link-social",
-  "sign-in/social",
-  "sign-out",
-  "send-verification-email",
-  "request-password-reset",
-  "reset-password",
-  "two-factor/verify",
-  ...[
-    "enable",
-    "enroll",
-    "disable",
-    "regenerate",
-    "list",
-    "revoke",
-    "revoke-all",
-    "password",
-    "unlink",
-    "email",
-  ].map((v) => "manage/" + v),
-];
-const get = [
-  "get-session",
-  "confirm-email",
-  "verify-email",
-  "verify-provider",
-  "callback/google",
-  "callback/github",
-  "callback/facebook",
-];
+import type { Config, Send } from "../auth";
+import { audit, identify, record } from "../audit";
+import { confirmEmail } from "../account/email-change";
+import { passwordSchema } from "../security/password-policy";
+import { digest } from "../db";
+import { get, post } from "./routes";
 const failure = (status: number) =>
   Response.json(
     { error: status === 503 ? "AUTH_UNAVAILABLE" : "REQUEST_REJECTED" },

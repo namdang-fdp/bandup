@@ -1,99 +1,13 @@
-import type { Send } from "./auth";
-import { actor, notice } from "./audit";
-import { randomBytes, randomUUID } from "node:crypto";
-import { createOTP } from "@better-auth/utils/otp";
-import {
-  symmetricEncrypt,
-  symmetricDecrypt,
-  constantTimeEqual,
-} from "better-auth/crypto";
+// The only place that creates a session: every sign-in path ends here.
+import { randomUUID } from "node:crypto";
 import { setSessionCookie } from "better-auth/cookies";
 import type { GenericEndpointContext } from "@better-auth/core";
-import { APIError } from "better-auth/api";
-import type { Pool, PoolClient } from "pg";
-import { transaction, digest } from "./db";
-export const token = () => randomBytes(32).toString("base64url");
-export function deny(): never {
-  throw new APIError("UNAUTHORIZED", {
-    code: "INVALID_PROOF",
-    message: "Authentication required",
-  });
-}
-export const seal = (key: string, data: string) =>
-  symmetricEncrypt({ key, data });
-export const open = (key: string, data: string) =>
-  symmetricDecrypt({ key, data });
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  emailVerified: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-  factor: string | null;
-  backups: string | null;
-  locked: boolean;
-  revision: number;
-  last_step: string | null;
-  reset_factor: boolean;
-}
-export async function lockedUser(db: PoolClient, id: string) {
-  const user: User = (
-    await db.query('select * from "user" where id=$1 for update', [id])
-  ).rows[0];
-  if (!user || user.locked || !user.emailVerified) deny();
-  return user;
-}
-export async function checkFactor(
-  db: PoolClient,
-  u: User,
-  key: string,
-  code: string,
-) {
-  if (!u.factor || !code) deny();
-  const step = Math.floor(Date.now() / 30000);
-  if (/^\d{6}$/.test(code)) {
-    if (
-      Number(u.last_step) >= step ||
-      !(await createOTP(await open(key, u.factor)).verify(code, { window: 0 }))
-    )
-      deny();
-    await db.query('update "user" set last_step=$2 where id=$1', [u.id, step]);
-  } else {
-    const codes: string[] = JSON.parse(await open(key, u.backups!));
-    const index = codes.findIndex((v) => constantTimeEqual(v, code));
-    if (index < 0) deny();
-    codes.splice(index, 1);
-    await db.query('update "user" set backups=$2 where id=$1', [
-      u.id,
-      await seal(key, JSON.stringify(codes)),
-    ]);
-  }
-}
-export async function challenge(
-  db: PoolClient,
-  purpose: string,
-  subject: string,
-  data: object,
-  minutes = 5,
-) {
-  const raw = token();
-  await db.query(
-    "insert into challenge values($1,$2,$3,$4,now()+$5*interval '1 minute')",
-    [digest(raw), purpose, subject, data, minutes],
-  );
-  return raw;
-}
-export async function consume(db: PoolClient, purpose: string, raw: string) {
-  const row = (
-    await db.query(
-      "delete from challenge where digest=$1 and purpose=$2 and expires_at>clock_timestamp() returning *",
-      [digest(raw), purpose],
-    )
-  ).rows[0];
-  if (!row) deny();
-  return row;
-}
+import type { Pool } from "pg";
+import type { Send } from "../auth";
+import { actor, notice } from "../audit";
+import { transaction } from "../db";
+import { token, deny, challenge, consume } from "../security/challenge";
+import { lockedUser, checkFactor } from "../security/factor";
 export interface Login {
   email: string;
   name: string;
