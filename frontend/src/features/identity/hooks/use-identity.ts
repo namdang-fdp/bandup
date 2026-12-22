@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api/errors';
-import { sessionKey } from '@/lib/query-client';
+import { sessionKey } from '@/providers/query-client';
 import {
     getProfile,
     getSession,

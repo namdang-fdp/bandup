@@ -1,7 +1,7 @@
 import { QueryObserver } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
 import { toApiError } from '@/lib/api/errors';
-import { makeQueryClient, sessionKey } from '@/lib/query-client';
+import { makeQueryClient, sessionKey } from '@/providers/query-client';
 
 function client() {
     const queries = makeQueryClient();

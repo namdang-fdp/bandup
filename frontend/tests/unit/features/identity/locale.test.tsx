@@ -9,7 +9,7 @@ import { LocaleSwitcher } from '@/features/identity/components/locale-switcher';
 import { LocaleSync } from '@/features/identity/components/locale-sync';
 import { readLocaleCookie, writeLocaleCookie } from '@/i18n/locale';
 import { apiClient } from '@/lib/api/client';
-import { makeQueryClient } from '@/lib/query-client';
+import { makeQueryClient } from '@/providers/query-client';
 import messages from '../../../../messages/vi.json';
 
 const refresh = vi.hoisted(() => vi.fn());

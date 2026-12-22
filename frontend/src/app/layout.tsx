@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
-import { hasSessionCookie } from '@/lib/session-cookie';
+import { hasSessionCookie } from '@/lib/auth/session';
 import { LocaleSync } from '@/features/identity/components/locale-sync';
 import { AppProviders } from '@/providers/app-providers';
 import './globals.css';

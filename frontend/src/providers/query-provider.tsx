@@ -4,7 +4,7 @@ import {
     QueryClientProvider,
     type QueryClient,
 } from '@tanstack/react-query';
-import { makeQueryClient } from '@/lib/query-client';
+import { makeQueryClient } from './query-client';
 
 let browserQueryClient: QueryClient | undefined = undefined;
 function getQueryClient() {

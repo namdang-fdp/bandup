@@ -33,9 +33,10 @@ Create a folder when it gets its first file.
 | `src/components/`        | Shared UI that knows no feature                                                            |
 | `src/lib/api/`           | The Axios client for Spring, `ApiError` and the generated types                            |
 | `src/i18n/`, `messages/` | Locale cookie and the Vietnamese and English text                                          |
+| `src/lib/auth/`          | Server helper that tells whether the browser holds a session cookie                        |
 | `src/lib/stores/`        | Zustand stores shared across features                                                      |
 | `src/lib/`               | Other infrastructure: hooks, sanitizing, helpers                                           |
-| `src/providers/`         | App-wide React context                                                                     |
+| `src/providers/`         | App-wide React context, and the query client with its retry and 401 rules                  |
 | `src/config/`            | Site constants and routes                                                                  |
 | `tests/unit/`            | Vitest, mirrors `src/`                                                                     |
 
