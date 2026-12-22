@@ -12,6 +12,10 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+env:
+  # Shared runner IPs get rate-limited by Maven Central. mvnw reads this for the Maven download.
+  MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+
 jobs:
   changes:
     runs-on: ubuntu-24.04
@@ -55,11 +59,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Cache the Gitleaks archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/gitleaks.tar.gz
+          key: gitleaks-8.30.1-linux-x64
       - name: Install Gitleaks
         working-directory: ${{ runner.temp }}
         run: |
-          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
-          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum -c -
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' > gitleaks.sha256
+          sha256sum -c gitleaks.sha256 || {
+            curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o gitleaks.tar.gz
+            sha256sum -c gitleaks.sha256
+          }
           tar -xzf gitleaks.tar.gz gitleaks
       - name: Scan every commit introduced by the PR
         if: github.event_name == 'pull_request'
@@ -88,6 +100,11 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.5'
+      - name: Cache Bun packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-packages-frontend-${{ runner.os }}-${{ hashFiles('frontend/bun.lock') }}
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run check-types
@@ -112,6 +129,45 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - &maven-mirror
+        name: Resolve Maven dependencies via the Google Central mirror
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<XML
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-central</id>
+                <mirrorOf>central</mirrorOf>
+                <url>$MVNW_REPOURL</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
+      # Only the backend job saves this cache: the other jobs resolve a subset of the dependencies.
+      - &maven-restore
+        name: Restore Maven and its dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: &maven-cache
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties') }}
+      - &maven-install
+        name: Install Maven
+        working-directory: backend
+        run: |
+          # mvnw tries its download only once.
+          for delay in 5 15 30 0; do
+            sh mvnw --version && exit 0
+            sleep "$delay"
+          done
+          exit 1
+      - name: Cache Bun packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-packages-auth-${{ runner.os }}-${{ hashFiles('auth/bun.lock') }}
       - name: Auth checks
         working-directory: auth
         run: |
@@ -140,6 +196,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - *maven-mirror
+      - name: Cache Maven and its dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: *maven-cache
+      - *maven-install
       - name: Verify backend
         working-directory: backend
         run: sh mvnw -B --no-transfer-progress verify
@@ -151,12 +212,21 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - &cache-trivy
+        name: Cache the Trivy archive
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/trivy.tar.gz
+          key: trivy-0.77.0-linux-x64
       - &install-trivy
         name: Install Trivy
         working-directory: ${{ runner.temp }}
         run: |
-          curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tar.gz
-          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' | sha256sum -c -
+          echo 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tar.gz' > trivy.sha256
+          sha256sum -c trivy.sha256 || {
+            curl -fsSL --retry 3 https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz -o trivy.tar.gz
+            sha256sum -c trivy.sha256
+          }
           tar -xzf trivy.tar.gz trivy
       - name: Block secrets and misconfigurations at every severity
         run: |
@@ -170,22 +240,18 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - *checkout
+      - *cache-trivy
       - *install-trivy
-      # Shared runner IPs can be rate-limited by Maven Central.
-      - name: Resolve Maven dependencies via the Google Central mirror
-        run: |
-          mkdir -p ~/.m2
-          cat > ~/.m2/settings.xml <<'XML'
-          <settings>
-            <mirrors>
-              <mirror>
-                <id>google-central</id>
-                <mirrorOf>central</mirrorOf>
-                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
-              </mirror>
-            </mirrors>
-          </settings>
-          XML
+      - id: today
+        run: echo "date=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      # Trivy still replaces a restored database once it is past its next update time.
+      - name: Cache the vulnerability database
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/trivy/db
+          key: trivy-db-${{ steps.today.outputs.date }}
+      - *maven-mirror
+      - *maven-restore
       - name: Report HIGH and CRITICAL vulnerabilities
         run: |
           "$RUNNER_TEMP/trivy" fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --format json --output "$RUNNER_TEMP/vuln.json" .
