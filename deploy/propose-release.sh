@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Opens or updates the pull request that pins newly published images in
+# compose.prod.yaml. Never merges: merging that pull request is the release.
+#
+# Run from a full-history checkout. Environment:
+#   SOURCE_SHA  commit the images were built from
+#   RUN_NUMBER  publishing workflow run number
+#   RUN_URL     publishing workflow run
+#   REPO        owner/name
+#   GH_TOKEN    token for git push and the pull request API (read by gh)
+set -euo pipefail
+
+file=deploy/compose.prod.yaml
+branch=automation/release
+image=ghcr.io/namdang-fdp/bandup
+components=(auth backend frontend)
+
+die() {
+  echo "::error::$*"
+  exit 1
+}
+
+# Ends the run successfully without proposing anything.
+skip() {
+  echo "::notice::$*"
+  exit 0
+}
+
+# Skips if the given compose content already holds a newer release. The run number
+# catches a re-run of an old workflow. The commit catches old code under a new number.
+# Sets released_sha, empty for the initial placeholder.
+skip_if_stale() {
+  local content="$1" where="$2" line
+  line="$(grep -E '^# release: ' <<<"$content" || true)"
+  [[ "$line" =~ ^'# release: run-'([0-9]+)' sha-'([0-9a-f]{40})$ ]] || die "$where: no valid release line in $file"
+  local run="${BASH_REMATCH[1]}"
+  released_sha="${BASH_REMATCH[2]}"
+  if [[ "$released_sha" =~ ^0+$ ]]; then
+    released_sha=""
+    return
+  fi
+  ((RUN_NUMBER >= run)) || skip "$where already has run-$run, newer than run-$RUN_NUMBER"
+  git merge-base --is-ancestor "$released_sha" "$SOURCE_SHA" ||
+    skip "$where already has commit $released_sha, which $SOURCE_SHA does not contain"
+}
+
+[[ "${SOURCE_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || die "invalid source commit"
+[[ "${RUN_NUMBER:-}" =~ ^[1-9][0-9]*$ ]] || die "invalid run number"
+
+git fetch -q origin main
+main_sha="$(git rev-parse FETCH_HEAD)"
+git merge-base --is-ancestor "$SOURCE_SHA" "$main_sha" || die "$SOURCE_SHA is not on main"
+
+remote_tip="$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)"
+proposed=""
+if [[ -n "$remote_tip" ]]; then
+  git fetch -q origin "refs/heads/$branch"
+  proposed="$(git show "FETCH_HEAD:$file")"
+  skip_if_stale "$proposed" "$branch"
+fi
+main_content="$(git show "$main_sha:$file")"
+skip_if_stale "$main_content" main
+
+# Every digest is known and every line is found before anything is pushed.
+updated="$(sed -E "s/^# release: .*/# release: run-$RUN_NUMBER sha-$SOURCE_SHA/" <<<"$main_content")"
+digests=""
+for component in "${components[@]}"; do
+  name="$image-$component"
+  digest="$(docker buildx imagetools inspect "$name:sha-$SOURCE_SHA" --format '{{.Manifest.Digest}}')" ||
+    die "$name:sha-$SOURCE_SHA is not published"
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid digest for $name"
+  pinned="image: $name@sha256:[0-9a-f]{64}\$"
+  grep -qE "$pinned" <<<"$updated" || die "main: no pinned $name in $file"
+  updated="$(sed -E "s|$pinned|image: $name@$digest|" <<<"$updated")"
+  digests+="| \`$name\` | \`$digest\` |"$'\n'
+done
+
+[[ "$updated" != "$main_content" ]] || skip "main already pins this release"
+
+title="chore(deploy): release run-$RUN_NUMBER"
+work="$(mktemp -d)"
+trap 'git worktree remove --force "$work/tree" 2>/dev/null || true; rm -rf "$work"' EXIT
+
+if [[ "$updated" != "$proposed" ]]; then
+  # Always rebuilt from main, so the branch is one commit that touches one file.
+  git worktree add -q --detach "$work/tree" "$main_sha"
+  printf '%s\n' "$updated" >"$work/tree/$file"
+  git -C "$work/tree" commit -q -m "$title" -m "Source: $SOURCE_SHA" -- "$file"
+  # Fails instead of overwriting if the branch moved since it was inspected.
+  git -C "$work/tree" push -q --force-with-lease="refs/heads/$branch:$remote_tip" origin "HEAD:refs/heads/$branch"
+fi
+
+migrations=""
+if [[ -n "$released_sha" ]]; then
+  migrations="$(git diff --name-only "$released_sha" "$SOURCE_SHA" -- auth/migrations backend/src/main/resources/db/migration)"
+fi
+
+{
+  echo "Merging this deploys to production. doco-cd picks up \`main\` at its next poll."
+  echo
+  echo "Source: $SOURCE_SHA, published by $RUN_URL"
+  echo
+  echo "| Image | Digest |"
+  echo "|---|---|"
+  echo "$digests"
+  if [[ -n "$migrations" ]]; then
+    echo "**Database migrations in this release. Back up the database before merging.**"
+    echo
+    sed 's/.*/- `&`/' <<<"$migrations"
+    echo
+  fi
+  if grep -q '^auth/' <<<"$migrations"; then
+    echo "**This release cannot be rolled back by reverting:** the previous auth image refuses to start on a newer schema."
+    echo
+  fi
+  echo "The \`$branch\` branch is rewritten on every release. Do not commit to it."
+} >"$work/body"
+
+number="$(gh api "repos/$REPO/pulls?state=open&base=main&head=${REPO%/*}:$branch" --jq '.[0].number // empty')"
+if [[ -n "$number" ]]; then
+  url="$(gh api -X PATCH "repos/$REPO/pulls/$number" -f title="$title" -F body=@"$work/body" --jq .html_url)"
+else
+  url="$(gh api "repos/$REPO/pulls" -f title="$title" -f head="$branch" -f base=main -F body=@"$work/body" --jq .html_url)"
+fi
+echo "Release proposal: $url"
+[[ -z "${GITHUB_STEP_SUMMARY:-}" ]] || echo "Release proposal: $url" >>"$GITHUB_STEP_SUMMARY"
