@@ -149,11 +149,7 @@ export const useLogin = () => {
             queryClient.setQueryData(['user'], data);
             localStorage.setItem('user', JSON.stringify(data));
             toast.success('Login Successfully');
-            if (data.role === 'Member') {
-                router.push('/');
-            } else {
-                router.push('/admin');
-            }
+            router.push('/');
         },
     });
 

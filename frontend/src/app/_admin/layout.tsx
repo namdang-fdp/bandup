@@ -1,4 +1,5 @@
 'use client';
+// The underscore keeps this folder out of routing until roles can be verified (BAND-19).
 import { AppSidebar, useBreadcrumb } from '@/components/app-sidebar';
 import {
     Breadcrumb,

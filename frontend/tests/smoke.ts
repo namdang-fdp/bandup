@@ -25,6 +25,17 @@ const routes = readdirSync(`${root}/src/app`, { recursive: true })
                 .replace(/\[\w+\]/g, 'x') || '/',
     );
 
+// Off until BAND-19 can verify roles.
+const disabled = [
+    '/admin',
+    '/admin/dashboard',
+    '/admin/users',
+    '/admin/blog',
+    '/admin/flashcard',
+    '/admin/room',
+    '/admin/dictation',
+];
+
 const checks: Check[] = [
     ...routes.map((path) => ({ path, status: 200 })),
     {
@@ -32,6 +43,10 @@ const checks: Check[] = [
         status: 200,
         contains: ['SmokePlan', 'SMOKE-42'],
     },
+    ...disabled.flatMap((path) => [
+        { path, status: 404 },
+        { path, status: 404, headers: { RSC: '1' } },
+    ]),
 ];
 
 async function freePort() {
