@@ -66,23 +66,19 @@ cd backend
 ./mvnw verify            # build, run migrations on a clean Postgres 18, run the tests
 ```
 
-Run the app against a local database. Put `PG_USER`, `PG_PASS`, `PG_DB`,
-`JOBRUNR_DASHBOARD_USER` and `JOBRUNR_DASHBOARD_PASSWORD` in a git-ignored
-`.env`, start Postgres, then start the backend with the `dev` profile (loads
-sample data; never use it anywhere but your machine):
+Run the app against a local database. Put `PG_USER`, `PG_PASS` and `PG_DB` in a
+git-ignored `.env`, start Postgres, then start the backend with the `dev` profile
+(loads sample data; never use it anywhere but your machine):
 
 ```sh
 docker compose up -d postgres      # Postgres 18, empty; Flyway creates the schemas
 cd backend
 BANDUP_DB_URL=jdbc:postgresql://localhost:5432/$PG_DB BANDUP_DB_USER=$PG_USER BANDUP_DB_PASSWORD=$PG_PASS \
-  JOBRUNR_DASHBOARD_USER=$JOBRUNR_DASHBOARD_USER JOBRUNR_DASHBOARD_PASSWORD=$JOBRUNR_DASHBOARD_PASSWORD \
   SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 curl localhost:8080/actuator/health
 ```
 
-The `dev` profile also starts the JobRunr dashboard at `localhost:8000/dashboard`,
-behind the login above. Event publications and JobRunr tables live in the
-`platform` schema.
+Event publications and JobRunr tables live in the `platform` schema.
 
 Flyway migrates each module schema on startup. Postgres 18 stores data in a
 different directory layout than 16, so a `pgdata` volume created by the old

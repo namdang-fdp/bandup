@@ -36,8 +36,8 @@ class PlatformSchemaTest {
     }
 
     @Test
-    void dashboardIsOffOutsideTheDevProfile() {
-        // It has no route through Spring Security; dev turns it on behind a login.
+    void dashboardIsOff() {
+        // It has no route through Spring Security.
         assertThat(beanFactory.getBeanNamesForType(JobRunrDashboardWebServer.class)).isEmpty();
     }
 

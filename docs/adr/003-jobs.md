@@ -24,4 +24,4 @@ Có thể nhận trùng. Test dừng sau enqueue và trước ghi kết quả, c
 - Job định kỳ `platform.resubmit-event-publications` chạy mỗi 5 phút, gửi lại publication lỗi đã quá 10 phút, tối đa 5 lần. Quá ngưỡng thì publication nằm lại ở trạng thái FAILED để người vận hành xử lý. Mỗi lần khởi động lại vẫn phát lại nó thêm một lần.
 - Publication xong thì xoá (`completion-mode: delete`), nên bảng chỉ còn việc dở hoặc lỗi.
 - Chống trùng hai lớp. Lớp 1: ID job cố định, tính từ ID nghiệp vụ (`JobIds.stable`). Lớp 2: chỉ ghi kết quả khi bản ghi còn `PENDING`. Lớp 2 là bảo đảm thật, vì JobRunr xoá job đã xong sau 36 giờ.
-- Lỗi vĩnh viễn: job FAILED trong `platform.jobrunr_jobs` và JobRunr log ERROR kèm job id; publication FAILED đọc được bằng SQL. Health không chuyển DOWN. Dashboard chỉ bật ở profile `dev` và có đăng nhập.
+- Lỗi vĩnh viễn: job FAILED trong `platform.jobrunr_jobs` và JobRunr log ERROR kèm job id; publication FAILED đọc được bằng SQL. Health không chuyển DOWN. Dashboard JobRunr tắt.
