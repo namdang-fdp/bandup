@@ -2,7 +2,7 @@ package com.bandup.modules.identity.controller;
 
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
-import com.bandup.common.security.SessionVerifier.Principal;
+import com.bandup.common.security.SessionAuthenticator.Principal;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

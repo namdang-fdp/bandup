@@ -34,15 +34,14 @@ public class SecurityConfiguration {
     @Bean
     SecurityFilterChain defaults(
             HttpSecurity http,
-            SessionVerifier verifier,
-            SessionVerifier.IdentityResolver identities,
+            SessionAuthenticator authenticator,
             @Value("${APP_URL:http://localhost:3000}") String origin)
             throws Exception {
         return errors(http)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.spa())
                 .addFilterBefore(
-                        new SessionFilter(verifier, identities, this, origin),
+                        new SessionFilter(authenticator, this, origin),
                         AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.GET, "/actuator/health")

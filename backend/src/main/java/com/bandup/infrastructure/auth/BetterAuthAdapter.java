@@ -1,56 +1,38 @@
 package com.bandup.infrastructure.auth;
 
-import com.bandup.common.security.SessionVerifier;
+import com.bandup.common.security.SessionAuthenticator;
 
-import org.springframework.beans.factory.annotation.Value;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import tools.jackson.databind.ObjectMapper;
 
-import java.net.http.HttpClient;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 @Component
-public class BetterAuthAdapter implements SessionVerifier {
-    private final RestClient client;
-    private final ObjectMapper mapper;
-    private final boolean secure;
-    private final String key;
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class BetterAuthAdapter {
+    /** subject is null when Better Auth does not accept the session. */
+    public record Result(String subject, String name, String cookie) {}
 
-    public BetterAuthAdapter(
-            ObjectMapper mapper,
-            @Value("${AUTH_UPSTREAM_URL:http://localhost:3001}") String upstream,
-            @Value("${AUTH_SERVICE_KEY:}") String key,
-            @Value("${APP_URL:http://localhost:3000}") String origin) {
-        this.mapper = mapper;
-        this.key = key;
-        this.secure = origin.startsWith("https://");
-        var http =
-                HttpClient.newBuilder()
-                        .followRedirects(HttpClient.Redirect.NEVER)
-                        .connectTimeout(Duration.ofSeconds(2))
-                        .build();
-        var factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(Duration.ofSeconds(3));
-        this.client = RestClient.builder().baseUrl(upstream).requestFactory(factory).build();
-    }
+    RestClient betterAuthClient;
+    ObjectMapper mapper;
+    BetterAuthProperties properties;
 
-    @Override
-    public String cookieName() {
-        return (secure ? "__Secure-" : "") + "bandup.session_token";
-    }
-
-    @Override
     public Result verify(String value) {
+        String key = properties.serviceKey();
         if (key.isBlank()) throw new IllegalStateException();
-        return client.get()
+        return betterAuthClient
+                .get()
                 .uri("/api/auth/get-session?disableCookieCache=true")
                 .header("X-Auth-Service", key)
                 .header(HttpHeaders.COOKIE, cookieName() + "=" + value)
@@ -78,13 +60,17 @@ public class BetterAuthAdapter implements SessionVerifier {
                 });
     }
 
+    private String cookieName() {
+        return SessionAuthenticator.cookieName(properties.appUrl());
+    }
+
     private boolean safe(String header) {
         if (!header.startsWith(cookieName() + "=")) return false;
         var parts = header.toLowerCase(Locale.ROOT).split(";\\s*");
         var attributes = Arrays.asList(parts).subList(1, parts.length);
         return parts[0].matches("[a-z._-]+=[a-z0-9%._~+/=-]*")
                 && attributes.containsAll(List.of("httponly", "path=/", "samesite=lax"))
-                && (!secure || attributes.contains("secure"))
+                && (!properties.appUrl().startsWith("https://") || attributes.contains("secure"))
                 && attributes.stream()
                         .allMatch(a ->
                                 a.matches(

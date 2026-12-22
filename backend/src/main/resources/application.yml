@@ -9,9 +9,19 @@ spring:
     url: ${BANDUP_DB_URL}
     username: ${BANDUP_DB_USER}
     password: ${BANDUP_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema; Hibernate only checks the mapping.
   flyway:
     # Migrations run per module schema in ModuleMigrations, not through Boot's single-Flyway setup.
     enabled: false
+
+bandup:
+  auth:
+    upstream-url: ${AUTH_UPSTREAM_URL:http://localhost:3001}
+    service-key: ${AUTH_SERVICE_KEY:}
+    app-url: ${APP_URL:http://localhost:3000}
 
 management:
   health:

@@ -22,8 +22,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 class SessionFilter extends OncePerRequestFilter {
-    SessionVerifier verifier;
-    SessionVerifier.IdentityResolver identities;
+    SessionAuthenticator authenticator;
     SecurityConfiguration errors;
     String origin;
 
@@ -41,10 +40,11 @@ class SessionFilter extends OncePerRequestFilter {
             errors.write(response, CommonError.FORBIDDEN);
             return;
         }
+        String name = SessionAuthenticator.cookieName(origin);
         String value = null;
         if (request.getCookies() != null)
             for (var cookie : request.getCookies()) {
-                if (!cookie.getName().equals(verifier.cookieName())) continue;
+                if (!cookie.getName().equals(name)) continue;
                 if (value != null || !cookie.getValue().matches("[A-Za-z0-9%._~+/=-]{1,1024}")) {
                     errors.write(response, CommonError.UNAUTHORIZED);
                     return;
@@ -52,27 +52,16 @@ class SessionFilter extends OncePerRequestFilter {
                 value = cookie.getValue();
             }
         if (value != null) {
-            SessionVerifier.Result result;
-            try {
-                result = verifier.verify(value);
-            } catch (RuntimeException e) {
-                errors.write(response, CommonError.AUTH_UNAVAILABLE);
-                return;
-            }
-            if (result.cookie() != null) response.addHeader("Set-Cookie", result.cookie());
-            if (result.subject() == null) {
-                errors.write(response, CommonError.UNAUTHORIZED);
-                return;
-            }
-            var principal = identities.resolve(result.subject(), result.name());
-            if (principal.isEmpty()) {
-                errors.write(response, CommonError.FORBIDDEN);
+            var session = authenticator.authenticate(value);
+            if (session.setCookie() != null) response.addHeader("Set-Cookie", session.setCookie());
+            if (session.error() != null) {
+                errors.write(response, session.error());
                 return;
             }
             var context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(
                     UsernamePasswordAuthenticationToken.authenticated(
-                            principal.get(), null, List.of()));
+                            session.user(), null, List.of()));
             SecurityContextHolder.setContext(context);
         }
         chain.doFilter(request, response);
