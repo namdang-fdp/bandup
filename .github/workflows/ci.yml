@@ -92,6 +92,11 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: '1.4.5'
+      - name: Cache Bun packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-packages-frontend-${{ runner.os }}-${{ hashFiles('frontend/bun.lock') }}
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run check-types
@@ -150,6 +155,11 @@ jobs:
             sleep "$delay"
           done
           exit 1
+      - name: Cache Bun packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-packages-auth-${{ runner.os }}-${{ hashFiles('auth/bun.lock') }}
       - name: Auth checks
         working-directory: auth
         run: |
