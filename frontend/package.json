@@ -8,8 +8,8 @@
     "start": "next start",
     "format": "prettier --write .",
     "check-types": "tsc --noemit",
-    "lint": "next lint",
-    "lint:fix": "next lint --fix",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:smoke": "bun tests/smoke.ts"
   },
