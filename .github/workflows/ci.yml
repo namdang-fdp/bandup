@@ -22,6 +22,7 @@ jobs:
     outputs:
       frontend: ${{ steps.paths.outputs.frontend }}
       auth: ${{ steps.paths.outputs.auth }}
+      ai: ${{ steps.paths.outputs.ai }}
       backend: ${{ steps.paths.outputs.backend }}
       workflow: ${{ steps.paths.outputs.workflow }}
       app: ${{ steps.paths.outputs.app }}
@@ -40,25 +41,28 @@ jobs:
             range="$BASE...$HEAD_SHA"
           fi
           git diff --no-renames --name-only -z "$range" > "$RUNNER_TEMP/paths"
-          frontend=false auth=false backend=false workflow=false
+          frontend=false auth=false backend=false ai=false workflow=false
           while IFS= read -r -d '' file; do
             case "$file" in
               frontend/*) frontend=true ;;
               auth/Caddyfile) auth=true; backend=true ;; # The storage tests run behind it.
               auth/bruno/*) auth=true; backend=true ;; # ApiContractTest reads them
-              auth/*|compose.yml) auth=true ;;
+              auth/provision.sql|compose.yml) auth=true; ai=true ;; # The AI tests and smoke run use both.
+              auth/*) auth=true ;;
+              ai-service/*) ai=true ;;
               # The frontend generates types from the document and translates every error code.
               backend/openapi.json|backend/src/main/java/*Error.java) frontend=true; auth=true; backend=true ;;
               backend/*) auth=true; backend=true ;;
-              .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true ;;
+              .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true; ai=true ;;
             esac
           done < "$RUNNER_TEMP/paths"
           echo "auth=$auth" >> "$GITHUB_OUTPUT"
           # A release is one commit, so any application change builds all three images.
+          # The AI service is not deployed yet, so it does not start a release.
           app=false
           if [[ "$frontend$auth$backend" == *true* ]]; then app=true; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
-          printf 'frontend=%s\nbackend=%s\nworkflow=%s\n' "$frontend" "$backend" "$workflow" >> "$GITHUB_OUTPUT"
+          printf 'frontend=%s\nbackend=%s\nai=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$workflow" >> "$GITHUB_OUTPUT"
 
   gitleaks:
     needs: changes
@@ -226,6 +230,31 @@ jobs:
         working-directory: backend
         run: sh mvnw -B --no-transfer-progress verify
 
+  ai:
+    needs: changes
+    if: needs.changes.outputs.ai == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          enable-cache: true
+          cache-dependency-glob: ai-service/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+      - name: Build the image and smoke test it with the fake provider
+        run: sh tests/smoke.sh
+
   trivy-policy:
     runs-on: ubuntu-24.04
     steps:
@@ -315,7 +344,7 @@ jobs:
 
   checks:
     if: always()
-    needs: [changes, gitleaks, frontend, auth, backend, trivy-policy, trivy-vuln, deploy-config, images]
+    needs: [changes, gitleaks, frontend, auth, backend, ai, trivy-policy, trivy-vuln, deploy-config, images]
     runs-on: ubuntu-24.04
     steps:
       - name: Verify required results
@@ -327,6 +356,8 @@ jobs:
           EXPECTED_AUTH: ${{ needs.changes.outputs.auth == 'true' && 'success' || 'skipped' }}
           BACKEND: ${{ needs.backend.result }}
           EXPECTED_BACKEND: ${{ needs.changes.outputs.backend == 'true' && 'success' || 'skipped' }}
+          AI: ${{ needs.ai.result }}
+          EXPECTED_AI: ${{ needs.changes.outputs.ai == 'true' && 'success' || 'skipped' }}
           POLICY: ${{ needs.trivy-policy.result }}
           VULN_SCAN: ${{ needs.trivy-vuln.result }}
           LEAKS: ${{ needs.gitleaks.result }}
@@ -339,6 +370,7 @@ jobs:
           test "$FRONTEND" = "$EXPECTED"
           test "$AUTH" = "$EXPECTED_AUTH"
           test "$BACKEND" = "$EXPECTED_BACKEND"
+          test "$AI" = "$EXPECTED_AI"
           test "$POLICY" = success
           test "$VULN_SCAN" = success
           test "$DEPLOY_CONFIG" = success

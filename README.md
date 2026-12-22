@@ -44,7 +44,7 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 | `backend/` | v2 Spring Boot skeleton (Java 25, Spring Boot 4) |
 | `backend-legacy/` | Read-only v1 Spring Boot backend, kept only for comparison while porting |
 | [frontend/](frontend/README.md) | v2 Next.js app: structure and shared UI, screens to come |
-| `ai-services/` | v1 Python AI code, kept until the new ai-service exists |
+| [ai-service/](ai-service/README.md) | Python AI service: provider layer and cost ledger, with a fake provider for now |
 | [design/](design/README.md) | UI reference: screens, tokens, logo and mascot (written in Vietnamese) |
 | `docs/` | Design, database design and audits (written in Vietnamese) |
 | `tools/` | Developer tooling, such as the ER diagram generator |

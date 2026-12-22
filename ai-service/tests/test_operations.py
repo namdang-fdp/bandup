@@ -1,0 +1,369 @@
+import json
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from typing import Any, Never
+from uuid import UUID, uuid4
+
+import pytest
+from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.exc import DataError, OperationalError
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from bandup_ai.api import ApiError
+from bandup_ai.ledger import Claim, Ledger
+from bandup_ai.operations import OperationRunner, Route, Steps, UseCase, actual, worst_case
+from bandup_ai.providers import (
+    FakeLlm,
+    LlmReply,
+    LlmRequest,
+    ProviderRejected,
+    ProviderUnavailable,
+    ProviderUnclear,
+)
+from bandup_ai.routes import ApiModel
+
+USER = uuid4()
+TARGETS = ("fake:primary", "fake:fallback")
+
+
+class Essay(BaseModel):
+    text: str
+
+
+class Mark(BaseModel):
+    score_total: int
+
+
+def parse(reply: str) -> Mark:
+    return Mark(score_total=int(json.loads(reply)))
+
+
+async def grade(steps: Steps, essay: Essay) -> Mark:
+    return await steps.llm("grade", "", essay.text, parse)
+
+
+def use_case(attempt_timeout: float = 5, deadline: float = 10) -> UseCase[Essay, Mark]:
+    return UseCase("grading", deadline, {"grade": Route(TARGETS, attempt_timeout, 10)}, grade)
+
+
+GOOD = LlmReply("7", 100, 20)
+BAD = LlmReply("no idea", 100, 20)
+
+
+async def build(ledger: Ledger, script: dict[str, list[Any]]) -> tuple[OperationRunner, FakeLlm]:
+    fake = FakeLlm(script)
+    return OperationRunner(ledger, {"fake": fake}), fake
+
+
+async def run(
+    runner: OperationRunner,
+    request: UUID,
+    case: UseCase[Essay, Mark] | None = None,
+    essay: str = "SECRET ESSAY",
+) -> dict[str, Any]:
+    return await runner.run(case or use_case(), request, USER, Essay(text=essay))
+
+
+async def failure(
+    runner: OperationRunner, request: UUID, case: UseCase[Essay, Mark] | None = None
+) -> tuple[int, str, Any]:
+    with pytest.raises(ApiError) as error:
+        await run(runner, request, case)
+    return error.value.status, error.value.code, error.value.details
+
+
+async def rows(engine: AsyncEngine) -> list[tuple[str, Decimal | None]]:
+    async with engine.connect() as db:
+        found = await db.execute(
+            text("SELECT status, cost FROM ai_cost.attempt ORDER BY started_at")
+        )
+        return [(row.status, row.cost) for row in found]
+
+
+async def status(engine: AsyncEngine) -> str:
+    async with engine.connect() as db:
+        return str(await db.scalar(text("SELECT status FROM ai_cost.operation")))
+
+
+async def test_worst_case_counts_bytes(ledger: Ledger) -> None:
+    price = (await ledger.prices(["fake:primary"]))["fake:primary"]
+    assert worst_case(price, LlmRequest("", "tiếng Việt", 10)) == Decimal("0.000034")
+
+
+async def test_actual_cost_uses_both_prices(ledger: Ledger) -> None:
+    price = (await ledger.prices(["fake:fallback"]))["fake:fallback"]
+    assert actual(price, GOOD) == Decimal("0.00038")
+    assert actual(price, LlmReply("7", 100, None)) is None
+
+
+async def test_fallback_records_both_calls(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, _ = await build(
+        ledger, {"primary": [ProviderUnavailable("RATE_LIMITED")], "fallback": [GOOD]}
+    )
+    assert await run(runner, uuid4()) == {
+        "provider": "fake",
+        "model": "fallback",
+        "result": {"score_total": 7},
+    }
+    assert await rows(engine) == [("FAILED", 0), ("SUCCEEDED", Decimal("0.00038"))]
+
+
+async def test_timeout_is_charged_at_the_maximum(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, _ = await build(ledger, {"primary": [30.0], "fallback": [GOOD]})
+    answer = await run(runner, uuid4(), use_case(attempt_timeout=0.05))
+    assert answer["model"] == "fallback"
+    assert await rows(engine) == [("UNKNOWN", None), ("SUCCEEDED", Decimal("0.00038"))]
+    now = datetime.now(UTC)
+    totals = await ledger.totals(now - timedelta(days=1), now + timedelta(days=1))
+    # 12 bytes in at 1, 10 tokens out at 2.
+    assert {row.model: row.unconfirmed_cost for row in totals}["primary"] == Decimal("0.000032")
+
+
+async def test_replay_does_not_call_again(ledger: Ledger) -> None:
+    runner, fake = await build(ledger, {"primary": [GOOD]})
+    request = uuid4()
+    assert await run(runner, request) == await run(runner, request)
+    assert fake.calls == ["primary"]
+
+
+async def test_missing_usage_keeps_cost_open(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, _ = await build(ledger, {"primary": [LlmReply("7", None, None)]})
+    await run(runner, uuid4())
+    assert await rows(engine) == [("SUCCEEDED", None)]
+
+
+async def test_invalid_output_is_never_a_result(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, fake = await build(ledger, {"primary": [BAD] * 9, "fallback": [BAD] * 9})
+    request = uuid4()
+    for _ in range(2):
+        assert (await failure(runner, request))[:2] == (503, "AI_UNAVAILABLE")
+    for _ in range(2):
+        assert await failure(runner, request) == (
+            422,
+            "AI_FAILED",
+            {"reason": "ATTEMPTS_EXHAUSTED"},
+        )
+    assert len(fake.calls) == 6
+    assert {state for state, _ in await rows(engine)} == {"INVALID_OUTPUT"}
+
+
+async def test_output_postgres_cannot_store_is_invalid(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, _ = await build(ledger, {"primary": [LlmReply("7\x00", 1, 1)], "fallback": [GOOD]})
+    assert (await run(runner, uuid4()))["model"] == "fallback"
+    assert (await rows(engine))[0][0] == "INVALID_OUTPUT"
+
+
+async def test_rejection_stops(ledger: Ledger) -> None:
+    runner, fake = await build(ledger, {"primary": [ProviderRejected("CONTENT_FILTER")]})
+    request = uuid4()
+    for _ in range(2):
+        assert await failure(runner, request) == (422, "AI_FAILED", {"reason": "REJECTED"})
+    assert fake.calls == ["primary"]
+
+
+async def test_deadline_ends_the_run(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, fake = await build(ledger, {"primary": [30.0]})
+    got = await failure(runner, uuid4(), use_case(deadline=0.2))
+    assert got[:2] == (503, "AI_UNAVAILABLE")
+    assert fake.calls == ["primary"]
+    assert await rows(engine) == [("UNKNOWN", None)]
+    assert await status(engine) == "RETRYABLE"
+
+
+def down() -> Never:
+    raise OperationalError("SELECT 1", {}, Exception("connection refused"))
+
+
+class DownBeforeTheCall(Ledger):
+    async def start_attempt(self, *_: Any, **__: Any) -> int:
+        down()
+
+
+class DownAfterTheCall(Ledger):
+    tries = 0
+
+    async def finish_attempt(self, *_: Any, **__: Any) -> None:
+        self.tries += 1
+        down()
+
+
+class DownAlways(Ledger):
+    async def claim(self, *_: Any, **__: Any) -> Never:
+        down()
+
+
+async def test_ledger_down_at_the_start(engine: AsyncEngine) -> None:
+    runner, fake = await build(DownAlways(engine), {})
+    assert (await failure(runner, uuid4()))[:2] == (503, "LEDGER_UNAVAILABLE")
+    assert fake.calls == []
+
+
+async def test_ledger_down_before_the_call(engine: AsyncEngine) -> None:
+    runner, fake = await build(DownBeforeTheCall(engine), {"primary": [GOOD]})
+    assert (await failure(runner, uuid4()))[:2] == (503, "LEDGER_UNAVAILABLE")
+    assert fake.calls == []
+
+
+async def test_ledger_down_after_the_call(engine: AsyncEngine) -> None:
+    ledger = DownAfterTheCall(engine)
+    runner, fake = await build(ledger, {"primary": [GOOD]})
+    assert (await failure(runner, uuid4()))[:2] == (503, "LEDGER_UNAVAILABLE")
+    assert (fake.calls, ledger.tries) == (["primary"], 3)
+    assert await rows(engine) == [("STARTED", None)]
+    now = datetime.now(UTC)
+    [total] = await ledger.totals(now - timedelta(days=1), now + timedelta(days=1))
+    assert total.cost == Decimal("0.000032")
+
+
+async def test_expired_result(ledger: Ledger) -> None:
+    runner, fake = await build(ledger, {"primary": [GOOD]})
+    request = uuid4()
+    await run(runner, request)
+    await ledger.purge_results(datetime.now(UTC) + timedelta(days=1))
+    assert (await failure(runner, request))[:2] == (410, "RESULT_EXPIRED")
+    assert fake.calls == ["primary"]
+
+
+async def test_changed_input_is_refused(ledger: Ledger) -> None:
+    runner, fake = await build(ledger, {"primary": [GOOD]})
+    request = uuid4()
+    await run(runner, request)
+    with pytest.raises(ApiError) as error:
+        await run(runner, request, essay="another essay")
+    assert (error.value.status, error.value.code) == (409, "REQUEST_ID_REUSED")
+    assert fake.calls == ["primary"]
+
+
+async def test_a_bug_in_the_use_case_can_be_retried(ledger: Ledger, engine: AsyncEngine) -> None:
+    async def broken(steps: Steps, essay: Essay) -> Mark:
+        raise KeyError("bug")
+
+    runner, _ = await build(ledger, {})
+    with pytest.raises(KeyError):
+        await run(runner, uuid4(), UseCase("grading", 5, {}, broken))
+    assert await status(engine) == "RETRYABLE"
+
+
+async def test_logs_hold_no_content(ledger: Ledger, caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level("DEBUG", logger="bandup_ai")
+    runner, _ = await build(
+        ledger,
+        {
+            "primary": [ValueError("upstream said: SECRET ESSAY")],
+            "fallback": [LlmReply("SECRET ESSAY", 1, 1)],
+        },
+    )
+    with pytest.raises(ApiError) as error:
+        await run(runner, uuid4())
+    assert "SECRET ESSAY" not in f"{error.value.message} {error.value.details}"
+    assert "INVALID_OUTPUT" in caplog.text
+    assert "SECRET ESSAY" not in caplog.text
+
+
+async def test_unexpected_provider_errors_may_have_been_charged(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    runner, _ = await build(
+        ledger, {"primary": [KeyError("choices")], "fallback": [ProviderUnclear("HTTP_500")]}
+    )
+    assert (await failure(runner, uuid4()))[:2] == (503, "AI_UNAVAILABLE")
+    assert await rows(engine) == [("UNKNOWN", None), ("UNKNOWN", None)]
+
+
+async def test_a_scheduled_price_applies_without_a_restart(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    runner, _ = await build(ledger, {"primary": [GOOD, GOOD]})
+    await run(runner, uuid4())
+    async with engine.begin() as db:
+        await db.execute(
+            text(
+                "INSERT INTO ai_cost.price VALUES"
+                " (:id, 'fake', 'primary', 'TOKEN', 100, 200, 'USD', now())"
+            ),
+            {"id": uuid4()},
+        )
+    try:
+        await run(runner, uuid4())
+        assert [cost for _, cost in await rows(engine)] == [Decimal("0.00014"), Decimal("0.014")]
+    finally:
+        async with engine.begin() as db:
+            await db.execute(text("TRUNCATE ai_cost.operation, ai_cost.attempt"))
+            await db.execute(text("DELETE FROM ai_cost.price WHERE input_per_million = 100"))
+
+
+class Ratio(ApiModel):
+    value: float
+
+
+async def test_a_number_postgres_cannot_store_is_invalid(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    async def measure(steps: Steps, essay: Essay) -> Ratio:
+        return await steps.llm("grade", "", "x", lambda reply: Ratio(value=float(reply)))
+
+    runner, _ = await build(ledger, {"primary": [LlmReply("nan", 1, 1)], "fallback": [GOOD]})
+    case = UseCase("ratio", 5, {"grade": Route(TARGETS, 5, 10)}, measure)
+    answer = await runner.run(case, uuid4(), USER, Essay(text="x"))
+    assert answer["result"] == {"value": 7.0}
+    assert (await rows(engine))[0][0] == "INVALID_OUTPUT"
+
+
+async def test_output_of_the_wrong_shape_falls_back(ledger: Ledger, engine: AsyncEngine) -> None:
+    async def pick(steps: Steps, essay: Essay) -> Mark:
+        return await steps.llm(
+            "grade", "", "x", lambda reply: Mark(score_total=json.loads(reply)["score"])
+        )
+
+    runner, _ = await build(
+        ledger, {"primary": [LlmReply("{}", 1, 1)], "fallback": [LlmReply('{"score": 7}', 1, 1)]}
+    )
+    case = UseCase("pick", 5, {"grade": Route(TARGETS, 5, 10)}, pick)
+    assert (await runner.run(case, uuid4(), USER, Essay(text="x")))["model"] == "fallback"
+    assert (await rows(engine))[0][0] == "INVALID_OUTPUT"
+
+
+class CannotStore(Ledger):
+    """Like a result jsonb rejects: finishing as SUCCEEDED always fails, for a permanent reason."""
+
+    async def finish(self, claim: Claim, status: str, **values: Any) -> None:
+        if status == "SUCCEEDED":
+            raise DataError("UPDATE", {}, Exception("invalid input syntax for type json"))
+        await super().finish(claim, status, **values)
+
+
+async def test_an_unstorable_result_releases_the_operation(engine: AsyncEngine) -> None:
+    runner, _ = await build(CannotStore(engine), {"primary": [GOOD]})
+    with pytest.raises(DataError):
+        await run(runner, uuid4())
+    assert await status(engine) == "RETRYABLE"
+
+
+class FlakyFinish(Ledger):
+    failures = 2
+
+    async def finish(self, claim: Claim, status: str, **values: Any) -> None:
+        if self.failures:
+            self.failures -= 1
+            down()
+        await super().finish(claim, status, **values)
+
+
+async def test_a_paid_result_survives_a_short_ledger_failure(engine: AsyncEngine) -> None:
+    runner, _ = await build(FlakyFinish(engine), {"primary": [GOOD]})
+    assert (await run(runner, uuid4()))["result"] == {"score_total": 7}
+
+
+async def test_the_lease_outlives_the_deadline(ledger: Ledger, engine: AsyncEngine) -> None:
+    async def look(steps: Steps, essay: Essay) -> Mark:
+        async with engine.connect() as db:
+            left = await db.scalar(
+                text("SELECT extract(epoch FROM lease_until - now()) FROM ai_cost.operation")
+            )
+        assert left is not None
+        assert left > 7 + 25
+        return await steps.llm("grade", "", "x", parse)
+
+    runner, _ = await build(ledger, {"primary": [GOOD]})
+    await run(runner, uuid4(), UseCase("look", 7, {"grade": Route(TARGETS, 5, 10)}, look))
