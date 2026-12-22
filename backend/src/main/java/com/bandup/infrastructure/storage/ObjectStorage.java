@@ -4,10 +4,11 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 
 import lombok.AccessLevel;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
@@ -36,6 +37,7 @@ import io.minio.errors.MinioException;
  */
 @Slf4j
 @Component
+@RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ObjectStorage {
     /** The client posts every field unchanged, then the file as the last part. */
@@ -52,23 +54,6 @@ public class ObjectStorage {
     MinioClient storageSigner;
     StorageProperties properties;
     Clock clock;
-
-    @Autowired
-    ObjectStorage(
-            MinioClient storageClient, MinioClient storageSigner, StorageProperties properties) {
-        this(storageClient, storageSigner, properties, Clock.systemUTC());
-    }
-
-    ObjectStorage(
-            MinioClient storageClient,
-            MinioClient storageSigner,
-            StorageProperties properties,
-            Clock clock) {
-        this.storageClient = storageClient;
-        this.storageSigner = storageSigner;
-        this.properties = properties;
-        this.clock = clock;
-    }
 
     public Upload presignUpload(UploadPolicy policy, UUID ownerId, String contentType) {
         String type = mediaType(contentType);
@@ -153,7 +138,7 @@ public class ObjectStorage {
             throw new IllegalArgumentException("Expected the key of a promoted object");
     }
 
-    private static String uploadPrefix(UploadPolicy policy, UUID ownerId) {
+    private static String uploadPrefix(UploadPolicy policy, @NonNull UUID ownerId) {
         return "tmp/" + policy.purpose() + "/" + ownerId + "/";
     }
 

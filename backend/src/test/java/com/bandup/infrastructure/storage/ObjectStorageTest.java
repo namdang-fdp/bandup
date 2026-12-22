@@ -140,6 +140,14 @@ class ObjectStorageTest {
     }
 
     @Test
+    void refusesToWorkWithoutAnOwner() {
+        assertThatThrownBy(() -> storage.presignUpload(AUDIO, null, "audio/webm"))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> storage.promote(AUDIO, null, uploadKey(null)))
+                .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
     void rejectsCraftedKeys() {
         var offline = storage("http://localhost:1", StorageStack.SECRET_KEY, Clock.systemUTC());
         var id = UUID.randomUUID();
