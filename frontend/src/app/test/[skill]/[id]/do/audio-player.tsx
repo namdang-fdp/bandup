@@ -39,6 +39,13 @@ export default function AudioPlayer({
     const [volume, setVolume] = useState(1);
     const [isMuted, setIsMuted] = useState(false);
     const [hasStarted, setHasStarted] = useState(false);
+    const [shownSection, setShownSection] = useState(currentSection);
+
+    if (shownSection !== currentSection) {
+        setShownSection(currentSection);
+        setCurrentTime(0);
+        setIsPlaying(false);
+    }
 
     const currentSectionData = sections.find((s) => s.id === currentSection);
 
@@ -92,8 +99,6 @@ export default function AudioPlayer({
     }, [volume, isMuted]);
 
     useEffect(() => {
-        setCurrentTime(0);
-        setIsPlaying(false);
         if (audioRef.current) {
             audioRef.current.currentTime = 0;
         }

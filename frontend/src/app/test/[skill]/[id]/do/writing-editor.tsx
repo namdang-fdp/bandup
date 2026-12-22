@@ -1,7 +1,7 @@
 'use client';
 
 import { SafeHtml } from '@/components/safe-html';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,17 +33,10 @@ export default function WritingEditor({
     layout = 'full',
     showInstructions = true,
 }: WritingEditorProps) {
-    const [wordCount, setWordCount] = useState(0);
     const [copied, setCopied] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-    useEffect(() => {
-        const words = value
-            .trim()
-            .split(/\s+/)
-            .filter((word) => word.length > 0);
-        setWordCount(words.length);
-    }, [value]);
+    const wordCount = value.trim().split(/\s+/).filter(Boolean).length;
 
     const handleClear = () => {
         onChange('');

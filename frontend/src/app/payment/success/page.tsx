@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 };
 
 type PaymentSuccessPageProps = {
-    searchParams?: {
+    searchParams: Promise<{
         plan?: string;
         amount?: string;
         currency?: string;
         reference?: string;
         ref?: string;
         email?: string;
-    };
+    }>;
 };
 
 const formatAmount = (
@@ -41,15 +41,16 @@ const formatAmount = (
     }
 };
 
-export default function PaymentSuccessPage({
+export default async function PaymentSuccessPage({
     searchParams,
 }: PaymentSuccessPageProps) {
-    const plan = searchParams?.plan ?? 'IELTS Premium';
-    const currency = (searchParams?.currency ?? 'USD').toUpperCase();
-    const total = formatAmount(searchParams?.amount, currency);
+    const params = await searchParams;
+    const plan = params.plan ?? 'IELTS Premium';
+    const currency = (params.currency ?? 'USD').toUpperCase();
+    const total = formatAmount(params.amount, currency);
     const reference =
-        searchParams?.reference ?? searchParams?.ref ?? 'Processing reference';
-    const email = searchParams?.email ?? 'your email inbox';
+        params.reference ?? params.ref ?? 'Processing reference';
+    const email = params.email ?? 'your email inbox';
 
     return (
         <div className="bg-muted flex min-h-svh items-center justify-center px-4 py-10">
