@@ -1,6 +1,6 @@
 # BAND-19 — Hồ sơ học, phân quyền và quyền admin
 
-**Chờ owner duyệt · 22/12/2026** · [Kaneo BAND-19](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/lz6icvo5uazzsf38h76lsdld) · [Kế hoạch triển khai](../plans/2026-12-22-band-19-identity-rbac.md)
+**Owner đã duyệt · 22/12/2026** · [Kaneo BAND-19](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/lz6icvo5uazzsf38h76lsdld) · [Kế hoạch triển khai](../plans/2026-12-22-band-19-identity-rbac.md)
 
 BAND-13 và BAND-14 đã Done. BAND-19 đang chặn BAND-20.
 
@@ -13,9 +13,9 @@ Hiện đăng nhập xong, backend chỉ biết "đây là user X". Chưa có h�
 - Admin xem danh sách user, cấp hoặc gỡ quyền admin và người duyệt đề. Quyền này chỉ dùng được khi đã bật 2FA và đăng nhập chưa quá 12 giờ.
 - Các module sau (BAND-20, BAND-21) kiểm quyền bằng một dòng `@PreAuthorize("hasAuthority('content:review')")`.
 
-## Cần owner quyết
+## Quyết định của owner
 
-Plan viết theo cột "Đề xuất". Cột cuối là phần plan phải sửa nếu chọn khác.
+Owner duyệt cột "Đề xuất" cho cả bảy câu ngày 22/12/2026, và yêu cầu thêm role người học tường minh thay vì ngầm định. Cột cuối giữ lại phương án đã loại.
 
 | # | Câu hỏi | Đề xuất | Nếu chọn khác |
 |---|---|---|---|
@@ -93,8 +93,9 @@ Khi chưa có hồ sơ: `explanationLocale` là `vi`, `timezone` là `Asia/Ho_Ch
 |---|---|
 | `ADMIN` | `user:manage`, `content:review`, `content:publish` |
 | `CONTENT_REVIEWER` | `content:review`, `content:publish` |
+| `USER` (người học) | Chưa có quyền riêng |
 
-Mọi tài khoản ACTIVE mặc nhiên là người học, nên không ghi role `USER` cho từng người. Code chỉ kiểm permission, không kiểm tên role.
+Mỗi tài khoản mới được ghi role `USER` trong cùng transaction tạo `app_user`. V2 bổ sung role này cho tài khoản đã có từ BAND-13. Code chỉ kiểm permission, không kiểm tên role, nên sau này thêm role mới chỉ cần thêm dữ liệu.
 
 **Lọc quyền admin.** Khi role ADMIN chưa đủ điều kiện, bỏ các quyền đến từ ADMIN và giữ quyền đến từ role khác. Người duyệt đề không bị yêu cầu 2FA.
 
@@ -116,7 +117,7 @@ Biến này để trống thì tính năng tắt.
 
 Thêm `identity/V2__reference_data_and_optional_target.sql`, giữ nguyên 63 bảng:
 
-- Hai role, ba permission và liên kết, dùng lại UUID của seed dev với `ON CONFLICT DO NOTHING`.
+- Ba role, ba permission và liên kết, dùng lại UUID của seed dev với `ON CONFLICT DO NOTHING`.
 - `learner_profile`: bỏ NOT NULL ở `target_exam`, `target_level`, `ui_locale`, thêm CHECK hai cột mục tiêu cùng trống hoặc cùng có.
 - `role`: thêm `bootstrapped_at timestamptz`.
 
@@ -143,7 +144,7 @@ Thêm `identity/V2__reference_data_and_optional_target.sql`, giữ nguyên 63 b�
 
 | Tiêu chí Kaneo | Bằng chứng tự động |
 |---|---|
-| Đăng nhập song song không trùng user | 8 request đầu tiên cùng lúc với email admin: một `app_user`, một role ADMIN |
+| Đăng nhập song song không trùng user | 8 request đầu tiên cùng lúc với email admin: một `app_user`, đúng hai role USER và ADMIN |
 | Đổi locale qua thiết bị | Hai phiên thật qua Caddy: phiên A đổi `en`, phiên B đọc được `en` |
 | Test admin | Đủ bốn trạng thái `adminAccess`, không cấp lại sau khi gỡ, hai admin gỡ nhau cùng lúc còn một |
 | Truy cập chéo | Người học gọi route admin nhận 403. Gửi kèm `userId` của người khác chỉ sửa hồ sơ mình |

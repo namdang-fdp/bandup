@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Chờ owner duyệt · 22/12/2026.** Chưa code cho đến khi owner trả lời Q1 đến Q7 trong spec.
+**Owner đã duyệt · 22/12/2026.** Làm thẳng trong một phiên, review độc lập sau task cuối.
 
 **Goal:** API hồ sơ học, phân quyền theo permission và quyền admin có 2FA cùng giới hạn 12 giờ.
 
@@ -40,15 +40,15 @@ Trong plan, `J` là `backend/src/main/java/com/bandup`, `T` là `backend/src/tes
 - Test: `T/database/BaselineSchemaTest.java`, `DevSeedTest.java`, `ConstraintsTest.java`
 
 **Interfaces:**
-- Produces: role `ADMIN`, `CONTENT_REVIEWER`; permission `user:manage`, `content:review`, `content:publish`; cột `identity.role.bootstrapped_at`.
+- Produces: role `ADMIN`, `CONTENT_REVIEWER`, `USER`; permission `user:manage`, `content:review`, `content:publish`; cột `identity.role.bootstrapped_at`.
 
 - [ ] **Step 1: Sửa test trước**
   - `BaselineSchemaTest`: đổi `everySchemaRecordedItsV1` thành `everySchemaRecordedItsMigrations`, identity có version `1`, `2`, các schema khác chỉ `1`. Giữ kiểm đếm 63 bảng.
-  - `DevSeedTest`: V2 làm số role luôn là 2, nên mọi chỗ dùng `identity.role` để nhận biết seed chuyển sang `identity.app_user` (0 khi không seed, 2 khi có). `seedHistoryNeverMixes…` mong 2 version cho identity.
-  - Test mới `adminAndReviewerPermissions`: ADMIN có đúng ba permission, CONTENT_REVIEWER có đúng `content:publish`, `content:review`.
+  - `DevSeedTest`: V2 làm số role luôn là 3, nên mọi chỗ dùng `identity.role` để nhận biết seed chuyển sang `identity.app_user` (0 khi không seed, 2 khi có). `seedHistoryNeverMixes…` mong 2 version cho identity.
+  - Test mới `adminAndReviewerPermissions`: ADMIN có đúng ba permission, CONTENT_REVIEWER có đúng `content:publish`, `content:review`, USER không có. Test mới `existingUsersBecomeLearners`: DB dừng ở V1 có sẵn user, chạy V2 thì user có role USER.
   - `ConstraintsTest`: hồ sơ có cả hai cột mục tiêu NULL thì lưu được, chỉ một cột NULL thì vi phạm `ck_learner_profile_target_pair`.
 - [ ] **Step 2: Chạy, thấy lỗi.** `cd backend && sh mvnw test -Dtest='BaselineSchemaTest,DevSeedTest,ConstraintsTest'`
-- [ ] **Step 3: Viết V2.** Lấy UUID `…101`, `…102`, `…201` đến `…203` từ seed. Mọi INSERT dùng `ON CONFLICT DO NOTHING`. Phần DDL:
+- [ ] **Step 3: Viết V2.** Lấy UUID `…101` đến `…103`, `…201` đến `…203` từ seed. Thêm role USER cho mọi `app_user` đã có. Mọi INSERT dùng `ON CONFLICT DO NOTHING`. Phần DDL:
 
 ```sql
 ALTER TABLE identity.learner_profile
@@ -62,7 +62,7 @@ ALTER TABLE identity.role
   ADD COLUMN bootstrapped_at timestamptz;
 ```
 
-- [ ] **Step 4: Sửa seed.** Xóa INSERT vào `role`, `permission`, `role_permission` và dòng `user_role` trỏ tới role USER. Giữ hai user mẫu, hồ sơ mẫu và role của dev-admin.
+- [ ] **Step 4: Sửa seed.** Xóa INSERT vào `role`, `permission`, `role_permission`. Giữ hai user mẫu, hồ sơ mẫu và `user_role`.
 - [ ] **Step 5: Chạy lại lệnh Step 2, tất cả PASS. Commit** `feat(identity): add reference roles and optional exam target`
 
 ### Task 2: Dữ liệu phiên từ auth và principal có quyền
@@ -136,13 +136,13 @@ ALTER TABLE identity.role
 
 - [ ] **Step 1: Test policy.** Chưa có 2FA là `MFA_REQUIRED`, kể cả khi quá giờ. Có 2FA: 11 giờ 59 phút là `GRANTED`, đúng 12 giờ là `REAUTH_REQUIRED`. Tắt 2FA ở local vẫn giữ giới hạn 12 giờ. Tắt 2FA với `https://…` thì constructor ném lỗi. Email khớp không phân biệt hoa thường, cấu hình trống không khớp ai.
 - [ ] **Step 2: Test tích hợp.** Hai lớp dùng `PostgresTestBase.registerFresh`, vì `bootstrapped_at` chỉ ghi được một lần trên mỗi DB.
-  - `ProvisioningTest`: 8 request đầu cùng lúc với email admin tạo một user, một `user_role`, và cả 8 trả `GRANTED`.
+  - `ProvisioningTest`: 8 request đầu cùng lúc với email admin tạo một user, đúng hai role USER và ADMIN, và cả 8 trả `GRANTED`. User thường chỉ có USER.
   - `AdminAccessTest`, `neverGrantsTwice`: xóa `user_role` rồi gọi lại, `adminAccess` là `NONE`.
   - `restrictedAdminKeepsLearning`: admin quá giờ vẫn GET `/profile` 200, `permissions` rỗng.
   - `reviewerRoleSurvivesRestriction`: user có cả hai role, chưa bật 2FA, vẫn có `content:review`, không có `user:manage`.
   - `suspendedAdminIsRejected`: tài khoản SUSPENDED trùng email admin nhận 403, không được cấp role.
 - [ ] **Step 3: Chạy `sh mvnw test -Dtest='AdminAccess*Test,ProvisioningTest'`, thấy lỗi.**
-- [ ] **Step 4: Viết code.** Policy nhận cấu hình qua constructor `@Value`: `bandup.admin.initial-email` (`${INITIAL_ADMIN_EMAIL:}`), `bandup.admin.mfa-required` (`${ADMIN_MFA_REQUIRED:true}`), `bandup.auth.app-url`. ArchUnit không cho đặt lớp cấu hình trong module. `Role` và `Permission` không kế thừa `BaseEntity` vì bảng không có `updated_at`. `IdentityServiceImpl` kiểm ACTIVE trước, rồi đọc role, gọi bootstrap nếu email khớp và chưa có ADMIN, luôn đọc lại role sau đó (request song song có thể đã cấp), rồi gộp permission. Bootstrap log ID user, không log email. Thêm hai biến vào Compose và `.env.example`.
+- [ ] **Step 4: Viết code.** Policy nhận cấu hình qua constructor `@Value`: `bandup.admin.initial-email` (`${INITIAL_ADMIN_EMAIL:}`), `bandup.admin.mfa-required` (`${ADMIN_MFA_REQUIRED:true}`), `bandup.auth.app-url`. ArchUnit không cho đặt lớp cấu hình trong module. `Role` và `Permission` không kế thừa `BaseEntity` vì bảng không có `updated_at`. Tạo `app_user` và role USER trong một `TransactionTemplate`, request thua tranh chấp thì đọc lại. `IdentityServiceImpl` kiểm ACTIVE trước, rồi đọc role, gọi bootstrap nếu email khớp và chưa có ADMIN, luôn đọc lại role sau đó (request song song có thể đã cấp), rồi gộp permission. Bootstrap log ID user, không log email. Thêm hai biến vào Compose và `.env.example`.
 - [ ] **Step 5: Chạy lại Step 3 và `SessionTest`, PASS. Commit** `feat(identity): enforce admin MFA, session age and one-time bootstrap`
 
 ### Task 5: API quản trị role
