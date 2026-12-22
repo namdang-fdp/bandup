@@ -43,6 +43,7 @@ jobs:
           while IFS= read -r -d '' file; do
             case "$file" in
               frontend/*) frontend=true ;;
+              auth/Caddyfile) auth=true; backend=true ;; # The storage tests run behind it.
               auth/*|compose.yml) auth=true ;;
               backend/*) auth=true; backend=true ;;
               .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true ;;

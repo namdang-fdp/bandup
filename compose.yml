@@ -91,6 +91,39 @@ services:
       timeout: 3s
       retries: 20
 
+  minio:
+    image: &minio-image pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
+    command: ["server", "/data", "--console-address", ":9001"]
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    environment:
+      MINIO_ROOT_USER: bootstrap
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio-provision:
+    image: *minio-image
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_URL: http://minio:9000
+      MINIO_ROOT_USER: bootstrap
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+      STORAGE_BUCKET: bandup-media
+      STORAGE_ACCESS_KEY: bandup
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+    volumes:
+      - ./backend/storage/provision.sh:/provision.sh:ro
+    entrypoint: ["sh", "/provision.sh"]
+
   backend:
     build: ./backend
     image: ${REGISTRY}/band-up-backend:${BACKEND_TAG}
@@ -101,6 +134,10 @@ services:
       AUTH_UPSTREAM_URL: http://auth:3001
       AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
       APP_URL: http://localhost:${PROXY_PORT:-3000}
+      STORAGE_ENDPOINT: http://minio:9000
+      STORAGE_PUBLIC_URL: http://media.localhost:${PROXY_PORT:-3000}
+      STORAGE_ACCESS_KEY: bandup
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
     depends_on:
       provision:
         condition: service_completed_successfully
@@ -123,3 +160,5 @@ volumes:
     name: ${PG_VOL:-pgdata}
   redisdata:
     name: ${REDIS_VOL:-redisdata}
+  miniodata:
+    name: ${MINIO_VOL:-miniodata}
