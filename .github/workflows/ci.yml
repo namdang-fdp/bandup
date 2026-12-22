@@ -12,6 +12,10 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
+env:
+  # Shared runner IPs get rate-limited by Maven Central. mvnw reads this for the Maven download.
+  MVNW_REPOURL: https://maven-central.storage-download.googleapis.com/maven2
+
 jobs:
   changes:
     runs-on: ubuntu-24.04
@@ -112,6 +116,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - &maven-mirror
+        name: Resolve Maven dependencies via the Google Central mirror
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<XML
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-central</id>
+                <mirrorOf>central</mirrorOf>
+                <url>$MVNW_REPOURL</url>
+              </mirror>
+            </mirrors>
+          </settings>
+          XML
+      - &maven-install
+        name: Install Maven
+        working-directory: backend
+        run: |
+          # mvnw tries its download only once.
+          for delay in 5 15 30 0; do
+            sh mvnw --version && exit 0
+            sleep "$delay"
+          done
+          exit 1
       - name: Auth checks
         working-directory: auth
         run: |
@@ -140,6 +169,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - *maven-mirror
+      - *maven-install
       - name: Verify backend
         working-directory: backend
         run: sh mvnw -B --no-transfer-progress verify
@@ -171,21 +202,7 @@ jobs:
     steps:
       - *checkout
       - *install-trivy
-      # Shared runner IPs can be rate-limited by Maven Central.
-      - name: Resolve Maven dependencies via the Google Central mirror
-        run: |
-          mkdir -p ~/.m2
-          cat > ~/.m2/settings.xml <<'XML'
-          <settings>
-            <mirrors>
-              <mirror>
-                <id>google-central</id>
-                <mirrorOf>central</mirrorOf>
-                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
-              </mirror>
-            </mirrors>
-          </settings>
-          XML
+      - *maven-mirror
       - name: Report HIGH and CRITICAL vulnerabilities
         run: |
           "$RUNNER_TEMP/trivy" fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --format json --output "$RUNNER_TEMP/vuln.json" .
