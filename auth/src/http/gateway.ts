@@ -1,3 +1,4 @@
+import { navigation } from "./navigation";
 import { z } from "zod";
 import { APIError } from "better-auth/api";
 import { constantTimeEqual } from "better-auth/crypto";
@@ -166,6 +167,7 @@ export function gateway(
             console.error("Audit write failed");
           }
         }
+        res = await navigation(path, req.headers.get("accept"), res);
         res.headers.set("Cache-Control", "no-store");
         res.headers.set("Referrer-Policy", "no-referrer");
         return res;
