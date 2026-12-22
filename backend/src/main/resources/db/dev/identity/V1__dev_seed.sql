@@ -1,19 +1,5 @@
 -- DEV SAMPLE data. Applied only by the dev profile, tracked in flyway_seed_history. Never reaches prod.
-INSERT INTO identity.role (id, code, name, created_at) VALUES
-  ('00000000-0000-7000-8000-000000000101', 'ADMIN', 'Administrator', now()),
-  ('00000000-0000-7000-8000-000000000102', 'CONTENT_REVIEWER', 'Content reviewer', now()),
-  ('00000000-0000-7000-8000-000000000103', 'USER', 'Learner', now());
-
-INSERT INTO identity.permission (id, code, description, created_at) VALUES
-  ('00000000-0000-7000-8000-000000000201', 'content:publish', 'Publish reviewed content', now()),
-  ('00000000-0000-7000-8000-000000000202', 'content:review', 'Review draft content', now()),
-  ('00000000-0000-7000-8000-000000000203', 'user:manage', 'Manage users', now());
-
-INSERT INTO identity.role_permission (role_id, permission_id, created_at) VALUES
-  ('00000000-0000-7000-8000-000000000101', '00000000-0000-7000-8000-000000000201', now()),
-  ('00000000-0000-7000-8000-000000000101', '00000000-0000-7000-8000-000000000202', now()),
-  ('00000000-0000-7000-8000-000000000101', '00000000-0000-7000-8000-000000000203', now()),
-  ('00000000-0000-7000-8000-000000000102', '00000000-0000-7000-8000-000000000202', now());
+-- Roles and permissions come from db/migration/identity/V2.
 
 -- auth_user_id values are fake: no matching row exists in the Better Auth schema.
 INSERT INTO identity.app_user (id, auth_user_id, display_name, status, created_at, updated_at) VALUES
