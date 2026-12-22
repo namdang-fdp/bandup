@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tiến độ</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.pt:hover{r:8}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="progress" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <h1 class="h1" style="margin: 0;">Tiến độ</h1>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;"><div class="seg" aria-label="Khoảng thời gian"><button type="button" class="seg-btn">4 tuần</button><button type="button" class="seg-btn on">Từ đầu</button></div><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card" style="gap: 6px;"><span class="caption muted">Điểm trung bình gần nhất</span><div class="row" style="gap: 10px;"><span class="score" style="font-size: 36px;">6.0</span><x-import component-from-global-scope="BandUp.LevelBadge" level="B2" estimated="{{yes}}"></x-import></div></div>
+        <div class="card" style="gap: 6px;"><span class="caption muted">Câu làm chắc chắn</span><span class="score" style="font-size: 36px;">65%</span><span class="caption" style="color: var(--success);">tăng 14% từ lần 1</span></div>
+        <div class="card" style="gap: 6px;"><span class="caption muted">Chuỗi dài nhất</span><span class="score" style="font-size: 36px;">12 ngày</span><span class="caption muted">hiện tại 7 ngày</span></div>
+        <div class="card" style="gap: 6px;"><span class="caption muted">Còn tới ngày thi</span><span class="score" style="font-size: 36px;">12 tuần</span><span class="caption muted">tháng 3/2027</span></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6);">
+        <section class="card" style="flex: 3 1 560px; gap: 12px;" aria-labelledby="ch">
+          <div class="row between" style="flex-wrap: wrap; gap: 8px;"><h2 id="ch" class="h3" style="margin: 0;">Điểm trung bình qua 5 lần thi thử</h2><span class="caption muted">thang 10 · ước tính</span></div>
+          <svg viewBox="0 0 640 250" style="width: 100%; height: auto;" role="img" aria-label="Điểm trung bình: lần 1 4.5, lần 2 5.0, lần 3 5.5, lần 4 5.5, lần 5 6.0">
+            <rect x="40" y="36.7" width="560" height="83.3" fill="var(--level-b2-soft)"></rect>
+            <rect x="40" y="120" width="560" height="66.7" fill="var(--level-b1-soft)"></rect>
+            <rect x="40" y="20" width="560" height="16.7" fill="var(--level-c1-soft)"></rect>
+            <line x1="40" x2="600" y1="220" y2="220" stroke="var(--border)" stroke-width="2"></line>
+            <g font-family="Nunito, sans-serif" font-size="12" font-weight="700" fill="var(--muted-foreground)">
+              <text x="34" y="190" text-anchor="end">4.0</text><text x="34" y="124" text-anchor="end">6.0</text><text x="34" y="41" text-anchor="end">8.5</text>
+              <text x="590" y="32" text-anchor="end" fill="var(--level-c1)">C1</text><text x="590" y="56" text-anchor="end" fill="var(--level-b2)">B2</text><text x="590" y="140" text-anchor="end" fill="var(--level-b1)">B1</text>
+              <text x="80" y="240" text-anchor="middle">Lần 1</text><text x="200" y="240" text-anchor="middle">Lần 2</text><text x="320" y="240" text-anchor="middle">Lần 3</text><text x="440" y="240" text-anchor="middle">Lần 4</text><text x="540" y="240" text-anchor="middle">Lần 5</text>
+            </g>
+            <polyline points="80,170 200,153.3 320,136.7 440,136.7 540,120" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round"></polyline>
+            <g fill="var(--chart-1)" stroke="var(--card)" stroke-width="2">
+              <circle class="pt" cx="80" cy="170" r="6"><title>Lần 1 · 4.5</title></circle>
+              <circle class="pt" cx="200" cy="153.3" r="6"><title>Lần 2 · 5.0</title></circle>
+              <circle class="pt" cx="320" cy="136.7" r="6"><title>Lần 3 · 5.5</title></circle>
+              <circle class="pt" cx="440" cy="136.7" r="6"><title>Lần 4 · 5.5</title></circle>
+              <circle class="pt" cx="540" cy="120" r="6"><title>Lần 5 · 6.0</title></circle>
+            </g>
+            <text x="540" y="106" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="16" font-weight="800" fill="var(--foreground)">6.0</text>
+          </svg>
+        </section>
+        <section class="card" style="flex: 2 1 340px; gap: 14px;" aria-labelledby="sure">
+          <h2 id="sure" class="h3" style="margin: 0;">Tỉ lệ câu chắc chắn</h2>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="row" style="gap: 10px;"><span class="caption" style="width: 44px;">Lần 1</span><div class="track" style="flex: 1; height: 14px;"><div class="fill" style="width: 51%; background: var(--chart-1);"></div></div><span class="caption" style="width: 36px; text-align: right;">51%</span></div>
+            <div class="row" style="gap: 10px;"><span class="caption" style="width: 44px;">Lần 2</span><div class="track" style="flex: 1; height: 14px;"><div class="fill" style="width: 56%; background: var(--chart-1);"></div></div><span class="caption" style="width: 36px; text-align: right;">56%</span></div>
+            <div class="row" style="gap: 10px;"><span class="caption" style="width: 44px;">Lần 3</span><div class="track" style="flex: 1; height: 14px;"><div class="fill" style="width: 60%; background: var(--chart-1);"></div></div><span class="caption" style="width: 36px; text-align: right;">60%</span></div>
+            <div class="row" style="gap: 10px;"><span class="caption" style="width: 44px;">Lần 4</span><div class="track" style="flex: 1; height: 14px;"><div class="fill" style="width: 63%; background: var(--chart-1);"></div></div><span class="caption" style="width: 36px; text-align: right;">63%</span></div>
+            <div class="row" style="gap: 10px;"><span class="caption" style="width: 44px;">Lần 5</span><div class="track" style="flex: 1; height: 14px;"><div class="fill" style="width: 65%; background: var(--chart-1);"></div></div><span class="caption" style="width: 36px; text-align: right;">65%</span></div>
+          </div>
+          <div style="padding: 14px 16px; border-radius: var(--radius-md); background: var(--level-b2-soft); margin-top: auto;"><p class="body-strong" style="color: var(--level-b2);">Sẵn sàng đi thi: chưa</p><p class="caption">Cần 2 lần nữa ở B2 liên tiếp và tỉ lệ chắc chắn trên 80%.</p></div>
+        </section>
+      </div>
+
+      <section class="card" style="gap: 8px;" aria-labelledby="sk">
+        <h2 id="sk" class="h3" style="margin: 0 0 6px;">Từng kỹ năng</h2>
+        <div class="scroll-x">
+          <table class="tbl" style="min-width: 760px;">
+            <thead><tr><th scope="col">Kỹ năng</th><th scope="col">Lần 1</th><th scope="col">Lần 2</th><th scope="col">Lần 3</th><th scope="col">Lần 4</th><th scope="col">Lần 5</th><th scope="col">Phần yếu nhất</th></tr></thead>
+            <tbody>
+              <tr><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-listen"><span class="ico ico-sm i-headphones" aria-hidden="true"></span></span><b>Nghe</b></span></td><td>4.0</td><td>4.5</td><td>5.0</td><td>5.0</td><td><b>5.5</b></td><td><span class="chip chip-sm c-muted">Phần 2 · hội thoại</span></td></tr>
+              <tr><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-read"><span class="ico ico-sm i-book-open" aria-hidden="true"></span></span><b>Đọc</b></span></td><td>5.5</td><td>6.0</td><td>6.5</td><td>6.5</td><td><b>7.0</b></td><td><span class="chip chip-sm c-muted">Bài 4 · suy luận</span></td></tr>
+              <tr><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-write"><span class="ico ico-sm i-pen-line" aria-hidden="true"></span></span><b>Viết</b> <span class="est">ước tính</span></span></td><td>4.0</td><td>4.5</td><td>5.0</td><td>5.0</td><td><b>5.5</b></td><td><span class="chip chip-sm c-muted">Task 2 · ngữ pháp</span></td></tr>
+              <tr><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-speak"><span class="ico ico-sm i-mic" aria-hidden="true"></span></span><b>Nói</b> <span class="est">ước tính</span></span></td><td>4.5</td><td>5.0</td><td>5.5</td><td>5.5</td><td><b>6.0</b></td><td><span class="chip chip-sm c-muted">Phát âm</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

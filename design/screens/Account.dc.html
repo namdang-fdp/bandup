@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Tài khoản và cài đặt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side is-collapsed"><dc-import name="Sidebar" active="settings" collapsed="{{yes}}" hint-size="76px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 980px;">
+      <div class="topbar"><h1 class="h1" style="margin: 0;">Cài đặt</h1><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+
+      <section class="card" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 20px;">
+        <span class="avatar" style="width: 72px; height: 72px; font-size: 30px;">N</span>
+        <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
+          <p class="h3">Ngân</p>
+          <p class="body muted">ngan@example.com · đăng nhập bằng Google</p>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px;">
+          <span class="chip c-pro"><span class="ico i-crown" aria-hidden="true"></span>PRO trọn đời</span>
+          <span class="caption muted">Mọi tính năng AI đã mở</span>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card" style="gap: 18px;">
+          <div class="row"><span class="tile t-brand"><span class="ico i-target" aria-hidden="true"></span></span><h2 class="h3" style="margin: 0;">Mục tiêu</h2></div>
+          <div class="field"><span class="flabel">Bậc mục tiêu</span>
+            <div class="seg" role="radiogroup" aria-label="Bậc mục tiêu">
+              <button type="button" class="seg-btn" role="radio" aria-checked="false">B1</button>
+              <button type="button" class="seg-btn on" role="radio" aria-checked="true">B2</button>
+              <button type="button" class="seg-btn" role="radio" aria-checked="false">C1</button>
+            </div>
+          </div>
+          <div class="field"><label for="ex">Tháng thi</label><input id="ex" class="input" type="month" value="2027-03"></div>
+          <div class="field"><label for="dg">Mục tiêu mỗi ngày</label><select id="dg" class="input"><option>10 phút · thong thả</option><option selected>20 phút · đều đặn</option><option>40 phút · tăng tốc</option></select></div>
+        </section>
+
+        <section class="card" style="gap: 18px;">
+          <div class="row"><span class="tile t-info"><span class="ico i-languages" aria-hidden="true"></span></span><h2 class="h3" style="margin: 0;">Ngôn ngữ</h2></div>
+          <div class="field"><label for="ui">Giao diện</label><select id="ui" class="input"><option selected>Tiếng Việt</option><option>English</option></select></div>
+          <div class="field"><span class="flabel">AI giải thích bằng</span>
+            <div class="seg" role="radiogroup" aria-label="Ngôn ngữ giải thích">
+              <button type="button" class="seg-btn on" role="radio" aria-checked="true">Tiếng Việt</button>
+              <button type="button" class="seg-btn" role="radio" aria-checked="false">English</button>
+            </div>
+          </div>
+          <p class="caption muted">Câu mẫu luôn là tiếng Anh, kèm bản dịch tiếng Việt và giải thích cụm từ.</p>
+        </section>
+
+        <section class="card" style="gap: 14px;">
+          <div class="row"><span class="tile t-sun"><span class="ico i-bell" aria-hidden="true"></span></span><h2 class="h3" style="margin: 0;">Nhắc học</h2></div>
+          <label class="list-row between body"><span>Email khi có từ đến hạn ôn</span><input type="checkbox" checked role="switch" style="width: 22px; height: 22px; accent-color: var(--primary);"></label>
+          <label class="list-row between body"><span>Email khi sắp mất chuỗi ngày</span><input type="checkbox" checked role="switch" style="width: 22px; height: 22px; accent-color: var(--primary);"></label>
+          <div class="list-row between"><label for="tm" class="body">Giờ nhắc</label><input id="tm" class="input timer" type="time" value="20:00" style="width: 130px;"></div>
+          <p class="row caption muted" style="gap: 8px;"><span class="ico ico-sm i-smartphone" aria-hidden="true"></span>Thông báo đẩy có khi dùng app Android.</p>
+        </section>
+
+        <section class="card" style="gap: 14px;">
+          <div class="row"><span class="tile t-muted"><span class="ico i-shield-check" aria-hidden="true"></span></span><h2 class="h3" style="margin: 0;">Bảo mật</h2></div>
+          <div class="list-row between"><span class="body">Mật khẩu</span><x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm">Đổi mật khẩu</x-import></div>
+          <div class="list-row between"><span class="body">Xác thực hai bước</span><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">Bật</x-import></div>
+          <div class="list-row between"><div><p class="body">Phiên đăng nhập</p><p class="caption muted">Laptop · Chrome, Điện thoại · Android</p></div><x-import component-from-global-scope="BandUp.Button" variant="ghost" size="sm">Xem</x-import></div>
+        </section>
+      </div>
+
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <x-import component-from-global-scope="BandUp.Button" variant="ghost"><span class="ico i-log-out" aria-hidden="true"></span>Đăng xuất</x-import>
+        <x-import component-from-global-scope="BandUp.Button">Lưu thay đổi</x-import>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

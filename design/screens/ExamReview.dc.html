@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xem lại bài thi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.rv{display:flex;flex-direction:column;gap:10px}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="exam" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><a href="Result.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Kết quả thi thử #5</a><h1 class="h2" style="margin: 0;">Xem lại bài · Nghe + Đọc</h1></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+      <div class="row" style="gap: 12px; flex-wrap: wrap; justify-content: space-between;">
+        <div class="seg" role="tablist" aria-label="Lọc câu"><button type="button" class="seg-btn" role="tab" aria-selected="false">Tất cả · 75</button><button type="button" class="seg-btn on" role="tab" aria-selected="true">Chắc mà sai · 9</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Phân vân · 26</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Sai · 28</button></div>
+        <div class="seg" aria-label="Kỹ năng"><button type="button" class="seg-btn on">Nghe</button><button type="button" class="seg-btn">Đọc</button><button type="button" class="seg-btn">Viết</button><button type="button" class="seg-btn">Nói</button></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section style="flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);" aria-label="Các câu">
+          <article class="card rv">
+            <div class="row between" style="flex-wrap: wrap; gap: 8px;"><p class="body-strong">Nghe · Câu 17 · Phần 2</p><div class="row" style="gap: 6px;"><span class="chip chip-sm" style="background: var(--destructive-soft); color: var(--destructive);">Chắc mà sai</span><span class="chip chip-sm c-muted">làm trong 12 giây</span></div></div>
+            <p class="body" style="font-size: 16px;">Why does the woman decide not to join the club?</p>
+            <div class="opt wrong" style="cursor: default;"><span class="optk" style="border-color: var(--destructive); color: var(--destructive);">A</span><span style="flex: 1;">It is too expensive.</span><span class="caption" style="color: var(--destructive);">Bạn chọn</span></div>
+            <div class="opt right" style="cursor: default;"><span class="optk" style="border-color: var(--success); background: var(--success); color: var(--primary-foreground);">C</span><span style="flex: 1;">The meeting time doesn’t suit her.</span><span class="caption" style="color: var(--success);">Đáp án</span></div>
+            <div style="border-radius: var(--radius-md); background: var(--muted); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;"><p class="row body-strong" style="gap: 8px;"><span class="ico ico-sm i-lightbulb" aria-hidden="true" style="color: var(--coin-text);"></span>Vì sao bạn nhầm?</p><p class="body">Cô ấy nhắc tới giá (“it’s not cheap”) nhưng ngay sau đó nói “the price isn’t really the problem… it’s on Thursday nights”. Bẫy quen thuộc: ý đầu tiên chưa phải lý do thật.</p></div>
+            <div class="row" style="gap: 10px; flex-wrap: wrap;"><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm"><span class="ico i-play" aria-hidden="true"></span>Nghe lại đoạn này</x-import><x-import component-from-global-scope="BandUp.Button" variant="ghost" size="sm"><span class="ico i-file-text" aria-hidden="true"></span>Transcript</x-import></div>
+          </article>
+          <article class="card rv">
+            <div class="row between" style="flex-wrap: wrap; gap: 8px;"><p class="body-strong">Nghe · Câu 15 · Phần 2</p><div class="row" style="gap: 6px;"><span class="chip chip-sm" style="background: var(--destructive-soft); color: var(--destructive);">Chắc mà sai</span><span class="chip chip-sm c-muted">không đổi đáp án</span></div></div>
+            <p class="body" style="font-size: 16px;">What will the man probably do next?</p>
+            <div class="opt wrong" style="cursor: default;"><span class="optk" style="border-color: var(--destructive); color: var(--destructive);">B</span><span style="flex: 1;">Call the library</span><span class="caption" style="color: var(--destructive);">Bạn chọn</span></div>
+            <div class="opt right" style="cursor: default;"><span class="optk" style="border-color: var(--success); background: var(--success); color: var(--primary-foreground);">D</span><span style="flex: 1;">Send an email</span><span class="caption" style="color: var(--success);">Đáp án</span></div>
+            <p class="caption muted">Mẹo: câu “probably do next” thường nằm ở câu cuối cùng của đoạn hội thoại.</p>
+          </article>
+        </section>
+        <aside style="flex: 2 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+          <section class="card" style="gap: 10px;">
+            <h2 class="h3" style="margin: 0;">9 câu chắc mà sai</h2>
+            <div class="row" style="flex-wrap: wrap; gap: 6px;"><span class="qn" style="border-color: var(--destructive); background: var(--destructive-soft);">17</span><span class="qn">12</span><span class="qn">15</span><span class="qn">19</span><span class="qn">29</span><span class="qn">Đ6</span><span class="qn">Đ14</span><span class="qn">Đ27</span><span class="qn">Đ35</span></div>
+            <p class="caption muted">4 câu ở Nghe Phần 2, 1 câu Phần 3 · 4 câu Đọc dạng suy luận</p>
+          </section>
+          <section class="card" style="gap: 10px; background: var(--skill-listening-soft); box-shadow: none;">
+            <p class="body-strong">Luyện ngay chỗ hổng</p>
+            <p class="caption">Một lượt Nghe Phần 2 với các câu hỏi dạng “lý do thật / làm gì tiếp”.</p>
+            <a href="ListeningPractice.dc.html" class="bu-btn bu-btn--primary bu-btn--sm">Luyện Phần 2</a>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lịch sử làm bài</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="progress" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar"><h1 class="h1" style="margin: 0;">Lịch sử làm bài</h1><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+      <div class="row" style="flex-wrap: wrap; gap: 12px; justify-content: space-between;">
+        <div class="seg" role="tablist" aria-label="Loại bài"><button type="button" class="seg-btn on" role="tab" aria-selected="true">Tất cả</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Thi thử</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Nghe</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Đọc</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Viết</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Nói</button></div>
+        <label class="row caption" style="gap: 8px;"><span class="ico ico-sm i-calendar" aria-hidden="true"></span>Tháng<select class="input" style="height: 36px; width: auto; padding: 0 12px;"><option>12/2026</option><option>11/2026</option></select></label>
+      </div>
+      <section class="card" style="padding: 8px 16px;">
+        <div class="scroll-x">
+          <table class="tbl" style="min-width: 880px;">
+            <thead><tr><th scope="col">Ngày</th><th scope="col">Bài</th><th scope="col">Nguồn đề</th><th scope="col">Điểm</th><th scope="col">Bậc</th><th scope="col">Chắc chắn</th><th scope="col"><span style="position: absolute; left: -9999px;">Xem</span></th></tr></thead>
+            <tbody>
+              <tr><td>19/12</td><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-clipboard-check" aria-hidden="true"></span></span><b>Thi thử #5 · 4 kỹ năng</b></span></td><td>Bộ AI #13</td><td class="body-strong">6.0</td><td><x-import component-from-global-scope="BandUp.LevelBadge" level="B2" estimated="{{yes}}"></x-import></td><td>65%</td><td style="text-align: right;"><a href="Result.dc.html" class="label" style="text-decoration: none;">Xem</a></td></tr>
+              <tr><td>18/12</td><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-write"><span class="ico ico-sm i-pen-line" aria-hidden="true"></span></span><b>Viết · Task 1 + 2</b></span></td><td>30 đề viết luận</td><td class="body-strong">5.5</td><td><x-import component-from-global-scope="BandUp.LevelBadge" level="B1" estimated="{{yes}}"></x-import></td><td class="muted">—</td><td style="text-align: right;"><a href="WritingResult.dc.html" class="label" style="text-decoration: none;">Xem</a></td></tr>
+              <tr><td>17/12</td><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-speak"><span class="ico ico-sm i-mic" aria-hidden="true"></span></span><b>Nói · luyện 3 phần</b></span></td><td>Chủ đề Môi trường</td><td class="body-strong">5.5</td><td><x-import component-from-global-scope="BandUp.LevelBadge" level="B1" estimated="{{yes}}"></x-import></td><td class="muted">—</td><td style="text-align: right;"><a href="SpeakingResult.dc.html" class="label" style="text-decoration: none;">Xem</a></td></tr>
+              <tr><td>16/12</td><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-listen"><span class="ico ico-sm i-headphones" aria-hidden="true"></span></span><b>Nghe · Phần 2</b></span></td><td>7 VSTEP Tests · Test 3</td><td class="body-strong">5/12</td><td class="muted">—</td><td>58%</td><td style="text-align: right;"><a href="ListeningPractice.dc.html" class="label" style="text-decoration: none;">Xem</a></td></tr>
+              <tr><td>15/12</td><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-read"><span class="ico ico-sm i-book-open" aria-hidden="true"></span></span><b>Đọc · Bài 2</b></span></td><td>Đề mẫu ULIS</td><td class="body-strong">7/10</td><td class="muted">—</td><td>70%</td><td style="text-align: right;"><a href="ReadingPractice.dc.html" class="label" style="text-decoration: none;">Xem</a></td></tr>
+              <tr><td>12/12</td><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-clipboard-check" aria-hidden="true"></span></span><b>Thi thử #4 · 4 kỹ năng</b></span></td><td>7 VSTEP Tests · Test 2</td><td class="body-strong">5.5</td><td><x-import component-from-global-scope="BandUp.LevelBadge" level="B1" estimated="{{yes}}"></x-import></td><td>63%</td><td style="text-align: right;"><a href="Result.dc.html" class="label" style="text-decoration: none;">Xem</a></td></tr>
+              <tr><td>05/12</td><td><span class="row" style="gap: 10px;"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-clipboard-check" aria-hidden="true"></span></span><b>Thi thử #3 · 4 kỹ năng</b></span></td><td>Đề mẫu ULIS</td><td class="body-strong">5.5</td><td><x-import component-from-global-scope="BandUp.LevelBadge" level="B1" estimated="{{yes}}"></x-import></td><td>60%</td><td style="text-align: right;"><a href="Result.dc.html" class="label" style="text-decoration: none;">Xem</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p class="caption muted" style="text-align: center;">Đang xem 7 trong 31 bài · <a href="#" style="font-weight: 800;">Xem thêm</a></p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

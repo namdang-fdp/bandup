@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Luyện Đọc có giải thích</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.psg p{font:500 17px/30px var(--font-sans);margin:0 0 14px}</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); display: flex; flex-direction: column;">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px clamp(16px,3vw,40px); background: var(--card); border-bottom: 2px solid var(--border);">
+    <a href="Practice.dc.html" class="icon-btn" aria-label="Về Luyện kỹ năng"><span class="ico i-arrow-left" aria-hidden="true"></span></a>
+    <span class="tile tile-sm t-read"><span class="ico ico-sm i-book-open" aria-hidden="true"></span></span>
+    <div style="flex: 1 1 240px; min-width: 0;"><p class="body-strong">Đọc · Bài 2 · Câu 11–20</p><p class="caption muted">Đề mẫu ULIS · chế độ luyện, có giải thích</p></div>
+    <span class="chip" style="background: var(--success-soft); color: var(--success);"><span class="ico ico-sm i-circle-check" aria-hidden="true"></span>7/10 đúng</span>
+    <label class="row caption" style="gap: 8px;">Giải thích bằng<select class="input" style="height: 36px; width: auto; padding: 0 10px;"><option>Tiếng Việt</option><option>English</option></select></label>
+  </header>
+  <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0;">
+    <article class="psg" style="flex: 1 1 520px; min-width: 0; padding: 32px clamp(16px,3vw,48px); border-right: 2px solid var(--border);">
+      <h1 class="h2" style="margin: 0 0 18px;">The rise of urban farming</h1>
+      <p>Over the past decade, rooftop gardens and community plots have become a familiar sight in many Asian cities. Supporters argue that growing food close to where people live reduces transport costs and gives residents access to fresher produce.</p>
+      <p><mark class="mark-keep" style="background: var(--warning-soft);">However, the movement is not without its critics. Some experts point out that urban farms rarely produce enough to feed more than a small fraction of a city’s population</mark>, and that land in city centres is often too expensive to be used for agriculture.</p>
+      <p>Despite these concerns, local governments have started to offer incentives. In one programme, households that install vertical gardens receive a small reduction in their water bills, which has encouraged thousands of families to take part.</p>
+      <p>For many participants, the benefits go beyond food. Gardening, they say, has helped them get to know their neighbours and spend less time in front of screens.</p>
+    </article>
+    <section style="flex: 1 1 440px; min-width: 0; padding: 28px clamp(16px,3vw,40px); display: flex; flex-direction: column; gap: 18px; background: var(--background);" aria-label="Câu hỏi">
+      <div class="card" style="gap: 12px;">
+        <p class="body-strong" style="font-size: 16px;">13. What is the main criticism of urban farming mentioned in the passage?</p>
+        <div class="opt"><span class="optk">A</span>It increases transport costs.</div>
+        <div class="opt wrong"><span class="optk" style="border-color: var(--destructive); color: var(--destructive);">B</span><span style="flex: 1;">It is unpopular with residents.</span><span class="caption" style="color: var(--destructive);">Bạn chọn</span></div>
+        <div class="opt right"><span class="optk" style="border-color: var(--success); background: var(--success); color: var(--primary-foreground);">C</span><span style="flex: 1;">It cannot feed most of a city’s population.</span><span class="caption" style="color: var(--success);">Đáp án</span></div>
+        <div class="opt"><span class="optk">D</span>It uses too much water.</div>
+        <div style="border-radius: var(--radius-md); background: var(--muted); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px;">
+          <p class="row body-strong" style="gap: 8px;"><span class="ico ico-sm i-lightbulb" aria-hidden="true" style="color: var(--coin-text);"></span>Vì sao là C?</p>
+          <p class="body">Đoạn 2 nói các chuyên gia chỉ ra nông trại đô thị “rarely produce enough to feed more than a small fraction” – chỉ nuôi được một phần nhỏ dân số. B sai vì bài không nói người dân không thích.</p>
+          <p class="caption muted">Câu chứa đáp án đã được tô vàng bên bài đọc.</p>
+        </div>
+      </div>
+      <div class="card" style="gap: 12px;">
+        <p class="body-strong" style="font-size: 16px;">14. The word “incentives” in paragraph 3 is closest in meaning to…</p>
+        <div class="opt right"><span class="optk" style="border-color: var(--success); background: var(--success); color: var(--primary-foreground);">A</span><span style="flex: 1;">rewards</span><span class="caption" style="color: var(--success);">Đúng rồi</span></div>
+        <div class="opt"><span class="optk">B</span>warnings</div>
+        <div class="opt"><span class="optk">C</span>rules</div>
+        <div class="opt"><span class="optk">D</span>taxes</div>
+      </div>
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <x-import component-from-global-scope="BandUp.Button" variant="outline"><span class="ico i-bookmark" aria-hidden="true"></span>Lưu “incentives” vào kho từ</x-import>
+        <x-import component-from-global-scope="BandUp.Button">Câu tiếp<span class="ico i-arrow-right" aria-hidden="true"></span></x-import>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

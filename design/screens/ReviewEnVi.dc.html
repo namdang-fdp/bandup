@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ôn từ Anh sang Việt</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.rate{text-decoration:none;flex:1 1 160px;border:0;border-radius:var(--radius-lg);padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:center;font:var(--text-label)}</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); display: flex; flex-direction: column;">
+  <header style="display: flex; align-items: center; gap: 16px; padding: 20px clamp(16px,4vw,48px);">
+    <a href="Vocab.dc.html" class="icon-btn" aria-label="Thoát buổi ôn"><span class="ico i-x" aria-hidden="true"></span></a>
+    <div class="track" style="flex: 1; height: 14px;" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="5" aria-label="Đã ôn 5 trên 12 từ"><div class="fill" style="width: 42%;"></div></div>
+    <span class="body-strong">5/12</span>
+    <span class="chip c-streak"><span class="ico i-flame" aria-hidden="true"></span>7</span>
+  </header>
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px clamp(16px,4vw,48px) 48px;">
+    <div class="seg" aria-label="Chiều ôn"><span class="seg-btn on"><span class="ico ico-sm i-eye" aria-hidden="true"></span>Anh → Việt</span><a href="ReviewViEn.dc.html" class="seg-btn" style="text-decoration: none;"><span class="ico ico-sm i-keyboard" aria-hidden="true"></span>Việt → Anh</a></div>
+    <section class="card" style="width: 100%; max-width: 680px; border-radius: var(--radius-xl); padding: 40px; gap: 24px; align-items: center; text-align: center;">
+      <span class="chip chip-sm c-line">Giao thông</span>
+      <div class="row" style="gap: 14px; justify-content: center;"><h1 class="display" style="margin: 0;">commute</h1><button type="button" class="icon-btn" aria-label="Nghe phát âm" style="color: var(--brand-text);"><span class="ico i-volume-2" aria-hidden="true"></span></button></div>
+      <p class="lead muted">/kəˈmjuːt/</p>
+      <div style="width: 100%; height: 2px; background: var(--border);"></div>
+      <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
+        <p class="h2" style="margin: 0; color: var(--brand-text);">đi lại (đi làm, đi học)</p>
+        <p class="body">Many people <b>commute</b> by motorbike in Hanoi.</p>
+        <p class="caption muted">Nhiều người đi làm bằng xe máy ở Hà Nội.</p>
+      </div>
+    </section>
+    <div style="width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 12px;">
+      <p class="body-strong" style="text-align: center;">Bạn nhớ từ này thế nào?</p>
+      <div class="row" style="gap: 12px; flex-wrap: wrap;">
+        <a href="ReviewDone.dc.html" class="rate" style="background: var(--destructive-soft); color: var(--destructive);">Quên rồi<span class="caption" style="font-weight: 600;">ôn lại sau 10 phút</span></a>
+        <a href="ReviewDone.dc.html" class="rate" style="background: var(--warning-soft); color: var(--warning);">Hơi nhớ<span class="caption" style="font-weight: 600;">sau 2 ngày</span></a>
+        <a href="ReviewDone.dc.html" class="rate" style="background: var(--success-soft); color: var(--success);">Nhớ rõ<span class="caption" style="font-weight: 600;">sau 6 ngày</span></a>
+      </div>
+      <p class="caption muted" style="text-align: center;">Phím tắt: 1 · 2 · 3 · Space để nghe lại</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

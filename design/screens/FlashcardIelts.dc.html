@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Flashcard IELTS</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="flash" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><h1 class="h1" style="margin: 0;">Flashcard IELTS</h1><p class="body muted">Bộ thẻ từ bản IELTS, vẫn học được như cũ.</p></div>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;"><x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm"><span class="ico i-plus" aria-hidden="true"></span>Tạo bộ thẻ</x-import></div>
+      </div>
+      <div class="row" style="gap: 12px; padding: 14px 18px; border-radius: var(--radius-lg); background: var(--info-soft); flex-wrap: wrap;"><span class="ico i-info" aria-hidden="true" style="color: var(--info);"></span><p class="body" style="flex: 1 1 300px;">Ôn VSTEP thì dùng <b>Từ vựng</b> (ôn hai chiều, lặp lại ngắt quãng). Thẻ IELTS ở đây được giữ nguyên.</p><a href="Vocab.dc.html" class="label" style="text-decoration: none;">Mở Từ vựng</a></div>
+      <div class="seg" role="tablist" aria-label="Lọc bộ thẻ"><button type="button" class="seg-btn on" role="tab" aria-selected="true">Của tôi</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Cộng đồng</button></div>
+
+      <div class="grid-3">
+        <div class="card" style="gap: 12px;"><div class="row between"><span class="tile t-brand"><span class="ico i-library" aria-hidden="true"></span></span><span class="chip chip-sm c-muted">IELTS</span></div><p class="h3">Academic Word List · 1</p><p class="caption muted">60 thẻ · đã thuộc 44</p><div class="track"><div class="fill" style="width: 73%;"></div></div><div class="row" style="gap: 8px; flex-wrap: wrap;"><a href="FlashcardLearn.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--sm">Học</a><a href="FlashcardTest.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Kiểm tra</a></div></div>
+        <div class="card" style="gap: 12px;"><div class="row between"><span class="tile t-read"><span class="ico i-library" aria-hidden="true"></span></span><span class="chip chip-sm c-muted">IELTS</span></div><p class="h3">Cambridge 18 · Reading</p><p class="caption muted">42 thẻ · đã thuộc 12</p><div class="track"><div class="fill" style="width: 29%;"></div></div><div class="row" style="gap: 8px; flex-wrap: wrap;"><x-import component-from-global-scope="BandUp.Button" size="sm">Học</x-import><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">Kiểm tra</x-import></div></div>
+        <div class="card" style="gap: 12px;"><div class="row between"><span class="tile t-speak"><span class="ico i-library" aria-hidden="true"></span></span><span class="chip chip-sm c-muted">IELTS</span></div><p class="h3">Speaking idioms</p><p class="caption muted">25 thẻ · đã thuộc 25</p><div class="track"><div class="fill" style="width: 100%; background: var(--success);"></div></div><div class="row" style="gap: 8px; flex-wrap: wrap;"><x-import component-from-global-scope="BandUp.Button" variant="secondary" size="sm">Ôn lại</x-import></div></div>
+      </div>
+
+      <section class="card" style="flex-direction: row; flex-wrap: wrap; gap: 24px; align-items: center;" aria-label="Chế độ học">
+        <div style="flex: 1 1 280px; min-width: 0;"><p class="h3">Ba cách học vẫn giữ nguyên</p><p class="body muted">Lật thẻ (Learn), ghi nhớ (Memorize) và kiểm tra (Test). Chỉ đổi giao diện sang phong cách mới.</p></div>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;"><span class="chip c-line"><span class="ico ico-sm i-layers" aria-hidden="true"></span>Learn</span><span class="chip c-line"><span class="ico ico-sm i-repeat" aria-hidden="true"></span>Memorize</span><span class="chip c-line"><span class="ico ico-sm i-list-checks" aria-hidden="true"></span>Test</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

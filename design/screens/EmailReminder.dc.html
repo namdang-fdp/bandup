@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Email nhắc học</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 600px; min-height: 1020px; box-sizing: border-box; background: var(--background); color: var(--foreground); font-family: var(--font-sans); padding: 32px 28px; display: flex; flex-direction: column; gap: 20px;">
+  <div class="row between" style="font: var(--text-caption); color: var(--muted-foreground);"><span>Từ: BandUp &lt;nhac-hoc@bandup&gt;</span><span>20:00</span></div>
+  <p class="body-strong" style="font-size: 16px;">Tiêu đề: 12 từ đang đợi bạn đó</p>
+  <div style="background: var(--card); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); padding: 36px 36px 32px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center;">
+    <img src="assets/brand/bandup-horizontal-color.svg" alt="BandUp" style="height: 32px; width: auto;">
+    <img src="assets/brand/bu-sleepy.svg" alt="Bu đang buồn ngủ" style="width: 150px; height: 150px;">
+    <h1 style="font: 800 32px/1.2 var(--font-display); margin: 0;">Ngân ơi, 12 từ đang đợi bạn đó!</h1>
+    <p class="lead muted" style="max-width: 420px;">5 phút thôi là xong. Ôn hôm nay để giữ chuỗi 7 ngày nha</p>
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left;">
+      <div class="row between" style="padding: 12px 16px; border-radius: var(--radius-md); background: var(--muted);"><span class="body-strong">commute</span><span class="caption muted">Giao thông</span></div>
+      <div class="row between" style="padding: 12px 16px; border-radius: var(--radius-md); background: var(--muted);"><span class="body-strong">take up</span><span class="caption muted">Sở thích</span></div>
+      <div class="row between" style="padding: 12px 16px; border-radius: var(--radius-md); background: var(--muted);"><span class="body-strong">well-rounded</span><span class="caption muted">Giáo dục</span></div>
+      <p class="caption muted" style="text-align: center;">và 9 từ khác</p>
+    </div>
+    <a href="Vocab.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg" style="min-width: 240px;">Ôn ngay</a>
+    <div class="row" style="gap: 10px; justify-content: center; flex-wrap: wrap;"><span class="chip chip-sm c-streak"><span class="ico ico-sm i-flame" aria-hidden="true"></span>Chuỗi 7 ngày</span><span class="chip chip-sm c-muted">Còn 12 tuần tới ngày thi</span></div>
+  </div>
+  <p class="caption muted" style="text-align: center; line-height: 20px;">Bạn nhận email này vì đã bật nhắc học lúc 20:00.<br><a href="Account.dc.html">Đổi giờ nhắc</a> · <a href="Account.dc.html">Tắt email nhắc học</a></p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":600,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

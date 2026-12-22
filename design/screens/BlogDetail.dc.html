@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Blog – bài viết</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.art p{font:500 17px/30px var(--font-sans);margin:0 0 16px}.art h2{font:800 24px/1.3 var(--font-display);margin:28px 0 12px}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="blog" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <a href="Blog.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Blog</a>
+        <div class="row" style="gap: 10px;"><button type="button" class="icon-btn" aria-label="Lưu bài"><span class="ico i-bookmark" aria-hidden="true"></span></button><button type="button" class="icon-btn" aria-label="Sao chép đường dẫn"><span class="ico i-copy" aria-hidden="true"></span></button><a href="BlogEditor.dc.html" class="bu-btn bu-btn--outline bu-btn--sm"><span class="ico ico-sm i-square-pen" aria-hidden="true"></span>Sửa bài</a></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-8); align-items: flex-start;">
+        <article class="art" style="flex: 3 1 560px; min-width: 0; max-width: 760px;">
+          <span class="chip chip-sm c-streak">Kinh nghiệm thi</span>
+          <h1 class="h1" style="margin: 14px 0 12px;">Từ IELTS 6.0 sang VSTEP: những điểm khác nhau cần biết trước khi ôn</h1>
+          <div class="row caption muted" style="gap: 10px; margin-bottom: 24px;"><span class="avatar" style="width: 32px; height: 32px; font-size: 13px;">M</span><span>Minh · 14/12/2026 · 6 phút đọc</span></div>
+          <p>Nếu bạn từng thi IELTS, phần lớn kỹ năng vẫn dùng được cho VSTEP. Nhưng cách tính điểm và cấu trúc từng phần khác đủ nhiều để ôn theo kiểu cũ sẽ hụt.</p>
+          <h2>Một đề, ba bậc</h2>
+          <p>VSTEP dùng chung một đề cho B1, B2 và C1. Mỗi kỹ năng chấm trên thang 10, điểm trung bình quy ra bậc. Vì vậy mục tiêu không phải “đạt band” mà là giữ điểm trung bình trong khoảng của bậc mình cần.</p>
+          <div class="card-flat" style="flex-direction: row; gap: 14px; align-items: center; margin: 8px 0 20px; background: var(--brand-soft); border: 0;"><span class="ico ico-lg i-lightbulb" aria-hidden="true" style="color: var(--brand-text);"></span><p style="margin: 0; font: 700 16px/26px var(--font-sans);">Bậc B2 cần trung bình 6.0 – 8.0. Một kỹ năng yếu có thể được kỹ năng khác bù lại.</p></div>
+          <h2>Phần Nói cần chiến lược riêng</h2>
+          <p>Phần 2 yêu cầu chọn một trong ba giải pháp và bảo vệ nó. Thay vì kể chuyện như IELTS Part 2, hãy luyện khung: chọn – lý do – vì sao hai cái còn lại kém hơn.</p>
+          <h2>Viết: thư trước, luận sau</h2>
+          <p>Task 2 chiếm 2/3 điểm Viết, nhưng đừng bỏ qua Task 1. Một bức thư đủ ý trong 20 phút giúp bạn có thời gian cho bài luận.</p>
+          <div style="border-top: 2px solid var(--border); margin-top: 24px; padding-top: 20px; display: flex; flex-direction: column; gap: 14px;">
+            <h2 style="margin: 0;">Bình luận · 2</h2>
+            <div class="row" style="gap: 12px; align-items: flex-start;"><span class="avatar">N</span><div class="card-flat" style="flex: 1; padding: 12px 14px; gap: 4px;"><p class="body-strong" style="margin: 0;">Ngân <span class="caption muted" style="font-weight: 600;">· 2 ngày trước</span></p><p class="body" style="margin: 0;">Khung “chọn – lý do – loại trừ” dễ nhớ quá, mình áp dụng thử luôn.</p></div></div>
+            <div class="field"><label for="cm">Viết bình luận</label><textarea id="cm" class="input" rows="2" placeholder="Chia sẻ ý của bạn"></textarea></div>
+          </div>
+        </article>
+        <aside style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+          <section class="card" style="gap: 10px;"><h2 class="h3" style="margin: 0;">Nội dung bài</h2><a href="#" class="body" style="text-decoration: none;">Một đề, ba bậc</a><a href="#" class="body" style="text-decoration: none;">Phần Nói cần chiến lược riêng</a><a href="#" class="body" style="text-decoration: none;">Viết: thư trước, luận sau</a></section>
+          <section class="card" style="gap: 10px;"><h2 class="h3" style="margin: 0;">Bài liên quan</h2><a href="BlogDetail.dc.html" class="body-strong" style="text-decoration: none; color: var(--foreground);">Viết thư Task 1 trong 20 phút</a><a href="BlogDetail.dc.html" class="body-strong" style="text-decoration: none; color: var(--foreground);">20 cụm từ chủ đề Môi trường</a></section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

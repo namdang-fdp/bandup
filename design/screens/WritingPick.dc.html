@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Viết – chọn đề</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.wp{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:var(--radius-md);border:2px solid var(--border);background:var(--card);cursor:pointer;text-align:left;width:100%}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="practice" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><a href="Practice.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Luyện kỹ năng</a><h1 class="h1" style="margin: 0;">Luyện Viết</h1></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+      <div class="row" style="gap: 12px; flex-wrap: wrap; justify-content: space-between;">
+        <div class="seg" role="tablist" aria-label="Loại bài"><button type="button" class="seg-btn" role="tab" aria-selected="false">Task 1 · thư</button><button type="button" class="seg-btn on" role="tab" aria-selected="true">Task 2 · bài luận</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Cả 2 task · 60 phút</button></div>
+        <div class="seg" aria-label="Nguồn đề"><button type="button" class="seg-btn on">Tất cả</button><button type="button" class="seg-btn">Sách</button><button type="button" class="seg-btn">AI sinh</button><button type="button" class="seg-btn">Bài chia sẻ</button></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px;" aria-label="Danh sách đề">
+          <button type="button" class="wp" style="border-color: var(--primary); background: var(--accent);"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"><span class="body-strong">Government or individuals: who should protect the environment?</span><span class="caption muted">Môi trường · 30 đề viết luận · chưa làm</span></span><span class="chip chip-sm c-on">Đang chọn</span></button>
+          <button type="button" class="wp"><span class="tile tile-sm t-info"><span class="ico ico-sm i-graduation-cap" aria-hidden="true"></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"><span class="body-strong">Should university education be free for everyone?</span><span class="caption muted">Giáo dục · AI sinh · đã duyệt</span></span><span class="caption muted">5.0</span></button>
+          <button type="button" class="wp"><span class="tile tile-sm t-speak"><span class="ico ico-sm i-smartphone" aria-hidden="true"></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"><span class="body-strong">Advantages and disadvantages of online learning</span><span class="caption muted">Công nghệ · bài chia sẻ · hay lặp lại</span></span><span class="caption muted">Chưa làm</span></button>
+          <button type="button" class="wp"><span class="tile tile-sm t-bad"><span class="ico ico-sm i-target" aria-hidden="true"></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"><span class="body-strong">Fast food should be taxed more heavily. Do you agree?</span><span class="caption muted">Sức khoẻ · 30 đề viết luận</span></span><span class="caption muted">Chưa làm</span></button>
+          <button type="button" class="wp"><span class="tile tile-sm t-write"><span class="ico ico-sm i-globe" aria-hidden="true"></span></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"><span class="body-strong">Tourism brings more harm than benefits to local areas</span><span class="caption muted">Du lịch · AI sinh · đã duyệt</span></span><span class="caption muted">Chưa làm</span></button>
+        </section>
+        <aside class="card" style="flex: 2 1 340px; gap: 14px;" aria-label="Đề đang chọn">
+          <p class="caption muted" style="font-weight: 800;">Task 2 · ít nhất 250 từ · 40 phút</p>
+          <p class="body" style="font-size: 16px; line-height: 27px;">Some people think that the government should be responsible for protecting the environment, while others believe that individuals should take action. Discuss both views and give your own opinion.</p>
+          <div class="field"><span class="flabel">Đồng hồ</span><div class="seg"><button type="button" class="seg-btn on">Như thi · 40 phút</button><button type="button" class="seg-btn">Không giới hạn</button></div></div>
+          <div class="row" style="gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--muted);"><span class="ico i-info" aria-hidden="true" style="color: var(--info);"></span><p class="caption">Không có gợi ý trong lúc viết. Nộp xong mới chấm và có câu mẫu.</p></div>
+          <a href="WritingPractice.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Bắt đầu viết</a>
+          <a href="Topic.dc.html" class="caption" style="font-weight: 800; text-align: center;">Ôn từ vựng chủ đề Môi trường trước</a>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

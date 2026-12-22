@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thi thử – chuẩn bị</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="exam" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 1080px;">
+      <div class="topbar"><h1 class="h1" style="margin: 0;">Thi thử</h1><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+
+      <section style="background: var(--brand); color: var(--brand-foreground); border-radius: var(--radius-xl); padding: 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
+        <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+          <h2 class="h1" style="margin: 0;">Sẵn sàng thi thử lần 5 chưa?</h2>
+          <p class="lead">Khoảng 2 giờ 50 phút, đủ 4 kỹ năng, y như thi trên máy. Chuẩn bị nước, tai nghe và một chỗ yên tĩnh nha.</p>
+          <div class="row" style="gap: 20px; flex-wrap: wrap;"><span class="row body-strong" style="gap: 8px;"><span class="ico i-headphones" aria-hidden="true"></span>Nghe 40′</span><span class="row body-strong" style="gap: 8px;"><span class="ico i-book-open" aria-hidden="true"></span>Đọc 60′</span><span class="row body-strong" style="gap: 8px;"><span class="ico i-pen-line" aria-hidden="true"></span>Viết 60′</span><span class="row body-strong" style="gap: 8px;"><span class="ico i-mic" aria-hidden="true"></span>Nói 12′</span></div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card" style="gap: 14px;">
+          <h2 class="h3" style="margin: 0;">Chọn đề</h2>
+          <label class="opt sel"><input type="radio" name="de" checked style="accent-color: var(--primary); margin-top: 4px;"><span style="flex: 1;"><b>Bộ AI #13</b> · đã duyệt<br><span class="caption muted">Chưa làm · độ khó gần đề mẫu ULIS</span></span></label>
+          <label class="opt"><input type="radio" name="de" style="accent-color: var(--primary); margin-top: 4px;"><span style="flex: 1;"><b>7 VSTEP Tests · Test 4</b><br><span class="caption muted">Sách · chưa làm</span></span></label>
+          <label class="opt"><input type="radio" name="de" style="accent-color: var(--primary); margin-top: 4px;"><span style="flex: 1;"><b>Đề mẫu chính thức ULIS</b><br><span class="caption muted">Đã làm 2 lần · lần gần nhất 6.0</span></span></label>
+        </section>
+        <section class="card" style="gap: 14px;">
+          <h2 class="h3" style="margin: 0;">Kiểm tra thiết bị</h2>
+          <div class="list-row"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></span><span class="body" style="flex: 1;">Loa / tai nghe</span><span class="row caption" style="gap: 6px; color: var(--success);"><span class="ico ico-sm i-circle-check" aria-hidden="true"></span>Nghe rõ</span></div>
+          <div class="list-row"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-mic" aria-hidden="true"></span></span><span class="body" style="flex: 1;">Micro</span><span class="row caption" style="gap: 6px; color: var(--success);"><span class="ico ico-sm i-circle-check" aria-hidden="true"></span>Đã thu thử</span></div>
+          <div class="list-row"><span class="tile tile-sm t-sun"><span class="ico ico-sm i-globe" aria-hidden="true"></span></span><span class="body" style="flex: 1;">Kết nối mạng</span><span class="row caption" style="gap: 6px; color: var(--warning);"><span class="ico ico-sm i-triangle-alert" aria-hidden="true"></span>Hơi chậm, vẫn thi được</span></div>
+        </section>
+      </div>
+
+      <section class="card-flat" style="gap: 10px;">
+        <h2 class="h3" style="margin: 0;">Trong phòng thi</h2>
+        <ul style="display: flex; flex-direction: column; gap: 8px;">
+          <li class="row body" style="gap: 10px; align-items: flex-start;"><span class="ico i-check" aria-hidden="true" style="color: var(--success); margin-top: 1px;"></span>Chỉ có những nút như thi thật: chuyển câu, đánh dấu xem lại, nộp bài.</li>
+          <li class="row body" style="gap: 10px; align-items: flex-start;"><span class="ico i-check" aria-hidden="true" style="color: var(--success); margin-top: 1px;"></span>Audio Nghe phát một lần, không tua được.</li>
+          <li class="row body" style="gap: 10px; align-items: flex-start;"><span class="ico i-check" aria-hidden="true" style="color: var(--success); margin-top: 1px;"></span>Bạn cứ làm bình thường, hệ thống tự nhận ra câu nào bạn phân vân. Xong bài mới hỏi lại một lần.</li>
+        </ul>
+      </section>
+
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <a href="History.dc.html" class="label" style="text-decoration: none;">Xem các lần thi trước</a>
+        <a href="ExamListening.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Vào phòng thi<span class="ico i-arrow-right" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1070}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

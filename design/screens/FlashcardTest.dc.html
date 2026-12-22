@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Flashcard – kiểm tra</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); display: flex; flex-direction: column;">
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 20px clamp(16px,4vw,48px);">
+    <a href="FlashcardIelts.dc.html" class="icon-btn" aria-label="Về Flashcard IELTS"><span class="ico i-x" aria-hidden="true"></span></a>
+    <p class="body-strong">Academic Word List · 1</p>
+    <div class="seg" aria-label="Chế độ" style="margin-left: auto;"><a href="FlashcardLearn.dc.html" class="seg-btn" style="text-decoration: none;">Learn</a><span class="seg-btn">Memorize</span><span class="seg-btn on">Test</span></div>
+  </header>
+  <main style="flex: 1; width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 16px clamp(16px,4vw,48px) 56px;">
+    <div class="row" style="gap: 12px;"><div class="track" style="flex: 1;"><div class="fill" style="width: 40%;"></div></div><span class="body-strong">Câu 8/20</span><span class="chip chip-sm" style="background: var(--success-soft); color: var(--success);">Đúng 6</span></div>
+    <section class="card" style="border-radius: var(--radius-xl); padding: 32px; gap: 18px;">
+      <p class="caption muted" style="font-weight: 800;">Chọn nghĩa đúng</p>
+      <h1 class="h1" style="margin: 0;">derive</h1>
+      <div class="grid-2" style="gap: 12px;">
+        <div class="opt"><span class="optk">A</span>phân bổ</div>
+        <div class="opt right"><span class="optk" style="background: var(--success); border-color: var(--success); color: var(--primary-foreground);">B</span>bắt nguồn, rút ra</div>
+        <div class="opt wrong"><span class="optk" style="border-color: var(--destructive); color: var(--destructive);">C</span>suy giảm</div>
+        <div class="opt"><span class="optk">D</span>trì hoãn</div>
+      </div>
+      <div class="row" style="gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--destructive-soft);"><span class="ico i-circle-alert" aria-hidden="true" style="color: var(--destructive);"></span><p class="body">Chưa đúng. <b>derive from</b> = bắt nguồn từ. Ví dụ: Many English words derive from Latin.</p></div>
+    </section>
+    <div class="row" style="justify-content: flex-end;"><x-import component-from-global-scope="BandUp.Button" size="lg">Câu tiếp<span class="ico i-arrow-right" aria-hidden="true"></span></x-import></div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":950}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

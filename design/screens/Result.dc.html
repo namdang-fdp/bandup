@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kết quả thi thử</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.cell{border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="exam" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar"><div><p class="caption muted">Thi thử #5 · Bộ AI #13 · 19/12/2026</p><h1 class="h2" style="margin: 0;">Kết quả thi thử</h1></div><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+
+      <section style="background: var(--brand); color: var(--brand-foreground); border-radius: var(--radius-xl); padding: 36px 40px; display: flex; flex-wrap: wrap; gap: 28px; align-items: center;">
+        <img src="assets/brand/bu-celebrate.svg" alt="" style="width: 140px; height: 140px; flex: none;">
+        <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
+          <h2 class="h1" style="margin: 0;">Chạm B2 rồi, giỏi quá!</h2>
+          <p class="lead">Điểm trung bình tăng 0.5 so với lần trước. Câu làm chắc chắn cũng nhiều hơn.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+          <span class="score" style="font-size: 64px;">6.0</span>
+          <span class="bu-level bu-level--B2 bu-level--lg" style="background: var(--card);"><span>B2</span><span class="bu-level__est">ước tính</span></span>
+        </div>
+      </section>
+
+      <div class="grid-4">
+        <div class="card" style="gap: 10px;"><div class="row between"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><span class="score" style="font-size: 34px;">5.5</span></div><p class="body-strong">Nghe</p><p class="caption muted">19/35 câu · quy đổi ước tính</p></div>
+        <div class="card" style="gap: 10px;"><div class="row between"><span class="tile t-read"><span class="ico i-book-open" aria-hidden="true"></span></span><span class="score" style="font-size: 34px;">7.0</span></div><p class="body-strong">Đọc</p><p class="caption muted">28/40 câu · quy đổi ước tính</p></div>
+        <a href="WritingResult.dc.html" class="card" style="gap: 10px; text-decoration: none;"><div class="row between"><span class="tile t-write"><span class="ico i-pen-line" aria-hidden="true"></span></span><span class="score" style="font-size: 34px;">5.5</span></div><p class="body-strong">Viết</p><p class="caption muted">AI chấm · ước tính</p></a>
+        <a href="SpeakingResult.dc.html" class="card" style="gap: 10px; text-decoration: none;"><div class="row between"><span class="tile t-speak"><span class="ico i-mic" aria-hidden="true"></span></span><span class="score" style="font-size: 34px;">6.0</span></div><p class="body-strong">Nói</p><p class="caption muted">AI chấm · ước tính</p></a>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: stretch;">
+        <section class="card" style="flex: 3 1 560px; gap: 16px;" aria-labelledby="mx">
+          <div class="row between" style="flex-wrap: wrap; gap: 8px;"><h2 id="mx" class="h3" style="margin: 0;">Cảm giác làm bài · Nghe + Đọc</h2><span class="chip chip-sm" style="background: var(--success-soft); color: var(--success);">Chắc chắn 65% · tăng 2%</span></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px;">
+            <div class="cell" style="background: var(--destructive-soft); grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 18px; flex-wrap: wrap;">
+              <img src="assets/brand/bu-wow.svg" alt="" style="width: 64px; height: 64px; flex: none;">
+              <div style="flex: 1 1 240px;"><p class="body-strong" style="color: var(--destructive);">Chắc mà sai · 9 câu</p><p class="body">Đây là chỗ đáng xem nhất: bạn tưởng đúng nhưng hiểu nhầm. Hay gặp ở câu suy luận ý chính.</p></div>
+              <a href="ExamReview.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--sm">Xem 9 câu</a>
+            </div>
+            <div class="cell" style="background: var(--success-soft);"><span class="score" style="font-size: 36px; color: var(--success);">40</span><p class="body-strong" style="color: var(--success);">Chắc – đúng</p><p class="caption muted">Nền tảng vững</p></div>
+            <div class="cell" style="background: var(--warning-soft);"><span class="score" style="font-size: 36px; color: var(--warning);">7</span><p class="body-strong" style="color: var(--warning);">Phân vân – đúng</p><p class="caption muted">Đúng nhưng chưa chắc, nên ôn lại</p></div>
+            <div class="cell" style="background: var(--muted); grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 14px;"><span class="score" style="font-size: 36px; color: var(--muted-foreground);">19</span><div><p class="body-strong" style="color: var(--muted-foreground);">Phân vân – sai</p><p class="caption muted">Chỗ hổng bạn đã tự biết, cứ luyện dần từng phần</p></div></div>
+          </div>
+          <p class="caption muted">Độ tự tin đoán từ cách bạn làm bài (đổi đáp án, quay lại câu, thời gian so với nhịp của chính bạn) và bạn đã xác nhận 5 câu.</p>
+        </section>
+        <aside class="card" style="flex: 2 1 340px; gap: 12px;" aria-labelledby="next">
+          <h2 id="next" class="h3" style="margin: 0;">Nên làm tiếp</h2>
+          <div class="list-row"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">Nghe Phần 2</p><p class="caption muted">5/12 đúng, 4 câu chắc mà sai</p></div><span class="ico i-chevron-right muted" aria-hidden="true"></span></div>
+          <div class="list-row"><span class="tile t-write"><span class="ico i-pen-line" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">Ngữ pháp Task 2</p><p class="caption muted">Chia động từ, mạo từ</p></div><span class="ico i-chevron-right muted" aria-hidden="true"></span></div>
+          <div class="list-row"><span class="tile t-brand"><span class="ico i-book-open-text" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">14 từ mới từ bài thi</p><p class="caption muted">Đã thêm vào kho từ</p></div><span class="ico i-chevron-right muted" aria-hidden="true"></span></div>
+          <div style="margin-top: auto; padding: 14px 16px; border-radius: var(--radius-md); background: var(--level-b2-soft);"><p class="body-strong" style="color: var(--level-b2);">Sẵn sàng đi thi?</p><p class="caption">Cần thêm 2 lần thi thử ở B2 liên tiếp và tỉ lệ chắc chắn trên 80%.</p></div>
+        </aside>
+      </div>
+
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <a href="ExamReview.dc.html" class="bu-btn bu-btn--outline">Xem lại toàn bộ bài</a>
+        <a href="Home.dc.html" class="bu-btn bu-btn--primary bu-btn--pop">Về trang chủ</a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# App icons
+
+The web and PWA icon set. `favicon.svg` and `favicon-16/32/48.png` are a pink #ba4374 rounded tile with a white mark and sun stroke, readable on light and dark tabs. `apple-touch-icon.png` (180) and `maskable-512.png` are full-bleed squares, because the OS applies its own mask; the mark sits inside the 80% safe zone (`icon-square.svg` is their source). `icon-192.png` and `icon-512.png` use the rounded tile (`bandup-app-icon.svg`). `site.webmanifest.json` is the manifest: rename it to `site.webmanifest` when you put it in `frontend/public/`. `favicon.ico` isn't stored here (the store takes no .ico); build it from the three favicon PNGs.

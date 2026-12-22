@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Blog – viết bài</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="blog" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><a href="Blog.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Blog</a><h1 class="h2" style="margin: 0;">Viết bài mới</h1></div>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;"><span class="caption muted">Đã lưu nháp 08:32</span><x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm"><span class="ico i-eye" aria-hidden="true"></span>Xem trước</x-import><a href="BlogDetail.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--sm">Đăng bài</a></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 3 1 560px; gap: 14px;" aria-label="Nội dung">
+          <label for="ti" style="position: absolute; left: -9999px;">Tiêu đề</label>
+          <input id="ti" class="input" value="Viết thư Task 1 trong 20 phút: khung 4 đoạn" style="height: 60px; font: 800 26px var(--font-display); border-color: transparent; padding: 0 4px;">
+          <div class="row" style="gap: 4px; flex-wrap: wrap; padding: 6px; border-radius: var(--radius-md); background: var(--muted);" role="toolbar" aria-label="Định dạng">
+            <button type="button" class="seg-btn" style="font-weight: 800;" aria-label="In đậm">B</button><button type="button" class="seg-btn" style="font-style: italic;" aria-label="In nghiêng">I</button><button type="button" class="seg-btn">H2</button><button type="button" class="seg-btn" aria-label="Danh sách"><span class="ico ico-sm i-list-checks" aria-hidden="true"></span></button><button type="button" class="seg-btn" aria-label="Chèn ảnh"><span class="ico ico-sm i-image" aria-hidden="true"></span></button><button type="button" class="seg-btn" aria-label="Chèn liên kết"><span class="ico ico-sm i-external-link" aria-hidden="true"></span></button>
+          </div>
+          <label for="bd" style="position: absolute; left: -9999px;">Nội dung</label>
+          <textarea id="bd" class="input" style="min-height: 460px; font: 500 17px/30px var(--font-sans);">Task 1 chỉ chiếm 1/3 điểm Viết, nhưng làm nhanh và chắc sẽ cho bạn thêm thời gian cho bài luận.
+
+Khung 4 đoạn:
+1. Mở thư: cảm ơn và nhắc lại lý do người kia viết.
+2. Trả lời từng câu hỏi theo đúng thứ tự trong đề.
+3. Hỏi lại một câu để thư tự nhiên hơn.
+4. Kết thư và lời chào.</textarea>
+        </section>
+        <aside class="card" style="flex: 1 1 300px; gap: 14px;" aria-label="Thiết lập">
+          <div class="field"><span class="flabel">Thẻ</span><div class="row" style="gap: 6px; flex-wrap: wrap;"><span class="chip chip-sm c-on">Writing</span><span class="chip chip-sm c-line">Kinh nghiệm thi</span><span class="chip chip-sm c-line"><span class="ico ico-sm i-plus" aria-hidden="true"></span>Thêm</span></div></div>
+          <div class="field"><span class="flabel">Ảnh bìa</span><div data-picture-slot style="width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-md); background: var(--muted); display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); font: var(--text-caption);">Ảnh bìa bài viết</div></div>
+          <div class="field"><label for="vs">Ai xem được</label><select id="vs" class="input"><option selected>Mọi người trong BandUp</option><option>Chỉ mình tôi</option></select></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

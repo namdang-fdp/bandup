@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhập file từ vựng</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="vocab" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 1080px;">
+      <div class="topbar">
+        <div><a href="Vocab.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Từ vựng</a><h1 class="h1" style="margin: 0;">Nhập file từ vựng</h1></div>
+        <ol class="row" style="gap: 8px; flex-wrap: wrap;" aria-label="Các bước">
+          <li class="chip chip-sm" style="background: var(--success-soft); color: var(--success);"><span class="ico ico-sm i-check" aria-hidden="true"></span>1 · Tải file</li>
+          <li class="chip chip-sm c-on" aria-current="step">2 · Chọn cột</li>
+          <li class="chip chip-sm c-muted">3 · Xem trước</li>
+        </ol>
+      </div>
+
+      <section class="card" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px;">
+        <span class="tile t-read"><span class="ico i-file-spreadsheet" aria-hidden="true"></span></span>
+        <div style="flex: 1 1 260px; min-width: 0;"><p class="body-strong">vocab-cua-ngan.xlsx</p><p class="caption muted">Trang tính “Sheet1” · 214 dòng · 4 cột · dòng 1 là tiêu đề</p></div>
+        <x-import component-from-global-scope="BandUp.Button" variant="ghost" size="sm">Đổi file</x-import>
+      </section>
+
+      <section class="card" style="gap: 18px;" aria-labelledby="map">
+        <div><h2 id="map" class="h3" style="margin: 0;">Cột nào là gì?</h2><p class="body muted">Mình đoán sẵn theo tiêu đề cột. Sửa lại nếu chưa đúng nhé.</p></div>
+        <div class="grid-4">
+          <div class="card-flat" style="gap: 10px; padding: 16px;"><p class="caption muted">Cột A · “Word”</p><select class="input" aria-label="Cột A là"><option selected>Từ / cụm từ</option><option>Nghĩa tiếng Việt</option><option>Câu ví dụ</option><option>Bỏ qua</option></select><p class="caption">commute, take up…</p></div>
+          <div class="card-flat" style="gap: 10px; padding: 16px;"><p class="caption muted">Cột B · “Nghĩa”</p><select class="input" aria-label="Cột B là"><option>Từ / cụm từ</option><option selected>Nghĩa tiếng Việt</option><option>Câu ví dụ</option><option>Bỏ qua</option></select><p class="caption">đi lại, bắt đầu…</p></div>
+          <div class="card-flat" style="gap: 10px; padding: 16px;"><p class="caption muted">Cột C · “Example”</p><select class="input" aria-label="Cột C là"><option>Từ / cụm từ</option><option>Nghĩa tiếng Việt</option><option selected>Câu ví dụ</option><option>Bỏ qua</option></select><p class="caption">I took up yoga…</p></div>
+          <div class="card-flat" style="gap: 10px; padding: 16px; border-style: dashed;"><p class="caption muted">Cột D · “Ghi chú”</p><select class="input" aria-label="Cột D là"><option>Chủ đề</option><option selected>Bỏ qua</option></select><p class="caption muted">sách cô Lan…</p></div>
+        </div>
+      </section>
+
+      <section class="card" style="gap: 14px;" aria-labelledby="pv">
+        <div class="row between"><h2 id="pv" class="h3" style="margin: 0;">Xem trước 5 dòng đầu</h2><span class="caption muted">Ô trống sẽ được AI bổ sung</span></div>
+        <div class="scroll-x">
+          <table class="tbl" style="min-width: 720px;">
+            <thead><tr><th scope="col">Từ / cụm từ</th><th scope="col">Nghĩa</th><th scope="col">Phiên âm</th><th scope="col">Câu ví dụ</th><th scope="col">Chủ đề</th></tr></thead>
+            <tbody>
+              <tr><td class="body-strong">commute</td><td>đi lại</td><td class="muted"><span class="chip chip-sm t-brand" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td><td>Many people commute by motorbike.</td><td><span class="chip chip-sm t-brand" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td></tr>
+              <tr><td class="body-strong">take up</td><td>bắt đầu (sở thích)</td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td><td>I took up yoga last year.</td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td></tr>
+              <tr><td class="body-strong">well-rounded</td><td>toàn diện</td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td></tr>
+              <tr style="background: var(--warning-soft);"><td class="body-strong">commute</td><td>đi làm</td><td colspan="3" class="caption" style="color: var(--warning);">Trùng với dòng 1 · sẽ gộp nghĩa vào một mục từ</td></tr>
+              <tr><td class="body-strong">affordable</td><td>giá phải chăng</td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td><td>Street food is affordable.</td><td><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span>AI</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <label class="row body" style="gap: 10px;"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: var(--primary);">Để AI bổ sung phiên âm, audio, câu ví dụ, cụm hay đi kèm và chủ đề còn thiếu</label>
+        <p class="caption muted">Ước tính khoảng 0,05 USD cho 214 từ, ghi vào sổ chi phí AI. Bạn sửa lại được từng mục sau khi nhập.</p>
+      </section>
+
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <a href="Vocab.dc.html" class="bu-btn bu-btn--ghost"><span class="ico i-arrow-left" aria-hidden="true"></span>Quay lại</a>
+        <a href="Vocab.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Nhập 213 mục từ<span class="ico i-arrow-right" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Logos
+
+The final BandUp "Rising bu" logo, outlined (no strokes, no live text): horizontal, stacked, symbol and wordmark, each in five schemes. `color` is plum #351d2d ink with pink #ba4374 accent, for light grounds. `reversed` is white with #f2a3c0, for plum or dark grounds. `on-pink` is white with sun #fbd452, for brand-pink grounds. `black` and `white` are one-colour. The reversed, on-pink and white files have a slightly thinner mark (27 vs 30) to offset irradiation, so the white ones look blank on a light tile. `bandup-symbol-small` is a heavier cut for 16–32px. `bandup-clearspace` shows the one-stroke clear zone. Usage rules: the Logo section.

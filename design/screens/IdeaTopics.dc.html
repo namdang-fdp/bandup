@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Biến ý thành câu – chọn câu hỏi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.qrow{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--radius-md);text-decoration:none;color:var(--foreground)}.qrow:hover{background:var(--accent)}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="idea" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar"><h1 class="h1" style="margin: 0;">Biến ý thành câu</h1><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+      <div class="row between" style="flex-wrap: wrap; gap: 16px; margin-top: -12px;"><p class="lead muted" style="margin: 0; max-width: 62ch;">Bạn tự viết hoặc nói trước, chỗ nào chưa biết từ thì dùng tiếng Việt. Nộp xong mới có câu mẫu.</p><a href="IdeaBefore.dc.html" class="bu-btn bu-btn--primary bu-btn--pop">Làm 3 câu hôm nay</a></div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 3 1 560px; gap: 12px;" aria-labelledby="qs">
+          <div class="row between" style="flex-wrap: wrap; gap: 10px;">
+            <h2 id="qs" class="h3" style="margin: 0;">Câu hỏi theo chủ đề</h2>
+            <div class="seg" role="tablist" aria-label="Kiểu câu"><button type="button" class="seg-btn on" role="tab" aria-selected="true">Tất cả</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Nói Phần 1</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Nói Phần 3</button><button type="button" class="seg-btn" role="tab" aria-selected="false">Viết</button></div>
+          </div>
+          <div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip chip-sm c-on">Môi trường</span><span class="chip chip-sm c-line">Giáo dục</span><span class="chip chip-sm c-line">Công nghệ</span><span class="chip chip-sm c-line">Sức khoẻ</span><span class="chip chip-sm c-line">Du lịch</span><span class="chip chip-sm c-line">Gia đình</span></div>
+          <div style="display: flex; flex-direction: column;">
+            <a href="IdeaAfter.dc.html" class="qrow"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-check" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Do you think plastic bags should be banned?</p><p class="caption muted">Nói Phần 3 · làm hôm qua · 2 từ còn thiếu</p></div><span class="caption muted">Xem lại</span></a>
+            <a href="IdeaBefore.dc.html" class="qrow" style="background: var(--brand-soft);"><span class="tile tile-sm" style="background: var(--card); color: var(--brand-text);"><span class="ico ico-sm i-pen-line" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">What do you usually do to protect the environment in your daily life?</p><p class="caption muted">Nói Phần 1 · câu 2/3 hôm nay</p></div><span class="chip chip-sm c-on">Làm tiếp</span></a>
+            <a href="IdeaBefore.dc.html" class="qrow"><span class="tile tile-sm t-muted"><span class="ico ico-sm i-square" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">How does air pollution affect people in your city?</p><p class="caption muted">Nói Phần 3</p></div><span class="ico i-chevron-right muted" aria-hidden="true"></span></a>
+            <a href="IdeaBefore.dc.html" class="qrow"><span class="tile tile-sm t-muted"><span class="ico ico-sm i-square" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Write two sentences about who should protect the environment.</p><p class="caption muted">Viết · ý cho Task 2</p></div><span class="ico i-chevron-right muted" aria-hidden="true"></span></a>
+            <a href="IdeaBefore.dc.html" class="qrow"><span class="tile tile-sm t-muted"><span class="ico ico-sm i-square" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="body-strong">Is recycling popular where you live? Why or why not?</p><p class="caption muted">Nói Phần 1</p></div><span class="ico i-chevron-right muted" aria-hidden="true"></span></a>
+          </div>
+        </section>
+        <aside style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+          <section class="card" style="gap: 12px;">
+            <div class="row between"><h2 class="h3" style="margin: 0;">Từ bạn còn thiếu</h2><span class="chip chip-sm c-muted">14 từ</span></div>
+            <div class="row" style="flex-wrap: wrap; gap: 8px;">
+              <span class="chip" style="background: var(--mark-gap);"><span class="muted">túi vải</span>a cloth bag</span>
+              <span class="chip" style="background: var(--mark-gap);"><span class="muted">phân loại rác</span>sort waste</span>
+              <span class="chip" style="background: var(--mark-gap);"><span class="muted">khí thải</span>exhaust fumes</span>
+              <span class="chip" style="background: var(--mark-gap);"><span class="muted">tái chế</span>recycle</span>
+            </div>
+            <a href="Vocab.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm">Ôn trong kho từ</a>
+          </section>
+          <section class="card" style="gap: 10px;">
+            <h2 class="h3" style="margin: 0;">Tuần này</h2>
+            <div class="list-row between"><span class="body">Câu đã làm</span><span class="body-strong">17</span></div>
+            <div class="list-row between"><span class="body">Chỗ phải dùng tiếng Việt</span><span class="body-strong">23 → 14</span></div>
+            <div class="list-row between"><span class="body">Câu gần giống mẫu B2</span><span class="body-strong">6</span></div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

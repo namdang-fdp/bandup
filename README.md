@@ -45,6 +45,7 @@ by tests. See [`docs/architecture/modules.md`](docs/architecture/modules.md).
 | `backend-legacy/` | Read-only v1 Spring Boot backend, kept only for comparison while porting |
 | `frontend/` | v1 Next.js frontend, to be rewritten |
 | `ai-services/` | v1 Python AI code, kept until the new ai-service exists |
+| [design/](design/README.md) | UI reference: screens, tokens, logo and mascot (written in Vietnamese) |
 | `docs/` | Design, database design and audits (written in Vietnamese) |
 | `tools/` | Developer tooling, such as the ER diagram generator |
 

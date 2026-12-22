@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chủ đề VSTEP: Môi trường</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.tp{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-md);text-decoration:none;color:var(--foreground)}.tp:hover{background:var(--accent)}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="vocab" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar"><h1 class="h1" style="margin: 0;">Từ vựng theo chủ đề</h1><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <nav class="card" style="flex: 1 1 240px; gap: 4px; padding: 16px;" aria-label="Chủ đề">
+          <a class="tp" href="#" style="background: var(--brand-soft); color: var(--brand-text);" aria-current="page"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-sparkles" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Môi trường</span><span class="caption">18/24</span></a>
+          <a class="tp" href="#"><span class="tile tile-sm t-info"><span class="ico ico-sm i-graduation-cap" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Giáo dục</span><span class="caption muted">9/22</span></a>
+          <a class="tp" href="#"><span class="tile tile-sm t-speak"><span class="ico ico-sm i-smartphone" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Công nghệ</span><span class="caption muted">4/20</span></a>
+          <a class="tp" href="#"><span class="tile tile-sm t-bad"><span class="ico ico-sm i-target" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Sức khoẻ</span><span class="caption muted">0/20</span></a>
+          <a class="tp" href="#"><span class="tile tile-sm t-write"><span class="ico ico-sm i-globe" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Du lịch</span><span class="caption muted">6/18</span></a>
+          <a class="tp" href="#"><span class="tile tile-sm t-read"><span class="ico ico-sm i-users" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Gia đình</span><span class="caption muted">12/16</span></a>
+          <a class="tp" href="#"><span class="tile tile-sm t-sun"><span class="ico ico-sm i-wallet" aria-hidden="true"></span></span><span class="body-strong" style="flex: 1;">Mua sắm</span><span class="caption muted">3/16</span></a>
+        </nav>
+
+        <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);">
+          <section class="card" style="gap: 16px;">
+            <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+              <div class="row" style="gap: 14px;"><span class="tile t-ok"><span class="ico i-sparkles" aria-hidden="true"></span></span><div><h2 class="h2" style="margin: 0;">Môi trường</h2><p class="caption muted">Hay gặp ở Nói Phần 1, Phần 3 và Viết Task 2</p></div></div>
+              <div class="seg" role="tablist" aria-label="Bậc"><button type="button" class="seg-btn" role="tab" aria-selected="false">B1</button><button type="button" class="seg-btn on" role="tab" aria-selected="true">B2 · mục tiêu</button><button type="button" class="seg-btn" role="tab" aria-selected="false">C1</button></div>
+            </div>
+            <div class="row" style="gap: 12px; flex-wrap: wrap;"><div class="track" style="flex: 1 1 240px;"><div class="fill" style="width: 75%; background: var(--success);"></div></div><span class="caption">18 trên 24 cụm đã vào kho từ</span><span class="chip chip-sm" style="background: var(--success-soft); color: var(--success);"><span class="ico ico-sm i-shield-check" aria-hidden="true"></span>Đã duyệt</span></div>
+          </section>
+
+          <section style="display: flex; flex-direction: column; gap: 14px;" aria-labelledby="ideas">
+            <h3 id="ideas" class="h3" style="margin: 0;">Bộ ý thường gặp</h3>
+            <div class="grid-2">
+              <div class="card" style="gap: 12px;"><p class="body-strong">1. Giảm rác thải nhựa</p><p class="caption muted">Ý: mang túi vải, bình nước riêng, từ chối ống hút</p><div class="row" style="flex-wrap: wrap; gap: 6px;"><span class="chip chip-sm c-streak">cut down on single-use plastic</span><span class="chip chip-sm c-streak">a reusable water bottle</span><span class="chip chip-sm c-line">turn down plastic straws</span></div></div>
+              <div class="card" style="gap: 12px;"><p class="body-strong">2. Ô nhiễm không khí ở thành phố</p><p class="caption muted">Ý: xe máy, nhà máy, đeo khẩu trang, sức khoẻ</p><div class="row" style="flex-wrap: wrap; gap: 6px;"><span class="chip chip-sm c-streak">exhaust fumes</span><span class="chip chip-sm c-line">air quality index</span><span class="chip chip-sm c-line">respiratory problems</span></div></div>
+              <div class="card" style="gap: 12px;"><p class="body-strong">3. Phân loại rác và tái chế</p><p class="caption muted">Ý: ở nhà, ở trường, chính quyền khuyến khích</p><div class="row" style="flex-wrap: wrap; gap: 6px;"><span class="chip chip-sm c-streak">sort household waste</span><span class="chip chip-sm c-streak">recycling bins</span><span class="chip chip-sm c-line">raise awareness of</span></div></div>
+              <div class="card" style="gap: 12px;"><p class="body-strong">4. Ai chịu trách nhiệm: cá nhân hay chính phủ?</p><p class="caption muted">Ý: luật, thuế, thói quen mỗi người</p><div class="row" style="flex-wrap: wrap; gap: 6px;"><span class="chip chip-sm c-line">impose stricter regulations</span><span class="chip chip-sm c-line">it is up to individuals to</span><span class="chip chip-sm c-line">a shared responsibility</span></div></div>
+            </div>
+            <p class="row caption muted" style="gap: 14px;"><span class="row" style="gap: 6px;"><span class="chip chip-sm c-streak" style="height: 20px;"> </span>đã có trong kho từ</span><span class="row" style="gap: 6px;"><span class="chip chip-sm c-line" style="height: 20px;"> </span>chưa lưu · bấm để lưu</span></p>
+          </section>
+
+          <section class="card" style="gap: 14px;" aria-labelledby="frames">
+            <h3 id="frames" class="h3" style="margin: 0;">Khung câu mẫu · B2</h3>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div style="padding: 14px 16px; border-radius: var(--radius-md); background: var(--muted);"><p class="body-strong" style="font-size: 16px;">One simple way to <span class="brand-text">[giảm điều gì]</span> is to <span class="brand-text">[làm gì]</span>.</p><p class="caption muted">Một cách đơn giản để … là …</p></div>
+              <div style="padding: 14px 16px; border-radius: var(--radius-md); background: var(--muted);"><p class="body-strong" style="font-size: 16px;">While <span class="brand-text">[lợi ích]</span>, it also leads to <span class="brand-text">[hệ quả]</span>.</p><p class="caption muted">Tuy … nhưng nó cũng dẫn tới …</p></div>
+              <div style="padding: 14px 16px; border-radius: var(--radius-md); background: var(--muted);"><p class="body-strong" style="font-size: 16px;">In my view, tackling <span class="brand-text">[vấn đề]</span> should be a shared responsibility.</p><p class="caption muted">Theo mình, giải quyết … nên là trách nhiệm chung.</p></div>
+            </div>
+          </section>
+
+          <div style="background: var(--brand); color: var(--brand-foreground); border-radius: var(--radius-xl); padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+            <div><p class="h3">Thử nói ý của bạn bằng tiếng Anh</p><p class="body">Không gợi ý trước, nộp xong mới có câu mẫu.</p></div>
+            <a href="IdeaBefore.dc.html" class="bu-btn bu-btn--on-brand bu-btn--lg">Biến ý thành câu</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

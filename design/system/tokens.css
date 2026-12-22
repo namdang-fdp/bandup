@@ -1,0 +1,315 @@
+/* Band-Up design system — generated from tokens.json */
+:root, [data-theme="light"] {
+  --background: oklch(0.984 0.004 70); /* Page ground: warm paper, near neutral so long sessions stay easy on the eyes; white cards still float on it. Dark: deep plum. */
+  --foreground: oklch(0.27 0.045 340); /* Text and the logo's ink: a warm plum instead of black. 14.6:1 on background (light), 16.5:1 (dark). */
+  --card: oklch(1 0 0); /* Cards and panels: white tiles with radius-lg and shadow-sm. */
+  --card-foreground: oklch(0.27 0.045 340); /* Text on card. */
+  --popover: oklch(1 0 0); /* Menus, popovers, the chat panel. */
+  --popover-foreground: oklch(0.27 0.045 340); /* Text on popover. */
+  --primary: oklch(0.58 0.13 358); /* Main buttons and the selected tab: Band Pink. White text on it is 5.1:1; in dark, plum text on pink-400 is 6.6:1. */
+  --primary-foreground: oklch(1 0 0); /* Text and icons on primary. */
+  --secondary: oklch(0.955 0.025 355); /* Soft pink buttons and chips for second actions (Đổi mục tiêu, Xem lại). Text: secondary-foreground. */
+  --secondary-foreground: oklch(0.5 0.13 358); /* Text on secondary. 6.1:1 on pink-100. */
+  --muted: oklch(0.965 0.006 350); /* Skeletons, track of progress bars, quiet fills. */
+  --muted-foreground: oklch(0.52 0.035 340); /* Descriptions, meta, captions. 5.4:1 on background (light), 7.3:1 on card (dark). */
+  --accent: oklch(0.972 0.012 352); /* Hover fill for ghost buttons, list rows and menu items. */
+  --accent-foreground: oklch(0.5 0.13 358); /* Text on accent. */
+  --destructive: oklch(0.577 0.215 27); /* Delete, wrong answers, errors. White text on it is 4.8:1. */
+  --border: oklch(0.92 0.01 350); /* Hairlines: a pinkish grey so nothing looks cold. */
+  --input: oklch(0.9 0.014 350); /* Input and select borders. */
+  --ring: oklch(0.75 0.11 357); /* Focus ring, 3px at 50%. */
+  --brand: oklch(0.93 0.045 355); /* Band Pink. Pastel surface: hero cards, the sidebar ground, highlight panels; plum text on it (12:1). Buttons use --primary. Was: the logo's rising stroke. White text 5.1:1 in both themes. */
+  --brand-foreground: oklch(0.27 0.045 340); /* Text and icons on brand. */
+  --brand-deep: oklch(0.5 0.13 358); /* Pressed state and the cartoon drop under pink buttons (shadow-pop). White text 7.1:1. */
+  --brand-text: oklch(0.54 0.13 358); /* Coloured words: hero keyword, links, active nav text on white. 4.9:1 on background (light), 9.2:1 (dark). */
+  --brand-soft: oklch(0.955 0.025 355); /* Pink tint: streak chip, icon tiles, the user's chat bubble ground in light. */
+  --logo-accent: oklch(0.58 0.13 358); /* The logo's rising stroke: pink-600 on light grounds, pink-300 on dark. On the pink app icon it turns sun. */
+  --sun: oklch(0.88 0.15 92); /* The happy yellow: PRO badge, stars, confetti, the app icon's rising stroke. Fill only; never text on white. */
+  --streak-text: oklch(0.56 0.16 358); /* Streak count next to the flame. */
+  --streak-soft: oklch(0.95 0.03 352); /* Streak chip ground. */
+  --coin-text: oklch(0.52 0.12 65); /* Coins / points count. 5.0:1 on coin-soft. */
+  --coin-soft: oklch(0.96 0.06 90); /* Coin chip ground. */
+  --pro-text: oklch(0.42 0.09 65); /* Text on the PRO badge (6.2:1 on sun). */
+  --pro-bg: var(--sun); /* PRO badge fill, with a crown icon. */
+  --skill-listening: oklch(0.5 0.16 262); /* Listening: icon, tag text, chart series. Always with its name or icon. */
+  --skill-listening-soft: oklch(0.95 0.03 262); /* Listening icon tile and tag ground. */
+  --skill-reading: oklch(0.5 0.12 155); /* Reading: icon, tag text, chart series. */
+  --skill-reading-soft: oklch(0.955 0.045 155); /* Reading icon tile and tag ground. */
+  --skill-writing: oklch(0.53 0.13 55); /* Writing: icon, tag text, chart series. 4.9:1 on its soft tile. */
+  --skill-writing-soft: oklch(0.96 0.045 75); /* Writing icon tile and tag ground. */
+  --skill-speaking: oklch(0.5 0.17 300); /* Speaking: icon, tag text, chart series (violet, so it never reads as the brand pink). */
+  --skill-speaking-soft: oklch(0.95 0.03 300); /* Speaking icon tile and tag ground. */
+  --success: oklch(0.5 0.13 150); /* Done ticks, correct answers, success toasts. */
+  --success-soft: oklch(0.95 0.05 150); /* Success tile, the little check chip. */
+  --warning: oklch(0.52 0.12 65); /* Time running low, unsaved work. */
+  --warning-soft: oklch(0.96 0.06 90); /* Warning toast ground. */
+  --info: oklch(0.5 0.16 262); /* Tips, neutral notices. */
+  --info-soft: oklch(0.95 0.03 262); /* Info toast ground. */
+  --destructive-soft: oklch(0.95 0.03 25); /* Wrong-answer row, the "8 từ khó" chip ground. */
+  --level-b1: oklch(0.5 0.1 195); /* B1 badge text (average 4.0–5.5). Teal. 4.9:1 on its soft. */
+  --level-b1-soft: oklch(0.95 0.035 195); /* B1 badge ground. */
+  --level-b2: oklch(0.48 0.17 275); /* B2 badge text (average 6.0–8.0). Indigo. 5.9:1 on its soft. */
+  --level-b2-soft: oklch(0.95 0.03 275); /* B2 badge ground. */
+  --level-c1: oklch(0.47 0.11 60); /* C1 badge text (average 8.5–10). Gold, the crown level. 5.8:1 on its soft. */
+  --level-c1-soft: oklch(0.93 0.09 92); /* C1 badge ground. */
+  --level-none: oklch(0.5 0.02 340); /* Below 4.0: no level yet. Grey, never red: it is a starting point, not a failure. */
+  --level-none-soft: oklch(0.95 0.008 340); /* No-level badge ground. */
+  --conf-sure-right: var(--success); /* Chắc – đúng: solid, the goal. */
+  --conf-sure-wrong: var(--destructive); /* Chắc – sai: the cell to emphasise (bigger, first in reading order). Misconceptions live here. */
+  --conf-unsure-right: var(--warning); /* Phân vân – đúng: lucky or fragile; review. */
+  --conf-unsure-wrong: var(--muted-foreground); /* Phân vân – sai: expected gaps; calm grey. */
+  --mark-keep: var(--success-soft); /* Highlight behind the learner's correct words ("kept and praised"). */
+  --mark-fix: var(--destructive); /* Strike/underline colour for a corrected error; the fix follows in foreground. */
+  --mark-gap: var(--coin-soft); /* Highlight behind a Vietnamese word the learner used ("túi vải") and the English that filled it. Feeds "từ bạn còn thiếu". */
+  --mark-upgrade: var(--level-b2-soft); /* Ground of the one-level-up sentence card; pair with the level badge of that level. */
+  --pron-miss: var(--destructive); /* Wavy underline under a mispronounced word in the speaking transcript. */
+  --speech-hesitation: var(--warning); /* Markers for long pauses, fillers (um, ờ) and self-corrections in the transcript. */
+  --chart-1: oklch(0.58 0.13 358); /* Chart series 1 (the learner, the brand). */
+  --chart-2: oklch(0.62 0.15 262); /* Chart series 2. */
+  --chart-3: oklch(0.72 0.15 70); /* Chart series 3. */
+  --chart-4: oklch(0.64 0.14 155); /* Chart series 4. */
+  --chart-5: oklch(0.6 0.16 300); /* Chart series 5. */
+  --sidebar: oklch(0.955 0.028 355); /* The left rail is pink. Nav text on it is white (5.1:1). */
+  --sidebar-foreground: oklch(0.27 0.045 340); /* Nav labels and icons on the rail. */
+  --sidebar-primary: oklch(1 0 0); /* Active item: a white pill that joins the page. */
+  --sidebar-primary-foreground: oklch(0.5 0.13 358); /* Active item text (7.1:1 on white). */
+  --sidebar-accent: oklch(1 0 0 / 0.65); /* Rail hover. */
+  --sidebar-accent-foreground: oklch(0.27 0.045 340); /* Text on rail hover. */
+  --sidebar-border: oklch(0.27 0.045 340 / 0.08); /* Rail dividers. */
+  --sidebar-ring: oklch(0.75 0.11 357); /* Focus ring on the rail. */
+  --shadow-xs: 0 1px 2px 0 rgb(120 40 80 / 0.06); /* Inputs, chips. */
+  --shadow-sm: 0 4px 14px -6px rgb(150 50 90 / 0.14); /* Cards: a soft pink-tinted lift. */
+  --shadow-lg: 0 18px 40px -16px rgb(150 50 90 / 0.28); /* Chat panel, popovers, dialogs. */
+  --shadow-pop: 0 4px 0 0 rgb(146 58 92); /* Cartoon drop under primary pink buttons (brand-deep); press = translateY(2px) and a 2px drop. */
+}
+[data-theme="dark"] {
+  --background: oklch(0.205 0.025 345);
+  --foreground: oklch(0.97 0.012 350);
+  --card: oklch(0.255 0.03 345);
+  --card-foreground: oklch(0.97 0.012 350);
+  --popover: oklch(0.28 0.032 345);
+  --popover-foreground: oklch(0.97 0.012 350);
+  --primary: oklch(0.72 0.14 357);
+  --primary-foreground: oklch(0.22 0.035 345);
+  --secondary: oklch(0.32 0.04 350);
+  --secondary-foreground: oklch(0.9 0.05 354);
+  --muted: oklch(0.29 0.03 345);
+  --muted-foreground: oklch(0.76 0.03 345);
+  --accent: oklch(0.31 0.05 355);
+  --accent-foreground: oklch(0.9 0.05 354);
+  --destructive: oklch(0.7 0.17 22);
+  --border: oklch(1 0 0 / 0.1);
+  --input: oklch(1 0 0 / 0.14);
+  --ring: oklch(0.8 0.1 356);
+  --brand: oklch(0.56 0.16 358);
+  --brand-foreground: oklch(1 0 0);
+  --brand-deep: oklch(0.48 0.15 358);
+  --brand-text: oklch(0.8 0.1 356);
+  --brand-soft: oklch(0.63 0.16 358 / 0.16);
+  --logo-accent: oklch(0.8 0.1 356);
+  --sun: oklch(0.88 0.15 92);
+  --streak-text: oklch(0.8 0.1 356);
+  --streak-soft: oklch(0.63 0.16 358 / 0.16);
+  --coin-text: oklch(0.85 0.13 85);
+  --coin-soft: oklch(0.85 0.13 85 / 0.14);
+  --pro-text: oklch(0.42 0.09 65);
+  --pro-bg: var(--sun);
+  --skill-listening: oklch(0.78 0.11 262);
+  --skill-listening-soft: oklch(0.62 0.16 262 / 0.16);
+  --skill-reading: oklch(0.8 0.13 155);
+  --skill-reading-soft: oklch(0.62 0.12 155 / 0.16);
+  --skill-writing: oklch(0.83 0.12 70);
+  --skill-writing-soft: oklch(0.7 0.13 65 / 0.16);
+  --skill-speaking: oklch(0.79 0.11 300);
+  --skill-speaking-soft: oklch(0.62 0.17 300 / 0.16);
+  --success: oklch(0.8 0.13 150);
+  --success-soft: oklch(0.62 0.13 150 / 0.16);
+  --warning: oklch(0.85 0.13 85);
+  --warning-soft: oklch(0.85 0.13 85 / 0.14);
+  --info: oklch(0.78 0.11 262);
+  --info-soft: oklch(0.62 0.16 262 / 0.16);
+  --destructive-soft: oklch(0.7 0.17 22 / 0.16);
+  --level-b1: oklch(0.8 0.1 195);
+  --level-b1-soft: oklch(0.6 0.1 195 / 0.18);
+  --level-b2: oklch(0.78 0.11 275);
+  --level-b2-soft: oklch(0.6 0.15 275 / 0.18);
+  --level-c1: oklch(0.87 0.14 90);
+  --level-c1-soft: oklch(0.87 0.14 90 / 0.16);
+  --level-none: oklch(0.75 0.02 340);
+  --level-none-soft: oklch(0.6 0.02 340 / 0.18);
+  --conf-sure-right: var(--success);
+  --conf-sure-wrong: var(--destructive);
+  --conf-unsure-right: var(--warning);
+  --conf-unsure-wrong: var(--muted-foreground);
+  --mark-keep: var(--success-soft);
+  --mark-fix: var(--destructive);
+  --mark-gap: var(--coin-soft);
+  --mark-upgrade: var(--level-b2-soft);
+  --pron-miss: var(--destructive);
+  --speech-hesitation: var(--warning);
+  --chart-1: oklch(0.72 0.14 357);
+  --chart-2: oklch(0.74 0.13 262);
+  --chart-3: oklch(0.82 0.13 75);
+  --chart-4: oklch(0.78 0.13 155);
+  --chart-5: oklch(0.74 0.13 300);
+  --sidebar: oklch(0.3 0.07 356);
+  --sidebar-foreground: oklch(0.97 0.012 350);
+  --sidebar-primary: oklch(0.255 0.03 345);
+  --sidebar-primary-foreground: oklch(0.8 0.1 356);
+  --sidebar-accent: oklch(1 0 0 / 0.08);
+  --sidebar-accent-foreground: oklch(0.97 0.012 350);
+  --sidebar-border: oklch(1 0 0 / 0.08);
+  --sidebar-ring: oklch(0.8 0.1 356);
+}
+[data-theme="exam"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.24 0.01 300);
+  --card: oklch(0.985 0.002 300);
+  --card-foreground: oklch(0.24 0.01 300);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.01 300);
+  --primary: oklch(0.38 0.02 300);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.95 0.004 300);
+  --secondary-foreground: oklch(0.3 0.01 300);
+  --muted: oklch(0.965 0.003 300);
+  --muted-foreground: oklch(0.5 0.012 300);
+  --accent: oklch(0.95 0.004 300);
+  --accent-foreground: oklch(0.3 0.01 300);
+  --border: oklch(0.88 0.005 300);
+  --input: oklch(0.84 0.006 300);
+  --ring: oklch(0.55 0.02 300);
+  --brand-text: oklch(0.38 0.02 300);
+  --logo-accent: oklch(0.38 0.02 300);
+  --pro-bg: var(--sun);
+  --conf-sure-right: var(--success);
+  --conf-sure-wrong: var(--destructive);
+  --conf-unsure-right: var(--warning);
+  --conf-unsure-wrong: var(--muted-foreground);
+  --mark-keep: var(--success-soft);
+  --mark-fix: var(--destructive);
+  --mark-gap: var(--coin-soft);
+  --mark-upgrade: var(--level-b2-soft);
+  --pron-miss: var(--destructive);
+  --speech-hesitation: var(--warning);
+  --sidebar: oklch(0.965 0.003 300);
+  --sidebar-foreground: oklch(0.24 0.01 300);
+  --sidebar-primary: oklch(0.38 0.02 300);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.93 0.004 300);
+  --sidebar-accent-foreground: oklch(0.24 0.01 300);
+  --sidebar-border: oklch(0.88 0.005 300);
+  --sidebar-ring: oklch(0.55 0.02 300);
+}
+:root {
+  --space-1: 4px; /* Icon-to-text in tight chips. */
+  --space-2: 8px; /* Gap inside chips and small buttons. */
+  --space-3: 12px; /* Gap inside buttons, between a tile icon and its text. */
+  --space-4: 16px; /* Card inner gaps, chip padding-x. */
+  --space-5: 20px; /* Button padding-x, list row padding. */
+  --space-6: 24px; /* Card padding (cards breathe: never less). */
+  --space-8: 32px; /* Gutter between cards and panels. */
+  --space-12: 48px; /* Hero padding, between page sections. */
+  --radius-sm: 10px; /* Checkboxes, small tags, icon tiles at 32px. */
+  --radius-md: 14px; /* Inputs, icon tiles at 48px, menu items. */
+  --radius-lg: 24px; /* Cards and panels: the signature soft corner. */
+  --radius-xl: 32px; /* Hero cards, the chat panel, big feature tiles. */
+  --radius-full: 9999px; /* Buttons, tabs, chips, avatars, progress bars, the logo's round ends. Buttons are always pills. */
+  --control-sm: 36px; /* Small pill button, chips with icons. */
+  --control-md: 44px; /* Default button and input height: big and tappable. */
+  --control-lg: 52px; /* Hero CTAs ("Ôn tiếp 12 từ", "Vào thi thử"). */
+  --icon-tile: 48px; /* The pastel square behind a feature icon (radius-md). */
+  --icon-md: 20px; /* Icons in buttons, nav and tiles (Lucide, stroke 2). */
+  --ring-width: 3px; /* Focus ring. */
+  --font-display: "Baloo 2", "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --text-display: 800 56px/1.2 var(--font-display); /* Hero greeting on desktop ("Chào Ngân, hôm nay mình ôn chủ đề Môi trường nhé!"); 1.2 leading leaves room for stacked Vietnamese marks (Ỗ, Ẩ). White on brand, or foreground on background. */
+  --text-h1: 800 40px/1.2 var(--font-display); /* Hero on mobile, page titles. */
+  --text-h2: 700 28px/1.25 var(--font-display); /* Section titles ("Từ vựng theo chủ đề"). */
+  --text-score: 800 44px/1.1 var(--font-display); /* VSTEP scores on the /10 scale, always one decimal (5.5, 6.0 → 8.5) and big counters. Baloo's round numerals do the cheering. */
+  --text-h3: 800 20px/28px var(--font-sans); /* Card titles, panel titles ("Nhiệm vụ hôm nay"). */
+  --text-lead: 600 17px/1.55 var(--font-sans); /* Hero description, empty-state copy. */
+  --text-body: 500 15px/22px var(--font-sans); /* Default UI text. Nunito at 500 keeps it soft but solid. */
+  --text-body-strong: 700 15px/22px var(--font-sans); /* Emphasis inside body, list item titles. */
+  --text-label: 800 15px/20px var(--font-sans); /* Buttons, tabs, nav items, chips. */
+  --text-caption: 600 13px/18px var(--font-sans); /* Meta, helper text, counts on chips. */
+  --text-timer: 600 14px/20px var(--font-mono); /* Test timer, audio timestamps, word counts. */
+}
+.display {
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.h1 {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.score {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.lead {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.timer {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}

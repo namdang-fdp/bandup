@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>BandUp – Trang giới thiệu</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}
+.demo-box{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:var(--radius-lg);background:var(--muted)}
+.demo-box.mini{min-height:76px;justify-content:center;margin-bottom:4px}
+.mini-word{font:700 13px var(--font-sans);padding:3px 10px;border-radius:var(--radius-full);background:var(--card);box-shadow:inset 0 0 0 1.5px var(--border)}
+.mini-type{font:600 13px var(--font-mono);padding:2px 8px;border-bottom:2px solid var(--primary)}
+.mini-type::after{content:"";display:inline-block;width:1.5px;height:14px;margin-left:2px;background:var(--primary);vertical-align:-2px}
+.mini-bar{display:grid;grid-template-columns:52px 1fr 40px;gap:10px;align-items:center;font:700 12px var(--font-sans);color:var(--muted-foreground)}
+.mini-bar>span:last-child{text-align:right;color:var(--foreground)}
+.mono{font-family:var(--font-mono)}
+.wave{display:flex;align-items:center;gap:3px;height:30px}.wave i{display:block;width:4px;border-radius:2px;background:var(--skill-speaking)}
+.qgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.qgrid i{font:700 10px/20px var(--font-sans);font-style:normal;text-align:center;border-radius:6px;background:var(--card);box-shadow:inset 0 0 0 1px var(--border);color:var(--muted-foreground)}
+.qgrid i.d{background:var(--foreground);color:var(--card);box-shadow:none}.qgrid i.f{background:var(--card);box-shadow:inset 0 0 0 2px var(--warning);color:var(--foreground)}
+.nav-lang{gap:6px;padding:0 6px 0 12px;height:38px;border-radius:var(--radius-full);box-shadow:inset 0 0 0 1.5px var(--border);color:var(--muted-foreground)}
+.nav-lang select{border:0;background:transparent;font:700 14px var(--font-sans);color:var(--foreground);height:36px;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-sans);">
+  <header style="max-width: 1240px; margin: 0 auto; padding: 20px clamp(16px,4vw,48px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
+    <img src="assets/brand/bandup-horizontal-color.svg" alt="BandUp" style="height: 40px; width: auto;">
+    <nav aria-label="Điều hướng chính" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <a href="#features" class="label" style="color: var(--foreground); text-decoration: none; padding: 10px 14px;">Tính năng</a>
+      <a href="#vstep" class="label" style="color: var(--foreground); text-decoration: none; padding: 10px 14px;">Về VSTEP</a>
+      <label class="row nav-lang"><span class="ico ico-sm i-globe" aria-hidden="true"></span><select aria-label="Ngôn ngữ giao diện"><option>Tiếng Việt</option><option>English</option></select></label>
+      <a href="Login.dc.html" class="label" style="color: var(--brand-text); text-decoration: none; padding: 10px 14px;">Đăng nhập</a>
+      <a href="Onboarding.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--sm">Bắt đầu ôn</a>
+    </nav>
+  </header>
+
+  <section style="max-width: 1240px; margin: 0 auto; padding: 24px clamp(16px,4vw,48px) 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+      <h1 class="display" style="margin: 0;">Ôn VSTEP mỗi ngày, <span style="color: var(--brand-text);">lên bậc</span> thật vui</h1>
+      <p class="lead" style="max-width: 52ch; color: var(--muted-foreground);">Từ vựng hai chiều, biến ý tưởng thành câu tiếng Anh, luyện đủ Nghe – Đọc – Viết – Nói với giám khảo AI, và phòng thi thử y như thi trên máy.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+        <a href="Onboarding.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Bắt đầu ôn miễn phí<span class="ico i-arrow-right" aria-hidden="true"></span></a>
+        <a href="Login.dc.html" class="bu-btn bu-btn--outline bu-btn--lg">Xem đề mẫu</a>
+      </div>
+      <div class="row" style="gap: 20px; flex-wrap: wrap;">
+        <span class="row caption muted" style="gap: 6px;"><span class="ico ico-sm i-circle-check" aria-hidden="true" style="color: var(--success);"></span>Đúng cấu trúc đề ULIS</span>
+        <span class="row caption muted" style="gap: 6px;"><span class="ico ico-sm i-circle-check" aria-hidden="true" style="color: var(--success);"></span>Giao diện tiếng Việt</span>
+        <span class="row caption muted" style="gap: 6px;"><span class="ico ico-sm i-circle-check" aria-hidden="true" style="color: var(--success);"></span>Điểm AI luôn ghi “ước tính”</span>
+      </div>
+    </div>
+    <div style="position: relative; display: flex; justify-content: center;">
+      <div class="card" style="width: min(100%, 480px); border-radius: var(--radius-xl); padding: 28px; gap: 16px; box-shadow: var(--shadow-lg);">
+        <div class="row between"><span class="caption muted" style="font-weight: 800;">Biến ý thành câu · Nói Phần 1</span><span class="chip chip-sm c-muted">Môi trường</span></div>
+        <p class="body-strong" style="margin: 0; font-size: 17px;">What do you usually do to protect the environment?</p>
+        <div class="demo-box">
+          <span class="caption muted" style="font-weight: 800;">Bạn viết, chỗ nào chưa biết cứ gõ tiếng Việt</span>
+          <p class="body" style="margin: 0; line-height: 1.9;">I usually bring <span class="mark-gap">túi vải</span> to the market and I <s style="color: var(--muted-foreground);">try to not use</s> plastic bag.</p>
+        </div>
+        <div class="demo-box" style="background: var(--level-b2-soft);">
+          <div class="row" style="gap: 8px;"><x-import component-from-global-scope="BandUp.LevelBadge" level="B2" size="sm"></x-import><span class="caption muted" style="font-weight: 800;">Câu mẫu đúng bậc mục tiêu</span></div>
+          <p class="body-strong" style="margin: 0; line-height: 1.6;">I usually bring <span class="mark-keep">a cloth bag</span> to the market and <span class="mark-keep">try not to use</span> single-use plastic.</p>
+          <p class="caption muted" style="margin: 0;">Em thường mang túi vải đi chợ và cố không dùng đồ nhựa dùng một lần.</p>
+        </div>
+        <div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip chip-sm c-muted">túi vải → a cloth bag</span><span class="chip chip-sm c-line"><span class="ico ico-sm i-plus" aria-hidden="true"></span>Lưu vào kho từ</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" style="background: var(--card); padding: 72px clamp(16px,4vw,48px);">
+    <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px;">
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px;">
+        <h2 class="h1" style="margin: 0;">Một ngày học trên BandUp</h2>
+        <p class="lead muted">Làm theo đúng thói quen học: ôn từ mỗi sáng, viết vài câu buổi trưa, thi thử cuối tuần.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card-flat"><div class="demo-box mini"><div class="row" style="gap: 8px;"><span class="mini-word">commute</span><span class="ico ico-sm i-arrow-right muted" aria-hidden="true"></span><span class="caption">đi lại</span></div><div class="row" style="gap: 8px;"><span class="mini-word">đi lại</span><span class="ico ico-sm i-arrow-right muted" aria-hidden="true"></span><span class="mini-type">comm</span></div></div><h3 class="h3">Kho từ hai chiều</h3><p class="body muted">Anh → Việt để nhớ nghĩa, Việt → Anh phải gõ ra từ. Lặp lại ngắt quãng cho từng chiều.</p></div>
+        <div class="card-flat"><div class="demo-box mini"><p class="caption" style="margin: 0; line-height: 1.9;">I sort <span class="mark-gap">rác thải</span> every day.</p><p class="caption" style="margin: 0;">→ I sort <b>my household waste</b> every day.</p></div><h3 class="h3">Biến ý thành câu</h3><p class="body muted">Viết theo cách bạn nghĩ, chỗ nào chưa biết thì gõ tiếng Việt. Nộp xong mới có câu mẫu và giải thích.</p></div>
+        <div class="card-flat"><div class="demo-box mini" style="gap: 7px;"><div class="mini-bar"><span>Phần 1</span><div class="track"><div class="fill" style="width: 75%;"></div></div><span>6/8</span></div><div class="mini-bar"><span>Phần 2</span><div class="track"><div class="fill" style="width: 42%; background: var(--warning);"></div></div><span>5/12</span></div><div class="mini-bar"><span>Phần 3</span><div class="track"><div class="fill" style="width: 60%;"></div></div><span>9/15</span></div></div><h3 class="h3">Luyện từng phần đề</h3><p class="body muted">Nghe, Đọc chấm ngay và giải thích đáp án. Dictation trên audio VSTEP.</p></div>
+        <div class="card-flat"><div class="demo-box mini"><div class="row between"><span class="mono" style="font-size: 22px; font-weight: 600;">38:12</span><span class="caption muted">Task 2</span></div><div class="mini-bar" style="grid-template-columns: 1fr auto;"><div class="track"><div class="fill" style="width: 74%; background: var(--skill-writing);"></div></div><span>186 / 250 từ</span></div></div><h3 class="h3">Viết có đồng hồ</h3><p class="body muted">Đúng 2 task, đếm giờ và đếm từ như thi trên máy. Chấm theo tiêu chí VSTEP, trọng số 1/3 – 2/3.</p></div>
+        <div class="card-flat"><div class="demo-box mini"><div class="wave" aria-hidden="true"><i style="height: 8px"></i><i style="height: 14px"></i><i style="height: 22px"></i><i style="height: 12px"></i><i style="height: 26px"></i><i style="height: 18px"></i><i style="height: 10px"></i><i style="height: 24px"></i><i style="height: 16px"></i><i style="height: 28px"></i><i style="height: 12px"></i><i style="height: 20px"></i><i style="height: 9px"></i><i style="height: 17px"></i><i style="height: 25px"></i><i style="height: 11px"></i><i style="height: 19px"></i><i style="height: 7px"></i></div><div class="row between caption"><span><b>solution</b> /səˈluːʃn/</span><span class="chip chip-sm c-bad">48%</span></div></div><h3 class="h3">Giám khảo AI phần Nói</h3><p class="body muted">Nói chuyện trực tiếp đủ 3 phần, chấm 5 tiêu chí, chỉ rõ từ phát âm sai.</p></div>
+        <div class="card-flat"><div class="demo-box mini"><div class="qgrid" aria-hidden="true"><i class="d">1</i><i class="d">2</i><i class="d">3</i><i class="f">4</i><i class="d">5</i><i class="d">6</i><i class="d">7</i><i class="d">8</i><i class="f">9</i><i class="d">10</i><i class="">11</i><i class="">12</i><i class="">13</i><i class="">14</i></div><span class="caption muted">Đã làm 10 · đánh dấu 2</span></div><h3 class="h3">Thi thử như thi thật</h3><p class="body muted">Không nút thừa trong lúc làm. Xong bài mới biết điểm, bậc và câu nào bạn đang phân vân.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vstep" style="max-width: 1240px; margin: 0 auto; padding: 72px clamp(16px,4vw,48px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 32px;">
+    <div class="card" style="gap: 20px;">
+      <h2 class="h2" style="margin: 0;">Điểm quy ra bậc thế nào</h2>
+      <p class="body muted">Điểm mỗi kỹ năng trên thang 10, làm tròn 0.5. Điểm trung bình 4 kỹ năng quy ra bậc.</p>
+      <div style="display: flex; flex-direction: column;">
+        <div class="list-row between"><x-import component-from-global-scope="BandUp.LevelBadge" level="C1"></x-import><span class="body-strong">8.5 – 10</span></div>
+        <div class="list-row between"><x-import component-from-global-scope="BandUp.LevelBadge" level="B2"></x-import><span class="body-strong">6.0 – 8.0</span></div>
+        <div class="list-row between"><x-import component-from-global-scope="BandUp.LevelBadge" level="B1"></x-import><span class="body-strong">4.0 – 5.5</span></div>
+        <div class="list-row between"><x-import component-from-global-scope="BandUp.LevelBadge" level="none" label="Điểm xuất phát"></x-import><span class="body-strong">dưới 4.0</span></div>
+      </div>
+    </div>
+    <div class="card" style="gap: 20px;">
+      <h2 class="h2" style="margin: 0;">Đề thi gồm những gì</h2>
+      <div style="display: flex; flex-direction: column;">
+        <div class="list-row"><span class="tile t-listen"><span class="ico i-headphones" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">Nghe · khoảng 40 phút</p><p class="caption muted">35 câu trắc nghiệm, 3 phần, audio phát một lần</p></div></div>
+        <div class="list-row"><span class="tile t-read"><span class="ico i-book-open" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">Đọc · 60 phút</p><p class="caption muted">4 bài, 40 câu trắc nghiệm</p></div></div>
+        <div class="list-row"><span class="tile t-write"><span class="ico i-pen-line" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">Viết · 60 phút</p><p class="caption muted">Thư/email ≥120 từ và bài luận ≥250 từ</p></div></div>
+        <div class="list-row"><span class="tile t-speak"><span class="ico i-mic" aria-hidden="true"></span></span><div style="flex: 1;"><p class="body-strong">Nói · 12 phút</p><p class="caption muted">Tương tác xã hội, thảo luận giải pháp, phát triển chủ đề</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px,4vw,48px) 72px;">
+    <div style="background: var(--brand); color: var(--brand-foreground); border-radius: var(--radius-xl); padding: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;">
+      <div style="display: flex; flex-direction: column; gap: 12px; max-width: 640px;">
+        <h2 class="h1" style="margin: 0;">5 phút mỗi ngày là đủ để bắt đầu</h2>
+        <p class="lead">Đặt bậc mục tiêu và ngày thi, BandUp lo phần còn lại.</p>
+      </div>
+      <a href="Onboarding.dc.html" class="bu-btn bu-btn--on-brand bu-btn--lg">Tạo tài khoản</a>
+    </div>
+  </section>
+
+  <footer style="border-top: 2px solid var(--border); padding: 28px clamp(16px,4vw,48px);">
+    <div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center;">
+      <img src="assets/brand/bandup-horizontal-color.svg" alt="BandUp" style="height: 28px; width: auto;">
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2380}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true }; }
+}
+</script>
+</body>
+</html>

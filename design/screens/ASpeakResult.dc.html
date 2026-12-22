@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Kết quả nói ngắn</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top"><a href="AListen.dc.html" class="icon-btn icon-btn-sm" aria-label="Về Luyện nhanh"><span class="ico ico-sm i-x" aria-hidden="true"></span></a><p class="body-strong">Kết quả · Nói 2 phút</p><span style="width: 36px;"></span></div>
+  <div class="p-body" style="gap: 12px; overflow-y: auto;">
+    <section class="card" style="padding: 18px; gap: 8px; align-items: center; text-align: center;">
+      <img src="assets/brand/bu-happy.svg" alt="" style="width: 72px; height: 72px;">
+      <div class="row" style="gap: 10px;"><span class="score" style="font-size: 44px;">5.5</span><x-import component-from-global-scope="BandUp.LevelBadge" level="B1" estimated="{{yes}}"></x-import></div>
+      <p class="caption muted">Trả lời đủ ý, nói trôi hơn lần trước!</p>
+    </section>
+    <section class="card" style="padding: 14px 16px; gap: 8px;">
+      <div class="row between"><span class="body">Ngữ pháp</span><span class="body-strong">5.0</span></div>
+      <div class="row between"><span class="body">Từ vựng</span><span class="body-strong">5.5</span></div>
+      <div class="row between"><span class="body">Phát âm</span><span class="body-strong">5.5</span></div>
+      <div class="row between"><span class="body">Độ lưu loát</span><span class="body-strong">5.5</span></div>
+      <div class="row between"><span class="body">Bố cục nội dung</span><span class="body-strong">6.0</span></div>
+    </section>
+    <section class="card" style="padding: 14px 16px; gap: 8px;">
+      <p class="body-strong">Phát âm cần luyện</p>
+      <div class="row" style="gap: 10px;"><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe mẫu weekend" style="color: var(--brand-text);"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></button><span class="body" style="flex: 1;">weekend <span class="caption muted">/ˌwiːkˈend/</span></span><span class="chip chip-sm" style="background: var(--warning-soft); color: var(--warning);">61%</span></div>
+      <div class="row" style="gap: 10px;"><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe mẫu films" style="color: var(--brand-text);"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></button><span class="body" style="flex: 1;">films <span class="caption muted">/fɪlmz/</span></span><span class="chip chip-sm" style="background: var(--destructive-soft); color: var(--destructive);">52%</span></div>
+    </section>
+    <section class="card" style="padding: 14px 16px; gap: 6px; background: var(--mark-upgrade); box-shadow: none;">
+      <p class="body-strong">Thay “phim hoạt hình” bằng</p>
+      <p class="body">“I’m really into <b>animated films</b> because they’re relaxing.”</p>
+      <button type="button" class="bu-btn bu-btn--secondary bu-btn--sm" style="align-self: flex-start;">+ Lưu “animated films”</button>
+    </section>
+  </div>
+  <dc-import name="PhoneTabs" active="practice" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

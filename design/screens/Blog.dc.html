@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Blog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="blog" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <h1 class="h1" style="margin: 0;">Blog</h1>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;">
+          <div style="position: relative; width: 260px; max-width: 100%;"><span class="ico ico-sm i-search muted" aria-hidden="true" style="position: absolute; left: 14px; top: 14px;"></span><input class="input" placeholder="Tìm bài viết" aria-label="Tìm bài viết" style="padding-left: 40px;"></div>
+          <a href="BlogEditor.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--sm"><span class="ico i-square-pen" aria-hidden="true"></span>Viết bài</a>
+        </div>
+      </div>
+      <div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip chip-sm c-on">Tất cả</span><span class="chip chip-sm c-line">Kinh nghiệm thi</span><span class="chip chip-sm c-line">Từ vựng</span><span class="chip chip-sm c-line">Writing</span><span class="chip chip-sm c-line">Speaking</span><span class="chip chip-sm c-line">IELTS</span></div>
+
+      <article class="card" style="flex-direction: row; flex-wrap: wrap; gap: 28px; align-items: center; border-radius: var(--radius-xl); padding: 32px;">
+        <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+          <span class="chip chip-sm c-streak" style="align-self: flex-start;">Nổi bật · Kinh nghiệm thi</span>
+          <h2 class="h2" style="margin: 0;"><a href="BlogDetail.dc.html" style="color: var(--foreground); text-decoration: none;">Từ IELTS 6.0 sang VSTEP: những điểm khác nhau cần biết trước khi ôn</a></h2>
+          <p class="body muted">Cấu trúc đề, cách tính điểm trung bình và quy đổi bậc, và vì sao phần Nói VSTEP cần chiến lược khác.</p>
+          <div class="row caption muted" style="gap: 12px;"><span class="avatar" style="width: 28px; height: 28px; font-size: 12px;">M</span><span>Minh · 14/12/2026 · 6 phút đọc</span></div>
+        </div>
+        <div style="flex: 1 1 300px; min-height: 200px; border-radius: var(--radius-lg); background: var(--brand-soft); display: flex; align-items: center; justify-content: center; gap: 18px; padding: 24px;">
+          <span class="score" style="color: var(--brand-text);">6.0</span><span class="ico ico-xl i-arrow-right" aria-hidden="true" style="color: var(--brand-text);"></span><x-import component-from-global-scope="BandUp.LevelBadge" level="C1" size="lg"></x-import>
+        </div>
+      </article>
+
+      <div class="grid-3">
+        <article class="card" style="gap: 10px;"><span class="chip chip-sm c-line" style="align-self: flex-start;">Từ vựng</span><h3 class="h3" style="margin: 0;">20 cụm từ chủ đề Môi trường cho Nói Phần 3</h3><p class="body muted">Kèm câu ví dụ và bản dịch, chia theo B1/B2/C1.</p><p class="caption muted" style="margin-top: auto;">Ngân · 10/12 · 4 phút</p></article>
+        <article class="card" style="gap: 10px;"><span class="chip chip-sm c-line" style="align-self: flex-start;">Writing</span><h3 class="h3" style="margin: 0;">Viết thư Task 1 trong 20 phút: khung 4 đoạn</h3><p class="body muted">Mở thư, trả lời từng ý, hỏi lại, kết thư. Đủ 120 từ mà không lan man.</p><p class="caption muted" style="margin-top: auto;">Minh · 06/12 · 5 phút</p></article>
+        <article class="card" style="gap: 10px;"><span class="chip chip-sm c-line" style="align-self: flex-start;">IELTS</span><h3 class="h3" style="margin: 0;">Band 6.5 Speaking: lỗi phát âm hay gặp</h3><p class="body muted">Bài cũ từ bản IELTS, vẫn hữu ích cho phần Nói VSTEP.</p><p class="caption muted" style="margin-top: auto;">OJT team · 01/2026 · 7 phút</p></article>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Luyện nói ngắn</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.bub{padding:12px 14px;border-radius:18px;font:500 15px/23px var(--font-sans);max-width:280px}</style>
+</helmet>
+<div class="phone">
+  <div class="p-top">
+    <a href="AListen.dc.html" class="icon-btn icon-btn-sm" aria-label="Thoát"><span class="ico ico-sm i-x" aria-hidden="true"></span></a>
+    <div style="text-align: center;"><p class="body-strong">Nói 2 phút</p><p class="caption muted">Phần 1 · Thói quen hằng ngày</p></div>
+    <span class="timer">01:22</span>
+  </div>
+  <div class="p-body" style="gap: 14px;">
+    <div class="row" style="gap: 10px; align-items: flex-end;"><img src="assets/brand/bu-listening.svg" alt="Giám khảo AI" style="width: 48px; height: 48px; flex: none;"><div class="bub" style="background: var(--card); box-shadow: var(--shadow-sm);">Let’s talk about your free time. What do you usually do at the weekend?</div></div>
+    <div class="row" style="justify-content: flex-end;"><div class="bub" style="background: var(--skill-speaking-soft);">I often go to the market with my mother, and in the evening I watch films.</div></div>
+    <div class="row" style="gap: 10px; align-items: flex-end;"><img src="assets/brand/bu-listening.svg" alt="" style="width: 48px; height: 48px; flex: none; visibility: hidden;"><div class="bub" style="background: var(--card); box-shadow: var(--shadow-sm);">That sounds nice. What kind of films do you enjoy, and why?</div></div>
+    <div class="row" style="justify-content: flex-end;"><div class="bub" style="background: var(--skill-speaking-soft); color: var(--muted-foreground);">I like… ừm… phim hoạt hình because…</div></div>
+    <div style="margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 4px; height: 32px;" aria-hidden="true"><sc-for list="{{bars}}" as="b" hint-placeholder-count="24"><span style="width: 5px; border-radius: 3px; height: {{b}}px; background: var(--skill-speaking);"></span></sc-for></div>
+      <button type="button" aria-label="Tạm dừng mic" style="width: 76px; height: 76px; border-radius: 50%; border: 0; background: var(--skill-speaking); color: var(--primary-foreground); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px var(--skill-speaking-soft);"><span class="ico ico-lg i-mic" aria-hidden="true"></span></button>
+      <a href="ASpeakResult.dc.html" class="caption" style="font-weight: 800;">Nói xong · xem điểm ước tính</a>
+    </div>
+  </div>
+  <dc-import name="PhoneTabs" active="practice" hint-size="390px,76px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { bars: Array.from({ length: 24 }, (_, i) => 6 + Math.round(Math.abs(Math.sin(i * 0.7) * 16 + Math.cos(i * 1.2) * 6))) }; }
+}
+</script>
+</body>
+</html>

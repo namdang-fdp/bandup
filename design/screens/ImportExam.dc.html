@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nhập đề – duyệt OCR</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.lowc{background:var(--warning-soft);border-bottom:2px dashed var(--warning);border-radius:4px;padding:0 2px}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="import" user="Minh" target="C1" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><p class="caption muted">Nhập đề · bước 2 / 2</p><h1 class="h2" style="margin: 0;">Kiểm tra phần AI đã tách</h1></div>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;"><x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm">Lưu nháp</x-import><x-import component-from-global-scope="BandUp.Button" size="sm"><span class="ico i-check" aria-hidden="true"></span>Xuất bản</x-import></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 2 1 380px; gap: 14px;" aria-label="Nguồn">
+          <div class="row between"><h2 class="h3" style="margin: 0;">Nguồn đã tải lên</h2><span class="chip chip-sm c-muted"><span class="ico ico-sm i-book-open" aria-hidden="true"></span>Sách · chỉ dùng riêng</span></div>
+          <div data-picture-slot="contain" style="width: 100%; aspect-ratio: 3 / 4; border-radius: var(--radius-md); background: var(--muted); display: flex; align-items: center; justify-content: center; color: var(--muted-foreground); font: var(--text-caption);">Ảnh chụp trang 42</div>
+          <div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip chip-sm c-on">Trang 42</span><span class="chip chip-sm c-line">Trang 43</span><span class="chip chip-sm c-line">Đáp án tr. 180</span><span class="chip chip-sm c-line"><span class="ico ico-sm i-plus" aria-hidden="true"></span>Thêm</span></div>
+          <div class="field"><label for="src">Thuộc sách</label><select id="src" class="input"><option>10 bộ đề Đọc hiểu VSTEP · NXB ĐHQG HN</option><option>7 VSTEP Tests</option><option>30 đề viết luận</option><option>Luyện thi B1/B2 VSTEP 4 kỹ năng</option></select></div>
+          <div class="row" style="gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--info-soft);"><span class="ico i-info" aria-hidden="true" style="color: var(--info);"></span><p class="caption">Đề sách và đề cộng đồng chỉ dùng trong nhóm. Nếu sau này mở công khai, chúng sẽ tự ẩn.</p></div>
+        </section>
+
+        <section style="flex: 3 1 560px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6);" aria-label="Đề đã tách">
+          <div class="card" style="flex-direction: row; flex-wrap: wrap; gap: 12px; align-items: center;">
+            <span class="tile t-ok"><span class="ico i-scan-text" aria-hidden="true"></span></span>
+            <p class="body" style="flex: 1 1 260px;"><b>AI đã tách:</b> 1 bài đọc (412 từ), 10 câu hỏi, 10 đáp án. <span style="color: var(--warning); font-weight: 700;">4 chỗ chữ mờ</span> cần xem lại.</p>
+            <x-import component-from-global-scope="BandUp.Button" variant="ghost" size="sm"><span class="ico i-refresh-cw" aria-hidden="true"></span>Tách lại</x-import>
+          </div>
+          <div class="card" style="gap: 12px;">
+            <div class="row between"><h2 class="h3" style="margin: 0;">Bài đọc · Đọc Bài 3</h2><span class="caption muted">Sửa trực tiếp</span></div>
+            <div class="field"><label for="tt">Tiêu đề</label><input id="tt" class="input" value="Volunteering abroad: who really benefits?"></div>
+            <div style="border: 2px solid var(--input); border-radius: var(--radius-md); padding: 14px 16px; font: 500 16px/28px var(--font-sans);" aria-label="Nội dung bài đọc">Each year, thousands of young people pay to spend a few weeks volunteering in <span class="lowc">developlng</span> countries. Supporters say such trips broaden participants’ horizons, but critics argue that short-term projects can do more harm than good when <span class="lowc">voIunteers</span> lack the skills…</div>
+          </div>
+          <div class="card" style="gap: 10px;">
+            <div class="row between"><h2 class="h3" style="margin: 0;">Câu 23 · 3 / 10</h2><div class="row" style="gap: 6px;"><button type="button" class="icon-btn icon-btn-sm" aria-label="Câu trước"><span class="ico ico-sm i-chevron-left" aria-hidden="true"></span></button><button type="button" class="icon-btn icon-btn-sm" aria-label="Câu sau"><span class="ico ico-sm i-chevron-right" aria-hidden="true"></span></button></div></div>
+            <div class="field"><label for="q23">Câu hỏi</label><input id="q23" class="input" value="What is the main concern of the critics?"></div>
+            <div class="grid-2" style="gap: 10px;">
+              <label class="opt"><input type="radio" name="a21" style="accent-color: var(--primary); margin-top: 4px;">A. The trips are too expensive</label>
+              <label class="opt right"><input type="radio" name="a21" checked style="accent-color: var(--success); margin-top: 4px;">B. Volunteers may lack <span class="lowc">nccessary</span> skills</label>
+              <label class="opt"><input type="radio" name="a21" style="accent-color: var(--primary); margin-top: 4px;">C. Local people dislike visitors</label>
+              <label class="opt"><input type="radio" name="a21" style="accent-color: var(--primary); margin-top: 4px;">D. The projects are too long</label>
+            </div>
+            <p class="caption muted">Đáp án lấy từ trang 180. Nguồn của câu: Sách.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

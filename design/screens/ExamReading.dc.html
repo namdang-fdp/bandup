@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phòng thi – Đọc</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.psg p{font:500 17px/30px var(--font-sans);margin:0 0 14px}.opt{width:100%;text-align:left}</style>
+</helmet>
+<div class="exam" data-theme="exam">
+  <header class="exam-bar">
+    <div class="row" style="gap: 16px;"><img src="assets/brand/bandup-horizontal-black.svg" alt="BandUp" style="height: 24px; width: auto; opacity: .8;"><span style="width: 2px; height: 24px; background: var(--border);"></span><p class="body-strong">Đọc · Bài 3 / 4</p></div>
+    <div class="row" style="gap: 16px;"><span class="row timer" style="gap: 8px; font-size: 20px;" role="timer" aria-label="Thời gian còn lại"><span class="ico i-clock" aria-hidden="true"></span>31:05</span><a href="ExamSubmit.dc.html" class="bu-btn bu-btn--primary bu-btn--sm">Nộp bài</a></div>
+  </header>
+  <nav class="qnav" aria-label="Danh sách câu">
+    <sc-for list="{{qs}}" as="q" hint-placeholder-count="40"><button type="button" class="qn {{q.cls}}" aria-label="{{q.label}}" onClick="{{q.go}}">{{q.n}}</button></sc-for>
+    <span class="caption muted" style="margin-left: auto;">Đã làm {{doneCount}} · Đánh dấu {{flagCount}}</span>
+  </nav>
+  <div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 0;">
+    <article class="psg" style="flex: 1 1 560px; min-width: 0; padding: 32px clamp(16px,3vw,48px); border-right: 2px solid var(--border);">
+      <h1 style="font: 700 22px/30px var(--font-sans); margin: 0 0 16px;">Working from home: a mixed blessing</h1>
+      <p>When offices closed during the pandemic, millions of employees discovered that they could do their jobs from their kitchen tables. Many companies have since decided to keep flexible arrangements, arguing that staff are happier and more productive.</p>
+      <p>Yet the picture is more complicated than it first appears. Surveys suggest that younger workers, in particular, miss the informal learning that happens when they sit near experienced colleagues. Without it, they may take longer to develop the skills needed for promotion.</p>
+      <p>There are also costs that are easy to overlook. Employees working from home often pay more for electricity and internet, and the boundary between work and rest can become blurred, leading some people to work longer hours than before.</p>
+      <p>For these reasons, a growing number of firms now favour a hybrid model, in which staff spend part of the week in the office and part at home.</p>
+    </article>
+    <section style="flex: 1 1 440px; min-width: 0; padding: 28px clamp(16px,3vw,40px); display: flex; flex-direction: column; gap: 14px;" aria-label="Câu hỏi">
+      <div class="row between" style="gap: 12px;">
+        <p class="body-strong" style="font-size: 17px; line-height: 26px;">{{cur.n}}. {{cur.q}}</p>
+        <button type="button" class="chip chip-sm" aria-pressed="{{flagged}}" onClick="{{toggleFlag}}" style="border: 2px solid {{flagBorder}}; background: {{flagBg}}; color: {{flagFg}}; cursor: pointer; flex: none;"><span class="ico ico-sm i-flag" aria-hidden="true"></span>{{flagText}}</button>
+      </div>
+      <div role="radiogroup" aria-label="Đáp án" style="display: flex; flex-direction: column; gap: 10px;">
+        <sc-for list="{{opts}}" as="o" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{o.on}}" class="opt {{o.cls}}" onClick="{{o.pick}}"><span class="optk">{{o.k}}</span>{{o.t}}</button></sc-for>
+      </div>
+      <div class="row between" style="margin-top: auto; padding-top: 14px; border-top: 2px solid var(--border);">
+        <x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm" on-click="{{prev}}"><span class="ico i-chevron-left" aria-hidden="true"></span>Câu trước</x-import>
+        <x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm" on-click="{{next}}">Câu sau<span class="ico i-chevron-right" aria-hidden="true"></span></x-import>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const ans = {}; for (let i = 1; i <= 22; i++) ans[i] = 'ABCD'[i % 4];
+    this.state = { cur: 23, ans, flags: { 7: true, 19: true } };
+  }
+  renderVals() {
+    const Q = {
+      23: ['According to the passage, why have many companies kept flexible arrangements?', ['Office rent has increased', 'Staff are happier and more productive', 'The government requires it', 'Employees refused to return']],
+      24: ['What do younger workers miss most when working from home?', ['Free lunches', 'Informal learning from colleagues', 'Fixed working hours', 'Business trips']],
+      25: ['The word “blurred” in paragraph 3 is closest in meaning to…', ['unclear', 'expensive', 'shorter', 'protected']]
+    };
+    const s = this.state; const cur = Q[s.cur] ? s.cur : 23; const [q, ops] = Q[cur];
+    const opts = ops.map((t, i) => { const k = 'ABCD'[i]; const on = s.ans[cur] === k; return { k, t, on, cls: on ? 'sel' : '', pick: () => this.setState({ ans: { ...s.ans, [cur]: k } }) }; });
+    const qs = Array.from({ length: 40 }, (_, i) => { const n = i + 1; const d = !!s.ans[n]; const f = !!s.flags[n]; return { n, cls: [d ? 'done' : '', f ? 'flag' : '', n === cur ? 'cur' : ''].join(' '), label: 'Câu ' + n + (d ? ', đã làm' : ', chưa làm') + (f ? ', đã đánh dấu' : ''), go: () => Q[n] && this.setState({ cur: n }) }; });
+    const flagged = !!s.flags[cur];
+    return {
+      no: false, qs, opts, cur: { n: cur, q }, flagged,
+      doneCount: Object.keys(s.ans).length, flagCount: Object.values(s.flags).filter(Boolean).length,
+      flagText: flagged ? 'Đã đánh dấu' : 'Đánh dấu xem lại',
+      flagBorder: flagged ? 'var(--warning)' : 'var(--border)', flagBg: flagged ? 'var(--warning-soft)' : 'var(--card)', flagFg: flagged ? 'var(--warning)' : 'var(--muted-foreground)',
+      toggleFlag: () => this.setState({ flags: { ...s.flags, [cur]: !flagged } }),
+      prev: () => this.setState({ cur: Math.max(23, cur - 1) }), next: () => this.setState({ cur: Math.min(25, cur + 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>

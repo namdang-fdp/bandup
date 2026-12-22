@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Phòng thi – Nghe</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="exam" data-theme="exam">
+  <header class="exam-bar">
+    <div class="row" style="gap: 16px;"><img src="assets/brand/bandup-horizontal-black.svg" alt="BandUp" style="height: 24px; width: auto; opacity: .8;"><span style="width: 2px; height: 24px; background: var(--border);"></span><p class="body-strong">Nghe · Phần 2 / 3</p></div>
+    <div class="row" style="gap: 16px;"><span class="row timer" style="gap: 8px; font-size: 20px;" role="timer" aria-label="Thời gian còn lại"><span class="ico i-clock" aria-hidden="true"></span>24:37</span><a href="ExamBreak.dc.html" class="bu-btn bu-btn--primary bu-btn--sm">Nộp bài</a></div>
+  </header>
+  <nav class="qnav" aria-label="Danh sách câu">
+    <sc-for list="{{qs}}" as="q" hint-placeholder-count="35"><button type="button" class="qn {{q.cls}}" aria-label="{{q.label}}">{{q.n}}</button></sc-for>
+    <span class="caption muted" style="margin-left: auto;">Đã làm 14 · Đánh dấu 2 · Chưa làm 21</span>
+  </nav>
+  <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 28px clamp(16px,3vw,40px); box-sizing: border-box; display: flex; flex-direction: column; gap: 24px;">
+    <section class="card-flat" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px 22px;" aria-label="Audio">
+      <span class="ico ico-lg i-volume-2" aria-hidden="true"></span>
+      <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+        <p class="body-strong">Hội thoại 2 · đang phát</p>
+        <div class="track" style="height: 6px;"><div class="fill" style="width: 45%;"></div></div>
+      </div>
+      <span class="caption muted">Audio phát một lần</span>
+      <label class="row caption" style="gap: 8px;">Âm lượng<input type="range" min="0" max="100" value="70" style="accent-color: var(--primary); width: 110px;"></label>
+    </section>
+    <p class="body muted">Câu 13–16. Bạn sẽ nghe một cuộc hội thoại giữa hai sinh viên. Chọn đáp án đúng cho mỗi câu.</p>
+    <div class="grid-2">
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="row between"><p class="body-strong" style="font-size: 16px;">13. Where are the speakers?</p></div>
+        <div class="opt"><span class="optk">A</span>In a library</div>
+        <div class="opt sel"><span class="optk">B</span>In a canteen</div>
+        <div class="opt"><span class="optk">C</span>In a classroom</div>
+        <div class="opt"><span class="optk">D</span>At a bus stop</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="row between" style="gap: 10px;"><p class="body-strong" style="font-size: 16px;">14. What has the man forgotten to do?</p><button type="button" class="chip chip-sm" aria-pressed="true" style="border: 2px solid var(--warning); background: var(--warning-soft); color: var(--warning); cursor: pointer;"><span class="ico ico-sm i-flag" aria-hidden="true"></span>Đã đánh dấu</button></div>
+        <div class="opt"><span class="optk">A</span>Return a book</div>
+        <div class="opt"><span class="optk">B</span>Email the teacher</div>
+        <div class="opt sel"><span class="optk">C</span>Submit his report</div>
+        <div class="opt"><span class="optk">D</span>Pay a fee</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="row between" style="gap: 10px;"><p class="body-strong" style="font-size: 16px;">15. When is the deadline?</p><button type="button" class="chip chip-sm" aria-pressed="false" style="border: 2px solid var(--border); background: var(--card); color: var(--muted-foreground); cursor: pointer;"><span class="ico ico-sm i-flag" aria-hidden="true"></span>Đánh dấu</button></div>
+        <div class="opt"><span class="optk">A</span>This afternoon</div>
+        <div class="opt"><span class="optk">B</span>Tomorrow morning</div>
+        <div class="opt"><span class="optk">C</span>On Friday</div>
+        <div class="opt"><span class="optk">D</span>Next Monday</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="row between"><p class="body-strong" style="font-size: 16px;">16. What will the woman do next?</p></div>
+        <div class="opt"><span class="optk">A</span>Lend him her notes</div>
+        <div class="opt"><span class="optk">B</span>Call the office</div>
+        <div class="opt"><span class="optk">C</span>Go to class</div>
+        <div class="opt"><span class="optk">D</span>Buy lunch</div>
+      </div>
+    </div>
+    <div class="row between" style="padding-top: 8px; border-top: 2px solid var(--border);">
+      <x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm"><span class="ico i-chevron-left" aria-hidden="true"></span>Câu trước</x-import>
+      <x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm">Câu sau<span class="ico i-chevron-right" aria-hidden="true"></span></x-import>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const flags = [6, 14], cur = 15;
+    const qs = Array.from({ length: 35 }, (_, i) => {
+      const n = i + 1; const done = n <= 14 && n !== 6; const fl = flags.includes(n);
+      const cls = [done ? 'done' : '', fl ? 'flag' : '', n === cur ? 'cur' : ''].join(' ');
+      return { n, cls, label: 'Câu ' + n + (done ? ', đã làm' : ', chưa làm') + (fl ? ', đã đánh dấu' : '') };
+    });
+    return { qs, no: false };
+  }
+}
+</script>
+</body>
+</html>

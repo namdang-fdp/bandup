@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kho từ</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.wrow{cursor:pointer;border-radius:var(--radius-md);padding:12px 14px;border:0;background:transparent;width:100%;text-align:left}.wrow:hover{background:var(--accent)}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="vocab" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <h1 class="h1" style="margin: 0;">Từ vựng</h1>
+        <div class="row" style="flex-wrap: wrap; gap: 10px;">
+          <a href="VocabImport.dc.html" class="bu-btn bu-btn--outline bu-btn--sm"><span class="ico i-file-up" aria-hidden="true"></span>Nhập file</a>
+          <a href="VocabAdd.dc.html" class="bu-btn bu-btn--secondary bu-btn--sm"><span class="ico i-plus" aria-hidden="true"></span>Thêm từ</a>
+          <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <a href="ReviewEnVi.dc.html" class="card" style="text-decoration: none; flex-direction: row; align-items: center; gap: 16px;"><span class="tile t-brand"><span class="ico i-eye" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="h3">Anh → Việt</p><p class="body muted">Nhìn từ, nhớ nghĩa · 12 từ đến hạn</p></div><x-import component-from-global-scope="BandUp.Button">Ôn ngay</x-import></a>
+        <a href="ReviewViEn.dc.html" class="card" style="text-decoration: none; flex-direction: row; align-items: center; gap: 16px;"><span class="tile t-sun"><span class="ico i-keyboard" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><p class="h3">Việt → Anh</p><p class="body muted">Gõ ra từ tiếng Anh · 9 từ đến hạn</p></div><x-import component-from-global-scope="BandUp.Button" variant="secondary">Ôn ngay</x-import></a>
+      </div>
+
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 3 1 520px; gap: 12px;" aria-label="Danh sách từ">
+          <div class="row" style="flex-wrap: wrap; gap: 12px; justify-content: space-between;">
+            <div class="seg" role="tablist" aria-label="Lọc">
+              <button type="button" class="seg-btn on" role="tab" aria-selected="true">Tất cả · 486</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false">Đến hạn · 21</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false">Từ khó · 8</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false">Theo chủ đề</button>
+            </div>
+            <div style="position: relative; flex: 1 1 200px; max-width: 280px;"><span class="ico ico-sm i-search muted" aria-hidden="true" style="position: absolute; left: 14px; top: 14px;"></span><input class="input" placeholder="Tìm từ hoặc nghĩa" aria-label="Tìm từ" style="padding-left: 40px;"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <sc-for list="{{words}}" as="w" hint-placeholder-count="7">
+              <button type="button" class="wrow" onClick="{{w.pick}}" style="background: {{w.bg}};">
+                <div class="row" style="gap: 14px;">
+                  <div style="flex: 1; min-width: 0;"><p class="body-strong" style="font-size: 16px;">{{w.en}} <span class="caption muted" style="font-weight: 600;">{{w.ipa}}</span></p><p class="caption muted">{{w.vi}}</p></div>
+                  <span class="chip chip-sm c-line">{{w.topic}}</span>
+                  <span class="chip chip-sm c-muted">{{w.src}}</span>
+                  <span class="row" style="gap: 4px;" aria-label="{{w.stateLabel}}"><span class="dot" style="background: {{w.a}};"></span><span class="dot" style="background: {{w.b}};"></span></span>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+          <p class="row caption muted" style="gap: 14px; flex-wrap: wrap;"><span class="row" style="gap: 6px;"><span class="dot" style="background: var(--success);"></span>nhớ tốt</span><span class="row" style="gap: 6px;"><span class="dot" style="background: var(--warning);"></span>sắp đến hạn</span><span class="row" style="gap: 6px;"><span class="dot" style="background: var(--destructive);"></span>hay quên</span><span>· chấm trái: Anh → Việt, chấm phải: Việt → Anh</span></p>
+        </section>
+
+        <aside class="card" style="flex: 2 1 340px; gap: 16px;" aria-label="Chi tiết mục từ">
+          <div class="row between"><span class="chip chip-sm c-muted">{{cur.src}}</span><button type="button" class="icon-btn icon-btn-sm" aria-label="Sửa mục từ"><span class="ico ico-sm i-square-pen" aria-hidden="true"></span></button></div>
+          <div class="row" style="gap: 12px;"><h2 class="h2" style="margin: 0;">{{cur.en}}</h2><button type="button" class="icon-btn icon-btn-sm" aria-label="Nghe phát âm" style="color: var(--brand-text);"><span class="ico ico-sm i-volume-2" aria-hidden="true"></span></button></div>
+          <p class="body muted">{{cur.ipa}} · {{cur.pos}}</p>
+          <p class="lead">{{cur.vi}}</p>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><p class="caption muted" style="font-weight: 800;">Câu ví dụ</p><p class="body">{{cur.ex}}</p><p class="caption muted">{{cur.exVi}}</p></div>
+          <div style="display: flex; flex-direction: column; gap: 8px;"><p class="caption muted" style="font-weight: 800;">Cụm hay đi kèm</p><div class="row" style="flex-wrap: wrap; gap: 6px;"><sc-for list="{{cur.col}}" as="c" hint-placeholder-count="3"><span class="chip chip-sm c-streak">{{c}}</span></sc-for></div></div>
+          <div class="card-flat" style="padding: 14px 16px; gap: 6px; background: var(--muted); border: 0;"><p class="row caption" style="gap: 6px;"><span class="ico ico-sm i-sparkles" aria-hidden="true" style="color: var(--brand-text);"></span><b>AI đã bổ sung</b> phiên âm, ví dụ và cụm đi kèm</p><p class="caption muted">Bấm nút sửa nếu muốn đổi lại theo ý bạn.</p></div>
+          <div class="grid-4" style="grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px;">
+            <div class="card-flat" style="padding: 12px 14px; gap: 2px;"><span class="caption muted">Anh → Việt</span><span class="body-strong">Ôn lại sau 6 ngày</span></div>
+            <div class="card-flat" style="padding: 12px 14px; gap: 2px;"><span class="caption muted">Việt → Anh</span><span class="body-strong" style="color: var(--warning);">Đến hạn ngày mai</span></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const C = { g: 'var(--success)', y: 'var(--warning)', r: 'var(--destructive)' };
+    const data = [
+      { en: 'cut down on', ipa: '/kʌt daʊn ɒn/', pos: 'cụm động từ', vi: 'cắt giảm, bớt dùng', topic: 'Môi trường', src: 'Lưu từ sửa câu', s: ['g', 'y'], ex: 'I usually bring a cloth bag to cut down on single-use plastic.', exVi: 'Em thường mang túi vải để hạn chế đồ nhựa dùng một lần.', col: ['cut down on waste', 'cut down on sugar', 'cut down on costs'] },
+      { en: 'a cloth bag', ipa: '/ə klɒθ bæɡ/', pos: 'danh từ', vi: 'túi vải', topic: 'Môi trường', src: 'Từ còn thiếu', s: ['y', 'r'], ex: 'She always carries a cloth bag when she goes shopping.', exVi: 'Cô ấy luôn mang túi vải khi đi mua sắm.', col: ['reusable cloth bag', 'carry a cloth bag'] },
+      { en: 'commute', ipa: '/kəˈmjuːt/', pos: 'động từ / danh từ', vi: 'đi lại (đi làm, đi học)', topic: 'Giao thông', src: 'File vocab.xlsx', s: ['g', 'g'], ex: 'Many people commute by motorbike in Hanoi.', exVi: 'Nhiều người đi làm bằng xe máy ở Hà Nội.', col: ['daily commute', 'commute to work'] },
+      { en: 'well-rounded', ipa: '/ˌwel ˈraʊndɪd/', pos: 'tính từ', vi: 'toàn diện', topic: 'Giáo dục', src: 'Tự nhập', s: ['g', 'y'], ex: 'Extracurricular activities help students become well-rounded.', exVi: 'Hoạt động ngoại khoá giúp học sinh phát triển toàn diện.', col: ['a well-rounded education'] },
+      { en: 'take up', ipa: '/teɪk ʌp/', pos: 'cụm động từ', vi: 'bắt đầu (một sở thích)', topic: 'Sở thích', src: 'File vocab.xlsx', s: ['r', 'r'], ex: 'I took up yoga last year.', exVi: 'Năm ngoái tôi bắt đầu tập yoga.', col: ['take up a hobby', 'take up a sport'] },
+      { en: 'affordable', ipa: '/əˈfɔːdəbl/', pos: 'tính từ', vi: 'giá phải chăng', topic: 'Mua sắm', src: 'Tự nhập', s: ['g', 'g'], ex: 'Street food in Vietnam is tasty and affordable.', exVi: 'Đồ ăn đường phố ở Việt Nam ngon và rẻ.', col: ['affordable housing', 'affordable price'] },
+      { en: 'sort waste', ipa: '/sɔːt weɪst/', pos: 'cụm động từ', vi: 'phân loại rác', topic: 'Môi trường', src: 'Từ còn thiếu', s: ['y', 'r'], ex: 'Our building asks residents to sort waste every day.', exVi: 'Toà nhà yêu cầu cư dân phân loại rác hằng ngày.', col: ['sort household waste'] }
+    ];
+    const lab = { g: 'nhớ tốt', y: 'sắp đến hạn', r: 'hay quên' };
+    const sel = this.state.sel;
+    const words = data.map((w, i) => ({ ...w, a: C[w.s[0]], b: C[w.s[1]], stateLabel: 'Anh → Việt: ' + lab[w.s[0]] + ', Việt → Anh: ' + lab[w.s[1]], bg: i === sel ? 'var(--accent)' : 'transparent', pick: () => this.setState({ sel: i }) }));
+    return { words, cur: data[sel] };
+  }
+}
+</script>
+</body>
+</html>

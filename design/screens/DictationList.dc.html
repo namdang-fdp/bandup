@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Dictation – chọn bài</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="practice" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><a href="Practice.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Luyện kỹ năng</a><h1 class="h1" style="margin: 0;">Dictation · Nghe chép</h1></div>
+        <dc-import name="TopChips" hint-size="300px,44px"></dc-import>
+      </div>
+      <section class="card" style="flex-direction: row; flex-wrap: wrap; gap: 18px; align-items: center; background: var(--info-soft); box-shadow: none;">
+        <div style="flex: 1 1 320px; min-width: 0;"><p class="h3">Nghe từng câu, chép lại, so ngay</p><p class="body">Dùng chính audio Nghe VSTEP. Nghe bao nhiêu lần cũng được, có nút nghe chậm.</p></div>
+        <a href="Dictation.dc.html" class="bu-btn bu-btn--primary bu-btn--pop">Làm tiếp câu 4/12</a>
+      </section>
+      <div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip chip-sm c-on">Tất cả</span><span class="chip chip-sm c-line">Phần 1</span><span class="chip chip-sm c-line">Phần 2</span><span class="chip chip-sm c-line">Phần 3</span></div>
+      <div class="grid-3">
+        <a href="Dictation.dc.html" class="card" style="gap: 10px; text-decoration: none;"><div class="row between"><span class="chip chip-sm c-muted">Phần 2</span><span class="caption" style="color: var(--brand-text); font-weight: 800;">Đang làm</span></div><p class="body-strong">7 VSTEP Tests · Test 3 · Hội thoại 2</p><div class="track"><div class="fill" style="width: 33%; background: var(--info);"></div></div><p class="caption muted">4/12 câu · đúng trung bình 87%</p></a>
+        <a href="Dictation.dc.html" class="card" style="gap: 10px; text-decoration: none;"><div class="row between"><span class="chip chip-sm c-muted">Phần 1</span><span class="caption" style="color: var(--success); font-weight: 800;">Xong</span></div><p class="body-strong">Đề mẫu ULIS · Thông báo 1–4</p><div class="track"><div class="fill" style="width: 100%; background: var(--success);"></div></div><p class="caption muted">8/8 câu · đúng 94%</p></a>
+        <a href="Dictation.dc.html" class="card" style="gap: 10px; text-decoration: none;"><div class="row between"><span class="chip chip-sm c-muted">Phần 3</span><span class="caption muted">Chưa làm</span></div><p class="body-strong">Luyện thi 4 kỹ năng · Đề 5 · Bài giảng</p><div class="track"><div class="fill" style="width: 0%;"></div></div><p class="caption muted">0/18 câu</p></a>
+        <a href="Dictation.dc.html" class="card" style="gap: 10px; text-decoration: none;"><div class="row between"><span class="chip chip-sm c-muted">Phần 2</span><span class="caption muted">Chưa làm</span></div><p class="body-strong">Bộ AI #12 · Hội thoại 1</p><div class="track"><div class="fill" style="width: 0%;"></div></div><p class="caption muted">0/10 câu</p></a>
+        <a href="Dictation.dc.html" class="card" style="gap: 10px; text-decoration: none;"><div class="row between"><span class="chip chip-sm c-muted">Phần 1</span><span class="caption" style="color: var(--success); font-weight: 800;">Xong</span></div><p class="body-strong">7 VSTEP Tests · Test 2 · Thông báo</p><div class="track"><div class="fill" style="width: 100%; background: var(--success);"></div></div><p class="caption muted">8/8 câu · đúng 81%</p></a>
+      </div>
+      <section class="card" style="gap: 8px;">
+        <h2 class="h3" style="margin: 0 0 6px;">Hay nghe sót</h2>
+        <div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip c-muted">mạo từ a / the · 11 lần</span><span class="chip c-muted">-s ngôi thứ ba · 7 lần</span><span class="chip c-muted">than / then · 4 lần</span><span class="chip c-muted">can / can’t · 3 lần</span></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

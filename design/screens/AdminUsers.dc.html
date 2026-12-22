@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Người dùng và vai trò</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="admin" user="Minh" target="C1" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar">
+        <div><a href="AdminOverview.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Quản trị</a><h1 class="h1" style="margin: 0;">Người dùng & vai trò</h1></div>
+        <div class="row" style="gap: 10px; flex-wrap: wrap;"><div style="position: relative; width: 260px; max-width: 100%;"><span class="ico ico-sm i-search muted" aria-hidden="true" style="position: absolute; left: 14px; top: 14px;"></span><input class="input" placeholder="Tìm theo tên hoặc email" aria-label="Tìm người dùng" style="padding-left: 40px;"></div></div>
+      </div>
+      <section class="card" style="padding: 8px 16px;">
+        <div class="scroll-x">
+          <table class="tbl" style="min-width: 900px;">
+            <thead><tr><th scope="col">Người dùng</th><th scope="col">Vai trò</th><th scope="col">Gói</th><th scope="col">Mục tiêu</th><th scope="col">Hoạt động gần nhất</th><th scope="col"><span style="position: absolute; left: -9999px;">Thao tác</span></th></tr></thead>
+            <tbody>
+              <tr><td><span class="row" style="gap: 10px;"><span class="avatar">M</span><span><b>Minh</b><br><span class="caption muted">minh@example.com</span></span></span></td><td><span class="row" style="gap: 6px; flex-wrap: wrap;"><span class="chip chip-sm c-on">Quản trị</span><span class="chip chip-sm c-streak">Người duyệt đề</span></span></td><td><span class="chip chip-sm c-pro"><span class="ico ico-sm i-crown" aria-hidden="true"></span>PRO trọn đời</span></td><td>C1 · 3/2027</td><td>Hôm nay 08:40</td><td style="text-align: right;"><button type="button" class="icon-btn icon-btn-sm" aria-label="Sửa Minh"><span class="ico ico-sm i-square-pen" aria-hidden="true"></span></button></td></tr>
+              <tr style="background: var(--accent);"><td><span class="row" style="gap: 10px;"><span class="avatar">N</span><span><b>Ngân</b><br><span class="caption muted">ngan@example.com</span></span></span></td><td><span class="chip chip-sm c-muted">Học viên</span></td><td><span class="chip chip-sm c-pro"><span class="ico ico-sm i-crown" aria-hidden="true"></span>PRO trọn đời</span></td><td>B2 · 3/2027</td><td>Hôm qua 21:52</td><td style="text-align: right;"><button type="button" class="icon-btn icon-btn-sm" aria-label="Sửa Ngân"><span class="ico ico-sm i-square-pen" aria-hidden="true"></span></button></td></tr>
+              <tr><td><span class="row" style="gap: 10px;"><span class="avatar" style="background: var(--muted); color: var(--muted-foreground);">L</span><span><b>Lan</b> <span class="caption muted">· tài khoản thử</span><br><span class="caption muted">lan@example.com</span></span></span></td><td><span class="chip chip-sm c-muted">Học viên</span></td><td><span class="chip chip-sm c-line">Thường</span></td><td>B1</td><td>3 ngày trước</td><td style="text-align: right;"><button type="button" class="icon-btn icon-btn-sm" aria-label="Sửa Lan"><span class="ico ico-sm i-square-pen" aria-hidden="true"></span></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="card" style="gap: 14px; max-width: 640px;">
+        <h2 class="h3" style="margin: 0;">Sửa · Ngân</h2>
+        <div class="field"><span class="flabel">Vai trò</span>
+          <label class="row body" style="gap: 10px;"><input type="checkbox" checked disabled style="width: 20px; height: 20px; accent-color: var(--primary);">Học viên</label>
+          <label class="row body" style="gap: 10px;"><input type="checkbox" style="width: 20px; height: 20px; accent-color: var(--primary);">Người duyệt đề <span class="caption muted">· xuất bản đề, không có quyền quản trị</span></label>
+          <label class="row body" style="gap: 10px;"><input type="checkbox" style="width: 20px; height: 20px; accent-color: var(--primary);">Quản trị</label>
+        </div>
+        <div class="field"><label for="pk">Gói</label><select id="pk" class="input"><option>Thường · khoá tính năng AI</option><option selected>PRO trọn đời</option><option>PRO có thời hạn</option></select></div>
+        <div class="row" style="gap: 10px; justify-content: flex-end;"><x-import component-from-global-scope="BandUp.Button" variant="ghost">Huỷ</x-import><x-import component-from-global-scope="BandUp.Button">Lưu</x-import></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

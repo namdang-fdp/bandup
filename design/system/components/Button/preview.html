@@ -1,0 +1,23 @@
+<!-- @dsCard group="Hành động" height=200 subtitle="Pill, bóng hoạt hình trên nút chính" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body { margin: 0; padding: 20px; background: var(--background); font-family: var(--font-sans); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+.strip { background: var(--brand); border-radius: var(--radius-lg); padding: 16px; }
+</style></head><body><div id="root"></div>
+<script>
+var h = React.createElement, B = window.BandUp.Button;
+var play = h('svg', { viewBox: '0 0 24 24', fill: 'currentColor' }, h('path', { d: 'M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z' }));
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
+  h('div', { className: 'row' },
+    h(B, { icon: play }, 'Vào thi thử'),
+    h(B, { variant: 'secondary' }, 'Đổi mục tiêu'),
+    h(B, { variant: 'outline' }, 'Xem lại'),
+    h(B, { variant: 'ghost' }, 'Bỏ qua'),
+    h(B, { disabled: true }, 'Nộp bài')),
+  h('div', { className: 'row' },
+    h(B, { size: 'sm' }, 'Nhỏ'), h(B, null, 'Vừa'), h(B, { size: 'lg' }, 'Ôn tiếp 12 từ')),
+  h('div', { className: 'row strip' },
+    h(B, { variant: 'on-brand', size: 'lg', icon: play }, 'Học tiếp'),
+    h(B, { variant: 'on-brand-soft', size: 'lg' }, 'Xem lộ trình'))));
+</script></body></html>

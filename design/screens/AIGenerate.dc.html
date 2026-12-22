@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sinh đề bằng AI</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="queue" user="Minh" target="C1" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 1080px;">
+      <div class="topbar">
+        <div><a href="ReviewQueue.dc.html" class="row caption" style="gap: 6px; text-decoration: none; font-weight: 800;"><span class="ico ico-sm i-arrow-left" aria-hidden="true"></span>Đề chờ duyệt</a><h1 class="h1" style="margin: 0;">Sinh đề bằng AI</h1></div>
+      </div>
+      <section class="card" style="gap: 14px;">
+        <h2 class="h3" style="margin: 0;">1. Loại đề</h2>
+        <div class="grid-4" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));">
+          <label class="card-flat" style="gap: 8px; cursor: pointer; border-color: var(--primary); background: var(--accent);"><div class="row between"><span class="tile tile-sm t-listen"><span class="ico ico-sm i-headphones" aria-hidden="true"></span></span><input type="radio" name="k" checked style="width: 20px; height: 20px; accent-color: var(--primary);"></div><span class="body-strong">Nghe · 3 phần</span><span class="caption muted">Kịch bản + audio nhiều giọng</span></label>
+          <label class="card-flat" style="gap: 8px; cursor: pointer;"><div class="row between"><span class="tile tile-sm t-read"><span class="ico ico-sm i-book-open" aria-hidden="true"></span></span><input type="radio" name="k" style="width: 20px; height: 20px; accent-color: var(--primary);"></div><span class="body-strong">Đọc · 4 bài</span><span class="caption muted">1.900–2.500 từ</span></label>
+          <label class="card-flat" style="gap: 8px; cursor: pointer;"><div class="row between"><span class="tile tile-sm t-write"><span class="ico ico-sm i-pen-line" aria-hidden="true"></span></span><input type="radio" name="k" style="width: 20px; height: 20px; accent-color: var(--primary);"></div><span class="body-strong">Viết · 2 task</span><span class="caption muted">Thư + bài luận</span></label>
+          <label class="card-flat" style="gap: 8px; cursor: pointer;"><div class="row between"><span class="tile tile-sm t-speak"><span class="ico ico-sm i-mic" aria-hidden="true"></span></span><input type="radio" name="k" style="width: 20px; height: 20px; accent-color: var(--primary);"></div><span class="body-strong">Nói · 3 phần</span><span class="caption muted">Kịch bản giám khảo</span></label>
+          <label class="card-flat" style="gap: 8px; cursor: pointer;"><div class="row between"><span class="tile tile-sm t-ok"><span class="ico ico-sm i-book-open-text" aria-hidden="true"></span></span><input type="radio" name="k" style="width: 20px; height: 20px; accent-color: var(--primary);"></div><span class="body-strong">Chủ đề từ vựng</span><span class="caption muted">Bộ ý, cụm từ, khung câu</span></label>
+        </div>
+      </section>
+      <div class="grid-2">
+        <section class="card" style="gap: 14px;">
+          <h2 class="h3" style="margin: 0;">2. Làm theo mẫu</h2>
+          <div class="field"><label for="m1">Mẫu định dạng và độ khó</label><select id="m1" class="input"><option selected>Đề mẫu chính thức ULIS</option><option>7 VSTEP Tests · Test 3</option><option>Luyện thi 4 kỹ năng · Đề 5</option></select></div>
+          <div class="field"><label for="tp">Chủ đề (không bắt buộc)</label><input id="tp" class="input" value="Du lịch, công việc, đời sống sinh viên"></div>
+          <div class="field"><label for="n">Số câu từng phần</label><div class="row" style="gap: 10px;"><input id="n" class="input" value="8" style="width: 80px;" aria-label="Phần 1"><input class="input" value="12" style="width: 80px;" aria-label="Phần 2"><input class="input" value="15" style="width: 80px;" aria-label="Phần 3"></div></div>
+          <p class="caption" style="color: var(--warning);">Số câu 8/12/15 đang theo đề thường gặp, cần đối chiếu lại đề mẫu ULIS.</p>
+        </section>
+        <section class="card" style="gap: 14px;">
+          <h2 class="h3" style="margin: 0;">3. Giọng đọc và mô hình</h2>
+          <div class="field"><span class="flabel">Giọng Azure Speech</span><div class="row" style="gap: 8px; flex-wrap: wrap;"><span class="chip c-on">Nam · en-GB</span><span class="chip c-on">Nữ · en-US</span><span class="chip c-line">Nữ · en-AU</span><span class="chip c-line"><span class="ico ico-sm i-plus" aria-hidden="true"></span>Thêm giọng</span></div></div>
+          <div class="field"><label for="md">Mô hình tạo kịch bản</label><select id="md" class="input"><option selected>gpt-5.4-mini · Microsoft Foundry</option></select></div>
+          <div class="card-flat" style="padding: 14px 16px; gap: 6px; background: var(--muted); border: 0;"><div class="row between"><span class="body">Ước tính chi phí</span><span class="body-strong">≈ 0,08 USD</span></div><div class="row between"><span class="body">Audio</span><span class="body-strong">≈ 18.000 ký tự · trong gói F0</span></div></div>
+        </section>
+      </div>
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <span class="caption muted">Đề sinh ra vào trạng thái Nháp. Bạn sửa và xuất bản ở Đề chờ duyệt.</span>
+        <a href="ReviewQueue.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg"><span class="ico i-sparkles" aria-hidden="true"></span>Sinh đề</a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

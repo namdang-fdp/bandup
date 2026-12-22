@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hoàn thành buổi ôn</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="min-height: 100vh; background: var(--background); color: var(--foreground); font-family: var(--font-sans); display: flex; flex-direction: column;">
+  <header style="display: flex; align-items: center; gap: 16px; padding: 20px clamp(16px,4vw,48px);">
+    <a href="Vocab.dc.html" class="icon-btn" aria-label="Đóng"><span class="ico i-x" aria-hidden="true"></span></a>
+    <div class="track" style="flex: 1; height: 14px;" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12" aria-label="Đã ôn 12 trên 12 từ"><div class="fill" style="width: 100%; background: var(--success);"></div></div>
+    <span class="body-strong">12/12</span>
+  </header>
+  <main style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 16px clamp(16px,4vw,48px) 56px; text-align: center;">
+    <img src="assets/brand/bu-celebrate.svg" alt="Bu ăn mừng" style="width: 170px; height: 170px;">
+    <h1 class="display" style="margin: 0;">Xong buổi ôn rồi!</h1>
+    <p class="lead muted">Chuỗi lên 8 ngày. Mai gặp lại nha</p>
+    <div style="width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-4);">
+      <div class="card" style="gap: 4px; align-items: center;"><span class="score" style="font-size: 40px; color: var(--success);">10</span><span class="body-strong">Nhớ tốt</span></div>
+      <div class="card" style="gap: 4px; align-items: center;"><span class="score" style="font-size: 40px; color: var(--destructive);">2</span><span class="body-strong">Ôn lại sớm</span></div>
+      <div class="card" style="gap: 4px; align-items: center;"><span class="score" style="font-size: 40px; color: var(--coin-text);">+30</span><span class="body-strong">Điểm</span></div>
+    </div>
+    <section class="card" style="width: 100%; max-width: 760px; gap: 6px; text-align: left;">
+      <p class="body-strong" style="margin-bottom: 4px;">2 từ sẽ quay lại sau 10 phút</p>
+      <div class="list-row"><span class="body-strong" style="flex: 1;">take up</span><span class="caption muted">bắt đầu (sở thích)</span></div>
+      <div class="list-row"><span class="body-strong" style="flex: 1;">sort waste</span><span class="caption muted">phân loại rác</span></div>
+    </section>
+    <div class="row" style="gap: 12px; flex-wrap: wrap; justify-content: center;">
+      <a href="ReviewViEn.dc.html" class="bu-btn bu-btn--outline bu-btn--lg"><span class="ico i-keyboard" aria-hidden="true"></span>Ôn tiếp Việt → Anh (9 từ)</a>
+      <a href="Home.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Về trang chủ</a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":890}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

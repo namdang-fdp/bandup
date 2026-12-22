@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản trị và chi phí AI</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.fb{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 64px;gap:12px;align-items:center}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="admin" user="Minh" target="C1" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar"><h1 class="h1" style="margin: 0;">Quản trị & chi phí AI</h1><span class="chip c-line"><span class="dot" style="background: var(--success);"></span>Nhà cung cấp: Microsoft Foundry</span></div>
+
+      <div class="grid-4">
+        <div class="card" style="gap: 8px; flex: 2;"><span class="caption muted">Credit còn lại</span><span class="score" style="font-size: 36px;">40,00 USD</span><div class="track"><div class="fill" style="width: 20%; background: var(--chart-1);"></div></div><span class="caption muted">BandUp đã dùng 10,00 / 50 USD</span></div>
+        <div class="card" style="gap: 6px;"><span class="caption muted">Tháng 12</span><span class="score" style="font-size: 36px;">6,12 USD</span><span class="caption" style="color: var(--warning);">72% ngưỡng cảnh báo</span></div>
+        <div class="card" style="gap: 6px;"><span class="caption muted">Lần gọi AI tháng này</span><span class="score" style="font-size: 36px;">1.284</span><span class="caption muted">2 người dùng</span></div>
+        <div class="card" style="gap: 6px;"><span class="caption muted">Azure Speech miễn phí F0</span><span class="score" style="font-size: 36px;">3,1 / 5 giờ</span><span class="caption muted">nhận giọng tháng này</span></div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: stretch;">
+        <section class="card" style="flex: 3 1 520px; gap: 14px;" aria-labelledby="byf">
+          <h2 id="byf" class="h3" style="margin: 0;">Chi phí tháng 12 theo tính năng</h2>
+          <div class="fb"><span class="body">Chấm Nói + giám khảo</span><div class="track" style="height: 14px;"><div class="fill" style="width: 100%; background: var(--chart-1);"></div></div><span class="body-strong" style="text-align: right;">2,30</span></div>
+          <div class="fb"><span class="body">Chấm Viết</span><div class="track" style="height: 14px;"><div class="fill" style="width: 57%; background: var(--chart-1);"></div></div><span class="body-strong" style="text-align: right;">1,31</span></div>
+          <div class="fb"><span class="body">Sinh đề + đọc audio</span><div class="track" style="height: 14px;"><div class="fill" style="width: 48%; background: var(--chart-1);"></div></div><span class="body-strong" style="text-align: right;">1,10</span></div>
+          <div class="fb"><span class="body">Biến ý thành câu</span><div class="track" style="height: 14px;"><div class="fill" style="width: 34%; background: var(--chart-1);"></div></div><span class="body-strong" style="text-align: right;">0,78</span></div>
+          <div class="fb"><span class="body">Nhập đề (OCR)</span><div class="track" style="height: 14px;"><div class="fill" style="width: 21%; background: var(--chart-1);"></div></div><span class="body-strong" style="text-align: right;">0,48</span></div>
+          <div class="fb"><span class="body">Bổ sung mục từ</span><div class="track" style="height: 14px;"><div class="fill" style="width: 7%; background: var(--chart-1);"></div></div><span class="body-strong" style="text-align: right;">0,15</span></div>
+          <p class="caption muted">USD ước tính. Chỉ tính phần của BandUp.</p>
+        </section>
+        <section class="card" style="flex: 2 1 320px; gap: 14px;">
+          <h2 class="h3" style="margin: 0;">Cảnh báo ngưỡng</h2>
+          <div class="field"><label for="th">Ngưỡng mỗi tháng (USD)</label><input id="th" class="input" type="number" value="8.5"></div>
+          <label class="row body" style="gap: 10px;"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: var(--primary);">Gửi email khi đạt 80% ngưỡng</label>
+          <label class="row body" style="gap: 10px;"><input type="checkbox" style="width: 20px; height: 20px; accent-color: var(--primary);">Tạm khoá sinh đề khi vượt ngưỡng</label>
+          <div class="row" style="gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--warning-soft); margin-top: auto;"><span class="ico i-triangle-alert" aria-hidden="true" style="color: var(--warning);"></span><p class="caption">Theo nhịp hiện tại, tháng 12 sẽ dùng khoảng 7,9 USD.</p></div>
+        </section>
+      </div>
+
+      <section class="card" style="gap: 8px;" aria-labelledby="led">
+        <div class="row between"><h2 id="led" class="h3" style="margin: 0;">Sổ chi phí AI</h2><x-import component-from-global-scope="BandUp.Button" variant="outline" size="sm"><span class="ico i-file-spreadsheet" aria-hidden="true"></span>Xuất CSV</x-import></div>
+        <div class="scroll-x">
+          <table class="tbl" style="min-width: 900px;">
+            <thead><tr><th scope="col">Thời điểm</th><th scope="col">Người dùng</th><th scope="col">Tính năng</th><th scope="col">Model</th><th scope="col">Đơn vị</th><th scope="col" style="text-align: right;">Chi phí</th></tr></thead>
+            <tbody>
+              <tr><td class="timer">21:52:08</td><td>Ngân</td><td>Chấm Viết</td><td class="timer">gpt-5.4-mini</td><td>8.912 token</td><td class="body-strong" style="text-align: right;">0,0061</td></tr>
+              <tr><td class="timer">21:31:44</td><td>Ngân</td><td>Phòng nói · nhận giọng</td><td class="timer">azure-speech-stt</td><td>11 phút 40 giây</td><td class="body-strong" style="text-align: right;">0,0000 <span class="est">F0</span></td></tr>
+              <tr><td class="timer">21:31:44</td><td>Ngân</td><td>Phòng nói · giám khảo</td><td class="timer">gpt-5.4-mini</td><td>21.406 token</td><td class="body-strong" style="text-align: right;">0,0148</td></tr>
+              <tr><td class="timer">20:10:02</td><td>Minh</td><td>Sinh đề Nghe · đọc audio</td><td class="timer">azure-speech-tts</td><td>18.240 ký tự</td><td class="body-strong" style="text-align: right;">0,0000 <span class="est">F0</span></td></tr>
+              <tr><td class="timer">20:09:15</td><td>Minh</td><td>Sinh đề Nghe · kịch bản</td><td class="timer">gpt-5.4-mini</td><td>36.880 token</td><td class="body-strong" style="text-align: right;">0,0412</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" style="gap: 8px;" aria-labelledby="us">
+        <div class="row between" style="flex-wrap: wrap; gap: 10px;"><h2 id="us" class="h3" style="margin: 0;">Người dùng</h2><div class="row" style="gap: 8px;"><a href="AdminContent.dc.html" class="bu-btn bu-btn--ghost bu-btn--sm">Nội dung cũ</a><a href="AdminUsers.dc.html" class="bu-btn bu-btn--outline bu-btn--sm">Quản lý người dùng</a></div></div>
+        <div class="list-row"><span class="avatar">M</span><div style="flex: 1; min-width: 0;"><p class="body-strong">Minh</p><p class="caption muted">Quản trị · Người duyệt đề · mục tiêu C1</p></div><span class="chip chip-sm c-pro"><span class="ico ico-sm i-crown" aria-hidden="true"></span>PRO trọn đời</span></div>
+        <div class="list-row"><span class="avatar">N</span><div style="flex: 1; min-width: 0;"><p class="body-strong">Ngân</p><p class="caption muted">Học viên · mục tiêu B2</p></div><span class="chip chip-sm c-pro"><span class="ico ico-sm i-crown" aria-hidden="true"></span>PRO trọn đời</span></div>
+        <p class="caption muted">Tài khoản thường sẽ bị khoá các tính năng AI. Chưa mở đăng ký công khai ở v2.</p>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

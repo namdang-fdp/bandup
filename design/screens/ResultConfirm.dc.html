@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xác nhận câu phân vân</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.cq{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:var(--radius-md);border:2px solid var(--border);background:var(--card);cursor:pointer}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="exam" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap" style="max-width: 900px;">
+      <div class="topbar"><div><p class="caption muted">Thi thử #5 · vừa nộp xong</p><h1 class="h2" style="margin: 0;">Một bước nhỏ trước khi xem điểm</h1></div><dc-import name="TopChips" hint-size="300px,44px"></dc-import></div>
+
+      <section class="card" style="flex-direction: row; flex-wrap: wrap; gap: 20px; align-items: center; border-radius: var(--radius-xl); padding: 28px;">
+        <div style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 6px;">
+          <p class="h3">Hệ thống đoán bạn phân vân ở {{total}} câu này</p>
+          <p class="body muted">Bỏ chọn những câu thật ra bạn đã chắc chắn, rồi bấm Xác nhận. Chỉ hỏi một lần thôi, lần sau mình sẽ đoán chuẩn hơn.</p>
+        </div>
+      </section>
+
+      <section class="card" style="gap: 12px;" aria-label="Các câu đoán phân vân">
+        <div class="row between"><p class="body-strong">Nghe và Đọc</p><span class="caption muted">Đang chọn {{count}} / {{total}}</span></div>
+        <sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+          <label class="cq" style="border-color: {{it.border}}; background: {{it.bg}};">
+            <input type="checkbox" checked="{{it.on}}" onChange="{{it.toggle}}" style="width: 22px; height: 22px; accent-color: var(--primary); margin-top: 2px; flex: none;">
+            <span class="tile tile-sm {{it.tile}}"><span class="ico ico-sm {{it.icon}}" aria-hidden="true"></span></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;"><span class="body-strong">{{it.title}}</span><span class="caption muted">{{it.why}}</span></span>
+          </label>
+        </sc-for>
+      </section>
+
+      <div class="row between" style="flex-wrap: wrap; gap: 12px;">
+        <a href="Result.dc.html" class="bu-btn bu-btn--ghost">Bỏ qua, xem điểm luôn</a>
+        <a href="Result.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg">Xác nhận {{count}} câu<span class="ico i-arrow-right" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1050}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { off: { 3: true } }; }
+  renderVals() {
+    const data = [
+      ['Nghe · Câu 14', 'Đổi đáp án 3 lần', 't-listen', 'i-headphones'],
+      ['Nghe · Câu 22', 'Đổi đáp án 2 lần và quay lại câu sau khi đã sang phần khác', 't-listen', 'i-headphones'],
+      ['Đọc · Câu 7', 'Làm lâu gấp 2,4 lần nhịp thường của bạn với dạng câu suy luận', 't-read', 'i-book-open'],
+      ['Đọc · Câu 19', 'Quay lại câu 2 lần', 't-read', 'i-book-open'],
+      ['Đọc · Câu 31', 'Đổi đáp án 2 lần · làm lâu gấp 2,1 lần', 't-read', 'i-book-open'],
+      ['Đọc · Câu 38', 'Trả lời trong 4 giây cuối của phần', 't-read', 'i-book-open']
+    ];
+    const off = this.state.off;
+    const items = data.map(([title, why, tile, icon], i) => { const on = !off[i]; return { title, why, tile, icon, on, border: on ? 'var(--primary)' : 'var(--border)', bg: on ? 'var(--accent)' : 'var(--card)', toggle: () => this.setState({ off: { ...off, [i]: on } }) }; });
+    return { items, total: data.length, count: items.filter(x => x.on).length };
+  }
+}
+</script>
+</body>
+</html>

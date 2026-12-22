@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>App – Đăng nhập</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="phone">
+  <div style="background: var(--brand); color: var(--brand-foreground); padding: 36px 24px 28px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; border-radius: 0 0 32px 32px;">
+    <img src="assets/brand/bandup-horizontal-color.svg" alt="BandUp" style="height: 34px; width: auto;">
+    <img src="assets/brand/bu-hello.svg" alt="" style="width: 120px; height: 120px;">
+    <h1 style="font: 800 26px/1.2 var(--font-display); margin: 0;">Chào bạn quay lại!</h1>
+    <p class="body">Ôn VSTEP mỗi ngày, vài phút thôi.</p>
+  </div>
+  <div class="p-body" style="gap: 14px; padding-top: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px;"><button type="button" class="bu-btn bu-btn--outline bu-btn--sm" style="width: 100%;">Google</button><button type="button" class="bu-btn bu-btn--outline bu-btn--sm" style="width: 100%;">Facebook</button><button type="button" class="bu-btn bu-btn--outline bu-btn--sm" style="width: 100%;">Microsoft</button></div>
+    <div class="row caption muted" style="gap: 12px;"><span style="flex: 1; height: 2px; background: var(--border);"></span>hoặc email<span style="flex: 1; height: 2px; background: var(--border);"></span></div>
+    <div class="field"><label for="e">Email</label><input id="e" class="input" type="email" value="ngan@example.com"></div>
+    <div class="field"><div class="row between"><label for="p">Mật khẩu</label><a href="ResetPassword.dc.html" class="caption" style="font-weight: 800;">Quên?</a></div><input id="p" class="input" type="password" value="••••••••••"></div>
+    <a href="AHome.dc.html" class="bu-btn bu-btn--primary bu-btn--pop bu-btn--lg" style="width: 100%; box-sizing: border-box; margin-top: 4px;">Đăng nhập</a>
+    <p class="caption muted" style="text-align: center; margin-top: auto;">Chưa có tài khoản? <a href="Onboarding.dc.html" style="font-weight: 800;">Đăng ký</a></p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return { yes: true, no: false }; }
+}
+</script>
+</body>
+</html>

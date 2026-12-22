@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Câu hỏi tự báo lỗi</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../system/tokens.css">
+<link rel="stylesheet" href="../system/components/bundle.css">
+<link rel="stylesheet" href="ui/app.css">
+<script src="../system/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&family=Geist+Mono:wght@500;600&display=swap">
+<style>body{margin:0}.dist{display:grid;grid-template-columns:28px minmax(0,1fr) 72px;gap:10px;align-items:center}</style>
+</helmet>
+<div class="app">
+  <div class="app-side"><dc-import name="Sidebar" active="flagged" user="Minh" target="C1" hint-size="248px,100%"></dc-import></div>
+  <main class="app-main">
+    <div class="wrap">
+      <div class="topbar"><div><h1 class="h1" style="margin: 0;">Câu cần xem lại</h1><p class="body muted">Tự gắn cờ khi đủ 10 lượt làm và kết quả bất thường.</p></div></div>
+      <section class="card" style="padding: 8px 16px;">
+        <div class="scroll-x">
+          <table class="tbl" style="min-width: 820px;">
+            <thead><tr><th scope="col">Câu</th><th scope="col">Đề</th><th scope="col">Vì sao bị gắn cờ</th><th scope="col">Lượt làm</th><th scope="col">Trạng thái</th></tr></thead>
+            <tbody>
+              <tr style="background: var(--accent);"><td class="body-strong">Nghe · Câu 11</td><td>Bộ AI #12</td><td><span class="chip chip-sm" style="background: var(--destructive-soft); color: var(--destructive);">70% chọn cùng đáp án sai</span></td><td>14</td><td><span class="chip chip-sm c-coin">Chờ xem</span></td></tr>
+              <tr><td class="body-strong">Đọc · Câu 34</td><td>7 VSTEP Tests · Test 2</td><td><span class="chip chip-sm" style="background: var(--destructive-soft); color: var(--destructive);">Đúng 0%</span></td><td>11</td><td><span class="chip chip-sm c-coin">Chờ xem</span></td></tr>
+              <tr><td class="body-strong">Đọc · Câu 5</td><td>Bộ AI #9</td><td><span class="chip chip-sm c-muted">Đúng 100% · có thể quá dễ</span></td><td>16</td><td><span class="chip chip-sm c-coin">Chờ xem</span></td></tr>
+              <tr><td class="body-strong">Nghe · Câu 3</td><td>Đề mẫu ULIS</td><td><span class="chip chip-sm c-muted">Đúng 100%</span></td><td>12</td><td><span class="chip chip-sm" style="background: var(--success-soft); color: var(--success);">Giữ nguyên</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start;">
+        <section class="card" style="flex: 3 1 520px; gap: 14px;" aria-label="Chi tiết câu">
+          <div class="row between" style="flex-wrap: wrap; gap: 8px;"><h2 class="h3" style="margin: 0;">Nghe · Câu 11 · Bộ AI #12</h2><span class="chip chip-sm" style="background: var(--brand-soft); color: var(--brand-text);">AI sinh</span></div>
+          <p class="body-strong" style="font-size: 16px;">How much will the change cost?</p>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="dist"><span class="body-strong">A</span><div class="track" style="height: 16px;"><div class="fill" style="width: 14%; background: var(--muted-foreground);"></div></div><span class="caption">2 · 14%</span></div>
+            <div class="dist"><span class="body-strong" style="color: var(--success);">B</span><div class="track" style="height: 16px;"><div class="fill" style="width: 14%; background: var(--success);"></div></div><span class="caption">2 · 14%</span></div>
+            <div class="dist"><span class="body-strong" style="color: var(--destructive);">C</span><div class="track" style="height: 16px;"><div class="fill" style="width: 72%; background: var(--destructive);"></div></div><span class="caption">10 · 72%</span></div>
+          </div>
+          <p class="caption muted">Đáp án đang lưu: B (“Ten dollars”). Màu xanh là đáp án đang lưu, đỏ là đáp án sai được chọn nhiều nhất.</p>
+          <div style="border-radius: var(--radius-md); background: var(--muted); padding: 14px 16px;"><p class="body"><b>Transcript:</b> “…normally there’s a ten-dollar fee, but since it’s your first change, <mark class="mark-gap">we’ll waive it and charge you twenty only for the upgrade</mark>…”</p><p class="caption muted" style="margin-top: 6px;">Kịch bản có hai con số, đáp án có thể mơ hồ.</p></div>
+        </section>
+        <aside class="card" style="flex: 2 1 300px; gap: 12px;">
+          <h2 class="h3" style="margin: 0;">Xử lý</h2>
+          <label class="opt sel"><input type="radio" name="act" checked style="accent-color: var(--primary); margin-top: 4px;"><span><b>Sửa kịch bản và tạo lại audio</b><br><span class="caption muted">Câu trở về nháp, cần duyệt lại</span></span></label>
+          <label class="opt"><input type="radio" name="act" style="accent-color: var(--primary); margin-top: 4px;"><span><b>Đổi đáp án thành C</b><br><span class="caption muted">Chấm lại 14 lượt đã làm</span></span></label>
+          <label class="opt"><input type="radio" name="act" style="accent-color: var(--primary); margin-top: 4px;"><span><b>Ẩn câu</b></span></label>
+          <label class="opt"><input type="radio" name="act" style="accent-color: var(--primary); margin-top: 4px;"><span><b>Giữ nguyên</b><br><span class="caption muted">Bỏ cờ cho câu này</span></span></label>
+          <x-import component-from-global-scope="BandUp.Button">Lưu quyết định</x-import>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
