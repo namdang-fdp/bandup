@@ -1,0 +1,26 @@
+{
+    "site": {
+        "description": "Nền tảng ôn thi VSTEP"
+    },
+    "landing": {
+        "status": "Phiên bản mới đang được xây dựng."
+    },
+    "locale": {
+        "label": "Ngôn ngữ giao diện"
+    },
+    "errors": {
+        "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại.",
+        "NETWORK_ERROR": "Không kết nối được. Kiểm tra mạng rồi thử lại.",
+        "SERVICE_UNAVAILABLE": "Hệ thống đang gián đoạn. Vui lòng thử lại sau.",
+        "RATE_LIMITED": "Bạn thao tác quá nhanh. Thử lại sau {seconds} giây.",
+        "UNAUTHORIZED": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
+        "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+        "INVALID_REQUEST": "Thông tin gửi lên không hợp lệ.",
+        "NOT_FOUND": "Không tìm thấy nội dung này.",
+        "AUTH_UNAVAILABLE": "Chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại sau.",
+        "STORAGE_UNAVAILABLE": "Kho lưu trữ tệp đang gián đoạn. Vui lòng thử lại sau.",
+        "INTERNAL_ERROR": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",
+        "INVALID_PROFILE": "Thông tin hồ sơ không hợp lệ.",
+        "OWN_ROLE_CHANGE": "Bạn không thể tự đổi vai trò của mình."
+    }
+}
