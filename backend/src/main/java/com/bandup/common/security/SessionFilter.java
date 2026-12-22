@@ -12,11 +12,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.List;
 import java.util.Set;
 
 @RequiredArgsConstructor
@@ -61,7 +61,11 @@ class SessionFilter extends OncePerRequestFilter {
             var context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(
                     UsernamePasswordAuthenticationToken.authenticated(
-                            session.user(), null, List.of()));
+                            session.user(),
+                            null,
+                            session.user().permissions().stream()
+                                    .map(SimpleGrantedAuthority::new)
+                                    .toList()));
             SecurityContextHolder.setContext(context);
         }
         chain.doFilter(request, response);

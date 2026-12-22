@@ -21,7 +21,7 @@ public class IdentityController {
     @Operation(
             summary = "Read current identity",
             description =
-                    "Requires a valid Better Auth session cookie. Returns only the active application identity.")
+                    "Requires a valid Better Auth session cookie. Returns the application identity, the permissions usable in this session and whether ADMIN is usable.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",

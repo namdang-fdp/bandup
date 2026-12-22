@@ -44,6 +44,7 @@ jobs:
             case "$file" in
               frontend/*) frontend=true ;;
               auth/Caddyfile) auth=true; backend=true ;; # The storage tests run behind it.
+              auth/bruno/*) auth=true; backend=true ;; # ApiContractTest reads them
               auth/*|compose.yml) auth=true ;;
               backend/*) auth=true; backend=true ;;
               .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true ;;

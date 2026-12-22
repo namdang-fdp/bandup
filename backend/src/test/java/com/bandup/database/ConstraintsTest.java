@@ -50,6 +50,13 @@ class ConstraintsTest {
         }
     }
 
+    private static String profile(String user, String exam, String level) {
+        return "INSERT INTO identity.learner_profile (user_id, target_exam, target_level, explanation_locale, timezone, created_at, updated_at)"
+                + " VALUES ("
+                + String.join(", ", user, exam, level, "'vi'", "'UTC'", NOW, NOW)
+                + ")";
+    }
+
     private static String plan(String code, String period, long price) {
         return "INSERT INTO billing.plan (id, code, name, price_vnd, period, is_active, created_at, updated_at)"
                 + " VALUES (gen_random_uuid(), '"
@@ -108,6 +115,14 @@ class ConstraintsTest {
     void enumCheckRejectsAValueOutsideTheSet() {
         assertThat(run(plan("p_week", "WEEK", 1))).isEqualTo(CHECK);
         assertThat(run(plan("p_month", "MONTH", 1))).isNull();
+    }
+
+    @Test
+    void examTargetIsEitherCompleteOrMissing() {
+        assertThat(run(profile(U1, "NULL", "NULL"))).isNull();
+        assertThat(run(profile(U2, "'VSTEP'", "NULL"))).isEqualTo(CHECK);
+        assertThat(run(profile(U2, "NULL", "'B2'"))).isEqualTo(CHECK);
+        assertThat(run(profile(U2, "'VSTEP'", "'B2'"))).isNull();
     }
 
     @Test

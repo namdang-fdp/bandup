@@ -14,6 +14,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
 import java.time.Instant;
 
@@ -29,7 +30,7 @@ public class AppUser extends BaseEntity {
     @Column(updatable = false)
     private String authUserId;
 
-    @NonNull private String displayName;
+    @NonNull @Setter private String displayName;
     private String avatarKey;
 
     @Enumerated(EnumType.STRING)

@@ -22,7 +22,17 @@ import java.util.Locale;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class BetterAuthAdapter {
     /** subject is null when Better Auth does not accept the session. */
-    public record Result(String subject, String name, String cookie) {}
+    public record Result(
+            String subject,
+            String name,
+            String email,
+            Instant signedInAt,
+            boolean mfa,
+            String cookie) {
+        static Result rejected(String cookie) {
+            return new Result(null, null, null, null, false, cookie);
+        }
+    }
 
     RestClient betterAuthClient;
     ObjectMapper mapper;
@@ -44,19 +54,28 @@ public class BetterAuthAdapter {
                                     .filter(this::safe)
                                     .findFirst()
                                     .orElse(null);
-                    if (json.isNull()) return new Result(null, null, cookie);
+                    if (json.isNull()) return Result.rejected(cookie);
                     var user = json.path("user");
                     var session = json.path("session");
                     String id = user.path("id").asString("");
                     if (!user.path("id").isString()
                             || id.isBlank()
                             || !id.equals(session.path("userId").asString(""))
-                            || !user.path("emailVerified").isBoolean())
-                        throw new IllegalStateException();
+                            || !user.path("emailVerified").isBoolean()
+                            || !user.path("email").isString()
+                            || !json.path("mfa").isBoolean()) throw new IllegalStateException();
+                    // Throws on a missing or malformed value, which counts as an invalid answer.
+                    var signedInAt = Instant.parse(session.path("createdAt").asString());
                     if (!Instant.parse(session.path("expiresAt").asString()).isAfter(Instant.now())
                             || !user.path("emailVerified").asBoolean())
-                        return new Result(null, null, null);
-                    return new Result(id, user.path("name").asString(""), cookie);
+                        return Result.rejected(null);
+                    return new Result(
+                            id,
+                            user.path("name").asString(""),
+                            user.path("email").asString(),
+                            signedInAt,
+                            json.path("mfa").asBoolean(),
+                            cookie);
                 });
     }
 

@@ -41,6 +41,9 @@ bandup:
     bucket: ${STORAGE_BUCKET:bandup-media}
     access-key: ${STORAGE_ACCESS_KEY:}
     secret-key: ${STORAGE_SECRET_KEY:} # Blank: the app boots, storage calls fail.
+  admin:
+    initial-email: ${INITIAL_ADMIN_EMAIL:} # Receives ADMIN once, at its first verified request.
+    mfa-required: ${ADMIN_MFA_REQUIRED:true} # false only works on a local http origin.
 
 jobrunr:
   database:

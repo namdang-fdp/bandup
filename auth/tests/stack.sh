@@ -18,6 +18,8 @@ EOF
 export POSTGRES_PORT BACKEND_PORT MAILPIT_PORT PROXY_PORT
 export PG_USER=bootstrap PG_DB=bandup
 export REGISTRY=local FRONTEND_TAG=local BACKEND_TAG=local
+INITIAL_ADMIN_EMAIL=admin-$(openssl rand -hex 6)@example.test
+export INITIAL_ADMIN_EMAIL ADMIN_MFA_REQUIRED=true
 export CROSS_PROJECT PG_PASS APP_DB_PASSWORD AUTH_SERVICE_KEY TEST_AUTH_SECRET
 compose_test() {
   docker compose --env-file /dev/null -p "$CROSS_PROJECT" -f compose.yml -f auth/compose.test.yml "$@"

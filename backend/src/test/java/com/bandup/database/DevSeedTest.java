@@ -30,7 +30,7 @@ class DevSeedTest {
     @Test
     void withoutTheSeedFlagNothingIsSeeded() throws Exception {
         var jdbc = new JdbcTemplate(freshMigrated("seed_off", false));
-        assertThat(count(jdbc, "identity.role")).isZero();
+        assertThat(count(jdbc, "identity.app_user")).isZero();
         assertThat(count(jdbc, "billing.plan")).isZero();
         assertThat(count(jdbc, "content.topic")).isZero();
         for (String module : ModuleMigrations.MODULES) {
@@ -42,8 +42,8 @@ class DevSeedTest {
     void theSeedLoadsValidDataAndRerunningChangesNothing() throws Exception {
         DataSource ds = freshMigrated("seed_on", true);
         var jdbc = new JdbcTemplate(ds);
-        assertThat(count(jdbc, "identity.role")).isEqualTo(3);
         assertThat(count(jdbc, "identity.app_user")).isEqualTo(2);
+        assertThat(count(jdbc, "identity.user_role")).isEqualTo(2);
         assertThat(count(jdbc, "billing.plan")).isEqualTo(2);
         assertThat(count(jdbc, "content.topic")).isEqualTo(2);
         assertThat(count(jdbc, "practice.attempt"))
@@ -57,7 +57,7 @@ class DevSeedTest {
 
         ModuleMigrations.migrate(ds, ModuleMigrations.MIGRATION_ROOT, true);
 
-        assertThat(count(jdbc, "identity.role")).isEqualTo(3);
+        assertThat(count(jdbc, "identity.app_user")).isEqualTo(2);
         assertThat(
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM identity.flyway_seed_history WHERE version = '1'",
@@ -72,7 +72,7 @@ class DevSeedTest {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM identity.flyway_schema_history WHERE version IS NOT NULL",
                                 Integer.class))
-                .isEqualTo(1);
+                .isEqualTo(2);
     }
 
     // ---- through the real application: the profile is the only switch --------------------------
@@ -80,7 +80,10 @@ class DevSeedTest {
     @Test
     void defaultProfileStartsWithoutSeed() throws Exception {
         try (var context = start("app_default")) {
-            assertThat(count(new JdbcTemplate(context.getBean(DataSource.class)), "identity.role"))
+            assertThat(
+                            count(
+                                    new JdbcTemplate(context.getBean(DataSource.class)),
+                                    "identity.app_user"))
                     .isZero();
         }
     }
@@ -88,8 +91,11 @@ class DevSeedTest {
     @Test
     void devProfileSeeds() throws Exception {
         try (var context = start("app_dev", "dev")) {
-            assertThat(count(new JdbcTemplate(context.getBean(DataSource.class)), "identity.role"))
-                    .isEqualTo(3);
+            assertThat(
+                            count(
+                                    new JdbcTemplate(context.getBean(DataSource.class)),
+                                    "identity.app_user"))
+                    .isEqualTo(2);
         }
     }
 

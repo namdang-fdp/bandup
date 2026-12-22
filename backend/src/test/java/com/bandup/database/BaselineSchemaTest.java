@@ -4,11 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.infrastructure.database.ModuleMigrations;
 
+import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -92,16 +94,66 @@ class BaselineSchemaTest {
     }
 
     @Test
-    void everySchemaRecordedItsV1() {
+    void everySchemaRecordedItsMigrations() {
         for (String module : ModuleMigrations.MODULES) {
-            var rows =
-                    jdbc.queryForList(
-                            "SELECT version, success FROM "
-                                    + module
-                                    + ".flyway_schema_history WHERE version IS NOT NULL");
-            assertThat(rows).as(module).hasSize(1);
-            assertThat(rows.get(0)).containsEntry("version", "1").containsEntry("success", true);
+            assertThat(
+                            jdbc.queryForList(
+                                    "SELECT version FROM "
+                                            + module
+                                            + ".flyway_schema_history WHERE version IS NOT NULL AND success"
+                                            + " ORDER BY installed_rank",
+                                    String.class))
+                    .as(module)
+                    .isEqualTo(module.equals("identity") ? List.of("1", "2") : List.of("1"));
         }
+    }
+
+    @Test
+    void referenceRolesCarryTheirPermissions() {
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT r.code || ':' || coalesce(string_agg(p.code, ',' ORDER BY p.code), '')"
+                                        + " FROM identity.role r"
+                                        + " LEFT JOIN identity.role_permission rp ON rp.role_id = r.id"
+                                        + " LEFT JOIN identity.permission p ON p.id = rp.permission_id"
+                                        + " GROUP BY r.code ORDER BY r.code",
+                                String.class))
+                .containsExactly(
+                        "ADMIN:content:publish,content:review,user:manage",
+                        "CONTENT_REVIEWER:content:publish,content:review",
+                        "USER:");
+    }
+
+    @Test
+    void existingUsersBecomeLearners() throws Exception {
+        var old = PostgresTestBase.freshDatabase("identity_v1");
+        Flyway.configure()
+                .configuration(
+                        ModuleMigrations.flyway(
+                                        old,
+                                        "identity",
+                                        ModuleMigrations.MIGRATION_ROOT + "/identity",
+                                        ModuleMigrations.HISTORY_TABLE)
+                                .getConfiguration())
+                .target("1")
+                .load()
+                .migrate();
+        var before = new JdbcTemplate(old);
+        before.execute(
+                "INSERT INTO identity.app_user (id, auth_user_id, display_name, status, created_at, updated_at)"
+                        + " VALUES (gen_random_uuid(), 'old', 'Old', 'ACTIVE', now(), now())");
+        // A database the dev seed filled before BAND-19 already holds this role.
+        before.execute(
+                "INSERT INTO identity.role (id, code, name, created_at)"
+                        + " VALUES ('00000000-0000-7000-8000-000000000103', 'USER', 'Learner', now())");
+
+        ModuleMigrations.migrate(old, ModuleMigrations.MIGRATION_ROOT, false);
+
+        assertThat(
+                        before.queryForList(
+                                "SELECT r.code FROM identity.user_role ur JOIN identity.role r ON r.id = ur.role_id",
+                                String.class))
+                .containsExactly("USER");
     }
 
     @Test
