@@ -5,7 +5,10 @@ import { useEffect, useState } from 'react';
 import { PCFShadowMap, type PerspectiveCamera } from 'three';
 import { createTown, type TownState } from '../engine/town';
 import { signFamily } from '../fonts';
+import { useMood } from '../hooks/use-mood';
 import { buildYard } from '../maps/yard';
+import { Hud } from './hud';
+import { Sky } from './sky';
 
 function Ink({ ink }: { ink: TownState['ink'] }) {
     // A priority above zero hands the drawing over to us.
@@ -40,25 +43,28 @@ function Yard({ materials }: { materials: TownState['materials'] }) {
 
 export function Scene() {
     const [town] = useState(createTown);
+    const [mood, setMood] = useMood();
     useEffect(() => () => town.dispose(), [town]);
     return (
-        <Canvas
-            flat
-            shadows={{ type: PCFShadowMap }}
-            dpr={[1.25, 1.5]}
-            gl={{ antialias: false }}
-            camera={{ fov: 42, near: 0.2, far: 90, position: [0.7, 2.6, 10] }}
-        >
-            <color attach="background" args={['#a6dbe6']} />
-            <ambientLight color="#bcd0f2" intensity={2.07} />
-            <directionalLight
-                color="#fff3cf"
-                intensity={2.07}
-                position={[4, 19, 7]}
-                castShadow
-            />
-            <Yard materials={town.materials} />
-            <Ink ink={town.ink} />
-        </Canvas>
+        <>
+            <Canvas
+                flat
+                // The sky asks for new shadows when the sun moves.
+                shadows={{ type: PCFShadowMap, autoUpdate: false }}
+                dpr={[1.25, 1.5]}
+                gl={{ antialias: false }}
+                camera={{
+                    fov: 42,
+                    near: 0.2,
+                    far: 90,
+                    position: [0.7, 2.6, 10],
+                }}
+            >
+                <Sky mood={mood} town={town} />
+                <Yard materials={town.materials} />
+                <Ink ink={town.ink} />
+            </Canvas>
+            <Hud mood={mood} onMood={setMood} />
+        </>
     );
 }

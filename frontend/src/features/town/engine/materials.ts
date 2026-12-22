@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { MoodLight } from './sky';
 
 export function createMaterials() {
     // Two tones only: lit or shaded, nothing between.
@@ -32,6 +33,17 @@ export function createMaterials() {
     return {
         ...all,
         ramp,
+        /** Moves everything lit by the sky towards `to`; `k` goes from 0 to 1. */
+        follow(to: MoodLight, k: number) {
+            const { flat, glow, star } = all;
+            flat.color.lerp(new THREE.Color(to.paint), k);
+            glow.emissiveIntensity = THREE.MathUtils.lerp(
+                glow.emissiveIntensity,
+                to.lamp * 0.85,
+                k,
+            );
+            star.opacity = THREE.MathUtils.lerp(star.opacity, to.stars, k);
+        },
         dispose() {
             ramp.dispose();
             Object.values(all).forEach((material) => material.dispose());
