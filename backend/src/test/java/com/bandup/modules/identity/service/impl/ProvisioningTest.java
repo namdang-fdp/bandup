@@ -15,6 +15,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -44,7 +45,8 @@ class ProvisioningTest {
         when(auth.verify("cookie"))
                 .thenAnswer(call -> {
                     together.await(10, TimeUnit.SECONDS);
-                    return new BetterAuthAdapter.Result(subject, " ", null);
+                    return new BetterAuthAdapter.Result(
+                            subject, " ", "a@example.test", Instant.now(), false, null);
                 });
         List<Callable<Session>> calls = new ArrayList<>();
         for (int i = 0; i < CALLERS; i++) calls.add(() -> identity.authenticate("cookie"));

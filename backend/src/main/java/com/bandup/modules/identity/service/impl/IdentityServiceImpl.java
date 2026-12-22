@@ -1,6 +1,7 @@
 package com.bandup.modules.identity.service.impl;
 
 import com.bandup.common.exception.CommonError;
+import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.modules.identity.entity.AppUser;
@@ -14,6 +15,8 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+
+import java.util.TreeSet;
 
 @Service
 @RequiredArgsConstructor
@@ -42,7 +45,8 @@ public class IdentityServiceImpl implements SessionAuthenticator {
         if (user.getStatus() != AccountStatus.ACTIVE) {
             return new Session(null, CommonError.FORBIDDEN, result.cookie());
         }
-        return new Session(mapper.toPrincipal(user), null, result.cookie());
+        return new Session(
+                mapper.toPrincipal(user, new TreeSet<>(), AdminAccess.NONE), null, result.cookie());
     }
 
     private AppUser provision(String subject, String name) {

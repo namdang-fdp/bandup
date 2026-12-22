@@ -50,9 +50,12 @@ class SessionTest {
                                 case "bandup.session_token=valid" ->
                                         "{\"user\":{\"id\":\""
                                                 + user
-                                                + "\",\"emailVerified\":true,\"name\":\"Demo\"},\"session\":{\"userId\":\""
+                                                + "\",\"emailVerified\":true,\"email\":\"demo@example.test\",\"name\":\"Demo\"},\"session\":{\"userId\":\""
                                                 + user
-                                                + "\",\"expiresAt\":\"2099-01-01T00:00:00Z\"}}";
+                                                + "\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\"},\"mfa\":false}";
+                                // An auth service from before BAND-19 sends no mfa flag.
+                                case "bandup.session_token=outdated" ->
+                                        "{\"user\":{\"id\":\"x\",\"emailVerified\":true,\"email\":\"x@example.test\"},\"session\":{\"userId\":\"x\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\"}}";
                                 case "bandup.session_token=invalid" -> "null";
                                 default -> "{}";
                             };
@@ -109,8 +112,8 @@ class SessionTest {
         var b = client.sendAsync(request("valid"), body);
         assertThat(a.get().statusCode()).isEqualTo(200);
         assertThat(a.get().body())
-                .contains("Demo")
-                .doesNotContain(user, "fake")
+                .contains("\"displayName\":\"Demo\",\"permissions\":[],\"adminAccess\":\"NONE\"")
+                .doesNotContain(user, "fake", "example.test")
                 .isEqualTo(b.get().body());
         assertThat(a.get().headers().allValues("Set-Cookie"))
                 .noneMatch(v -> v.contains("wrong") || v.contains("leak"));
@@ -126,6 +129,7 @@ class SessionTest {
         assertThat(client.send(request("invalid"), body).statusCode()).isEqualTo(401);
         assertThat(client.send(request("down"), body).statusCode()).isEqualTo(503);
         assertThat(client.send(request("malformed"), body).statusCode()).isEqualTo(503);
+        assertThat(client.send(request("outdated"), body).statusCode()).isEqualTo(503);
         assertThat(
                         client.send(
                                         HttpRequest.newBuilder(
