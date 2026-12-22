@@ -10,6 +10,7 @@ Nguồn tham chiếu giao diện cho web và app. Đây không phải code chạ
 - **Màu chuẩn:** [system/tokens.css](system/tokens.css), bản hồng pastel đã duyệt. Các màn trong `screens/` dùng chung file này.
 - File `.dc.html` có cú pháp mẫu `{{...}}` và `<sc-for>`, mở thẳng bằng trình duyệt sẽ không hiển thị đúng. Đọc chúng để lấy cấu trúc, nội dung, class và token.
 - Tên người, email và số liệu trong màn hình là dữ liệu mẫu.
+- Màn nào có, màn nào thiếu cho BAND-36: [coverage.md](coverage.md).
 - Giấy phép của font, icon và thư viện kèm theo: [THIRD-PARTY.md](THIRD-PARTY.md).
 
 ## Một số quyết định thiết kế cần biết khi code
