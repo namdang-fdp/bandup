@@ -4,3 +4,4 @@ dist
 build
 package-lock.json
 bun.lockb
+src/lib/api/schema.d.ts

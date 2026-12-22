@@ -1,13 +1,10 @@
 'use client';
 import {
     isServer,
-    QueryClient,
     QueryClientProvider,
+    type QueryClient,
 } from '@tanstack/react-query';
-
-function makeQueryClient() {
-    return new QueryClient();
-}
+import { makeQueryClient } from './query-client';
 
 let browserQueryClient: QueryClient | undefined = undefined;
 function getQueryClient() {

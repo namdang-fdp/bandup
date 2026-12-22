@@ -8,10 +8,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 public record ProfileResponse(
         String displayName,
-        TargetExam targetExam,
-        String targetLevel,
-        LocalDate examDate,
-        @Schema(description = "Null until the user picks one; keep the browser's locale.")
+        @Schema(types = {"string", "null"}) TargetExam targetExam,
+        @Schema(types = {"string", "null"}) String targetLevel,
+        @Schema(types = {"string", "null"}) LocalDate examDate,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Null until the user picks one; keep the browser's locale.")
                 String uiLocale,
         String explanationLocale,
         String timezone) {}
