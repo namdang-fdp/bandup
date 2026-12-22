@@ -11,7 +11,7 @@ const ALLOWED_TAGS = [
 // No class or id: Tailwind classes alone can cover the page with a fake link.
 const ALLOWED_ATTR = [
     ...['href', 'target', 'rel', 'src', 'alt', 'title', 'width', 'height'],
-    ...['colspan', 'rowspan', 'start', 'style'],
+    ...['colspan', 'rowspan', 'start', 'type', 'value', 'style'],
 ];
 
 const SAFE_COLOR =

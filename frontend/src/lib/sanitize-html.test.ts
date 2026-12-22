@@ -31,6 +31,7 @@ it.each([
 it.each([
     '<h2>Title</h2><p><strong>a</strong> <em>b</em> <u>c</u> <s>d</s></p>',
     '<ol start="3"><li>x</li></ol>',
+    '<ol type="A"><li value="3">x</li></ol>',
     '<span style="color: var(--mt-accent-bold-blue)">x</span>',
     '<span style="color: hsl(var(--foreground))">x</span>',
     '<table><tbody><tr><td colspan="2">1</td></tr></tbody></table>',
