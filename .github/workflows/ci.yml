@@ -131,6 +131,15 @@ jobs:
             </mirrors>
           </settings>
           XML
+      # Only the backend job saves this cache: the other jobs resolve a subset of the dependencies.
+      - &maven-restore
+        name: Restore Maven and its dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: &maven-cache
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('backend/pom.xml', 'backend/.mvn/wrapper/maven-wrapper.properties') }}
       - &maven-install
         name: Install Maven
         working-directory: backend
@@ -170,6 +179,9 @@ jobs:
           distribution: temurin
           java-version: '25'
       - *maven-mirror
+      - name: Cache Maven and its dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: *maven-cache
       - *maven-install
       - name: Verify backend
         working-directory: backend
@@ -203,6 +215,7 @@ jobs:
       - *checkout
       - *install-trivy
       - *maven-mirror
+      - *maven-restore
       - name: Report HIGH and CRITICAL vulnerabilities
         run: |
           "$RUNNER_TEMP/trivy" fs --scanners vuln --severity HIGH,CRITICAL --exit-code 0 --format json --output "$RUNNER_TEMP/vuln.json" .
