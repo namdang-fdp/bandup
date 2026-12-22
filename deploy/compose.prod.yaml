@@ -46,12 +46,14 @@ services:
       BANDUP_DB_USER: "${BANDUP_DB_USER:?Required}"
       BANDUP_DB_PASSWORD: "${BANDUP_DB_PASSWORD:?Required}"
       INITIAL_ADMIN_EMAIL: "${INITIAL_ADMIN_EMAIL:-}"
-      STORAGE_ENDPOINT: "${STORAGE_ENDPOINT:?Required}"
+      STORAGE_ENDPOINT: http://minio:9000
       STORAGE_PUBLIC_URL: "${STORAGE_PUBLIC_URL:?Required}"
       STORAGE_ACCESS_KEY: "${STORAGE_ACCESS_KEY:?Required}"
       STORAGE_SECRET_KEY: "${STORAGE_SECRET_KEY:?Required}"
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
     networks: [infrastructure]
+    # MinIO rejects a Host header with an underscore, so core_minio needs an alias.
+    external_links: ["core_minio:minio"]
     depends_on:
       bandup-auth:
         condition: service_healthy
