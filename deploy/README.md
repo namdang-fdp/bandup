@@ -27,6 +27,14 @@ bash check.sh
 
 This needs an age private key that matches `.sops.yaml`. Commit the file and open a pull request. Merging it redeploys the stack. The repository is public: encrypted values stay in its history forever, so if a private key leaks, replace every secret encrypted with it.
 
+## Set up the release bot
+
+1. Create the GitHub environment `release` and allow only the branch `main`. Do this first: GitHub creates a missing environment without any branch rule.
+2. Create a GitHub App with write access to contents and pull requests, no webhook, and install it on this repository only.
+3. Store `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` as secrets of that environment, not of the repository.
+
+Until then CI still publishes images, but opens no release pull request. After the first publication, set the three GHCR packages to public.
+
 ## Files
 
 | File | Purpose |
