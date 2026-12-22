@@ -45,6 +45,6 @@ BAND-8 dọn repo trước BAND-9 dựng CI. Sau khi owner duyệt BAND-4 và CI
 | 3 | BAND-19 → 20 → 21 → 22 | Identity → catalog → quản trị content → bài làm và điểm khách quan |
 | 3 | BAND-23 → 24 | Billing trước khi bật chấm AI và phiên nói |
 | 3 | BAND-25 đến 29 | Vocabulary, analytics, engagement, room và community sau luồng làm bài |
-| 3 | BAND-30 → 31 → 32 | Đối chiếu legacy, kiểm bản phát hành ở staging rồi VPS khi được phép |
+| 3 | BAND-31 → 32 → 30 | Dựng GHCR và GitOps, kiểm identity trên VPS thật, sau đó mới đối chiếu legacy |
 
 Chỉ chuyển route đã đạt kiểm thử. Giữ chức năng mới ngoài phạm vi port. Xem [điều kiện nghỉ legacy](../adr/012-port.md), [GitOps](../adr/009-delivery.md) và [ngân sách VPS](../adr/010-vps.md). Link Claude Design, rubric chưa xác thực, kho lưu dữ liệu riêng và quyền deploy cần được bổ sung ở task tương ứng.
