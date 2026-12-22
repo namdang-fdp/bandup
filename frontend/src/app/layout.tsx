@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
+import { hasSessionCookie } from '@/lib/session-cookie';
+import { LocaleSync } from '@/features/identity/components/locale-sync';
 import { AppProviders } from '@/providers/app-providers';
 import './globals.css';
 
@@ -29,6 +31,7 @@ export default async function RootLayout({
 }: {
     children: React.ReactNode;
 }) {
+    const signedIn = await hasSessionCookie();
     return (
         <html
             lang={await getLocale()}
@@ -37,7 +40,10 @@ export default async function RootLayout({
         >
             <body>
                 <NextIntlClientProvider>
-                    <AppProviders>{children}</AppProviders>
+                    <AppProviders>
+                        {signedIn && <LocaleSync />}
+                        {children}
+                    </AppProviders>
                 </NextIntlClientProvider>
             </body>
         </html>

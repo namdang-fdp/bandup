@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { site } from '@/config/site';
 
 /** Placeholder until the designed landing page (design/screens/Main.dc.html) is built. */
-export function Landing() {
+export function Landing({ children }: { children: React.ReactNode }) {
     const t = useTranslations('landing');
     return (
         <main className="flex min-h-screen flex-col items-center justify-center gap-6 p-6 text-center">
@@ -18,6 +18,7 @@ export function Landing() {
                 />
             </h1>
             <p className="text-muted-foreground">{t('status')}</p>
+            {children}
         </main>
     );
 }
