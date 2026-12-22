@@ -19,7 +19,7 @@ ai-service → Spring (đổi vé, kiểm lại phiên và gói)
 
 Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service riêng và không đi qua route công khai. Mobile là client tương lai, luồng dưới đây áp dụng cho web.
 
-1. **Đăng nhập** — Better Auth đặt cookie. Spring xác minh phiên, identity ánh xạ tài khoản và kiểm quyền. Next đồng bộ ngôn ngữ hồ sơ. [ADR-002](../adr/002-session.md) và [ADR-007](../adr/007-locale.md).
+1. **Đăng nhập** — Better Auth đặt cookie. BAND-13 xác minh từng request, tạo app_user tối thiểu trong identity, kiểm trạng thái và trả GET /api/v1/auth/me. BAND-19 bổ sung hồ sơ và phân quyền. Next đồng bộ ngôn ngữ hồ sơ. [ADR-002](../adr/002-session.md) và [ADR-007](../adr/007-locale.md).
 2. **Làm bài** — Practice lấy đề bất biến từ ContentApi, ghi bài và đáp án trong schema riêng. Khi nộp, kiểm chủ bài và trạng thái, lấy khoá chấm nội bộ rồi ghi kết quả và phát event. Analytics nhận lô hành vi riêng. Engagement và analytics cập nhật sau commit, không giữ người học chờ. [ADR-004](../adr/004-exams.md) và [ADR-008](../adr/008-events.md).
 3. **Chấm bất đồng bộ** — Practice kiểm quyền và giữ lượt ở billing bằng khoá yêu cầu trước khi ghi việc chờ. Nếu ghi thất bại, giải phóng lượt bằng thao tác bù có thể lặp và đối soát lượt treo. Listener tạo job gọi AI ngoài transaction. AI ghi chi phí từng lần thử. Practice lưu kết quả, phát event để billing chốt hoặc hoàn lượt theo chính sách. [ADR-003](../adr/003-jobs.md) và [ADR-005](../adr/005-ai.md).
 4. **Nói live** — Spring cấp vé theo phòng. AI đổi vé, kiểm quyền định kỳ và lưu audio bằng quyền giới hạn. Practice nhận kết quả theo ID phiên qua API nội bộ có chống trùng. [ADR-006](../adr/006-storage.md).

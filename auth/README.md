@@ -1,0 +1,76 @@
+# BandUp authentication
+
+BAND-13 uses Bun 1.4.5, Better Auth 1.7.7 and PostgreSQL 18. The [approved design](../docs/superpowers/specs/2026-12-21-band-13-better-auth-session-design.md) describes the boundary with BAND-19.
+
+## Local development
+
+Use Docker Compose v2.24 or later. Preserve existing env files. For a fresh checkout copy the root [.env.example](../.env.example) to `.env` and fill `PG_USER` (e.g. bootstrap), `PG_DB=bandup`, `REGISTRY=local`, `BACKEND_TAG=dev`, `FRONTEND_TAG=dev` and three independent random hex values for `PG_PASS`, `APP_DB_PASSWORD` and `AUTH_SERVICE_KEY`. Use a password manager or 32 random bytes per value. Keep DB passwords URL-safe. Copy `auth/.env.example` to `auth/.env` and set `BETTER_AUTH_SECRET` to another independent value. The root service key is injected into both applications by Compose. See [.env.example](.env.example) for provider pairs. Empty pairs disable providers. Never send secrets through chat or commit them.
+
+From the repo root, build the images and run the API stack without the legacy web app.
+
+```sh
+docker compose config --quiet
+docker compose build migrate backend
+docker compose up -d --no-build proxy
+docker compose ps -a
+```
+
+Use http://localhost:3000 for requests and http://localhost:8025 for Mailpit. The two setup jobs should exit with status zero. The proxy routes other paths to the optional frontend. There is no new login or reset UI here. Use [Bruno](bruno/) with its cookie jar and private local variables. Skip Verify MFA for accounts without a second factor. The BAND-11 fixture collection runs separately.
+
+**Existing databases.** Back up first. The local [provisioner](provision.sql) creates roles if absent and transfers the nine legacy Flyway schemas and tables owned by the bootstrap login to bandup_app, which also owns the auth schema. It cannot rotate existing passwords. Use a dedicated local database. For managed deployments provision equivalent grants separately. Spring and auth share bandup_app and must never use the bootstrap credentials.
+
+## HTTP contract
+
+The base path is `/api/auth`. For every POST send JSON, the exact public Origin and cookies. No bearer login token is issued. Spring writes also require the X-XSRF-TOKEN header from the XSRF-TOKEN cookie. Return to the same host for email and OAuth proofs.
+
+| Method and path                                                       | Body or purpose                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST /sign-up/email                                                   | name, email, password. Verify the link in the mailbox within 24 hours                                                                                                                                                                  |
+| POST /send-verification-email                                         | email                                                                                                                                                                                                                                  |
+| POST /sign-in/email                                                   | email, password                                                                                                                                                                                                                        |
+| POST /sign-in/social or /link-social                                  | provider (google, github, facebook). Navigate to the returned url. Linking also needs the current session                                                                                                                              |
+| GET /callback/{provider}                                              | Provider redirect. JSON indicates success, emailVerificationRequired or twoFactorRequired. Without verified provider email, open the new proof link in the initiating browser within 10 minutes                                        |
+| POST /two-factor/verify                                               | code (TOTP or one backup code), with the pending cookie within 5 minutes                                                                                                                                                               |
+| GET /get-session                                                      | Browser session or null. Spring uses the private upstream with disableCookieCache=true and X-Auth-Service                                                                                                                              |
+| POST /sign-out                                                        | Empty JSON object                                                                                                                                                                                                                      |
+| POST /request-password-reset                                          | email. Local test clients extract the token from the reset URL fragment. The future web client must consume and remove the fragment                                                                                                    |
+| POST /reset-password                                                  | token and newPassword within 30 minutes                                                                                                                                                                                                |
+| POST /manage/list                                                     | Empty object. Returns providers, MFA status and session IDs                                                                                                                                                                            |
+| POST /manage/revoke or /manage/revoke-all                             | id for a single session, empty object for all                                                                                                                                                                                          |
+| POST /manage/enroll then /manage/enable                               | Confirm password or use an OAuth-only session less than five minutes old. Scan the returned URI locally, then submit code. Save all ten backup codes privately                                                                         |
+| POST /manage/regenerate                                               | code. Replaces all old backup codes                                                                                                                                                                                                    |
+| POST /manage/disable, /manage/unlink, /manage/password, /manage/email | Supply current password when present, otherwise a recent OAuth session. Include code when MFA is enabled. Unlink needs provider, password needs newPassword and email needs the new email. Confirm both change links within 30 minutes |
+| GET /api/v1/auth/me (Spring, absolute path)                           | Active application UUID and displayName. Invalid session 401, inactive account 403, verification unavailable 503                                                                                                                       |
+
+Better Auth handles provider exchange, state, password hashing, registration, email verification, reset, signed cookies and session validation. The BandUp plugin holds the user row lock across MFA verification, linking and session insertion. It never issues a session or inserts a new link before the challenge succeeds. The explicit route allowlist excludes alternate sign-in and admin endpoints. Recheck SQL and cookie behavior on each library upgrade.
+
+## Provider console redirects
+
+| Provider | Local                                            | Production                                            |
+| -------- | ------------------------------------------------ | ----------------------------------------------------- |
+| Google   | http://localhost:3000/api/auth/callback/google   | https://bandup.dorriss.com/api/auth/callback/google   |
+| Facebook | http://localhost:3000/api/auth/callback/facebook | https://bandup.dorriss.com/api/auth/callback/facebook |
+| GitHub   | http://localhost:3000/api/auth/callback/github   | https://bandup.dorriss.com/api/auth/callback/github   |
+
+Use separate registrations if a console accepts only one redirect. Check consent denial, missing email, verified email, linking and MFA with real provider credentials before release. Mock responses only cover the service logic.
+
+## Verification
+
+Use JDK 25, Node 24, Bun and Docker. Leave ports 3000, 35432, 38080 and 38025 free. The cross-service command creates and removes an isolated Compose project with random credentials, packages the auth image, runs Vitest against a separate database and exercises Caddy, Mailpit, auth and Spring. Only the test override mounts the GitHub network fixture.
+
+```sh
+(cd backend && sh mvnw -B verify)
+cd auth
+bun install --frozen-lockfile
+bun run lint && bun run format:check && bun run typecheck
+bun run test:unit && bun run build
+bun run test:cross
+```
+
+## Production handoff
+
+- Use SOPS. Set APP_URL=https://bandup.dorriss.com in both services, AUTH_UPSTREAM_URL=http://auth:3001 in Spring on a trusted network, shared AUTH_SERVICE_KEY, BETTER_AUTH_DATABASE_URL for bandup_app, BETTER_AUTH_SECRET, EMAIL_FROM and RESEND_API_KEY. Use TLS outside a trusted network. Keep the signing/encryption key stable. The local Compose file forces localhost and Mailpit.
+- Mirror [Caddy](Caddyfile) in core_nginx. Pass cookies and all Set-Cookie headers independently. Strip client service, identity and role headers. Set X-Bandup-Client-Ip from the trusted edge only. Disable URL/query and body logging for auth requests, including upstream errors. Keep port 3001, health checks and internal actions private.
+- Run `bun dist/migrate.js` in the image before rollout. The source equivalent is `bun run db:migrate`. On checksum mismatch stop and inspect auth.migration_history. Never edit an applied migration. Add a new numbered SQL migration. Test restore on an isolated copy before destructive changes. Roll back the runtime only if schema-compatible.
+- Check /healthz for the process and /readyz for migration readiness. Check failed mail delivery and audit writes separately. Notices are best effort. New-device notices compare the user agent with existing sessions. This is a heuristic. Auth removes expired proofs and audit entries older than AUTH_AUDIT_RETENTION_DAYS (default 90) daily.
+- Public signup is enabled. Rate limiting is deliberately deferred. Review abuse protection before exposing this stack publicly. The internal admin command has no HTTP route until BAND-19 supplies a trusted verifier. The sole administrator must retain backup codes. There is no emergency bypass.

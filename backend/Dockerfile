@@ -5,6 +5,7 @@ WORKDIR /build
 COPY --chmod=0755 mvnw mvnw
 COPY .mvn/ .mvn/
 COPY pom.xml pom.xml
+COPY config/ config/
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B dependency:go-offline
 COPY src src/
 RUN --mount=type=cache,target=/root/.m2 ./mvnw -B package -DskipTests \

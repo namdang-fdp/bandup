@@ -1,0 +1,21 @@
+:3000 {
+  header Referrer-Policy no-referrer
+  request_header -X-Auth-Service
+  request_header -X-User-Id
+  request_header -X-Role
+  request_header -X-Bandup-Client-Ip
+  handle /api/auth/* {
+    reverse_proxy auth:3001 {
+      header_up X-Bandup-Client-Ip {remote_host}
+    }
+  }
+  handle /api/v1/* {
+    reverse_proxy backend:8080
+  }
+  handle /internal/* {
+    respond 404
+  }
+  handle {
+    reverse_proxy frontend:3000
+  }
+}

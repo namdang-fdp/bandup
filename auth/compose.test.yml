@@ -1,0 +1,15 @@
+services:
+  auth:
+    env_file: !reset []
+    command: ["bun", "--preload", "/app/github-fixture.ts", "dist/server.js"]
+    volumes:
+      - ./auth/tests/github-fixture.ts:/app/github-fixture.ts:ro
+    environment:
+      BETTER_AUTH_SECRET: ${TEST_AUTH_SECRET}
+      GITHUB_CLIENT_ID: fixture
+      GITHUB_CLIENT_SECRET: ${TEST_AUTH_SECRET}
+  backend:
+    image: eclipse-temurin:25-jre-jammy
+    volumes:
+      - ./backend/target/backend-0.0.1-SNAPSHOT.jar:/app.jar:ro
+    entrypoint: ["java", "-jar", "/app.jar"]

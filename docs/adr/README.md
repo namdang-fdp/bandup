@@ -5,7 +5,7 @@
 | ADR | Phạm vi | Câu cần duyệt |
 |---|---|---|
 | [001](001-modules.md) | Module và schema | BAND-5/6 đã chốt |
-| [002](002-session.md) | Phiên và quyền live | D7 |
+| [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, D7 chờ duyệt |
 | [003](003-jobs.md) | Event và JobRunr | Đã duyệt (BAND-14) |
 | [004](004-exams.md) | Adapter thi | Chính sách điểm |
 | [005](005-ai.md) | AI và chi phí | D1, D3, D4 |

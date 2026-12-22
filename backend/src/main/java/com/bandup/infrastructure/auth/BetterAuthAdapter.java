@@ -1,0 +1,79 @@
+package com.bandup.infrastructure.auth;
+
+import com.bandup.common.security.SessionAuthenticator;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+import tools.jackson.databind.ObjectMapper;
+
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+@Component
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class BetterAuthAdapter {
+    /** subject is null when Better Auth does not accept the session. */
+    public record Result(String subject, String name, String cookie) {}
+
+    RestClient betterAuthClient;
+    ObjectMapper mapper;
+    BetterAuthProperties properties;
+
+    public Result verify(String value) {
+        String key = properties.serviceKey();
+        if (key.isBlank()) throw new IllegalStateException();
+        return betterAuthClient
+                .get()
+                .uri("/api/auth/get-session?disableCookieCache=true")
+                .header("X-Auth-Service", key)
+                .header(HttpHeaders.COOKIE, cookieName() + "=" + value)
+                .exchange((req, res) -> {
+                    if (res.getStatusCode().value() != 200) throw new IllegalStateException();
+                    var json = mapper.readTree(res.getBody());
+                    String cookie =
+                            res.getHeaders().getOrEmpty(HttpHeaders.SET_COOKIE).stream()
+                                    .filter(this::safe)
+                                    .findFirst()
+                                    .orElse(null);
+                    if (json.isNull()) return new Result(null, null, cookie);
+                    var user = json.path("user");
+                    var session = json.path("session");
+                    String id = user.path("id").asString("");
+                    if (!user.path("id").isString()
+                            || id.isBlank()
+                            || !id.equals(session.path("userId").asString(""))
+                            || !user.path("emailVerified").isBoolean())
+                        throw new IllegalStateException();
+                    if (!Instant.parse(session.path("expiresAt").asString()).isAfter(Instant.now())
+                            || !user.path("emailVerified").asBoolean())
+                        return new Result(null, null, null);
+                    return new Result(id, user.path("name").asString(""), cookie);
+                });
+    }
+
+    private String cookieName() {
+        return SessionAuthenticator.cookieName(properties.appUrl());
+    }
+
+    private boolean safe(String header) {
+        if (!header.startsWith(cookieName() + "=")) return false;
+        var parts = header.toLowerCase(Locale.ROOT).split(";\\s*");
+        var attributes = Arrays.asList(parts).subList(1, parts.length);
+        return parts[0].matches("[a-z._-]+=[a-z0-9%._~+/=-]*")
+                && attributes.containsAll(List.of("httponly", "path=/", "samesite=lax"))
+                && (!properties.appUrl().startsWith("https://") || attributes.contains("secure"))
+                && attributes.stream()
+                        .allMatch(a ->
+                                a.matches(
+                                        "httponly|path=/|samesite=lax|secure|max-age=-?[0-9]+|expires=[a-z0-9, :_-]+"));
+    }
+}

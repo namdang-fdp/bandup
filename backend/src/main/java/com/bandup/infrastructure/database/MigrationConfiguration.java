@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import org.springframework.beans.factory.InitializingBean;
+import org.springframework.boot.jpa.autoconfigure.EntityManagerFactoryDependsOnPostProcessor;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
@@ -20,6 +22,12 @@ import javax.sql.DataSource;
 class MigrationConfiguration implements InitializingBean {
     DataSource dataSource;
     Environment environment;
+
+    /** Hibernate validates the mappings, so it has to start after the migrations. */
+    @Bean
+    static EntityManagerFactoryDependsOnPostProcessor migrationsBeforeHibernate() {
+        return new EntityManagerFactoryDependsOnPostProcessor(MigrationConfiguration.class);
+    }
 
     @Override
     public void afterPropertiesSet() {

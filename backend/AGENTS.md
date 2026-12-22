@@ -10,7 +10,7 @@ Call lower layers synchronously via API only. Coordinate peers and upward flows 
 
 - For stateless controllers, service implementations, infrastructure adapters, helpers, event listeners, jobs and policies with injected dependencies, put `@RequiredArgsConstructor` and `@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)` on the class. Declare dependencies without repeating `private final`. Keep explicit constructors when validation or custom initialization is required.
 - Use the same convention on configuration classes when all instance fields are immutable dependencies. Keep field defaults local to each class. Do not enable project-wide defaults in `lombok.config`.
-- Avoid both annotations on JPA entities. Use Java records for DTOs, requests, responses and public events.
+- Do not use `@FieldDefaults` on JPA entities. `@RequiredArgsConstructor` is allowed there for `@NonNull` fields, next to a protected `@NoArgsConstructor` for JPA. Use Java records for DTOs, requests, responses and public events.
 
 ## Formatting and imports
 
