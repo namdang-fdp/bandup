@@ -1,18 +1,18 @@
 # BAND-36 — Đăng nhập, bảo mật và hồ sơ học trên web
 
-**Dự thảo để owner duyệt · 22/12/2026** · [Kaneo BAND-36](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/hpaip3ljk6pe8i1bguv0zdxc) · [Kế hoạch và cách kiểm thử](../plans/2026-12-22-band-36-identity-screens.md)
+**Owner đã duyệt Q1–Q3 và cho làm UI trước · 22/12/2026** · [Kaneo BAND-36](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/hpaip3ljk6pe8i1bguv0zdxc) · [Kế hoạch và cách kiểm thử](../plans/2026-12-22-band-36-identity-screens.md)
 
 Người học có thể tạo tài khoản, đăng nhập, lấy lại quyền truy cập, bảo vệ tài khoản và sửa hồ sơ bằng tiếng Việt hoặc tiếng Anh. Một phiên bị thu hồi phải mất quyền ở lần gọi tiếp theo, kể cả khi trang cũ vẫn đang mở.
 
-## Phạm vi cần duyệt
+## Phạm vi đã duyệt
 
 Đã đối chiếu hai comment và quan hệ chặn trên Kaneo ngày 22/12. [BAND-38](https://github.com/namdang-fdp/bandup/pull/20) đã đưa design vào Git và xoá màn v1. Dựng mới theo [cấu trúc frontend](../../../frontend/README.md). Owner đã chốt tự dựng phần thiếu theo design system và chỉ cho đăng nhập bằng Google, Facebook ngoài email. Không thêm Microsoft hay nút GitHub. Giữ khả năng tương thích của service auth với client cũ.
 
-[BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda) còn chặn triển khai. Chờ owner duyệt spec và BAND-18 hoàn tất trước khi code. Dùng lại proxy, kiểu OpenAPI, xử lý lỗi, locale và API hồ sơ của task đó. Không chốt thay các phần Proposed trong [ADR-007](../../adr/007-locale.md) và [ADR-011](../../adr/011-web.md).
+[BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda) còn chặn phần nối API. Owner cho triển khai giao diện ngay. Bản xem thử chỉ chạy ở môi trường development, dùng dữ liệu minh hoạ trong bộ nhớ, không gửi thông tin, tạo phiên hoặc cấp quyền. Tắt các trang này ở production cho tới khi tích hợp guard và API thật. Sau BAND-18, thay dữ liệu minh hoạ bằng tích hợp thật rồi nghiệm thu qua proxy. Dùng lại proxy, kiểu OpenAPI, xử lý lỗi, locale và API hồ sơ của task đó. Không chốt thay các phần Proposed trong [ADR-007](../../adr/007-locale.md) và [ADR-011](../../adr/011-web.md).
 
-| Quyết định | Đề xuất để owner duyệt | Lý do |
+| Quyết định | Owner duyệt ngày 22/12/2026 | Lý do |
 |---|---|---|
-| Q1. Chín nhóm màn và menu trong [bảng đối chiếu](../../../design/coverage.md) | Nhận cả chín, gồm admin tối thiểu và menu. Admin chỉ liệt kê, phân trang, cấp/gỡ role. Có thể tách riêng mục 9 nếu owner muốn giới hạn ở người học | Comment đầu liệt kê dưới dạng đề xuất. [BAND-19, Q4](2026-12-22-band-19-identity-rbac-design.md) đã chốt API tối thiểu. Chưa có tìm kiếm toàn danh sách |
+| Q1. Chín nhóm màn và menu trong [bảng đối chiếu](../../../design/coverage.md) | Nhận cả chín, gồm admin tối thiểu và menu. Admin chỉ liệt kê, phân trang, cấp/gỡ role. | Comment đầu liệt kê dưới dạng đề xuất. [BAND-19, Q4](2026-12-22-band-19-identity-rbac-design.md) đã chốt API tối thiểu. Chưa có tìm kiếm toàn danh sách |
 | Q2. Sau đăng ký | Hai bước Tài khoản → Mục tiêu. Xác minh và đăng nhập trước khi lưu mục tiêu. Đích mặc định là `/account`, hiện lời mời đặt mục tiêu khi chưa có, cho bỏ qua và sửa lại sau | Không có cờ lần đầu. Chưa có API thói quen, lịch nhắc, nhập điểm cũ hay bài xếp lớp. Hoãn [bước 3](../../../design/screens/OnboardingHabit.dc.html) và nhập từ đến module tương ứng |
 | Q3. Link trong thư và OAuth | Giữ `/reset-password#<token>`. Với các GET xác nhận và callback, auth chuyển trình duyệt về trang kết quả cùng origin bằng 303, giữ JSON cho client API | Link mở trực tiếp được, không buộc Bruno và test hiện tại đọc HTML. Thay đổi giới hạn ở cách trả kết quả sau khi auth kiểm chứng |
 
@@ -20,7 +20,7 @@ Các phần để lại cho task khác gồm PRO/billing (BAND-23), avatar tải
 
 ## Màn hình và hành vi
 
-URL dưới đây là đề xuất. Dùng route group `(auth)` cho trang công khai và `(workspace)` cho trang cần phiên. Hai tab hồ sơ và bảo mật dùng chung khung tài khoản. Từ trang gốc có đường vào đăng nhập hoặc tài khoản, không cần dựng cả trang giới thiệu.
+Dùng các URL dưới đây. Dùng route group `(auth)` cho trang công khai và `(workspace)` cho trang cần phiên. Hai tab hồ sơ và bảo mật dùng chung khung tài khoản. Từ trang gốc có đường vào đăng nhập hoặc tài khoản, không cần dựng cả trang giới thiệu.
 
 | # | Đường dẫn và mẫu | Người dùng thấy và làm được gì |
 |---|---|---|

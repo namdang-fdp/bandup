@@ -1,12 +1,18 @@
 # BAND-36 — Kế hoạch triển khai màn hình tài khoản
 
-**Dự thảo đi kèm [spec cần duyệt](../specs/2026-12-22-band-36-identity-screens-design.md) · 22/12/2026** · [Kaneo BAND-36](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/hpaip3ljk6pe8i1bguv0zdxc)
+**Owner đã duyệt Q1–Q3 trong [spec](../specs/2026-12-22-band-36-identity-screens-design.md) · 22/12/2026** · [Kaneo BAND-36](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/hpaip3ljk6pe8i1bguv0zdxc)
 
 Một nhánh `feature/band-36-identity-screens`, một PR trên fork. Các số dưới đây chỉ thứ tự làm và cách kiểm, trạng thái công việc theo Kaneo. Đường dẫn tính từ gốc repo.
 
-## Trước khi code
+## Hai đợt triển khai đã duyệt
 
-1. Đọc lại comment và blockers của BAND-36. Đợi owner duyệt Q1–Q3 và [BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda) xong. Đồng bộ nhánh sau merge, rà thay đổi so với `55924db` (BAND-38), nhất là route, client, SSR, cookie, xử lý lỗi và test smoke. Nếu Q1 thu hẹp, bỏ bước 12 và hàng I9.
+**Đợt 1 · Giao diện trước.** Không chờ BAND-18. Dựng phần hiển thị và tương tác của bước 2–12, gồm cả admin. Dùng dữ liệu mẫu trong bộ nhớ, đánh dấu rõ chế độ xem thử. Chỉ mở khi chạy dev. Dùng bộ chuỗi vi/en tạm trong phạm vi tính năng. Không tạo phiên, gửi email, nhận token thật hay gọi API. Kiểm form, các trạng thái, điều hướng, bàn phím, desktop/mobile và bảo đảm production không phục vụ bản thử.
+
+**Đợt 2 · Tích hợp sau BAND-18.** Làm bước 1, sau đó nối lần lượt các luồng đã dựng trong bước 2–12. Thay dữ liệu tạm và bộ chuỗi bằng hook và i18n thật. Thay cổng chặn development bằng kiểm tra phiên và quyền ở server trước khi mở route. Chạy đủ các mốc A–C và ma trận nghiệm thu. Kết quả xem thử không thay cho bằng chứng tích hợp.
+
+## Trước khi nối API
+
+1. Đọc lại comment và blockers của BAND-36. Đợi [BAND-18](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/ebbf6pmgx0pytplcvs75ifda) xong. Đồng bộ nhánh sau merge, rà thay đổi so với `55924db` (BAND-38), nhất là route, client, SSR, cookie, xử lý lỗi và test smoke.
 2. Kiểm đường dẫn cùng origin tới Next, auth và Spring theo hướng dẫn mới của BAND-18. Proxy của worktree là `http://localhost:33604`, Mailpit `http://localhost:33602`. Chỉ dùng `(cd frontend && bun run dev -p 33605)` làm upstream dev khi proxy đã trỏ đúng. [Caddy hiện tại](../../../auth/Caddyfile) trỏ đến container `frontend:3000`. Không nghiệm thu bằng cách mở trực tiếp cổng dev.
 3. Dùng hai browser context độc lập, tài khoản thử và mailbox riêng. Kiểm các callback đã đăng ký cho Google và Facebook trên origin test. Cấu hình provider local còn trống khi lập kế hoạch. Không đưa khoá vào frontend, tài liệu hay log. Nếu chưa có môi trường OAuth thật, vẫn kiểm được callback bằng fixture cách ly. Ghi rõ phần chưa xác minh và để mở ca OAuth thật.
 4. Theo [frontend/README](../../../frontend/README.md), giữ page mỏng ở `frontend/src/app`. Đề xuất đặt auth, hồ sơ và quản trị người dùng trong `src/features/{auth,profile,admin-users}`. Đưa logic đặc thù vào `api/`, `components/`, `hooks/`, `schemas/` khi cần. Trang ghép các feature qua giao diện công khai. Không để component chung import feature.
@@ -44,7 +50,7 @@ Trong từng bước, viết test hành vi trước, thêm chuỗi vi/en cùng U
 | 9. Quản lý yếu tố và mật khẩu | Sau 8, form xác minh lại, cấp lại mã, tắt 2FA, đặt/đổi mật khẩu. Làm mới trạng thái bảo mật và quyền sau thao tác | Mã cũ bị vô hiệu, phiên khác mất quyền khi xoay mã hoặc đổi mật khẩu. Sai mật khẩu xác minh không đẩy người dùng ra khỏi phiên hợp lệ |
 | 10. Đổi email | Sau 1, 4 và 9, form email mới, mở rộng trang kết quả thư cho `completed` | Thử hai thứ tự xác nhận. Thư thứ nhất chưa đổi email. Sau thư thứ hai, mọi phiên cũ mất quyền. Link lặp, hết hạn và tài khoản còn liên kết OAuth có thông báo phù hợp |
 | 11. OAuth | Sau 1, 4, 7 và 8, gắn nút trên đăng nhập, đăng ký, bảo mật và hoàn thiện callback. Dùng chung trạng thái chờ thư, 2FA và lỗi. Thêm fixture riêng cho Google/Facebook nếu cần | Kiểm từng provider, gồm huỷ, thiếu email, email chưa được xác nhận, khác trình duyệt, 2FA, link/unlink, bảo vệ phương thức cuối và yêu cầu đăng nhập OAuth gần đây. Phân biệt kiểm thử thật với fixture GitHub sẵn có |
-| 12. Admin theo Q1 | Sau 3 và 8, thêm `(workspace)/admin/users`, kiểm quyền phía server, API danh sách, bảng và dialog trong `features/admin-users`. Dùng [hợp đồng hiện có](../../../backend/src/main/java/com/bandup/modules/identity/controller/AdminUserController.java) | Kiểm trực tiếp URL, HTML và API ở cả bốn trạng thái adminAccess. Test phân trang, danh sách rỗng, cấp/gỡ, tự sửa, mất quyền giữa lúc mở dialog, 403/404/409. Người học không mất phiên |
+| 12. Admin đã duyệt theo Q1 | Sau 3 và 8, thêm `(workspace)/admin/users`, kiểm quyền phía server, API danh sách, bảng và dialog trong `features/admin-users`. Dùng [hợp đồng hiện có](../../../backend/src/main/java/com/bandup/modules/identity/controller/AdminUserController.java) | Kiểm trực tiếp URL, HTML và API ở cả bốn trạng thái adminAccess. Test phân trang, danh sách rỗng, cấp/gỡ, tự sửa, mất quyền giữa lúc mở dialog, 403/404/409. Người học không mất phiên |
 
 **Mốc C.** Chạy lại ma trận dưới đây trên bản build qua proxy. Không sửa Spring, schema, chính sách cấp phiên hoặc proxy để né lỗi kiểm thử. Nếu phát hiện lệch hợp đồng, ghi rõ bằng chứng và cập nhật spec trước khi đổi ranh giới.
 
