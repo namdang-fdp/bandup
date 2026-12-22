@@ -15,7 +15,7 @@ docker compose up -d --no-build proxy
 docker compose ps -a
 ```
 
-Use http://localhost:3000 for requests and http://localhost:8025 for Mailpit. The two setup jobs should exit with status zero. The proxy routes other paths to the optional frontend. There is no new login or reset UI here. Use [Bruno](bruno/) with its cookie jar and private local variables. Skip Verify MFA for accounts without a second factor. The BAND-11 fixture collection runs separately.
+Use http://localhost:3000 for requests and http://localhost:8025 for Mailpit. To run several checkouts at once, give each its own `COMPOSE_PROJECT_NAME`, `PG_VOL`, `REDIS_VOL`, `AUTH_IMAGE_TAG`, `BACKEND_TAG`, `POSTGRES_PORT`, `REDIS_PORT`, `MAILPIT_PORT`, `BACKEND_PORT` and `PROXY_PORT` in the root `.env`. `PROXY_PORT` also sets `APP_URL`. Browsers share localhost cookies across ports, so use a separate browser profile per checkout. The two setup jobs should exit with status zero. The proxy routes other paths to the optional frontend. There is no new login or reset UI here. Use [Bruno](bruno/) with its cookie jar and private local variables. Skip Verify MFA for accounts without a second factor. The BAND-11 fixture collection runs separately.
 
 **Existing databases.** Back up first. The local [provisioner](provision.sql) creates roles if absent and transfers the nine legacy Flyway schemas and tables owned by the bootstrap login to bandup_app, which also owns the auth schema. It cannot rotate existing passwords. Use a dedicated local database. For managed deployments provision equivalent grants separately. Spring and auth share bandup_app and must never use the bootstrap credentials.
 
@@ -56,7 +56,7 @@ Use separate registrations if a console accepts only one redirect. Check consent
 
 ## Verification
 
-Use JDK 25, Node 24, Bun and Docker. Leave ports 3000, 35432, 38080 and 38025 free. The cross-service command creates and removes an isolated Compose project with random credentials, packages the auth image, runs Vitest against a separate database and exercises Caddy, Mailpit, auth and Spring. Only the test override mounts the GitHub network fixture.
+Use JDK 25, Node 24, Bun and Docker. The cross-service command picks free ports, creates and removes an isolated Compose project with random credentials, packages the auth image, runs Vitest against a separate database and exercises Caddy, Mailpit, auth and Spring. Only the test override mounts the GitHub network fixture.
 
 ```sh
 (cd backend && sh mvnw -B verify)
