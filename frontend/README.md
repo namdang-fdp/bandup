@@ -6,10 +6,19 @@ Next.js 16 app. The v1 IELTS screens were removed in BAND-38; use
 
 ## Run locally
 
+Fill the root `.env` as in the [auth README](../auth/README.md), then from the
+repo root:
+
 ```bash
-bun install
-bun run dev -p 3000
+(cd frontend && bun install)
+docker compose build migrate backend
+docker compose -f compose.yml -f compose.dev.yml up -d --no-build proxy frontend
 ```
+
+Open http://localhost:3000, or your `PROXY_PORT`. The dev server runs in Compose
+behind the proxy and reloads on save. Do not open the dev server directly: Spring
+and auth reject writes from any other origin. Set
+`COMPOSE_FILE=compose.yml:compose.dev.yml` in `.env` to drop the `-f` flags.
 
 ## Structure
 
@@ -22,7 +31,8 @@ Create a folder when it gets its first file.
 | `src/features/<domain>/` | Product code: `api/`, `components/`, `hooks/`, `schemas/`, `utils/`                        |
 | `src/components/ui/`     | shadcn primitives                                                                          |
 | `src/components/`        | Shared UI that knows no feature                                                            |
-| `src/lib/api/`           | The Axios client. Only Spring calls go through it                                          |
+| `src/lib/api/`           | The Axios client for Spring, `ApiError` and the generated types                            |
+| `src/i18n/`, `messages/` | Locale cookie and the Vietnamese and English text                                          |
 | `src/lib/stores/`        | Zustand stores shared across features                                                      |
 | `src/lib/`               | Other infrastructure: hooks, sanitizing, helpers                                           |
 | `src/providers/`         | App-wide React context                                                                     |
@@ -34,6 +44,24 @@ Create a folder when it gets its first file.
 - TanStack Query owns server data, React Hook Form and Zod own forms, Zustand
   holds only client state. Do not copy server data into a store.
 - Icons come from `lucide-react`.
+
+## Calling the API
+
+- `src/lib/api/schema.d.ts` is generated. After `backend/openapi.json` changes, run
+  `bun run api:types`. CI fails when the two disagree.
+- Every failure is an `ApiError` with a `code`. Show it with `useErrorMessage()`.
+  Use `toApiError(status, body, retryAfter)` for calls to the auth service.
+- A 401 sets the session query to `null` and drops loaded data. Reads are retried
+  only when the server is unreachable, writes never.
+
+## Languages
+
+- All text goes in `messages/vi.json` and `messages/en.json` with the same keys.
+  Each Spring error code needs an `errors.<CODE>` text.
+- The server reads only the `NEXT_LOCALE` cookie. `LocaleSync` makes the cookie
+  follow the profile of a signed-in user.
+- Call `router.refresh()` after sign-in and sign-out. Sign-out must also call
+  `writeLocaleCookie(null)`, so a shared computer forgets the choice.
 
 ## Checks
 
