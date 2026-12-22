@@ -35,8 +35,8 @@ const db = new pg.Pool({
 });
 const origin = "http://localhost:" + process.env.PROXY_PORT;
 const mail = "http://localhost:" + process.env.MAILPIT_PORT + "/api/v1/";
-const email = randomUUID() + "@example.test";
 const password = randomUUID();
+const adminEmail = z.email().parse(process.env.INITIAL_ADMIN_EMAIL);
 const path = "/api/v1/auth/me";
 function request(url: string, body?: object, cookie = "") {
   return fetch(origin + url, {
@@ -60,9 +60,20 @@ async function waitFor(check: () => Promise<boolean>) {
   }
   throw Error("Service did not become ready");
 }
-async function signIn() {
-  const login = await request("/api/auth/sign-in/email", { email, password });
+const jar = (res: Response) =>
+  res.headers
+    .getSetCookie()
+    .map((v) => v.split(";")[0])
+    .join("; ");
+async function signIn(email: string, backupCode?: string) {
+  let login = await request("/api/auth/sign-in/email", { email, password });
   assert.equal(login.status, 200, "password login");
+  if (backupCode)
+    login = await request(
+      "/api/auth/two-factor/verify",
+      { code: backupCode },
+      jar(login),
+    );
   const cookie = login.headers
     .getSetCookie()
     .find((v) => v.startsWith("bandup.session_token="));
@@ -72,8 +83,7 @@ async function signIn() {
   );
   return cookie!.split(";")[0];
 }
-try {
-  await waitFor(async () => (await request(path)).status === 401);
+async function signUp(email: string) {
   assert.equal(
     (
       await request("/api/auth/sign-up/email", {
@@ -98,16 +108,59 @@ try {
   const route = url!.slice(origin.length);
   assert.equal((await request(route)).status, 200, "verify");
   assert.equal((await request(route)).status, 400, "replay");
-  const cookie = await signIn();
+}
+async function enrollMfa(cookie: string, proof: object) {
+  const enrollment = await request("/api/auth/manage/enroll", proof, cookie);
+  assert.equal(enrollment.status, 200, "MFA enrollment");
+  const uri = new URL(((await enrollment.json()) as { uri: string }).uri);
+  const code = await createOTP(
+    base32.decode(uri.searchParams.get("secret")!),
+  ).totp();
+  const enabled = await request("/api/auth/manage/enable", { code }, cookie);
+  assert.equal(enabled.status, 200, "MFA confirmation");
+  return ((await enabled.json()) as { backupCodes: string[] }).backupCodes;
+}
+// Writes to Spring echo the CSRF cookie that a plain GET hands out.
+async function put(url: string, body: object, cookie: string) {
+  const token = jar(await request("/api/v1/profile", undefined, cookie)).match(
+    /XSRF-TOKEN=([^;]+)/,
+  )?.[1];
+  assert(token, "CSRF cookie on GET");
+  return fetch(origin + url, {
+    method: "PUT",
+    body: JSON.stringify(body),
+    headers: {
+      cookie: cookie + "; XSRF-TOKEN=" + token,
+      origin,
+      "Content-Type": "application/json",
+      "X-XSRF-TOKEN": token,
+    },
+  });
+}
+async function data<T>(url: string, cookie: string) {
+  const res = await request(url, undefined, cookie);
+  assert.equal(res.status, 200, url);
+  return ((await res.json()) as { data: T }).data;
+}
+async function adminState(cookie: string) {
+  const { adminAccess } = await data<{ adminAccess: string }>(path, cookie);
+  const list = await request("/api/v1/admin/users", undefined, cookie);
+  return adminAccess + " " + list.status;
+}
+try {
+  await waitFor(async () => (await request(path)).status === 401);
+  const email = randomUUID() + "@example.test";
+  await signUp(email);
+  const cookie = await signIn(email);
   const both = await Promise.all(
     [1, 2].map(() => request(path, undefined, cookie)),
   );
   for (const r of both) assert.equal(r.status, 200, "Spring session adapter");
-  const data = (await both[0].json()) as { data: { id: string } };
-  assert.deepEqual(await both[1].json(), data);
+  const me = (await both[0].json()) as { data: { id: string } };
+  assert.deepEqual(await both[1].json(), me);
   const user = (
     await db.query("select auth_user_id from identity.app_user where id=$1", [
-      data.data.id,
+      me.data.id,
     ])
   ).rows[0].auth_user_id;
   await db.query(
@@ -147,7 +200,7 @@ try {
   );
   assert.equal((await request("/api/auth/sign-out", {}, cookie)).status, 200);
   assert.equal((await request(path, undefined, cookie)).status, 401);
-  const second = await signIn();
+  const second = await signIn(email);
   await db.query(
     'update auth.session set "expiresAt"=now()-interval \'1 second\' where "userId"=$1',
     [user],
@@ -156,11 +209,6 @@ try {
   console.log(
     "Passed: spoofed headers, signup, Mailpit verification, concurrent /me, renewal, suspension, outage/recovery, logout, expiry",
   );
-  const jar = (res: Response) =>
-    res.headers
-      .getSetCookie()
-      .map((v) => v.split(";")[0])
-      .join("; ");
   async function github() {
     const start = await request("/api/auth/sign-in/social", {
       provider: "github",
@@ -178,15 +226,7 @@ try {
     return jar(callback);
   }
   const first = await github();
-  const enrollment = await request("/api/auth/manage/enroll", {}, first);
-  assert.equal(enrollment.status, 200, "OAuth-only enrollment");
-  const uri = new URL(((await enrollment.json()) as { uri: string }).uri);
-  const code = await createOTP(
-    base32.decode(uri.searchParams.get("secret")!),
-  ).totp();
-  const enabled = await request("/api/auth/manage/enable", { code }, first);
-  assert.equal(enabled.status, 200, "OAuth-only confirmation");
-  const { backupCodes } = (await enabled.json()) as { backupCodes: string[] };
+  const backupCodes = await enrollMfa(first, {});
   const pending = await github();
   assert(pending.includes("pending=") && !pending.includes("session_token="));
   assert.equal((await request(path, undefined, pending)).status, 401);
@@ -199,6 +239,47 @@ try {
   console.log(
     "Passed: OAuth-only MFA through Caddy and Spring, one-time backup code",
   );
+  const learner = randomUUID() + "@example.test";
+  await signUp(learner);
+  const laptop = await signIn(learner);
+  const phone = await signIn(learner);
+  type Profile = { uiLocale: string | null };
+  assert.equal(
+    (await data<Profile>("/api/v1/profile", phone)).uiLocale,
+    null,
+    "no locale chosen yet",
+  );
+  const saved = await put(
+    "/api/v1/profile/ui-locale",
+    { uiLocale: "en" },
+    laptop,
+  );
+  assert.equal(saved.status, 200, "locale change");
+  assert.equal(
+    (await data<Profile>("/api/v1/profile", phone)).uiLocale,
+    "en",
+    "locale follows the user to another device",
+  );
+  assert.equal(await adminState(phone), "NONE 403");
+  console.log("Passed: UI locale across devices, learner kept out of admin");
+
+  await signUp(adminEmail);
+  const owner = await signIn(adminEmail);
+  assert.equal(await adminState(owner), "MFA_REQUIRED 403");
+  const codes = await enrollMfa(owner, { password });
+  assert.equal(await adminState(owner), "GRANTED 200");
+  await db.query(
+    `update auth.session set "createdAt"=now()-interval '13 hours'
+     where "userId"=(select id from auth."user" where email=$1)`,
+    [adminEmail],
+  );
+  assert.equal(await adminState(owner), "REAUTH_REQUIRED 403");
+  await data("/api/v1/profile", owner);
+  assert.equal(
+    await adminState(await signIn(adminEmail, codes[0])),
+    "GRANTED 200",
+  );
+  console.log("Passed: admin bootstrap, MFA requirement and 12 hour limit");
 } finally {
   await db.end();
 }
