@@ -115,7 +115,7 @@ Bản đồ là danh sách:
 - Gộp hình theo từng khu, khu ngoài tầm nhìn không vẽ.
 - Bóng đổ chỉ phủ quanh người chơi và vẽ lại khi đi sang vùng mới, vì spike chỉ phủ 26.
 - Mục tiêu: từ 50 fps ở 1920x1080 trên máy owner, đo ở đầu hẻm, ngã ba, sân giếng, trong quán. Spike đo được 44 đến 58 ở các lần khác nhau, lúc máy đang bận khác nhau. Đo lại spike trong cùng điều kiện trước, lấy đó làm mốc.
-- Mã nét: mỗi món có một số riêng để vẽ viền, tối đa 2.000. Hẻm của spike đã dùng 1.153, nên hẻm mới cần cách cấp số khác để hai món cạnh nhau không trùng số và mất viền.
+- Mã nét: mỗi món có một số riêng để vẽ viền. Spike chỉ dùng được tới khoảng 2.000 và hẻm của nó đã dùng 1.153. BAND-41 nâng trần lên hơn 4 triệu, nên hẻm mới cứ cấp số tăng dần ([thiết kế nền 3D](2026-12-22-band-41-town-engine-design.md)).
 - Máy yếu: tự giảm độ phân giải khi khung hình tụt.
 - Máy không chạy được WebGL 2: hiện lời báo rõ, không để trang trắng.
 

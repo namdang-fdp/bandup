@@ -145,6 +145,25 @@ Chỉ để thử: viền giữa hai món, bóng đổ, đèn ban đêm, chữ c
 
 **Cần owner tự thử:** khoá chuột thật và nghe bằng tai. Trình duyệt điều khiển tự động không làm được hai việc này.
 
+## Kết quả
+
+Đo ngày 2026-12-22 trên máy owner, bản build thật, cửa sổ 1918x1012 (vẽ ở 2397x1265).
+
+**Cùng con hẻm của spike, buổi trưa, đo xen kẽ ba lần** ([ảnh so sánh](2026-12-22-band-41-compare.jpg), trên là spike, dưới là nền mới):
+
+| | GPU mỗi khung (trung vị) | fps (trần 60) |
+|---|---|---|
+| Spike | 16,6 / 17,2 / 17,6 ms | 53 / 50 / 46 |
+| Nền mới | 7,1 / 7,0 / 7,1 ms | 60 / 60 / 60 |
+
+Hẻm nạp tạm để đo, không commit. Hai bên đều bỏ quán, Maggie, quạt, cánh hoa và vệt đèn.
+
+- **Sân thử:** 59–60 fps ở cả bốn buổi, GPU 5,3–5,8 ms.
+- **Ra vào 18 lần:** bộ lắng nghe 156 trước và 156 sau, 18 âm thanh đều `closed`, 18 bộ vẽ đều `lost`, chuột không khoá.
+- **Trang chủ:** JavaScript 244.171 byte trước, 244.589 sau (nén). 418 byte này do Next chia lại các gói dùng chung khi có thêm một trang, không có code 3D. HTML thêm 430 byte vì chữ mới.
+- **Giả lập điện thoại:** hiện lời báo, không tải gói 3D.
+- **Chưa kiểm được:** khoá chuột thật và nghe bằng tai. Trình duyệt tự động từ chối khoá chuột, ở spike cũng vậy.
+
 ## Rủi ro và giới hạn
 
 - fps trên máy owner dao động theo việc máy đang bận, nên báo cáo dùng thời gian GPU đo xen kẽ, fps chỉ để tham khảo.
