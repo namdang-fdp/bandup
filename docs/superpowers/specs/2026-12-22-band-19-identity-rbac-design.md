@@ -25,7 +25,7 @@ Plan viết theo cột "Đề xuất". Cột cuối là phần plan phải sửa
 | Q4 | Màn admin tối thiểu gồm gì | Danh sách user, cấp/gỡ role | Bỏ cấp/gỡ thì phải thêm người duyệt đề bằng SQL. Bỏ Task 5 |
 | Q5 | Khóa/mở khóa tài khoản, reset 2FA hộ người khác. Code auth ghi là chờ BAND-19, mô tả Kaneo thì không nhắc | Tách task riêng. Cần thêm luồng xác thực lại 2FA giữa Spring và auth, chưa cần khi mới có hai người dùng | Thêm giao thức xác thực lại vào spec trước khi code |
 | Q6 | Người duyệt đề có được xuất bản không? Seed dev chỉ cho duyệt, [thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) ghi "có quyền xuất bản mà không cần quyền admin" | Theo thiết kế v2: có cả `content:review` và `content:publish` | Bỏ một dòng trong migration ở Task 1 |
-| Q7 | [ADR-007](../../adr/007-locale.md) (F1) còn Proposed | Duyệt riêng ý "`ui_locale` trong hồ sơ là chuẩn, tách khỏi `explanation_locale`". Phần cookie và SSR để BAND-18 | Chờ duyệt cả ADR trước Task 3 |
+| Q7 | [ADR-007](../../adr/007-locale.md) (F1) còn Proposed | Duyệt riêng ý "`ui_locale` trong hồ sơ là chuẩn, tách khỏi `explanation_locale`". Trả `null` khi chưa chọn, để khách đã chọn `en` không bị đổi về `vi` ở lần đăng nhập đầu. Phần cookie và SSR để BAND-18 | Chờ duyệt cả ADR trước Task 3 |
 
 Không mở lại các điểm đã duyệt ở [BAND-13](2026-12-21-band-13-better-auth-session-design.md): 12 giờ tính từ lúc đăng nhập, production bắt buộc 2FA cho admin, `INITIAL_ADMIN_EMAIL` chỉ cấp một lần, service auth không quyết role.
 
@@ -85,7 +85,7 @@ Hồ sơ không nhận ID user ở URL lẫn body, nên không có đường đ�
 | `uiLocale`, `explanationLocale` | `vi` hoặc `en` |
 | `timezone` | Mã vùng IANA như `Asia/Ho_Chi_Minh` |
 
-Mặc định: `vi`, `vi`, `Asia/Ho_Chi_Minh`, các trường còn lại trống. Sai định dạng trả 400 `INVALID_REQUEST`. Mục tiêu không khớp kỳ thi hoặc múi giờ lạ trả 400 `INVALID_PROFILE`, kèm tên trường trong `details.field`. Identity tự kiểm trình độ mục tiêu, vì tầng nền không được gọi ngược lên adapter kỳ thi của content.
+Khi chưa có hồ sơ: `explanationLocale` là `vi`, `timezone` là `Asia/Ho_Chi_Minh`, các trường còn lại `null`. `uiLocale` là `null` cho đến khi user chọn, lúc đó client giữ ngôn ngữ trong cookie và lưu lên hồ sơ. Sai định dạng trả 400 `INVALID_REQUEST`. Mục tiêu không khớp kỳ thi hoặc múi giờ lạ trả 400 `INVALID_PROFILE`, kèm tên trường trong `details.field`. Identity tự kiểm trình độ mục tiêu, vì tầng nền không được gọi ngược lên adapter kỳ thi của content.
 
 ## Role và quyền
 
@@ -117,7 +117,7 @@ Biến này để trống thì tính năng tắt.
 Thêm `identity/V2__reference_data_and_optional_target.sql`, giữ nguyên 63 bảng:
 
 - Hai role, ba permission và liên kết, dùng lại UUID của seed dev với `ON CONFLICT DO NOTHING`.
-- `learner_profile`: bỏ NOT NULL ở `target_exam`, `target_level`, thêm CHECK hai cột cùng trống hoặc cùng có.
+- `learner_profile`: bỏ NOT NULL ở `target_exam`, `target_level`, `ui_locale`, thêm CHECK hai cột mục tiêu cùng trống hoặc cùng có.
 - `role`: thêm `bootstrapped_at timestamptz`.
 
 > [!WARNING]

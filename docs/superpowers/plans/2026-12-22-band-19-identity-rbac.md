@@ -44,7 +44,7 @@ Trong plan, `J` là `backend/src/main/java/com/bandup`, `T` là `backend/src/tes
 
 - [ ] **Step 1: Sửa test trước**
   - `BaselineSchemaTest`: đổi `everySchemaRecordedItsV1` thành `everySchemaRecordedItsMigrations`, identity có version `1`, `2`, các schema khác chỉ `1`. Giữ kiểm đếm 63 bảng.
-  - `DevSeedTest`: số role là 2 khi có hoặc không có seed. `seedHistoryNeverMixes…` mong 2 version cho identity.
+  - `DevSeedTest`: V2 làm số role luôn là 2, nên mọi chỗ dùng `identity.role` để nhận biết seed chuyển sang `identity.app_user` (0 khi không seed, 2 khi có). `seedHistoryNeverMixes…` mong 2 version cho identity.
   - Test mới `adminAndReviewerPermissions`: ADMIN có đúng ba permission, CONTENT_REVIEWER có đúng `content:publish`, `content:review`.
   - `ConstraintsTest`: hồ sơ có cả hai cột mục tiêu NULL thì lưu được, chỉ một cột NULL thì vi phạm `ck_learner_profile_target_pair`.
 - [ ] **Step 2: Chạy, thấy lỗi.** `cd backend && sh mvnw test -Dtest='BaselineSchemaTest,DevSeedTest,ConstraintsTest'`
@@ -54,6 +54,7 @@ Trong plan, `J` là `backend/src/main/java/com/bandup`, `T` là `backend/src/tes
 ALTER TABLE identity.learner_profile
   ALTER COLUMN target_exam DROP NOT NULL,
   ALTER COLUMN target_level DROP NOT NULL,
+  ALTER COLUMN ui_locale DROP NOT NULL,
   ADD CONSTRAINT ck_learner_profile_target_pair
     CHECK ((target_exam IS NULL) = (target_level IS NULL));
 
@@ -86,7 +87,7 @@ ALTER TABLE identity.role
 - [ ] **Step 2: Chạy `cd auth && bun run test:cross`, thấy test mới lỗi.** Lệnh này cần jar backend, tạo bằng `sh mvnw package -DskipTests` trong `backend/`.
 - [ ] **Step 3: Sửa gateway.** Câu SELECT sẵn có lấy thêm `factor IS NOT NULL AS mfa`. Khi request có service key hợp lệ thì trả `{...session, mfa}`.
 - [ ] **Step 4: Test Spring.** `SessionTest`: upstream giả trả thêm `email`, `createdAt`, `mfa`. `/me` trả đúng `{id, displayName, permissions: [], adminAccess: "NONE"}`, không chứa email. Thiếu một trong ba trường mới thì 503. Cập nhật constructor `Result` ở `ProvisioningTest`.
-- [ ] **Step 5: Sửa Spring.** Adapter coi thiếu hoặc sai kiểu `email`, `createdAt`, `mfa` là phản hồi không hợp lệ. `SessionFilter` đổi `permissions` thành `SimpleGrantedAuthority`. Tạm trả tập rỗng và `NONE`, Task 4 nối quyền thật.
+- [ ] **Step 5: Sửa Spring.** Adapter coi thiếu hoặc sai kiểu `email`, `createdAt`, `mfa` là phản hồi không hợp lệ. `SessionFilter` đổi `permissions` thành `SimpleGrantedAuthority`. `permissions` là tập đã sắp xếp để JSON ổn định. Tạm trả tập rỗng và `NONE`, Task 4 nối quyền thật.
 - [ ] **Step 6: Chạy `sh mvnw test -Dtest='SessionTest,ProvisioningTest'` và lại `test:cross`, PASS. Commit** riêng auth `feat(auth): report MFA state to the backend` và backend `feat(identity): carry permissions in the session principal`
 
 ### Task 3: API hồ sơ
@@ -106,7 +107,7 @@ ALTER TABLE identity.role
   - Test: `ApiClient.send(String method, String path, String cookie, String json)`, tự gắn Origin và cặp XSRF
 
 - [ ] **Step 1: Viết `ProfileTest`** với `@SpringBootTest(RANDOM_PORT)`, `@MockitoBean BetterAuthAdapter` trả user theo cookie:
-  - `defaultsWithoutWriting`: GET trả `vi`, `vi`, `Asia/Ho_Chi_Minh`, mục tiêu null, bảng vẫn 0 dòng.
+  - `defaultsWithoutWriting`: GET trả `explanationLocale` `vi`, `timezone` `Asia/Ho_Chi_Minh`, `uiLocale` và mục tiêu null, bảng vẫn 0 dòng. PUT hồ sơ khi chưa chọn ngôn ngữ vẫn giữ `uiLocale` null.
   - `localeChangeSurvivesStaleForm`: PUT ui-locale `en`, rồi PUT hồ sơ, GET vẫn `en`.
   - `localeBeforeTarget`: đổi ngôn ngữ khi chưa có hồ sơ trả 200, mục tiêu null.
   - `rejectsInvalidValues` (400): VSTEP `C2`, IELTS `6.3`, IELTS `0.5`, chỉ có một trong hai trường mục tiêu, múi giờ `+07:00`, múi giờ `Mars/Base`, tên toàn khoảng trắng, tên 129 ký tự, locale `fr`.
@@ -141,7 +142,7 @@ ALTER TABLE identity.role
   - `reviewerRoleSurvivesRestriction`: user có cả hai role, chưa bật 2FA, vẫn có `content:review`, không có `user:manage`.
   - `suspendedAdminIsRejected`: tài khoản SUSPENDED trùng email admin nhận 403, không được cấp role.
 - [ ] **Step 3: Chạy `sh mvnw test -Dtest='AdminAccess*Test,ProvisioningTest'`, thấy lỗi.**
-- [ ] **Step 4: Viết code.** Policy nhận cấu hình qua constructor `@Value`: `bandup.admin.initial-email` (`${INITIAL_ADMIN_EMAIL:}`), `bandup.admin.mfa-required` (`${ADMIN_MFA_REQUIRED:true}`), `bandup.auth.app-url`. ArchUnit không cho đặt lớp cấu hình trong module. `IdentityServiceImpl` kiểm ACTIVE trước, rồi đọc role, gọi bootstrap nếu email khớp và chưa có ADMIN, luôn đọc lại role sau đó (request song song có thể đã cấp), rồi gộp permission. Bootstrap log ID user, không log email. Thêm hai biến vào Compose và `.env.example`.
+- [ ] **Step 4: Viết code.** Policy nhận cấu hình qua constructor `@Value`: `bandup.admin.initial-email` (`${INITIAL_ADMIN_EMAIL:}`), `bandup.admin.mfa-required` (`${ADMIN_MFA_REQUIRED:true}`), `bandup.auth.app-url`. ArchUnit không cho đặt lớp cấu hình trong module. `Role` và `Permission` không kế thừa `BaseEntity` vì bảng không có `updated_at`. `IdentityServiceImpl` kiểm ACTIVE trước, rồi đọc role, gọi bootstrap nếu email khớp và chưa có ADMIN, luôn đọc lại role sau đó (request song song có thể đã cấp), rồi gộp permission. Bootstrap log ID user, không log email. Thêm hai biến vào Compose và `.env.example`.
 - [ ] **Step 5: Chạy lại Step 3 và `SessionTest`, PASS. Commit** `feat(identity): enforce admin MFA, session age and one-time bootstrap`
 
 ### Task 5: API quản trị role
@@ -172,11 +173,11 @@ ALTER TABLE identity.role
 
 **Files:**
 - Create trong `auth/bruno/`: `Read profile.bru`, `Update profile.bru`, `Update UI locale.bru`, `List users.bru`, `Grant role.bru`, `Revoke role.bru`
-- Modify: `auth/tests/cross.ts`, `auth/tests/stack.sh`, `auth/README.md`, `T/ApiContractTest.java`
+- Modify: `auth/tests/cross.ts`, `auth/tests/stack.sh`, `auth/README.md`, `T/ApiContractTest.java`, `.github/workflows/ci.yml`
 - Modify docs: `docs/adr/002-session.md`, `docs/adr/007-locale.md`, `docs/adr/README.md`, `docs/architecture/target.md`, `docs/architecture/database.md`, `docs/architecture/db/identity.sql`
 
 - [ ] **Step 1: Test hợp đồng.** `ApiContractTest.brunoMatchesOpenApi` đọc `../auth/bruno/*.bru` có `/api/v1/`, đổi `{{x}}` thành `{x}`, kiểm method và path có trong `/v3/api-docs`. Kiểm chiều ngược lại cho mọi path `/api/v1/auth`, `/profile`, `/admin`. Chạy, thấy lỗi vì thiếu file Bruno.
-- [ ] **Step 2: Viết sáu file Bruno.** Theo mẫu `Sign out.bru`, request ghi thêm `X-XSRF-TOKEN: {{xsrf}}`. Chạy lại, PASS. Commit `test(identity): keep Bruno requests in sync with OpenAPI`.
+- [ ] **Step 2: Viết sáu file Bruno.** Theo mẫu `Sign out.bru`, request ghi thêm `X-XSRF-TOKEN: {{xsrf}}`. Trong `ci.yml`, thay đổi ở `auth/bruno/*` cũng bật job backend để test này luôn chạy. Chạy lại, PASS. Commit `test(identity): keep Bruno requests in sync with OpenAPI`.
 - [ ] **Step 3: Mở rộng `cross.ts`.** `stack.sh` tạo `INITIAL_ADMIN_EMAIL` ngẫu nhiên và export. Client lấy cookie XSRF từ một GET thật rồi gửi lại qua header. Các ca:
   - Hai lần đăng nhập của một user: phiên A đổi `en`, phiên B đọc `en`.
   - Người học gọi `/admin/users` nhận 403.
