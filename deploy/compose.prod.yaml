@@ -1,0 +1,73 @@
+# release: run-53 sha-46c83780b87ab876745efbe5f84008f2854666b0
+# The release bot rewrites the line above and every image digest. See README.md.
+
+services:
+  # Service names double as DNS names on the shared network, hence the prefix.
+  bandup-migrate:
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:b1f0e41f3cae279c7355cadabdc5407e47cbafeecd57d7b339c1eea9a8a81546
+    command: ["bun", "dist/migrate.js"]
+    environment:
+      BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
+    networks: [infrastructure]
+    healthcheck:
+      disable: true
+    mem_limit: 256m
+    restart: "no"
+
+  bandup-auth:
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:b1f0e41f3cae279c7355cadabdc5407e47cbafeecd57d7b339c1eea9a8a81546
+    environment:
+      APP_URL: "${APP_URL:?Required}"
+      AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
+      BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Required}"
+      BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
+      EMAIL_FROM: "${EMAIL_FROM:?Required}"
+      RESEND_API_KEY: "${RESEND_API_KEY:?Required}"
+      GOOGLE_CLIENT_ID: "${GOOGLE_CLIENT_ID:-}"
+      GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET:-}"
+      GITHUB_CLIENT_ID: "${GITHUB_CLIENT_ID:-}"
+      GITHUB_CLIENT_SECRET: "${GITHUB_CLIENT_SECRET:-}"
+      FACEBOOK_CLIENT_ID: "${FACEBOOK_CLIENT_ID:-}"
+      FACEBOOK_CLIENT_SECRET: "${FACEBOOK_CLIENT_SECRET:-}"
+    networks: [infrastructure]
+    depends_on:
+      bandup-migrate:
+        condition: service_completed_successfully
+    mem_limit: 256m
+    restart: unless-stopped
+
+  bandup-backend:
+    image: ghcr.io/namdang-fdp/bandup-backend@sha256:1d5d388aae877f13006f6ef28e9f73e031c61073697d7f55024f182fe36b3b81
+    environment:
+      APP_URL: "${APP_URL:?Required}"
+      AUTH_UPSTREAM_URL: http://bandup-auth:3001
+      AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
+      BANDUP_DB_URL: "${BANDUP_DB_URL:?Required}"
+      BANDUP_DB_USER: "${BANDUP_DB_USER:?Required}"
+      BANDUP_DB_PASSWORD: "${BANDUP_DB_PASSWORD:?Required}"
+      INITIAL_ADMIN_EMAIL: "${INITIAL_ADMIN_EMAIL:-}"
+      STORAGE_ENDPOINT: "${STORAGE_ENDPOINT:?Required}"
+      STORAGE_PUBLIC_URL: "${STORAGE_PUBLIC_URL:?Required}"
+      STORAGE_ACCESS_KEY: "${STORAGE_ACCESS_KEY:?Required}"
+      STORAGE_SECRET_KEY: "${STORAGE_SECRET_KEY:?Required}"
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+    networks: [infrastructure]
+    depends_on:
+      bandup-auth:
+        condition: service_healthy
+    mem_limit: 768m
+    restart: unless-stopped
+
+  bandup-frontend:
+    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:333cac50d11cecd1c6f84a2986062ba06445f3a1c11c3b6d7c6c9f279c2e044b
+    networks: [infrastructure]
+    depends_on:
+      bandup-backend:
+        condition: service_healthy
+    mem_limit: 256m
+    restart: unless-stopped
+
+networks:
+  infrastructure:
+    external: true
+    name: "${INFRA_NETWORK:?Required}"

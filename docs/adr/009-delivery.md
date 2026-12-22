@@ -1,6 +1,6 @@
 # ADR-009 — CI trên fork và GitOps qua doco-cd
 
-Proposed · 2026-12-21 · BAND-4
+D2 Accepted · 2026-12-22 · BAND-31. D6 Proposed · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -12,8 +12,8 @@ Workflow cũ có thể đẩy latest và SSH deploy từ PR. Đặt compose prod
 
 **D6** — PR chạy gitleaks lịch sử/diff, build, lint và test theo thành phần. Trivy chặn secret và misconfiguration, báo cáo HIGH/CRITICAL ban đầu. Sau khi phân loại tồn đọng, chặn phát hiện HIGH/CRITICAL mới với ngoại lệ có hạn. Job có tên ổn định, quyền tối thiểu. Owner duyệt required checks.
 
-**D2** — Sau merge main xanh, Actions build image và push GHCR. Đề xuất repo deploy private riêng chứa compose prod, .doco-cd.yaml, secret SOPS và digest đã review. Người vận hành mở PR cập nhật digest, CI app không có quyền ghi repo deploy. doco-cd trên VPS lấy cấu hình và giải mã tại đích. Khoá giải mã ở VPS, không vào Git.
+**D2** — Sau merge main xanh, Actions build ba image và push GHCR (public). Compose prod, secret SOPS và digest nằm trong [deploy/](../../deploy/README.md) của repo này, không tạo repo deploy riêng. Chỉ `.doco-cd.yaml` nằm ở gốc. Bot phát hành mở PR cập nhật digest, owner merge. `GITHUB_TOKEN` của CI không có quyền ghi code, khoá của bot chỉ job chạy từ main đọc được. doco-cd trên VPS lấy cấu hình và giải mã tại đích. Khoá giải mã không vào Git hay CI. Chi tiết trong [thiết kế BAND-31](../superpowers/specs/2026-12-22-band-31-ghcr-gitops-design.md).
 
 ## Hệ quả và kiểm chứng
 
-Thêm bước duyệt digest. Xác minh cấu hình doco-cd thực tế bằng staging, kiểm health và log đã che secret. Revert digest nếu schema tương thích, nếu không phải phục hồi dữ liệu theo kế hoạch migration.
+Thêm bước duyệt digest. Repo public nên bản mã của secret nằm công khai trong lịch sử Git, lộ khoá thì phải đổi mọi secret. Kiểm digest, health, rollback và log đã che secret trên VPS ở BAND-32. Revert digest nếu schema tương thích, nếu không phải phục hồi dữ liệu theo kế hoạch migration.

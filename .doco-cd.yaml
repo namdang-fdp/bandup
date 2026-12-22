@@ -1,0 +1,18 @@
+# doco-cd reads this file from the repository root. Everything else lives in deploy/.
+name: bandup-prod
+reference: main
+working_dir: deploy
+
+compose_files:
+  - compose.prod.yaml
+
+env_files:
+  - secrets.prod.enc.env
+
+timeout: 5m
+prune_images: false
+
+# Each retry recreates the whole stack, and the default never stops retrying.
+retry:
+  limit: 2
+  delay: 1m

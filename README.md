@@ -68,7 +68,8 @@ cd backend
 ./mvnw verify            # build, run migrations on a clean Postgres 18, run the tests
 ```
 
-For local sign-in, see the [auth stack instructions](auth/README.md). The
+For the web app, see [frontend](frontend/README.md). For local sign-in, see the
+[auth stack instructions](auth/README.md). The
 Compose provisioner separates Spring and auth database privileges. Reserve
 PG_USER for bootstrap only. Keep existing volumes and back up before upgrading.
 

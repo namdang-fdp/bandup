@@ -1,0 +1,644 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "tags" : [ {
+    "description" : "The signed-in learner's own profile",
+    "name" : "Profile"
+  }, {
+    "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
+    "name" : "Admin users"
+  } ],
+  "paths" : {
+    "/api/v1/admin/users" : {
+      "get" : {
+        "description" : "Newest first. meta holds page, size, total.",
+        "operationId" : "list",
+        "parameters" : [ {
+          "description" : "First page is 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserResponse"
+                }
+              }
+            },
+            "description" : "One page of users"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          }
+        },
+        "summary" : "List users",
+        "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/roles/{role}" : {
+      "delete" : {
+        "description" : "Applies to the user's next request. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "revoke",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "ADMIN, CONTENT_REVIEWER or USER",
+          "in" : "path",
+          "name" : "role",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "User with current roles"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Unknown user or role"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "OWN_ROLE_CHANGE"
+          }
+        },
+        "summary" : "Revoke a role",
+        "tags" : [ "Admin users" ]
+      },
+      "put" : {
+        "description" : "Applies to the user's next request. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "grant",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "ADMIN, CONTENT_REVIEWER or USER",
+          "in" : "path",
+          "name" : "role",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "User with current roles"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Unknown user or role"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "OWN_ROLE_CHANGE"
+          }
+        },
+        "summary" : "Grant a role",
+        "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/auth/me" : {
+      "get" : {
+        "description" : "Requires a valid Better Auth session cookie. Returns the application identity, the permissions usable in this session and whether ADMIN is usable.",
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePrincipal"
+                }
+              }
+            },
+            "description" : "Current identity"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePrincipal"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePrincipal"
+                }
+              }
+            },
+            "description" : "Inactive account"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePrincipal"
+                }
+              }
+            },
+            "description" : "Authentication unavailable"
+          }
+        },
+        "summary" : "Read current identity",
+        "tags" : [ "Identity" ]
+      }
+    },
+    "/api/v1/profile" : {
+      "get" : {
+        "description" : "Returns defaults when nothing was saved yet.",
+        "operationId" : "read",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Current profile"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          }
+        },
+        "summary" : "Read own profile",
+        "tags" : [ "Profile" ]
+      },
+      "put" : {
+        "description" : "Replaces every listed field; the UI locale is untouched. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "update",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, or INVALID_PROFILE with details.field"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          }
+        },
+        "summary" : "Replace own profile",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/ui-locale" : {
+      "put" : {
+        "description" : "Applies to every device. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "updateUiLocale",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateUiLocaleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Locale is not vi or en"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          }
+        },
+        "summary" : "Change own UI locale",
+        "tags" : [ "Profile" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ApiError" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "details" : { },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePrincipal" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/Principal"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ProfileResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/UserResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "Principal" : {
+        "type" : "object",
+        "properties" : {
+          "adminAccess" : {
+            "type" : "string",
+            "enum" : [ "NONE", "MFA_REQUIRED", "REAUTH_REQUIRED", "GRANTED" ]
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "permissions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "adminAccess", "displayName", "id", "permissions" ]
+      },
+      "ProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "examDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "explanationLocale" : {
+            "type" : "string"
+          },
+          "targetExam" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "VSTEP", "IELTS" ]
+          },
+          "targetLevel" : {
+            "type" : [ "string", "null" ]
+          },
+          "timezone" : {
+            "type" : "string"
+          },
+          "uiLocale" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null until the user picks one; keep the browser's locale."
+          }
+        },
+        "required" : [ "displayName", "examDate", "explanationLocale", "targetExam", "targetLevel", "timezone", "uiLocale" ]
+      },
+      "UpdateProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "examDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "explanationLocale" : {
+            "type" : "string",
+            "pattern" : "vi|en"
+          },
+          "targetExam" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null together with targetLevel clears the goal.",
+            "enum" : [ "VSTEP", "IELTS" ]
+          },
+          "targetLevel" : {
+            "type" : [ "string", "null" ],
+            "description" : "VSTEP: B1, B2, C1. IELTS: 1.0 to 9.0 in steps of 0.5."
+          },
+          "timezone" : {
+            "type" : "string",
+            "description" : "IANA zone id",
+            "example" : "Asia/Ho_Chi_Minh"
+          }
+        },
+        "required" : [ "displayName", "explanationLocale", "timezone" ]
+      },
+      "UpdateUiLocaleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "uiLocale" : {
+            "type" : "string",
+            "pattern" : "vi|en"
+          }
+        },
+        "required" : [ "uiLocale" ]
+      },
+      "UserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "SUSPENDED", "DELETED" ]
+          }
+        },
+        "required" : [ "createdAt", "displayName", "id", "roles", "status" ]
+      }
+    }
+  }
+}

@@ -2,13 +2,18 @@
 
 FROM eclipse-temurin:25-jdk-jammy AS build
 WORKDIR /build
+# Without unzip, mvnw downloads the .tar.gz, which fails the checksum pinned for the .zip.
+RUN apt-get update && apt-get install -y --no-install-recommends unzip
+# CI passes its mirror: Maven Central rate-limits shared runner IPs. Empty means Maven Central.
+ARG MVNW_REPOURL=
+RUN printf '<settings>%s</settings>' "${MVNW_REPOURL:+<mirrors><mirror><id>mirror</id><mirrorOf>central</mirrorOf><url>$MVNW_REPOURL</url></mirror></mirrors>}" > /settings.xml
 COPY --chmod=0755 mvnw mvnw
 COPY .mvn/ .mvn/
 COPY pom.xml pom.xml
 COPY config/ config/
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -s /settings.xml dependency:go-offline
 COPY src src/
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B package -DskipTests \
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -s /settings.xml package -DskipTests \
     && mv target/backend-*.jar target/app.jar
 
 # Split the jar into layers so a code-only change re-pushes just the small application layer.

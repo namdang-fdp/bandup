@@ -25,6 +25,7 @@ jobs:
       ai: ${{ steps.paths.outputs.ai }}
       backend: ${{ steps.paths.outputs.backend }}
       workflow: ${{ steps.paths.outputs.workflow }}
+      app: ${{ steps.paths.outputs.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,11 +50,18 @@ jobs:
               auth/provision.sql|compose.yml) auth=true; ai=true ;; # The AI tests and smoke run use both.
               auth/*) auth=true ;;
               ai-service/*) ai=true ;;
+              # The frontend generates types from the document and translates every error code.
+              backend/openapi.json|backend/src/main/java/*Error.java) frontend=true; auth=true; backend=true ;;
               backend/*) auth=true; backend=true ;;
               .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true; ai=true ;;
             esac
           done < "$RUNNER_TEMP/paths"
           echo "auth=$auth" >> "$GITHUB_OUTPUT"
+          # A release is one commit, so any application change builds all three images.
+          # The AI service is not deployed yet, so it does not start a release.
+          app=false
+          if [[ "$frontend$auth$backend" == *true* ]]; then app=true; fi
+          echo "app=$app" >> "$GITHUB_OUTPUT"
           printf 'frontend=%s\nbackend=%s\nai=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$workflow" >> "$GITHUB_OUTPUT"
 
   gitleaks:
@@ -111,6 +119,10 @@ jobs:
           path: ~/.bun/install/cache
           key: bun-packages-frontend-${{ runner.os }}-${{ hashFiles('frontend/bun.lock') }}
       - run: bun install --frozen-lockfile
+      - name: Check that the API types match the backend document
+        run: |
+          bun run api:types
+          git diff --exit-code -- src/lib/api/schema.d.ts
       - run: bun run lint
       - run: bun run check-types
       - run: bun run test
@@ -296,9 +308,43 @@ jobs:
           jq -r '[.Results[].Vulnerabilities[]?] | group_by(.Severity)[] | "- \(.[0].Severity) findings = \(length)"' "$RUNNER_TEMP/vuln.json" >> "$GITHUB_STEP_SUMMARY"
           jq -c '.Results[] | .Target as $path | .Vulnerabilities[]? | [$path, .PkgName, .VulnerabilityID, .Severity, .FixedVersion]' "$RUNNER_TEMP/vuln.json"
 
+  deploy-config:
+    runs-on: ubuntu-24.04
+    steps:
+      - *checkout
+      - name: Check the production stack
+        run: bash deploy/check.sh
+      - name: Test the deployment scripts
+        run: |
+          for test in deploy/test/*.test.sh; do
+            echo "== $test"
+            bash "$test"
+          done
+
+  images:
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        component: [auth, backend, frontend]
+    steps:
+      - *checkout
+      - &buildx
+        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
+      - name: Build without publishing
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: ${{ matrix.component }}
+          platforms: linux/amd64
+          push: false
+          build-args: MVNW_REPOURL=${{ matrix.component == 'backend' && env.MVNW_REPOURL || '' }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+
   checks:
     if: always()
-    needs: [changes, gitleaks, frontend, auth, backend, ai, trivy-policy, trivy-vuln]
+    needs: [changes, gitleaks, frontend, auth, backend, ai, trivy-policy, trivy-vuln, deploy-config, images]
     runs-on: ubuntu-24.04
     steps:
       - name: Verify required results
@@ -315,6 +361,9 @@ jobs:
           POLICY: ${{ needs.trivy-policy.result }}
           VULN_SCAN: ${{ needs.trivy-vuln.result }}
           LEAKS: ${{ needs.gitleaks.result }}
+          DEPLOY_CONFIG: ${{ needs.deploy-config.result }}
+          IMAGES: ${{ needs.images.result }}
+          EXPECTED_IMAGES: ${{ github.event_name == 'pull_request' && needs.changes.outputs.app == 'true' && 'success' || 'skipped' }}
         run: |
           test "$CHANGES" = success
           test "$LEAKS" = success
@@ -324,3 +373,106 @@ jobs:
           test "$AI" = "$EXPECTED_AI"
           test "$POLICY" = success
           test "$VULN_SCAN" = success
+          test "$DEPLOY_CONFIG" = success
+          test "$IMAGES" = "$EXPECTED_IMAGES"
+
+  publish:
+    needs: [changes, checks]
+    # Without a status function, the jobs skipped on main would skip this one too.
+    if: >-
+      !cancelled() && needs.checks.result == 'success' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        component: [auth, backend, frontend]
+    env:
+      IMAGE: ghcr.io/namdang-fdp/bandup-${{ matrix.component }}
+    steps:
+      - *checkout
+      - *buildx
+      - &ghcr
+        name: Log in to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build and publish
+        id: build
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: ${{ matrix.component }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          build-args: MVNW_REPOURL=${{ matrix.component == 'backend' && env.MVNW_REPOURL || '' }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.component }}
+      - name: Record the digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "- \`$IMAGE@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+
+  propose:
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release # Only main can read the bot key.
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - name: Check for the release bot
+        id: bot
+        env:
+          CLIENT_ID: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
+        run: |
+          if [[ -n "$CLIENT_ID" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The release bot is not configured, so no pull request was opened."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.bot.outputs.ready == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - *ghcr
+      - name: Create the bot token
+        id: token
+        if: steps.bot.outputs.ready == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Open or update the release pull request
+        if: steps.bot.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          APP_SLUG: ${{ steps.token.outputs.app-slug }}
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          # git push authenticates through gh, so the token is never written to disk.
+          gh auth setup-git
+          bot_id="$(gh api "users/${APP_SLUG}%5Bbot%5D" --jq .id)"
+          export GIT_AUTHOR_NAME="${APP_SLUG}[bot]"
+          export GIT_AUTHOR_EMAIL="${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+          bash deploy/propose-release.sh

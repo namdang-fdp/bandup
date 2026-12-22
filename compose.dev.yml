@@ -1,0 +1,15 @@
+# Runs the Next.js dev server from ./frontend behind the proxy, with hot reload.
+# Use: docker compose -f compose.yml -f compose.dev.yml up -d proxy frontend
+# or set COMPOSE_FILE=compose.yml:compose.dev.yml in .env.
+services:
+  frontend:
+    image: node:24-bookworm-slim
+    # Files the dev server writes stay owned by you. Export UID and GID if yours are not 1000.
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    environment:
+      HOME: /tmp
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ./frontend:/app
+    command: ["node_modules/.bin/next", "dev", "-p", "3000"]

@@ -4,6 +4,8 @@ import { spawn } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { createServer, type AddressInfo } from 'node:net';
 import { dirname } from 'node:path';
+import en from '../messages/en.json';
+import vi from '../messages/vi.json';
 
 const root = dirname(import.meta.dirname);
 
@@ -11,6 +13,7 @@ type Check = {
     path: string;
     status: number;
     contains?: string[];
+    locale?: string;
 };
 
 const routes = readdirSync(`${root}/src/app`, { recursive: true })
@@ -27,7 +30,23 @@ const routes = readdirSync(`${root}/src/app`, { recursive: true })
 
 const checks: Check[] = [
     ...routes.map((path) => ({ path, status: 200 })),
-    { path: '/', status: 200, contains: ['BandUp'] },
+    {
+        path: '/',
+        status: 200,
+        contains: ['BandUp', '<html lang="vi"', vi.landing.status],
+    },
+    {
+        path: '/',
+        status: 200,
+        locale: 'en',
+        contains: ['<html lang="en"', en.landing.status],
+    },
+    {
+        path: '/',
+        status: 200,
+        locale: 'xx',
+        contains: ['<html lang="vi"', vi.landing.status],
+    },
     { path: '/does-not-exist', status: 404 },
 ];
 
@@ -54,9 +73,13 @@ async function waitUntilReady(base: string) {
     throw new Error(`${base} did not start within 30 s`);
 }
 
-async function run(base: string, { path, status, contains = [] }: Check) {
+async function run(
+    base: string,
+    { path, status, contains = [], locale }: Check,
+) {
     try {
         const response = await fetch(base + path, {
+            headers: locale ? { cookie: `NEXT_LOCALE=${locale}` } : {},
             signal: AbortSignal.timeout(20_000),
         });
         const body = await response.text();
