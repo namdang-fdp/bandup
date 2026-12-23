@@ -1036,7 +1036,8 @@
                 "blank": "not answered",
                 "right": "right",
                 "wrong": "wrong",
-                "partly": "partly right"
+                "partly": "partly right",
+                "ungraded": "not marked"
             },
             "flagged": "flagged",
             "ofPart": "{done}/{total} in this part",
@@ -1074,6 +1075,29 @@
             "timeUp": {
                 "title": "Time is up, test submitted",
                 "text": "All your answers have been sent."
+            }
+        },
+        "result": {
+            "title": "Result",
+            "submitted": "submitted {when}",
+            "right": "{right} of {total} correct",
+            "rightOf": "{skill}: {right} of {total} correct",
+            "wrong": "{count} wrong",
+            "blank": "{count} left blank",
+            "allRight": "You got everything right.",
+            "scaled": "estimated {skill} score",
+            "stored": "Your {skill} is saved",
+            "storedText": "It has not been marked. You can open it and read it again at any time.",
+            "read": "Read again",
+            "review": "Review the test",
+            "reviewMissed": "Review {count} you missed",
+            "again": "Take it again",
+            "estimated": "The scaled score comes from how many answers were correct in the whole skill. It is an estimate, not a real exam score.",
+            "legend": {
+                "right": "Correct",
+                "partly": "Partly correct",
+                "wrong": "Wrong",
+                "blank": "Left blank"
             }
         }
     }

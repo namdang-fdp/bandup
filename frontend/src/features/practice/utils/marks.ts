@@ -1,7 +1,30 @@
-import type { Score } from '../api/attempts';
+import type { AttemptResult, Score } from '../api/attempts';
+import { isAnswered } from './questions';
+
+export type Mark = 'right' | 'wrong' | 'partly' | 'blank' | 'ungraded';
+
+/** How each question went, by question id. */
+export const marksOf = (result: AttemptResult) =>
+    new Map<string, Mark>(
+        result.sections
+            .flatMap(({ groups }) => groups)
+            .flatMap(({ questions }) => questions)
+            .map(({ questionId, choices, text, correct, points }) => [
+                questionId,
+                correct === null
+                    ? 'ungraded'
+                    : correct
+                      ? 'right'
+                      : points
+                        ? 'partly'
+                        : isAnswered({ choices, text: text ?? '' })
+                          ? 'wrong'
+                          : 'blank',
+            ]),
+    );
 
 /** At most two decimals, and none that say nothing. */
-const plain = (value: number) => String(Number(value.toFixed(2)));
+export const plain = (value: number) => String(Number(value.toFixed(2)));
 
 /** Correct answers: "7/10". */
 export const rawScore = ({

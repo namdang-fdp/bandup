@@ -1036,7 +1036,8 @@
                 "blank": "chưa trả lời",
                 "right": "đúng",
                 "wrong": "sai",
-                "partly": "đúng một phần"
+                "partly": "đúng một phần",
+                "ungraded": "chưa chấm"
             },
             "flagged": "đã đánh dấu",
             "ofPart": "{done}/{total} câu phần này",
@@ -1074,6 +1075,29 @@
             "timeUp": {
                 "title": "Hết giờ, bài đã được nộp",
                 "text": "Các câu trả lời của bạn đều đã được gửi."
+            }
+        },
+        "result": {
+            "title": "Kết quả",
+            "submitted": "nộp {when}",
+            "right": "Đúng {right} trên {total} câu",
+            "rightOf": "{skill}: đúng {right} trên {total} câu",
+            "wrong": "{count} câu sai",
+            "blank": "{count} câu bỏ trống",
+            "allRight": "Bạn trả lời đúng hết.",
+            "scaled": "điểm {skill} ước tính",
+            "stored": "Bài {skill} đã được lưu lại",
+            "storedText": "Bài này chưa chấm điểm. Bạn mở ra đọc lại lúc nào cũng được.",
+            "read": "Đọc lại",
+            "review": "Xem lại bài",
+            "reviewMissed": "Xem lại {count} câu chưa đúng",
+            "again": "Làm lại đề này",
+            "estimated": "Điểm quy đổi tính từ số câu đúng của cả kỹ năng. Đây là điểm ước tính, không phải điểm thi thật.",
+            "legend": {
+                "right": "Đúng",
+                "partly": "Đúng một phần",
+                "wrong": "Sai",
+                "blank": "Bỏ trống"
             }
         }
     }

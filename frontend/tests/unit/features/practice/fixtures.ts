@@ -1,10 +1,12 @@
 import type {
     Attempt,
+    AttemptResult,
     AttemptSummary,
     Paper,
     PaperGroup,
     PaperQuestion,
     PaperSection,
+    ResultQuestion,
     Score,
 } from '@/features/practice/api/attempts';
 
@@ -162,5 +164,66 @@ export const score = (changes: Partial<Score> = {}): Score => ({
     scale: null,
     scoringPolicy: 'VSTEP_V1',
     estimate: true,
+    ...changes,
+});
+
+export const graded = (
+    questionId: string,
+    changes: Partial<ResultQuestion> = {},
+): ResultQuestion => ({
+    questionId,
+    answers: ['A'],
+    choices: ['A'],
+    text: null,
+    correct: true,
+    points: 1,
+    maxPoints: 1,
+    explanationVi: null,
+    explanationEn: null,
+    ...changes,
+});
+export const wrong = { choices: ['B'], correct: false, points: 0 };
+export const skipped = { choices: [], correct: false, points: 0 };
+export const ungraded = {
+    answers: [],
+    choices: [],
+    text: 'Dear Lan',
+    correct: null,
+    points: null,
+};
+
+/** The result of `paper()`: listening 1 right and 1 wrong, reading 1 left out and 1 right. */
+export const result = (
+    changes: Partial<AttemptResult> = {},
+    questions: Record<string, Partial<ResultQuestion>> = {
+        'l-2': wrong,
+        'r-1': skipped,
+        'w-1': ungraded,
+    },
+    of = paper(),
+): AttemptResult => ({
+    attemptId: 'a-1',
+    testId: 't-1',
+    examCode: 'VSTEP',
+    status: 'GRADED',
+    submittedAt: '2026-12-24T01:40:00Z',
+    scores: [
+        score({ skill: 'LISTENING', rawScore: 1, maxScore: 2 }),
+        score({ rawScore: 1, maxScore: 2 }),
+    ],
+    ungradedSkills: ['WRITING'],
+    sections: of.sections.map(({ id, partCode, skill, groups }) => ({
+        sectionId: id,
+        partCode,
+        skill,
+        transcript: null,
+        groups: groups.map((group) => ({
+            groupId: group.id,
+            transcript: null,
+            questions: group.questions.map((question) =>
+                graded(question.id, questions[question.id]),
+            ),
+        })),
+    })),
     ...changes,
 });

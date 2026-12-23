@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRef, useState, type ReactNode } from 'react';
 import { useExamText } from '@/components/exam/exam-labels';
 import { Button } from '@/components/ui/button';
@@ -12,14 +13,16 @@ import {
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import type { PaperSection } from '../api/attempts';
+import type { Mark } from '../utils/marks';
 import { questionsOf, type Item } from '../utils/questions';
 
-export type Look = 'answered' | 'blank' | 'right' | 'wrong' | 'partly';
+export type Look = 'answered' | Mark;
 
 /** Each differs in shape too, for people who do not see the colours. */
-const looks: Record<Look, string> = {
+export const lookStyles: Record<Look, string> = {
     answered: 'border-transparent bg-brand-soft text-brand-text',
     blank: 'bg-card',
+    ungraded: 'border-transparent bg-muted text-muted-foreground',
     right: 'border-transparent bg-success-soft text-success',
     wrong: 'border-destructive bg-destructive-soft text-destructive line-through decoration-2',
     partly: 'border-dashed border-warning bg-warning-soft text-warning',
@@ -39,38 +42,54 @@ export function Numbers({
     looks: marks,
     flagged,
     onPick,
-}: Marks & { items: Item[]; onPick: (id: string) => void }) {
+    hrefOf,
+}: Marks & {
+    items: Item[];
+    onPick?: (id: string) => void;
+    /** Makes them links to another page. */
+    hrefOf?: (id: string) => string;
+}) {
     const t = useTranslations('practice.attempt');
     return (
         <ul className="flex flex-wrap gap-1.5">
             {items.map(({ id, label }) => {
                 const look = marks.get(id) ?? 'blank';
                 const marked = flagged?.has(id);
-                return (
-                    <li key={id}>
-                        <button
-                            type="button"
-                            aria-current={id === current || undefined}
-                            aria-label={[
-                                t('question', { label }),
-                                t(`look.${look}`),
-                                marked && t('flagged'),
-                            ]
-                                .filter(Boolean)
-                                .join(', ')}
-                            onClick={() => onPick(id)}
-                            className={cn(
-                                'hover:border-ring focus-visible:ring-ring/50 relative grid h-11 min-w-11 place-items-center rounded-md border-2 px-1.5 text-sm font-extrabold tabular-nums transition-colors outline-none focus-visible:ring-[3px] lg:h-9 lg:min-w-9 lg:pointer-coarse:h-11 lg:pointer-coarse:min-w-11',
-                                looks[look],
-                                id === current &&
-                                    'border-primary ring-primary/25 border-solid ring-2',
-                            )}
-                        >
+                const props = {
+                    'aria-current': id === current || undefined,
+                    'aria-label': [
+                        t('question', { label }),
+                        t(`look.${look}`),
+                        marked && t('flagged'),
+                    ]
+                        .filter(Boolean)
+                        .join(', '),
+                    className: cn(
+                        'hover:border-ring focus-visible:ring-ring/50 relative grid h-11 min-w-11 place-items-center rounded-md border-2 px-1.5 text-sm font-extrabold tabular-nums transition-colors outline-none focus-visible:ring-[3px] lg:h-9 lg:min-w-9 lg:pointer-coarse:h-11 lg:pointer-coarse:min-w-11',
+                        lookStyles[look],
+                        id === current &&
+                            'border-primary ring-primary/25 border-solid ring-2',
+                    ),
+                    children: (
+                        <>
                             {label}
                             {marked && (
                                 <span className="bg-warning ring-card absolute -top-1.5 -right-1.5 size-3.5 rounded-full ring-2" />
                             )}
-                        </button>
+                        </>
+                    ),
+                };
+                return (
+                    <li key={id}>
+                        {hrefOf ? (
+                            <Link href={hrefOf(id)} {...props} />
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => onPick?.(id)}
+                                {...props}
+                            />
+                        )}
                     </li>
                 );
             })}
