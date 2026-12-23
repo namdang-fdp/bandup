@@ -1,0 +1,43 @@
+'use client';
+
+import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { StatusScreen } from './status-screen';
+import { Button } from './ui/button';
+
+/** Something failed that trying again may fix. */
+export function ErrorScreen({
+    text,
+    retry,
+    embedded,
+}: {
+    text?: string;
+    /** Draws the page again, for one that crashed. */
+    retry?: () => void;
+    embedded?: boolean;
+}) {
+    const t = useTranslations('status');
+    const queries = useQueryClient();
+    const tryAgain = async () => {
+        // Whatever is loaded may be what failed, so load it again first.
+        queries.removeQueries({ type: 'inactive' });
+        await queries.invalidateQueries();
+        retry?.();
+    };
+    return (
+        <StatusScreen
+            mood="sad"
+            title={t('errorTitle')}
+            text={text ?? t('errorText')}
+            embedded={embedded}
+        >
+            <Button size="lg" onClick={tryAgain}>
+                {t('retry')}
+            </Button>
+            <Button size="lg" variant="outline" asChild>
+                <Link href="/">{t('home')}</Link>
+            </Button>
+        </StatusScreen>
+    );
+}
