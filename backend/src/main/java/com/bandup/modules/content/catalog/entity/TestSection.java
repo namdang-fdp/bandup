@@ -72,4 +72,17 @@ public class TestSection extends BaseEntity {
         asset.setOrderIndex(media.size());
         media.add(asset);
     }
+
+    TestSection copy() {
+        var copy = new TestSection();
+        copy.skill = skill;
+        copy.partCode = partCode;
+        copy.title = title;
+        copy.instructions = instructions;
+        copy.durationSeconds = durationSeconds;
+        copy.content = content;
+        groups.forEach(group -> copy.addGroup(group.copy()));
+        media.forEach(asset -> copy.addMedia(asset.copy()));
+        return copy;
+    }
 }

@@ -61,4 +61,15 @@ public class Question extends BaseEntity {
         asset.setOrderIndex(media.size());
         media.add(asset);
     }
+
+    Question copy() {
+        var copy = new Question();
+        copy.number = number;
+        copy.prompt = prompt;
+        copy.answerKey = answerKey;
+        copy.explanation = explanation;
+        copy.points = points;
+        media.forEach(asset -> copy.addMedia(asset.copy()));
+        return copy;
+    }
 }

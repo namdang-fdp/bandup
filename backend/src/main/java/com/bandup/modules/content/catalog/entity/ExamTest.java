@@ -70,4 +70,20 @@ public class ExamTest extends BaseEntity {
             sections.add(section);
         }
     }
+
+    /** A draft of the next version. It shares the stored files, never the rows. */
+    public ExamTest revise(UUID author) {
+        var draft = new ExamTest();
+        draft.examCode = examCode;
+        draft.kind = kind;
+        draft.title = title;
+        draft.description = description;
+        draft.durationSeconds = durationSeconds;
+        draft.sourceType = sourceType;
+        draft.sourceRef = sourceRef;
+        draft.derivedFromTestId = getId();
+        draft.createdBy = author;
+        draft.replaceSections(sections.stream().map(TestSection::copy).toList());
+        return draft;
+    }
 }

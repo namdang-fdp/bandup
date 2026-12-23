@@ -69,4 +69,14 @@ public class QuestionGroup extends BaseEntity {
         asset.setOrderIndex(media.size());
         media.add(asset);
     }
+
+    QuestionGroup copy() {
+        var copy = new QuestionGroup();
+        copy.questionType = questionType;
+        copy.instructions = instructions;
+        copy.content = content;
+        questions.forEach(question -> copy.addQuestion(question.copy()));
+        media.forEach(asset -> copy.addMedia(asset.copy()));
+        return copy;
+    }
 }
