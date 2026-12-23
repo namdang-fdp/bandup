@@ -142,7 +142,7 @@ public abstract class ExamPolicy {
                 checkQuestion(group, question, questionPath, problems);
             }
         }
-        int count = count(section);
+        int count = questionCount(section);
         if (count < 1 || complete && part != null && (count < part.min() || count > part.max()))
             problems.add(new Problem(path, "QUESTION_COUNT"));
         if (section.getSkill() == Skill.LISTENING
@@ -198,7 +198,7 @@ public abstract class ExamPolicy {
     }
 
     /** How many question numbers the section takes. */
-    protected static int count(TestSection section) {
+    public static int questionCount(TestSection section) {
         return section.getGroups().stream()
                 .flatMapToInt(group ->
                         group.getQuestions().stream().mapToInt(question -> slots(group, question)))

@@ -91,7 +91,7 @@ public class IeltsExamPolicy extends ExamPolicy {
         var reading = test.getSections().stream().filter(s -> s.getSkill() == READING).toList();
         if (complete
                 && !reading.isEmpty()
-                && reading.stream().mapToInt(ExamPolicy::count).sum() != READING_QUESTIONS)
+                && reading.stream().mapToInt(ExamPolicy::questionCount).sum() != READING_QUESTIONS)
             problems.add(new Problem("", "QUESTION_COUNT"));
     }
 }
