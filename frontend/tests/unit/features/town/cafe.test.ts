@@ -165,7 +165,7 @@ it('seldom lets the counter or a lamp hide your head', () => {
     expect(count / checked).toBeLessThan(0.036);
 });
 
-it('lets nothing cover you as you walk around', () => {
+it('lets no lamp cover you as you walk around', () => {
     const things = cafeMap
         .filter(({ piece }) => piece === 'pendant')
         .map((placed) => ({ placed, mesh: solid(placed) }));

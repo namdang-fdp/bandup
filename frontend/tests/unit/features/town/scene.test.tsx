@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { act } from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
     Color,
@@ -15,16 +16,23 @@ import {
 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Alley, Cafe } from '@/features/town/components/places';
+import { Scene as Page } from '@/features/town/components/scene';
 import { Sky } from '@/features/town/components/sky';
 import { MOODS, type Mood } from '@/features/town/engine/sky';
 import { createTown, type TownState } from '@/features/town/engine/town';
 import { createView } from '@/features/town/engine/view';
+import { hiddenSides } from '@/features/town/engine/walk';
 import { useDoor } from '@/features/town/hooks/use-door';
+import { toZones } from '@/features/town/kit/assemble';
 import { alley } from '@/features/town/maps/alley';
-import { cafe } from '@/features/town/maps/cafe';
+import { cafe, cafeMap } from '@/features/town/maps/cafe';
+import messages from '../../../../messages/vi.json';
 import { stage } from './stage';
 
-vi.mock('@/features/town/fonts', () => ({ signFamily: 'Sign' }));
+vi.mock('@/features/town/fonts', () => ({
+    signFamily: 'Sign',
+    headingFont: 'heading',
+}));
 // Node has no canvas to write on.
 vi.mock('@/features/town/engine/sign', () => ({
     signTexture: () => new Texture(),
@@ -32,6 +40,28 @@ vi.mock('@/features/town/engine/sign', () => ({
 
 // Rays through the whole café take seconds when the machine is busy.
 vi.setConfig({ testTimeout: 15_000 });
+
+// jsdom cannot draw: keep what `Scene` puts in its canvas, and draw it on a stage.
+let canvas: ReactNode;
+vi.mock('@react-three/fiber', async (original) => ({
+    ...(await original<object>()),
+    Canvas: ({ children }: { children: ReactNode }) => {
+        canvas = children;
+        return null;
+    },
+}));
+let page: TownState;
+vi.mock('@/features/town/engine/town', async (original) => {
+    const real = await original<{ createTown: typeof createTown }>();
+    return {
+        createTown: (...places: Parameters<typeof createTown>) => {
+            page = real.createTown(...places);
+            page.ink.render = () => {};
+            page.sound.start = () => {};
+            return page;
+        },
+    };
+});
 
 let calm: boolean;
 beforeEach(() => {
@@ -325,4 +355,61 @@ describe('what you see', () => {
         expect(ghosts()).toEqual([]);
         await close();
     });
+});
+
+it('takes you through the door and back with E, and hides walls in the very frame you turn', async () => {
+    const root = createRoot(document.createElement('div'));
+    await act(async () =>
+        root.render(
+            <NextIntlClientProvider locale="vi" messages={messages}>
+                <Page />
+            </NextIntlClientProvider>,
+        ),
+    );
+    const { scene, camera, frame, close } = await stage(canvas);
+    const press = async () => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' }));
+        frame();
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' }));
+        await act(() => new Promise((done) => setTimeout(done, 300)));
+        frame();
+    };
+    const { player, controls, materials } = page;
+    const zones = toZones(cafeMap, 'Sign');
+    // One for each zone, and three of ink
+    const inside = scene.children.find(
+        ({ children }) => children.length === zones.length + 3,
+    )!;
+
+    Object.assign(player, { x: -3.56, z: -18.3 });
+    await press();
+    expect(page.place.room).toBeDefined();
+    expect(inside.visible).toBe(true);
+
+    // In the corner between the left wall and the window, all the way round
+    const front = scene.children.find(
+        ({ children }) => children.length === 2 && children[0].children.length,
+    )!.children[0];
+    const [yard] = front.children[0].children as Mesh[];
+    const left = zones.findIndex(({ side }) => side === 'left');
+    const [wall] = inside.children[left].children as Mesh[];
+    Object.assign(player, { x: -15, z: -20 });
+    const seen = new Set<string>();
+    for (let i = 0; i < 48; i++) {
+        controls.look.yaw = (i * Math.PI) / 12;
+        frame();
+        const hidden = hiddenSides(page.place.room!, camera.position);
+        expect(wall.material === materials.ghost).toBe(hidden.left);
+        expect(yard.material === materials.ghost).toBe(hidden.front);
+        seen.add(`${hidden.left} ${hidden.front}`);
+    }
+    // Each of them alone, both, and none
+    expect(seen.size).toBe(4);
+
+    Object.assign(player, { x: -3.56, z: -19.9 });
+    await press();
+    expect(page.place.room).toBeUndefined();
+    expect(inside.visible).toBe(false);
+    await close();
+    act(() => root.unmount());
 });
