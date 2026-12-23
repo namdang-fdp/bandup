@@ -1,0 +1,307 @@
+{
+  "examCode": "VSTEP",
+  "kind": "PART",
+  "title": "VSTEP Đọc Bài 1: Quán sửa đồ",
+  "description": "Một bài đọc và mười câu hỏi. Đề tự viết.",
+  "durationSeconds": 900,
+  "sourceType": "AI_GENERATED",
+  "sourceRef": "Written for BandUp (BAND-52)",
+  "sections": [
+    {
+      "partCode": "READING_PASSAGE_1",
+      "title": "The Repair Café",
+      "instructions": "Read the passage and choose the best answer A, B, C or D for each question.",
+      "durationSeconds": 900,
+      "content": {
+        "passage": "On the first Saturday of every month, the hall behind Thanh Xuan library fills with broken things. People arrive with silent radios, lamps that flicker and trousers with torn knees. They leave two hours later with the same objects, working again, and usually with a new friend as well. This is the repair café, and nobody here pays for anything except, if they wish, a cup of tea.\n\nThe idea came from Mrs Hoa, a retired physics teacher. When her rice cooker stopped working, a shop told her that a new one would be cheaper than the repair. She opened the cooker at her kitchen table and found that a single wire had come loose. Mending it took five minutes. \"I was pleased for about an hour,\" she says, \"and then I was angry. How many people had thrown theirs away?\"\n\nShe asked the library for a room and put up a notice asking for people who could mend things. She expected two or three replies. Eleven people came to the first meeting, among them a tailor, two engineering students and a man who had repaired bicycles for forty years. The café now has thirty volunteers, and there is often a queue before the doors open.\n\nThere is one rule that surprises newcomers: visitors may not leave an object and collect it later. They must sit beside the volunteer and, if they can, hold the tools themselves. Mrs Hoa insists on **this**. A repair shop sells a repair, she explains, but the café is trying to give away a skill. Some visitors come back the next month to mend something without help. A few have become volunteers.\n\nNot everything can be saved. About a third of the objects are beyond repair, often because the makers have glued the parts together so that they cannot be opened. The volunteers write down each failure, with the name of the product and the reason. Last year they sent this list to a consumer magazine, which published it. Two companies wrote to the café afterwards, and one of them has since started to sell spare parts.\n\nMrs Hoa does not claim that a room full of volunteers will solve the problem of waste. The city throws away more in a morning than the café saves in a year. What she hopes to change is a habit. \"The first question should not be where to buy another one,\" she says. \"It should be: what is wrong with it?\""
+      },
+      "groups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "What is the passage mainly about?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "How to repair common objects at home"
+                  },
+                  {
+                    "key": "B",
+                    "text": "A place where people learn to mend their things"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Why modern products are cheaper than before"
+                  },
+                  {
+                    "key": "D",
+                    "text": "The life of a retired physics teacher"
+                  }
+                ]
+              },
+              "answers": ["B"],
+              "explanation": {
+                "vi": "Cả bài kể về quán sửa đồ: cách nó bắt đầu, quy tắc và mục đích. Chuyện bà Hoa chỉ là phần mở đầu."
+              }
+            },
+            {
+              "number": 2,
+              "prompt": {
+                "text": "What do visitors have to pay for at the café?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "The spare parts"
+                  },
+                  {
+                    "key": "B",
+                    "text": "The volunteer's time"
+                  },
+                  {
+                    "key": "C",
+                    "text": "A place in the queue"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Nothing at all"
+                  }
+                ]
+              },
+              "answers": ["D"],
+              "explanation": {
+                "vi": "Đoạn 1: không ai trả tiền cho gì cả, trừ khi họ tự muốn mua một tách trà."
+              }
+            },
+            {
+              "number": 3,
+              "prompt": {
+                "text": "What was wrong with Mrs Hoa's rice cooker?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "A wire was loose."
+                  },
+                  {
+                    "key": "B",
+                    "text": "A part was missing."
+                  },
+                  {
+                    "key": "C",
+                    "text": "It was too old."
+                  },
+                  {
+                    "key": "D",
+                    "text": "It had been glued shut."
+                  }
+                ]
+              },
+              "answers": ["A"],
+              "explanation": {
+                "vi": "Đoạn 2: \"a single wire had come loose\"."
+              }
+            },
+            {
+              "number": 4,
+              "prompt": {
+                "text": "Why did Mrs Hoa become angry?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "The shop had charged her too much."
+                  },
+                  {
+                    "key": "B",
+                    "text": "The repair took a long time."
+                  },
+                  {
+                    "key": "C",
+                    "text": "She thought of the cookers people had thrown away."
+                  },
+                  {
+                    "key": "D",
+                    "text": "She had already bought a new cooker."
+                  }
+                ]
+              },
+              "answers": ["C"],
+              "explanation": {
+                "vi": "Bà giận khi nghĩ bao nhiêu người đã vứt nồi của họ đi dù chỉ hỏng một chỗ rất nhỏ."
+              }
+            },
+            {
+              "number": 5,
+              "prompt": {
+                "text": "How many people came to the first meeting?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Two or three"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Eleven"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Thirty"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Forty"
+                  }
+                ]
+              },
+              "answers": ["B"],
+              "explanation": {
+                "vi": "Đoạn 3: bà chờ hai, ba người trả lời, nhưng \"Eleven people came\". Ba mươi là số tình nguyện viên hiện nay."
+              }
+            },
+            {
+              "number": 6,
+              "prompt": {
+                "text": "What does the word **this** in paragraph 4 refer to?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Staying with the volunteer during the repair"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Leaving an object and collecting it later"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Coming back the following month"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Selling a repair"
+                  }
+                ]
+              },
+              "answers": ["A"],
+              "explanation": {
+                "vi": "\"This\" chỉ quy tắc ở câu ngay trước: khách phải ngồi cạnh tình nguyện viên và tự cầm dụng cụ nếu được."
+              }
+            },
+            {
+              "number": 7,
+              "prompt": {
+                "text": "According to Mrs Hoa, how is the café different from a repair shop?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It is faster."
+                  },
+                  {
+                    "key": "B",
+                    "text": "It uses better tools."
+                  },
+                  {
+                    "key": "C",
+                    "text": "It accepts more kinds of objects."
+                  },
+                  {
+                    "key": "D",
+                    "text": "It teaches people how to repair."
+                  }
+                ]
+              },
+              "answers": ["D"],
+              "explanation": {
+                "vi": "Tiệm sửa bán một lần sửa, còn quán \"is trying to give away a skill\"."
+              }
+            },
+            {
+              "number": 8,
+              "prompt": {
+                "text": "Why can many objects not be repaired?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "The volunteers do not have enough time."
+                  },
+                  {
+                    "key": "B",
+                    "text": "Spare parts are too expensive."
+                  },
+                  {
+                    "key": "C",
+                    "text": "Their parts have been glued together."
+                  },
+                  {
+                    "key": "D",
+                    "text": "Their owners have lost the instructions."
+                  }
+                ]
+              },
+              "answers": ["C"],
+              "explanation": {
+                "vi": "Đoạn 5: nhà sản xuất dán các bộ phận lại nên không mở ra được."
+              }
+            },
+            {
+              "number": 9,
+              "prompt": {
+                "text": "What happened after the magazine published the list?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "The café had to close for a month."
+                  },
+                  {
+                    "key": "B",
+                    "text": "One company began to sell spare parts."
+                  },
+                  {
+                    "key": "C",
+                    "text": "Two companies stopped making their products."
+                  },
+                  {
+                    "key": "D",
+                    "text": "The magazine gave the café money."
+                  }
+                ]
+              },
+              "answers": ["B"],
+              "explanation": {
+                "vi": "Hai công ty viết thư cho quán, và một trong hai đã bắt đầu bán linh kiện thay thế."
+              }
+            },
+            {
+              "number": 10,
+              "prompt": {
+                "text": "What would Mrs Hoa most probably agree with?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "People should try to find the fault before buying a new object."
+                  },
+                  {
+                    "key": "B",
+                    "text": "The café will soon solve the city's waste problem."
+                  },
+                  {
+                    "key": "C",
+                    "text": "Broken objects should always be kept."
+                  },
+                  {
+                    "key": "D",
+                    "text": "Only trained people should repair electrical objects."
+                  }
+                ]
+              },
+              "answers": ["A"],
+              "explanation": {
+                "vi": "Câu cuối bài: câu hỏi đầu tiên nên là \"what is wrong with it?\", không phải mua cái mới ở đâu."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

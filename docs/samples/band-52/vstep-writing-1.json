@@ -1,0 +1,29 @@
+{
+  "examCode": "VSTEP",
+  "kind": "PART",
+  "title": "VSTEP Viết Bài 1: Thư trả lời một người bạn",
+  "description": "Một bức thư ít nhất 120 từ. Đề tự viết.",
+  "durationSeconds": 1200,
+  "sourceType": "AI_GENERATED",
+  "sourceRef": "Written for BandUp (BAND-52)",
+  "sections": [
+    {
+      "partCode": "WRITING_TASK_1",
+      "instructions": "You should spend about 20 minutes on this task.",
+      "durationSeconds": 1200,
+      "groups": [
+        {
+          "questionType": "WRITING_LETTER",
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "You have received this email from your English friend, Daniel.\n\n> I'm coming to Vietnam for the first time in March, and I'll have three free days in your city. I don't like crowded places very much, but I love food and I enjoy walking. Where should I stay, and what should I do? Is there anything I need to bring?\n\nWrite an email to answer Daniel. You should:\n\n- suggest an area to stay in and say why\n- describe two things he could do\n- tell him what to bring\n\nWrite at least 120 words. You do not need to include your name or address."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

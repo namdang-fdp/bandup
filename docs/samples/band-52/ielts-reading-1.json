@@ -1,0 +1,260 @@
+{
+  "examCode": "IELTS",
+  "kind": "PART",
+  "title": "IELTS Reading Passage 1: Room for the River",
+  "description": "Một bài đọc và mười ba câu hỏi với năm dạng câu. Đề tự viết, thị trấn trong bài là hư cấu.",
+  "durationSeconds": 1200,
+  "sourceType": "AI_GENERATED",
+  "sourceRef": "Written for BandUp (BAND-52)",
+  "sections": [
+    {
+      "partCode": "READING_PASSAGE_1",
+      "title": "Room for the River",
+      "instructions": "You should spend about 20 minutes on questions 1–13.",
+      "durationSeconds": 1200,
+      "content": {
+        "passage": "**A** For most of its history, the town of Arlen fought its river. Each spring the Senn rose with melting snow, and each generation built its walls a little higher than the last. By the middle of the twentieth century the river ran through the town between banks of concrete, invisible from the street. Children who had lived beside it all their lives could not have said what colour it was.\n\n**B** The walls worked, until they did not. In a wet April the water passed over them in a single night and filled eight hundred homes. What made the flood so destructive was not only its height. The walls that had failed to keep the river out now kept it in, and it was eleven days before the last streets were dry. Engineers proposed the usual answer, another metre of concrete. For the first time, the town said no.\n\n**C** The alternative came from a hydrologist named Petra Lindqvist, who had studied old maps of the valley. They showed that the Senn had once wandered across broad meadows above the town, spreading out and slowing down before it arrived. Farmers had drained those meadows in the 1890s. Lindqvist argued that Arlen did not need to hold back more water. It needed to delay it. If the meadows could flood again, the same volume would pass through the town over five days instead of one.\n\n**D** Persuading the farmers was harder than moving the earth. Eleven families owned the meadows, and few of them trusted the town, which had ignored their own floods for years. The agreement they finally signed was unusual. They kept their land and could graze cattle on it, and the town paid them for every day that it was under water. Some now describe the river as their most reliable crop.\n\n**E** The work took three years. Diggers cut gaps in the old banks and scraped shallow channels where the maps showed that streams had been. Nobody planted anything. Seeds that had lain in the soil for a century began to grow by themselves, and by the second summer botanists had counted sixty species of wild flower. Wading birds returned, and after them, to the surprise of the council, came visitors. A path across the meadows, laid for the maintenance teams, is now the most popular walk in the district.\n\n**F** The real test arrived six years later, when more rain fell in a week than in the April of the great flood. The meadows filled and became a lake two kilometres wide. In Arlen the river rose, stopped a hand's width below the top of the wall, and stayed there for four days before it fell. A dozen cellars were wet. No one had to leave home.\n\n**G** Other towns have come to study the scheme, and Lindqvist is careful about what she tells them. It worked in Arlen because there was empty land upstream, and because the owners had a reason to agree. A town whose valley has been filled with houses cannot copy it. What can be copied, she suggests, is the order of the questions. Arlen had always asked how high to build. It was only when somebody asked where the water wanted to go that a different answer became possible."
+      },
+      "groups": [
+        {
+          "questionType": "TRUE_FALSE_NOT_GIVEN",
+          "instructions": "Do the following statements agree with the information in the passage?",
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "In the mid-twentieth century, people in Arlen could see the river from the street."
+              },
+              "answers": ["FALSE"],
+              "explanation": {
+                "vi": "Đoạn A: sông chảy giữa hai bờ bê tông, \"invisible from the street\".",
+                "en": "Paragraph A says the river was \"invisible from the street\"."
+              }
+            },
+            {
+              "number": 2,
+              "prompt": {
+                "text": "The walls made the great flood last longer."
+              },
+              "answers": ["TRUE"],
+              "explanation": {
+                "vi": "Đoạn B: tường không chặn được nước vào, nhưng lại giữ nước ở trong suốt mười một ngày.",
+                "en": "Paragraph B: the walls \"now kept it in\", and it took eleven days to dry."
+              }
+            },
+            {
+              "number": 3,
+              "prompt": {
+                "text": "Petra Lindqvist was born in Arlen."
+              },
+              "answers": ["NOT_GIVEN"],
+              "explanation": {
+                "vi": "Bài chỉ nói bà là nhà thuỷ văn và đã nghiên cứu bản đồ cũ, không nói bà sinh ở đâu.",
+                "en": "The passage says only that she was a hydrologist who studied old maps."
+              }
+            },
+            {
+              "number": 4,
+              "prompt": {
+                "text": "The farmers sold their meadows to the town."
+              },
+              "answers": ["FALSE"],
+              "explanation": {
+                "vi": "Đoạn D: \"They kept their land\". Thị trấn chỉ trả tiền cho những ngày đất ngập.",
+                "en": "Paragraph D: \"They kept their land\", and the town paid for the days it was flooded."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MATCHING_INFORMATION",
+          "instructions": "Which paragraph contains the following information? Choose the correct letter, **A–G**.",
+          "content": {
+            "options": [
+              {
+                "key": "A"
+              },
+              {
+                "key": "B"
+              },
+              {
+                "key": "C"
+              },
+              {
+                "key": "D"
+              },
+              {
+                "key": "E"
+              },
+              {
+                "key": "F"
+              },
+              {
+                "key": "G"
+              }
+            ]
+          },
+          "questions": [
+            {
+              "number": 5,
+              "prompt": {
+                "text": "a description of plants that grew without being planted"
+              },
+              "answers": ["E"],
+              "explanation": {
+                "vi": "Đoạn E: hạt nằm trong đất cả thế kỷ tự mọc lên, \"Nobody planted anything\".",
+                "en": "Paragraph E: old seeds \"began to grow by themselves\"."
+              }
+            },
+            {
+              "number": 6,
+              "prompt": {
+                "text": "a reason why the scheme would not suit some other towns"
+              },
+              "answers": ["G"],
+              "explanation": {
+                "vi": "Đoạn G: thung lũng đã kín nhà cửa thì không làm theo được.",
+                "en": "Paragraph G: a town whose valley is full of houses \"cannot copy it\"."
+              }
+            },
+            {
+              "number": 7,
+              "prompt": {
+                "text": "a proposal that the town refused"
+              },
+              "answers": ["B"],
+              "explanation": {
+                "vi": "Đoạn B: kỹ sư đề nghị xây thêm một mét bê tông, và lần đầu tiên thị trấn từ chối.",
+                "en": "Paragraph B: engineers proposed another metre of concrete and \"the town said no\"."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MULTI_RESPONSE",
+          "instructions": "Choose **two** letters, **A–E**.",
+          "questions": [
+            {
+              "number": 8,
+              "prompt": {
+                "text": "Which **two** results of the work on the meadows are mentioned in the passage?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Farmers stopped keeping cattle."
+                  },
+                  {
+                    "key": "B",
+                    "text": "Birds came back to the area."
+                  },
+                  {
+                    "key": "C",
+                    "text": "House prices in Arlen rose."
+                  },
+                  {
+                    "key": "D",
+                    "text": "People began to visit the meadows."
+                  },
+                  {
+                    "key": "E",
+                    "text": "The river changed colour."
+                  }
+                ]
+              },
+              "answers": ["B", "D"],
+              "explanation": {
+                "vi": "Đoạn E: chim lội nước quay lại, rồi khách tới, và lối đi qua đồng cỏ thành đường dạo được ưa thích nhất.",
+                "en": "Paragraph E: \"Wading birds returned\", and then \"came visitors\"."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "SENTENCE_COMPLETION",
+          "instructions": "Complete the sentences. Write **no more than one word or number** from the passage.",
+          "questions": [
+            {
+              "number": 10,
+              "prompt": {
+                "text": "Farmers had drained the meadows in the"
+              },
+              "answers": ["1890s", "eighteen nineties"],
+              "explanation": {
+                "vi": "Đoạn C: \"Farmers had drained those meadows in the 1890s.\"",
+                "en": "Paragraph C: \"Farmers had drained those meadows in the 1890s.\""
+              }
+            },
+            {
+              "number": 11,
+              "prompt": {
+                "text": "The popular walk across the meadows was first made for the teams who did"
+              },
+              "answers": ["maintenance"],
+              "explanation": {
+                "vi": "Đoạn E: lối đi được làm \"for the maintenance teams\".",
+                "en": "Paragraph E: the path was \"laid for the maintenance teams\"."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "COMPLETION",
+          "instructions": "Complete the summary with words from the box.",
+          "content": {
+            "text": "**A new way to manage the river**",
+            "options": [
+              {
+                "key": "A",
+                "text": "drain"
+              },
+              {
+                "key": "B",
+                "text": "block"
+              },
+              {
+                "key": "C",
+                "text": "delay"
+              },
+              {
+                "key": "D",
+                "text": "canal"
+              },
+              {
+                "key": "E",
+                "text": "lake"
+              },
+              {
+                "key": "F",
+                "text": "garden"
+              }
+            ]
+          },
+          "questions": [
+            {
+              "number": 12,
+              "prompt": {
+                "text": "Lindqvist believed that the town should ______ the water."
+              },
+              "answers": ["C"],
+              "explanation": {
+                "vi": "Đoạn C: \"It needed to delay it.\" Lượng nước vẫn vậy nhưng đi qua thị trấn trong năm ngày.",
+                "en": "Paragraph C: \"It needed to delay it.\""
+              }
+            },
+            {
+              "number": 13,
+              "prompt": {
+                "text": "In the later storm, the meadows turned into a ______."
+              },
+              "answers": ["E"],
+              "explanation": {
+                "vi": "Đoạn F: đồng cỏ \"became a lake two kilometres wide\".",
+                "en": "Paragraph F: the meadows \"became a lake two kilometres wide\"."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

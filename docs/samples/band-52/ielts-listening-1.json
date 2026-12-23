@@ -1,0 +1,197 @@
+{
+  "examCode": "IELTS",
+  "kind": "PART",
+  "title": "IELTS Listening Part 1: Booking a Workshop",
+  "description": "Mười câu hỏi cho một cuộc gọi đặt chỗ. Đề tự viết, giọng đọc tổng hợp.",
+  "durationSeconds": 420,
+  "sourceType": "AI_GENERATED",
+  "sourceRef": "Written for BandUp (BAND-52)",
+  "sections": [
+    {
+      "partCode": "LISTENING_PART_1",
+      "instructions": "You will hear a telephone conversation between a receptionist and a caller. Answer questions 1–10.",
+      "durationSeconds": 420,
+      "content": {
+        "transcript": "**RECEPTIONIST:** Good morning, Millbrook Pottery Studio. How can I help?\n\n**CALLER:** Oh, hello. I saw your poster about weekend workshops, and I'd like to book a place.\n\n**RECEPTIONIST:** Lovely. We have two at the moment. There's one on making bowls, and one on painting tiles.\n\n**CALLER:** I'd like the bowls, please.\n\n**RECEPTIONIST:** Good choice. That one runs on Saturdays. The next is the fourteenth of June.\n\n**CALLER:** The fourteenth. That's fine for me.\n\n**RECEPTIONIST:** Can I take your name?\n\n**CALLER:** Yes, it's Anna Whitlock. That's W, H, I, T, L, O, C, K.\n\n**RECEPTIONIST:** Thank you. And a phone number?\n\n**CALLER:** It's oh seven seven, four one nine, double two six.\n\n**RECEPTIONIST:** Oh seven seven, four one nine, double two six. Great. Now, the workshop costs forty-five pounds. It used to be forty, but we now include all the clay.\n\n**CALLER:** That sounds fair. What time does it start?\n\n**RECEPTIONIST:** We begin at half past nine, so please come ten minutes early. It finishes at one.\n\n**CALLER:** And do I need to bring anything?\n\n**RECEPTIONIST:** We have aprons for everybody, so don't worry about that. But please bring a towel, because we never have enough of them.\n\n**CALLER:** All right. How do I find you? I'll be coming by train.\n\n**RECEPTIONIST:** Then it's easy. When you leave the station, don't take the main road. Follow the path along the canal for five minutes, and you'll see us behind the old bakery.\n\n**CALLER:** Behind the bakery. Good. And when can I take my bowl home?\n\n**RECEPTIONIST:** Not on the same day, I'm afraid. It has to dry, and then it goes in the oven. You can collect it after two weeks, or we can post it to you.\n\n**CALLER:** I'll come and collect it.\n\n**RECEPTIONIST:** Fine. One more thing. People often ask what else is included. You'll get a hot drink in the break, and at the end we give everyone a small book of designs. Lunch isn't included, but there's a café next door. And parking is free, though you won't need that.\n\n**CALLER:** No, I won't. Thank you very much.\n\n**RECEPTIONIST:** You're welcome. See you in June."
+      },
+      "groups": [
+        {
+          "questionType": "COMPLETION",
+          "instructions": "Complete the form. Write **one word and/or a number** for each answer.",
+          "content": {
+            "text": "**Millbrook Pottery Studio: booking form**"
+          },
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "Workshop: making"
+              },
+              "answers": ["bowls", "bowl"],
+              "explanation": {
+                "vi": "Người gọi chọn lớp làm bát: \"I'd like the bowls, please.\"",
+                "en": "The caller says \"I'd like the bowls, please.\""
+              }
+            },
+            {
+              "number": 2,
+              "prompt": {
+                "text": "Date: Saturday, June"
+              },
+              "answers": ["14", "14th", "fourteenth", "fourteen"],
+              "explanation": {
+                "vi": "Buổi kế tiếp là \"the fourteenth of June\".",
+                "en": "The next workshop is on \"the fourteenth of June\"."
+              }
+            },
+            {
+              "number": 3,
+              "prompt": {
+                "text": "Name: Anna"
+              },
+              "answers": ["Whitlock"],
+              "explanation": {
+                "vi": "Họ được đánh vần từng chữ: W-H-I-T-L-O-C-K.",
+                "en": "The surname is spelled out: W-H-I-T-L-O-C-K."
+              }
+            },
+            {
+              "number": 4,
+              "prompt": {
+                "text": "Cost: £"
+              },
+              "answers": ["45", "forty-five", "forty five"],
+              "explanation": {
+                "vi": "Giá hiện nay là 45 bảng. Bốn mươi là giá cũ.",
+                "en": "It costs forty-five pounds now. Forty was the old price."
+              }
+            },
+            {
+              "number": 5,
+              "prompt": {
+                "text": "Start time:"
+              },
+              "answers": [
+                "9.30",
+                "9:30",
+                "half past nine",
+                "9.30 am",
+                "9:30 am"
+              ],
+              "explanation": {
+                "vi": "Lớp bắt đầu lúc \"half past nine\". Đến sớm mười phút là lời dặn thêm.",
+                "en": "It begins at \"half past nine\". Coming ten minutes early is only advice."
+              }
+            },
+            {
+              "number": 6,
+              "prompt": {
+                "text": "Please bring a"
+              },
+              "answers": ["towel"],
+              "explanation": {
+                "vi": "Tạp dề đã có sẵn, học viên chỉ cần mang khăn.",
+                "en": "Aprons are provided, but visitors should bring a towel."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_SINGLE",
+          "instructions": "Choose the correct letter, **A**, **B** or **C**.",
+          "questions": [
+            {
+              "number": 7,
+              "prompt": {
+                "text": "Where is the studio?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "On the main road"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Behind an old bakery"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Inside the station"
+                  }
+                ]
+              },
+              "answers": ["B"],
+              "explanation": {
+                "vi": "Xưởng nằm \"behind the old bakery\". Người gọi được dặn không đi đường lớn.",
+                "en": "It is \"behind the old bakery\". The caller is told not to take the main road."
+              }
+            },
+            {
+              "number": 8,
+              "prompt": {
+                "text": "How will the caller get her bowl?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "She will take it home the same day."
+                  },
+                  {
+                    "key": "B",
+                    "text": "The studio will post it."
+                  },
+                  {
+                    "key": "C",
+                    "text": "She will collect it later."
+                  }
+                ]
+              },
+              "answers": ["C"],
+              "explanation": {
+                "vi": "Bát cần hai tuần mới xong, và người gọi nói \"I'll come and collect it.\"",
+                "en": "The bowl needs two weeks, and she says \"I'll come and collect it.\""
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MULTI_RESPONSE",
+          "instructions": "Choose **two** letters, **A–E**.",
+          "questions": [
+            {
+              "number": 9,
+              "prompt": {
+                "text": "Which **two** things are included in the price, apart from the clay?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Lunch"
+                  },
+                  {
+                    "key": "B",
+                    "text": "A hot drink"
+                  },
+                  {
+                    "key": "C",
+                    "text": "A towel"
+                  },
+                  {
+                    "key": "D",
+                    "text": "A book of designs"
+                  },
+                  {
+                    "key": "E",
+                    "text": "A train ticket"
+                  }
+                ]
+              },
+              "answers": ["B", "D"],
+              "explanation": {
+                "vi": "Giá đã gồm một đồ uống nóng lúc nghỉ và một cuốn mẫu hoa văn. Bữa trưa không có, khăn thì phải tự mang.",
+                "en": "A hot drink and a small book of designs are included. Lunch is not, and visitors bring their own towel."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
