@@ -56,17 +56,22 @@ const inkFragment = `
     }
     bool differs(vec4 a, vec4 b) { return any(greaterThan(abs(a.ba - b.ba), vec2(.5))); }
     float invZ(vec2 uv) { float d = texture2D(tDepth, uv).x; return (far - d * (far - near)) / (near * far); }
+    vec2 texel(vec2 uv) { return (floor(uv * res) + .5) / res; }
     // x: outline, y: crease
     vec2 edge(vec2 uv, float r) {
         vec4 c = texture2D(tId, uv);
-        float zc = invZ(uv);
+        vec2 m = texel(uv);
+        float zc = invZ(m);
         vec2 e = vec2(0.);
         for (int i = 0; i < 4; i++) {
             vec2 dir = i == 0 ? vec2(1, 0) : i == 1 ? vec2(0, 1) : i == 2 ? vec2(.7, .7) : vec2(.7, -.7);
             vec2 o = dir * r / res;
             vec4 a = texture2D(tId, uv + o), b = texture2D(tId, uv - o);
             if (differs(a, b) || differs(a, c)) e.x = 1.;
-            if (abs(invZ(uv + o) + invZ(uv - o) - 2. * zc) / zc > .035) e.x = 1.;
+            // A flat surface is a straight line in 1/z, but only between texels equally far from the middle one.
+            // One texel off is enough to ink the ground near the horizon.
+            vec2 d = texel(uv + o) - m;
+            if (abs(invZ(m + d) + invZ(m - d) - 2. * zc) / zc > .035) e.x = 1.;
             if (c.a > .5 && dot(decode(a.rg), decode(b.rg)) < .72) e.y = 1.;
         }
         return e;
