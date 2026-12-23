@@ -1,6 +1,7 @@
 package com.bandup.modules.content.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
@@ -33,17 +34,31 @@ class TestPublishingTest extends CatalogApiTestBase {
     }
 
     /** Empty when it worked, else the error code. */
-    private String publish(String id) {
+    private static String code(Runnable step) {
         try {
-            publishing.publish(UUID.fromString(id));
+            step.run();
             return "";
         } catch (ApiException e) {
             return ReflectionTestUtils.getField(e, "code").toString();
         }
     }
 
+    /** As the author, who is "reviewer" in every test here. */
+    private String submit(String id) {
+        return code(() -> publishing.submit(actor("reviewer"), UUID.fromString(id)));
+    }
+
+    private String publish(String id) {
+        return code(() -> publishing.publish(actor("reviewer2"), UUID.fromString(id)));
+    }
+
+    private UUID actor(String user) {
+        return UUID.fromString(userId(user));
+    }
+
     private String published(ObjectNode request) {
         String id = draft(request).path("id").asString();
+        assertThat(submit(id)).isEmpty();
         assertThat(publish(id)).isEmpty();
         return id;
     }
@@ -89,6 +104,8 @@ class TestPublishingTest extends CatalogApiTestBase {
             var saved = draft(withMedia(json(TestFixtures.toRequest(test))));
             assertThat(saved.path("problems")).isEmpty();
             String id = saved.path("id").asString();
+            assertThat(submit(id)).isEmpty();
+            assertThat(listed()).doesNotContain(id);
             assertThat(publish(id)).isEmpty();
             var after = read(id);
             assertThat(after.path("status").asString()).isEqualTo("PUBLISHED");
@@ -103,18 +120,88 @@ class TestPublishingTest extends CatalogApiTestBase {
         var request = reading();
         ((ArrayNode) request.path("sections")).remove(3);
         String id = draft(request).path("id").asString();
-        try {
-            publishing.publish(UUID.fromString(id));
-            throw new AssertionError("Published an incomplete test");
-        } catch (ApiException e) {
-            assertThat(ReflectionTestUtils.getField(e, "code")).hasToString("TEST_INVALID");
-            assertThat(JSON.valueToTree(ReflectionTestUtils.getField(e, "details")).toString())
-                    .isEqualTo(
-                            "{\"problems\":[{\"path\":\"READING_PASSAGE_4\",\"code\":\"PART_MISSING\"}]}");
-        }
+        assertThatThrownBy(() -> publishing.submit(actor("reviewer"), UUID.fromString(id)))
+                .isInstanceOfSatisfying(ApiException.class, TestPublishingTest::expectMissingPart);
         assertThat(status(id)).isEqualTo("DRAFT");
+        jdbc.update("UPDATE content.test SET status = 'IN_REVIEW'");
+        assertThatThrownBy(() -> publishing.publish(actor("reviewer2"), UUID.fromString(id)))
+                .isInstanceOfSatisfying(ApiException.class, TestPublishingTest::expectMissingPart);
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
         assertThat(listed()).isEmpty();
         assertThat(publish(unknownId())).isEqualTo("NOT_FOUND");
+    }
+
+    private static void expectMissingPart(ApiException e) {
+        assertThat(ReflectionTestUtils.getField(e, "code")).hasToString("TEST_INVALID");
+        assertThat(JSON.valueToTree(ReflectionTestUtils.getField(e, "details")).toString())
+                .isEqualTo(
+                        "{\"problems\":[{\"path\":\"READING_PASSAGE_4\",\"code\":\"PART_MISSING\"}]}");
+    }
+
+    @Test
+    void everyStepNeedsItsState() {
+        String id = draft(reading()).path("id").asString();
+        UUID test = UUID.fromString(id);
+        UUID author = actor("reviewer");
+        UUID other = actor("reviewer2");
+        record Step(String from, String to, Runnable run) {}
+        var steps =
+                List.of(
+                        new Step("DRAFT", "IN_REVIEW", () -> publishing.submit(author, test)),
+                        new Step("IN_REVIEW", "DRAFT", () -> publishing.returnToDraft(test)),
+                        new Step("IN_REVIEW", "PUBLISHED", () -> publishing.publish(other, test)),
+                        new Step("PUBLISHED", "ARCHIVED", () -> publishing.archive(test)));
+        for (var step : steps)
+            for (String from : List.of("DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED")) {
+                jdbc.update("UPDATE content.test SET status = ?, published_at = now()", from);
+                boolean allowed = from.equals(step.from());
+                assertThat(code(step.run()))
+                        .as(from + " to " + step.to())
+                        .isEqualTo(allowed ? "" : "TEST_NOT_EDITABLE");
+                assertThat(status(id)).isEqualTo(allowed ? step.to() : from);
+            }
+        UUID unknown = UUID.randomUUID();
+        for (Runnable step :
+                List.<Runnable>of(
+                        () -> publishing.submit(author, unknown),
+                        () -> publishing.submit(other, test),
+                        () -> publishing.returnToDraft(unknown),
+                        () -> publishing.publish(other, unknown),
+                        () -> publishing.archive(unknown)))
+            assertThat(code(step)).isEqualTo("NOT_FOUND");
+    }
+
+    @Test
+    void authorsCannotPublish() {
+        String id = draft(reading()).path("id").asString();
+        submit(id);
+        Runnable own = () -> publishing.publish(actor("reviewer"), UUID.fromString(id));
+        assertThat(code(own)).isEqualTo("OWN_TEST");
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
+        assertThat(publish(id)).isEmpty();
+
+        // The author of a new version is whoever revised, not who wrote the original.
+        String copy =
+                api.send("POST", ADMIN_TESTS + "/" + id + "/revisions", "reviewer2", null)
+                        .data()
+                        .path("id")
+                        .asString();
+        publishing.submit(actor("reviewer2"), UUID.fromString(copy));
+        assertThat(publish(copy)).isEqualTo("OWN_TEST");
+        assertThat(code(() -> publishing.publish(actor("reviewer"), UUID.fromString(copy))))
+                .isEmpty();
+    }
+
+    @Test
+    void archivedLeavesTheList() {
+        String id = published(reading());
+        String next = revise(id).path("id").asString();
+        assertThat(submit(next)).isEmpty();
+        publishing.archive(UUID.fromString(id));
+        assertThat(listed()).isEmpty();
+        assertThat(paper(id).path("sections").size()).isEqualTo(4);
+        assertThat(publish(next)).isEqualTo("TEST_OUTDATED");
+        assertThat(status(next)).isEqualTo("IN_REVIEW");
     }
 
     @Test
@@ -135,20 +222,20 @@ class TestPublishingTest extends CatalogApiTestBase {
     }
 
     @Test
-    void editAndPublishDoNotMix() throws Exception {
+    void editAndSubmitDoNotMix() throws Exception {
         var broken = reading();
         ((ArrayNode) broken.path("sections")).remove(3);
         try (var pool = Executors.newFixedThreadPool(2)) {
             for (int round = 0; round < 20; round++) {
                 String id = draft(reading()).path("id").asString();
                 List<Callable<String>> calls =
-                        List.of(() -> String.valueOf(put(id, broken).status()), () -> publish(id));
+                        List.of(() -> String.valueOf(put(id, broken).status()), () -> submit(id));
                 var results = pool.invokeAll(calls);
                 String edit = results.get(0).get();
-                String publish = results.get(1).get();
-                assertThat(edit + " " + publish).isIn("200 TEST_INVALID", "409 ");
-                assertThat(status(id)).isEqualTo(publish.isEmpty() ? "PUBLISHED" : "DRAFT");
-                assertThat(read(id).path("sections").size()).isEqualTo(publish.isEmpty() ? 4 : 3);
+                String submit = results.get(1).get();
+                assertThat(edit + " " + submit).isIn("200 TEST_INVALID", "409 ");
+                assertThat(status(id)).isEqualTo(submit.isEmpty() ? "IN_REVIEW" : "DRAFT");
+                assertThat(read(id).path("sections").size()).isEqualTo(submit.isEmpty() ? 4 : 3);
                 // Frees the author's room for the next round.
                 jdbc.update("UPDATE content.test SET status = 'ARCHIVED', published_at = now()");
             }
@@ -236,6 +323,7 @@ class TestPublishingTest extends CatalogApiTestBase {
         String next = revise(old).path("id").asString();
         assertThat(put(next, reading().put("title", "Second edition")).status()).isEqualTo(200);
         assertThat(listed()).containsExactly(old);
+        assertThat(submit(next)).isEmpty();
         assertThat(publish(next)).isEmpty();
         assertThat(status(old)).isEqualTo("ARCHIVED");
         assertThat(listed()).containsExactly(next);
@@ -250,6 +338,7 @@ class TestPublishingTest extends CatalogApiTestBase {
         String old = published(reading());
         String a = revise(old).path("id").asString();
         String b = revise(old).path("id").asString();
+        assertThat(submit(a) + submit(b)).isEmpty();
         List<Callable<String>> calls = List.of(() -> publish(a), () -> publish(b));
         try (var pool = Executors.newFixedThreadPool(2)) {
             var results = pool.invokeAll(calls);

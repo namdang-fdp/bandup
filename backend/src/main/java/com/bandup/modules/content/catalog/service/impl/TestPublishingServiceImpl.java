@@ -34,14 +34,39 @@ public class TestPublishingServiceImpl implements TestPublishingService {
 
     @Override
     @Transactional
-    public void publish(UUID testId) {
+    public void submit(UUID actorId, UUID testId) {
+        var test = lock(testId);
+        if (!test.getCreatedBy().equals(actorId)) throw notFound();
+        requireStatus(test, TestStatus.DRAFT);
+        requireValid(test);
+        test.setStatus(TestStatus.IN_REVIEW);
+    }
+
+    @Override
+    @Transactional
+    public void returnToDraft(UUID testId) {
+        var test = lock(testId);
+        requireStatus(test, TestStatus.IN_REVIEW);
+        test.setStatus(TestStatus.DRAFT);
+    }
+
+    @Override
+    @Transactional
+    public void archive(UUID testId) {
+        var test = lock(testId);
+        requireStatus(test, TestStatus.PUBLISHED);
+        test.setStatus(TestStatus.ARCHIVED);
+    }
+
+    @Override
+    @Transactional
+    public void publish(UUID actorId, UUID testId) {
         // Always lock the new version before the old one, so two publications cannot deadlock.
         var test = lock(testId);
-        if (test.getStatus() != TestStatus.DRAFT && test.getStatus() != TestStatus.IN_REVIEW)
-            throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
-        var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
-        if (!problems.isEmpty())
-            throw new ApiException(CatalogError.TEST_INVALID, Map.of("problems", problems));
+        requireStatus(test, TestStatus.IN_REVIEW);
+        if (test.getCreatedBy().equals(actorId))
+            throw new ApiException(CatalogError.OWN_TEST, null);
+        requireValid(test);
         if (test.getDerivedFromTestId() != null) {
             var original = lock(test.getDerivedFromTestId());
             if (original.getStatus() != TestStatus.PUBLISHED)
@@ -69,14 +94,24 @@ public class TestPublishingServiceImpl implements TestPublishingService {
                 tests.findById(testId)
                         .filter(visible)
                         .orElseThrow(TestPublishingServiceImpl::notFound);
-        if (original.getStatus() != TestStatus.PUBLISHED)
-            throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
+        requireStatus(original, TestStatus.PUBLISHED);
         drafts.requireRoom(actorId);
         return drafts.get(actorId, tests.saveAndFlush(original.revise(actorId)).getId());
     }
 
     private ExamTest lock(UUID testId) {
         return tests.findLockedById(testId).orElseThrow(TestPublishingServiceImpl::notFound);
+    }
+
+    private static void requireStatus(ExamTest test, TestStatus expected) {
+        if (test.getStatus() != expected)
+            throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
+    }
+
+    private void requireValid(ExamTest test) {
+        var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
+        if (!problems.isEmpty())
+            throw new ApiException(CatalogError.TEST_INVALID, Map.of("problems", problems));
     }
 
     private static ApiException notFound() {

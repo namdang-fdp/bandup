@@ -11,6 +11,7 @@ public enum CatalogError implements ErrorCode {
     TEST_NOT_EDITABLE(HttpStatus.CONFLICT, "The test is in the wrong state for this change"),
     TEST_OUTDATED(HttpStatus.CONFLICT, "Another version already replaced the original test"),
     TOO_MANY_DRAFTS(HttpStatus.CONFLICT, "Finish or delete a test before starting another"),
+    OWN_TEST(HttpStatus.CONFLICT, "Someone else must publish your test"),
     TEST_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "The files of one test exceed 200 MB"),
     TEST_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "The test breaks the rules of its exam");
 
