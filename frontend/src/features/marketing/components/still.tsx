@@ -9,7 +9,7 @@ export function Still({
     return (
         <picture className="still">
             <source
-                media="(max-width: 899px)"
+                media="(max-width: 899px) and (orientation: portrait)"
                 srcSet={`/landing/${name}-tall.webp`}
             />
             {/* Two crops for two layouts, already the right size: nothing for next/image to do. */}
