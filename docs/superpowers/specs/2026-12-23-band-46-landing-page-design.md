@@ -1,6 +1,6 @@
 # BAND-46: Trang giới thiệu "Leo hẻm"
 
-**Owner đã duyệt giao diện, còn chờ thử 3D trên điện thoại thật** (2026-12-23) · [Kết quả đo](#kết-quả) · [Kế hoạch](../plans/2026-12-23-band-46-landing-page.md) · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
+**Owner đã duyệt giao diện. Điện thoại dùng ảnh tĩnh từ BAND-48** (2026-12-23) · [Kết quả đo](#kết-quả) · [Kế hoạch](../plans/2026-12-23-band-46-landing-page.md) · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
 
 ## Trang này làm gì
 
@@ -23,7 +23,7 @@ Khách mở `/` và hiểu ba điều: BandUp giúp ôn VSTEP, cách ôn là t�
   - Bỏ điểm trung bình trên thẻ, bỏ dòng "Dưới 4.0" và dòng nguồn ULIS.
 - Góp ý lần 3 (2026-12-23):
   - **Ai cũng tạo tài khoản và dùng thử được.** Trang giữ nút đăng ký và cho Google tìm thấy.
-  - **Điện thoại chạy 3D thật.** Đây là bản tạm: owner thử trên máy của mình rồi quyết giữ hay về ảnh tĩnh.
+  - ~~Điện thoại chạy 3D thật.~~ Owner thử trên máy thật, thấy lag, chốt về ảnh tĩnh (BAND-48, 2026-12-23). Số đo 3D trên điện thoại ở phần Kết quả là của bản cũ.
   - Chữ lật không đổi màu. Nút "Tạo tài khoản" trên menu màu hồng. Bỏ dòng "Câu ví dụ trên trang do BandUp soạn".
   - Ô ngôn ngữ dạng cờ của BAND-36.
 - Góp ý lần 4, sau khi BAND-36 merge (2026-12-23):
@@ -190,7 +190,7 @@ Trang không khoá hay sửa tốc độ cuộn của trình duyệt.
 | Tình huống | Khách thấy gì |
 |---|---|
 | Cửa sổ rộng từ 900, cao từ 600 | Ảnh tĩnh hiện trước, 3D tải sau rồi hiện đè lên |
-| Điện thoại, máy tính bảng cầm dọc | Như trên. 3D lấy đúng khung hình của ảnh tĩnh nên không thấy giật lúc thay |
+| Điện thoại, máy tính bảng cầm dọc | Chỉ ảnh tĩnh, ảnh đổi theo từng bậc. Không tải gói 3D |
 | Bật giảm chuyển động, tắt JavaScript, cửa sổ máy tính thấp dưới 600, hoặc điện thoại xoay ngang | Bốn chặng xếp dọc thành trang cuộn thường, mỗi chặng một ảnh. Năm tấm nằm nối tiếp |
 | Điện thoại, máy tính bảng, hoặc cửa sổ thấp dưới 630 | Riêng năm tấm của phần 3 nằm nối tiếp, không xếp chồng |
 | 3D lỗi, GPU bị ngắt, máy vẽ quá chậm, hoặc trình duyệt không có GPU | Dùng ảnh tĩnh, ảnh đổi theo từng bậc. Không có lời báo lỗi |
