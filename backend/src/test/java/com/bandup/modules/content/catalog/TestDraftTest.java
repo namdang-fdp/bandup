@@ -160,6 +160,34 @@ class TestDraftTest extends CatalogApiTestBase {
                 .toList();
     }
 
+    /** The web app starts new tests from these. Its own test writes the file. */
+    @Test
+    void acceptsWebSkeletons() throws IOException {
+        JsonNode skeletons;
+        try (var file = getClass().getResourceAsStream("/exam-skeletons.json")) {
+            skeletons = JSON.readTree(file);
+        }
+        assertThat(skeletons.size()).isEqualTo(34);
+        for (var skeleton : skeletons) {
+            var saved = draft(skeleton);
+            var found = problems(saved);
+            for (String problem : found)
+                assertThat(problem.substring(problem.indexOf(':') + 1))
+                        .isIn(
+                                "ANSWER",
+                                "AUDIO_MISSING",
+                                "PASSAGE_MISSING",
+                                "PROMPT_MISSING",
+                                "OPTION_TEXT_MISSING");
+            // Or an empty part would look finished.
+            for (int i = 0; i < saved.path("sections").size(); i++) {
+                String path = "sections[" + i + "]";
+                assertThat(found).as(path).anyMatch(problem -> problem.startsWith(path));
+            }
+            api.send("DELETE", TESTS + "/" + saved.path("id").asString(), "reviewer", null);
+        }
+    }
+
     @Test
     void multiResponseEarnsAPointPerAnswer() {
         var saved = draft(json(TestFixtures.toRequest(TestFixtures.ielts(TestKind.FULL, null))));

@@ -562,5 +562,63 @@
                 "text": "{user} will set it up at the next sign-in."
             }
         }
+    },
+    "content": {
+        "skill": {
+            "LISTENING": "Listening",
+            "READING": "Reading",
+            "WRITING": "Writing",
+            "SPEAKING": "Speaking"
+        },
+        "part": {
+            "PART": "Part {number}",
+            "PASSAGE": "Passage {number}",
+            "TASK": "Task {number}"
+        },
+        "type": {
+            "MCQ_SINGLE": "Multiple choice, one answer",
+            "MULTI_RESPONSE": "Multiple choice, several answers",
+            "TRUE_FALSE_NOT_GIVEN": "True, False, Not given",
+            "YES_NO_NOT_GIVEN": "Yes, No, Not given",
+            "MATCHING_HEADINGS": "Matching headings",
+            "MATCHING_INFORMATION": "Matching information",
+            "MATCHING_FEATURES": "Matching features",
+            "MATCHING_SENTENCE_ENDINGS": "Matching sentence endings",
+            "SENTENCE_COMPLETION": "Sentence completion",
+            "COMPLETION": "Gap filling",
+            "SHORT_ANSWER": "Short answer",
+            "DIAGRAM_LABELING": "Labelling a diagram",
+            "WRITING_TASK1_ACADEMIC": "Describe a chart (Academic)",
+            "WRITING_TASK1_GENERAL": "Letter (General)",
+            "WRITING_TASK2": "Essay",
+            "SPEAKING_PART1": "Interview",
+            "SPEAKING_PART2": "Cue card",
+            "SPEAKING_PART3": "Discussion",
+            "WRITING_LETTER": "Letter",
+            "WRITING_ESSAY": "Essay",
+            "SPEAKING_INTERACTION": "Social interaction",
+            "SPEAKING_SOLUTION": "Solution discussion",
+            "SPEAKING_TOPIC": "Topic development"
+        },
+        "problem": {
+            "DURATION_MISSING": "The test has no time limit yet.",
+            "PART_UNKNOWN": "This exam has no such part.",
+            "PART_DUPLICATED": "This part appears twice.",
+            "PART_EXTRA": "This part does not belong in this kind of test.",
+            "PART_ORDER": "This part is in the wrong place.",
+            "PART_MISSING": "The test is missing a part.",
+            "QUESTION_TYPE": "This part does not use this kind of question.",
+            "QUESTION_COUNT": "The number of questions does not match the exam.",
+            "IMAGE_MISSING": "This kind of question needs a picture for the group.",
+            "NUMBERING": "The question numbers are not in sequence.",
+            "AUDIO_MISSING": "This listening part has no audio yet.",
+            "PASSAGE_MISSING": "The passage is missing.",
+            "OPTIONS": "Wrong number of options, or two share a letter.",
+            "ANSWER": "The correct answer is missing.",
+            "GROUP_COUNT": "This part needs exactly two topics.",
+            "PROMPT_MISSING": "The question has no text yet.",
+            "OPTION_TEXT_MISSING": "An option has no text yet.",
+            "OTHER": "This does not match the exam yet."
+        }
     }
 }

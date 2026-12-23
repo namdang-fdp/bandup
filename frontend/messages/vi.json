@@ -562,5 +562,63 @@
                 "text": "{user} sẽ cài lại ở lần đăng nhập sau."
             }
         }
+    },
+    "content": {
+        "skill": {
+            "LISTENING": "Nghe",
+            "READING": "Đọc",
+            "WRITING": "Viết",
+            "SPEAKING": "Nói"
+        },
+        "part": {
+            "PART": "Phần {number}",
+            "PASSAGE": "Bài đọc {number}",
+            "TASK": "Bài {number}"
+        },
+        "type": {
+            "MCQ_SINGLE": "Chọn một đáp án",
+            "MULTI_RESPONSE": "Chọn nhiều đáp án",
+            "TRUE_FALSE_NOT_GIVEN": "Đúng, Sai, Không có thông tin",
+            "YES_NO_NOT_GIVEN": "Có, Không, Không có thông tin",
+            "MATCHING_HEADINGS": "Nối tiêu đề",
+            "MATCHING_INFORMATION": "Nối thông tin với đoạn",
+            "MATCHING_FEATURES": "Nối đặc điểm",
+            "MATCHING_SENTENCE_ENDINGS": "Nối vế sau của câu",
+            "SENTENCE_COMPLETION": "Hoàn thành câu",
+            "COMPLETION": "Điền vào chỗ trống",
+            "SHORT_ANSWER": "Trả lời ngắn",
+            "DIAGRAM_LABELING": "Điền nhãn vào hình",
+            "WRITING_TASK1_ACADEMIC": "Mô tả biểu đồ (Academic)",
+            "WRITING_TASK1_GENERAL": "Viết thư (General)",
+            "WRITING_TASK2": "Viết luận",
+            "SPEAKING_PART1": "Hỏi đáp",
+            "SPEAKING_PART2": "Nói theo thẻ gợi ý",
+            "SPEAKING_PART3": "Thảo luận",
+            "WRITING_LETTER": "Viết thư",
+            "WRITING_ESSAY": "Viết luận",
+            "SPEAKING_INTERACTION": "Tương tác xã hội",
+            "SPEAKING_SOLUTION": "Thảo luận giải pháp",
+            "SPEAKING_TOPIC": "Phát triển chủ đề"
+        },
+        "problem": {
+            "DURATION_MISSING": "Đề chưa có thời gian làm bài.",
+            "PART_UNKNOWN": "Kỳ thi này không có phần này.",
+            "PART_DUPLICATED": "Phần này bị lặp lại.",
+            "PART_EXTRA": "Phần này không thuộc loại đề đã chọn.",
+            "PART_ORDER": "Phần này nằm sai thứ tự.",
+            "PART_MISSING": "Đề còn thiếu một phần.",
+            "QUESTION_TYPE": "Phần này không dùng dạng câu hỏi này.",
+            "QUESTION_COUNT": "Số câu hỏi chưa đúng với cấu trúc kỳ thi.",
+            "IMAGE_MISSING": "Dạng câu này cần một ảnh cho cả nhóm.",
+            "NUMBERING": "Số thứ tự câu chưa liên tục.",
+            "AUDIO_MISSING": "Phần nghe chưa có audio.",
+            "PASSAGE_MISSING": "Chưa có bài đọc.",
+            "OPTIONS": "Số lựa chọn chưa đúng hoặc ký hiệu bị trùng.",
+            "ANSWER": "Chưa có đáp án đúng.",
+            "GROUP_COUNT": "Phần này cần đúng hai chủ đề.",
+            "PROMPT_MISSING": "Câu hỏi chưa có nội dung.",
+            "OPTION_TEXT_MISSING": "Còn lựa chọn chưa có nội dung.",
+            "OTHER": "Chỗ này chưa đúng cấu trúc kỳ thi."
+        }
     }
 }
