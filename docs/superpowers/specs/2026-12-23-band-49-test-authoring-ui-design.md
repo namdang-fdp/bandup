@@ -1,6 +1,6 @@
 # BAND-49 — Màn hình đăng đề và duyệt đề
 
-**Chờ owner duyệt · 23/12/2026** · Kaneo BAND-49 · [Kế hoạch triển khai](../plans/2026-12-23-band-49-test-authoring-ui.md)
+**Đã duyệt · 23/12/2026** · Kaneo BAND-49 · [Kế hoạch triển khai](../plans/2026-12-23-band-49-test-authoring-ui.md)
 
 BAND-21 đã Done và API đã lên production. Task này không chặn task nào, chạy song song với BAND-22.
 
@@ -18,13 +18,15 @@ API đăng đề và duyệt đề đã có, nhưng chưa màn hình nào gọi.
 
 ## Cần owner quyết
 
+Owner đã chốt cả 5 câu theo đề xuất.
+
 | # | Câu hỏi | Đề xuất | Nếu chọn khác |
 |---|---|---|---|
-| Q1 | Người đăng có thấy tên người duyệt không? API mới chỉ có ID | **Không.** Người đăng thấy chữ "Người duyệt". Người duyệt và admin thấy đủ tên hai bên. Ai cũng đăng ký được, nên người bị trả đề không nên biết đích danh ai đã trả | Hiện tên cho cả hai bên: bỏ một điều kiện ở backend, giao diện không đổi |
-| Q2 | Lưu bản nháp thế nào, và hai tab cùng mở một đề thì sao? | **Tự lưu** sau khi ngừng gõ 2 giây. Mỗi lần lưu có số thứ tự. Tab cũ lưu sau thì API từ chối và hỏi: lấy bản mới nhất hay giữ bản ở tab này. Cần thêm một cột vào `content.test` | Nút "Lưu nháp" bấm tay: ít request hơn, nhưng lỗi chỉ hiện sau khi bấm, và quên bấm là mất bài. Vẫn cần cột đó để chặn ghi đè |
-| Q3 | Thêm thư viện hiển thị Markdown? Repo chưa có | **Thêm `react-markdown` 10 và `remark-gfm` 4** (MIT). Nó hiện thẻ HTML thành chữ thường, không chạy. Tôi tắt thêm ảnh trong Markdown, vì link ảnh của người lạ cho họ biết IP người đọc | Tự viết bộ đọc Markdown: rủi ro bảo mật cao hơn, không nên |
-| Q4 | Sửa backend ngay trong nhánh này, gồm cả luật kỳ thi? | **Có.** Các trường ở mục [API cần thêm](#api-cần-thêm), và luật mới: câu hỏi hoặc lựa chọn bỏ trống chữ thì chưa gửi duyệt được. Luật BAND-20 hiện không kiểm việc này, nên một đề Viết trống trơn vẫn gửi được | Task API riêng, merge trước rồi mới làm màn hình. Không thêm luật thì người duyệt phải tự lọc đề trống |
-| Q5 | Bố cục trong ảnh trên đã ổn chưa? Trang duyệt khác `ReviewQueue`: design để danh sách và đề chung một trang, tôi tách làm hai. Danh sách chờ duyệt chưa có trong ảnh, nó dùng lại bố cục ảnh đầu | Dùng như ảnh | Ghi chỗ cần đổi, tôi dựng lại trước khi code |
+| Q1 | Người đăng có thấy tên người duyệt không? API mới chỉ có ID | **Đã chốt 23/12:** **Không.** Người đăng thấy chữ "Người duyệt". Người duyệt và admin thấy đủ tên hai bên. Ai cũng đăng ký được, nên người bị trả đề không nên biết đích danh ai đã trả | Hiện tên cho cả hai bên: bỏ một điều kiện ở backend, giao diện không đổi |
+| Q2 | Lưu bản nháp thế nào, và hai tab cùng mở một đề thì sao? | **Đã chốt 23/12:** **Tự lưu** sau khi ngừng gõ 2 giây. Mỗi lần lưu có số thứ tự. Tab cũ lưu sau thì API từ chối và hỏi: lấy bản mới nhất hay giữ bản ở tab này. Cần thêm một cột vào `content.test` | Nút "Lưu nháp" bấm tay: ít request hơn, nhưng lỗi chỉ hiện sau khi bấm, và quên bấm là mất bài. Vẫn cần cột đó để chặn ghi đè |
+| Q3 | Thêm thư viện hiển thị Markdown? Repo chưa có | **Đã chốt 23/12:** **Thêm `react-markdown` 10 và `remark-gfm` 4** (MIT). Nó hiện thẻ HTML thành chữ thường, không chạy. Tôi tắt thêm ảnh trong Markdown, vì link ảnh của người lạ cho họ biết IP người đọc | Tự viết bộ đọc Markdown: rủi ro bảo mật cao hơn, không nên |
+| Q4 | Sửa backend ngay trong nhánh này, gồm cả luật kỳ thi? | **Đã chốt 23/12:** **Có.** Các trường ở mục [API cần thêm](#api-cần-thêm), và luật mới: câu hỏi hoặc lựa chọn bỏ trống chữ thì chưa gửi duyệt được. Luật BAND-20 hiện không kiểm việc này, nên một đề Viết trống trơn vẫn gửi được | Task API riêng, merge trước rồi mới làm màn hình. Không thêm luật thì người duyệt phải tự lọc đề trống |
+| Q5 | Bố cục trong ảnh trên đã ổn chưa? Trang duyệt khác `ReviewQueue`: design để danh sách và đề chung một trang, tôi tách làm hai. Danh sách chờ duyệt chưa có trong ảnh, nó dùng lại bố cục ảnh đầu | **Đã chốt 23/12:** Dùng như ảnh | Ghi chỗ cần đổi, tôi dựng lại trước khi code |
 
 ## Ai thấy gì
 

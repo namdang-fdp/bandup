@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **Gate:** chờ owner duyệt spec và Q1–Q5. Plan viết theo các đề xuất. Q1 khác thì sửa Task 2, Q2 khác thì sửa Task 7, Q3 khác thì sửa Task 3, Q4 khác thì tách Task 1 và 2.
+> **Đã duyệt · 23/12/2026.** Q1–Q5 trong spec đã chốt theo đề xuất. Làm thẳng trong một phiên, review cả nhánh ở cuối.
 
 **Goal:** Mọi người dùng soạn hoặc nhập đề rồi gửi duyệt, người duyệt đọc và xuất bản, hoàn toàn trên web.
 
