@@ -16,7 +16,7 @@
 
 - Nhánh `feature/band-44-may-cafe`, một PR. Commit tiếng Anh, mỗi commit một việc, kèm dòng Co-Authored-By. Chỉ push lên `origin` khi owner bảo. Không merge.
 - Không sửa `engine/ink.ts`, `kit/draw.ts`, hằng số dài rộng của hẻm, luật camera ngoài hẻm. Trang chủ không đổi.
-- Phòng 11 x 8, trần 3,3, sàn cao 0,15. Lối sau quầy rộng ít nhất 1. Sân vẫn 9 ghế.
+- Phòng 14 x 10 (owner đổi ở vòng 1, các số 11 x 8 trong Task 2 và phụ lục là của bản nháp), trần 3,3, sàn cao 0,15. Lối sau quầy rộng ít nhất 1. Sân vẫn 9 ghế.
 - Món có `side` ở tường trước, trái, phải nhô vào phòng tối đa 0,3. Tường sau tối đa 0,75. Chậu cây và bàn ghế đứng tự do, không có `side`.
 - Hẻm dưới 145.200 tam giác sau task này (trần chung 150.000). Trong quán dưới 40.000.
 - Trong `kit/` chỉ dùng `world.random`. Chữ trên biển nằm trong món hoặc bản đồ, chữ giao diện nằm trong `messages/` đủ vi và en.
@@ -243,7 +243,9 @@ it('leaves the windows of the alley dark at noon while the café is lit'); // fo
 
 ---
 
-## Phụ lục: mặt bằng
+## Phụ lục: mặt bằng của bản nháp 11 x 8
+
+Vòng 1 đổi sang 14 x 10. Số đang dùng nằm trong `T/maps/cafe.ts`.
 
 Lấy từ bản nháp đã qua phép đo camera, phép kiểm lọt ra ngoài, khe hẹp, và đi tới mọi ghế, chỗ đứng. `room.top` là 3,1 vì xà trần dày 0,2. `x0 = -12.8`, `x1 = -1.8`, `z0 = -27.25`, `z1 = -19.25`: mặt trong lùi 0,25 sau `CAFE.front`, nếu không tường sân chọc vào phòng.
 

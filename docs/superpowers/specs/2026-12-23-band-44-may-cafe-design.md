@@ -1,6 +1,6 @@
 # BAND-44: Quán cà phê Mây
 
-**Owner đã duyệt Q1–Q2 theo đề xuất (2026-12-23)** · 2026-12-23 · [Kaneo BAND-44](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/kkixezfsyseokbqva0pn1b1y) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Trang trí hẻm BAND-43](2026-12-23-band-43-alley-details-design.md) · [Kế hoạch triển khai](../plans/2026-12-23-band-44-may-cafe.md)
+**Owner đã duyệt Q1–Q2 theo đề xuất, chọn phòng 14 x 10 ở vòng 1 (2026-12-23)** · 2026-12-23 · [Kaneo BAND-44](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/kkixezfsyseokbqva0pn1b1y) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Trang trí hẻm BAND-43](2026-12-23-band-43-alley-details-design.md) · [Kế hoạch triển khai](../plans/2026-12-23-band-44-may-cafe.md)
 
 ## Task này làm gì
 
@@ -26,7 +26,7 @@ Kệ sách trong ảnh còn ở tường trái. Vị trí mới nằm trong sơ 
 | Q1 | Camera trong quán đứng ở đâu? | Lùi được ra ngoài tường 1,5 m, bức tường chắn giữa được giấu đi, như nhìn vào nhà búp bê. Spike đã làm vậy | Luôn ở trong phòng: thấy đủ bốn bức tường, nhưng đứng sau quầy nhìn ra thì camera chỉ còn cách 0,7 m và nhân vật biến mất. Muốn dùng thì phải dời quầy ra giữa phòng |
 | Q2 | Bố cục khác bản vẽ chặng 1 hai chỗ, được không? | **Quầy hở cả hai đầu:** bưng món từ "đưa món" ra bàn không phải vòng qua cửa. **Kệ sách nằm bên trái quầy** thay vì bên phải: bên phải là đường từ cửa vào quầy | Theo đúng bản vẽ cũ: một lối bên phải, kệ sách gần cửa. Đường vào hẹp hơn, góc trái phòng trống |
 
-Độ rộng của phòng để owner đi thử rồi chốt ở vòng 1, khi mới có khối trơn.
+**Vòng 1: phòng 14 x 10.** Bản nháp là 11 x 8. Owner đi thử phòng khối trơn, xem ảnh cỡ lớn hơn rồi chọn. Lý do: quán sẽ là nơi luyện giao tiếp với khách nước ngoài (vào quán, gọi món, tính tiền), nên cần chỗ cho khách đứng xếp hàng và ngồi rải ra.
 
 ## Mặt bằng
 
@@ -34,17 +34,18 @@ Kệ sách trong ảnh còn ở tường trái. Vị trí mới nằm trong sơ 
 
 | Chỗ | Kích thước | Có gì |
 |---|---|---|
-| Trong quán | 11 x 8, trần cao 3,3 | Cửa sổ 4,8 m, cửa ra vào thẳng hàng với cửa ngoài hẻm |
+| Trong quán | 14 x 10, trần cao 3,3 | Cửa sổ 4,8 m, cửa ra vào thẳng hàng với cửa ngoài hẻm |
 | Quầy | 7,2 m | Lối đi phía sau rộng 1,1 m, đủ hai người tránh nhau |
 | Bốn chỗ đứng | Sau quầy | Nhận món và đưa món quay ra khách. Pha và bồn quay vào tường |
-| 9 chỗ ngồi | Trong quán | Bàn 2 cạnh cửa sổ, bàn 4 bên trái, 3 ghế cao ở quầy |
+| 15 chỗ ngồi | Trong quán | Bàn 2 cạnh cửa sổ, hai bàn 4 bên trái, bàn 2 cạnh kệ sách, 3 ghế cao ở quầy |
+| Lối khách xếp hàng | Từ cửa tới chỗ nhận món | Trống ít nhất 0,6 m về mỗi bên |
 | Sân trước | Như BAND-42 | Vẫn 3 bàn, 9 ghế. Giàn hoa ở chỗ cũ |
 
 Bốn chỗ đứng chưa hiện gì, như chặng 1 đã chốt. Chặng 3 gắn việc vào.
 
 ## Đã thử trước khi viết
 
-Bản nháp chạy bằng luật đi, camera và bộ vẽ thật. Chưa có code nào vào repo.
+Bản nháp chạy bằng luật đi, camera và bộ vẽ thật. Số đo ở mục này là của bản nháp 11 x 8, chưa phải của phòng 14 x 10.
 
 **1. Camera.** Đo ở 13 chỗ (9 ghế, 4 chỗ đứng), 72 hướng nhìn mỗi chỗ. Dưới 0,95 m thì nhân vật bị ẩn.
 
@@ -80,7 +81,7 @@ Trong quán vẽ ít hơn ngoài hẻm. Sân thì phải tiết kiệm hơn bả
 | B | Phòng ở chỗ khác như spike, dựng thêm một bản sân và hẻm ngoài cửa sổ | Hai bản của cùng một cảnh, tốn thêm khoảng 55.000 tam giác trong bộ nhớ |
 | C | Dán ảnh chụp hẻm ngoài cửa sổ | Nhẹ nhất. Phải chụp bốn buổi, chụp lại mỗi lần hẻm đổi, xoay camera là lộ ảnh phẳng |
 
-Quán vẫn là một nơi riêng và chuyển cảnh qua cửa, như chặng 1 đã duyệt. Phòng rộng 11 m trong khi mặt ngoài rộng 8 m, nên phòng lấn sang trái, phía không ai thấy.
+Quán vẫn là một nơi riêng và chuyển cảnh qua cửa, như chặng 1 đã duyệt. Phòng rộng 14 m trong khi mặt ngoài rộng 8 m, nên phòng lấn sang trái, phía không ai thấy.
 
 ## Thiết kế
 
@@ -109,6 +110,8 @@ flowchart LR
 - Camera ra ngoài bức tường nào thì bức đó ẩn cùng mọi thứ treo trên nó. Mỗi món trong bản đồ khai nó thuộc tường nào.
 - Đồ sâu (kệ sách, máy pha, tủ lạnh) chỉ đặt ở tường sau. Ba tường còn lại chỉ có đồ phẳng, để đi sát tường không bị mất tường.
 - Tường ẩn vẫn đổ bóng, nên vệt nắng trên sàn không đổi khi xoay camera.
+- Nhìn qua bức tường đã ẩn thì quanh phòng chỉ có một màu mực, không lộ trời và nền đất trống. Riêng cửa sổ vẫn thấy hẻm.
+- Đèn thả cách camera dưới 1,6 m cũng ẩn, vì đèn trên bàn treo ngang tầm camera.
 
 ### Ánh sáng trong quán
 
@@ -133,7 +136,7 @@ Giàn hoa giấy trên khung gỗ. Hai bức tường sân thành tường cũ c
 | Yêu cầu trên Kaneo | Bằng chứng |
 |---|---|
 | Owner đứng sau quầy, ngồi nhìn ra cửa sổ | Owner đi hai vòng: phòng khối trơn, rồi quán đã trang trí |
-| Camera không bị tường che ở mọi chỗ ngồi và chỗ đứng | Test trên bản đồ thật: 13 chỗ, 72 hướng, năm độ nghiêng. Camera cách ít nhất 1,2 m. Từ góc hơi cao trở lên, không món nào thuộc tường che đầu nhân vật. Ghế ngoài sân đi thử bằng tay, vì luật camera ngoài hẻm giữ nguyên |
+| Camera không bị tường che ở mọi chỗ ngồi và chỗ đứng | Test trên bản đồ thật: 19 chỗ, 72 hướng, năm độ nghiêng. Camera cách ít nhất 1,2 m. Từ góc hơi cao trở lên, không món nào thuộc tường che đầu nhân vật. Ghế ngoài sân: test giàn hoa không che đầu, vì luật camera ngoài hẻm giữ nguyên |
 | Lối sau quầy rộng ít nhất 1 | Test đo khoảng trống ở cả bốn chỗ đứng |
 | Cửa sổ nhìn ra hẻm dựng từ cùng bộ lắp ghép | Vẽ chính con hẻm. Test: không món nào của hẻm chọc vào phòng |
 | Chuyển cảnh qua cửa | Test hai chiều: đứng đúng chỗ, không vướng, không bị mời qua cửa lại ngay |
@@ -159,7 +162,8 @@ Giàn hoa giấy trên khung gỗ. Hai bức tường sân thành tường cũ c
 
 - **Đứng ngoài sân nhìn vào chỉ thấy kính sáng đèn**, không thấy bên trong. Trong quán rộng hơn mặt ngoài nên không vẽ thật được.
 - **Cửa sổ nhìn từ hai phía không khớp hẳn.** Bên trong là 4,8 x 1,6, ngoài hẻm là 4 x 1,15. Ngồi trong nhìn ra cũng không thấy mái sọc của quán, vì mặt tiền thuộc phần bị giấu.
-- **Phòng 11 x 8 có thể hơi rộng.** Trong nháp, góc phải giữa cửa và quầy còn trống. Vòng 1 thu lại được bằng một con số.
+- **Quầy hoặc đèn vẫn che đầu ở dưới 3,6% góc nhìn mặc định**.
+- **Ngồi dưới giàn hoa, quay mặt vào quán thì mái sọc che nhân vật** ở 32 trên 864 góc. Có từ trước task này. Sửa thì phải đổi luật camera ngoài hẻm.
 - Giấu tường làm mất nét viền của bức tường đó. Quay camera ngang qua góc phòng sẽ thấy tường biến mất rồi hiện lại.
 - Chưa thử máy yếu, Firefox, Safari. Phần máy yếu thuộc BAND-45.
 - Merge xong, lần phát hành kế tiếp đưa quán lên VPS. Trang vẫn không có link và chặn công cụ tìm kiếm.
