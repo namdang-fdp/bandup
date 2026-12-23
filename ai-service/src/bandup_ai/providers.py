@@ -3,6 +3,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+import httpx2
+
 
 @dataclass(frozen=True)
 class LlmRequest:
@@ -46,6 +48,25 @@ class ProviderUnclear(ProviderError):
 
 class ProviderRejected(ProviderError):
     """Maybe charged, and repeating the same request cannot work."""
+
+
+def http_error(status: int) -> ProviderError:
+    """Classify an HTTP answer other than 200."""
+    code = f"HTTP_{status}"
+    if status in (401, 403, 404, 429):
+        return ProviderUnavailable(code)
+    if 400 <= status < 500 and status != 408:
+        return ProviderRejected(code)
+    return ProviderUnclear(code)
+
+
+async def post(client: httpx2.AsyncClient, url: str, **request: Any) -> httpx2.Response:
+    try:
+        return await client.post(url, **request)
+    except httpx2.ConnectError, httpx2.ConnectTimeout:
+        raise ProviderUnavailable("CONNECT") from None
+    except httpx2.TransportError:
+        raise ProviderUnclear("CONNECTION_LOST") from None
 
 
 class FakeLlm:
