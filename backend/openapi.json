@@ -25,6 +25,9 @@
   }, {
     "description" : "Published exam tests. Questions come with an attempt.",
     "name" : "Tests"
+  }, {
+    "description" : "Create a draft from a JSON file. Needs content:write.",
+    "name" : "Test import"
   } ],
   "paths" : {
     "/api/v1/admin/tests" : {
@@ -1065,6 +1068,76 @@
         "tags" : [ "My tests" ]
       }
     },
+    "/api/v1/my/tests/import" : {
+      "post" : {
+        "description" : "Takes the same body as creating a draft, without media. Sending the same content again returns the first test as it is now. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "importTest",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveTestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "The draft, and whether it is new"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "Invalid field, or media in the file"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"
+          }
+        },
+        "summary" : "Import a test",
+        "tags" : [ "Test import" ]
+      }
+    },
     "/api/v1/my/tests/uploads" : {
       "post" : {
         "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
@@ -1916,6 +1989,21 @@
           }
         }
       },
+      "ApiResponseImportTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ImportTestResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListManagedTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -2122,6 +2210,19 @@
           }
         },
         "required" : [ "contentType", "kind" ]
+      },
+      "ImportTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "created" : {
+            "type" : "boolean",
+            "description" : "False when you imported the same content before"
+          },
+          "test" : {
+            "$ref" : "#/components/schemas/TestDraftResponse"
+          }
+        },
+        "required" : [ "created", "test" ]
       },
       "ManagedTestResponse" : {
         "type" : "object",

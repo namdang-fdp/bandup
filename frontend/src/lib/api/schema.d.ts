@@ -232,6 +232,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my/tests/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import a test
+         * @description Takes the same body as creating a draft, without media. Sending the same content again returns the first test as it is now. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["importTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my/tests/uploads": {
         parameters: {
             query?: never;
@@ -433,6 +453,12 @@ export interface components {
             details?: unknown;
             message?: string;
         };
+        ApiResponseImportTestResponse: {
+            data?: components["schemas"]["ImportTestResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListManagedTestResponse: {
             data?: components["schemas"]["ManagedTestResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -513,6 +539,11 @@ export interface components {
             contentType: string;
             /** @enum {string} */
             kind: "AUDIO" | "IMAGE";
+        };
+        ImportTestResponse: {
+            /** @description False when you imported the same content before */
+            created: boolean;
+            test: components["schemas"]["TestDraftResponse"];
         };
         ManagedTestResponse: {
             /** Format: date-time */
@@ -1623,6 +1654,66 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    importTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTestRequest"];
+            };
+        };
+        responses: {
+            /** @description The draft, and whether it is new */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description Invalid field, or media in the file */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description TOO_MANY_DRAFTS: at most 10 drafts and tests in review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
                 };
             };
         };

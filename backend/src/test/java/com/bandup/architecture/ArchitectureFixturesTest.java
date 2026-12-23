@@ -92,6 +92,18 @@ class ArchitectureFixturesTest {
                 field(
                         impl + "RoomServiceImpl",
                         source("modules.room.api.RoomApi", "interface # {}")));
+        String importing = "modules.content.importing.service.impl.";
+        String rules = source("modules.content.catalog.policy.ExamPolicy", "class # {}");
+        for (String shared :
+                List.of(
+                        source("modules.content.catalog.dto.request.SaveRequest", "record #() {}"),
+                        source("modules.content.catalog.enumType.Skill", "enum # {}"))) {
+            String name = shared.substring(shared.lastIndexOf('.') + 1);
+            pair(
+                    1,
+                    field(importing + name + "ServiceImpl", shared),
+                    field(importing + name + "PolicyServiceImpl", rules));
+        }
         String endpoint = field(controller + "ReadController", service);
         pair(2, endpoint, field(controller + "WriteController", repo));
         pair(

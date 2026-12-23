@@ -93,6 +93,8 @@ class ArchitectureRulesTest {
                 return slice.equals(target.slice)
                         || target.slice.isEmpty()
                         || target.in("entity")
+                        || target.in("dto")
+                        || target.role.equals("enumType")
                         || target.role.equals("service") && type.isInterface();
             }
             if (!LEVEL.containsKey(module) || !LEVEL.containsKey(target.module)) return false;

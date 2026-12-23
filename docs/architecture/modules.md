@@ -83,7 +83,7 @@ Chỉ `practice` và `content`. Mỗi mảng con dùng lại đúng bộ thư m�
 | `practice` | `attempt` (làm bài, lưu đáp án, nộp) · `scoring` (chấm Nghe/Đọc, policy IELTS/VSTEP, job chấm AI Viết/Nói) · `speaking` (phiên giám khảo live) · `mockexam` (phòng thi thử full) |
 | `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Duyệt → Xuất bản, nguồn đề, cờ lỗi) · `importing` (nhập đề ảnh/PDF) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) |
 
-- Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity của mảng kia; **không** dùng `repository` của mảng khác.
+- Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity và dùng `dto`, `enumType` của mảng kia (để `importing` nhận đúng `SaveTestRequest` của `catalog`, không chép lại); **không** dùng `repository` của mảng khác.
 - Danh sách mảng con **cố định**. Thêm mảng con = quyết định có ghi chép: sửa tài liệu này và test cùng lúc. Agent không tự tạo mảng mới.
 - Các module khác không có mảng con.
 
