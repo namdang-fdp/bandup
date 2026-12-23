@@ -51,7 +51,10 @@ export function Exam() {
                     </ul>
                     <p className="quiet-text">
                         {t('below')}{' '}
-                        <a href="https://vstep.vnu.edu.vn" rel="noreferrer">
+                        <a
+                            href="https://vstep.vnu.edu.vn/test-format/"
+                            rel="noreferrer"
+                        >
                             {t('source')}
                         </a>
                     </p>

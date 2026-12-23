@@ -178,6 +178,10 @@
 .landing .btn:focus-visible {
     border-radius: 999px;
 }
+/* The whole pill opens the list, not just its line of text. */
+.landing select {
+    height: 100%;
+}
 .landing .wrap {
     max-width: 1344px;
     margin: 0 auto;
