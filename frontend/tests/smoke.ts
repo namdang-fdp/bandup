@@ -55,8 +55,8 @@ const checks: Check[] = [
         status: 200,
         contains: [
             '<html lang="vi"',
-            vi.landing.status,
-            vi.landing.climb.lead,
+            vi.landing.climb.name,
+            vi.landing.words.lead,
             `<title>${vi.landing.title}</title>`,
             `<meta name="description" content="${vi.landing.description}"/>`,
             `<meta property="og:image" content="${site.url}/landing/share.jpg"/>`,
@@ -68,8 +68,8 @@ const checks: Check[] = [
         locale: 'en',
         contains: [
             '<html lang="en"',
-            en.landing.status,
-            en.landing.climb.lead,
+            en.landing.climb.name,
+            en.landing.words.lead,
             `<title>${en.landing.title}</title>`,
             `<meta name="description" content="${en.landing.description}"/>`,
         ],
@@ -78,7 +78,7 @@ const checks: Check[] = [
         path: '/',
         status: 200,
         locale: 'xx',
-        contains: ['<html lang="vi"', vi.landing.status],
+        contains: ['<html lang="vi"', vi.landing.climb.name],
     },
     { path: '/', status: 200, excludes: threeChunks },
     {

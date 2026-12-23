@@ -49,15 +49,6 @@ export function Exam() {
                             </li>
                         ))}
                     </ul>
-                    <p className="quiet-text">
-                        {t('below')}{' '}
-                        <a
-                            href="https://vstep.vnu.edu.vn/test-format/"
-                            rel="noreferrer"
-                        >
-                            {t('source')}
-                        </a>
-                    </p>
                 </div>
             </div>
         </section>

@@ -51,30 +51,16 @@ export const levels = [
     },
 ] as const;
 
-export const weekend = {
-    question: 'What do you usually do at the weekend?',
-    samples: [
-        {
-            key: 'b2',
-            level: 'B2',
-            en: (
-                <>
-                    I usually {up('catch up on sleep')}, then meet a friend for
-                    coffee.
-                </>
-            ),
-            vi: 'Mình thường ngủ bù, rồi đi cà phê với bạn.',
-        },
-        {
-            key: 'c1',
-            level: 'C1',
-            en: (
-                <>
-                    Weekends are when I catch up on sleep, though I try to{' '}
-                    {up('squeeze in')} a coffee with a friend.
-                </>
-            ),
-            vi: 'Cuối tuần là lúc mình ngủ bù, nhưng vẫn cố tranh thủ đi cà phê với bạn.',
-        },
-    ],
+/** The missing word from the climb, on its way to being remembered. */
+export const kept = {
+    missing: draft,
+    phrase: 'a cloth bag',
+    meaning: 'túi vải',
+    typed: 'a cloth b',
+    later: (
+        <>
+            Carrying <mark className="own">a cloth bag</mark> saves a lot of
+            plastic.
+        </>
+    ),
 } as const;

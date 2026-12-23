@@ -1,8 +1,9 @@
+import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-/** The one thing the page asks for: an account, or the way back to it. */
-export function AccountButton({
+/** An account, or the way back to it. */
+export function AccountLink({
     signedIn,
     className = '',
 }: {
@@ -14,9 +15,24 @@ export function AccountButton({
         <Link
             href={signedIn ? '/account' : '/auth/register'}
             prefetch={false}
-            className={`btn ${className}`}
+            className={className}
         >
             {t(signedIn ? 'account' : 'signUp')}
+        </Link>
+    );
+}
+
+/** The one thing the page asks for. */
+export function StartButton({ signedIn }: { signedIn: boolean }) {
+    const t = useTranslations('landing.nav');
+    return (
+        <Link
+            href={signedIn ? '/account' : '/auth/register'}
+            prefetch={false}
+            className="btn start"
+        >
+            {t(signedIn ? 'account' : 'start')}
+            <ArrowUpRight aria-hidden="true" />
         </Link>
     );
 }

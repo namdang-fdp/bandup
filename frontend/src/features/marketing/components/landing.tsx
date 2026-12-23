@@ -1,15 +1,19 @@
 import { useTranslations } from 'next-intl';
+import type { CSSProperties, ReactNode } from 'react';
 import { draft, levels } from '../examples';
 import { fontVariables } from '../fonts';
 import '../landing.css';
-import { AccountButton, SignInLink } from './account-links';
+import { SignInLink, StartButton } from './account-links';
 import { Climb } from './climb';
 import { Daily } from './daily';
 import { Ending, Footer } from './ending';
 import { Exam } from './exam';
+import { FlipWords } from './flip-words';
 import { Header } from './header';
 import { Level } from './level';
-import { TryIt } from './try-it';
+import { Words } from './words';
+
+const skills = ['listening', 'reading', 'writing', 'speaking'] as const;
 
 /** The home page: one climb from the street to C1, then how to get there. */
 export function Landing({
@@ -17,11 +21,9 @@ export function Landing({
     language,
 }: {
     signedIn: boolean;
-    language: React.ReactNode;
+    language: ReactNode;
 }) {
-    const t = useTranslations('landing');
     const c = useTranslations('landing.climb');
-    const w = useTranslations('landing.try');
     return (
         <div className={`landing ${fontVariables}`}>
             <Header signedIn={signedIn} language={language} />
@@ -30,10 +32,48 @@ export function Landing({
                     label={c('label')}
                     stops={[
                         <div key="street" className="hero">
-                            <h1>{c.rich('title', { br: () => <br /> })}</h1>
-                            <p className="lead">{c('lead')}</p>
+                            <h1 aria-label={c('name')}>
+                                {c.rich('title', {
+                                    br: () => <br />,
+                                    flip: () => (
+                                        <FlipWords
+                                            words={[
+                                                { text: c('steps') },
+                                                ...levels.map(({ level }) => ({
+                                                    text: c('level', {
+                                                        level,
+                                                    }),
+                                                    level,
+                                                })),
+                                            ]}
+                                        />
+                                    ),
+                                })}
+                            </h1>
+                            <p className="lead">
+                                {c.rich('lead', {
+                                    br: () => <br />,
+                                    ...Object.fromEntries(
+                                        skills.map((skill, i) => [
+                                            skill,
+                                            (said: ReactNode) => (
+                                                <mark
+                                                    data-skill={skill}
+                                                    style={
+                                                        {
+                                                            '--d': i,
+                                                        } as CSSProperties
+                                                    }
+                                                >
+                                                    {said}
+                                                </mark>
+                                            ),
+                                        ]),
+                                    ),
+                                })}
+                            </p>
                             <div className="actions">
-                                <AccountButton signedIn={signedIn} />
+                                <StartButton signedIn={signedIn} />
                                 <a href="#climb" className="quiet follow">
                                     {c('follow')}
                                 </a>
@@ -41,9 +81,8 @@ export function Landing({
                                     <SignInLink className="quiet md:hidden!" />
                                 )}
                             </div>
-                            <p className="status">{t('status')}</p>
                         </div>,
-                        ...levels.map(({ key, level, from, to, en, vi }) => (
+                        ...levels.map(({ key, level, en, vi }) => (
                             <div key={key}>
                                 <h2>{c(key)}</h2>
                                 <div className="card">
@@ -55,7 +94,6 @@ export function Landing({
                                     )}
                                     <p className="tag">
                                         <Level>{level}</Level>
-                                        {c('average', { from, to })}
                                     </p>
                                     <p lang="en" className="sentence">
                                         {en}
@@ -68,21 +106,7 @@ export function Landing({
                         )),
                     ]}
                 />
-                <TryIt
-                    text={{
-                        title: w('title'),
-                        lead: w('lead'),
-                        answer: w('answer'),
-                        submit: w('submit'),
-                        empty: w('empty'),
-                        again: w('again'),
-                        praise: w('praise'),
-                        b2: w('b2'),
-                        c1: w('c1'),
-                        note: w('note'),
-                        soon: t('soon'),
-                    }}
-                />
+                <Words />
                 <Daily />
                 <Exam />
                 <Ending signedIn={signedIn} />

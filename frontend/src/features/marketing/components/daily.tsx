@@ -1,14 +1,22 @@
 import { ArrowRight, Check, Flag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CSSProperties } from 'react';
-import { features, type FeatureKey } from '../features';
+
+/** In page order. */
+export const features = [
+    'vocabulary',
+    'reading',
+    'writing',
+    'speaking',
+    'mock',
+] as const;
 
 const WAVE = [
     8, 14, 22, 12, 26, 18, 10, 24, 16, 28, 12, 20, 9, 17, 25, 11, 19, 7,
 ];
 
 /** A small piece of each screen, from design/screens/Main.dc.html. No scores: nobody has sat these yet. */
-function Piece({ of }: { of: FeatureKey }) {
+function Piece({ of }: { of: (typeof features)[number] }) {
     const t = useTranslations('landing.daily');
     switch (of) {
         case 'vocabulary':
@@ -98,22 +106,18 @@ function Piece({ of }: { of: FeatureKey }) {
 
 export function Daily() {
     const t = useTranslations('landing.daily');
-    const soon = useTranslations('landing')('soon');
     return (
         <section id="daily" className="daily">
             <div className="wrap">
                 <h2>{t('title')}</h2>
                 <ol>
-                    {features.map(({ key, ready }, i) => (
+                    {features.map((key, i) => (
                         <li
                             key={key}
                             data-feature={key}
                             style={{ '--i': i } as CSSProperties}
                         >
-                            <p className="strip">
-                                {t(`${key}.name`)}
-                                {!ready && <span className="soon">{soon}</span>}
-                            </p>
+                            <p className="strip">{t(`${key}.name`)}</p>
                             <div className="daily-body">
                                 <div>
                                     <h3>{t(`${key}.title`)}</h3>

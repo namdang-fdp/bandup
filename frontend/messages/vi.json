@@ -4,40 +4,53 @@
     },
     "landing": {
         "title": "BandUp: ôn VSTEP, lên từng bậc",
-        "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: từ vựng, viết câu, bốn kỹ năng và thi thử. Bản mới đang xây.",
-        "status": "Bản mới đang xây, tính năng mở dần.",
-        "soon": "Sắp có",
+        "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử.",
+        "news": {
+            "new": "Mới",
+            "text": "Đặt bậc mục tiêu và ngày thi"
+        },
         "nav": {
             "label": "Điều hướng chính",
-            "try": "Thử viết",
+            "words": "Cách nhớ",
             "daily": "Cách ôn",
             "exam": "Đề thi",
             "signIn": "Đăng nhập",
             "signUp": "Tạo tài khoản",
+            "start": "Bắt đầu lên bậc",
             "account": "Vào tài khoản"
         },
         "climb": {
             "label": "Từ B1 lên C1",
-            "title": "VSTEP,<br></br>lên từng bậc",
-            "lead": "Ôn mỗi ngày một ít: từ vựng, viết câu, đủ Nghe Đọc Viết Nói, rồi thi thử như trên máy.",
-            "follow": "Leo thử một câu",
-            "average": "điểm trung bình {from} – {to}",
+            "title": "VSTEP,<br></br>lên <flip></flip>",
+            "lead": "Luyện đủ <listening>Nghe</listening> <reading>Đọc</reading> <writing>Viết</writing> <speaking>Nói</speaking><br></br>Mỗi ngày một ít, rồi thi thử như ngày thi.",
+            "follow": "Xem cách học",
             "draft": "Bạn viết",
             "b1": "Điền được từ còn thiếu",
             "b2": "Nói được vì sao",
-            "c1": "Nói tự nhiên như đang nghĩ"
+            "c1": "Nói tự nhiên như đang nghĩ",
+            "name": "VSTEP, lên từng bậc",
+            "steps": "từng bậc",
+            "level": "{level}"
         },
-        "try": {
-            "title": "Tới lượt bạn",
-            "lead": "Cứ viết theo cách bạn nghĩ, chỗ nào chưa biết thì gõ tiếng Việt.",
-            "answer": "Câu của bạn",
-            "submit": "Nộp câu này",
-            "empty": "Viết một câu trước đã nhé.",
-            "again": "Viết câu khác",
-            "praise": "Bạn viết trước rồi mới xem mẫu, đúng cách!",
-            "b2": "“catch up on sleep”: ngủ bù",
-            "c1": "“squeeze in”: tranh thủ chen vào lịch",
-            "note": "Câu mẫu soạn sẵn. Khi tính năng mở, AI sẽ sửa đúng câu bạn viết. Câu của bạn không gửi đi đâu."
+        "words": {
+            "title": "Bí từ nào, nhớ từ đó",
+            "lead": "Từ bạn phải viết bằng tiếng Việt sẽ quay lại đúng lúc sắp quên.",
+            "today": {
+                "when": "Hôm nay",
+                "text": "Bí từ thì cứ viết tiếng Việt."
+            },
+            "after": {
+                "when": "Nộp xong",
+                "text": "Chỗ trống được điền, cụm từ vào kho của bạn."
+            },
+            "tomorrow": {
+                "when": "Ngày mai",
+                "text": "Gặp lại, lần này bạn tự gõ."
+            },
+            "later": {
+                "when": "Tuần sau",
+                "text": "Câu mới, và bạn không bí nữa."
+            }
         },
         "daily": {
             "title": "Mỗi ngày một bậc nhỏ",
@@ -94,15 +107,20 @@
                 "name": "Nói",
                 "text": "3 phần"
             },
-            "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn.",
-            "below": "Dưới 4.0 là điểm xuất phát.",
-            "source": "Theo định dạng đề của ULIS"
+            "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn."
         },
         "ending": {
             "title": "Bậc đầu tiên ở ngay đây",
-            "text": "Hôm nay bạn có thể tạo tài khoản, đặt bậc mục tiêu và ngày thi. Các phần học mở dần."
+            "text": "Chọn bậc bạn cần và ngày thi. Phần còn lại, mỗi ngày leo một ít."
         },
-        "footer": "Câu ví dụ trên trang do BandUp soạn."
+        "footer": {
+            "about": "Ôn VSTEP B1, B2, C1, mỗi ngày một ít.",
+            "page": "Trang này",
+            "account": "Tài khoản",
+            "bu": "Hẹn gặp bạn ở bậc trên nhé!",
+            "line": "<step>lên</step> <step>từng</step> <step>bậc</step>",
+            "note": "Câu ví dụ trên trang do BandUp soạn."
+        }
     },
     "locale": {
         "label": "Ngôn ngữ giao diện"

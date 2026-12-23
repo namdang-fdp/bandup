@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { papers } from '@/features/marketing/components/exam';
 import { Landing } from '@/features/marketing/components/landing';
-import { features } from '@/features/marketing/features';
 import { stepAt } from '@/features/marketing/hooks/use-scroll-step';
 import en from '../../../../messages/en.json';
 import viMessages from '../../../../messages/vi.json';
@@ -46,7 +45,7 @@ describe.each(['vi', 'en'] as const)('in %s', (locale) => {
 
     it('has every word of the climb without any script', () => {
         const text = words(page(locale));
-        for (const said of [t.climb.lead, t.climb.b1, t.climb.b2, t.climb.c1])
+        for (const said of [t.climb.steps, t.climb.b1, t.climb.b2, t.climb.c1])
             expect(text).toContain(said);
         for (const sentence of [
             'I usually bring túi vải to the market.',
@@ -57,13 +56,18 @@ describe.each(['vi', 'en'] as const)('in %s', (locale) => {
             expect(text).toContain(sentence);
     });
 
-    it('marks each unfinished feature, and only those, as coming soon', () => {
-        const html = page(locale);
-        for (const { key, ready } of features) {
-            const [, sheet] = html.match(
-                new RegExp(`data-feature="${key}"(.*?)</li>`),
-            )!;
-            expect(sheet.split(t.soon).length - 1).toBe(ready ? 0 : 1);
+    it('promises nothing that is still to come', () => {
+        expect(words(page(locale))).not.toMatch(
+            /sắp có|mở dần|đang xây|coming soon|being built|one by one/i,
+        );
+    });
+
+    it('follows the missing word until it is known', () => {
+        const text = words(page(locale));
+        const { today, after, tomorrow, later } = t.words;
+        for (const { when, text: said } of [today, after, tomorrow, later]) {
+            expect(text).toContain(when);
+            expect(text).toContain(said);
         }
     });
 
