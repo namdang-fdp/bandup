@@ -1,0 +1,44 @@
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useEffect, type ReactNode } from 'react';
+import { OpenPage } from '@/components/open-page';
+import { ApiError } from '@/lib/api/errors';
+import type { AttemptResult, Paper } from '../api/attempts';
+import { usePaper, useResult } from '../hooks/use-attempts';
+
+/** Waits for a result and its paper. An attempt that is still open goes back to its page. */
+export function Submitted({
+    id,
+    bare,
+    children,
+}: {
+    id: string;
+    bare?: boolean;
+    children: (
+        result: AttemptResult,
+        paper: Paper,
+        renew: () => unknown,
+    ) => ReactNode;
+}) {
+    const t = useTranslations('identity');
+    const router = useRouter();
+    const result = useResult(id);
+    const paper = usePaper(id);
+    const frame = { bare, back: { href: '/attempts', text: t('history') } };
+    const open =
+        result.error instanceof ApiError &&
+        result.error.code === 'ATTEMPT_NOT_SUBMITTED';
+    useEffect(() => {
+        if (open) router.replace(`/attempts/${id}`);
+    }, [open, router, id]);
+    if (open) return null;
+    return (
+        <OpenPage {...frame} query={result}>
+            {(result) => (
+                <OpenPage {...frame} query={paper}>
+                    {(data) => children(result, data, () => paper.refetch())}
+                </OpenPage>
+            )}
+        </OpenPage>
+    );
+}

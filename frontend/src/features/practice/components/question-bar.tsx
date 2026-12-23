@@ -101,6 +101,7 @@ export function Numbers({
 export function QuestionBar({
     sections,
     section,
+    skips,
     onOpen,
     onSubmit,
     children,
@@ -109,6 +110,8 @@ export function QuestionBar({
     sections: PaperSection[];
     /** The part that is open. */
     section: PaperSection;
+    /** Questions that previous and next pass over. */
+    skips?: (id: string) => boolean;
     onOpen: (id: string) => void;
     /** Also offered at the end of the sheet. */
     onSubmit?: () => void;
@@ -128,17 +131,21 @@ export function QuestionBar({
     const own = questionsOf(section);
     const at = all.findIndex(({ id }) => id === marks.current);
     const several = new Set(sections.map(({ skill }) => skill)).size > 1;
-    const step = (by: number, name: 'previous' | 'next', icon: ReactNode) => (
-        <Button
-            variant="outline"
-            size="icon"
-            aria-label={t(name)}
-            disabled={!all[at + by]}
-            onClick={() => onOpen(all[at + by].id)}
-        >
-            {icon}
-        </Button>
-    );
+    const step = (by: number, name: 'previous' | 'next', icon: ReactNode) => {
+        let to = at + by;
+        while (all[to] && skips?.(all[to].id)) to += by;
+        return (
+            <Button
+                variant="outline"
+                size="icon"
+                aria-label={t(name)}
+                disabled={!all[to]}
+                onClick={() => onOpen(all[to].id)}
+            >
+                {icon}
+            </Button>
+        );
+    };
     return (
         <nav
             aria-label={t('numbers')}

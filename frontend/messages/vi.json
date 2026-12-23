@@ -1099,6 +1099,24 @@
                 "wrong": "Sai",
                 "blank": "Bỏ trống"
             }
+        },
+        "review": {
+            "title": "Xem lại bài",
+            "titleOf": "Xem lại: {title}",
+            "rightOf": "đúng {right}/{total} câu",
+            "filter": "Lọc câu",
+            "all": "Tất cả",
+            "missed": "Chưa đúng · {count}",
+            "nothing": "Phần này không có câu nào chưa đúng.",
+            "showAll": "Xem cả phần",
+            "skipped": "Bạn bỏ trống câu này.",
+            "chosenWrong": "Bạn chọn",
+            "chosenRight": "Bạn chọn đúng",
+            "answer": "Đáp án đúng",
+            "partly": "Đúng {right} trên {total}",
+            "explanation": "Lời giải",
+            "language": "Ngôn ngữ lời giải",
+            "transcript": "Transcript"
         }
     }
 }

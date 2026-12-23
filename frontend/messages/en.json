@@ -1099,6 +1099,24 @@
                 "wrong": "Wrong",
                 "blank": "Left blank"
             }
+        },
+        "review": {
+            "title": "Review",
+            "titleOf": "Review: {title}",
+            "rightOf": "{right}/{total} correct",
+            "filter": "Filter questions",
+            "all": "All",
+            "missed": "Missed · {count}",
+            "nothing": "You missed nothing in this part.",
+            "showAll": "Show the whole part",
+            "skipped": "You left this one blank.",
+            "chosenWrong": "Your answer",
+            "chosenRight": "Your answer is correct",
+            "answer": "Correct answer",
+            "partly": "{right} of {total} correct",
+            "explanation": "Explanation",
+            "language": "Language of the explanations",
+            "transcript": "Transcript"
         }
     }
 }

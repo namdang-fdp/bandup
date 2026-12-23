@@ -37,3 +37,13 @@ export const formatScore = ({ scaledScore, scale }: Score) =>
     scaledScore === null
         ? null
         : scaledScore.toFixed(1) + (scale === 'VSTEP_10' ? '/10' : '');
+
+/** The marks of all skills together. What is missing is what was not right. */
+export function totalOf({ scores }: AttemptResult) {
+    const whole = scores.filter(({ sectionId }) => !sectionId);
+    const sum = (key: 'rawScore' | 'maxScore') =>
+        whole.reduce((all, score) => all + score[key], 0);
+    const right = sum('rawScore');
+    const total = sum('maxScore');
+    return { right: plain(right), total: plain(total), missed: total - right };
+}

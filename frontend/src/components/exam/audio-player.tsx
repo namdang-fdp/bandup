@@ -1,9 +1,9 @@
 import { Pause, Play, RotateCcw } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useRenewedMedia } from './use-renewed-media';
 
 const rates = [0.75, 1, 1.25];
@@ -139,28 +139,20 @@ export function AudioPlayer({
                 <RotateCcw aria-hidden="true" />
                 {t('seconds')}
             </Button>
-            <ToggleGroup
-                type="single"
+            <Segments
+                label={t('speed')}
                 value={String(rate)}
-                onValueChange={(value) => {
-                    if (!value) return;
+                onChange={(value) => {
                     lastRate = Number(value);
                     setRate(lastRate);
                     audio.current!.playbackRate = lastRate;
                 }}
-                aria-label={t('speed')}
-                className="bg-muted order-4 ml-auto gap-1 rounded-full p-1"
-            >
-                {rates.map((value) => (
-                    <ToggleGroupItem
-                        key={value}
-                        value={String(value)}
-                        className="text-muted-foreground data-[state=on]:bg-card data-[state=on]:text-brand-text h-9 rounded-full px-3 font-bold first:rounded-l-full last:rounded-r-full data-[state=on]:shadow-xs"
-                    >
-                        {format.number(value)}×
-                    </ToggleGroupItem>
-                ))}
-            </ToggleGroup>
+                items={rates.map((value) => ({
+                    value: String(value),
+                    text: `${format.number(value)}×`,
+                }))}
+                className="order-4 ml-auto"
+            />
             {broken && (
                 <p
                     role="alert"

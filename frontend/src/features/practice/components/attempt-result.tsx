@@ -2,77 +2,42 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 import { Bu } from '@/components/bu';
-import { FormError } from '@/components/form-error';
-import { OpenPage } from '@/components/open-page';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { MorphButton } from '@/components/ui/morph-button';
 import { Workspace } from '@/components/workspace';
-import { ApiError } from '@/lib/api/errors';
-import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import type {
-    Attempt,
     AttemptResult as Result,
     Paper,
     PaperSection,
     Score,
 } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
-import { useAttempt, usePaper, useResult } from '../hooks/use-attempts';
-import { useRetake } from '../hooks/use-retake';
-import { formatScore, marksOf, plain, type Mark } from '../utils/marks';
+import {
+    formatScore,
+    marksOf,
+    plain,
+    totalOf,
+    type Mark,
+} from '../utils/marks';
 import { countOf, countWords, questionsOf } from '../utils/questions';
 import { lookStyles, Numbers } from './question-bar';
+import { RetakeButton } from './retake-button';
+import { Submitted } from './submitted';
 
 /** What an attempt scored, and the way to each question of it. */
 export function AttemptResult({ id }: { id: string }) {
-    const t = useTranslations('identity');
-    const router = useRouter();
-    const result = useResult(id);
-    const paper = usePaper(id);
-    const { data: attempt } = useAttempt(id);
-    const back = { href: '/attempts', text: t('history') };
-    const open =
-        result.error instanceof ApiError &&
-        result.error.code === 'ATTEMPT_NOT_SUBMITTED';
-    useEffect(() => {
-        if (open) router.replace(`/attempts/${id}`);
-    }, [open, router, id]);
-    if (open) return null;
     return (
-        <OpenPage query={result} back={back}>
-            {(result) => (
-                <OpenPage query={paper} back={back}>
-                    {(paper) => (
-                        <Marked
-                            result={result}
-                            paper={paper}
-                            attempt={attempt}
-                            back={back}
-                        />
-                    )}
-                </OpenPage>
-            )}
-        </OpenPage>
+        <Submitted id={id}>
+            {(result, paper) => <Marked result={result} paper={paper} />}
+        </Submitted>
     );
 }
 
-function Marked({
-    result,
-    paper,
-    attempt,
-    back,
-}: {
-    result: Result;
-    paper: Paper;
-    attempt?: Attempt;
-    back: { href: string; text: string };
-}) {
+function Marked({ result, paper }: { result: Result; paper: Paper }) {
     const t = useTranslations('practice.result');
+    const identity = useTranslations('identity');
     const text = useAttemptText();
     const { sections } = paper;
     const marks = marksOf(result);
@@ -80,10 +45,7 @@ function Marked({
     const skills = [...new Set(sections.map(({ skill }) => skill))];
     const several = skills.length > 1;
     const scores = result.scores.filter(({ sectionId }) => !sectionId);
-    const missed = scores.reduce(
-        (sum, { rawScore, maxScore }) => sum + maxScore - rawScore,
-        0,
-    );
+    const { missed } = totalOf(result);
     const kinds = new Set(marks.values());
     return (
         <Workspace
@@ -96,7 +58,7 @@ function Marked({
                 }),
                 t('submitted', { when: text.when(result.submittedAt) }),
             ].join(' · ')}
-            back={back}
+            back={{ href: '/attempts', text: identity('history') }}
         >
             <section
                 data-slot="scores"
@@ -153,7 +115,7 @@ function Marked({
                                 : t('review')}
                         </Link>
                     </Button>
-                    {attempt && <Again attempt={attempt} />}
+                    <RetakeButton id={result.attemptId} label={t('again')} />
                 </div>
             </div>
             {scores.some(({ scaledScore }) => scaledScore !== null) && (
@@ -289,28 +251,5 @@ function Legend({ marks }: { marks: Exclude<Mark, 'ungraded'>[] }) {
                 </li>
             ))}
         </ul>
-    );
-}
-
-function Again({ attempt }: { attempt: Attempt }) {
-    const t = useTranslations('practice');
-    const message = useErrorMessage();
-    const { retake, isPending, isSuccess, error } = useRetake(attempt);
-    return (
-        <>
-            <MorphButton
-                variant="outline"
-                phase={isPending || isSuccess ? 'busy' : 'idle'}
-                busyLabel={t('start.starting')}
-                onClick={retake}
-            >
-                {t('result.again')}
-            </MorphButton>
-            {error && (
-                <div className="w-full">
-                    <FormError>{message(error)}</FormError>
-                </div>
-            )}
-        </>
     );
 }

@@ -31,6 +31,8 @@ export function PaperSection({
     progress,
     target,
     after,
+    afterGroup,
+    empty,
 }: {
     section: Section;
     /** Asks for new links to the files. */
@@ -44,6 +46,10 @@ export function PaperSection({
     target?: { id: string };
     /** Under the recording or the text, such as its transcript. */
     after?: ReactNode;
+    /** The same for what only one group heard. */
+    afterGroup?: (group: PaperGroup) => ReactNode;
+    /** Instead of the questions, when there are none to show. */
+    empty?: ReactNode;
 }) {
     const t = useTranslations('practice.attempt');
     const [view, setView] = useState(target ? 'questions' : 'text');
@@ -110,6 +116,7 @@ export function PaperSection({
                         : undefined
                 }
             >
+                {afterGroup?.(group)}
                 {own.map(renderQuestion)}
             </GroupIntro>
         );
@@ -139,11 +146,11 @@ export function PaperSection({
                 </Task>
                 <div
                     className={cn(
-                        'bg-card flex flex-1 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
+                        'bg-card flex flex-1 scroll-pt-6 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
                         room,
                     )}
                 >
-                    {items.map(renderQuestion)}
+                    {items.length ? items.map(renderQuestion) : empty}
                 </div>
             </div>
         );
@@ -165,7 +172,7 @@ export function PaperSection({
                     {files(pictures)}
                     {after}
                     <div className="bg-card grid gap-8 rounded-3xl border px-4 py-5 shadow-xs md:px-7 md:py-6">
-                        {groups}
+                        {groups.length ? groups : empty}
                     </div>
                 </div>
             </div>
@@ -225,7 +232,7 @@ export function PaperSection({
                     <div
                         className={cn('mx-auto grid max-w-[44rem] gap-8', room)}
                     >
-                        {groups}
+                        {groups.length ? groups : empty}
                     </div>
                 </section>
             </div>

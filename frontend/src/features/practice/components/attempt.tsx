@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, CloudOff, Flag, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
@@ -29,6 +29,7 @@ import {
     usePaper,
 } from '../hooks/use-attempts';
 import { useIsPast } from '../hooks/use-countdown';
+import { usePlace } from '../hooks/use-place';
 import { useRetake } from '../hooks/use-retake';
 import { useToast } from '../hooks/use-toast';
 import { countOf, isAnswered, questionsOf } from '../utils/questions';
@@ -126,29 +127,10 @@ function Taking({
     const { answers, change } = saving;
 
     const { sections } = paper;
-    const asked = useSearchParams().get('part');
-    const [partCode, setPartCode] = useState(asked);
-    const section =
-        sections.find((part) => part.partCode === partCode) ?? sections[0];
+    const { section, target, current, setCurrent, openPart, openQuestion } =
+        usePlace(sections);
     const items = questionsOf(section);
-    const [target, setTarget] = useState<{ id: string }>();
-    const [current, setCurrent] = useState(items[0]?.id);
     const [asking, ask] = useState(false);
-
-    function openPart(code: string, question?: string) {
-        const part = sections.find((other) => other.partCode === code)!;
-        setPartCode(code);
-        setCurrent(question ?? questionsOf(part)[0]?.id);
-        // A reload opens the same part. No need to ask the server for the page again.
-        history.replaceState(null, '', `?part=${encodeURIComponent(code)}`);
-    }
-    function openQuestion(id: string) {
-        const part = sections.find((other) =>
-            questionsOf(other).some((item) => item.id === id),
-        )!;
-        openPart(part.partCode, id);
-        setTarget({ id });
-    }
 
     const { deadlineAt } = attempt;
     const refusedAt =
