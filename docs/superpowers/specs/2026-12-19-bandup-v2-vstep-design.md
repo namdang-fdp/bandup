@@ -50,7 +50,8 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
 - Không crawl Facebook hay bất kỳ trang nào.
 - Không dùng machine learning phức tạp cho phân tích hành vi; công cụ DA/DE cơ bản là đủ.
 - Không dùng model realtime giọng-ra-giọng bản đầy đủ (quá đắt).
-- Không thu phí ở v2 (chỉ chuẩn bị nền: khoá tính năng AI theo gói, sổ chi phí). Owner đổi ngày 2026-12-23: ai cũng tạo tài khoản và dùng thử được. Hệ quả theo mục bản quyền bên dưới, cách làm chưa chốt: đề từ sách và đề cộng đồng phải ẩn với người ngoài.
+- Thu phí qua payOS theo ba gói tháng, tài khoản thường có ít lượt AI miễn phí. Owner đổi ngày 2026-12-24, thay câu "không thu phí ở v2": [BAND-23](2026-12-24-band-23-billing-payos-design.md). Chỉ mở bán khi BAND-24 chạy thật.
+- Owner đổi ngày 2026-12-23: ai cũng tạo tài khoản và dùng thử được. Hệ quả theo mục bản quyền bên dưới, cách làm chưa chốt: đề từ sách và đề cộng đồng phải ẩn với người ngoài.
 - Không đầu tư thêm cho blog, phòng học chung, phần IELTS; giữ nguyên, không xoá.
 
 **Điều phải tránh (làm đúng kỹ thuật vẫn là thất bại nếu dính vào)**
@@ -72,7 +73,7 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
    - Gỡ thư mục `aws-infrastructure/` (Terraform, Lambda) khỏi cây mã nguồn. Khi cần đối chiếu v1, tra lịch sử Git.
    - **Dữ liệu cũ trên AWS đã mất hết** (database, S3). Không có việc chuyển dữ liệu. Phần IELTS chạy trên database mới; đề IELTS nếu cần sẽ nhập lại sau qua chính công cụ nhập đề ở E2 (`crawler/web_scraping/parsed` còn JSON bài đọc, không có audio).
 2. **Adapter kỳ thi IELTS/VSTEP trong Spring Boot.** Mỗi đề có loại kỳ thi. Theo loại kỳ thi: cấu trúc phần/section, dạng câu hỏi cho phép, cách tính điểm (IELTS band 9; VSTEP thang 10 + quy đổi bậc), bộ tiêu chí chấm AI cho Viết/Nói. Code IELTS hiện có chạy y như cũ.
-3. **Gói Pro và khoá tính năng AI.** Dùng sẵn `Subscriptions` (gói `PREMIUM`, cờ `isLifeTime`). Một số tài khoản được cấp Premium trọn đời. Mọi tính năng gọi AI kiểm tra gói trước khi gọi.
+3. **Gói Pro và khoá tính năng AI.** Năm gói và hạn mức ở [BAND-23](2026-12-24-band-23-billing-payos-design.md). Admin bật gói trọn đời `PRO_LIFETIME` cho một số tài khoản, gói này không bán. Mọi tính năng gọi AI kiểm tra gói trước khi gọi.
 4. **Sổ chi phí AI.** Mỗi lần gọi AI ghi: người dùng, tính năng, nhà cung cấp, model, đơn vị tính (token, giây audio, ký tự), chi phí ước tính. Có ngưỡng cảnh báo theo tháng. Tham khảo `api/docs/ai-cost.md` của RoleCue.
 5. **Ghi sự kiện làm bài** từ ngày đầu (chi tiết ở E4), kể cả trước khi có phần phân tích.
 6. **Đăng nhập: service Better Auth standalone**, thay phần auth tự viết hiện tại (Spring Security + JWT + Google OAuth). Service này lo toàn bộ hạ tầng và logic đăng nhập (email/mật khẩu, Google, phiên, quên mật khẩu, 2FA nếu cần), lưu phiên trong Postgres. Spring Boot và ai-service chỉ **xác minh phiên** với service auth (theo cách RoleCue: gửi cookie phiên sang service auth, cache kết quả ngắn hạn) rồi ánh xạ người dùng sang tài khoản nghiệp vụ. Không còn tự phát hành JWT trong Spring.
@@ -160,7 +161,7 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
 ### E7. Để sau
 
 - Phòng nói 3D có avatar và môi trường của RoleCue (luồng tạo avatar, tối ưu Blender, dựng môi trường).
-- Mở public: gói thường/Pro, nạp tiền (VNPay có sẵn), cộng đồng đăng đề qua quy trình duyệt.
+- Mở public: mở bán gói qua payOS, cộng đồng đăng đề qua quy trình duyệt.
 
 ## 5. Phương án đã cân nhắc
 

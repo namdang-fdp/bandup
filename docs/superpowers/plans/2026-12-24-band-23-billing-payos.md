@@ -143,7 +143,7 @@
 ### Task 7: Hợp đồng, cấu hình, tài liệu, kiểm tổng
 
 - [ ] Bruno, `openapi.json`, type và thông báo lỗi frontend.
-- [ ] `.env.example`, `compose.yml`, `deploy/compose.prod.yaml`, `backend/AGENTS.md` (một route công khai, luật client), thiết kế v2, `target.md`, `database.md`, `db/billing.sql`.
+- [ ] `.env.example`, `compose.yml`, `backend/AGENTS.md` (một route công khai, luật client), thiết kế v2, `target.md`, `database.md`, `db/billing.sql`.
 - [ ] `sh mvnw verify`; auth `typecheck`, `lint`, `format:check`, test; frontend `check-types`, `lint`, `test`; `deploy/check.sh`; gitleaks.
 - [ ] Chạy Compose của worktree: đăng ký webhook giả ký bằng khoá thật ở máy, đơn thật tới payOS chỉ khi owner thử.
 - [ ] Soát toàn nhánh, commit.

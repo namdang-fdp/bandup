@@ -52,6 +52,7 @@ com.bandup
 │   ├── storage/             ObjectStorage: form tải lên ký, promote, URL đọc, xoá (MinIO)
 │   ├── ai/                  client ai-service
 │   ├── mail/                Resend
+│   ├── payment/             payOS: tạo link, hỏi đơn, kiểm chữ ký webhook
 │   ├── ratelimit/           RateLimiter: giới hạn tần suất theo người dùng và IP
 │   └── job/                 JobIds, job kỹ thuật (gửi lại publication)
 └── modules/
@@ -99,7 +100,7 @@ Viết thành test ArchUnit, mỗi luật có `because(...)` giải thích lý d
 3. Entity không rời module (không nằm trong `api`, `event`, `dto`).
 4. Repository chỉ dùng trong `service.impl` và `job` của chính module (chính mảng con).
 5. Listener chỉ ở `event.listener`; job chỉ ở `job`; mapper chỉ ở `mapper`.
-6. Module không dùng trực tiếp `RedisTemplate`, `RestTemplate`/`RestClient`, client S3/MinIO, SDK email: phải qua `infrastructure`.
+6. Module không dùng trực tiếp `RedisTemplate`, `RestTemplate`/`RestClient`, client S3/MinIO, SDK payOS, SDK email: phải qua `infrastructure`.
 7. Hậu tố tên bắt buộc: `*Controller`, `*Service`/`*ServiceImpl`, `*Repository`, `*Mapper`, `*Request`/`*Response`, `*Event`, `*Listener`, `*Job`, `*Policy`.
 8. `common` và `infrastructure` không import `modules`.
 

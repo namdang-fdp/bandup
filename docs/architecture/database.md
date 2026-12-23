@@ -19,12 +19,12 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 64 bảng
+## Tổng quan: 9 module, 67 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 6 | app_user, learner_profile, role, permission, role_permission, user_role |
-| billing | 6 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage |
+| billing | 9 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day |
 | content | 15 | test, section, question_group, question, media_asset, test_review, question_flag, import_job, import_file, generation_job, topic, topic_prompt, topic_idea, topic_expression, sentence_frame |
 | practice | 8 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, dictation_sentence |
 | vocabulary | 7 | deck, vocab_item, review_state, review_log, vocab_import, idea_exercise, missing_term |
@@ -33,7 +33,7 @@
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 6 | post, tag, post_tag, post_reaction, comment, friendship |
 
-Không tính trong 64 bảng:
+Không tính trong 67 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -60,7 +60,8 @@ Không tính trong 64 bảng:
 - V3 của identity (BAND-21) thêm quyền `content:write` cho role `USER`.
 - V2 của content (BAND-21) thêm `import_job.content_hash`, `UNIQUE (requested_by, content_hash)`: mỗi người nhập cùng một nội dung chỉ ra một đề. Có index cho `test.created_by`. FK từ `test_review` và `import_job` tới `test` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`. Hai bảng chỉ là sổ ghi của một đề và thuộc mảng con khác, nên `catalog` không tự xoá chúng được. Chỉ bản nháp mới xoá được, nên lịch sử của đề đã xuất bản không mất.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, duy nhất theo người học, đoạn nghe và thứ tự câu.
-- V2 của billing sẽ gặp đúng việc này với `plan`: bỏ phần trùng khỏi seed dev, dùng `ON CONFLICT DO NOTHING` trong migration.
+- V2 của billing (BAND-23) thêm năm gói, đổi `plan_feature.monthly_quota` thành `quota` không được trống, thêm `quota_period`, đổi `feature_usage.period_start` sang thời điểm, thêm trạng thái `REFUNDED`, ba bảng `feature_hold`, `free_ai_claim`, `free_ai_day`, và index cho `payment_order.user_id`. Gói giá 0 không thể mở bán. Seed dev chỉ còn mở bán ba gói tháng, nên DB từng chạy profile `dev` phải tạo lại. Migration không dùng `ON CONFLICT`: giữ lại giá cũ trong im lặng tệ hơn báo lỗi.
+- V4 của identity (BAND-23) thêm quyền `billing:manage` cho role `ADMIN`.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
 - Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.

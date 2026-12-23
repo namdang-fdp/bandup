@@ -309,7 +309,7 @@ Seed dev bỏ hai gói cũ, thay bằng mở bán ba gói trả tiền. Checksum
 |---|---|
 | `PAYOS_CLIENT_ID`, `PAYOS_API_KEY`, `PAYOS_CHECKSUM_KEY` | Để trống thì app vẫn chạy, mua hàng trả 503, webhook bị từ chối |
 
-- Thêm tên vào `.env.example`, `compose.yml` và `deploy/compose.prod.yaml`. Khoá production vào SOPS.
+- Thêm tên vào `.env.example` và `compose.yml`. Production bật sau: owner thêm ba khoá vào file SOPS và ba dòng vào `deploy/compose.prod.yaml` trong cùng một PR, vì `deploy/check.sh` từ chối tên biến chưa có trong file SOPS.
 - **Dev và production nên là hai kênh thanh toán riêng trên payOS.** Mỗi kênh chỉ có một URL webhook, đăng ký URL thử sẽ đè URL thật.
 - Đăng ký webhook là một lệnh gọi `confirm-webhook`, chạy tay sau khi deploy và chỉ khi owner đồng ý. Lúc đó cũng biết Cloudflare có chặn payOS không.
 
