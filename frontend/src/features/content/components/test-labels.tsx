@@ -13,6 +13,10 @@ import { cn } from '@/lib/utils';
 import type { ManagedTest, TestDraft } from '../api/tests';
 import type { Skill } from '../utils/exam-structure';
 
+/** One of a few short choices, inside a ToggleGroup. */
+export const chip =
+    'h-10 flex-none gap-2 rounded-full border-2 border-input bg-card px-4 text-sm font-bold first:rounded-full last:rounded-full hover:border-ring hover:bg-accent hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
+
 export const skillLooks: Record<Skill, { icon: LucideIcon; color: string }> = {
     LISTENING: {
         icon: Headphones,

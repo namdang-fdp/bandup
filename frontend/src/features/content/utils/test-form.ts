@@ -259,6 +259,12 @@ export function adoptMediaIds(
     });
 }
 
+/** Links stop working after an hour. A test that was read again has new ones. */
+export const freshUrl = (test: TestDraft, url: string) =>
+    mediaLists(test)
+        .flat()
+        .find((media) => file(media.url) === file(url))?.url;
+
 /** Puts this tab's version on top of a newer one, whose files have other ids. */
 export function rebaseMedia(form: TestForm, latest: TestDraft) {
     const ids = new Map(
@@ -277,13 +283,15 @@ export function rebaseMedia(form: TestForm, latest: TestDraft) {
     return { form: rebased, dropped };
 }
 
-/** The options a question is answered with. */
-export function choicesOf(group: GroupForm, question: QuestionForm) {
-    const fixed = fixedKeys(group.questionType);
+/** The options a question is answered with: its own, else those of its group. */
+export function choicesOf(
+    type: QuestionType,
+    own: OptionForm[],
+    shared: OptionForm[],
+) {
+    const fixed = fixedKeys(type);
     if (fixed.length) return fixed.map((key) => ({ key, text: '' }));
-    return question.prompt.options.length
-        ? question.prompt.options
-        : group.content.options;
+    return own.length ? own : shared;
 }
 
 /** Another kind of question: keeps the texts, and the answers and options that still fit. */

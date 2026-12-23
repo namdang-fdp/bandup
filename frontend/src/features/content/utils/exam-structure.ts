@@ -172,6 +172,9 @@ export function fixedKeys(type: QuestionType) {
     return [];
 }
 
+/** Where an author may say a test comes from. */
+export const sources = ['COMMUNITY', 'BOOK', 'OFFICIAL_SAMPLE'] as const;
+
 export const letters = 'ABCDEFGHIJKL';
 
 export const blankOptions = (count: number) =>

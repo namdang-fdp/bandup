@@ -65,7 +65,7 @@ it('saves once, 2 seconds after the last key', async () => {
 });
 
 it('keeps what is typed during a save, and sends it next with the new version', async () => {
-    let answer = (_: api.TestDraft) => {};
+    let answer: (test: api.TestDraft) => void = () => {};
     save.mockImplementationOnce(() => new Promise((done) => (answer = done)));
     await screen.render(<Editor />);
     await type('First');
@@ -109,7 +109,7 @@ it('keeps the text when a save fails, and saves again on request only', async ()
     expect(autosave.state).toBe('failed');
     expect(autosave.error).toMatchObject({ code: 'SERVICE_UNAVAILABLE' });
     expect(form.getValues('title')).toBe('Kept');
-    await act(async () => expect(await autosave.flush()).toBe(true));
+    await act(async () => expect(await autosave.flush()).toEqual([]));
     expect(sent(1)[2].title).toBe('Kept');
     expect(autosave.state).toBe('saved');
 });
@@ -127,7 +127,7 @@ it('stops when another tab saved, until the author takes that version', async ()
     await type('Mine too');
     await wait(5000);
     expect(save).toHaveBeenCalledTimes(1);
-    await act(async () => expect(await autosave.flush()).toBe(false));
+    await act(async () => expect(await autosave.flush()).toBeNull());
     await act(() => autosave.takeLatest());
     expect(form.getValues('title')).toBe('Theirs');
     expect(autosave.state).toBe('saved');
@@ -168,7 +168,7 @@ it.each([
     expect(autosave.state).toBe('closed');
     await type('Later');
     await wait(5000);
-    await act(async () => expect(await autosave.flush()).toBe(false));
+    await act(async () => expect(await autosave.flush()).toBeNull());
     expect(save).toHaveBeenCalledTimes(1);
 });
 

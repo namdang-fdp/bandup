@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -24,22 +23,26 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Workspace } from '@/components/workspace';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { createTest, type ExamCode } from '../api/tests';
-import { testsKey, useTestAction } from '../hooks/use-tests';
+import { useTestAction } from '../hooks/use-tests';
 import { titleSchema } from '../schemas/test';
 import {
     partsOf,
     skeleton,
+    sources,
     type Skill,
     type TestKind,
 } from '../utils/exam-structure';
-import { IconTile, kindLooks, skillLooks, useTestText } from './test-labels';
+import {
+    chip,
+    IconTile,
+    kindLooks,
+    skillLooks,
+    useTestText,
+} from './test-labels';
 
 const card =
     'h-auto justify-start gap-4 rounded-3xl border-2 border-border bg-card p-4 text-left whitespace-normal transition-[color,background-color,border-color,transform] duration-150 first:rounded-3xl last:rounded-3xl hover:border-ring hover:bg-accent hover:text-foreground active:scale-[0.99] data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-foreground';
-const chip =
-    'h-10 flex-none gap-2 rounded-full border-2 border-input bg-card px-4 text-sm font-bold first:rounded-full last:rounded-full hover:border-ring hover:bg-accent hover:text-foreground data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground';
 const steps = ['exam', 'parts', 'details'] as const;
-const sources = ['COMMUNITY', 'BOOK', 'OFFICIAL_SAMPLE'] as const;
 
 const schema = z.object({
     title: titleSchema,
@@ -52,7 +55,6 @@ export function NewTest() {
     const t = useTranslations('content');
     const text = useTestText();
     const router = useRouter();
-    const queries = useQueryClient();
     const message = useErrorMessage();
     const create = useTestAction(createTest);
     const [step, go] = useState(0);
@@ -101,10 +103,7 @@ export function NewTest() {
                 sourceRef: details.sourceRef.trim() || undefined,
             }),
             {
-                onSuccess: (test) => {
-                    queries.setQueryData([testsKey, 'my', test.id], test);
-                    router.replace(`/my/tests/${test.id}`);
-                },
+                onSuccess: ({ id }) => router.replace(`/my/tests/${id}`),
                 onError: () => (sent.current = false),
             },
         );

@@ -46,6 +46,7 @@ export function useAutosave(form: UseFormReturn<TestForm>, test: TestDraft) {
     const own = useRef({
         version: test.editVersion,
         title: test.title,
+        problems: test.problems,
         /** The author changed something since the last save was sent. */
         changed: false,
         /** After a conflict or when the test is closed. */
@@ -98,6 +99,7 @@ export function useAutosave(form: UseFormReturn<TestForm>, test: TestDraft) {
             ]);
             now.version = saved.editVersion;
             now.title = title;
+            now.problems = saved.problems;
             const next = adoptMediaIds(form.getValues(), sent, saved);
             // Only the files: writing the texts back would move the caret.
             write(() => writeMedia(form, next));
@@ -128,12 +130,12 @@ export function useAutosave(form: UseFormReturn<TestForm>, test: TestDraft) {
         show((before) => ({ ...before, state, error }));
     }
 
-    /** True when everything is saved. */
+    /** Saves what is left and answers what still blocks publishing. Null when it could not. */
     async function flush() {
         const now = own.current;
         await now.running;
-        while (now.changed && !now.stopped) if (!(await save())) return false;
-        return !now.stopped;
+        while (now.changed && !now.stopped) if (!(await save())) return null;
+        return now.stopped ? null : now.problems;
     }
 
     /** Reads what another tab saved. Null when it cannot be edited any more. */
@@ -145,6 +147,7 @@ export function useAutosave(form: UseFormReturn<TestForm>, test: TestDraft) {
             Object.assign(own.current, {
                 version: latest.editVersion,
                 title: latest.title,
+                problems: latest.problems,
                 stopped: false,
             });
             return latest;
@@ -184,6 +187,12 @@ export function useAutosave(form: UseFormReturn<TestForm>, test: TestDraft) {
         return dropped;
     }
 
+    /** Submitting checks the test again, and its answer is the newest. */
+    function report(problems: Problem[]) {
+        own.current.problems = problems;
+        show((before) => ({ ...before, problems }));
+    }
+
     const changed = useEffectEvent(() => {
         const now = own.current;
         if (now.quiet) return;
@@ -221,7 +230,7 @@ export function useAutosave(form: UseFormReturn<TestForm>, test: TestDraft) {
         };
     }, [form]);
 
-    return { ...status, flush, takeLatest, keepMine };
+    return { ...status, flush, report, takeLatest, keepMine };
 }
 
 /** Lists are written whole: a list that lost a file has fewer items than the form. */
