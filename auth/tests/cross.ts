@@ -313,6 +313,13 @@ try {
   });
   assert.equal((await administer("UNLOCK", codes[2])).status, 200, "unlock");
   assert.equal((await request(path, undefined, phone)).status, 401);
+  const tablet = await signIn(learner);
+  assert.equal(
+    (await administer("REVOKE_SESSIONS", codes[4])).status,
+    200,
+    "revoke",
+  );
+  assert.equal((await request(path, undefined, tablet)).status, 401);
   await enrollMfa(await signIn(learner), { password });
   const recovery = await administer("RESET_TWO_FACTOR", codes[3], {
     reason: "LOST_FACTOR",
@@ -329,7 +336,9 @@ try {
   await enrollMfa(jar(back), {});
   assert.equal((await request(path, undefined, jar(back))).status, 200);
   assert.equal((await request("/internal/admin", {}, boss)).status, 404);
-  console.log("Passed: lock, unlock and two-factor reset by an administrator");
+  console.log(
+    "Passed: lock, unlock, revoke and two-factor reset by an administrator",
+  );
 
   const reset = async () =>
     (await request("/api/auth/request-password-reset", { email })).status;
