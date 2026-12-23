@@ -28,12 +28,15 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 
-USER bun
-
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/package.json ./package.json
+
+# Next.js keeps cached responses here. Everything else stays read-only to the app.
+RUN mkdir -p .next/cache && chown bun:bun .next/cache
+
+USER bun
 
 EXPOSE 3000
 
