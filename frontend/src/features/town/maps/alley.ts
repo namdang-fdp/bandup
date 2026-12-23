@@ -95,11 +95,17 @@ const wallAlongZ = (
     options: { w: z1 - z0, ...look },
 });
 
-/** A row of plants against the wall to the left or right. */
-const pots = (x: number, z: number, n: number, seed: number): Placed => ({
+/** A row of plants against a wall: to the left or right, or across with `turn` 0. */
+const pots = (
+    x: number,
+    z: number,
+    n: number,
+    seed: number,
+    turn = 1,
+): Placed => ({
     piece: 'pots',
     at: [x, z],
-    turn: 1,
+    turn,
     seed,
     options: { n },
 });
@@ -256,7 +262,33 @@ export const alleyMap: readonly Placed[] = [
         options: { w: 2.8, floors: 2, wall: C.paper, front: 'window' },
     },
     { piece: 'pole', at: [left + 0.3, -24], options: { r: 0.15 } },
+    {
+        piece: 'wires',
+        at: [left + 0.3, -24],
+        options: { to: [-7.7, bendNorth + 24], h: 6.6, n: 3 },
+    },
+    {
+        piece: 'age',
+        at: [(CAFE.x0 + left) / 2, bendSouth],
+        turn: 2,
+        seed: 5,
+        options: { w: left - CAFE.x0, h: 4.9 },
+    },
+    {
+        piece: 'stencil',
+        at: [-3.4, bendSouth],
+        turn: 2,
+        options: { text: 'khoan cắt bê tông', w: 1.9 },
+    },
     { piece: 'bike', at: [-6.2, bendSouth - 0.4] },
+    { piece: 'lamp', at: [-8.4, bendNorth] },
+    pots(-9.3, bendNorth + 0.25, 3, 6, 0),
+    {
+        piece: 'notices',
+        at: [lastWest + 0.05, BEND],
+        turn: 1,
+        options: { w: 1.9 },
+    },
     {
         piece: 'house',
         at: [CAFE.x0 - 2.1, bendSouth],
@@ -272,16 +304,17 @@ export const alleyMap: readonly Placed[] = [
     },
 
     // Last stretch: a mossy wall, and a house with a radio in the window
-    wallAlongZ(lastWest - 0.15, YARD.z1 - 0.15, bendSouth, { color: C.leaf }),
+    wallAlongZ(lastWest - 0.15, YARD.z1 - 0.15, bendSouth, { look: 'old' }),
     ...row(lastEast, bendNorth, YARD.z1, 3, 60, [
         { w: 3.6, floors: 2, wall: C.cream, front: 'doors', sides: [1] },
         { w: 3.5, floors: 1, wall: C.butter, front: 'radio' },
         { w: 3.5, floors: 2, wall: C.blush, front: 'grille' },
-        { w: 3.6, floors: 1, wall: C.paper, front: 'doors' },
+        { w: 3.6, floors: 1, wall: C.paper, front: 'doors', sides: [-1] },
     ]),
+    pots(lastEast - 0.25, -38.65, 3, 7),
 
     // The well, and the locked way up
-    wallAlongX(YARD.x0, lastWest - 0.3, YARD.z1),
+    wallAlongX(YARD.x0, lastWest - 0.3, YARD.z1, { look: 'old', turn: 2 }),
     wallAlongX(lastEast + 2.6, YARD.x1, YARD.z1),
     ...row(YARD.x0, YARD.z1, YARD.z0, 1, 70, [
         { w: 5, floors: 1, wall: C.butter, front: 'window' },
@@ -326,10 +359,18 @@ export const alleyMap: readonly Placed[] = [
     { piece: 'well', at: [LAST - 2.3, -46.2], options: { r: 0.75 } },
     { piece: 'tree', at: [LAST + 3, -50], options: { r: 0.3 } },
     { piece: 'bench', at: [LAST + 3, -51.1] },
+    pots(YARD.x0 + 0.25, -45.2, 5, 8),
+    pots(YARD.x1 - 0.25, -46.5, 2, 9),
+    lights([YARD.x0, -47], [YARD.x1, -42.3], 3.95),
+    lights([YARD.x0, -47], [YARD.x1, -49.4], 3.95),
 
     // The nook, where the washing hangs and a cat will sleep
-    wallAlongX(YARD.x1 + 2.5, 1.1, nookSouth + 0.15, { h: 2.8 }),
-    wallAlongX(YARD.x1 + 2.5, 1.1, nookNorth - 0.15, { h: 2.8 }),
+    wallAlongX(YARD.x1 + 2.5, 1.1, nookSouth + 0.15, {
+        h: 2.8,
+        look: 'old',
+        turn: 2,
+    }),
+    wallAlongX(YARD.x1 + 2.5, 1.1, nookNorth - 0.15, { h: 2.8, look: 'old' }),
     wallAlongZ(1, nookSouth + 0.1, NOOK + 2),
     wallAlongZ(1, NOOK - 2, nookNorth - 0.1),
     wallAlongX(0.85, 4.15, NOOK + 2),
@@ -341,13 +382,16 @@ export const alleyMap: readonly Placed[] = [
         seed: 84,
         options: { w: 4.2, floors: 1, wall: C.butter, front: 'window' },
     },
-    ...[-5, -3.6, -2.2].map((x): Placed => ({
+    ...[-5, -3.6, -2.2].map((x, seed): Placed => ({
         piece: 'laundry',
         at: [x, NOOK],
         turn: 1,
+        seed,
         options: { w: WIDTH.nook },
     })),
     { piece: 'bench', at: [3.4, NOOK], turn: 3 },
+    { piece: 'basket', at: [3.6, NOOK + 1.25] },
+    pots(2.2, NOOK + 1.6, 3, 10, 0),
 ];
 
 export const alley = toPlace(alleyMap, {

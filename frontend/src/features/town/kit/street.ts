@@ -64,6 +64,11 @@ export function wall({
     };
 }
 
+/** What time does to the wall behind it, as on an old one. */
+export function age({ w, h }: { w: number; h: number }): Part {
+    return { draw: (world) => drawAge(w, h, world) };
+}
+
 function drawAge(w: number, h: number, world: World) {
     const { inked, random } = world;
     const { pick, strokes } = createDraw(world, LOOK);

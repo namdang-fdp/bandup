@@ -13,7 +13,7 @@ import {
     wires,
 } from './decor';
 import { house } from './houses';
-import { board, floor, gate, low, pole, stairs, wall } from './street';
+import { age, board, floor, gate, low, pole, stairs, wall } from './street';
 import {
     bench,
     bike,
@@ -35,6 +35,7 @@ export type Part = {
 };
 
 export const kit = {
+    age,
     basket,
     bench,
     bike,

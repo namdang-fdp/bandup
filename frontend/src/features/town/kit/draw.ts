@@ -571,6 +571,7 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
     ) => {
         const a = new THREE.Vector3(...from);
         const z = new THREE.Vector3(...to);
+        const round = fewFacets ? [6, 4] : [10, 8];
         const at = (k: number) => {
             const v = a.clone().lerp(z, k);
             v.y -= Math.sin(k * Math.PI) * sag;
@@ -585,7 +586,7 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
         );
         for (let i = 1; i < n; i++) {
             const v = at(i / n);
-            glow.add(new THREE.SphereGeometry(0.085, 10, 8), C.glassLit, {
+            glow.add(new THREE.SphereGeometry(0.085, ...round), C.glassLit, {
                 pos: [v.x, v.y - 0.1, v.z],
             });
         }
