@@ -22,7 +22,7 @@ Mỗi phiên bản có 5 bộ màu:
 | Bộ màu | Nền nên dùng |
 | --- | --- |
 | `color`: mực mận + hồng | Nền sáng: trắng, `background`, `card` |
-| `reversed`: trắng + hồng phấn | Nền mận, nền tối, theme dark |
+| `reversed`: trắng + hồng phấn | Nền mận, nền tối |
 | `on-pink`: trắng + vàng nắng | Nền hồng BandUp (`brand`), thanh bên, thẻ hero |
 | `black` | In một màu, fax, khắc |
 | `white` | Ảnh tối hoặc nền màu khác khi không dùng được `reversed` |
@@ -50,7 +50,7 @@ Chừa tối thiểu **một độ rộng nét** (bằng một thân chữ *b*) 
 | Hồng BandUp | `#ba4374` | 186 67 116 | 0 64 38 27 | `brand`, `logo-accent` |
 | Mận (mực) | `#351d2d` | 53 29 45 | 0 45 15 79 | `foreground` |
 | Vàng nắng | `#fbd452` | 251 212 82 | 0 16 67 2 | `sun` |
-| Hồng phấn | `#f2a3c0` | 242 163 192 | 0 33 21 5 | `logo-accent` (dark) |
+| Hồng phấn | `#f2a3c0` | 242 163 192 | 0 33 21 5 | Không có, nằm sẵn trong logo `reversed` |
 | Nền hồng nhạt | `#fdf6f9` | 253 246 249 | 0 3 2 1 | `background` |
 
 CMYK ở đây được quy đổi bằng công thức, chưa qua hồ sơ màu của nhà in. Trước khi in số lượng lớn, nhờ nhà in đối màu và chọn mã Pantone gần nhất. Tôi chưa chọn mã Pantone vì không kiểm chứng được.
