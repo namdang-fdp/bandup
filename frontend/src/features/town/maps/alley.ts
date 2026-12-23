@@ -103,8 +103,9 @@ export const alleyMap: readonly Placed[] = [
     ground(YARD.x0, YARD.x1, YARD.z0, YARD.z1, { color: C.pave }),
     ground(YARD.x1, 1, nookNorth, nookSouth),
     ground(1, 4, NOOK - 1.9, NOOK + 1.9),
-    // Under it all: the street outside, and no sky through the joints
-    ground(-20, 9, -58, 5.6, { h: -0.02, walkable: false }),
+    // Under it all: the street outside, and no sky through the joints. Any lower and a joint
+    // shows as specks of ink when the camera is near the ground.
+    ground(-20, 9, -58, 5.6, { h: -0.004, walkable: false }),
     { piece: 'low', at: [0, 2.4], options: { w: WIDTH.first, look: 'rope' } },
 
     // First stretch, left: bánh mì, the covered corner, the café and its yard
