@@ -12,6 +12,8 @@ public final class PostgresTestBase {
     public static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18");
 
     static {
+        // Every cached test context keeps its own pool of 10 connections; the default is 100.
+        POSTGRES.setCommand("postgres", "-c", "fsync=off", "-c", "max_connections=300");
         POSTGRES.start();
     }
 
