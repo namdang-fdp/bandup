@@ -1,0 +1,127 @@
+package com.bandup.modules.billing;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+import com.bandup.ApiClient;
+import com.bandup.database.PostgresTestBase;
+import com.bandup.infrastructure.auth.BetterAuthAdapter;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import tools.jackson.databind.JsonNode;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.function.IntFunction;
+
+/** One application and one database for all billing tests; every test starts without customers. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+abstract class BillingTestBase {
+    @Value("${local.server.port}")
+    int port;
+
+    @MockitoBean BetterAuthAdapter auth;
+    @Autowired JdbcTemplate jdbc;
+    ApiClient api;
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry registry) throws Exception {
+        PostgresTestBase.registerFresh(registry, "billing");
+    }
+
+    /** Cookies look like "name", "name.nomfa" or "name.old"; the name is the Better Auth id. */
+    @BeforeEach
+    void reset() {
+        for (String table : List.of("feature_usage", "subscription"))
+            jdbc.update("DELETE FROM billing." + table);
+        jdbc.update("UPDATE billing.plan SET is_active = period = 'MONTH'");
+        jdbc.update("DELETE FROM identity.user_role");
+        jdbc.update("DELETE FROM identity.app_user");
+        api = new ApiClient(port);
+        when(auth.verify(anyString()))
+                .thenAnswer(call -> {
+                    String cookie = call.getArgument(0);
+                    String id = cookie.split("\\.")[0];
+                    var signedInAt =
+                            Instant.now().minus(Duration.ofHours(cookie.endsWith(".old") ? 13 : 0));
+                    return new BetterAuthAdapter.Result(
+                            id,
+                            id,
+                            id + "@example.test",
+                            signedInAt,
+                            !cookie.endsWith(".nomfa"),
+                            null);
+                });
+    }
+
+    UUID signUp(String user, String... roles) {
+        var id =
+                UUID.fromString(
+                        api.send("GET", "/auth/me", user, null).data().path("id").asString());
+        for (String role : roles)
+            jdbc.update(
+                    "INSERT INTO identity.user_role (user_id, role_id, granted_at)"
+                            + " SELECT ?, id, now() FROM identity.role WHERE code = ?",
+                    id,
+                    role);
+        return id;
+    }
+
+    JsonNode mine(String user) {
+        var reply = api.send("GET", "/billing/me", user, null);
+        assertThat(reply.status()).isEqualTo(200);
+        return reply.data();
+    }
+
+    static JsonNode feature(JsonNode plan, String code) {
+        for (var feature : plan.path("features"))
+            if (feature.path("feature").asString().equals(code)) return feature;
+        throw new AssertionError(code + " is missing in " + plan);
+    }
+
+    /** Times are SQL expressions, for example "now() - interval '1 day'". */
+    void subscribe(UUID user, String plan, String startsAt, String endsAt) {
+        jdbc.update(
+                "INSERT INTO billing.subscription (id, user_id, plan_id, status, source, starts_at, ends_at, created_at, updated_at)"
+                        + " SELECT gen_random_uuid(), ?, id, 'ACTIVE', 'PAYMENT', "
+                        + startsAt
+                        + ", "
+                        + endsAt
+                        + ", now(), now() FROM billing.plan WHERE code = ?",
+                user,
+                plan);
+    }
+
+    int count(String fromAndWhere, Object... args) {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM billing." + fromAndWhere, Integer.class, args);
+    }
+
+    /** Runs all calls at once and returns their results in order. */
+    static <T> List<T> together(int calls, IntFunction<T> call) throws Exception {
+        List<Callable<T>> tasks = new ArrayList<>();
+        for (int i = 0; i < calls; i++) {
+            int index = i;
+            tasks.add(() -> call.apply(index));
+        }
+        List<T> results = new ArrayList<>();
+        try (var pool = Executors.newFixedThreadPool(calls)) {
+            for (var result : pool.invokeAll(tasks)) results.add(result.get());
+        }
+        return results;
+    }
+}
