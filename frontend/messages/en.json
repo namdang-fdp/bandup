@@ -118,8 +118,7 @@
             "page": "This page",
             "account": "Account",
             "bu": "See you one step up!",
-            "line": "<step>step</step> <step>by</step> <step>step</step>",
-            "note": "Example sentences on this page were written by BandUp."
+            "line": "<step>step</step> <step>by</step> <step>step</step>"
         }
     },
     "locale": {

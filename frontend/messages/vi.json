@@ -118,8 +118,7 @@
             "page": "Trang này",
             "account": "Tài khoản",
             "bu": "Hẹn gặp bạn ở bậc trên nhé!",
-            "line": "<step>lên</step> <step>từng</step> <step>bậc</step>",
-            "note": "Câu ví dụ trên trang do BandUp soạn."
+            "line": "<step>lên</step> <step>từng</step> <step>bậc</step>"
         }
     },
     "locale": {

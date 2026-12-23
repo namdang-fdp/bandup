@@ -12,13 +12,7 @@ let bottom: number;
 const now = () => container.querySelector('.flip-in')!.textContent;
 const wait = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
 const show = () =>
-    act(async () =>
-        root.render(
-            <FlipWords
-                words={[{ text: 'từng bậc' }, { text: 'B1', level: 'B1' }]}
-            />,
-        ),
-    );
+    act(async () => root.render(<FlipWords words={['từng bậc', 'B1']} />));
 
 beforeEach(() => {
     vi.useFakeTimers();

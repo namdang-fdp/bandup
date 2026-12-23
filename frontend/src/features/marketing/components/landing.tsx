@@ -38,13 +38,10 @@ export function Landing({
                                     flip: () => (
                                         <FlipWords
                                             words={[
-                                                { text: c('steps') },
-                                                ...levels.map(({ level }) => ({
-                                                    text: c('level', {
-                                                        level,
-                                                    }),
-                                                    level,
-                                                })),
+                                                c('steps'),
+                                                ...levels.map(({ level }) =>
+                                                    c('level', { level }),
+                                                ),
                                             ]}
                                         />
                                     ),

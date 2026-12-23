@@ -41,7 +41,7 @@ export function Header({
                     {!signedIn && <SignInLink className="link max-md:hidden" />}
                     <AccountLink
                         signedIn={signedIn}
-                        className="btn paper small max-md:hidden!"
+                        className="btn small max-md:hidden!"
                     />
                 </nav>
             </div>

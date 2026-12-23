@@ -185,12 +185,6 @@
         translate: -3px 3px;
     }
 }
-/* One pink button on a screen: the header's stays in the background. */
-.landing .btn.paper {
-    background: var(--card);
-    color: var(--foreground);
-    box-shadow: 0 4px 0 0 rgb(53 29 45 / 0.18);
-}
 .landing .btn.small {
     height: 42px;
     padding: 0 20px;
@@ -213,10 +207,6 @@
 }
 .landing .btn:focus-visible {
     border-radius: 999px;
-}
-/* The whole pill opens the list, not just its line of text. */
-.landing select {
-    height: 100%;
 }
 .landing ::selection {
     background: var(--sun);
@@ -268,15 +258,6 @@
     position: relative;
     display: inline-block;
     white-space: nowrap;
-}
-.flip [data-level='B1'] {
-    color: var(--level-b1);
-}
-.flip [data-level='B2'] {
-    color: var(--level-b2);
-}
-.flip [data-level='C1'] {
-    color: var(--level-c1);
 }
 .flip-in,
 .flip-in > span {
@@ -492,7 +473,7 @@
         .climb-stop:first-child .climb-words {
             padding-top: 132px;
         }
-        /* No 3D here, so the picture itself moves in as the visitor climbs. */
+        /* Without 3D the picture itself moves in as the visitor climbs. The same crops as cropAt in town/hill/path.ts. */
         .climb-stop .still img {
             transform-origin: 50% 80%;
             /* A shorter phone keeps the walker, and below the first words only sky. */
@@ -501,6 +482,8 @@
         }
         .climb-stop:first-child .still img {
             object-position: top;
+            /* At rest exactly what the live hill shows when it takes over. */
+            scale: calc(1 + 0.15 * var(--p, 0));
         }
         @media (min-width: 600px) {
             .climb-stop:first-child .still img {

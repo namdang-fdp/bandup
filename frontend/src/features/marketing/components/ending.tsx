@@ -49,8 +49,6 @@ export function Footer({ signedIn }: { signedIn: boolean }) {
                 </nav>
                 <p className="footer-note">
                     © {new Date().getFullYear()} {site.name}
-                    <br />
-                    {t('note')}
                 </p>
             </div>
             <div className="footer-stair">
