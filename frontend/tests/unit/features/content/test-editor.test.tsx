@@ -228,6 +228,7 @@ it('says what is wrong next to the question, and how much in the list', async ()
     const wrong = two();
     wrong.problems = [
         { path: 'sections[0].groups[0].questions[1]', code: 'ANSWER' },
+        { path: 'sections[0].groups[0].questions[1]', code: 'OPTIONS' },
         { path: 'sections[0]', code: 'PASSAGE_MISSING' },
         { path: 'sections[1].groups[0].questions[0]', code: 'BRAND_NEW' },
     ];

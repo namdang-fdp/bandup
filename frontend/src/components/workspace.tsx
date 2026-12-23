@@ -14,6 +14,7 @@ export function Workspace({
     description,
     back,
     actions,
+    sticky = false,
     children,
 }: {
     title: string;
@@ -21,13 +22,21 @@ export function Workspace({
     /** The list this page was opened from. */
     back?: { href: string; text: string };
     actions?: ReactNode;
+    /** Keeps the title and actions in sight on a long page. Phones have no room for that. */
+    sticky?: boolean;
     children: ReactNode;
 }) {
     const t = useTranslations('identity');
     const { setOpenMobile } = useSidebar();
     return (
-        <div className="mx-auto grid w-full max-w-5xl min-w-0 content-start gap-6 px-4 py-6 md:px-8 md:py-8">
-            <header className="flex flex-wrap items-center gap-x-2 gap-y-3">
+        <div className="mx-auto grid w-full max-w-5xl min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 px-4 py-6 md:px-8 md:py-8">
+            <header
+                className={cn(
+                    'flex flex-wrap items-center gap-x-2 gap-y-3',
+                    sticky &&
+                        'bg-background md:sticky md:top-0 md:z-30 md:-my-3 md:py-3',
+                )}
+            >
                 <Button
                     variant="ghost"
                     size="icon"

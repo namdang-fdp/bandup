@@ -828,7 +828,7 @@
                 "text": "Take the latest version and this tab loses what it has not saved. Keep this tab’s version and it replaces the other one.",
                 "take": "Take the latest version",
                 "keep": "Keep this tab’s version",
-                "dropped": "{count, plural, one {# file was} other {# files were}} removed in the other tab. Please attach {count, plural, one {it} other {them}} again."
+                "dropped": "The other tab removed {count, plural, one {# file} other {# files}}, so this version no longer has them. Please attach them again."
             },
             "minutes": "Time allowed, in minutes",
             "description": "Description, optional",
@@ -896,7 +896,7 @@
         },
         "review": {
             "title": "Review tests",
-            "empty": "No test has been submitted yet",
+            "empty": "No test is waiting for review",
             "emptyText": "When someone submits a test, you read it and decide here.",
             "read": "Read",
             "view": "Open",

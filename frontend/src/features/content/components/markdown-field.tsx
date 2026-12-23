@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import type { FieldPathByValue } from 'react-hook-form';
 import { Markdown } from '@/components/markdown';
 import { Label } from '@/components/ui/label';
@@ -14,10 +14,15 @@ import type { TestForm } from '../utils/test-form';
 export function MarkdownField({
     name,
     label,
+    heading,
+    actions,
     className,
 }: {
     name: FieldPathByValue<TestForm, string>;
     label: string;
+    /** Shown instead of the label, which is still read out. */
+    heading?: ReactNode;
+    actions?: ReactNode;
     /** For the text box, mostly its height. */
     className?: string;
 }) {
@@ -28,16 +33,19 @@ export function MarkdownField({
     return (
         <div className="grid min-w-0 gap-1.5">
             <div className="flex min-h-9 items-center justify-between gap-2">
-                <Label htmlFor={id}>{label}</Label>
-                <Toggle
-                    pressed={shown}
-                    onPressedChange={show}
-                    aria-label={t('preview', { label })}
-                    title={t('preview', { label })}
-                    className="text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-full"
-                >
-                    <Eye />
-                </Toggle>
+                {heading ?? <Label htmlFor={id}>{label}</Label>}
+                <div className="flex shrink-0 items-center">
+                    <Toggle
+                        pressed={shown}
+                        onPressedChange={show}
+                        aria-label={t('preview', { label })}
+                        title={t('preview', { label })}
+                        className="text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-full"
+                    >
+                        <Eye />
+                    </Toggle>
+                    {actions}
+                </div>
             </div>
             {shown ? (
                 <div className="bg-muted min-h-12 rounded-2xl px-4 py-3">
@@ -50,9 +58,10 @@ export function MarkdownField({
             ) : (
                 <Textarea
                     id={id}
+                    aria-label={heading ? label : undefined}
                     value={value}
                     maxLength={50_000}
-                    className={cn('max-h-[70dvh]', className)}
+                    className={cn('max-h-[70dvh] resize-none', className)}
                     onChange={({ target }) => change(target.value)}
                 />
             )}

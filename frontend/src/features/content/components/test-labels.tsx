@@ -100,15 +100,18 @@ export function useTestText() {
         return withSkill ? `${t(`skill.${skill as Skill}`)} · ${name}` : name;
     };
     const date = (value: string) =>
-        new Date(value).toLocaleDateString(locale, {
-            day: '2-digit',
-            month: '2-digit',
-            // Only when it helps.
-            year:
-                new Date(value).getFullYear() === new Date().getFullYear()
-                    ? undefined
-                    : 'numeric',
-        });
+        new Date(value)
+            .toLocaleDateString(locale, {
+                day: '2-digit',
+                month: '2-digit',
+                // Only when it helps.
+                year:
+                    new Date(value).getFullYear() === new Date().getFullYear()
+                        ? undefined
+                        : 'numeric',
+            })
+            // Vietnamese data of browsers writes 23-12, people write 23/12.
+            .replaceAll('-', '/');
     const time = (value: string | Date) =>
         new Date(value).toLocaleTimeString(locale, {
             hour: '2-digit',

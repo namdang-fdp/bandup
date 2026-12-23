@@ -896,7 +896,7 @@
         },
         "review": {
             "title": "Duyệt đề",
-            "empty": "Chưa có đề nào được gửi duyệt",
+            "empty": "Không có đề nào đang chờ duyệt",
             "emptyText": "Khi có người gửi đề, bạn đọc và quyết định ở đây.",
             "read": "Đọc đề",
             "view": "Xem đề",

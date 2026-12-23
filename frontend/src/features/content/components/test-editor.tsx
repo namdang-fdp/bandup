@@ -159,10 +159,16 @@ export function TestEditor({ test }: { test: TestDraft }) {
     const skills = [...new Set(outline.map((s) => s.partCode.split('_')[0]))];
     const goodTitle = titleSchema.safeParse(title).success;
     const lastReview = reviews.data?.at(-1);
+    // Places to go to: an empty question breaks three rules but is one thing to do.
+    const places = [
+        ...new Map(
+            problems.map((p) => [p.path + (p.partCode ?? ''), p]),
+        ).values(),
+    ];
     const problemsOf = (tab: string) =>
-        problems.filter(({ section }) => String(section ?? info) === tab)
-            .length + (tab === info && !goodTitle ? 1 : 0);
-    const left = problems.length + (goodTitle ? 0 : 1);
+        places.filter(({ section }) => String(section ?? info) === tab).length +
+        (tab === info && !goodTitle ? 1 : 0);
+    const left = places.length + (goodTitle ? 0 : 1);
 
     function reveal(path: string) {
         choose(path.match(/^sections\.(\d+)/)?.[1] ?? info);
@@ -183,7 +189,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
     function open(tab: string) {
         choose(tab);
         // Half way down one part is no place to start reading the next.
-        if (panels.current!.getBoundingClientRect().top < 0)
+        if (panels.current!.getBoundingClientRect().top < 80)
             panels.current!.scrollIntoView();
     }
 
@@ -248,6 +254,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
                     test.kind === 'PART' ? outline[0]?.partCode : undefined,
             })}
             back={{ href: '/my/tests', text: t('mine.title') }}
+            sticky
             actions={
                 <>
                     <SaveState {...autosave} />
@@ -293,7 +300,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
                     orientation={mobile ? 'horizontal' : 'vertical'}
                     className="gap-5 md:grid md:grid-cols-[13.5rem_minmax(0,1fr)] md:items-start"
                 >
-                    <Card className="min-w-0 gap-3 p-2.5 md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)] md:overflow-y-auto">
+                    <Card className="min-w-0 gap-3 p-2.5 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto">
                         <TabsList
                             aria-label={t('editor.parts')}
                             className="w-full rounded-2xl bg-transparent p-0 md:flex-col md:items-stretch md:overflow-visible"
@@ -325,7 +332,10 @@ export function TestEditor({ test }: { test: TestDraft }) {
                                 : t('editor.allReady')}
                         </p>
                     </Card>
-                    <div ref={panels} className="min-w-0 scroll-mt-6">
+                    <div
+                        ref={panels}
+                        className="min-w-0 scroll-mt-6 md:scroll-mt-24"
+                    >
                         <TabsContent value={info}>
                             <EditorContext
                                 value={{ ...editor, hold: () => () => {} }}
@@ -473,7 +483,7 @@ function Unsaved({ state, error, flush }: Autosave) {
     const t = useTranslations('content');
     const message = useErrorMessage();
     return (
-        <div className="sticky top-3 z-20 shadow-md">
+        <div className="sticky top-3 z-20 shadow-md md:top-24">
             <FormError>
                 {state === 'closed'
                     ? t('editor.closed')
@@ -638,7 +648,7 @@ function Extras({
 }
 
 const heading =
-    'focus-visible:ring-ring/50 scroll-mt-6 rounded-md outline-none focus-visible:ring-[3px]';
+    'focus-visible:ring-ring/50 scroll-mt-6 md:scroll-mt-24 rounded-md outline-none focus-visible:ring-[3px]';
 
 function TestInfo({ onAddPart }: { onAddPart: (code: string) => void }) {
     const t = useTranslations('content');
@@ -1255,35 +1265,35 @@ function QuestionEditor({
             aria-label={name}
             className={cn('grid gap-3 border-t pt-5', heading, 'rounded-none')}
         >
-            <div className="flex items-center justify-between gap-2">
-                <h4 className="text-base font-extrabold">{name}</h4>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={t('editor.actions', { name })}
-                        >
-                            <Ellipsis />
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                            variant="destructive"
-                            onSelect={onRemove}
-                        >
-                            <Trash2 />
-                            {t('editor.removeQuestion')}
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
-            <Problems path={path} />
             <MarkdownField
                 name={`${path}.prompt.text`}
                 label={t('editor.prompt')}
+                heading={<h4 className="text-base font-extrabold">{name}</h4>}
+                actions={
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={t('editor.actions', { name })}
+                            >
+                                <Ellipsis />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                                variant="destructive"
+                                onSelect={onRemove}
+                            >
+                                <Trash2 />
+                                {t('editor.removeQuestion')}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                }
                 className={shape === 'OPEN' ? 'min-h-32' : undefined}
             />
+            <Problems path={path} />
             {optionsOf(type) === 'own' && options.length > 0 && (
                 <OptionTexts
                     label={t('editor.options')}

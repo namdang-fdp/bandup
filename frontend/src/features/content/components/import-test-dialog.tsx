@@ -147,7 +147,10 @@ export function ImportTestDialog() {
                                 {refusal
                                     .slice(0, shownIssues)
                                     .map(({ path, reason }, i) => (
-                                        <li key={i} className="break-all">
+                                        <li
+                                            key={i}
+                                            className="[overflow-wrap:anywhere]"
+                                        >
                                             {path && <code>{path}</code>}
                                             {path && ': '}
                                             {t(`import.reason.${reason}`)}
