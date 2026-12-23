@@ -1,18 +1,25 @@
 'use client';
 
-import { Menu } from 'lucide-react';
+import { ArrowLeft, Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar';
+import { cn } from '@/lib/utils';
 
 /** A page inside WorkspaceShell: its title and content. */
 export function Workspace({
     title,
+    description,
+    back,
     actions,
     children,
 }: {
     title: string;
+    description?: ReactNode;
+    /** The list this page was opened from. */
+    back?: { href: string; text: string };
     actions?: ReactNode;
     children: ReactNode;
 }) {
@@ -30,9 +37,37 @@ export function Workspace({
                 >
                     <Menu className="size-5" />
                 </Button>
-                <h1 className="text-3xl md:text-4xl">{title}</h1>
+                {back && (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-brand-text -ml-2"
+                        asChild
+                    >
+                        <Link href={back.href} aria-label={back.text}>
+                            <ArrowLeft className="size-5" />
+                        </Link>
+                    </Button>
+                )}
+                <div className="min-w-0 flex-1 basis-48">
+                    <h1
+                        className={cn(
+                            'break-words',
+                            back
+                                ? 'text-2xl md:text-3xl'
+                                : 'text-3xl md:text-4xl',
+                        )}
+                    >
+                        {title}
+                    </h1>
+                    {description && (
+                        <p className="text-muted-foreground text-sm font-semibold">
+                            {description}
+                        </p>
+                    )}
+                </div>
                 {actions && (
-                    <div className="ml-auto flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-center gap-3 md:ml-auto">
                         {actions}
                     </div>
                 )}

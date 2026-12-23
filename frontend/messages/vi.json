@@ -619,6 +619,160 @@
             "PROMPT_MISSING": "Câu hỏi chưa có nội dung.",
             "OPTION_TEXT_MISSING": "Còn lựa chọn chưa có nội dung.",
             "OTHER": "Chỗ này chưa đúng cấu trúc kỳ thi."
+        },
+        "status": {
+            "DRAFT": "Nháp",
+            "IN_REVIEW": "Chờ duyệt",
+            "PUBLISHED": "Đã xuất bản",
+            "ARCHIVED": "Đã gỡ",
+            "RETURNED": "Cần sửa"
+        },
+        "allSkills": "đủ bốn kỹ năng",
+        "oneSkill": "{skill}, đủ phần",
+        "onePart": "{skill}, một phần",
+        "noSkill": "chưa có phần nào",
+        "unknownUser": "Người dùng đã xoá",
+        "reviewerOn": "Người duyệt, {date}:",
+        "actionsFor": "Thao tác với đề {title}",
+        "revise": "Tạo phiên bản mới",
+        "cancel": "Thôi",
+        "close": "Đóng",
+        "retry": "Thử lại",
+        "list": {
+            "status": "Trạng thái",
+            "all": "Tất cả",
+            "search": "Tìm theo tên đề",
+            "exam": "Kỳ thi",
+            "allExams": "Mọi kỳ thi",
+            "noMatch": "Không có đề nào khớp bộ lọc.",
+            "none": "Chưa có đề nào.",
+            "clear": "Bỏ bộ lọc",
+            "pages": "Trang",
+            "previous": "Trang trước",
+            "next": "Trang sau",
+            "createdOn": "tạo {date}",
+            "submittedOn": "gửi {date}",
+            "publishedOn": "đăng {date}"
+        },
+        "mine": {
+            "title": "Đề của tôi",
+            "new": "Soạn đề mới",
+            "continue": "Soạn tiếp",
+            "fix": "Sửa tiếp",
+            "view": "Xem đề",
+            "delete": "Xoá đề",
+            "deleting": "Đang xoá",
+            "deleteTitle": "Xoá đề này?",
+            "deleteText": "Đề “{title}” và các file trong đề sẽ mất hẳn, không lấy lại được.",
+            "emptyTitle": "Soạn đề đầu tiên của bạn",
+            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang."
+        },
+        "toast": {
+            "deleted": {
+                "title": "Đã xoá đề",
+                "text": "Đề và các file đã được xoá hẳn."
+            },
+            "imported": {
+                "title": "Đã nhập đề",
+                "text": "Bạn xem lại rồi gắn audio, ảnh nếu cần nhé."
+            },
+            "importedBefore": {
+                "title": "Bạn đã nhập file này rồi",
+                "text": "Mình mở lại đề cũ cho bạn nhé."
+            },
+            "submitted": {
+                "title": "Đã gửi duyệt",
+                "text": "Một người khác sẽ đọc đề của bạn."
+            },
+            "published": {
+                "title": "Đã xuất bản",
+                "text": "Người học thấy đề từ bây giờ."
+            },
+            "returned": {
+                "title": "Đã trả về",
+                "text": "Người đăng đọc được lý do ngay trong danh sách đề."
+            },
+            "archived": {
+                "title": "Đã gỡ đề",
+                "text": "Đề không còn trong danh sách của người học."
+            }
+        },
+        "import": {
+            "open": "Nhập từ file",
+            "title": "Nhập đề từ file",
+            "text": "File .json theo cấu trúc của file mẫu. Audio và ảnh thì bạn gắn sau khi nhập.",
+            "choose": "Kéo file vào đây hoặc bấm để chọn",
+            "limit": "Tối đa 5 MB",
+            "busy": "Đang nhập đề",
+            "sample": "Tải file mẫu",
+            "sampleTitle": "Đề mẫu",
+            "json": "File này không phải JSON hợp lệ.",
+            "size": "File lớn hơn 5 MB.",
+            "invalid": "File chưa đúng cấu trúc, sửa rồi chọn lại nhé:",
+            "more": "và {count} chỗ khác.",
+            "reason": {
+                "missing": "còn thiếu",
+                "type": "sai kiểu dữ liệu",
+                "value": "không nhận giá trị này",
+                "size": "quá dài, quá nhiều hoặc ngoài khoảng cho phép",
+                "title": "cần tên từ 1 đến 200 ký tự",
+                "media": "file nhập không chứa audio hay ảnh, bạn để trống mục này",
+                "characters": "có ký tự không lưu được"
+            }
+        },
+        "field": {
+            "title": "Tên đề",
+            "sourceType": "Đề lấy từ đâu?",
+            "sourceRef": "Tên nguồn, không bắt buộc",
+            "sourceRefExample": "Tên sách hoặc trang web"
+        },
+        "source": {
+            "COMMUNITY": "Tự soạn",
+            "BOOK": "Sách",
+            "OFFICIAL_SAMPLE": "Đề mẫu chính thức",
+            "AI_GENERATED": "AI tạo",
+            "CRAWLED": "Thu thập"
+        },
+        "validation": {
+            "title": "Tên đề cần từ 1 đến 200 ký tự."
+        },
+        "new": {
+            "title": "Soạn đề mới",
+            "progress": "Tiến độ",
+            "back": "Quay lại",
+            "next": "Tiếp tục",
+            "create": "Bắt đầu soạn",
+            "creating": "Đang tạo khung đề",
+            "skill": "Kỹ năng",
+            "part": "Phần",
+            "titleExample": "Ví dụ: Ga tàu buổi sáng",
+            "exam": {
+                "title": "Bạn soạn đề cho kỳ thi nào?",
+                "text": "Cấu trúc đề sẽ theo đúng kỳ thi bạn chọn.",
+                "VSTEP": "Bậc 3 đến bậc 5",
+                "IELTS": "Thang điểm 1.0 đến 9.0"
+            },
+            "parts": {
+                "title": "Đề của bạn có những phần nào?",
+                "text": "Khung phần và số câu sẽ có sẵn, bạn chỉ điền nội dung.",
+                "FULL": {
+                    "title": "Đủ bốn kỹ năng",
+                    "VSTEP": "75 câu Nghe Đọc, 2 bài Viết, 3 phần Nói",
+                    "IELTS": "80 câu Nghe Đọc, 2 bài Viết, 3 phần Nói"
+                },
+                "SKILL": {
+                    "title": "Một kỹ năng",
+                    "text": "Đủ các phần của kỹ năng đó"
+                },
+                "PART": {
+                    "title": "Một phần",
+                    "text": "Số câu tuỳ bạn"
+                }
+            },
+            "details": {
+                "title": "Đề này tên là gì?",
+                "text": "Người học tìm đề theo tên này. Bạn đổi lại lúc nào cũng được."
+            }
         }
     }
 }
