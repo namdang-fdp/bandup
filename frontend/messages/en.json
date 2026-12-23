@@ -873,6 +873,7 @@
             "nothing": "Nothing to show yet.",
             "delete": "Delete",
             "removePartTitle": "Remove this part?",
+            "removeQuestionTitle": "Delete this question?",
             "removeGroupTitle": "Delete this whole group?",
             "removeText": "Everything in it is gone for good."
         },

@@ -203,8 +203,17 @@ it('counts again when a question comes, goes, or takes two numbers', async () =>
     expect(await numbers()).toEqual([1, 4, 6]);
     await click('Thao tác với Câu 1 đến 3');
     await click(c.editor.removeQuestion);
+    // It has answers, and two seconds later it would be gone for good.
+    expect(text()).toContain(c.editor.removeQuestionTitle);
+    expect(await numbers()).toEqual([1, 4, 6]);
+    await click(c.editor.delete);
     expect(await numbers()).toEqual([1, 3]);
     expect(text()).toContain('Câu 1 đến 2');
+    // The one that was just added is still empty.
+    await click('Thao tác với Câu 3');
+    await click(c.editor.removeQuestion);
+    expect(text()).not.toContain(c.editor.removeQuestionTitle);
+    expect(await numbers()).toEqual([1]);
 });
 
 it('counts part practice from the number the author gives', async () => {

@@ -873,6 +873,7 @@
             "nothing": "Chưa có gì để xem.",
             "delete": "Xoá",
             "removePartTitle": "Bỏ phần này khỏi đề?",
+            "removeQuestionTitle": "Xoá câu này?",
             "removeGroupTitle": "Xoá cả nhóm câu này?",
             "removeText": "Nội dung bên trong mất hẳn, không lấy lại được."
         },

@@ -1234,7 +1234,7 @@ function QuestionEditor({
     onRemove: () => void;
 }) {
     const t = useTranslations('content');
-    const { test, problems, renumber } = useEditor();
+    const { test, problems, renumber, confirm } = useEditor();
     const { getValues } = useFormContext<TestForm>();
     const [number] = useValue(`${path}.number`);
     const [options, setOptions] = useValue(`${path}.prompt.options`);
@@ -1256,6 +1256,20 @@ function QuestionEditor({
         test.examCode === 'IELTS' ||
         problems.some((p) => p.path === path && p.code === 'OPTIONS');
     const many = shape === 'MANY';
+    function remove() {
+        const { prompt, answers, explanation, media } = getValues(path);
+        const empty =
+            !media.length &&
+            ![
+                prompt.text,
+                ...prompt.options.map((option) => option.text),
+                ...answers,
+                explanation.vi,
+                explanation.en,
+            ].some((written) => written.trim());
+        if (empty) onRemove();
+        else confirm({ title: t('editor.removeQuestionTitle'), run: onRemove });
+    }
     const pickLabel = many ? t('editor.pickMany') : t('editor.pickOne');
     return (
         <div
@@ -1283,7 +1297,7 @@ function QuestionEditor({
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem
                                 variant="destructive"
-                                onSelect={onRemove}
+                                onSelect={remove}
                             >
                                 <Trash2 />
                                 {t('editor.removeQuestion')}
