@@ -10,4 +10,6 @@ public record DeckSummaryResponse(
         String title,
         @Schema(types = {"string", "null"}) String description,
         Instant createdAt,
-        long itemCount) {}
+        long itemCount,
+        @Schema(description = "Cards answered right the last time, in every direction reviewed")
+                long knownCount) {}

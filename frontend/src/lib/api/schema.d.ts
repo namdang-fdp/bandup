@@ -676,6 +676,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/decks/{deckId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record answers
+         * @description Up to 100 answers in the order they were given. Records all of them or none; send them in batches. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dictations/{testId}": {
         parameters: {
             query?: never;
@@ -1338,6 +1358,11 @@ export interface components {
             id: string;
             /** Format: int64 */
             itemCount: number;
+            /**
+             * Format: int64
+             * @description Cards answered right the last time, in every direction reviewed
+             */
+            knownCount: number;
             title: string;
         };
         DictationCheckResponse: {
@@ -1562,8 +1587,57 @@ export interface components {
              */
             submissionId: string;
         };
+        ReviewItemsRequest: {
+            reviews: components["schemas"]["ReviewRequest"][];
+        };
         ReviewNoteRequest: {
             note: string;
+        };
+        ReviewProgress: {
+            /** @enum {string} */
+            direction: "EN_VI" | "VI_EN";
+            /**
+             * Format: int32
+             * @description How often a known word was forgotten
+             */
+            lapses: number;
+            /** Format: date-time */
+            lastReviewedAt: string | null;
+            /**
+             * Format: int32
+             * @description Answers so far
+             */
+            reps: number;
+            /**
+             * @description NEW until the first answer; REVIEW when the last one was right
+             * @enum {string}
+             */
+            state: "NEW" | "LEARNING" | "REVIEW" | "RELEARNING";
+        };
+        ReviewRequest: {
+            /** @enum {string} */
+            activity: "FLASHCARD" | "CHOICE" | "TYPING";
+            /**
+             * Format: uuid
+             * @description The card of this deck that was picked instead; only for a wrong CHOICE
+             */
+            confusedItemId?: string;
+            /** @enum {string} */
+            direction: "EN_VI" | "VI_EN";
+            /**
+             * Format: int32
+             * @description Time the answer took
+             */
+            durationMs?: number;
+            /** Format: uuid */
+            itemId: string;
+            /**
+             * @description AGAIN is a wrong answer, the others are right ones
+             * @enum {string}
+             */
+            rating: "AGAIN" | "HARD" | "GOOD" | "EASY";
+            /** @description What was typed, right or wrong; only for TYPING */
+            typedAnswer?: string;
         };
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
@@ -1974,6 +2048,8 @@ export interface components {
             ipa: string | null;
             meaningVi: string;
             partOfSpeech: string | null;
+            /** @description EN_VI, then VI_EN */
+            reviews: components["schemas"]["ReviewProgress"][];
             term: string;
         };
     };
@@ -4505,6 +4581,77 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description The answered cards with their new progress, in deck order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Invalid body, or a card outside this deck; nothing was recorded */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
                 };
             };
         };

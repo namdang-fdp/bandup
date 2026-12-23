@@ -1,0 +1,320 @@
+package com.bandup.modules.vocabulary;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.bandup.ApiClient.Reply;
+
+import org.junit.jupiter.api.Test;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
+
+class ReviewTest extends DeckApiTestBase {
+    private static final String LOG =
+            "SELECT activity, rating, typed_answer, confused_item_id::text, duration_ms"
+                    + " FROM vocabulary.review_log ORDER BY id";
+
+    private static String item(JsonNode deck, int index) {
+        return id(deck.path("items").get(index));
+    }
+
+    /** A flashcard answer. */
+    private static ObjectNode answer(String item, String direction, String rating) {
+        return JSON.createObjectNode()
+                .put("itemId", item)
+                .put("direction", direction)
+                .put("activity", "FLASHCARD")
+                .put("rating", rating);
+    }
+
+    private static ObjectNode batch(JsonNode... answers) {
+        var request = JSON.createObjectNode();
+        request.putArray("reviews").addAll(Arrays.asList(answers));
+        return request;
+    }
+
+    private Reply review(String user, JsonNode deck, JsonNode... answers) {
+        return call("POST", user, DECKS + "/" + id(deck) + "/reviews", batch(answers));
+    }
+
+    private JsonNode reviewed(JsonNode deck, JsonNode... answers) {
+        var reply = review("learner", deck, answers);
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
+        return reply.data();
+    }
+
+    /** Direction, state, reps and lapses of both directions, as one line each. */
+    private static List<String> progress(JsonNode item) {
+        return item.path("reviews")
+                .valueStream()
+                .map(r ->
+                        String.join(
+                                " ",
+                                r.path("direction").asString(),
+                                r.path("state").asString(),
+                                r.path("reps").asString(),
+                                r.path("lapses").asString()))
+                .toList();
+    }
+
+    private JsonNode summary(JsonNode deck) {
+        return call("GET", "learner", DECKS, null)
+                .data()
+                .valueStream()
+                .filter(found -> id(found).equals(id(deck)))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    @Test
+    void newCardsAreNotReviewed() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        var later = JSON.createObjectNode();
+        later.putArray("items").add(card("take up", "bắt đầu"));
+        call("POST", "learner", DECKS + "/" + id(deck) + "/items", later);
+        for (var item : opened("learner", id(deck)).path("items")) {
+            assertThat(progress(item)).containsExactly("EN_VI NEW 0 0", "VI_EN NEW 0 0");
+            assertThat(item.at("/reviews/0/lastReviewedAt").isNull()).isTrue();
+        }
+        assertThat(rows("review_state")).isEqualTo(4);
+        assertThat(rows("review_log")).isZero();
+    }
+
+    @Test
+    void remembersEachDirection() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại", "take up", "bắt đầu"));
+        String item = item(deck, 0);
+        var reply = reviewed(deck, answer(item, "EN_VI", "GOOD"), answer(item, "VI_EN", "AGAIN"));
+        assertThat(reply).hasSize(1);
+        assertThat(progress(reply.get(0)))
+                .containsExactly("EN_VI REVIEW 1 0", "VI_EN LEARNING 1 0");
+        assertThat(reply.at("/0/reviews/0/lastReviewedAt").asString()).isNotBlank();
+        var after = opened("learner", id(deck));
+        assertThat(after.at("/items/0")).isEqualTo(reply.get(0));
+        assertThat(after.at("/items/1")).isEqualTo(deck.at("/items/1"));
+    }
+
+    @Test
+    void keepsHowEachAnswerWasGiven() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại", "take up", "bắt đầu"));
+        String item = item(deck, 0);
+        String other = item(deck, 1);
+        reviewed(
+                deck,
+                answer(item, "VI_EN", "AGAIN")
+                        .put("activity", "TYPING")
+                        .put("typedAnswer", "comute")
+                        .put("durationMs", 4200),
+                answer(item, "EN_VI", "AGAIN")
+                        .put("activity", "CHOICE")
+                        .put("confusedItemId", other),
+                answer(item, "EN_VI", "GOOD"));
+
+        var log = jdbc.queryForList(LOG);
+        assertThat(log.stream().map(Map::toString))
+                .containsExactly(
+                        "{activity=TYPING, rating=AGAIN, typed_answer=comute, confused_item_id=null, duration_ms=4200}",
+                        "{activity=CHOICE, rating=AGAIN, typed_answer=null, confused_item_id="
+                                + other
+                                + ", duration_ms=null}",
+                        "{activity=FLASHCARD, rating=GOOD, typed_answer=null, confused_item_id=null, duration_ms=null}");
+
+        String path = DECKS + "/" + id(deck) + "/items/" + other;
+        assertThat(call("DELETE", "learner", path, null).status()).isEqualTo(200);
+        assertThat(jdbc.queryForList(LOG))
+                .hasSize(3)
+                .allSatisfy(row -> assertThat(row.get("confused_item_id")).isNull());
+    }
+
+    @Test
+    void forgettingCountsOnce() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        String item = item(deck, 0);
+        for (String rating : List.of("GOOD", "AGAIN", "AGAIN", "EASY"))
+            reviewed(deck, answer(item, "EN_VI", rating));
+        assertThat(progress(opened("learner", id(deck)).at("/items/0")))
+                .containsExactly("EN_VI REVIEW 4 1", "VI_EN NEW 0 0");
+        assertThat(jdbc.queryForList(LOG).stream().map(row -> row.get("rating")))
+                .containsExactly("GOOD", "AGAIN", "AGAIN", "EASY");
+    }
+
+    @Test
+    void appliesABatchInOrder() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại", "take up", "bắt đầu"));
+        var reply =
+                reviewed(
+                        deck,
+                        answer(item(deck, 1), "EN_VI", "AGAIN"),
+                        answer(item(deck, 0), "EN_VI", "AGAIN"),
+                        answer(item(deck, 1), "EN_VI", "GOOD"));
+        assertThat(reply.valueStream().map(DeckApiTestBase::id))
+                .containsExactly(item(deck, 0), item(deck, 1));
+        assertThat(progress(reply.get(0)).getFirst()).isEqualTo("EN_VI LEARNING 1 0");
+        assertThat(progress(reply.get(1)).getFirst()).isEqualTo("EN_VI REVIEW 2 0");
+    }
+
+    @Test
+    void countsKnownWords() {
+        var deck =
+                created("learner", deck("Mine", "a", "1", "b", "2", "c", "3", "d", "4", "e", "5"));
+        var fresh = created("learner", deck("Fresh", "a", "1"));
+        var empty = created("learner", deck("Empty"));
+        reviewed(
+                deck,
+                answer(item(deck, 1), "EN_VI", "GOOD"),
+                answer(item(deck, 2), "EN_VI", "GOOD"),
+                answer(item(deck, 2), "VI_EN", "HARD"),
+                answer(item(deck, 3), "EN_VI", "GOOD"),
+                answer(item(deck, 3), "VI_EN", "AGAIN"),
+                answer(item(deck, 4), "EN_VI", "GOOD"),
+                answer(item(deck, 4), "EN_VI", "AGAIN"));
+        assertThat(summary(deck).path("knownCount").asInt()).isEqualTo(2);
+        assertThat(summary(deck).path("itemCount").asInt()).isEqualTo(5);
+        assertThat(summary(fresh).path("knownCount").asInt(-1)).isZero();
+        assertThat(summary(empty).path("knownCount").asInt(-1)).isZero();
+    }
+
+    @Test
+    void editingKeepsTheHistory() {
+        var deck = created("learner", deck("Mine", "comute", "đi lại"));
+        String item = item(deck, 0);
+        var before = reviewed(deck, answer(item, "EN_VI", "GOOD")).get(0);
+        String path = DECKS + "/" + id(deck) + "/items/" + item;
+        var edited = call("PUT", "learner", path, card("commute", "đi lại")).data();
+        assertThat(edited.path("term").asString()).isEqualTo("commute");
+        assertThat(edited.path("reviews")).isEqualTo(before.path("reviews"));
+        assertThat(opened("learner", id(deck)).at("/items/0")).isEqualTo(edited);
+    }
+
+    @Test
+    void deletesWhatWasReviewed() {
+        var deck = created("learner", deck("Mine", "a", "1", "b", "2"));
+        var other = created("learner", deck("Other", "c", "3"));
+        reviewed(
+                deck,
+                answer(item(deck, 0), "EN_VI", "GOOD"),
+                answer(item(deck, 1), "EN_VI", "GOOD"));
+        reviewed(other, answer(item(other, 0), "EN_VI", "GOOD"));
+        var kept = opened("learner", id(other));
+
+        String path = DECKS + "/" + id(deck);
+        String first = path + "/items/" + item(deck, 0);
+        assertThat(call("DELETE", "learner", first, null).status()).isEqualTo(200);
+        assertThat(rows("review_state")).isEqualTo(4);
+        assertThat(rows("review_log")).isEqualTo(2);
+        assertThat(call("DELETE", "learner", path, null).status()).isEqualTo(200);
+        assertThat(rows("review_state")).isEqualTo(2);
+        assertThat(rows("review_log")).isEqualTo(1);
+        assertThat(opened("learner", id(other))).isEqualTo(kept);
+    }
+
+    @Test
+    void parallelReviewsAllCount() throws Exception {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        Callable<Reply> call =
+                () -> review("learner", deck, answer(item(deck, 0), "EN_VI", "GOOD"));
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            for (var future : pool.invokeAll(Collections.nCopies(8, call)))
+                assertThat(future.get().status()).isEqualTo(200);
+        }
+        assertThat(progress(opened("learner", id(deck)).at("/items/0")).getFirst())
+                .isEqualTo("EN_VI REVIEW 8 0");
+        assertThat(rows("review_log")).isEqualTo(8);
+    }
+
+    private static ObjectNode with(ObjectNode answer, Consumer<ObjectNode> change) {
+        change.accept(answer);
+        return answer;
+    }
+
+    @Test
+    void refusesABadBatch() {
+        var deck = created("learner", deck("Mine", "a", "1", "b", "2"));
+        var mine = created("learner", deck("Other", "c", "3"));
+        var theirs = created("stranger", deck("Theirs", "d", "4"));
+        String item = item(deck, 0);
+        String other = item(deck, 1);
+        var good = answer(item, "EN_VI", "GOOD");
+        var bad =
+                List.of(
+                        answer(item(mine, 0), "EN_VI", "GOOD"),
+                        answer(item(theirs, 0), "EN_VI", "GOOD"),
+                        answer(unknownId(), "EN_VI", "GOOD"),
+                        answer("not-an-id", "EN_VI", "GOOD"),
+                        answer(item, "SIDEWAYS", "GOOD"),
+                        answer(item, "EN_VI", "PERFECT"),
+                        with(good.deepCopy(), a -> a.put("activity", "GUESSING")),
+                        with(good.deepCopy(), a -> a.remove("itemId")),
+                        with(good.deepCopy(), a -> a.remove("direction")),
+                        with(good.deepCopy(), a -> a.remove("activity")),
+                        with(good.deepCopy(), a -> a.remove("rating")),
+                        with(good.deepCopy(), a -> a.put("durationMs", -1)),
+                        with(good.deepCopy(), a -> a.put("typedAnswer", "a")),
+                        with(typed(item), a -> a.put("typedAnswer", "x".repeat(201))),
+                        with(typed(item), a -> a.put("typedAnswer", "nul\u0000")),
+                        with(typed(item), a -> a.put("confusedItemId", other)),
+                        with(chosen(item, other), a -> a.put("rating", "GOOD")),
+                        chosen(item, item),
+                        chosen(item, item(mine, 0)),
+                        chosen(item, item(theirs, 0)),
+                        chosen(item, unknownId()));
+        for (var answer : bad) {
+            var reply = review("learner", deck, good, answer);
+            assertThat(reply.status()).as(answer.toString()).isEqualTo(400);
+            assertThat(reply.error()).isEqualTo("INVALID_REQUEST");
+        }
+        assertThat(review("learner", deck).status()).isEqualTo(400);
+        assertThat(review("learner", deck, good, null).status()).isEqualTo(400);
+        var many = Collections.nCopies(101, good).toArray(JsonNode[]::new);
+        assertThat(review("learner", deck, many).status()).isEqualTo(400);
+        assertThat(rows("review_log")).isZero();
+        assertThat(opened("learner", id(deck))).isEqualTo(deck);
+        reviewed(deck, Arrays.copyOf(many, 100));
+    }
+
+    private static ObjectNode typed(String item) {
+        return answer(item, "VI_EN", "AGAIN").put("activity", "TYPING");
+    }
+
+    private static ObjectNode chosen(String item, String instead) {
+        return answer(item, "EN_VI", "AGAIN")
+                .put("activity", "CHOICE")
+                .put("confusedItemId", instead);
+    }
+
+    @Test
+    void strangersCannotReview() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        var answer = answer(item(deck, 0), "EN_VI", "AGAIN");
+        String unknown = DECKS + "/" + unknownId() + "/reviews";
+        for (String user : OTHERS) {
+            var reply = review(user, deck, answer);
+            assertThat(reply.status()).as(user).isEqualTo(404);
+            assertThat(reply.body()).isEqualTo(call("POST", user, unknown, batch(answer)).body());
+        }
+        assertThat(review(null, deck, answer).status()).isEqualTo(401);
+        assertThat(opened("learner", id(deck))).isEqualTo(deck);
+    }
+
+    @Test
+    void hasNoScheduleYet() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        var reply = reviewed(deck, answer(item(deck, 0), "EN_VI", "GOOD"));
+        assertThat(reply.toString()).doesNotContain("dueAt", "stability", "difficulty");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM vocabulary.review_state"
+                                        + " WHERE due_at = last_reviewed_at"
+                                        + " AND stability IS NULL AND difficulty IS NULL",
+                                Integer.class))
+                .isEqualTo(1);
+    }
+}

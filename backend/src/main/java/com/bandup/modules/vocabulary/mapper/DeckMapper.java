@@ -7,6 +7,7 @@ import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.List;
 
@@ -14,7 +15,8 @@ import java.util.List;
 public interface DeckMapper {
     DeckResponse toResponse(Deck deck, List<VocabItem> items);
 
-    DeckSummaryResponse toSummary(Deck deck, long itemCount);
+    DeckSummaryResponse toSummary(Deck deck, long itemCount, long knownCount);
 
+    @Mapping(target = "reviews", source = "states")
     VocabItemResponse toResponse(VocabItem item);
 }

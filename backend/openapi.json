@@ -3186,6 +3186,95 @@
         "tags" : [ "Decks" ]
       }
     },
+    "/api/v1/decks/{deckId}/reviews" : {
+      "post" : {
+        "description" : "Up to 100 answers in the order they were given. Records all of them or none; send them in batches. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "review",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListVocabItemResponse"
+                }
+              }
+            },
+            "description" : "The answered cards with their new progress, in deck order"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListVocabItemResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or a card outside this deck; nothing was recorded"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListVocabItemResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListVocabItemResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListVocabItemResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListVocabItemResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Record answers",
+        "tags" : [ "Decks" ]
+      }
+    },
     "/api/v1/dictations/{testId}" : {
       "get" : {
         "description" : "Listening audio that has a transcript, with my progress.",
@@ -5654,11 +5743,16 @@
             "type" : "integer",
             "format" : "int64"
           },
+          "knownCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Cards answered right the last time, in every direction reviewed"
+          },
           "title" : {
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "description", "id", "itemCount", "title" ]
+        "required" : [ "createdAt", "description", "id", "itemCount", "knownCount", "title" ]
       },
       "DictationCheckResponse" : {
         "type" : "object",
@@ -6123,6 +6217,20 @@
         },
         "required" : [ "submissionId" ]
       },
+      "ReviewItemsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reviews" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "reviews" ]
+      },
       "ReviewNoteRequest" : {
         "type" : "object",
         "properties" : {
@@ -6134,6 +6242,76 @@
           }
         },
         "required" : [ "note" ]
+      },
+      "ReviewProgress" : {
+        "type" : "object",
+        "properties" : {
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          },
+          "lapses" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How often a known word was forgotten"
+          },
+          "lastReviewedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "reps" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Answers so far"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "NEW until the first answer; REVIEW when the last one was right",
+            "enum" : [ "NEW", "LEARNING", "REVIEW", "RELEARNING" ]
+          }
+        },
+        "required" : [ "direction", "lapses", "lastReviewedAt", "reps", "state" ]
+      },
+      "ReviewRequest" : {
+        "type" : "object",
+        "properties" : {
+          "activity" : {
+            "type" : "string",
+            "enum" : [ "FLASHCARD", "CHOICE", "TYPING" ]
+          },
+          "confusedItemId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The card of this deck that was picked instead; only for a wrong CHOICE"
+          },
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          },
+          "durationMs" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Time the answer took",
+            "minimum" : 0
+          },
+          "itemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "rating" : {
+            "type" : "string",
+            "description" : "AGAIN is a wrong answer, the others are right ones",
+            "enum" : [ "AGAIN", "HARD", "GOOD", "EASY" ]
+          },
+          "typedAnswer" : {
+            "type" : "string",
+            "description" : "What was typed, right or wrong; only for TYPING",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "activity", "direction", "itemId", "rating" ]
       },
       "SaveAnswersRequest" : {
         "type" : "object",
@@ -7341,11 +7519,18 @@
           "partOfSpeech" : {
             "type" : [ "string", "null" ]
           },
+          "reviews" : {
+            "type" : "array",
+            "description" : "EN_VI, then VI_EN",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewProgress"
+            }
+          },
           "term" : {
             "type" : "string"
           }
         },
-        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "term" ]
+        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
       }
     }
   }

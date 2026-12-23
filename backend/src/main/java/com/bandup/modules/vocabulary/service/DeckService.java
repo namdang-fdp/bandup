@@ -3,6 +3,7 @@ package com.bandup.modules.vocabulary.service;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
+import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
@@ -34,4 +35,7 @@ public interface DeckService {
     VocabItemResponse updateItem(UUID actorId, UUID deckId, UUID itemId, VocabItemRequest request);
 
     void deleteItem(UUID actorId, UUID deckId, UUID itemId);
+
+    /** Records all answers or none. Returns every card that was answered once, in deck order. */
+    List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request);
 }
