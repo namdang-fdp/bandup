@@ -69,6 +69,21 @@ Create a folder when it gets its first file.
 - `features/identity/components/` has one file per screen. `form-fields.tsx` holds the
   fields they share, `hooks/use-auth-action.ts` runs every call to the auth service.
 
+## The home page
+
+`/` is a stair hill the visitor climbs by scrolling ([design](../docs/superpowers/specs/2026-12-23-band-46-landing-page-design.md)).
+The words are ordinary HTML in `src/features/marketing/`; the hill is in
+`src/features/town/hill/`.
+
+- Browsers with a GPU get the live hill, small screens only when held upright.
+  Everyone else gets pictures of it from `public/landing/`. After changing the hill, take them again
+  with `bun scripts/hill-stills` (needs Chrome) and commit them.
+- The page makes no promises. The bar at the top announces only something that already
+  works: when it ships, change `newest` in `components/news.tsx` and the `landing.news`
+  messages. Set `newest` to `null` to hide the bar.
+- The exam facts are in `components/exam.tsx` and the `landing.exam` messages. Check
+  them against the ULIS format before changing them.
+
 ## The alley
 
 `/alley` is a 3D place drawn with React Three Fiber ([design](../docs/superpowers/specs/2026-12-22-band-41-town-engine-design.md)).
@@ -80,10 +95,12 @@ http://localhost:3000/alley.
 | ---------------------------- | --------------------------------------------------------------------------- |
 | `engine/`                    | Rules and drawing without React: ink, shapes, sky, walking, controls, sound |
 | `maps/`                      | One file per place: its shapes, and what is solid                           |
+| `hill/`                      | The home page's hill in plain Three.js: path, shapes, camera                |
 | `components/`                | Thin: they call the engine once a frame                                     |
 
-- Only `components/scene.tsx` and what it imports may import `three`, so other
-  pages stay light. The smoke test checks the home page.
+- Only `components/scene.tsx`, `components/hill-scene.tsx` and what they import may
+  import `three`, so other pages stay light and the home page is readable before the
+  3D arrives. The smoke test checks that no page's HTML asks for it.
 - Whatever makes sound, listens or holds GPU memory belongs to `createTown()`, and
   its `dispose()` must let go of it.
 - `tests/town-probe.js` measures frame time and what is left behind after leaving.

@@ -181,15 +181,17 @@ function NavigationItem({
 /**
  * Joins the current item to the page: the page colour runs through the sidebar's edge, and the two
  * curves above and below round the corners where they meet. It slides when the page changes.
- * shortcut: counts equal rows of 48px with 8px between, measure the item once the menu has groups.
+ * The curves are the solid shadows of two rounded boxes, which also cover the seams between pixels.
+ * In rem like the rows, so it still fits when the browser's font size is not 16px.
+ * shortcut: counts equal rows of 3rem with 0.5rem between, measure the item once the menu has groups.
  */
 const Bridge = ({ to }: { to: number }) => (
     <motion.span
         aria-hidden
         initial={false}
-        animate={{ y: to * 56 }}
+        animate={{ y: `${to * 3.5}rem` }}
         transition={{ type: 'spring', stiffness: 460, damping: 38, mass: 0.85 }}
-        className="bg-background pointer-events-none absolute inset-x-0 top-0 -z-10 h-12 rounded-l-full before:absolute before:right-0 before:bottom-full before:size-5 before:bg-[radial-gradient(circle_at_0_0,transparent_19.5px,var(--background)_20px)] after:absolute after:top-full after:right-0 after:size-5 after:bg-[radial-gradient(circle_at_0_100%,transparent_19.5px,var(--background)_20px)]"
+        className="bg-background pointer-events-none absolute inset-x-0 top-0 -z-10 h-12 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
     />
 );
 

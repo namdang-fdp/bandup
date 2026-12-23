@@ -3,7 +3,123 @@
         "description": "Nền tảng ôn thi VSTEP"
     },
     "landing": {
-        "status": "Phiên bản mới đang được xây dựng."
+        "title": "BandUp: ôn VSTEP, lên từng bậc",
+        "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử.",
+        "news": {
+            "new": "Mới",
+            "text": "Đặt bậc mục tiêu và ngày thi"
+        },
+        "nav": {
+            "label": "Điều hướng chính",
+            "words": "Cách nhớ",
+            "daily": "Cách ôn",
+            "exam": "Đề thi",
+            "signIn": "Đăng nhập",
+            "signUp": "Tạo tài khoản",
+            "start": "Bắt đầu lên bậc",
+            "account": "Vào học"
+        },
+        "climb": {
+            "label": "Từ B1 lên C1",
+            "title": "VSTEP,<br></br>lên <flip></flip>",
+            "lead": "Luyện đủ <listening>Nghe</listening> <reading>Đọc</reading> <writing>Viết</writing> <speaking>Nói</speaking><br></br>Mỗi ngày một ít, rồi thi thử như ngày thi.",
+            "follow": "Xem cách học",
+            "draft": "Bạn viết",
+            "b1": "Điền được từ còn thiếu",
+            "b2": "Nói được vì sao",
+            "c1": "Nói tự nhiên như đang nghĩ",
+            "name": "VSTEP, lên từng bậc",
+            "steps": "từng bậc",
+            "level": "{level}"
+        },
+        "words": {
+            "title": "Bí từ nào, nhớ từ đó",
+            "lead": "Từ bạn phải viết bằng tiếng Việt sẽ quay lại đúng lúc sắp quên.",
+            "today": {
+                "when": "Hôm nay",
+                "text": "Bí từ thì cứ viết tiếng Việt."
+            },
+            "after": {
+                "when": "Nộp xong",
+                "text": "Chỗ trống được điền, bạn lưu cụm từ vào kho."
+            },
+            "tomorrow": {
+                "when": "Ngày mai",
+                "text": "Gặp lại, lần này bạn tự gõ."
+            },
+            "later": {
+                "when": "Tuần sau",
+                "text": "Câu mới, và bạn không bí nữa."
+            }
+        },
+        "daily": {
+            "title": "Mỗi ngày một bậc nhỏ",
+            "vocabulary": {
+                "name": "Từ vựng",
+                "title": "Nhớ cả hai chiều",
+                "text": "Nhìn từ để nhớ nghĩa, rồi nhìn nghĩa mà gõ ra từ."
+            },
+            "reading": {
+                "name": "Nghe, Đọc",
+                "title": "Luyện đúng phần đang yếu",
+                "text": "Làm từng phần của đề, chấm ngay, có giải thích đáp án.",
+                "why": "Nghe được “boarding at gate 12”, nên đây là sân bay."
+            },
+            "writing": {
+                "name": "Viết",
+                "title": "Viết cùng đồng hồ",
+                "text": "Hai bài như đề thật. Nộp xong mới có nhận xét.",
+                "task": "Bài 2",
+                "words": "{count} / 250 từ"
+            },
+            "speaking": {
+                "name": "Nói",
+                "title": "Trò chuyện với giám khảo AI",
+                "text": "Đủ ba phần. Điểm AI luôn ghi là ước tính.",
+                "part": "Phần 1"
+            },
+            "mock": {
+                "name": "Thi thử",
+                "title": "Thi thử như ngày thi",
+                "text": "Đủ bốn kỹ năng, đúng giờ. Xong bài mới xem điểm và bậc.",
+                "part": "Đọc · Bài 2",
+                "done": "Đã làm 6 · đánh dấu 1"
+            }
+        },
+        "exam": {
+            "title": "Một buổi thi khoảng 172 phút",
+            "lead": "Bốn kỹ năng, làm trên máy trong một buổi.",
+            "minutes": "phút",
+            "about": "khoảng",
+            "listening": {
+                "name": "Nghe",
+                "text": "3 phần, 35 câu"
+            },
+            "reading": {
+                "name": "Đọc",
+                "text": "4 bài, 40 câu"
+            },
+            "writing": {
+                "name": "Viết",
+                "text": "1 thư, 1 bài luận"
+            },
+            "speaking": {
+                "name": "Nói",
+                "text": "3 phần"
+            },
+            "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn."
+        },
+        "ending": {
+            "title": "Bậc đầu tiên ở ngay đây",
+            "text": "Chọn bậc bạn cần và ngày thi. Phần còn lại, mỗi ngày leo một ít."
+        },
+        "footer": {
+            "about": "Ôn VSTEP B1, B2, C1, mỗi ngày một ít.",
+            "page": "Trang này",
+            "account": "Tài khoản",
+            "bu": "Hẹn gặp bạn ở bậc trên nhé!",
+            "line": "<step>lên</step> <step>từng</step> <step>bậc</step>"
+        }
     },
     "locale": {
         "label": "Ngôn ngữ giao diện"

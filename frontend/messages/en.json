@@ -3,7 +3,123 @@
         "description": "VSTEP exam practice platform"
     },
     "landing": {
-        "status": "A new version is on the way."
+        "title": "BandUp: VSTEP practice, step by step",
+        "description": "Practise for VSTEP B1, B2 and C1 a little each day: Listening, Reading, Writing, Speaking, vocabulary and mock tests.",
+        "news": {
+            "new": "New",
+            "text": "Set your goal and exam date"
+        },
+        "nav": {
+            "label": "Main navigation",
+            "words": "Your words",
+            "daily": "How it works",
+            "exam": "The exam",
+            "signIn": "Sign in",
+            "signUp": "Create an account",
+            "start": "Start climbing",
+            "account": "Open Workspace"
+        },
+        "climb": {
+            "label": "From B1 to C1",
+            "title": "VSTEP,<br></br>step <flip></flip>",
+            "lead": "<listening>Listening</listening> <reading>Reading</reading> <writing>Writing</writing> <speaking>Speaking</speaking><br></br>A little each day, then a full mock test.",
+            "follow": "See how it works",
+            "draft": "You write",
+            "b1": "Find the missing word",
+            "b2": "Say why",
+            "c1": "Say it the way you think it",
+            "name": "VSTEP, step by step",
+            "steps": "by step",
+            "level": "up to {level}"
+        },
+        "words": {
+            "title": "Miss a word once, then keep it",
+            "lead": "The words you had to write in Vietnamese come back just before you forget them.",
+            "today": {
+                "when": "Today",
+                "text": "Missing a word? Write it in Vietnamese."
+            },
+            "after": {
+                "when": "Once you submit",
+                "text": "The gap is filled. Save the phrase to your word bank."
+            },
+            "tomorrow": {
+                "when": "Tomorrow",
+                "text": "It comes back, and this time you type it."
+            },
+            "later": {
+                "when": "Next week",
+                "text": "A new sentence, and nothing is missing."
+            }
+        },
+        "daily": {
+            "title": "One small step a day",
+            "vocabulary": {
+                "name": "Vocabulary",
+                "title": "Remember it both ways",
+                "text": "See the word and recall the meaning. Then see the meaning and type the word."
+            },
+            "reading": {
+                "name": "Listening, Reading",
+                "title": "Practise your weak part",
+                "text": "One part at a time, marked at once, with the answers explained.",
+                "why": "You hear “boarding at gate 12”, so this is an airport."
+            },
+            "writing": {
+                "name": "Writing",
+                "title": "Write against the clock",
+                "text": "Two tasks like the real test. Feedback comes after you submit.",
+                "task": "Task 2",
+                "words": "{count} / 250 words"
+            },
+            "speaking": {
+                "name": "Speaking",
+                "title": "Talk to an AI examiner",
+                "text": "All three parts. AI scores are always marked as estimates.",
+                "part": "Part 1"
+            },
+            "mock": {
+                "name": "Mock test",
+                "title": "Sit a full mock test",
+                "text": "Four skills, real timing. Your score and level come at the end.",
+                "part": "Reading · Passage 2",
+                "done": "6 answered · 1 flagged"
+            }
+        },
+        "exam": {
+            "title": "One exam, about 172 minutes",
+            "lead": "Four skills, on a computer, in one sitting.",
+            "minutes": "minutes",
+            "about": "about",
+            "listening": {
+                "name": "Listening",
+                "text": "3 parts, 35 questions"
+            },
+            "reading": {
+                "name": "Reading",
+                "text": "4 passages, 40 questions"
+            },
+            "writing": {
+                "name": "Writing",
+                "text": "1 letter, 1 essay"
+            },
+            "speaking": {
+                "name": "Speaking",
+                "text": "3 parts"
+            },
+            "average": "Your average across the four skills decides your level."
+        },
+        "ending": {
+            "title": "The first step is right here",
+            "text": "Pick the level you need and your exam date. After that, climb a little each day."
+        },
+        "footer": {
+            "about": "VSTEP practice for B1, B2 and C1, a little each day.",
+            "page": "This page",
+            "account": "Account",
+            "bu": "See you one step up!",
+            "line": "<step>step</step> <step>by</step> <step>step</step>"
+        }
     },
     "locale": {
         "label": "Interface language"

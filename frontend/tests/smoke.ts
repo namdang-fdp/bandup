@@ -6,6 +6,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { dirname } from 'node:path';
 import en from '../messages/en.json';
 import vi from '../messages/vi.json';
+import { site } from '../src/config/site';
 
 const root = dirname(import.meta.dirname);
 
@@ -15,6 +16,7 @@ type Check = {
     contains?: string[];
     excludes?: string[];
     locale?: string;
+    signedIn?: boolean;
 };
 
 const routes = readdirSync(`${root}/src/app`, { recursive: true })
@@ -52,21 +54,41 @@ const checks: Check[] = [
     {
         path: '/',
         status: 200,
-        contains: ['BandUp', '<html lang="vi"', vi.landing.status],
+        contains: [
+            '<html lang="vi"',
+            vi.landing.climb.name,
+            vi.landing.words.lead,
+            `<title>${vi.landing.title}</title>`,
+            `<meta name="description" content="${vi.landing.description}"/>`,
+            `<meta property="og:image" content="${site.url}/landing/share.jpg"/>`,
+        ],
     },
     {
         path: '/',
         status: 200,
         locale: 'en',
-        contains: ['<html lang="en"', en.landing.status],
+        contains: [
+            '<html lang="en"',
+            en.landing.climb.name,
+            en.landing.words.lead,
+            `<title>${en.landing.title}</title>`,
+            `<meta name="description" content="${en.landing.description}"/>`,
+        ],
     },
     {
         path: '/',
         status: 200,
         locale: 'xx',
-        contains: ['<html lang="vi"', vi.landing.status],
+        contains: ['<html lang="vi"', vi.landing.climb.name],
     },
     { path: '/', status: 200, excludes: threeChunks },
+    {
+        path: '/',
+        status: 200,
+        signedIn: true,
+        contains: [vi.landing.nav.account],
+        excludes: ['href="/auth/'],
+    },
     {
         path: '/alley',
         status: 200,
@@ -111,12 +133,19 @@ async function waitUntilReady(base: string) {
 
 async function run(
     base: string,
-    { path, status, contains = [], excludes = [], locale }: Check,
+    { path, status, contains = [], excludes = [], locale, signedIn }: Check,
 ) {
     try {
         const response = await fetch(base + path, {
             redirect: 'manual',
-            headers: locale ? { cookie: `NEXT_LOCALE=${locale}` } : {},
+            headers: {
+                cookie: [
+                    locale && `NEXT_LOCALE=${locale}`,
+                    signedIn && 'bandup.session_token=any',
+                ]
+                    .filter(Boolean)
+                    .join('; '),
+            },
             signal: AbortSignal.timeout(20_000),
         });
         const body = await response.text();
