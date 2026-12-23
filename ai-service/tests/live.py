@@ -1,6 +1,6 @@
 """Checks real Azure against the ledger. Costs up to about 0.05 USD, so CI never runs it.
 
-Run from ai-service/ with the azure variables of .env.example and a migrated database:
+Run from ai-service/ with the real-mode variables of .env.example and a migrated database:
     uv run python tests/live.py
 """
 
@@ -135,12 +135,12 @@ LIVE = UseCase(
 
 async def main() -> int:
     settings = Settings.from_env(os.environ)
-    if settings.azure is None:
-        print("Refused: AI_PROVIDER is not azure")
+    if settings.real is None:
+        print("Refused: AI_PROVIDER is not real")
         return 1
-    azure = settings.azure
-    llm = foundry(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
-    speech = AzureSpeech(azure.speech_region, azure.speech_key.get_secret_value())
+    real = settings.real
+    llm = foundry(real.foundry_endpoint, real.foundry_key.get_secret_value())
+    speech = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
     watched = Watched(llm, speech)
     engine = create_async_engine(settings.database_url.get_secret_value(), hide_parameters=True)
     runner = OperationRunner(Ledger(engine), {"foundry": watched}, {"azure-speech": watched})

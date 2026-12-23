@@ -1,7 +1,7 @@
 import asyncio
 import re
 import traceback
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -14,11 +14,13 @@ from conftest import spend
 from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
-from test_config import AZURE
+from test_config import REAL
 
 from bandup_ai.config import Settings
 from bandup_ai.main import create_app, purge
+from bandup_ai.operations import Route, Steps, UseCase
 from bandup_ai.providers import FakeLlm, LlmReply
+from bandup_ai.routes import FAST, SMALL, SmokeText
 
 KEY = "k" * 32
 AUTH = {"Authorization": f"Bearer {KEY}"}
@@ -261,7 +263,24 @@ async def test_a_startup_failure_hides_the_connection() -> None:
     assert "terB" not in shown
 
 
-async def test_azure_mode(
+@pytest.mark.parametrize(("order", "provider"), [(FAST, "groq"), (SMALL, "cloudflare")])
+async def test_shared_orders_run_on_the_fake(
+    database_url: str, order: Mapping[str, float], provider: str
+) -> None:
+    async def echo(steps: Steps, payload: SmokeText) -> SmokeText:
+        return await steps.llm("echo", "", payload.text, lambda reply: SmokeText(text=reply))
+
+    settings = Settings.from_env(
+        {"AI_SERVICE_KEY": KEY, "AI_DATABASE_URL": database_url, "AI_PROVIDER": "fake"}
+    )
+    app = create_app(settings)
+    async with serving(app):
+        case = UseCase("talk", 5, {"echo": Route(order, 50)}, echo)
+        answer = await app.state.runner.run(case, uuid4(), uuid4(), SmokeText(text="hello"))
+    assert (answer["provider"], answer["result"]) == (provider, {"text": "hello"})
+
+
+async def test_real_mode(
     database_url: str, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     alerts = []
@@ -271,7 +290,7 @@ async def test_azure_mode(
 
     monkeypatch.setattr("bandup_ai.main.send_alert", record)
     await spend(engine, "6", datetime.now(UTC))
-    settings = Settings.from_env(AZURE | {"AI_DATABASE_URL": database_url})
+    settings = Settings.from_env(REAL | {"AI_DATABASE_URL": database_url})
     async with serving(create_app(settings)) as client:
         assert (await client.get("/readyz")).status_code == 200
         assert (await client.post(SMOKE, json=body(uuid4()))).status_code == 404
@@ -279,7 +298,7 @@ async def test_azure_mode(
             while not alerts:
                 await asyncio.sleep(0.01)
     [(url, message)] = alerts
-    assert url == AZURE["AI_ALERT_WEBHOOK_URL"]
+    assert url == REAL["AI_ALERT_WEBHOOK_URL"]
     assert "6.00 USD" in message
 
 
@@ -294,7 +313,7 @@ async def test_a_failed_alert_does_not_stop_the_service(
 
     monkeypatch.setattr("bandup_ai.main.send_alert", fail)
     await spend(engine, "6", datetime.now(UTC))
-    settings = Settings.from_env(AZURE | {"AI_DATABASE_URL": database_url})
+    settings = Settings.from_env(REAL | {"AI_DATABASE_URL": database_url})
     async with serving(create_app(settings)) as client:
         async with asyncio.timeout(5):
             while "Cost alert failed" not in caplog.text:
