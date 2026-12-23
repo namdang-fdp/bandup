@@ -76,7 +76,7 @@ class DraftMediaTest extends CatalogApiTestBase {
     }
 
     @Test
-    void refusesAnotherReviewersUpload() throws IOException {
+    void refusesAnotherAuthorsUpload() throws IOException {
         var test = saved("mine");
         var before = keys();
         String foreign = upload("reviewer2", "AUDIO", "audio/mpeg", "theirs");
@@ -165,8 +165,9 @@ class DraftMediaTest extends CatalogApiTestBase {
 
     @Test
     void limitsUploadRequests() {
+        forbidWriting("outsider");
         for (int i = 0; i < 21; i++)
-            assertThat(api.send("POST", TESTS + "/uploads", "learner", FORM).status())
+            assertThat(api.send("POST", TESTS + "/uploads", "outsider", FORM).status())
                     .isEqualTo(403);
         // Tokens return every three seconds, so a slow run may pass a call or two more than 20.
         int passed = 0;

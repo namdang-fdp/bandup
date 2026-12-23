@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog.mapper;
 
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
 import com.bandup.modules.content.catalog.dto.response.TestPaperResponse;
@@ -45,6 +46,8 @@ public interface TestMapper {
 
     @Mapping(target = "url", source = "objectKey", qualifiedByName = "sign")
     TestDraftResponse.Media toDraft(MediaAsset asset, @Context UnaryOperator<String> sign);
+
+    ManagedTestResponse toManaged(ExamTest test);
 
     TestSummaryResponse toSummary(ExamTest test, List<Skill> skills);
 

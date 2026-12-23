@@ -4,7 +4,10 @@ import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 
 import java.util.UUID;
 
-/** Callers check permissions: content:review to revise, content:publish to publish. */
+/**
+ * Callers check permissions: content:write to revise your own, content:review to revise any test,
+ * content:publish to publish.
+ */
 public interface TestPublishingService {
     /**
      * Makes a complete draft visible to learners and immutable. A new version archives the one it
@@ -12,6 +15,9 @@ public interface TestPublishingService {
      */
     void publish(UUID testId);
 
-    /** Copies a published test into a new draft. */
+    /** Copies the caller's own published test into a new draft. */
     TestDraftResponse createRevision(UUID actorId, UUID testId);
+
+    /** Copies any published test into a new draft of the caller. */
+    TestDraftResponse reviseAny(UUID actorId, UUID testId);
 }

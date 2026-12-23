@@ -1,0 +1,15 @@
+meta {
+  name: List submitted tests
+  type: http
+  seq: 20
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/tests?status=IN_REVIEW&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs CONTENT_REVIEWER or ADMIN. Drafts are never listed. Every filter is optional: status, examCode, title.
+}

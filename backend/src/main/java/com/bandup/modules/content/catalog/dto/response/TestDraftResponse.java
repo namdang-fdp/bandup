@@ -16,7 +16,7 @@ import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** Everything about a test, answers included: for reviewers only. */
+/** Everything about a test, answers included: for its author and reviewers only. */
 public record TestDraftResponse(
         UUID id,
         ExamCode examCode,

@@ -104,7 +104,7 @@ class BaselineSchemaTest {
                                             + " ORDER BY installed_rank",
                                     String.class))
                     .as(module)
-                    .isEqualTo(module.equals("identity") ? List.of("1", "2") : List.of("1"));
+                    .isEqualTo(module.equals("identity") ? List.of("1", "2", "3") : List.of("1"));
         }
     }
 
@@ -121,7 +121,7 @@ class BaselineSchemaTest {
                 .containsExactly(
                         "ADMIN:content:publish,content:review,user:manage",
                         "CONTENT_REVIEWER:content:publish,content:review",
-                        "USER:");
+                        "USER:content:write");
     }
 
     @Test

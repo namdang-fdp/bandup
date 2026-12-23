@@ -35,12 +35,13 @@ import java.util.UUID;
 
 /**
  * The running application with real Postgres and MinIO, shared by the catalog tests. The cookie is
- * the user's name; "reviewer" and "reviewer2" may review content.
+ * the user's name; "reviewer" and "reviewer2" may review content, everyone else is a learner.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 abstract class CatalogApiTestBase {
     static final JsonMapper JSON = JsonMapper.shared();
-    static final String TESTS = "/admin/tests";
+    static final String TESTS = "/my/tests";
+    static final String ADMIN_TESTS = "/admin/tests";
 
     @Value("${local.server.port}")
     int port;
@@ -75,14 +76,24 @@ abstract class CatalogApiTestBase {
                             id, id, id + "@example.test", Instant.now(), true, null);
                 });
         for (String reviewer : List.of("reviewer", "reviewer2"))
-            jdbc.update(
-                    "INSERT INTO identity.user_role (user_id, role_id, granted_at)"
-                            + " SELECT ?::uuid, id, now() FROM identity.role WHERE code = 'CONTENT_REVIEWER'",
-                    userId(reviewer));
+            grant(reviewer, "CONTENT_REVIEWER");
     }
 
     String userId(String user) {
         return api.send("GET", "/auth/me", user, null).data().path("id").asString();
+    }
+
+    void grant(String user, String role) {
+        jdbc.update(
+                "INSERT INTO identity.user_role (user_id, role_id, granted_at)"
+                        + " SELECT ?::uuid, id, now() FROM identity.role WHERE code = ?",
+                userId(user),
+                role);
+    }
+
+    /** Takes away the role every account starts with. */
+    void forbidWriting(String user) {
+        jdbc.update("DELETE FROM identity.user_role WHERE user_id = ?::uuid", userId(user));
     }
 
     static ObjectNode json(Object request) {

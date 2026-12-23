@@ -8,7 +8,9 @@ import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
 import com.bandup.infrastructure.storage.UploadPolicy;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
+import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
@@ -29,6 +31,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,6 +44,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -86,8 +91,39 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     @Transactional(readOnly = true)
-    public TestDraftResponse get(UUID testId) {
-        return response(tests.findById(testId).orElseThrow(TestDraftServiceImpl::notFound));
+    public TestDraftResponse get(UUID actorId, UUID testId) {
+        return response(own(tests.findById(testId), actorId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TestDraftResponse getSubmitted(UUID testId) {
+        return response(
+                tests.findById(testId)
+                        .filter(test -> test.getStatus() != TestStatus.DRAFT)
+                        .orElseThrow(TestDraftServiceImpl::notFound));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ManagedTestResponse> listMine(UUID actorId, ListManagedTestsRequest request) {
+        return list(actorId, request);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ManagedTestResponse> listSubmitted(ListManagedTestsRequest request) {
+        return list(null, request);
+    }
+
+    private Page<ManagedTestResponse> list(UUID createdBy, ListManagedTestsRequest request) {
+        return tests.findManaged(
+                        createdBy,
+                        request.status(),
+                        request.examCode(),
+                        request.title(),
+                        PageRequest.of(request.page(), request.size()))
+                .map(mapper::toManaged);
     }
 
     @Override
@@ -105,14 +141,9 @@ public class TestDraftServiceImpl implements TestDraftService {
     @Override
     public TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request) {
         // Refuse before copying files; the check that counts runs again under the lock.
-        requireDraft(tests.findById(testId).orElseThrow(TestDraftServiceImpl::notFound));
+        requireDraft(own(tests.findById(testId), actorId));
         return save(
-                actorId,
-                request,
-                () ->
-                        requireDraft(
-                                tests.findLockedById(testId)
-                                        .orElseThrow(TestDraftServiceImpl::notFound)));
+                actorId, request, () -> requireDraft(own(tests.findLockedById(testId), actorId)));
     }
 
     private TestDraftResponse save(
@@ -218,6 +249,12 @@ public class TestDraftServiceImpl implements TestDraftService {
     private TestDraftResponse response(ExamTest test) {
         var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
         return mapper.toDraft(test, problems, key -> storage.presignRead(key, READ_TTL));
+    }
+
+    /** Someone else's test looks like one that does not exist. */
+    private static ExamTest own(Optional<ExamTest> test, UUID actorId) {
+        return test.filter(t -> t.getCreatedBy().equals(actorId))
+                .orElseThrow(TestDraftServiceImpl::notFound);
     }
 
     private static ExamTest requireDraft(ExamTest test) {

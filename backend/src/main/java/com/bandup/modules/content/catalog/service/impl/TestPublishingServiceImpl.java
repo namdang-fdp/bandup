@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @Service
 @RequiredArgsConstructor
@@ -54,10 +55,23 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     @Override
     @Transactional
     public TestDraftResponse createRevision(UUID actorId, UUID testId) {
-        var original = tests.findById(testId).orElseThrow(TestPublishingServiceImpl::notFound);
+        return revise(actorId, testId, test -> test.getCreatedBy().equals(actorId));
+    }
+
+    @Override
+    @Transactional
+    public TestDraftResponse reviseAny(UUID actorId, UUID testId) {
+        return revise(actorId, testId, test -> test.getStatus() != TestStatus.DRAFT);
+    }
+
+    private TestDraftResponse revise(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+        var original =
+                tests.findById(testId)
+                        .filter(visible)
+                        .orElseThrow(TestPublishingServiceImpl::notFound);
         if (original.getStatus() != TestStatus.PUBLISHED)
             throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
-        return drafts.get(tests.saveAndFlush(original.revise(actorId)).getId());
+        return drafts.get(actorId, tests.saveAndFlush(original.revise(actorId)).getId());
     }
 
     private ExamTest lock(UUID testId) {

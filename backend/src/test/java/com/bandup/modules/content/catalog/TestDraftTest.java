@@ -29,29 +29,6 @@ class TestDraftTest extends CatalogApiTestBase {
     }
 
     @Test
-    void onlyReviewersPass() {
-        String body = reading().toString();
-        String id = draft(reading()).path("id").asString();
-        String upload = "{\"kind\":\"AUDIO\",\"contentType\":\"audio/mpeg\"}";
-        for (String[] call :
-                new String[][] {
-                    {"POST", TESTS + "/uploads", upload, "200"},
-                    {"POST", TESTS, body, "201"},
-                    {"GET", TESTS + "/" + id, null, "200"},
-                    {"PUT", TESTS + "/" + id, body, "200"}
-                }) {
-            String as = call[0] + " " + call[1];
-            assertThat(api.send(call[0], call[1], null, call[2]).status()).as(as).isEqualTo(401);
-            assertThat(api.send(call[0], call[1], "learner", call[2]).status())
-                    .as(as)
-                    .isEqualTo(403);
-            assertThat(api.send(call[0], call[1], "reviewer2", call[2]).status())
-                    .as(as)
-                    .isEqualTo(Integer.parseInt(call[3]));
-        }
-    }
-
-    @Test
     void savesAnIncompleteDraft() {
         var request = reading();
         request.put("kind", "SKILL");

@@ -165,7 +165,7 @@ class TestPublishingTest extends CatalogApiTestBase {
         var original = read(id);
         String route = TESTS + "/" + id + "/revisions";
         assertThat(api.send("POST", route, null, null).status()).isEqualTo(401);
-        assertThat(api.send("POST", route, "learner", null).status()).isEqualTo(403);
+        assertThat(api.send("POST", route, "learner", null).status()).isEqualTo(404);
         var copy = revise(id);
         assertThat(copy.path("status").asString()).isEqualTo("DRAFT");
         assertThat(copy.path("derivedFromTestId").asString()).isEqualTo(id);

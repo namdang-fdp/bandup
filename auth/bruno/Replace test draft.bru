@@ -5,7 +5,7 @@ meta {
 }
 
 put {
-  url: http://localhost:3000/api/v1/admin/tests/{{testId}}
+  url: http://localhost:3000/api/v1/my/tests/{{testId}}
   body: json
   auth: none
 }
@@ -73,5 +73,5 @@ body:json {
 }
 
 docs {
-  Needs CONTENT_REVIEWER or ADMIN. Replaces the whole draft.
+  Needs USER and a test of yours. Replaces the whole draft.
 }

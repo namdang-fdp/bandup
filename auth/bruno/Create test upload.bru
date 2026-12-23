@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: http://localhost:3000/api/v1/admin/tests/uploads
+  url: http://localhost:3000/api/v1/my/tests/uploads
   body: json
   auth: none
 }
@@ -21,5 +21,5 @@ body:json {
 }
 
 docs {
-  Needs CONTENT_REVIEWER or ADMIN. Post the returned fields and then the file to url. Save the test with the returned key as uploadKey.
+  Needs USER. Post the returned fields and then the file to url. Save the test with the returned key as uploadKey.
 }
