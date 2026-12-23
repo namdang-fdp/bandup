@@ -6,7 +6,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PasswordInput } from '@/components/ui/password-input';
 import { WorkspaceShell } from '@/features/identity/components/workspace-shell';
-import { AccountContext } from '@/features/identity/hooks/use-account';
+import { AccountContext } from '@/lib/auth/use-account';
 import { makeQueryClient } from '@/providers/query-client';
 import messages from '../../../../messages/vi.json';
 
@@ -87,4 +87,21 @@ it('shows an open eye only while the password can be read', async () => {
     await act(async () => container.querySelector('button')!.click());
     expect(container.querySelector('input')!.type).toBe('text');
     expect(icon()).not.toContain('m2 2 20 20');
+});
+
+it('offers tests to authors and the queue to reviewers', async () => {
+    await open('/account', []);
+    expect(links()).not.toContain('/my/tests');
+    await open('/account', ['content:write']);
+    expect(links()).toContain('/my/tests');
+    expect(links()).not.toContain('/admin/tests');
+    await open('/account', ['content:review']);
+    expect(links()).toContain('/admin/tests');
+});
+
+it('marks only the closest item below its page', async () => {
+    await open('/my/tests/abc', ['content:write']);
+    expect(current()).toEqual(['/my/tests']);
+    await open('/account/security', ['content:write']);
+    expect(current()).toEqual(['/account/security']);
 });

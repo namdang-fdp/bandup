@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { continueWith } from '../api/auth';
 import { useAuthAction } from '../hooks/use-auth-action';
 import { describeProviders } from '../utils/providers';
-import { FormError } from './form-fields';
+import { FormError } from '@/components/form-error';
 
 export function SocialSignIn({ providers }: { providers: string[] }) {
     const t = useTranslations('identity');

@@ -10,12 +10,13 @@ import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { MorphButton } from '@/components/ui/morph-button';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { useAccount } from '../hooks/use-account';
+import { useAccount } from '@/lib/auth/use-account';
 import { useUpdateProfile } from '../hooks/use-identity';
 import { useToast } from '../hooks/use-toast';
 import { profileSchema } from '../schemas/identity';
 import { toUpdate, toValues } from '../utils/profile';
-import { FormError, IdentityForm } from './form-fields';
+import { FormError } from '@/components/form-error';
+import { IdentityForm } from './form-fields';
 import { GoalFields } from './goal-fields';
 import { LocaleSwitcher } from './locale-switcher';
 

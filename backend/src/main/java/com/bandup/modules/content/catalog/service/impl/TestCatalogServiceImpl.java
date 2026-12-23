@@ -7,8 +7,6 @@ import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.TestSection;
-import com.bandup.modules.content.catalog.entity.TestSkill;
-import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.service.TestCatalogService;
@@ -22,10 +20,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -45,30 +40,21 @@ public class TestCatalogServiceImpl implements TestCatalogService {
                         request.title(),
                         PageRequest.of(request.page(), request.size()));
         // Read apart from the sections, whose passages are long.
-        Map<UUID, List<Skill>> skills =
-                tests.findSkills(found.map(ExamTest::getId).getContent()).stream()
-                        .collect(
-                                Collectors.groupingBy(
-                                        TestSkill::testId,
-                                        Collectors.mapping(TestSkill::skill, Collectors.toList())));
-        return found.map(test -> mapper.toSummary(test, inOrder(skills.get(test.getId()))));
+        var skills = tests.skillsOf(found.map(ExamTest::getId).getContent());
+        return found.map(test -> mapper.toSummary(test, skills.get(test.getId())));
     }
 
     @Override
     @Transactional(readOnly = true)
     public TestOverviewResponse overview(UUID testId) {
         var test = visible(testId);
-        return mapper.toOverview(
-                test, inOrder(test.getSections().stream().map(TestSection::getSkill).toList()));
+        var skills = test.getSections().stream().map(TestSection::getSkill);
+        return mapper.toOverview(test, skills.distinct().sorted().toList());
     }
 
     private ExamTest visible(UUID testId) {
         return tests.findById(testId)
                 .filter(ExamTest::isVisible)
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
-    }
-
-    private static List<Skill> inOrder(List<Skill> skills) {
-        return skills.stream().distinct().sorted().toList();
     }
 }

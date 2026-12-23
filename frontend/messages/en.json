@@ -158,6 +158,7 @@
         "INVALID_REQUEST": "The submitted information is not valid.",
         "NOT_FOUND": "This content could not be found.",
         "AUTH_UNAVAILABLE": "Could not check your session. Please try again later.",
+        "TEST_CHANGED": "This test was just changed in another tab.",
         "TEST_NOT_EDITABLE": "This test is no longer in a state that allows that change.",
         "TEST_OUTDATED": "The original test was already replaced or archived.",
         "TOO_MANY_DRAFTS": "You already have 10 drafts or tests in review. Finish or delete one, then try again.",
@@ -190,7 +191,8 @@
         "OWN_ACCOUNT": "You cannot do this to your own account.",
         "TARGET_IS_ADMIN": "This person is an administrator. Revoke that role first.",
         "EMAIL_MISMATCH": "This is not the email of the user you chose.",
-        "NO_TWO_FACTOR": "This person has not turned on two-step verification."
+        "NO_TWO_FACTOR": "This person has not turned on two-step verification.",
+        "DRAFT_NOT_SAVED": "Your last changes were not saved. Open the test again to check it."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -390,6 +392,8 @@
         "saveChanges": "Save changes",
         "profile": "Profile",
         "security": "Security",
+        "myTests": "My tests",
+        "reviewTests": "Review tests",
         "users": "Users",
         "account": "Account",
         "collapseSidebar": "Collapse sidebar",
@@ -576,6 +580,360 @@
                 "title": "Two-step verification reset",
                 "text": "{user} will set it up at the next sign-in."
             }
+        }
+    },
+    "content": {
+        "skill": {
+            "LISTENING": "Listening",
+            "READING": "Reading",
+            "WRITING": "Writing",
+            "SPEAKING": "Speaking"
+        },
+        "part": {
+            "PART": "Part {number}",
+            "PASSAGE": "Passage {number}",
+            "TASK": "Task {number}"
+        },
+        "type": {
+            "MCQ_SINGLE": "Multiple choice, one answer",
+            "MULTI_RESPONSE": "Multiple choice, several answers",
+            "TRUE_FALSE_NOT_GIVEN": "True, False, Not given",
+            "YES_NO_NOT_GIVEN": "Yes, No, Not given",
+            "MATCHING_HEADINGS": "Matching headings",
+            "MATCHING_INFORMATION": "Matching information",
+            "MATCHING_FEATURES": "Matching features",
+            "MATCHING_SENTENCE_ENDINGS": "Matching sentence endings",
+            "SENTENCE_COMPLETION": "Sentence completion",
+            "COMPLETION": "Gap filling",
+            "SHORT_ANSWER": "Short answer",
+            "DIAGRAM_LABELING": "Labelling a diagram",
+            "WRITING_TASK1_ACADEMIC": "Describe a chart (Academic)",
+            "WRITING_TASK1_GENERAL": "Letter (General)",
+            "WRITING_TASK2": "Essay",
+            "SPEAKING_PART1": "Interview",
+            "SPEAKING_PART2": "Cue card",
+            "SPEAKING_PART3": "Discussion",
+            "WRITING_LETTER": "Letter",
+            "WRITING_ESSAY": "Essay",
+            "SPEAKING_INTERACTION": "Social interaction",
+            "SPEAKING_SOLUTION": "Solution discussion",
+            "SPEAKING_TOPIC": "Topic development"
+        },
+        "problem": {
+            "DURATION_MISSING": "The test has no time limit yet.",
+            "PART_UNKNOWN": "This exam has no such part.",
+            "PART_DUPLICATED": "This part appears twice.",
+            "PART_EXTRA": "This part does not belong in this kind of test.",
+            "PART_ORDER": "This part is in the wrong place.",
+            "PART_MISSING": "The test is missing a part.",
+            "QUESTION_TYPE": "This part does not use this kind of question.",
+            "QUESTION_COUNT": "The number of questions does not match the exam.",
+            "IMAGE_MISSING": "This kind of question needs a picture for the group.",
+            "NUMBERING": "The question numbers are not in sequence.",
+            "AUDIO_MISSING": "This listening part has no audio yet.",
+            "PASSAGE_MISSING": "The passage is missing.",
+            "OPTIONS": "Wrong number of options, or two share a letter.",
+            "ANSWER": "The correct answer is missing.",
+            "GROUP_COUNT": "This part needs exactly two topics.",
+            "PROMPT_MISSING": "The question has no text yet.",
+            "OPTION_TEXT_MISSING": "An option has no text yet.",
+            "OTHER": "This does not match the exam yet."
+        },
+        "status": {
+            "DRAFT": "Draft",
+            "IN_REVIEW": "In review",
+            "PUBLISHED": "Published",
+            "ARCHIVED": "Taken down",
+            "RETURNED": "Needs changes"
+        },
+        "allSkills": "all four skills",
+        "oneSkill": "{skill}, all parts",
+        "onePart": "{skill}, one part",
+        "noSkill": "no parts yet",
+        "unknownUser": "Deleted user",
+        "reviewerOn": "Reviewer, {date}:",
+        "actionsFor": "Actions for {title}",
+        "revise": "Start a new version",
+        "cancel": "Cancel",
+        "close": "Close",
+        "retry": "Try again",
+        "list": {
+            "status": "Status",
+            "all": "All",
+            "search": "Search by title",
+            "exam": "Exam",
+            "allExams": "All exams",
+            "noMatch": "No test matches these filters.",
+            "clear": "Clear filters",
+            "pages": "Pages",
+            "previous": "Previous page",
+            "next": "Next page",
+            "createdOn": "created {date}",
+            "submittedOn": "submitted {date}",
+            "publishedOn": "published {date}"
+        },
+        "mine": {
+            "title": "My tests",
+            "new": "Write a test",
+            "continue": "Continue",
+            "fix": "Fix it",
+            "view": "View",
+            "delete": "Delete test",
+            "deleting": "Deleting",
+            "deleteTitle": "Delete this test?",
+            "deleteText": "“{title}” and its files will be gone for good.",
+            "emptyTitle": "Write your first test",
+            "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live."
+        },
+        "toast": {
+            "deleted": {
+                "title": "Test deleted",
+                "text": "The test and its files are gone for good."
+            },
+            "imported": {
+                "title": "Test imported",
+                "text": "Look it over, then attach audio and pictures if it needs them."
+            },
+            "importedBefore": {
+                "title": "You imported this file before",
+                "text": "Here is the test it created."
+            },
+            "submitted": {
+                "title": "Submitted for review",
+                "text": "Someone else will read your test."
+            },
+            "published": {
+                "title": "Published",
+                "text": "Learners can see the test now."
+            },
+            "returned": {
+                "title": "Sent back",
+                "text": "The author sees your reason in their list."
+            },
+            "archived": {
+                "title": "Taken down",
+                "text": "Learners no longer find the test in the list."
+            }
+        },
+        "import": {
+            "open": "Import a file",
+            "title": "Import a test",
+            "text": "A .json file laid out like the sample. Attach audio and pictures after importing.",
+            "choose": "Drop a file here or click to choose",
+            "limit": "Up to 5 MB",
+            "busy": "Importing",
+            "sample": "Download a sample",
+            "sampleTitle": "Sample test",
+            "json": "This file is not valid JSON.",
+            "size": "The file is larger than 5 MB.",
+            "invalid": "The file needs a few fixes:",
+            "more": "and {count} more.",
+            "reason": {
+                "missing": "is missing",
+                "type": "has the wrong type",
+                "value": "does not accept this value",
+                "size": "is too long, too many or out of range",
+                "title": "needs a title of 1 to 200 characters",
+                "media": "cannot be imported, leave it empty",
+                "characters": "has characters that cannot be stored"
+            }
+        },
+        "field": {
+            "title": "Title",
+            "sourceType": "Where does it come from?",
+            "sourceRef": "Name of the source, optional",
+            "sourceRefExample": "A book or a website"
+        },
+        "source": {
+            "COMMUNITY": "My own work",
+            "BOOK": "A book",
+            "OFFICIAL_SAMPLE": "An official sample",
+            "AI_GENERATED": "Generated by AI",
+            "CRAWLED": "Collected"
+        },
+        "validation": {
+            "title": "The title needs 1 to 200 characters."
+        },
+        "new": {
+            "title": "Write a test",
+            "progress": "Progress",
+            "back": "Back",
+            "next": "Continue",
+            "create": "Start writing",
+            "creating": "Setting up the test",
+            "skill": "Skill",
+            "part": "Part",
+            "titleExample": "For example: The morning station",
+            "exam": {
+                "title": "Which exam is it for?",
+                "text": "The test follows the structure of the exam you choose.",
+                "VSTEP": "Levels B1 to C1",
+                "IELTS": "Bands 1.0 to 9.0"
+            },
+            "parts": {
+                "title": "Which parts does it have?",
+                "text": "The parts and questions will be in place, you fill in the content.",
+                "FULL": {
+                    "title": "All four skills",
+                    "VSTEP": "75 listening and reading questions, 2 writing tasks, 3 speaking parts",
+                    "IELTS": "80 listening and reading questions, 2 writing tasks, 3 speaking parts"
+                },
+                "SKILL": {
+                    "title": "One skill",
+                    "text": "Every part of that skill"
+                },
+                "PART": {
+                    "title": "One part",
+                    "text": "As many questions as you like"
+                }
+            },
+            "details": {
+                "title": "What is it called?",
+                "text": "Learners find the test by this title. You can change it later."
+            }
+        },
+        "answer": {
+            "TRUE": "True",
+            "FALSE": "False",
+            "YES": "Yes",
+            "NO": "No",
+            "NOT_GIVEN": "Not given"
+        },
+        "media": {
+            "audio": "Audio for this part",
+            "groupAudio": "Audio for this group only",
+            "image": "Picture",
+            "alt": "Picture that comes with the test",
+            "AUDIO": {
+                "choose": "Choose or drop an audio file",
+                "limit": "MP3 or M4A, up to 50 MB",
+                "type": "Only MP3 and M4A files work here.",
+                "size": "This audio is larger than 50 MB.",
+                "replace": "Replace audio",
+                "remove": "Remove audio"
+            },
+            "IMAGE": {
+                "choose": "Choose or drop a picture",
+                "limit": "PNG, JPEG or WebP, up to 5 MB",
+                "type": "Only PNG, JPEG and WebP pictures work here.",
+                "size": "This picture is larger than 5 MB.",
+                "replace": "Replace picture",
+                "remove": "Remove picture"
+            },
+            "sending": "Uploading {percent}%",
+            "cancel": "Cancel upload"
+        },
+        "editor": {
+            "parts": "Parts of the test",
+            "info": "About the test",
+            "infoText": "Name, time, source",
+            "questions": "{count, plural, one {# question} other {# questions}}",
+            "ready": "Done",
+            "toFix": "{count, plural, one {# thing to fix} other {# things to fix}}",
+            "left": "{count, plural, one {# thing} other {# things}} to look at before you submit.",
+            "allReady": "The test is ready to submit.",
+            "saving": "Saving",
+            "saved": "Saved",
+            "savedAt": "Saved {time}",
+            "failed": "Not saved",
+            "failedText": "Not saved. {reason} What you typed is still on this page.",
+            "submit": "Submit for review",
+            "submitting": "Submitting",
+            "returned": "Sent back by a reviewer, {date}:",
+            "closed": "This test can no longer be edited. You may have submitted or deleted it in another tab. Copy any text you want to keep before you leave.",
+            "conflict": {
+                "title": "This test was changed in another tab",
+                "text": "Take the latest version and this tab loses what it has not saved. Keep this tab’s version and it replaces the other one.",
+                "take": "Take the latest version",
+                "keep": "Keep this tab’s version",
+                "dropped": "The other tab removed {count, plural, one {# file} other {# files}}, so this version no longer has them. Please attach them again."
+            },
+            "minutes": "Time allowed, in minutes",
+            "description": "Description, optional",
+            "missingParts": "Add the missing parts",
+            "removePart": "Remove this part",
+            "sortParts": "Put the parts in order",
+            "firstNumber": "First question number",
+            "partTitle": "Title of the passage, optional",
+            "passage": "Passage",
+            "transcript": "Transcript, only you and reviewers see it",
+            "partExtras": "Instructions for the whole part",
+            "instructions": "Instructions",
+            "groupTitle": "Group {number} · {name}",
+            "question": "Question {number}",
+            "range": "Questions {from} to {to}",
+            "type": "Kind of question",
+            "groupExtras": "Instructions, shared text and picture",
+            "groupText": "Text shared by the whole group",
+            "groupTranscript": "Transcript of the group’s audio",
+            "sharedOptions": "Options shared by the whole group",
+            "addQuestion": "Add question",
+            "addGroup": "Add a group",
+            "removeGroup": "Delete group",
+            "removeQuestion": "Delete question",
+            "actions": "Actions for {name}",
+            "prompt": "Question text",
+            "options": "Options",
+            "pickOne": "press a letter to mark the right answer",
+            "pickMany": "press the letters to mark the right answers",
+            "optionText": "Text of option {key}",
+            "optionRemove": "Delete option {key}",
+            "optionAdd": "Add option",
+            "correct": "Right answer",
+            "accepted": "Accepted spellings",
+            "spelling": "Spelling {number}",
+            "spellingAdd": "Add a spelling",
+            "spellingRemove": "Delete spelling {number}",
+            "explanation": "Explanation and picture",
+            "explanationVi": "Explanation in Vietnamese",
+            "explanationEn": "Explanation in English",
+            "preview": "Preview: {label}",
+            "nothing": "Nothing to show yet.",
+            "delete": "Delete",
+            "removePartTitle": "Remove this part?",
+            "removeQuestionTitle": "Delete this question?",
+            "removeGroupTitle": "Delete this whole group?",
+            "removeText": "Everything in it is gone for good."
+        },
+        "view": {
+            "empty": "This test has no parts yet.",
+            "minutes": "{count, plural, one {# minute} other {# minutes}}",
+            "transcript": "Transcript",
+            "right": "Right answer",
+            "answer": "Answer:",
+            "explanation": "Explanation",
+            "noPrompt": "This question has no text."
+        },
+        "history": {
+            "title": "History",
+            "someone": "A reviewer",
+            "author": "You",
+            "SUBMIT": "{name} submitted it",
+            "REQUEST_CHANGES": "{name} sent it back",
+            "PUBLISH": "{name} published it",
+            "ARCHIVE": "{name} took it down"
+        },
+        "review": {
+            "title": "Review tests",
+            "empty": "No test is waiting for review",
+            "emptyText": "When someone submits a test, you read it and decide here.",
+            "read": "Read",
+            "view": "Open",
+            "submission": "submission {count}, {date} at {time}",
+            "publish": "Publish",
+            "publishing": "Publishing",
+            "publishHint": "Once published, every learner sees the test right away.",
+            "return": "Send back",
+            "returning": "Sending back",
+            "returnTitle": "Send the test back to its author",
+            "returnText": "The author reads this to know what to fix. They do not see your name.",
+            "archive": "Take down",
+            "archiving": "Taking down",
+            "archiveTitle": "Take this test down",
+            "archiveText": "Learners no longer see the test. Its author can read the reason.",
+            "note": "Reason",
+            "noteRequired": "Please give a reason.",
+            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
         }
     }
 }

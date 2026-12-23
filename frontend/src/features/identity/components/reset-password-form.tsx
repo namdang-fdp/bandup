@@ -14,7 +14,8 @@ import { consumeResetToken } from '../utils/reset-token';
 import { useAuthAction } from '../hooks/use-auth-action';
 import { newPasswordSchema } from '../schemas/identity';
 import { AuthScreen } from './auth-shell';
-import { FormError, IdentityForm, PasswordField } from './form-fields';
+import { FormError } from '@/components/form-error';
+import { IdentityForm, PasswordField } from './form-fields';
 
 export function ResetPasswordForm() {
     const t = useTranslations('identity');

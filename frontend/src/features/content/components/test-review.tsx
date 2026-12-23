@@ -1,0 +1,363 @@
+'use client';
+
+import { Peek } from '@doan-labs/peek';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, Copy } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useId, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { FormError } from '@/components/form-error';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { MorphButton } from '@/components/ui/morph-button';
+import { Separator } from '@/components/ui/separator';
+import { Textarea } from '@/components/ui/textarea';
+import { Workspace } from '@/components/workspace';
+import { ApiError } from '@/lib/api/errors';
+import { useAccount } from '@/lib/auth/use-account';
+import { useErrorMessage } from '@/lib/hooks/use-error-message';
+import {
+    archiveTest,
+    getReviews,
+    getTest,
+    publishTest,
+    requestChanges,
+    reviseTest,
+} from '../api/tests';
+import { testsKey, useTestAction } from '../hooks/use-tests';
+import { useToast } from '../hooks/use-toast';
+import { OpenTest } from './open-test';
+import { ReviewHistory } from './review-history';
+import { StatusBadge, useTestText } from './test-labels';
+import { TestView } from './test-view';
+
+/**
+ * The test and the submission it belongs to. The history is read first: a version submitted in
+ * between makes publishing fail, never publish something nobody read. Nothing reads again by itself.
+ */
+function useReviewedTest(id: string) {
+    const queries = useQueryClient();
+    const queryKey = [testsKey, 'admin', id];
+    async function read() {
+        const reviews = await getReviews('admin', id);
+        const test = await getTest('admin', id);
+        const submissionId = reviews.findLast(
+            ({ action }) => action === 'SUBMIT',
+        )?.id;
+        return { test, reviews, submissionId };
+    }
+    const query = useQuery({
+        queryKey,
+        queryFn: read,
+        staleTime: Infinity,
+        gcTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+    /** Reads both again. True when the author has submitted another version since. */
+    async function reload() {
+        const next = await read();
+        queries.setQueryData(queryKey, next);
+        return next.submissionId !== query.data?.submissionId;
+    }
+    return { query, reload };
+}
+
+/** Reads one submitted test and decides about it. */
+export function TestReview({ id }: { id: string }) {
+    const t = useTranslations('content');
+    const text = useTestText();
+    const router = useRouter();
+    const toast = useToast();
+    const message = useErrorMessage();
+    const errors = useTranslations('errors');
+    const { session } = useAccount();
+    const { query, reload } = useReviewedTest(id);
+    const [changed, setChanged] = useState(false);
+    // No useTestAction: it would read this test again, which is gone once it is sent back.
+    const publish = useMutation({
+        mutationFn: (submissionId: string) => publishTest(id, submissionId),
+    });
+    const revise = useTestAction(() => reviseTest('admin', id));
+    const may = (permission: string) =>
+        session.permissions.includes(permission);
+    const back = { href: '/admin/tests', text: t('review.title') };
+
+    async function refresh() {
+        try {
+            if (await reload()) setChanged(true);
+        } catch (error) {
+            // Back to a draft or gone: the page says so.
+            if (error instanceof ApiError && error.status === 404)
+                void query.refetch();
+            else toast.error(error);
+        }
+    }
+
+    const decide = (submissionId: string) =>
+        publish.mutate(submissionId, {
+            onSuccess: () => {
+                toast.success('published');
+                router.push(back.href);
+            },
+            onError: (error) => {
+                if (!(error instanceof ApiError)) return;
+                // The notice on the page says it already.
+                if (error.code === 'SUBMISSION_OUTDATED') publish.reset();
+                // Somebody decided or submitted meanwhile.
+                if ([404, 409].includes(error.status!)) void refresh();
+            },
+        });
+
+    return (
+        <OpenTest query={query} back={back}>
+            {({ test, reviews, submissionId }) => {
+                const waiting = test.status === 'IN_REVIEW';
+                const own = test.createdBy === session.id;
+                const submitted = reviews.filter(
+                    ({ action }) => action === 'SUBMIT',
+                );
+                const last = submitted.at(-1);
+                return (
+                    <Workspace
+                        title={test.title}
+                        description={text.about(test)}
+                        back={back}
+                        actions={<StatusBadge status={test.status} />}
+                    >
+                        {changed && (
+                            <Alert className="bg-warning-soft border-transparent">
+                                <AlertDescription className="text-foreground">
+                                    {t('review.changed')}
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+                            <TestView
+                                test={test}
+                                renew={() => void refresh()}
+                            />
+                            <Card className="gap-5 px-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <Peek
+                                        name={test.createdBy}
+                                        size={36}
+                                        square={false}
+                                        title={false}
+                                        className="shrink-0"
+                                    />
+                                    <div className="min-w-0">
+                                        <p className="font-extrabold break-words">
+                                            {test.createdByName ??
+                                                t('unknownUser')}
+                                        </p>
+                                        {last && (
+                                            <p className="text-muted-foreground text-sm font-semibold">
+                                                {t('review.submission', {
+                                                    count: submitted.length,
+                                                    date: text.date(
+                                                        last.createdAt,
+                                                    ),
+                                                    time: text.time(
+                                                        last.createdAt,
+                                                    ),
+                                                })}
+                                            </p>
+                                        )}
+                                    </div>
+                                </div>
+                                {waiting && own && (
+                                    <p className="bg-info-soft rounded-2xl px-4 py-3 font-semibold">
+                                        {errors('OWN_TEST')}
+                                    </p>
+                                )}
+                                {waiting && !own && (
+                                    <div className="grid gap-2.5">
+                                        <FormError>
+                                            {publish.error &&
+                                                message(publish.error)}
+                                        </FormError>
+                                        {may('content:publish') && (
+                                            <MorphButton
+                                                phase={
+                                                    publish.isPending
+                                                        ? 'busy'
+                                                        : 'idle'
+                                                }
+                                                busyLabel={t(
+                                                    'review.publishing',
+                                                )}
+                                                onClick={() =>
+                                                    decide(submissionId!)
+                                                }
+                                            >
+                                                <Check />
+                                                {t('review.publish')}
+                                            </MorphButton>
+                                        )}
+                                        <Decide
+                                            id={id}
+                                            action="return"
+                                            send={requestChanges}
+                                        />
+                                        {may('content:publish') && (
+                                            <p className="text-muted-foreground text-sm font-semibold">
+                                                {t('review.publishHint')}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+                                {test.status === 'PUBLISHED' && (
+                                    <div className="grid gap-2.5">
+                                        <MorphButton
+                                            variant="outline"
+                                            phase={
+                                                revise.isPending
+                                                    ? 'busy'
+                                                    : 'idle'
+                                            }
+                                            busyLabel={t('new.creating')}
+                                            onClick={() =>
+                                                revise.mutate(undefined, {
+                                                    onSuccess: (next) =>
+                                                        router.push(
+                                                            `/my/tests/${next.id}`,
+                                                        ),
+                                                    onError: toast.error,
+                                                })
+                                            }
+                                        >
+                                            <Copy />
+                                            {t('revise')}
+                                        </MorphButton>
+                                        {may('content:publish') && (
+                                            <Decide
+                                                id={id}
+                                                action="archive"
+                                                send={archiveTest}
+                                            />
+                                        )}
+                                    </div>
+                                )}
+                                <Separator />
+                                <ReviewHistory reviews={reviews} />
+                            </Card>
+                        </div>
+                    </Workspace>
+                );
+            }}
+        </OpenTest>
+    );
+}
+
+const schema = z.object({ note: z.string().trim().min(1).max(1000) });
+
+/** A decision that needs a reason. */
+function Decide({
+    id,
+    action,
+    send,
+}: {
+    id: string;
+    action: 'return' | 'archive';
+    send: (id: string, note: string) => Promise<unknown>;
+}) {
+    const t = useTranslations('content');
+    const field = useId();
+    const router = useRouter();
+    const toast = useToast();
+    const message = useErrorMessage();
+    const decide = useMutation({
+        mutationFn: (note: string) => send(id, note),
+    });
+    const form = useForm({
+        resolver: zodResolver(schema),
+        defaultValues: { note: '' },
+    });
+    const wrong = form.formState.errors.note;
+    return (
+        <Dialog onOpenChange={(open) => open && decide.reset()}>
+            <DialogTrigger asChild>
+                <Button variant="outline">{t(`review.${action}`)}</Button>
+            </DialogTrigger>
+            <DialogContent closeLabel={t('close')}>
+                <DialogHeader>
+                    <DialogTitle>{t(`review.${action}Title`)}</DialogTitle>
+                    <DialogDescription>
+                        {t(`review.${action}Text`)}
+                    </DialogDescription>
+                </DialogHeader>
+                <form
+                    noValidate
+                    className="grid gap-4"
+                    onSubmit={form.handleSubmit(({ note }) =>
+                        decide.mutate(note, {
+                            onSuccess: () => {
+                                toast.success(
+                                    action === 'return'
+                                        ? 'returned'
+                                        : 'archived',
+                                );
+                                router.push('/admin/tests');
+                            },
+                        }),
+                    )}
+                >
+                    <div className="grid gap-2">
+                        <Label htmlFor={field}>{t('review.note')}</Label>
+                        <Textarea
+                            id={field}
+                            {...form.register('note')}
+                            maxLength={1000}
+                            aria-invalid={!!wrong}
+                            aria-describedby={
+                                wrong ? `${field}-error` : undefined
+                            }
+                            className="max-h-[50dvh] min-h-28"
+                        />
+                        {wrong && (
+                            <p
+                                id={`${field}-error`}
+                                role="alert"
+                                className="text-destructive text-sm font-semibold"
+                            >
+                                {t('review.noteRequired')}
+                            </p>
+                        )}
+                    </div>
+                    <FormError>
+                        {decide.error && message(decide.error)}
+                    </FormError>
+                    <MorphButton
+                        type="submit"
+                        variant={
+                            action === 'archive' ? 'destructive' : 'default'
+                        }
+                        className="justify-self-end"
+                        phase={decide.isPending ? 'busy' : 'idle'}
+                        busyLabel={t(
+                            action === 'return'
+                                ? 'review.returning'
+                                : 'review.archiving',
+                        )}
+                    >
+                        {t(`review.${action}`)}
+                    </MorphButton>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}

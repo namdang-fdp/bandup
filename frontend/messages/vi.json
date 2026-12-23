@@ -158,6 +158,7 @@
         "INVALID_REQUEST": "Thông tin gửi lên không hợp lệ.",
         "NOT_FOUND": "Không tìm thấy nội dung này.",
         "AUTH_UNAVAILABLE": "Chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại sau.",
+        "TEST_CHANGED": "Đề vừa được sửa ở một tab khác.",
         "TEST_NOT_EDITABLE": "Đề này không còn ở trạng thái cho phép thao tác đó.",
         "TEST_OUTDATED": "Đề gốc đã được thay bằng phiên bản khác hoặc đã bị gỡ.",
         "TOO_MANY_DRAFTS": "Bạn đang có 10 đề nháp hoặc chờ duyệt. Hoàn thành hoặc xoá bớt một đề rồi thử lại.",
@@ -190,7 +191,8 @@
         "OWN_ACCOUNT": "Bạn không thể tự làm việc này với tài khoản của mình.",
         "TARGET_IS_ADMIN": "Người này đang là quản trị viên. Hãy gỡ vai trò đó trước.",
         "EMAIL_MISMATCH": "Email này không phải của người dùng đã chọn.",
-        "NO_TWO_FACTOR": "Người này chưa bật xác thực hai bước."
+        "NO_TWO_FACTOR": "Người này chưa bật xác thực hai bước.",
+        "DRAFT_NOT_SAVED": "Chưa lưu được phần bạn vừa sửa. Mở lại đề để kiểm tra nhé."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -390,6 +392,8 @@
         "saveChanges": "Lưu thay đổi",
         "profile": "Hồ sơ",
         "security": "Bảo mật",
+        "myTests": "Đề của tôi",
+        "reviewTests": "Duyệt đề",
         "users": "Người dùng",
         "account": "Tài khoản",
         "collapseSidebar": "Thu gọn thanh bên",
@@ -576,6 +580,360 @@
                 "title": "Đã đặt lại xác thực hai bước",
                 "text": "{user} sẽ cài lại ở lần đăng nhập sau."
             }
+        }
+    },
+    "content": {
+        "skill": {
+            "LISTENING": "Nghe",
+            "READING": "Đọc",
+            "WRITING": "Viết",
+            "SPEAKING": "Nói"
+        },
+        "part": {
+            "PART": "Phần {number}",
+            "PASSAGE": "Bài đọc {number}",
+            "TASK": "Bài {number}"
+        },
+        "type": {
+            "MCQ_SINGLE": "Chọn một đáp án",
+            "MULTI_RESPONSE": "Chọn nhiều đáp án",
+            "TRUE_FALSE_NOT_GIVEN": "Đúng, Sai, Không có thông tin",
+            "YES_NO_NOT_GIVEN": "Có, Không, Không có thông tin",
+            "MATCHING_HEADINGS": "Nối tiêu đề",
+            "MATCHING_INFORMATION": "Nối thông tin với đoạn",
+            "MATCHING_FEATURES": "Nối đặc điểm",
+            "MATCHING_SENTENCE_ENDINGS": "Nối vế sau của câu",
+            "SENTENCE_COMPLETION": "Hoàn thành câu",
+            "COMPLETION": "Điền vào chỗ trống",
+            "SHORT_ANSWER": "Trả lời ngắn",
+            "DIAGRAM_LABELING": "Điền nhãn vào hình",
+            "WRITING_TASK1_ACADEMIC": "Mô tả biểu đồ (Academic)",
+            "WRITING_TASK1_GENERAL": "Viết thư (General)",
+            "WRITING_TASK2": "Viết luận",
+            "SPEAKING_PART1": "Hỏi đáp",
+            "SPEAKING_PART2": "Nói theo thẻ gợi ý",
+            "SPEAKING_PART3": "Thảo luận",
+            "WRITING_LETTER": "Viết thư",
+            "WRITING_ESSAY": "Viết luận",
+            "SPEAKING_INTERACTION": "Tương tác xã hội",
+            "SPEAKING_SOLUTION": "Thảo luận giải pháp",
+            "SPEAKING_TOPIC": "Phát triển chủ đề"
+        },
+        "problem": {
+            "DURATION_MISSING": "Đề chưa có thời gian làm bài.",
+            "PART_UNKNOWN": "Kỳ thi này không có phần này.",
+            "PART_DUPLICATED": "Phần này bị lặp lại.",
+            "PART_EXTRA": "Phần này không thuộc loại đề đã chọn.",
+            "PART_ORDER": "Phần này nằm sai thứ tự.",
+            "PART_MISSING": "Đề còn thiếu một phần.",
+            "QUESTION_TYPE": "Phần này không dùng dạng câu hỏi này.",
+            "QUESTION_COUNT": "Số câu hỏi chưa đúng với cấu trúc kỳ thi.",
+            "IMAGE_MISSING": "Dạng câu này cần một ảnh cho cả nhóm.",
+            "NUMBERING": "Số thứ tự câu chưa liên tục.",
+            "AUDIO_MISSING": "Phần nghe chưa có audio.",
+            "PASSAGE_MISSING": "Chưa có bài đọc.",
+            "OPTIONS": "Số lựa chọn chưa đúng hoặc ký hiệu bị trùng.",
+            "ANSWER": "Chưa có đáp án đúng.",
+            "GROUP_COUNT": "Phần này cần đúng hai chủ đề.",
+            "PROMPT_MISSING": "Câu hỏi chưa có nội dung.",
+            "OPTION_TEXT_MISSING": "Còn lựa chọn chưa có nội dung.",
+            "OTHER": "Chỗ này chưa đúng cấu trúc kỳ thi."
+        },
+        "status": {
+            "DRAFT": "Nháp",
+            "IN_REVIEW": "Chờ duyệt",
+            "PUBLISHED": "Đã xuất bản",
+            "ARCHIVED": "Đã gỡ",
+            "RETURNED": "Cần sửa"
+        },
+        "allSkills": "đủ bốn kỹ năng",
+        "oneSkill": "{skill}, đủ phần",
+        "onePart": "{skill}, một phần",
+        "noSkill": "chưa có phần nào",
+        "unknownUser": "Người dùng đã xoá",
+        "reviewerOn": "Người duyệt, {date}:",
+        "actionsFor": "Thao tác với đề {title}",
+        "revise": "Tạo phiên bản mới",
+        "cancel": "Thôi",
+        "close": "Đóng",
+        "retry": "Thử lại",
+        "list": {
+            "status": "Trạng thái",
+            "all": "Tất cả",
+            "search": "Tìm theo tên đề",
+            "exam": "Kỳ thi",
+            "allExams": "Mọi kỳ thi",
+            "noMatch": "Không có đề nào khớp bộ lọc.",
+            "clear": "Bỏ bộ lọc",
+            "pages": "Trang",
+            "previous": "Trang trước",
+            "next": "Trang sau",
+            "createdOn": "tạo {date}",
+            "submittedOn": "gửi {date}",
+            "publishedOn": "đăng {date}"
+        },
+        "mine": {
+            "title": "Đề của tôi",
+            "new": "Soạn đề mới",
+            "continue": "Soạn tiếp",
+            "fix": "Sửa tiếp",
+            "view": "Xem đề",
+            "delete": "Xoá đề",
+            "deleting": "Đang xoá",
+            "deleteTitle": "Xoá đề này?",
+            "deleteText": "Đề “{title}” và các file trong đề sẽ mất hẳn, không lấy lại được.",
+            "emptyTitle": "Soạn đề đầu tiên của bạn",
+            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang."
+        },
+        "toast": {
+            "deleted": {
+                "title": "Đã xoá đề",
+                "text": "Đề và các file đã được xoá hẳn."
+            },
+            "imported": {
+                "title": "Đã nhập đề",
+                "text": "Bạn xem lại rồi gắn audio, ảnh nếu cần nhé."
+            },
+            "importedBefore": {
+                "title": "Bạn đã nhập file này rồi",
+                "text": "Mình mở lại đề cũ cho bạn nhé."
+            },
+            "submitted": {
+                "title": "Đã gửi duyệt",
+                "text": "Một người khác sẽ đọc đề của bạn."
+            },
+            "published": {
+                "title": "Đã xuất bản",
+                "text": "Người học thấy đề từ bây giờ."
+            },
+            "returned": {
+                "title": "Đã trả về",
+                "text": "Người đăng đọc được lý do ngay trong danh sách đề."
+            },
+            "archived": {
+                "title": "Đã gỡ đề",
+                "text": "Đề không còn trong danh sách của người học."
+            }
+        },
+        "import": {
+            "open": "Nhập từ file",
+            "title": "Nhập đề từ file",
+            "text": "File .json theo cấu trúc của file mẫu. Audio và ảnh thì bạn gắn sau khi nhập.",
+            "choose": "Kéo file vào đây hoặc bấm để chọn",
+            "limit": "Tối đa 5 MB",
+            "busy": "Đang nhập đề",
+            "sample": "Tải file mẫu",
+            "sampleTitle": "Đề mẫu",
+            "json": "File này không phải JSON hợp lệ.",
+            "size": "File lớn hơn 5 MB.",
+            "invalid": "File chưa đúng cấu trúc, sửa rồi chọn lại nhé:",
+            "more": "và {count} chỗ khác.",
+            "reason": {
+                "missing": "còn thiếu",
+                "type": "sai kiểu dữ liệu",
+                "value": "không nhận giá trị này",
+                "size": "quá dài, quá nhiều hoặc ngoài khoảng cho phép",
+                "title": "cần tên từ 1 đến 200 ký tự",
+                "media": "file nhập không chứa audio hay ảnh, bạn để trống mục này",
+                "characters": "có ký tự không lưu được"
+            }
+        },
+        "field": {
+            "title": "Tên đề",
+            "sourceType": "Đề lấy từ đâu?",
+            "sourceRef": "Tên nguồn, không bắt buộc",
+            "sourceRefExample": "Tên sách hoặc trang web"
+        },
+        "source": {
+            "COMMUNITY": "Tự soạn",
+            "BOOK": "Sách",
+            "OFFICIAL_SAMPLE": "Đề mẫu chính thức",
+            "AI_GENERATED": "AI tạo",
+            "CRAWLED": "Thu thập"
+        },
+        "validation": {
+            "title": "Tên đề cần từ 1 đến 200 ký tự."
+        },
+        "new": {
+            "title": "Soạn đề mới",
+            "progress": "Tiến độ",
+            "back": "Quay lại",
+            "next": "Tiếp tục",
+            "create": "Bắt đầu soạn",
+            "creating": "Đang tạo khung đề",
+            "skill": "Kỹ năng",
+            "part": "Phần",
+            "titleExample": "Ví dụ: Ga tàu buổi sáng",
+            "exam": {
+                "title": "Bạn soạn đề cho kỳ thi nào?",
+                "text": "Cấu trúc đề sẽ theo đúng kỳ thi bạn chọn.",
+                "VSTEP": "Bậc 3 đến bậc 5",
+                "IELTS": "Thang điểm 1.0 đến 9.0"
+            },
+            "parts": {
+                "title": "Đề của bạn có những phần nào?",
+                "text": "Khung phần và số câu sẽ có sẵn, bạn chỉ điền nội dung.",
+                "FULL": {
+                    "title": "Đủ bốn kỹ năng",
+                    "VSTEP": "75 câu Nghe Đọc, 2 bài Viết, 3 phần Nói",
+                    "IELTS": "80 câu Nghe Đọc, 2 bài Viết, 3 phần Nói"
+                },
+                "SKILL": {
+                    "title": "Một kỹ năng",
+                    "text": "Đủ các phần của kỹ năng đó"
+                },
+                "PART": {
+                    "title": "Một phần",
+                    "text": "Số câu tuỳ bạn"
+                }
+            },
+            "details": {
+                "title": "Đề này tên là gì?",
+                "text": "Người học tìm đề theo tên này. Bạn đổi lại lúc nào cũng được."
+            }
+        },
+        "answer": {
+            "TRUE": "Đúng",
+            "FALSE": "Sai",
+            "YES": "Có",
+            "NO": "Không",
+            "NOT_GIVEN": "Không có thông tin"
+        },
+        "media": {
+            "audio": "Audio của phần này",
+            "groupAudio": "Audio riêng của nhóm câu này",
+            "image": "Ảnh",
+            "alt": "Ảnh đi kèm đề",
+            "AUDIO": {
+                "choose": "Chọn hoặc kéo audio vào đây",
+                "limit": "MP3 hoặc M4A, tối đa 50 MB",
+                "type": "Chỉ nhận file MP3 hoặc M4A.",
+                "size": "Audio lớn hơn 50 MB.",
+                "replace": "Đổi audio",
+                "remove": "Gỡ audio"
+            },
+            "IMAGE": {
+                "choose": "Chọn hoặc kéo ảnh vào đây",
+                "limit": "PNG, JPEG hoặc WebP, tối đa 5 MB",
+                "type": "Chỉ nhận ảnh PNG, JPEG hoặc WebP.",
+                "size": "Ảnh lớn hơn 5 MB.",
+                "replace": "Đổi ảnh",
+                "remove": "Gỡ ảnh"
+            },
+            "sending": "Đang tải lên {percent}%",
+            "cancel": "Huỷ tải lên"
+        },
+        "editor": {
+            "parts": "Các phần của đề",
+            "info": "Thông tin đề",
+            "infoText": "Tên, thời lượng, nguồn",
+            "questions": "{count, plural, other {# câu}}",
+            "ready": "Đã xong",
+            "toFix": "{count, plural, other {# chỗ cần sửa}}",
+            "left": "Còn {count} chỗ cần xem trước khi gửi duyệt.",
+            "allReady": "Đề đã đủ để gửi duyệt.",
+            "saving": "Đang lưu",
+            "saved": "Đã lưu",
+            "savedAt": "Đã lưu {time}",
+            "failed": "Chưa lưu được",
+            "failedText": "Chưa lưu được. {reason} Chữ bạn gõ vẫn còn trên trang này.",
+            "submit": "Gửi duyệt",
+            "submitting": "Đang gửi",
+            "returned": "Người duyệt trả về, {date}:",
+            "closed": "Đề này không còn sửa được nữa, có thể bạn đã gửi duyệt hoặc xoá nó ở tab khác. Cần giữ chữ nào thì chép lại trước khi rời trang.",
+            "conflict": {
+                "title": "Đề này vừa được sửa ở tab khác",
+                "text": "Lấy bản mới nhất thì mất những gì bạn chưa lưu ở tab này. Giữ bản ở tab này thì nó thay bản của tab kia.",
+                "take": "Lấy bản mới nhất",
+                "keep": "Giữ bản ở tab này",
+                "dropped": "{count, plural, other {# file}} đã bị gỡ ở tab kia nên không còn trong đề. Bạn gắn lại nhé."
+            },
+            "minutes": "Thời gian làm bài, phút",
+            "description": "Mô tả, không bắt buộc",
+            "missingParts": "Thêm phần còn thiếu",
+            "removePart": "Bỏ phần này",
+            "sortParts": "Xếp lại đúng thứ tự",
+            "firstNumber": "Bắt đầu từ câu số",
+            "partTitle": "Tên bài đọc, không bắt buộc",
+            "passage": "Bài đọc",
+            "transcript": "Transcript, chỉ bạn và người duyệt thấy",
+            "partExtras": "Hướng dẫn chung của phần",
+            "instructions": "Hướng dẫn làm bài",
+            "groupTitle": "Nhóm {number} · {name}",
+            "question": "Câu {number}",
+            "range": "Câu {from} đến {to}",
+            "type": "Dạng câu hỏi",
+            "groupExtras": "Hướng dẫn, nội dung chung và ảnh",
+            "groupText": "Nội dung dùng chung cho cả nhóm",
+            "groupTranscript": "Transcript của audio riêng",
+            "sharedOptions": "Lựa chọn dùng chung cho cả nhóm",
+            "addQuestion": "Thêm câu",
+            "addGroup": "Thêm nhóm câu",
+            "removeGroup": "Xoá nhóm câu",
+            "removeQuestion": "Xoá câu này",
+            "actions": "Thao tác với {name}",
+            "prompt": "Nội dung câu hỏi",
+            "options": "Lựa chọn",
+            "pickOne": "bấm chữ cái để chọn đáp án đúng",
+            "pickMany": "bấm chữ cái để chọn các đáp án đúng",
+            "optionText": "Nội dung lựa chọn {key}",
+            "optionRemove": "Xoá lựa chọn {key}",
+            "optionAdd": "Thêm lựa chọn",
+            "correct": "Đáp án đúng",
+            "accepted": "Các cách viết được chấp nhận",
+            "spelling": "Cách viết {number}",
+            "spellingAdd": "Thêm cách viết",
+            "spellingRemove": "Xoá cách viết {number}",
+            "explanation": "Lời giải và ảnh",
+            "explanationVi": "Lời giải tiếng Việt",
+            "explanationEn": "Lời giải tiếng Anh",
+            "preview": "Xem trước: {label}",
+            "nothing": "Chưa có gì để xem.",
+            "delete": "Xoá",
+            "removePartTitle": "Bỏ phần này khỏi đề?",
+            "removeQuestionTitle": "Xoá câu này?",
+            "removeGroupTitle": "Xoá cả nhóm câu này?",
+            "removeText": "Nội dung bên trong mất hẳn, không lấy lại được."
+        },
+        "view": {
+            "empty": "Đề này chưa có phần nào.",
+            "minutes": "{count} phút",
+            "transcript": "Transcript",
+            "right": "Đáp án đúng",
+            "answer": "Đáp án:",
+            "explanation": "Lời giải",
+            "noPrompt": "Câu này chưa có nội dung."
+        },
+        "history": {
+            "title": "Lịch sử",
+            "someone": "Người duyệt",
+            "author": "Bạn",
+            "SUBMIT": "{name} gửi duyệt",
+            "REQUEST_CHANGES": "{name} trả về",
+            "PUBLISH": "{name} xuất bản",
+            "ARCHIVE": "{name} gỡ đề"
+        },
+        "review": {
+            "title": "Duyệt đề",
+            "empty": "Không có đề nào đang chờ duyệt",
+            "emptyText": "Khi có người gửi đề, bạn đọc và quyết định ở đây.",
+            "read": "Đọc đề",
+            "view": "Xem đề",
+            "submission": "gửi lần {count}, {date} lúc {time}",
+            "publish": "Xuất bản",
+            "publishing": "Đang xuất bản",
+            "publishHint": "Xuất bản xong, mọi người học thấy đề ngay.",
+            "return": "Trả về",
+            "returning": "Đang trả về",
+            "returnTitle": "Trả đề về cho người đăng",
+            "returnText": "Người đăng đọc lời nhắn này để biết cần sửa gì. Tên bạn không hiện với họ.",
+            "archive": "Gỡ đề",
+            "archiving": "Đang gỡ",
+            "archiveTitle": "Gỡ đề khỏi danh sách",
+            "archiveText": "Người học không thấy đề nữa. Người đăng đọc được lý do.",
+            "note": "Lý do",
+            "noteRequired": "Bạn viết lý do giúp nhé.",
+            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
         }
     }
 }

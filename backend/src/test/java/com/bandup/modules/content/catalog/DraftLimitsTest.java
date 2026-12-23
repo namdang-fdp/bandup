@@ -49,7 +49,7 @@ class DraftLimitsTest extends CatalogApiTestBase {
         assertThat(api.send("POST", revisions, "learner", null).error())
                 .isEqualTo("TOO_MANY_DRAFTS");
         assertThat(count("test")).isEqualTo(11);
-        assertThat(api.send("PUT", TESTS + "/" + last, "learner", listening().toString()).status())
+        assertThat(api.send("PUT", version(last, 0), "learner", listening().toString()).status())
                 .as("saving a draft creates nothing")
                 .isEqualTo(200);
         assertThat(create("learner2").status()).isEqualTo(201);

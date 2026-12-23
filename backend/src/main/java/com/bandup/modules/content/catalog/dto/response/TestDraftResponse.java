@@ -25,9 +25,12 @@ public record TestDraftResponse(
         @Schema(types = {"string", "null"}) String description,
         @Schema(types = {"integer", "null"}) Integer durationSeconds,
         TestStatus status,
+        @Schema(description = "Send it back with the next save") int editVersion,
         SourceType sourceType,
         @Schema(types = {"string", "null"}) String sourceRef,
         @Schema(types = {"string", "null"}) UUID derivedFromTestId,
+        UUID createdBy,
+        @Schema(types = {"string", "null"}) String createdByName,
         @Schema(types = {"string", "null"}) Instant publishedAt,
         @Schema(description = "What still blocks publishing") List<Problem> problems,
         List<Section> sections) {

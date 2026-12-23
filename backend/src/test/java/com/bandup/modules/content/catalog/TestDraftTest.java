@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bandup.ApiClient.Reply;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 
@@ -11,9 +12,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 class TestDraftTest extends CatalogApiTestBase {
@@ -75,6 +80,58 @@ class TestDraftTest extends CatalogApiTestBase {
     }
 
     @Test
+    void refusesAStaleSave() throws IOException {
+        var created = draft(reading());
+        String id = created.path("id").asString();
+        assertThat(created.path("editVersion").asInt(-1)).isZero();
+        var first = put(id, 0, reading().put("title", "First"));
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(first.data().path("editVersion").asInt()).isEqualTo(1);
+
+        var files = stored();
+        var stale = reading().put("title", "Stale");
+        attach(section(stale), "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "sound"));
+        var refused = put(id, 0, stale);
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.error()).isEqualTo("TEST_CHANGED");
+        assertThat(read(id)).isEqualTo(first.data());
+        assertThat(stored()).isEqualTo(files);
+    }
+
+    @Test
+    void countsASaveThatOnlyChangesQuestions() {
+        String id = draft(reading()).path("id").asString();
+        var request = reading();
+        ((ObjectNode) question(request).path("prompt")).put("text", "Another question?");
+        put(id, 0, request);
+        assertThat(read(id).path("editVersion").asInt()).isEqualTo(1);
+        assertThat(put(id, 0, reading()).error()).isEqualTo("TEST_CHANGED");
+    }
+
+    @Test
+    void parallelSavesKeepOne() throws Exception {
+        String id = draft(reading()).path("id").asString();
+        Callable<Reply> save = () -> put(id, 0, reading());
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            List<Integer> statuses = new ArrayList<>();
+            for (var future : pool.invokeAll(List.of(save, save)))
+                statuses.add(future.get().status());
+            assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+        }
+        assertThat(read(id).path("editVersion").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void requiresTheVersion() {
+        String id = draft(reading()).path("id").asString();
+        String body = reading().toString();
+        for (String query : List.of("", "?editVersion=", "?editVersion=x"))
+            assertThat(api.send("PUT", TESTS + "/" + id + query, "reviewer", body).status())
+                    .as(query)
+                    .isEqualTo(400);
+    }
+
+    @Test
     void completeFixturesOnlyMissTheirMedia() {
         for (var test :
                 List.of(
@@ -101,6 +158,34 @@ class TestDraftTest extends CatalogApiTestBase {
                 .filter(JsonNode::isString)
                 .map(JsonNode::asString)
                 .toList();
+    }
+
+    /** The web app starts new tests from these. Its own test writes the file. */
+    @Test
+    void acceptsWebSkeletons() throws IOException {
+        JsonNode skeletons;
+        try (var file = getClass().getResourceAsStream("/exam-skeletons.json")) {
+            skeletons = JSON.readTree(file);
+        }
+        assertThat(skeletons.size()).isEqualTo(34);
+        for (var skeleton : skeletons) {
+            var saved = draft(skeleton);
+            var found = problems(saved);
+            for (String problem : found)
+                assertThat(problem.substring(problem.indexOf(':') + 1))
+                        .isIn(
+                                "ANSWER",
+                                "AUDIO_MISSING",
+                                "PASSAGE_MISSING",
+                                "PROMPT_MISSING",
+                                "OPTION_TEXT_MISSING");
+            // Or an empty part would look finished.
+            for (int i = 0; i < saved.path("sections").size(); i++) {
+                String path = "sections[" + i + "]";
+                assertThat(found).as(path).anyMatch(problem -> problem.startsWith(path));
+            }
+            api.send("DELETE", TESTS + "/" + saved.path("id").asString(), "reviewer", null);
+        }
     }
 
     @Test

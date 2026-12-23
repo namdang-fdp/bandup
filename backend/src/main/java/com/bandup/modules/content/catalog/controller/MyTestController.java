@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -181,7 +182,7 @@ public class MyTestController {
     @Operation(
             summary = "Replace a draft",
             description =
-                    "Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.")
+                    "Replaces everything, so ids inside the test change. editVersion is the one you last read. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -200,7 +201,8 @@ public class MyTestController {
                 description = "Unknown test or upload, or not yours"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "TEST_NOT_EDITABLE"),
+                description =
+                        "TEST_NOT_EDITABLE. TEST_CHANGED: another save happened since editVersion"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "422",
                 description = "TEST_TOO_LARGE: more than 200 MB of files"),
@@ -211,8 +213,9 @@ public class MyTestController {
     public ApiResponse<TestDraftResponse> replace(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId,
+            @RequestParam int editVersion,
             @Valid @RequestBody SaveTestRequest request) {
-        return ApiResponse.ok(drafts.replace(actor.id(), testId, request));
+        return ApiResponse.ok(drafts.replace(actor.id(), testId, editVersion, request));
     }
 
     @DeleteMapping("/{testId}")

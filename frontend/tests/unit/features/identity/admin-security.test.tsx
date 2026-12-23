@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AdminUsers } from '@/features/identity/components/admin-users';
-import { AccountContext } from '@/features/identity/hooks/use-account';
+import { AccountContext } from '@/lib/auth/use-account';
 import { apiClient } from '@/lib/api/client';
 import { makeQueryClient, sessionKey } from '@/providers/query-client';
 import messages from '../../../../messages/vi.json';

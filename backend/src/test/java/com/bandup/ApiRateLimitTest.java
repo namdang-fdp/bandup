@@ -13,6 +13,7 @@ import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.common.security.SessionAuthenticator.Session;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.ratelimit.RateLimitProperties;
+import com.bandup.modules.identity.api.IdentityApi;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,7 +51,9 @@ class ApiRateLimitTest {
     @Value("${local.server.port}")
     int port;
 
-    @MockitoBean SessionAuthenticator authenticator;
+    /** The real bean also gives other modules the names of users. */
+    @MockitoBean(extraInterfaces = IdentityApi.class)
+    SessionAuthenticator authenticator;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {

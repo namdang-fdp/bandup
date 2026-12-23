@@ -12,12 +12,8 @@ import { useAuthAction } from '../hooks/use-auth-action';
 import { registerSchema } from '../schemas/identity';
 import { AuthScreen } from './auth-shell';
 import { CheckInbox } from './check-inbox';
-import {
-    FormError,
-    IdentityForm,
-    PasswordField,
-    TextField,
-} from './form-fields';
+import { FormError } from '@/components/form-error';
+import { IdentityForm, PasswordField, TextField } from './form-fields';
 import { SocialSignIn } from './social-sign-in';
 
 export function RegisterForm({ providers }: { providers: string[] }) {

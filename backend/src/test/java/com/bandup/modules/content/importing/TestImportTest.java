@@ -115,7 +115,7 @@ class TestImportTest extends CatalogApiTestBase {
     void keepsLaterEdits() {
         String id = imported("learner", reading(), true);
         String edited = reading().put("title", "Edited later").toString();
-        assertThat(api.send("PUT", TESTS + "/" + id, "learner", edited).status()).isEqualTo(200);
+        assertThat(api.send("PUT", version(id, 0), "learner", edited).status()).isEqualTo(200);
         var again = send("learner", reading()).data();
         assertThat(again.path("created").asBoolean()).isFalse();
         assertThat(again.at("/test/title").asString()).isEqualTo("Edited later");

@@ -35,9 +35,9 @@ import {
     newPasswordSchema,
     proofSchema,
 } from '../schemas/identity';
+import { FormError } from '@/components/form-error';
 import {
     CodeField,
-    FormError,
     IdentityForm,
     PasswordField,
     TextField,

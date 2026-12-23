@@ -41,12 +41,12 @@ import {
 } from '@/components/ui/table';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { Member, Role, SecurityAction } from '../api/admin';
-import { useAccount } from '../hooks/use-account';
+import { useAccount } from '@/lib/auth/use-account';
 import { useChangeRole, useUsers } from '../hooks/use-admin';
 import { useToast } from '../hooks/use-toast';
 import { AdminSecurityDialog } from './admin-security-dialog';
-import { FormError } from './form-fields';
-import { Workspace } from './workspace';
+import { FormError } from '@/components/form-error';
+import { Workspace } from '@/components/workspace';
 
 const pageSize = 20;
 

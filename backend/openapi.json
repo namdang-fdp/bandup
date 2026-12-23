@@ -3333,7 +3333,7 @@
         "tags" : [ "My tests" ]
       },
       "put" : {
-        "description" : "Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Replaces everything, so ids inside the test change. editVersion is the one you last read. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "replace",
         "parameters" : [ {
           "in" : "path",
@@ -3342,6 +3342,14 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "editVersion",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         } ],
         "requestBody" : {
@@ -3413,7 +3421,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE"
+            "description" : "TEST_NOT_EDITABLE. TEST_CHANGED: another save happened since editVersion"
           },
           "422" : {
             "content" : {
@@ -5040,6 +5048,23 @@
         },
         "required" : [ "created", "test" ]
       },
+      "LastReviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string",
+            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "action", "createdAt", "note" ]
+      },
       "ManagedTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -5050,6 +5075,9 @@
           "createdBy" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "createdByName" : {
+            "type" : [ "string", "null" ]
           },
           "derivedFromTestId" : {
             "type" : [ "string", "null" ],
@@ -5067,9 +5095,24 @@
             "type" : "string",
             "enum" : [ "FULL", "SKILL", "PART" ]
           },
+          "lastReview" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LastReviewResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until the test is submitted"
+          },
           "publishedAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+            }
           },
           "sourceType" : {
             "type" : "string",
@@ -5083,7 +5126,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "createdBy", "derivedFromTestId", "examCode", "id", "kind", "publishedAt", "sourceType", "status", "title" ]
+        "required" : [ "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
       },
       "MyPlanResponse" : {
         "type" : "object",
@@ -5618,6 +5661,13 @@
       "TestDraftResponse" : {
         "type" : "object",
         "properties" : {
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdByName" : {
+            "type" : [ "string", "null" ]
+          },
           "derivedFromTestId" : {
             "type" : [ "string", "null" ],
             "format" : "uuid"
@@ -5628,6 +5678,11 @@
           "durationSeconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
+          },
+          "editVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Send it back with the next save"
           },
           "examCode" : {
             "type" : "string",
@@ -5673,7 +5728,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "derivedFromTestId", "description", "durationSeconds", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title" ]
+        "required" : [ "createdBy", "createdByName", "derivedFromTestId", "description", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title" ]
       },
       "TestDraftSection" : {
         "type" : "object",
@@ -6165,6 +6220,10 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "actorName" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only in the history reviewers read"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -6177,7 +6236,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "action", "actorId", "createdAt", "id", "note" ]
+        "required" : [ "action", "actorId", "actorName", "createdAt", "id", "note" ]
       },
       "TestSectionContentRequest" : {
         "type" : "object",

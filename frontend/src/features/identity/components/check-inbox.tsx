@@ -16,7 +16,7 @@ import { useEnter } from '../hooks/use-enter';
 import { useSession } from '../hooks/use-identity';
 import { useToast } from '../hooks/use-toast';
 import { AuthScreen } from './auth-shell';
-import { FormError } from './form-fields';
+import { FormError } from '@/components/form-error';
 
 const mailboxes: Record<string, string> = {
     'gmail.com': 'https://mail.google.com',

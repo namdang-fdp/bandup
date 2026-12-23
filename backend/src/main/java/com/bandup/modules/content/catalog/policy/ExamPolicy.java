@@ -38,6 +38,13 @@ public abstract class ExamPolicy {
     /** Question numbers a part must take; ignored for part practice. */
     protected record Part(String code, Skill skill, int min, int max, Set<QuestionType> types) {}
 
+    /** Elsewhere a bare key is enough, such as the letter of a paragraph. */
+    private static final Set<QuestionType> OPTIONS_WITH_TEXT =
+            Set.of(
+                    QuestionType.MCQ_SINGLE,
+                    QuestionType.MULTI_RESPONSE,
+                    QuestionType.SPEAKING_SOLUTION);
+
     @Getter private final ExamCode examCode;
 
     /** In the order of the paper. */
@@ -168,6 +175,17 @@ public abstract class ExamPolicy {
                 || new HashSet<>(keys).size() < keys.size())
             problems.add(new Problem(path, "OPTIONS"));
 
+        if (!has(question.getMedia(), MediaKind.IMAGE) && !has(group.getMedia(), MediaKind.IMAGE)) {
+            var prompt = question.getPrompt();
+            var shared = group.getContent();
+            if ((prompt == null || blank(prompt.text()))
+                    && (shared == null || blank(shared.text())))
+                problems.add(new Problem(path, "PROMPT_MISSING"));
+            if (OPTIONS_WITH_TEXT.contains(type)
+                    && options(group, question).stream().anyMatch(option -> blank(option.text())))
+                problems.add(new Problem(path, "OPTION_TEXT_MISSING"));
+        }
+
         List<String> answers = answers(question);
         boolean counted =
                 switch (shape) {
@@ -189,12 +207,16 @@ public abstract class ExamPolicy {
             return List.of("TRUE", "FALSE", "NOT_GIVEN");
         if (group.getQuestionType() == QuestionType.YES_NO_NOT_GIVEN)
             return List.of("YES", "NO", "NOT_GIVEN");
+        return options(group, question).stream()
+                .map(option -> Objects.toString(option.key(), ""))
+                .toList();
+    }
+
+    private static List<Option> options(QuestionGroup group, Question question) {
         List<Option> options = question.getPrompt() == null ? null : question.getPrompt().options();
         if ((options == null || options.isEmpty()) && group.getContent() != null)
             options = group.getContent().options();
-        return options == null
-                ? List.of()
-                : options.stream().map(option -> Objects.toString(option.key(), "")).toList();
+        return options == null ? List.of() : options;
     }
 
     /** How many question numbers the section takes. */
