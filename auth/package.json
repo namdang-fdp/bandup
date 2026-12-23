@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "email:preview": "bun scripts/preview-emails.ts",
     "db:migrate": "bun src/migrate.ts",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
