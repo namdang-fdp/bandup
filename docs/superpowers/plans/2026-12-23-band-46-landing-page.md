@@ -1,6 +1,6 @@
 # BAND-46: Kế hoạch dựng trang giới thiệu
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 >
 > **Gate:** owner bảo bắt đầu làm (2026-12-23), làm thẳng trong một phiên. Q1 và Q3 của spec chưa có câu trả lời riêng, tạm theo đề xuất. Q2 trả lời khi owner xem trang chạy thật, sau Task 5.
 
@@ -48,15 +48,15 @@
   - `view.ts`: `createHill(canvas: HTMLCanvasElement, family: string)` trả `{ draw(shot: { p: number; pointer: { x: number; y: number }; dt: number }), resize(width, height, dpr), evening(), dispose() }`
   - `hill.tsx`: `<Hill progress={RefObject<number>} />`. Tự kiểm máy, tự tải, tự bỏ khi lỗi. Phủ kín phần tử cha.
 
-- [ ] **Step 1: Viết test hỏng**
+- [x] **Step 1: Viết test hỏng**
   - `groundAt` không giảm khi `x` tăng từ -10 tới 40, và bằng độ cao mặt phẳng ở cả bốn `STOPS`.
   - `between(0) = {from:0,to:1,k:0}`, `between(1/3).k` là 0 hoặc 1, `between(1) = {from:2,to:3,k:1}`.
   - `<Hill>` không tải cảnh khi: không có chuột, cửa sổ hẹp dưới 900, thấp dưới 600, giảm chuyển động. Tải khi đủ bốn điều kiện.
   - Cảnh báo hỏng (`onFail`) thì `<Hill>` gỡ cảnh ra.
-- [ ] **Step 2:** `bun run test hill` → FAIL vì chưa có module.
-- [ ] **Step 3:** Viết các file. Vòng vẽ nằm ở `hill-scene.tsx`: dừng khi khuất màn hình hoặc ẩn tab, gọi `onFail` khi `webglcontextlost` hoặc khi trung bình 60 khung quá 40 ms.
-- [ ] **Step 4:** `bun run test hill && bun run check-types` → PASS.
-- [ ] **Step 5:** Commit `feat(town): add the stair hill scene (BAND-46)`.
+- [x] **Step 2:** `bun run test hill` → FAIL vì chưa có module.
+- [x] **Step 3:** Viết các file. Vòng vẽ nằm ở `hill-scene.tsx`: dừng khi khuất màn hình hoặc ẩn tab, gọi `onFail` khi `webglcontextlost` hoặc khi trung bình 60 khung quá 40 ms.
+- [x] **Step 4:** `bun run test hill && bun run check-types` → PASS.
+- [x] **Step 5:** Commit `feat(town): add the stair hill scene (BAND-46)`.
 
 ### Task 2: Khung trang, chữ và đoạn leo
 
@@ -71,12 +71,12 @@
 - Consumes: `<Hill progress>`, `createHill`.
 - Produces: `useScrollStep(steps: number): { section, progress, step }`; `stepAt(p: number, steps: number): number`; class `.landing` mang token, `.btn`, `.quiet`; `<Landing signedIn={boolean} language={ReactNode} />`.
 
-- [ ] **Step 1: Viết test hỏng:** `stepAt` cho `0, 0.16, 0.17, 0.5, 0.84, 1` với 4 chặng ra `0, 0, 1, 2, 3, 3`. HTML dựng ở server có đủ chữ của bốn chặng ở cả hai ngôn ngữ.
-- [ ] **Step 2:** Chạy, thấy FAIL.
-- [ ] **Step 3:** Viết phần khung. CSS mặc định là bốn chặng xếp dọc. Chỉ ghim cảnh khi `(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px)`. Bỏ `landing` khỏi chữ gửi cho trình duyệt trong `layout.tsx`.
-- [ ] **Step 4:** Viết `hill-stills.ts`, chạy để ra ảnh.
-- [ ] **Step 5:** Test và check-types PASS, mở trang ở 1440 và 390 để nhìn.
-- [ ] **Step 6:** Commit `feat(landing): climb the hill from B1 to C1 (BAND-46)`.
+- [x] **Step 1: Viết test hỏng:** `stepAt` cho `0, 0.16, 0.17, 0.5, 0.84, 1` với 4 chặng ra `0, 0, 1, 2, 3, 3`. HTML dựng ở server có đủ chữ của bốn chặng ở cả hai ngôn ngữ.
+- [x] **Step 2:** Chạy, thấy FAIL.
+- [x] **Step 3:** Viết phần khung. CSS mặc định là bốn chặng xếp dọc. Chỉ ghim cảnh khi `(scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 600px)`. Bỏ `landing` khỏi chữ gửi cho trình duyệt trong `layout.tsx`.
+- [x] **Step 4:** Viết `hill-stills.ts`, chạy để ra ảnh.
+- [x] **Step 5:** Test và check-types PASS, mở trang ở 1440 và 390 để nhìn.
+- [x] **Step 6:** Commit `feat(landing): climb the hill from B1 to C1 (BAND-46)`.
 
 ### Task 3: Tới lượt bạn
 
@@ -84,9 +84,9 @@
 
 **Interfaces:** Produces `<TryIt text={TryItText} />`, nhận chữ đã dịch từ server.
 
-- [ ] **Step 1: Test hỏng:** trước khi nộp HTML không có câu mẫu. Nộp ô trống hoặc toàn dấu cách thì hiện "Viết một câu trước đã nhé." và vẫn không có câu mẫu. Nộp `I like <b>ngủ</b>` thì thấy đúng chuỗi đó dưới dạng chữ, cùng hai câu mẫu. Bấm "Viết câu khác" thì về ô trống.
-- [ ] **Step 2–4:** FAIL, viết, PASS.
-- [ ] **Step 5:** Commit `feat(landing): let visitors write before they see a sample (BAND-46)`.
+- [x] **Step 1: Test hỏng:** trước khi nộp HTML không có câu mẫu. Nộp ô trống hoặc toàn dấu cách thì hiện "Viết một câu trước đã nhé." và vẫn không có câu mẫu. Nộp `I like <b>ngủ</b>` thì thấy đúng chuỗi đó dưới dạng chữ, cùng hai câu mẫu. Bấm "Viết câu khác" thì về ô trống.
+- [x] **Step 2–4:** FAIL, viết, PASS.
+- [x] **Step 5:** Commit `feat(landing): let visitors write before they see a sample (BAND-46)`.
 
 ### Task 4: Năm tính năng, đề thi, đoạn kết
 
@@ -94,23 +94,23 @@
 
 **Interfaces:** `features: { key: 'vocabulary' | 'reading' | 'writing' | 'speaking' | 'mock'; ready: boolean }[]`
 
-- [ ] **Step 1: Test hỏng:** mỗi tính năng `ready: false` có đúng một nhãn "Sắp có" trong tấm của nó, `ready: true` thì không. Tổng số phút trong `exam.tsx` bằng 172.
-- [ ] **Step 2–4:** FAIL, viết, PASS.
-- [ ] **Step 5:** Commit `feat(landing): show the daily steps, the exam and the way in (BAND-46)`.
+- [x] **Step 1: Test hỏng:** mỗi tính năng `ready: false` có đúng một nhãn "Sắp có" trong tấm của nó, `ready: true` thì không. Tổng số phút trong `exam.tsx` bằng 172.
+- [x] **Step 2–4:** FAIL, viết, PASS.
+- [x] **Step 5:** Commit `feat(landing): show the daily steps, the exam and the way in (BAND-46)`.
 
 ### Task 5: Thẻ chia sẻ, smoke, đo và cho owner xem
 
 **Files:** Modify `tests/smoke.ts`, `src/app/(public)/page.tsx`, `README.md`. Xoá ba thư mục `lab`.
 
-- [ ] **Step 1:** Smoke: `/` có tiêu đề chính, `og:image`, `description` ở cả hai ngôn ngữ, và vẫn không nhắc tới gói 3D.
-- [ ] **Step 2:** `bun run lint && bun run check-types && bun run test && bun run build && bun run test:smoke` → xanh.
-- [ ] **Step 3:** Xem từng dòng trong bảng "Từng tình huống" của spec ở 360, 820, 1440, cả vi và en.
-- [ ] **Step 4:** Lighthouse di động ba lần, GPU khi cuộn ở 1920x1080. Ghi số vào spec, mục "Kết quả".
-- [ ] **Step 5:** Commit, mở trang ở cổng 34605, mời owner xem.
+- [x] **Step 1:** Smoke: `/` có tiêu đề chính, `og:image`, `description` ở cả hai ngôn ngữ, và vẫn không nhắc tới gói 3D.
+- [x] **Step 2:** `bun run lint && bun run check-types && bun run test && bun run build && bun run test:smoke` → xanh.
+- [x] **Step 3:** Xem từng dòng trong bảng "Từng tình huống" của spec ở 360, 820, 1440, cả vi và en.
+- [x] **Step 4:** Lighthouse di động ba lần, GPU khi cuộn ở 1920x1080. Ghi số vào spec, mục "Kết quả".
+- [x] **Step 5:** Commit, mở trang ở cổng 34605, mời owner xem.
 
 ### Task 6: Sau khi owner xem và BAND-36 merge
 
 - [ ] Sửa theo ý owner.
 - [ ] Rebase lên `main`. Gắn link thật và thử từng link. Dùng chung token và font với BAND-36.
-- [ ] Đối chiếu số liệu đề thi với trang ULIS.
+- [x] Đối chiếu số liệu đề thi với trang ULIS.
 - [ ] Đo lại, mở PR tiếng Anh.

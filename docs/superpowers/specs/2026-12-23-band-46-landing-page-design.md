@@ -1,6 +1,6 @@
 # BAND-46: Trang giới thiệu "Leo hẻm"
 
-**Owner cho bắt đầu làm** (2026-12-23). Q1 và Q3 tạm theo đề xuất, Q2 quyết khi xem trang chạy thật · [Kế hoạch](../plans/2026-12-23-band-46-landing-page.md) · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
+**Đã dựng đủ năm phần, chờ owner xem** (2026-12-23). Q1 và Q3 đang theo đề xuất, Q2 quyết khi xem trang · [Kết quả đo](#kết-quả) · [Kế hoạch](../plans/2026-12-23-band-46-landing-page.md) · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
 
 ## Trang này làm gì
 
@@ -112,7 +112,7 @@ Nhãn "Sắp có" đọc từ một danh sách duy nhất. Tính năng nào ra m
 
 Bốn bậc thang, **bề ngang mỗi bậc đúng theo số phút**: Nghe khoảng 40, Đọc 60, Viết 60, Nói 12. Nhìn là thấy Nói rất ngắn. Trên điện thoại các bậc xếp dọc, thanh dài ngắn theo phút.
 
-Bên dưới là cách quy điểm ra bậc và link nguồn ULIS. Số liệu lấy từ [thiết kế v2, mục 2](2026-12-19-bandup-v2-vstep-design.md), kiểm lại với trang ULIS trước khi mở PR. Không ghi số câu từng phần Nghe vì v2 còn để ngỏ.
+Bên dưới là cách quy điểm ra bậc và link nguồn ULIS. Số liệu lấy từ [thiết kế v2, mục 2](2026-12-19-bandup-v2-vstep-design.md), đã kiểm lại với [trang định dạng đề](https://vstep.vnu.edu.vn/test-format/) và [trang điểm](https://vstep.vnu.edu.vn/scores-levels/) của ULIS ngày 2026-12-23, khớp hết. Không ghi số câu từng phần Nghe vì v2 còn để ngỏ.
 
 ### 5. Bậc đầu tiên ở ngay đây
 
@@ -187,8 +187,8 @@ Trang không khoá hay sửa tốc độ cuộn của trình duyệt.
 |---|---|
 | Máy tính có chuột, cửa sổ rộng từ 900 | Ảnh tĩnh hiện trước, 3D tải sau rồi hiện đè lên |
 | Điện thoại, máy tính bảng, cửa sổ hẹp | Ảnh tĩnh đổi theo từng bậc. Không tải gói 3D |
-| Bật giảm chuyển động, tắt JavaScript, hoặc màn hình thấp dưới 600 | Bốn chặng xếp dọc thành trang cuộn thường, mỗi chặng một ảnh. Năm tấm nằm nối tiếp |
-| Màn hình không đủ cao cho cả năm dải và một tấm | Riêng năm tấm của phần 3 nằm nối tiếp, không xếp chồng |
+| Bật giảm chuyển động, tắt JavaScript, cửa sổ máy tính thấp dưới 600, hoặc điện thoại xoay ngang | Bốn chặng xếp dọc thành trang cuộn thường, mỗi chặng một ảnh. Năm tấm nằm nối tiếp |
+| Điện thoại, máy tính bảng, hoặc cửa sổ thấp dưới 630 | Riêng năm tấm của phần 3 nằm nối tiếp, không xếp chồng |
 | 3D lỗi, GPU bị ngắt, hoặc máy vẽ quá chậm | Bỏ 3D, về ảnh tĩnh. Không có lời báo lỗi |
 | Trình đọc màn hình | Đọc được cả bốn chặng dù chưa cuộn tới. Hình được bỏ qua vì chữ đã nói đủ |
 | Chỉ dùng bàn phím | Tab không rơi vào nút đang ẩn. Viền chọn luôn thấy rõ |
@@ -240,6 +240,28 @@ flowchart TD
 | Kiểm tra xanh | `lint`, `check-types`, `test`, `build`, `test:smoke` |
 
 Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé đứng đúng mặt bậc, điều kiện bật 3D, ô trống không nộp được.
+
+## Kết quả
+
+Đo ngày 2026-12-23 trên bản build, máy owner, qua localhost.
+
+| Việc | Kết quả |
+|---|---|
+| Lighthouse di động, ba lần | Performance 100, Accessibility 100, Best Practices 100, SEO 100. LCP 0,9 giây, CLS 0, TBT 20 đến 30 ms, tải 757 KiB |
+| 3D khi cuộn ở 1920x1080 | 60 khung/giây, GPU mỗi khung p50 4,5 ms, p95 9,9 ms |
+| 3D ngoài màn hình | Ngừng vẽ hẳn, cuộn lại thì vẽ tiếp |
+| Mất GPU giữa chừng | Bỏ canvas, ảnh tĩnh hiện đúng chỗ |
+| Điện thoại 360, 375, 390 và máy tính bảng 820 | Không tải gói 3D, không tràn ngang |
+| Bàn phím | 13 điểm dừng, điểm nào cũng thấy được, có viền, không rơi vào nút ẩn |
+| Giảm chuyển động, tắt JavaScript, cửa sổ thấp | Trang cuộn thường, đủ chữ và ảnh |
+| Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 164/164, `test:smoke` 8/8 |
+
+Khác với thiết kế ban đầu:
+
+- **Điện thoại không xếp chồng năm tấm.** Tấm cao thấp khác nhau nên thò ra dưới nhau, mà trang cũng không ngắn đi.
+- **Điện thoại dọc ghim cảnh từ 540 thay vì 600.** Thanh địa chỉ co giãn làm chiều cao đổi giữa lúc cuộn, ngưỡng 600 có thể làm trang nhảy.
+
+Chưa làm được: so độ nặng của `/auth/login`, vì trang đó thuộc BAND-36.
 
 ## Thứ tự
 
