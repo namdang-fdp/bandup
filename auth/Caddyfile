@@ -21,7 +21,9 @@ http://media.localhost:3000 {
     }
   }
   handle /api/v1/* {
-    reverse_proxy backend:8080
+    reverse_proxy backend:8080 {
+      header_up X-Bandup-Client-Ip {remote_host}
+    }
   }
   handle /internal/* {
     respond 404
