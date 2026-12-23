@@ -8,11 +8,16 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface VocabItemRepository extends JpaRepository<VocabItem, UUID> {
     /** In the order they were added. */
     List<VocabItem> findByDeckIdOrderById(UUID deckId);
+
+    Optional<VocabItem> findByIdAndDeckId(UUID id, UUID deckId);
+
+    long countByDeckId(UUID deckId);
 
     /** Leaves empty decks out. */
     @Query(

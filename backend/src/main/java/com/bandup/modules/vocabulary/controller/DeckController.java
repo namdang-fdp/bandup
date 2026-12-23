@@ -4,11 +4,14 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
+import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.service.DeckService;
 
 import jakarta.validation.Valid;
@@ -175,6 +178,98 @@ public class DeckController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID deckId) {
         decks.delete(actor.id(), deckId);
+        return ApiResponse.ok(null);
+    }
+
+    @PostMapping("/{deckId}/items")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(
+            summary = "Add cards to my deck",
+            description = "Saves all of them or none. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "201",
+                description = "The new cards, in the order sent"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Invalid body; nothing was saved"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "DECK_FULL"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "Wrote too fast")
+    })
+    public ApiResponse<List<VocabItemResponse>> addItems(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId,
+            @Valid @RequestBody AddVocabItemsRequest request) {
+        return ApiResponse.ok(decks.addItems(actor.id(), deckId, request));
+    }
+
+    @PutMapping("/{deckId}/items/{itemId}")
+    @Operation(
+            summary = "Edit a card",
+            description =
+                    "Replaces the whole card; fields left out become empty. Its review history stays. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The card"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Invalid body"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck or card, or not yours")
+    })
+    public ApiResponse<VocabItemResponse> updateItem(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId,
+            @PathVariable UUID itemId,
+            @Valid @RequestBody VocabItemRequest request) {
+        return ApiResponse.ok(decks.updateItem(actor.id(), deckId, itemId, request));
+    }
+
+    @DeleteMapping("/{deckId}/items/{itemId}")
+    @Operation(
+            summary = "Delete a card",
+            description =
+                    "Takes its review history along, for good. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Deleted; there is no data"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck or card, or not yours")
+    })
+    public ApiResponse<Void> deleteItem(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId,
+            @PathVariable UUID itemId) {
+        decks.deleteItem(actor.id(), deckId, itemId);
         return ApiResponse.ok(null);
     }
 }

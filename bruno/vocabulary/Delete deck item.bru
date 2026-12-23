@@ -1,0 +1,20 @@
+meta {
+  name: Delete deck item
+  type: http
+  seq: 70
+}
+
+delete {
+  url: http://localhost:3000/api/v1/decks/{{deckId}}/items/{{itemId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Deletes the review history of the card too. There is no undo.
+}

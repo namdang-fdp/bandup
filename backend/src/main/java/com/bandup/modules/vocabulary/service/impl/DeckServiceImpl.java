@@ -4,12 +4,14 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.VocabItem;
@@ -38,6 +40,7 @@ import java.util.stream.Collectors;
 public class DeckServiceImpl implements DeckService {
     private static final RateLimit WRITE_LIMIT = new RateLimit("vocabulary-write", 60, 2000);
     private static final int MAX_DECKS = 100;
+    private static final int MAX_ITEMS = 500;
 
     DeckRepository decks;
     VocabItemRepository items;
@@ -95,6 +98,36 @@ public class DeckServiceImpl implements DeckService {
     @Transactional
     public void delete(UUID actorId, UUID deckId) {
         decks.delete(locked(actorId, deckId));
+    }
+
+    @Override
+    @Transactional
+    public List<VocabItemResponse> addItems(
+            UUID actorId, UUID deckId, AddVocabItemsRequest request) {
+        var deck = locked(actorId, deckId);
+        limiter.check(WRITE_LIMIT, actorId);
+        if (items.countByDeckId(deckId) + request.items().size() > MAX_ITEMS)
+            throw new ApiException(VocabularyError.DECK_FULL, null);
+        return add(deck, request.items()).stream().map(mapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional
+    public VocabItemResponse updateItem(
+            UUID actorId, UUID deckId, UUID itemId, VocabItemRequest request) {
+        return mapper.toResponse(fill(item(actorId, deckId, itemId), request));
+    }
+
+    @Override
+    @Transactional
+    public void deleteItem(UUID actorId, UUID deckId, UUID itemId) {
+        items.delete(item(actorId, deckId, itemId));
+    }
+
+    private VocabItem item(UUID actorId, UUID deckId, UUID itemId) {
+        locked(actorId, deckId);
+        return items.findByIdAndDeckId(itemId, deckId)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
     }
 
     private List<VocabItem> add(Deck deck, List<VocabItemRequest> requests) {
