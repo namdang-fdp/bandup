@@ -344,6 +344,85 @@
         "tags" : [ "Admin tests" ]
       }
     },
+    "/api/v1/admin/tests/{testId}/revisions" : {
+      "post" : {
+        "description" : "Copies a published test into a draft. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createRevision",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "The new draft"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Unknown test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: only a published test can be revised"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Start a new version",
+        "tags" : [ "Admin tests" ]
+      }
+    },
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",

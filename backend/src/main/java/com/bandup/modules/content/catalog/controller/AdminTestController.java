@@ -8,6 +8,7 @@ import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.service.TestDraftService;
+import com.bandup.modules.content.catalog.service.TestPublishingService;
 
 import jakarta.validation.Valid;
 
@@ -44,6 +45,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminTestController {
     TestDraftService drafts;
+    TestPublishingService publishing;
 
     @PostMapping("/uploads")
     @Operation(
@@ -166,5 +168,37 @@ public class AdminTestController {
             @PathVariable UUID testId,
             @Valid @RequestBody SaveTestRequest request) {
         return ApiResponse.ok(drafts.replace(actor.id(), testId, request));
+    }
+
+    @PostMapping("/{testId}/revisions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(
+            summary = "Start a new version",
+            description =
+                    "Copies a published test into a draft. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "201",
+                description = "The new draft"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "TEST_NOT_EDITABLE: only a published test can be revised"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "STORAGE_UNAVAILABLE")
+    })
+    public ApiResponse<TestDraftResponse> createRevision(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(publishing.createRevision(actor.id(), testId));
     }
 }
