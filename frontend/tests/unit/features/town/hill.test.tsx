@@ -20,20 +20,25 @@ vi.mock('@/features/town/components/hill-scene', () => ({
 }));
 
 /** The device under test. */
-const wideMouse = { hover: true, width: 1440, height: 900, calm: false };
-let device: typeof wideMouse;
+const computer = { width: 1440, height: 900, calm: false };
+let device: typeof computer;
+let gpu: string;
 let root: Root;
 let container: HTMLElement;
 
 /** Enough of matchMedia for the queries the hill asks. */
 const answers = (query: string) =>
-    query.split(' and ').every((part) => {
-        const size = Number(part.match(/\d+/)?.[0]);
-        if (part.includes('min-width')) return device.width >= size;
-        if (part.includes('min-height')) return device.height >= size;
-        if (part.includes('reduced-motion')) return !device.calm;
-        return device.hover;
-    });
+    query.split(',').some((choice) =>
+        choice.split(' and ').every((part) => {
+            const size = Number(part.match(/\d+/)?.[0]);
+            if (part.includes('min-width')) return device.width >= size;
+            if (part.includes('max-width')) return device.width <= size;
+            if (part.includes('min-height')) return device.height >= size;
+            if (part.includes('portrait')) return device.width <= device.height;
+            if (part.includes('reduced-motion')) return !device.calm;
+            throw new Error(`Unknown query: ${part}`);
+        }),
+    );
 
 async function open() {
     vi.resetModules();
@@ -44,7 +49,8 @@ async function open() {
 
 beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-    device = { ...wideMouse };
+    device = { ...computer };
+    gpu = 'Apple GPU';
     vi.stubGlobal('matchMedia', (query: string) => ({
         get matches() {
             return answers(query);
@@ -53,7 +59,10 @@ beforeEach(() => {
         removeEventListener: () => {},
     }));
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
-        (() => ({ getExtension: () => ({ loseContext() {} }) })) as never,
+        (() => ({
+            getExtension: () => ({ loseContext() {} }),
+            getParameter: () => gpu,
+        })) as never,
     );
     Object.defineProperty(document, 'fonts', {
         configurable: true,
@@ -102,18 +111,36 @@ it('starts at the street, stops at each level and ends at C1', () => {
         }
 });
 
-it('runs live on a computer with a mouse and room', async () => {
+it.each([
+    ['a computer', {}],
+    ['a phone held upright', { width: 390, height: 664 }],
+    ['a tablet held upright', { width: 820, height: 1180 }],
+])('runs live on %s', async (_, change) => {
+    device = { ...computer, ...change };
     await open();
     expect(container.textContent).toBe('the hill');
 });
 
 it.each([
-    ['has no mouse', { hover: false }],
-    ['is narrow', { width: 899 }],
+    ['is a small window', { width: 899, height: 700 }],
     ['is low', { height: 599 }],
+    ['is a phone on its side', { width: 844, height: 390 }],
     ['asks for less motion', { calm: true }],
 ])('leaves the still picture when the device %s', async (_, change) => {
-    device = { ...wideMouse, ...change };
+    device = { ...computer, ...change };
+    await open();
+    expect(container.textContent).toBe('');
+});
+
+it('leaves the still picture where the ink cannot be drawn', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    await open();
+    expect(container.textContent).toBe('');
+});
+
+it('leaves the still picture where the processor would draw', async () => {
+    gpu =
+        'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)';
     await open();
     expect(container.textContent).toBe('');
 });

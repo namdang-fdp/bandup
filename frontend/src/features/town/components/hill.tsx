@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type RefObject } from 'react';
 import { loadFont } from '../engine/font';
-import { readSupport } from '../engine/support';
+import { drawsInk } from '../engine/support';
 import { signFamily } from '../fonts';
 
 const HillScene = dynamic(
@@ -14,9 +14,11 @@ const HillScene = dynamic(
     { ssr: false },
 );
 
-/** Room to show it, and nobody asked for less motion. */
-const ROOM =
-    '(min-width: 900px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)';
+/** Where landing.css pins the climb: a wide window, or a phone or tablet held upright. */
+const ROOM = [
+    '(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 600px)',
+    '(prefers-reduced-motion: no-preference) and (max-width: 899px) and (orientation: portrait) and (min-height: 540px)',
+].join();
 
 /**
  * The stair hill in live 3D, filling its parent. It draws nothing where 3D would not run well,
@@ -29,7 +31,7 @@ export function Hill({ progress }: { progress: RefObject<number> }) {
 
     useEffect(() => {
         const room = matchMedia(ROOM);
-        const check = () => setLive(room.matches && readSupport() === 'ok');
+        const check = () => setLive(room.matches && drawsInk(true));
         // The words and the still picture come first.
         const id = setTimeout(check, 400);
         room.addEventListener('change', check);

@@ -2,13 +2,13 @@ import { newId } from '../engine/batch';
 import { flats, RISE, RUN, STEPS, TREAD, UP } from './path';
 import { C, createProps } from './props';
 
-/** A lane that climbs from the street to B1, B2 and C1. */
-export function buildHill(family: string, clouds: boolean) {
+/** A lane that climbs from the street to B1, B2 and C1. It pauses at every `yield`: built in one go, it would freeze a phone. */
+export function* buildHill(family: string, clouds: boolean) {
     const props = createProps(46, family);
     const { inked: b, ticks: t, sign, random: rnd } = props;
     const DEEP = 14;
     const faces = [C.rose, C.butter, C.sage, C.plaster];
-    flats.forEach(({ x0, x1, y }, i) => {
+    for (const [i, { x0, x1, y }] of flats.entries()) {
         const w = x1 - x0;
         const x = (x0 + x1) / 2;
         b.box(w, y + DEEP - 0.25, 7.6, faces[i], x, -DEEP, -2.3);
@@ -17,17 +17,20 @@ export function buildHill(family: string, clouds: boolean) {
         for (let k = 0; k < w; k += 0.8)
             t.box(0.018, 0.01, 2.9, C.wood, x0 + k, y + 0.006, 0);
         // A low rail on the open side
-        if (!i) return;
+        yield;
+        if (!i) continue;
         for (let k = 0.3; k < w; k += 1.1)
             b.box(0.09, 0.5, 0.09, C.cream, x0 + k, y, 1.38);
         b.box(w - 0.2, 0.08, 0.1, C.cream, x, y + 0.5, 1.38);
-    });
+        yield;
+    }
     // Painted steps: one colour family per level
-    [
+    const paints = [
         [C.teal, C.sage],
         [C.indigo, C.sky],
         [C.sun, C.clay],
-    ].forEach(([one, two], i) => {
+    ];
+    for (const [i, [one, two]] of paints.entries()) {
         const { x1, y } = flats[i];
         const id = newId();
         for (let s = 0; s < STEPS; s++) {
@@ -46,7 +49,8 @@ export function buildHill(family: string, clouds: boolean) {
             );
         }
         b.box(RUN, y + DEEP + 0.4, 4.6, faces[i], x1 + RUN / 2, -DEEP, -3.8);
-        for (let k = 0; k < 4; k++)
+        yield;
+        for (let k = 0; k < 4; k++) {
             props.plant(
                 x1 + 0.6 + k * 1.1,
                 y + 0.4,
@@ -54,6 +58,8 @@ export function buildHill(family: string, clouds: boolean) {
                 1.5,
                 [C.pink, C.sun, C.blush, C.red][k],
             );
+            yield;
+        }
         // Handrail
         b.tube(
             [
@@ -74,7 +80,8 @@ export function buildHill(family: string, clouds: boolean) {
                 y + s * RISE,
                 1.36,
             );
-    });
+        yield;
+    }
 
     const at = (x: number, i: number, make: () => void) =>
         b.at(x, flats[i].y, -1.75, 0, make);
@@ -90,7 +97,9 @@ export function buildHill(family: string, clouds: boolean) {
             flower: C.sun,
         }),
     );
+    yield;
     props.tree(-13.4, 0, -2.4, 0.9);
+    yield;
     const [, one, two, three] = flats;
     // Level 1
     at(one.x0 + 1.75, 1, () =>
@@ -104,6 +113,7 @@ export function buildHill(family: string, clouds: boolean) {
             flower: C.sun,
         }),
     );
+    yield;
     at(one.x0 + 5.2, 1, () =>
         house({
             w: 3.6,
@@ -116,6 +126,7 @@ export function buildHill(family: string, clouds: boolean) {
             flower: C.pink,
         }),
     );
+    yield;
     props.table(one.x0 + 5.4, one.y, -0.1);
     props.stool(one.x0 + 4.7, one.y, 0.1, C.red);
     props.stool(one.x0 + 6.1, one.y, 0.1, C.blue);
@@ -131,6 +142,7 @@ export function buildHill(family: string, clouds: boolean) {
             flower: C.red,
         }),
     );
+    yield;
     at(two.x0 + 5.25, 2, () =>
         house({
             w: 3.7,
@@ -143,8 +155,10 @@ export function buildHill(family: string, clouds: boolean) {
             flower: C.blush,
         }),
     );
+    yield;
     // Level 3
     props.tree(three.x0 + 1.3, three.y, -2.6, 0.8, true);
+    yield;
     at(three.x0 + 5, 3, () =>
         house({
             w: 3.7,
@@ -157,7 +171,9 @@ export function buildHill(family: string, clouds: boolean) {
             flower: C.sun,
         }),
     );
+    yield;
     props.tree(three.x0 + 9, three.y, -2, 1.05, true);
+    yield;
 
     // A flag for each level
     (
@@ -190,8 +206,9 @@ export function buildHill(family: string, clouds: boolean) {
         const [x2, y2] = poles[i + 1] ?? [three.x0 + 3.3, three.y - 1.3];
         props.bulbs([x, y + 5.6, -1.5], [x2, y2 + 5.6, -1.5], 14, 0.9);
     });
+    yield;
     // Greenery spilling over the walls
-    flats.slice(1).forEach(({ x0, y }, i) => {
+    for (const [i, { x0, y }] of flats.slice(1).entries()) {
         for (let n = 0; n < 5; n++) {
             const x = x0 + 0.7 + n * 1.5 + rnd(-0.3, 0.3);
             const id = newId();
@@ -206,8 +223,9 @@ export function buildHill(family: string, clouds: boolean) {
                 );
             if ((n + i) % 2)
                 b.blob(0.16, [C.pink, C.sun, C.red][i], x, y - 0.1, 1.78);
+            yield;
         }
-    });
+    }
     for (const [x, y, z, size] of clouds
         ? [
               [45, 15, -22, 1.5],
@@ -227,5 +245,6 @@ export function buildHill(family: string, clouds: boolean) {
                     scale: [1.2, 0.8, 0.7],
                 });
         });
+    yield;
     return props.finish();
 }

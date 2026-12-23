@@ -4,14 +4,14 @@ import { createHill, type HillShot } from '../../src/features/town/hill/view';
 const FONT = '"Baloo 2"';
 const still = { pointer: { x: 0, y: 0 }, dt: 1 / 60 };
 
-function paint(
+async function paint(
     width: number,
     height: number,
     dpr: number,
     shot: Pick<HillShot, 'p' | 'evening'>,
 ) {
     const canvas = document.createElement('canvas');
-    const hill = createHill(canvas, FONT, width > height);
+    const hill = await createHill(canvas, FONT, width > height);
     hill.resize(width, height, dpr);
     hill.draw({ ...still, ...shot });
     return { canvas, done: hill.dispose };
@@ -28,7 +28,7 @@ async function picture(
     shot: Pick<HillShot, 'p' | 'evening'>,
 ) {
     await ready();
-    const { canvas, done } = paint(...size, shot);
+    const { canvas, done } = await paint(...size, shot);
     const url = canvas.toDataURL('image/webp', 0.74);
     done();
     return url;
@@ -37,7 +37,7 @@ async function picture(
 /** The card other sites show for a link: the hill with the headline on its sky. */
 async function share(lines: string[], logo: string) {
     await ready();
-    const { canvas, done } = paint(1200, 630, 1, { p: 0 });
+    const { canvas, done } = await paint(1200, 630, 1, { p: 0 });
     const card = document.createElement('canvas');
     [card.width, card.height] = [1200, 630];
     const pen = card.getContext('2d')!;
