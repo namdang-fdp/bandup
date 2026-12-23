@@ -33,7 +33,7 @@ export const questionsOf = (section: PaperSection): Item[] =>
 export const countOf = (items: Item[]) =>
     items.reduce((sum, { numbers }) => sum + numbers.length, 0);
 
-export const isAnswered = (answer?: Answer) =>
+export const isAnswered = (answer?: Pick<Answer, 'choices' | 'text'>) =>
     !!answer && (answer.choices.length > 0 || answer.text.trim() !== '');
 
 export const countWords = (text: string) =>

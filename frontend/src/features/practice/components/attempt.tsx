@@ -5,7 +5,7 @@ import { ArrowLeft, Check, CloudOff, Flag, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
 import { StatusScreen } from '@/components/status-screen';
@@ -28,12 +28,16 @@ import {
     useAttempt,
     usePaper,
 } from '../hooks/use-attempts';
+import { useIsPast } from '../hooks/use-countdown';
 import { useRetake } from '../hooks/use-retake';
+import { useToast } from '../hooks/use-toast';
 import { countOf, isAnswered, questionsOf } from '../utils/questions';
 import { AnswerField } from './answer-field';
+import { AttemptClock } from './attempt-clock';
 import { PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar, type Look } from './question-bar';
 import { SubmitDialog } from './submit-dialog';
+import { TimeUpDialog } from './time-up-dialog';
 
 /** Taking a test, one part at a time. */
 export function Attempt({ id }: { id: string }) {
@@ -99,6 +103,9 @@ function Abandoned({ attempt }: { attempt: OpenAttempt }) {
 /** Some answers did not arrive, and the server only grades what it has. */
 class Unsent extends Error {}
 
+/** How long after the deadline the server still takes answers that were on their way. */
+const graceMs = 30_000;
+
 function Taking({
     attempt,
     paper,
@@ -114,6 +121,7 @@ function Taking({
     const message = useErrorMessage();
     const router = useRouter();
     const queries = useQueryClient();
+    const toast = useToast();
     const saving = useAnswers(attempt);
     const { answers, change } = saving;
 
@@ -142,15 +150,28 @@ function Taking({
         setTarget({ id });
     }
 
+    const { deadlineAt } = attempt;
+    const refusedAt =
+        deadlineAt && new Date(Date.parse(deadlineAt) + graceMs).toISOString();
+    const pastDeadline = useIsPast(deadlineAt);
+    const pastGrace = useIsPast(refusedAt);
+    const [openedLate] = useState(pastDeadline);
+    // The clock of the server decides, also when the one of this page runs behind.
+    const late = pastGrace || saving.state === 'expired';
+    const timeUp = pastDeadline || late;
+    const lost = late && saving.unsent.length > 0;
+
     const submit = useMutation({
         mutationFn: async () => {
-            if (!(await saving.flush())) throw new Unsent();
+            // Too late to send anything, so only what the server has can be submitted.
+            if (!late && !(await saving.flush())) throw new Unsent();
             return submitAttempt(attempt.id);
         },
         // Offline it has to say so, instead of waiting without a word.
         networkMode: 'always',
         onSuccess: (result) => {
             saving.clear();
+            if (timeUp && !openedLate && !lost) toast.success('timeUp');
             queries.setQueryData(resultKey(attempt.id), result);
             void queries.invalidateQueries({
                 queryKey: attemptKey(attempt.id),
@@ -161,6 +182,27 @@ function Taking({
         },
     });
     const busy = submit.isPending || submit.isSuccess;
+    const onTimeUp = useEffectEvent(() => {
+        // What did not arrive is the learner's to see first, and to copy.
+        if (!busy && !lost) submit.mutate();
+    });
+    const ending = timeUp && !openedLate;
+    const allSent = saving.unsent.length === 0;
+    useEffect(() => {
+        if (!ending) return;
+        onTimeUp();
+        const again = () => onTimeUp();
+        window.addEventListener('online', again);
+        return () => window.removeEventListener('online', again);
+        // Tried again as soon as the last answer has arrived.
+    }, [ending, allSent]);
+
+    const problem =
+        submit.error instanceof Unsent
+            ? t('unsent', { count: saving.unsent.length })
+            : submit.error
+              ? message(submit.error)
+              : undefined;
 
     const all = sections.flatMap(questionsOf);
     const looks = new Map<string, Look>(
@@ -207,16 +249,19 @@ function Taking({
                     </p>
                 </div>
                 <SaveState {...saving} />
+                {deadlineAt && <AttemptClock deadlineAt={deadlineAt} />}
                 <MorphButton
                     phase={busy ? 'busy' : 'idle'}
                     busyLabel={t('submitting')}
                     onClick={() => ask(true)}
                     className="shrink-0"
+                    aria-label={t(busy ? 'submitting' : 'submit')}
                 >
-                    {t('submit')}
+                    <span className="max-sm:hidden">{t('submit')}</span>
+                    <span className="sm:hidden">{t('submitShort')}</span>
                 </MorphButton>
             </header>
-            <Unsaved {...saving} />
+            {!timeUp && <Unsaved {...saving} />}
             <main
                 className="flex min-h-0 flex-1 flex-col"
                 onFocus={({ target }) => {
@@ -266,7 +311,7 @@ function Taking({
                                     question={item.question}
                                     value={answers.get(item.id)}
                                     labelledBy={labelledBy}
-                                    disabled={busy}
+                                    disabled={busy || timeUp}
                                     onChange={(patch) => change(item.id, patch)}
                                 />
                             )}
@@ -288,7 +333,7 @@ function Taking({
                     ` · ${t('ofAll', { done: done(all), total: countOf(all) })}`}
             </QuestionBar>
             <SubmitDialog
-                open={asking}
+                open={asking && !timeUp}
                 onOpenChange={(next) => {
                     submit.reset();
                     ask(next);
@@ -297,16 +342,23 @@ function Taking({
                 looks={looks}
                 flagged={flagged}
                 busy={busy}
-                error={
-                    submit.error instanceof Unsent
-                        ? t('unsent', { count: saving.unsent.length })
-                        : submit.error
-                          ? message(submit.error)
-                          : undefined
-                }
+                error={problem}
                 onOpen={openQuestion}
                 onConfirm={() => submit.mutate()}
             />
+            {timeUp && (
+                <TimeUpDialog
+                    attempt={attempt}
+                    sections={sections}
+                    answers={answers}
+                    unsent={saving.unsent}
+                    refusedAt={refusedAt}
+                    late={late}
+                    busy={busy}
+                    error={submit.error instanceof Unsent ? undefined : problem}
+                    onSubmit={() => submit.mutate()}
+                />
+            )}
         </div>
     );
 }

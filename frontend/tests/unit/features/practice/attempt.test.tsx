@@ -11,6 +11,8 @@ import { attempt, group, paper, question, saved, section } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/practice/api/attempts');
+const { toast } = vi.hoisted(() => ({ toast: { success: vi.fn() } }));
+vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 
 const t = messages.practice.attempt;
 const screen = setup();
@@ -273,4 +275,188 @@ it('counts both numbers of a question with two answers', async () => {
     await open();
     expect(text()).toContain('0/2 câu phần này');
     expect(number('Câu 21–22')).toBeTruthy();
+});
+
+/** Opens an attempt with this many seconds left. */
+const timed = (seconds: number, changes: Partial<api.Attempt> = {}) => {
+    const now = attempt({
+        deadlineAt: new Date(Date.now() + seconds * 1000).toISOString(),
+        ...changes,
+    });
+    vi.mocked(api.getAttempt).mockResolvedValue(now);
+    save.mockResolvedValue(now);
+    return now;
+};
+const clock = () => document.querySelector('[role=timer]');
+const offline = new ApiError(null, 'NETWORK');
+
+it('has no clock when the attempt has no limit', async () => {
+    await open();
+    expect(clock()).toBeNull();
+});
+
+it('shows the time left, and says it aloud twice only', async () => {
+    timed(3605);
+    await open();
+    expect(clock()!.textContent).toMatch(/^1:00:0\d$/);
+    expect(clock()!.closest('[aria-live=polite], [role=status]')).toBeNull();
+    const said = () =>
+        [...document.querySelectorAll('header [role=status]')]
+            .map((element) => element.textContent)
+            .join('');
+    const heard = new Set<string>();
+    for (let i = 0; i < 354; i++) {
+        await wait(10_000);
+        heard.add(said());
+    }
+    expect([...heard]).toEqual(['', 'Còn 5 phút']);
+    expect(said()).toBe('');
+    await wait(5500);
+    expect(said()).toBe('Còn 1 phút');
+    await wait(10_000);
+    expect(said()).toBe('');
+}, 20_000);
+
+it('does not warn about a moment that was over before it opened', async () => {
+    timed(180);
+    await open();
+    await wait(2000);
+    expect(text()).not.toContain('Còn 5 phút');
+    expect(text()).not.toContain('Còn 3 phút');
+});
+
+it('locks the paper, sends the rest and submits once when time is up', async () => {
+    timed(5);
+    await open();
+    await wait(4000);
+    await click(radio('l-1', 0));
+    await click(t.submit);
+    const order: string[] = [];
+    const now = await save('', []);
+    const result = await submit('');
+    save.mockReset().mockImplementation(async () => (order.push('save'), now));
+    let done = () => {};
+    submit.mockReset().mockImplementation(() => {
+        order.push('submit');
+        return new Promise((resolve) => (done = () => resolve(result)));
+    });
+    await wait(1500);
+    expect(order).toEqual(['save', 'submit']);
+    expect(dialog()!.textContent).toContain(t.timeUp);
+    expect(document.querySelectorAll('[role=alertdialog]')).toHaveLength(1);
+    expect((radio('l-1', 1) as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => done());
+    await wait(5000);
+    expect(order).toEqual(['save', 'submit']);
+    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+    expect(toast.success).toHaveBeenCalledWith(
+        messages.practice.toast.timeUp.title,
+        messages.practice.toast.timeUp.text,
+    );
+    expect(localStorage.length).toBe(0);
+});
+
+it('does not submit twice when time runs out while it is submitting', async () => {
+    timed(3);
+    await open();
+    submit.mockImplementation(() => new Promise(() => {}));
+    await click(await confirm());
+    await wait(4000);
+    expect(submit).toHaveBeenCalledTimes(1);
+});
+
+it('waits for the network when time is up, then sends and submits', async () => {
+    const now = timed(3);
+    await open();
+    save.mockRejectedValue(offline);
+    await click(radio('l-1', 0));
+    await wait(4000);
+    expect(submit).not.toHaveBeenCalled();
+    expect(dialog()!.textContent).toContain('Còn 1 câu chưa gửi được');
+    save.mockResolvedValue(now);
+    await act(async () => window.dispatchEvent(new Event('online')));
+    await settle();
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(localStorage.length).toBe(0);
+});
+
+it('submits by itself when a later try to send gets through', async () => {
+    const now = timed(3);
+    await open();
+    save.mockRejectedValue(offline);
+    await click(radio('l-1', 0));
+    await wait(4000);
+    save.mockResolvedValue(now);
+    await wait(16_000);
+    expect(submit).toHaveBeenCalledTimes(1);
+});
+
+it('says what did not arrive in time, and submits the rest when told to', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', {
+        ...navigator,
+        userAgent: navigator.userAgent,
+        clipboard: { writeText },
+    });
+    timed(5);
+    await open('/attempts/a-1?part=WRITING_TASK_1');
+    save.mockRejectedValue(offline);
+    await write(document.querySelector('textarea')!, 'Dear Lan');
+    await click('Nghe · Phần 1');
+    await click(radio('l-2', 0));
+    await wait(5000);
+    expect(submit).not.toHaveBeenCalled();
+    await wait(31_000);
+    expect(submit).not.toHaveBeenCalled();
+    expect(dialog()!.textContent).toContain('2 câu không gửi kịp');
+    expect(dialog()!.textContent).toContain('Nghe · Phần 1: câu 2');
+    await click(t.copy);
+    expect(writeText).toHaveBeenCalledWith('Dear Lan');
+    save.mockClear();
+    await click(t.submitSaved);
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(save).not.toHaveBeenCalled();
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+});
+
+it('believes the server when that says time is up', async () => {
+    timed(600);
+    await open();
+    save.mockRejectedValue(new ApiError(409, 'ATTEMPT_EXPIRED'));
+    await click(radio('l-1', 0));
+    await wait(1500);
+    expect(dialog()!.textContent).toContain('1 câu không gửi kịp');
+    expect(submit).not.toHaveBeenCalled();
+});
+
+it('leaves submitting to the learner when time was up before it opened', async () => {
+    const now = timed(-600);
+    now.sections[0].answers = [saved('l-1', { choices: ['A'] })];
+    await open();
+    await wait(5000);
+    expect(submit).not.toHaveBeenCalled();
+    expect(dialog()!.textContent).toContain('Bài đã lưu 1/5 câu');
+    await click(
+        [...dialog()!.querySelectorAll('button')].find(
+            (b) => b.textContent === t.submit,
+        )!,
+    );
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(toast.success).not.toHaveBeenCalled();
+});
+
+it('keeps the button when submitting at the end fails', async () => {
+    timed(2);
+    submit.mockRejectedValueOnce(new ApiError(503, 'UNAVAILABLE'));
+    await open();
+    await wait(3000);
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(dialog()!.querySelector('[role=alert]')).not.toBeNull();
+    await click(
+        [...dialog()!.querySelectorAll('button')].find(
+            (b) => b.textContent === t.submit,
+        )!,
+    );
+    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
 });

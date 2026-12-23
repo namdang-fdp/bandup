@@ -1055,7 +1055,26 @@
             "abandonedText": "Lượt này không có điểm. Bạn có thể làm lại đúng các phần đó trong một lượt mới.",
             "again": "Làm lại",
             "audio": "Audio",
-            "write": "Bài viết của bạn"
+            "write": "Bài viết của bạn",
+            "submitShort": "Nộp",
+            "timeLeft": "Thời gian còn lại",
+            "minutesLeft": "Còn {minutes} phút",
+            "timeUp": "Hết giờ làm bài",
+            "timeUpBusy": "Mình đang gửi nốt câu trả lời và nộp bài cho bạn.",
+            "timeUpTrying": "Còn {count} câu chưa gửi được. Mình đang thử lại, gửi kịp trong {seconds} giây nữa thì vẫn được tính.",
+            "timeUpLost": "{count} câu không gửi kịp nên không được tính. Bài chỉ chấm những câu trả lời đã lưu.",
+            "timeUpStored": "Bài đã lưu {done}/{total} câu. Bạn nộp bài để xem kết quả.",
+            "lostOf": "{part}: câu {questions}",
+            "submitSaved": "Nộp phần đã lưu",
+            "copy": "Sao chép bài viết",
+            "copied": "Đã sao chép",
+            "later": "Để sau"
+        },
+        "toast": {
+            "timeUp": {
+                "title": "Hết giờ, bài đã được nộp",
+                "text": "Các câu trả lời của bạn đều đã được gửi."
+            }
         }
     }
 }

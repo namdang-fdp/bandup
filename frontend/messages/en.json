@@ -1055,7 +1055,26 @@
             "abandonedText": "It has no score. You can take the same parts again in a new attempt.",
             "again": "Take it again",
             "audio": "Audio",
-            "write": "Your answer"
+            "write": "Your answer",
+            "submitShort": "Submit",
+            "timeLeft": "Time left",
+            "minutesLeft": "{minutes, plural, one {# minute left} other {# minutes left}}",
+            "timeUp": "Time is up",
+            "timeUpBusy": "I am sending your last answers and submitting the test for you.",
+            "timeUpTrying": "{count, plural, one {# answer has} other {# answers have}} not been sent yet. I am trying again, and what arrives in the next {seconds} seconds still counts.",
+            "timeUpLost": "{count, plural, one {# answer did} other {# answers did}} not arrive in time and will not count. Only saved answers are marked.",
+            "timeUpStored": "{done} of {total} questions are saved. Submit to see your result.",
+            "lostOf": "{part}: {questions}",
+            "submitSaved": "Submit what is saved",
+            "copy": "Copy your text",
+            "copied": "Copied",
+            "later": "Later"
+        },
+        "toast": {
+            "timeUp": {
+                "title": "Time is up, test submitted",
+                "text": "All your answers have been sent."
+            }
         }
     }
 }
