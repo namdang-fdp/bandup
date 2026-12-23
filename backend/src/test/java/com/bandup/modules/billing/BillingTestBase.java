@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import com.bandup.ApiClient;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
+import com.bandup.infrastructure.payment.PayOsServer;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,6 +33,8 @@ import java.util.function.IntFunction;
 /** One application and one database for all billing tests; every test starts without customers. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 abstract class BillingTestBase {
+    static final PayOsServer PAYOS = new PayOsServer();
+
     @Value("${local.server.port}")
     int port;
 
@@ -42,18 +45,27 @@ abstract class BillingTestBase {
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) throws Exception {
         PostgresTestBase.registerFresh(registry, "billing");
+        registry.add("bandup.payos.client-id", () -> "client");
+        registry.add("bandup.payos.api-key", () -> "api-secret");
+        registry.add("bandup.payos.checksum-key", () -> PayOsServer.KEY);
+        registry.add("bandup.payos.base-url", PAYOS::url);
+        // Tests start the job themselves.
+        registry.add("bandup.billing.reconcile-interval", () -> "P1D");
     }
 
     /** Cookies look like "name", "name.nomfa" or "name.old"; the name is the Better Auth id. */
     @BeforeEach
     void reset() {
+        PAYOS.reset();
         for (String table :
                 List.of(
                         "feature_hold",
                         "feature_usage",
                         "free_ai_claim",
                         "free_ai_day",
-                        "subscription")) jdbc.update("DELETE FROM billing." + table);
+                        "subscription",
+                        "payment_webhook_event",
+                        "payment_order")) jdbc.update("DELETE FROM billing." + table);
         jdbc.update("UPDATE billing.plan SET is_active = period = 'MONTH'");
         jdbc.update("DELETE FROM identity.user_role");
         jdbc.update("DELETE FROM identity.app_user");
@@ -124,6 +136,24 @@ abstract class BillingTestBase {
                 status,
                 plan);
         return id;
+    }
+
+    long code(UUID order) {
+        return jdbc.queryForObject(
+                "SELECT order_code FROM billing.payment_order WHERE id = ?", Long.class, order);
+    }
+
+    String status(UUID order) {
+        return jdbc.queryForObject(
+                "SELECT status FROM billing.payment_order WHERE id = ?", String.class, order);
+    }
+
+    /** Months between start and end of the only running plan. */
+    int months(UUID user) {
+        return jdbc.queryForObject(
+                "SELECT round(extract(epoch FROM ends_at - starts_at) / 2629800) FROM billing.subscription WHERE user_id = ? AND status = 'ACTIVE'",
+                Integer.class,
+                user);
     }
 
     void use(UUID user, String feature, int times) {

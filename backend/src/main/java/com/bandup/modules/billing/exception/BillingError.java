@@ -8,6 +8,11 @@ import org.springframework.http.HttpStatus;
 
 @RequiredArgsConstructor
 public enum BillingError implements ErrorCode {
+    PLAN_NOT_FOR_SALE(HttpStatus.CONFLICT, "This plan is not on sale"),
+    PLAN_NOT_NEEDED(HttpStatus.CONFLICT, "The current plan never ends"),
+    PLAN_DOWNGRADE(HttpStatus.CONFLICT, "A better plan is still running"),
+    PAYMENT_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Payment unavailable"),
+    INVALID_SIGNATURE(HttpStatus.BAD_REQUEST, "Invalid signature"),
     FEATURE_LOCKED(HttpStatus.FORBIDDEN, "The current plan does not include this feature"),
     QUOTA_EXCEEDED(HttpStatus.CONFLICT, "No uses left in this period"),
     GOOGLE_REQUIRED(HttpStatus.CONFLICT, "Link a Google account first"),

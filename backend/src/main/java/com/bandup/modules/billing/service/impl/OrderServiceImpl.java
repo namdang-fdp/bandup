@@ -1,0 +1,154 @@
+package com.bandup.modules.billing.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.payment.PayOsAdapter;
+import com.bandup.infrastructure.payment.PayOsUnavailableException;
+import com.bandup.infrastructure.ratelimit.RateLimit;
+import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.billing.dto.response.OrderResponse;
+import com.bandup.modules.billing.entity.PaymentOrder;
+import com.bandup.modules.billing.entity.Plan;
+import com.bandup.modules.billing.entity.Subscription;
+import com.bandup.modules.billing.enumType.OrderStatus;
+import com.bandup.modules.billing.exception.BillingError;
+import com.bandup.modules.billing.mapper.OrderMapper;
+import com.bandup.modules.billing.repository.PaymentOrderRepository;
+import com.bandup.modules.billing.repository.PlanRepository;
+import com.bandup.modules.billing.service.OrderService;
+import com.bandup.modules.billing.service.SubscriptionService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class OrderServiceImpl implements OrderService {
+    private static final RateLimit LIMIT = new RateLimit("billing-order", 5, 30);
+    private static final Duration TIME_TO_PAY = Duration.ofMinutes(15);
+
+    /** The largest number that JavaScript, and so payOS, keeps exact. */
+    private static final long MAX_ORDER_CODE = (1L << 53) - 1;
+
+    PaymentOrderRepository orders;
+    PlanRepository plans;
+    SubscriptionService subscriptions;
+    PayOsAdapter payOs;
+    RateLimiter limiter;
+    OrderMapper mapper;
+    TransactionTemplate transaction;
+
+    // Not @Transactional: the HTTP call must not hold a DB connection. The order is saved first, so
+    // a payment can never arrive for an order we do not know.
+    @Override
+    public OrderResponse create(UUID userId, String planCode) {
+        if (!payOs.configured()) throw new ApiException(BillingError.PAYMENT_UNAVAILABLE, null);
+        var plan =
+                plans.findByCode(planCode)
+                        .filter(Plan::isOnSale)
+                        .orElseThrow(() -> new ApiException(BillingError.PLAN_NOT_FOR_SALE, null));
+        subscriptions
+                .current(userId)
+                .map(Subscription::getPlan)
+                .ifPresent(current -> {
+                    if (current.isLifetime())
+                        throw new ApiException(BillingError.PLAN_NOT_NEEDED, null);
+                    if (current.getPriceVnd() > plan.getPriceVnd())
+                        throw new ApiException(BillingError.PLAN_DOWNGRADE, null);
+                });
+        var open =
+                orders
+                        .findFirstByUserIdAndPlanIdAndAmountVndAndStatusAndCheckoutUrlNotNullAndExpiresAtAfterOrderByIdDesc(
+                                userId,
+                                plan.getId(),
+                                plan.getPriceVnd(),
+                                OrderStatus.PENDING,
+                                Instant.now());
+        if (open.isPresent()) return mapper.toResponse(open.get());
+        limiter.check(LIMIT, userId);
+
+        var draft = new PaymentOrder();
+        draft.setUserId(userId);
+        draft.setPlan(plan);
+        draft.setOrderCode(ThreadLocalRandom.current().nextLong(1, MAX_ORDER_CODE + 1));
+        draft.setAmountVnd(plan.getPriceVnd());
+        draft.setExpiresAt(Instant.now().plus(TIME_TO_PAY));
+        var order = orders.save(draft);
+        String url;
+        try {
+            url =
+                    payOs.createLink(
+                            order.getOrderCode(),
+                            order.getAmountVnd(),
+                            order.getExpiresAt(),
+                            "/account/plan/orders/" + order.getId());
+        } catch (PayOsUnavailableException e) {
+            log.warn("No payment link for order {}: {}", order.getId(), e.getMessage());
+            close(order.getId(), OrderStatus.FAILED);
+            throw new ApiException(BillingError.PAYMENT_UNAVAILABLE, null);
+        }
+        transaction.executeWithoutResult(
+                status -> orders.findLockedById(order.getId()).orElseThrow().setCheckoutUrl(url));
+        return get(userId, order.getId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> list(UUID userId, int page, int size) {
+        return orders.findByUserIdOrderByIdDesc(userId, PageRequest.of(page, size))
+                .map(mapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderResponse get(UUID userId, UUID orderId) {
+        return orders.findByIdAndUserId(orderId, userId)
+                .map(mapper::toResponse)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    public void settle(UUID orderId) {
+        try {
+            transaction.executeWithoutResult(status -> settleOnce(orderId));
+        } catch (DataIntegrityViolationException e) {
+            // Another order of this buyer started a plan at the same moment. It is committed now,
+            // so this one adds its time to it.
+            transaction.executeWithoutResult(status -> settleOnce(orderId));
+        }
+    }
+
+    private void settleOnce(UUID orderId) {
+        var order = orders.findLockedById(orderId).orElseThrow();
+        if (order.getStatus() == OrderStatus.PAID || order.getStatus() == OrderStatus.REFUNDED)
+            return;
+        order.setStatus(OrderStatus.PAID);
+        order.setPaidAt(Instant.now());
+        subscriptions.pay(order);
+        log.info("Order {} was paid", orderId);
+    }
+
+    @Override
+    public void close(UUID orderId, OrderStatus status) {
+        transaction.executeWithoutResult(tx -> {
+            var order = orders.findLockedById(orderId).orElseThrow();
+            if (order.getStatus() == OrderStatus.PENDING) order.setStatus(status);
+        });
+    }
+}

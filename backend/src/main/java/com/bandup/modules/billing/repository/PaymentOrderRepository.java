@@ -1,9 +1,40 @@
 package com.bandup.modules.billing.repository;
 
 import com.bandup.modules.billing.entity.PaymentOrder;
+import com.bandup.modules.billing.enumType.OrderStatus;
 
+import jakarta.persistence.LockModeType;
+
+import org.springframework.data.domain.Limit;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID> {}
+public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID> {
+    @EntityGraph(attributePaths = "plan")
+    Optional<PaymentOrder> findByIdAndUserId(UUID id, UUID userId);
+
+    @EntityGraph(attributePaths = "plan")
+    Page<PaymentOrder> findByUserIdOrderByIdDesc(UUID userId, Pageable page);
+
+    /** An order the buyer can still pay, so asking twice does not make two. */
+    @EntityGraph(attributePaths = "plan")
+    Optional<PaymentOrder>
+            findFirstByUserIdAndPlanIdAndAmountVndAndStatusAndCheckoutUrlNotNullAndExpiresAtAfterOrderByIdDesc(
+                    UUID userId, UUID planId, long amountVnd, OrderStatus status, Instant now);
+
+    Optional<PaymentOrder> findByOrderCode(long orderCode);
+
+    List<PaymentOrder> findByStatusAndCreatedAtBeforeOrderByCreatedAt(
+            OrderStatus status, Instant before, Limit limit);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<PaymentOrder> findLockedById(UUID id);
+}
