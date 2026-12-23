@@ -42,3 +42,18 @@ BAND-49 · 2026-12-23 · Chỗ lệch với design và lý do nằm trong [spec 
 | Đề của tôi | [list.png](evidence/band-49/list.png) |
 | Soạn đề | [1440 px](evidence/band-49/editor.png), [360 px](evidence/band-49/editor-phone.png) |
 | Duyệt đề | [review.png](evidence/band-49/review.png) |
+
+## Màn hình BAND-52
+
+BAND-52 · 2026-12-24 · Chỗ lệch với design và lý do nằm trong [spec BAND-52](../docs/superpowers/specs/2026-12-24-band-52-exam-screens-design.md).
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Luyện đề | [practice.png](evidence/band-52/practice.png) |
+| Chọn phần | [start.png](evidence/band-52/start.png) |
+| Làm bài Đọc | [1440 px](evidence/band-52/attempt.png), [360 px](evidence/band-52/attempt-phone.png) |
+| Làm bài Nghe | [360 px](evidence/band-52/listening-phone.png) |
+| Làm bài Viết | [writing.png](evidence/band-52/writing.png) |
+| Kết quả | [result.png](evidence/band-52/result.png) |
+| Xem lại | [review.png](evidence/band-52/review.png) |
+| Lịch sử làm bài | [1440 px](evidence/band-52/history.png), [360 px](evidence/band-52/history-phone.png) |

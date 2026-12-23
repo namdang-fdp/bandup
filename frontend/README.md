@@ -39,6 +39,8 @@ Create a folder when it gets its first file.
 | `src/features/<domain>/` | Product code: `api/`, `components/`, `hooks/`, `schemas/`, `utils/`                        |
 | `src/components/ui/`     | shadcn primitives                                                                          |
 | `src/components/`        | Shared UI that knows no feature                                                            |
+| `src/components/exam/`   | What writing, reviewing and taking a test share: names of parts, audio, pictures           |
+| `src/lib/exam/`          | How each exam is built: parts, question types, choices                                     |
 | `src/lib/api/`           | The Axios clients for Spring and auth, `ApiError` and the generated types                  |
 | `src/i18n/`, `messages/` | Locale cookie and the Vietnamese and English text                                          |
 | `src/lib/auth/`          | Server helper that tells whether the browser holds a session cookie                        |
@@ -60,7 +62,7 @@ Create a folder when it gets its first file.
 - Motion: `enter` and `shake` in `globals.css`, `motion/react` where parts come and
   go, `MorphButton` for a button that reports progress. All respect reduced motion.
 - An action that succeeds and leaves no other trace on screen confirms itself with a
-  toast: a title and one line from Bu, in `identity.toast` and shown by `hooks/use-toast.ts`.
+  toast: a title and one line from Bu, in the `toast` messages of the feature and shown by its `hooks/use-toast.ts`.
   Errors of a form stay in the form.
 - `app/not-found.tsx`, `error.tsx` and `global-error.tsx` cover every route. `StatusScreen` draws
   them, `ErrorScreen` adds the retry, which loads the data again before it draws the page.
@@ -155,7 +157,7 @@ http://localhost:3000/alley.
 `features/content/` has the author's pages (`/my/tests`) and the reviewers' (`/admin/tests`).
 
 - The rules of an exam live in Spring (`ExamPolicy`). The editor shows the `problems` that every
-  save answers with and does not check them itself. `utils/exam-structure.ts` only knows what a
+  save answers with and does not check them itself. `lib/exam/exam-structure.ts` only knows what a
   new test looks like; `backend/src/test/resources/exam-skeletons.json` is tested on both sides.
 - `hooks/use-autosave.ts` saves 2 seconds after the last change, one request at a time. Each save
   sends the `editVersion` it started from. `TEST_CHANGED` stops it until the author picks a version.
@@ -163,6 +165,28 @@ http://localhost:3000/alley.
   touching the texts, so the caret stays where it is.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
+
+## Taking a test
+
+`features/practice/` has the list of tests (`/practice`), a test and its parts (`/practice/[testId]`),
+the attempt (`/attempts/[id]`), its result and review, and the history (`/attempts`). The attempt and
+the review have no sidebar, so they live outside `(menu)`.
+
+- `hooks/use-answers.ts` keeps every answer. A change goes to `localStorage` first and to Spring a
+  second later, and leaves the browser once Spring has it. What the page shows is the server's copy
+  with the unsent answers on top. Tabs take turns to send (Web Locks); the last answer to a question wins.
+- `utils/pending-answers.ts` is the only place that touches those keys. They hold the user id: whoever
+  signs in next on the same computer neither sees nor sends them.
+- The clock counts to `deadlineAt` with the server's time, from the `Date` header. At zero the page locks,
+  sends what is left and submits. Spring takes answers for 30 more seconds; after that the page
+  says which ones do not count and waits for the learner.
+- The attempt page must never call `GET /attempts/{id}/result`. Correct answers, explanations and
+  transcripts reach the browser only after submitting.
+- Links to recordings and pictures expire after an hour. `components/exam/use-renewed-media.ts` asks for
+  the paper again and the player goes on from the same second.
+- A scaled score is always shown as an estimate, and only when a whole skill was taken. Writing is
+  kept but not graded.
+- Tests to try it with are in [docs/samples/band-52](../docs/samples/band-52/README.md).
 
 ## Calling the API
 
