@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
@@ -28,8 +29,11 @@ const components: Components = {
 const safeUrl = (url: string) =>
     /^(https?:\/\/|mailto:)/i.test(url) ? url : undefined;
 
-/** Text written by any user: HTML shows as text, links open apart, images do not load. */
-export function Markdown({
+/**
+ * Text written by any user: HTML shows as text, links open apart, images do not load.
+ * Remembered, because a test page draws all its text again with every letter that is typed.
+ */
+export const Markdown = memo(function Markdown({
     children,
     className,
 }: {
@@ -52,4 +56,4 @@ export function Markdown({
             </ReactMarkdown>
         </div>
     );
-}
+});
