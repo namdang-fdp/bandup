@@ -73,7 +73,17 @@ const checks: Check[] = [
         contains: [vi.town.title, 'content="noindex, nofollow"'],
         excludes: threeChunks,
     },
-    { path: '/does-not-exist', status: 404 },
+    {
+        path: '/does-not-exist',
+        status: 404,
+        contains: [vi.status.notFoundTitle, '/bu-wow.svg'],
+    },
+    {
+        path: '/does-not-exist',
+        status: 404,
+        locale: 'en',
+        contains: [en.status.home],
+    },
 ];
 
 async function freePort() {
