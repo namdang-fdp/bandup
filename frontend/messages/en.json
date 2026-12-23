@@ -167,7 +167,12 @@
         "STORAGE_UNAVAILABLE": "File storage is temporarily unavailable. Please try again later.",
         "INTERNAL_ERROR": "The system ran into a problem. Please try again later.",
         "INVALID_PROFILE": "Some profile details are not valid.",
-        "OWN_ROLE_CHANGE": "You cannot change your own role."
+        "OWN_ROLE_CHANGE": "You cannot change your own role.",
+        "INVALID_CODE": "That code is wrong or already used. Wait for a new one and try again.",
+        "OWN_ACCOUNT": "You cannot do this to your own account.",
+        "TARGET_IS_ADMIN": "This person is an administrator. Revoke that role first.",
+        "EMAIL_MISMATCH": "This is not the email of the user you chose.",
+        "NO_TWO_FACTOR": "This person has not turned on two-step verification."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -442,7 +447,6 @@
         "deleted": "Deleted",
         "suspended": "Suspended",
         "you": "You",
-        "edit": "Edit",
         "previousPage": "Previous page",
         "nextPage": "Next page",
         "editRoles": "Edit roles",
@@ -455,6 +459,32 @@
         "setUpAgainText": "An administrator removed your old two-step verification. Set it up again with an authenticator app to open your account.",
         "setUpNow": "Set up now",
         "setUpExpired": "This sign-in is more than 5 minutes old. Sign in again to continue.",
+        "theirEmail": "This person’s email",
+        "reason": "Reason",
+        "yourCodeHint": "Use your own code. The one you signed in with does not work again, so wait for the next.",
+        "reasons": {
+            "SECURITY": "Security",
+            "POLICY": "Broke the rules",
+            "OWNER_REQUEST": "The user asked"
+        },
+        "securityActions": {
+            "LOCK": {
+                "title": "Lock account",
+                "text": "This person is signed out on every device and cannot sign in until you unlock the account."
+            },
+            "UNLOCK": {
+                "title": "Unlock account",
+                "text": "This person can sign in again. Old sessions are not restored."
+            },
+            "REVOKE_SESSIONS": {
+                "title": "Sign out every device",
+                "text": "This person has to sign in again on every device."
+            },
+            "RESET_TWO_FACTOR": {
+                "title": "Reset two-step verification",
+                "text": "The old codes and backup codes stop working. This person must set it up again at the next sign-in. Make sure it was really them who asked."
+            }
+        },
         "toast": {
             "signedIn": {
                 "title": "You’re signed in",
@@ -511,6 +541,22 @@
             "roleRevoked": {
                 "title": "Role removed",
                 "text": "{user} no longer has the {role} role."
+            },
+            "LOCK": {
+                "title": "Account locked",
+                "text": "{user} was signed out on every device."
+            },
+            "UNLOCK": {
+                "title": "Account unlocked",
+                "text": "{user} can sign in again."
+            },
+            "REVOKE_SESSIONS": {
+                "title": "Signed out on every device",
+                "text": "{user} has to sign in again."
+            },
+            "RESET_TWO_FACTOR": {
+                "title": "Two-step verification reset",
+                "text": "{user} will set it up at the next sign-in."
             }
         }
     }

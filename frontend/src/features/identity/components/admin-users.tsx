@@ -1,7 +1,7 @@
 'use client';
 
 import { Peek } from '@doan-labs/peek';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +14,13 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Label } from '@/components/ui/label';
 import { MorphButton } from '@/components/ui/morph-button';
 import {
@@ -33,14 +40,25 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import type { Member, Role } from '../api/admin';
+import type { Member, Role, SecurityAction } from '../api/admin';
 import { useAccount } from '../hooks/use-account';
 import { useChangeRole, useUsers } from '../hooks/use-admin';
 import { useToast } from '../hooks/use-toast';
+import { AdminSecurityDialog } from './admin-security-dialog';
 import { FormError } from './form-fields';
 import { Workspace } from './workspace';
 
 const pageSize = 20;
+
+/** Nothing for a deleted account, or for an administrator until that role is revoked. */
+function securityActions({ status, roles }: Member): SecurityAction[] {
+    if (status === 'DELETED' || roles.includes('ADMIN')) return [];
+    return [
+        status === 'SUSPENDED' ? 'UNLOCK' : 'LOCK',
+        'REVOKE_SESSIONS',
+        'RESET_TWO_FACTOR',
+    ];
+}
 
 export function AdminUsers() {
     const t = useTranslations('identity');
@@ -54,6 +72,10 @@ export function AdminUsers() {
     const users = list.data?.data ?? [];
     const total = list.data?.meta.total ?? 0;
     const [selected, select] = useState<Member | null>(null);
+    const [security, secure] = useState<{
+        user: Member;
+        action: SecurityAction;
+    } | null>(null);
     const [role, pick] = useState<Role>('CONTENT_REVIEWER');
     const labels: Record<Role, string> = {
         USER: t('learner'),
@@ -160,18 +182,51 @@ export function AdminUsers() {
                                         {user.id === session.id ? (
                                             t('you')
                                         ) : (
-                                            <Button
-                                                variant="link"
-                                                className="px-0"
-                                                aria-label={`${t('editRoles')}: ${user.displayName}`}
-                                                onClick={() => {
-                                                    pick('CONTENT_REVIEWER');
-                                                    change.reset();
-                                                    select(user);
-                                                }}
-                                            >
-                                                {t('edit')}
-                                            </Button>
+                                            <DropdownMenu>
+                                                <DropdownMenuTrigger asChild>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        aria-label={`${t('actions')}: ${user.displayName}`}
+                                                    >
+                                                        <Ellipsis />
+                                                    </Button>
+                                                </DropdownMenuTrigger>
+                                                <DropdownMenuContent align="end">
+                                                    <DropdownMenuItem
+                                                        onSelect={() => {
+                                                            pick(
+                                                                'CONTENT_REVIEWER',
+                                                            );
+                                                            change.reset();
+                                                            select(user);
+                                                        }}
+                                                    >
+                                                        {t('editRoles')}
+                                                    </DropdownMenuItem>
+                                                    {securityActions(user)
+                                                        .length > 0 && (
+                                                        <DropdownMenuSeparator />
+                                                    )}
+                                                    {securityActions(user).map(
+                                                        (action) => (
+                                                            <DropdownMenuItem
+                                                                key={action}
+                                                                onSelect={() =>
+                                                                    secure({
+                                                                        user,
+                                                                        action,
+                                                                    })
+                                                                }
+                                                            >
+                                                                {t(
+                                                                    `securityActions.${action}.title`,
+                                                                )}
+                                                            </DropdownMenuItem>
+                                                        ),
+                                                    )}
+                                                </DropdownMenuContent>
+                                            </DropdownMenu>
                                         )}
                                     </TableCell>
                                 </TableRow>
@@ -248,6 +303,24 @@ export function AdminUsers() {
                         {revokes ? t('revokeRole') : t('grantRole')} ·{' '}
                         {labels[role]}
                     </MorphButton>
+                </DialogContent>
+            </Dialog>
+            <Dialog
+                open={!!security}
+                onOpenChange={(open) => !open && secure(null)}
+            >
+                <DialogContent closeLabel={t('close')}>
+                    {security && (
+                        <AdminSecurityDialog
+                            {...security}
+                            onDone={() => {
+                                toast.success(security.action, {
+                                    user: security.user.displayName,
+                                });
+                                secure(null);
+                            }}
+                        />
+                    )}
                 </DialogContent>
             </Dialog>
         </Workspace>

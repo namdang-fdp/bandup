@@ -167,7 +167,12 @@
         "STORAGE_UNAVAILABLE": "Kho lưu trữ tệp đang gián đoạn. Vui lòng thử lại sau.",
         "INTERNAL_ERROR": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",
         "INVALID_PROFILE": "Thông tin hồ sơ không hợp lệ.",
-        "OWN_ROLE_CHANGE": "Bạn không thể tự đổi vai trò của mình."
+        "OWN_ROLE_CHANGE": "Bạn không thể tự đổi vai trò của mình.",
+        "INVALID_CODE": "Mã chưa đúng hoặc đã dùng rồi. Đợi mã mới rồi thử lại nhé.",
+        "OWN_ACCOUNT": "Bạn không thể tự làm việc này với tài khoản của mình.",
+        "TARGET_IS_ADMIN": "Người này đang là quản trị viên. Hãy gỡ vai trò đó trước.",
+        "EMAIL_MISMATCH": "Email này không phải của người dùng đã chọn.",
+        "NO_TWO_FACTOR": "Người này chưa bật xác thực hai bước."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -442,7 +447,6 @@
         "deleted": "Đã xoá",
         "suspended": "Tạm khoá",
         "you": "Bạn",
-        "edit": "Sửa",
         "previousPage": "Trang trước",
         "nextPage": "Trang sau",
         "editRoles": "Sửa vai trò",
@@ -455,6 +459,32 @@
         "setUpAgainText": "Người quản trị đã gỡ xác thực hai bước cũ. Bạn cài lại bằng ứng dụng xác thực để vào tài khoản nhé.",
         "setUpNow": "Cài đặt ngay",
         "setUpExpired": "Lần đăng nhập này đã quá 5 phút. Bạn đăng nhập lại rồi cài tiếp nhé.",
+        "theirEmail": "Email của người này",
+        "reason": "Lý do",
+        "yourCodeHint": "Dùng mã của chính bạn. Mã vừa dùng để đăng nhập không dùng lại được, hãy đợi mã kế tiếp.",
+        "reasons": {
+            "SECURITY": "Bảo mật",
+            "POLICY": "Vi phạm quy định",
+            "OWNER_REQUEST": "Người dùng yêu cầu"
+        },
+        "securityActions": {
+            "LOCK": {
+                "title": "Khoá tài khoản",
+                "text": "Người này bị đăng xuất khỏi mọi thiết bị và không đăng nhập được cho đến khi bạn mở khoá."
+            },
+            "UNLOCK": {
+                "title": "Mở khoá tài khoản",
+                "text": "Người này đăng nhập lại được. Các phiên cũ không được khôi phục."
+            },
+            "REVOKE_SESSIONS": {
+                "title": "Đăng xuất mọi thiết bị",
+                "text": "Người này phải đăng nhập lại trên mọi thiết bị."
+            },
+            "RESET_TWO_FACTOR": {
+                "title": "Đặt lại xác thực hai bước",
+                "text": "Mã cũ và mã dự phòng mất hiệu lực. Người này phải cài lại ở lần đăng nhập sau. Hãy chắc chắn đúng là họ nhờ bạn."
+            }
+        },
         "toast": {
             "signedIn": {
                 "title": "Đăng nhập thành công",
@@ -511,6 +541,22 @@
             "roleRevoked": {
                 "title": "Đã gỡ vai trò",
                 "text": "{user} không còn vai trò {role}."
+            },
+            "LOCK": {
+                "title": "Đã khoá tài khoản",
+                "text": "{user} đã bị đăng xuất khỏi mọi thiết bị."
+            },
+            "UNLOCK": {
+                "title": "Đã mở khoá tài khoản",
+                "text": "{user} đăng nhập lại được rồi."
+            },
+            "REVOKE_SESSIONS": {
+                "title": "Đã đăng xuất mọi thiết bị",
+                "text": "{user} cần đăng nhập lại."
+            },
+            "RESET_TWO_FACTOR": {
+                "title": "Đã đặt lại xác thực hai bước",
+                "text": "{user} sẽ cài lại ở lần đăng nhập sau."
             }
         }
     }

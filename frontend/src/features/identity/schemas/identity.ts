@@ -51,6 +51,13 @@ export const codeSchema = z.object({
     code: z.string().trim().min(6, { error: 'code' }),
 });
 
+/** An administrator's action: their own code and, for a reset, the user's address. */
+export const securityActionSchema = (needsEmail: boolean) =>
+    codeSchema.extend({
+        reason: z.enum(['SECURITY', 'LOST_FACTOR', 'POLICY', 'OWNER_REQUEST']),
+        email: needsEmail ? email : z.string(),
+    });
+
 export const levels = {
     VSTEP: ['B1', 'B2', 'C1'],
     IELTS: Array.from({ length: 17 }, (_, i) => (1 + i / 2).toFixed(1)),
