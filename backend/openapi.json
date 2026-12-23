@@ -5,11 +5,23 @@
     "version" : "v0"
   },
   "tags" : [ {
-    "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
-    "name" : "My tests"
-  }, {
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
+  }, {
+    "description" : "Write down the listening audio of a published test. Never part of a score.",
+    "name" : "Dictation"
+  }, {
+    "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
+    "name" : "Test review"
+  }, {
+    "description" : "Word decks. Only their owner sees them.",
+    "name" : "Decks"
+  }, {
+    "description" : "Published exam tests. Questions come with an attempt.",
+    "name" : "Tests"
+  }, {
+    "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
+    "name" : "My tests"
   }, {
     "description" : "Needs billing:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin billing"
@@ -20,23 +32,14 @@
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
   }, {
-    "description" : "Write down the listening audio of a published test. Never part of a score.",
-    "name" : "Dictation"
-  }, {
     "description" : "Plans, AI quotas and payments of the caller",
     "name" : "Billing"
   }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
   }, {
-    "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
-    "name" : "Test review"
-  }, {
     "description" : "Hand in your own tests and read what reviewers said. Needs content:write.",
     "name" : "Test submission"
-  }, {
-    "description" : "Published exam tests. Questions come with an attempt.",
-    "name" : "Tests"
   }, {
     "description" : "Create a draft from a JSON file. Needs content:write.",
     "name" : "Test import"
@@ -410,7 +413,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_5",
+        "operationId" : "list_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -520,7 +523,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1064,7 +1067,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_4",
+        "operationId" : "list_5",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -1429,7 +1432,7 @@
     "/api/v1/attempts" : {
       "get" : {
         "description" : "Newest first, open ones included. meta holds page, size, total.",
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1615,7 +1618,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2229,7 +2232,7 @@
     "/api/v1/billing/orders" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -2301,7 +2304,7 @@
       },
       "post" : {
         "description" : "Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2391,7 +2394,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_3",
+        "operationId" : "read_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -2535,6 +2538,381 @@
         },
         "summary" : "List plans on sale",
         "tags" : [ "Billing" ]
+      }
+    },
+    "/api/v1/decks" : {
+      "get" : {
+        "description" : "Newest first. meta holds page, size, total.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "description" : "Part of the title, in any case",
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page of decks"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid query, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List my decks",
+        "tags" : [ "Decks" ]
+      },
+      "post" : {
+        "description" : "Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateDeckRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "The new deck"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid body; nothing was saved"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_DECKS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Create a deck",
+        "tags" : [ "Decks" ]
+      }
+    },
+    "/api/v1/decks/{deckId}" : {
+      "delete" : {
+        "description" : "Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted; there is no data"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete my deck",
+        "tags" : [ "Decks" ]
+      },
+      "get" : {
+        "description" : "With all its cards.",
+        "operationId" : "read_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my deck",
+        "tags" : [ "Decks" ]
+      },
+      "put" : {
+        "description" : "Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateDeckRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid body"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Rename my deck",
+        "tags" : [ "Decks" ]
       }
     },
     "/api/v1/dictations/{testId}" : {
@@ -3886,7 +4264,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -3995,7 +4373,7 @@
     "/api/v1/tests/{testId}" : {
       "get" : {
         "description" : "Parts, times and question counts, never the questions. Replaced versions stay readable.",
-        "operationId" : "read_2",
+        "operationId" : "read_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -4203,6 +4581,21 @@
           }
         }
       },
+      "ApiResponseDeckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/DeckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseDictationCheckResponse" : {
         "type" : "object",
         "properties" : {
@@ -4273,6 +4666,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AttemptSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListDeckSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DeckSummaryResponse"
             }
           },
           "error" : {
@@ -4826,6 +5237,32 @@
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
       },
+      "CreateDeckRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/VocabItemRequest"
+            },
+            "maxItems" : 500,
+            "minItems" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "title" ]
+      },
       "CreateOrderRequest" : {
         "type" : "object",
         "properties" : {
@@ -4853,6 +5290,57 @@
           }
         },
         "required" : [ "contentType", "kind" ]
+      },
+      "DeckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "In the order they were added",
+            "items" : {
+              "$ref" : "#/components/schemas/VocabItemResponse"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "description", "id", "items", "title" ]
+      },
+      "DeckSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "description", "id", "itemCount", "title" ]
       },
       "DictationCheckResponse" : {
         "type" : "object",
@@ -6340,6 +6828,24 @@
         },
         "required" : [ "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
       },
+      "UpdateDeckRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "title" ]
+      },
       "UpdateProfileRequest" : {
         "type" : "object",
         "properties" : {
@@ -6433,6 +6939,95 @@
           }
         },
         "required" : [ "createdAt", "displayName", "id", "roles", "status" ]
+      },
+      "VocabItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "collocations" : {
+            "type" : "array",
+            "description" : "Phrases the word is often part of",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "exampleEn" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "exampleVi" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "ipa" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "meaningVi" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "partOfSpeech" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "term" : {
+            "type" : "string",
+            "description" : "The English word or phrase",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "meaningVi", "term" ]
+      },
+      "VocabItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "collocations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "exampleEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "exampleVi" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ipa" : {
+            "type" : [ "string", "null" ]
+          },
+          "meaningVi" : {
+            "type" : "string"
+          },
+          "partOfSpeech" : {
+            "type" : [ "string", "null" ]
+          },
+          "term" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "term" ]
       }
     }
   }

@@ -182,6 +182,7 @@
         "QUOTA_EXCEEDED": "Bạn đã dùng hết lượt của kỳ này.",
         "ATTEMPT_EXPIRED": "Đã hết giờ. Bạn vẫn nộp được những câu đã lưu.",
         "ATTEMPT_NOT_SUBMITTED": "Hãy nộp bài trước khi xem kết quả.",
+        "TOO_MANY_DECKS": "Bạn đã có 100 bộ thẻ. Xoá bớt một bộ rồi thử lại.",
         "TEST_INVALID": "Đề chưa đúng cấu trúc kỳ thi nên chưa thể xuất bản.",
         "STORAGE_UNAVAILABLE": "Kho lưu trữ tệp đang gián đoạn. Vui lòng thử lại sau.",
         "INTERNAL_ERROR": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",

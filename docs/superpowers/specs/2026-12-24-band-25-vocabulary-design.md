@@ -108,7 +108,7 @@ Mọi route cần đăng nhập. Ghi dữ liệu cần `Origin` và `X-XSRF-TOKE
 - `direction` là `EN_VI` hoặc `VI_EN`. `rating` dùng bốn mức có sẵn trong database: `AGAIN` là sai, `HARD`, `GOOD`, `EASY` là đúng. Màn hình trắc nghiệm chỉ gửi `AGAIN` hoặc `GOOD`.
 - Server tin kết quả trình duyệt gửi lên, vì người học thấy sẵn cả hai mặt thẻ và kết quả chỉ ảnh hưởng chính họ.
 - Một lô sai một mục thì cả lô không ghi gì.
-- Tạo bộ và thêm thẻ trả 201. Các route còn lại trả 200, xoá thì `data` là null.
+- Tạo bộ và thêm thẻ trả 201. Các route còn lại trả 200, xoá thì không có `data`.
 
 | Mã lỗi | HTTP | Khi nào |
 |---|---|---|

@@ -182,6 +182,7 @@
         "QUOTA_EXCEEDED": "You have used everything in this period.",
         "ATTEMPT_EXPIRED": "Time is up. You can still submit the answers saved so far.",
         "ATTEMPT_NOT_SUBMITTED": "Submit the attempt before reading its result.",
+        "TOO_MANY_DECKS": "You already have 100 decks. Delete one, then try again.",
         "TEST_INVALID": "This test does not match its exam's structure, so it cannot be published yet.",
         "STORAGE_UNAVAILABLE": "File storage is temporarily unavailable. Please try again later.",
         "INTERNAL_ERROR": "The system ran into a problem. Please try again later.",

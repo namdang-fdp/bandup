@@ -1,0 +1,15 @@
+meta {
+  name: List decks
+  type: http
+  seq: 63
+}
+
+get {
+  url: http://localhost:3000/api/v1/decks?query=&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Returns your own decks, newest first. query matches part of the title.
+}
