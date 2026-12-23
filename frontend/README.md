@@ -78,8 +78,9 @@ The words are ordinary HTML in `src/features/marketing/`; the hill is in
 - Computers with a mouse and a capable GPU get the live hill. Everyone else gets
   pictures of it from `public/landing/`. After changing the hill, take them again
   with `bun scripts/hill-stills` (needs Chrome) and commit them.
-- When a feature ships, set `ready` in `src/features/marketing/features.ts` and its
-  "coming soon" label goes away.
+- The page makes no promises. The bar at the top announces only something that already
+  works: when it ships, change `newest` in `components/news.tsx` and the `landing.news`
+  messages. Set `newest` to `null` to hide the bar.
 - The exam facts are in `components/exam.tsx` and the `landing.exam` messages. Check
   them against the ULIS format before changing them.
 
