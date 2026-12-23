@@ -91,6 +91,8 @@ house({ w: 4, floors: 1 }) // => { draw, boxes, circles, floors, uses }
 | Nền | Chỗ đi được và độ cao. **Ngoài nền là ngoài bản đồ**, kiểm tra "không lọt ra ngoài" dựa vào đây |
 | Chỗ dùng | Ghế (hướng ngồi, độ cao), cửa (dẫn đi đâu), chỗ đứng (tên người) |
 
+Món nhô ra khỏi mặt nhà được bao xa ở từng độ cao: xem [BAND-43, mục 3](2026-12-23-band-43-alley-details-design.md#đã-thử-trước-khi-viết).
+
 Các món ở task này: nền, nhà (có kiểu tiệm và ban công), tường, rào thấp, cổng, bậc thang, cột điện, giàn hoa, dây phơi, bàn kèm ghế, ghế đá, tấm bạt, xe đạp, giếng, cây, biển tên.
 
 ### Bản đồ

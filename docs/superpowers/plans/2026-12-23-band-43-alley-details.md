@@ -241,6 +241,8 @@ it('stays silent before the first gesture');        // note(0) khi chưa start()
 
 ## Phụ lục: vị trí
 
+Đây là vị trí dự kiến lúc lập kế hoạch. Vị trí thật nằm trong `maps/alley.ts`: vài món đã dời vì chắn cửa, bị quầy che hoặc treo vào khoảng không.
+
 Tên hằng số lấy từ `maps/alley.ts`. Dòng có dấu ✓ đã chạy qua test bản đồ của BAND-42 trong bản nháp. Dòng khác là vị trí dự kiến, chỉnh theo mắt và theo test.
 
 **Kiểu mặt tiền**, theo thứ tự nhà trong từng dãy:

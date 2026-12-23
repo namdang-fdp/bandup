@@ -1,6 +1,6 @@
 # BAND-43: Trang trí con hẻm
 
-**Owner đã duyệt Q1–Q3 theo đề xuất** · 2026-12-23 · [Kaneo BAND-43](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/najuy08k6882xatpzij9ptw7) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Hẻm khối trơn BAND-42](2026-12-23-band-42-town-kit-design.md) · [Kế hoạch triển khai](../plans/2026-12-23-band-43-alley-details.md)
+**Owner đã duyệt Q1–Q3 theo đề xuất, đi thử hai vòng và chốt (2026-12-23)** · 2026-12-23 · [Kaneo BAND-43](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/najuy08k6882xatpzij9ptw7) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Hẻm khối trơn BAND-42](2026-12-23-band-42-town-kit-design.md) · [Kế hoạch triển khai](../plans/2026-12-23-band-43-alley-details.md)
 
 ## Task này làm gì
 
@@ -144,6 +144,39 @@ Vị trí và số thứ tự ô nằm trong bản đồ, không gõ tay lần h
 
 Dừng ở đoạn 1 để góp ý về chất hình chỉ phải sửa một đoạn, không phải cả hẻm.
 
+## Kết quả
+
+Ngày 2026-12-23 owner đi hai vòng. Vòng 1 (đoạn 1): không sửa gì. Vòng 2 (cả hẻm): dời ghế trong sân sang bên để thân cây không chắn trước mặt, thêm vệt sáng giữa sân vào ban đêm. Đã làm cả hai.
+
+![Sáu chỗ trong hẻm, buổi trưa rồi buổi tối](2026-12-23-band-43-alley.jpg)
+
+Đo cùng ngày trên máy owner, bản build thật, Chrome, cửa sổ 1918x1012 (vẽ ở 2397x1265), ba lượt, xen kẽ với bản trước (hẻm khối trơn của BAND-42). Mỗi ô là thời gian GPU mỗi khung, tính bằng ms:
+
+| Chỗ đứng | Trưa, bản mới | Trưa, bản trước | Chiều tà, bản mới | Chiều tà, bản trước |
+|---|---|---|---|---|
+| Đầu hẻm | 4,8 / 5,8 / 8,2 | 4,2 / 4,8 / 6,9 | 5,7 / 8,0 / 6,8 | 4,2 / 4,3 / 6,7 |
+| Ngã ba | 7,7 / 8,2 / 7,5 | 4,9 / 7,1 / 7,1 | 5,5 / 8,2 / 7,5 | 4,4 / 6,2 / 6,9 |
+| Đoạn 3 | 5,7 / 9,7 / 8,9 | 5,3 / 8,4 / 7,5 | 5,9 / 8,6 / 7,0 | 5,2 / 6,2 / 7,4 |
+| Sân giếng | 6,8 / 8,6 / 7,2 | 6,2 / 8,2 / 8,2 | 5,5 / 9,1 / 8,0 | 5,0 / 6,2 / 7,9 |
+
+- **56–61 fps ở mọi lượt** (trần 60). Bản mới nặng hơn khoảng 1 ms mỗi khung. Lượt sau chậm hơn lượt đầu ở cả hai bản vì máy đang chạy việc khác.
+- **Đang đi dọc đoạn 1 buổi trưa:** 6,6 / 6,1 ms, bản trước 5,3 / 5,7 ms. 95% số khung dưới 8,9 ms. 60 fps.
+- **Biển chữ và lá không phải phần nặng.** Giấu hết từng thứ ở đoạn 1 thì chênh lệch nhỏ hơn sai số, nên không cần gộp biển chữ.
+- **Khoảng 137.000 tam giác** trên trần 150.000. Riêng nhà chiếm 74.000. BAND-44 và BAND-45 còn khoảng 13.000.
+- **Lúc vào trang**, trình duyệt bận khoảng 0,5 giây, bản trước khoảng 0,25 giây.
+- **Ra vào 18 lần từ trang chủ:** bộ lắng nghe sau lần đầu và sau lần 18 giống hệt nhau, không dư cái nào so với lúc đầu. 18 âm thanh đều `closed`, 18 bộ vẽ của hẻm đều `lost`.
+- **Trang chủ không đổi:** con dốc trùng từng điểm. Ảnh chụp ở năm chỗ cuộn lệch nhiều nhất 75 điểm ảnh trên 1,4 triệu, còn bản trước tự so với chính nó cũng lệch 47, vì cảnh đang chuyển động.
+- **Chưa kiểm được:** Firefox, Safari, máy yếu. Nốt lò cò mới có test, chưa nghe bằng tai.
+
+Khác với thiết kế ở trên:
+
+| Thiết kế | Bản thật | Vì sao |
+|---|---|---|
+| Từ 2 tới 3 m nhô tối đa 0,25 m | Test cho tới 0,3 m | Hình được uốn nhẹ còn khối chắn thì thẳng, nên món nhô đúng 0,25 vẫn đo ra tới 0,3 |
+| Camera có thể phải tránh mái và quầy thấp | Giữ luật cũ | Owner thấy không vướng. Hạ camera thấp nhất cạnh quầy bánh mì hoặc hàng rào quán Mây thì nó vẫn chui vào |
+| Dây đèn toả ra từ quán Mây | Chăng từ tường sang tường, thêm một cột điện ngoài đầu hẻm | Bản nháp treo đầu dây vào khoảng không |
+| Một đèn đường ở đoạn 3 | Không có | Nhà nào ở đó cũng có ban công đúng chỗ treo đèn. Đèn trước cửa nhà đã đủ sáng |
+
 ## Không làm ở đây
 
 - Sân quán, giàn hoa, trong quán, mở cửa (BAND-44).
@@ -154,9 +187,6 @@ Dừng ở đoạn 1 để góp ý về chất hình chỉ phải sửa một đ
 ## Rủi ro và giới hạn
 
 - **"Đẹp" chỉ owner chấm được.** Test chỉ giữ luật đi, camera và độ nặng.
-- **Mái thấp và camera khi nhìn ngang** chưa được kiểm, xem mục 3 ở trên.
-- Số đo bản nháp mới có buổi trưa, hai điểm, lúc máy còn chạy việc khác. Phải đo lại trên bản thật.
-- Dây leo trong nháp trông như xương rồng, phải vẽ lại. Bảng tin và giỏ mèo chưa dựng thử.
-- Dựng hình lúc vào trang lâu hơn: từ khoảng 0,05 lên 0,15 giây (đo bằng Node, chưa đo trong trình duyệt).
+- **Còn ít chỗ dưới trần tam giác.** Task sau cần nhiều hơn 13.000 thì giảm mặt của nhà trước, rồi mới nghĩ tới nâng trần.
 - Chưa thử máy yếu, Firefox, Safari. Phần máy yếu thuộc BAND-45.
 - Merge xong, lần phát hành kế tiếp đưa hẻm mới lên VPS. Trang vẫn không có link và chặn công cụ tìm kiếm.
