@@ -1,7 +1,8 @@
 'use client';
 
+import { MotionConfig } from 'motion/react';
 import { ThemeProvider } from 'next-themes';
-import { Toaster } from '@/components/ui/sonner';
+import { GooeyToaster } from '@/components/ui/goey-toaster';
 import { QueryProvider } from './query-provider';
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
@@ -13,8 +14,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
             disableTransitionOnChange
         >
             <QueryProvider>
-                {children}
-                <Toaster />
+                <MotionConfig reducedMotion="user">{children}</MotionConfig>
+                <GooeyToaster />
             </QueryProvider>
         </ThemeProvider>
     );

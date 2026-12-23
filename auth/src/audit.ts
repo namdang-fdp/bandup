@@ -9,6 +9,8 @@ type Entry = {
   provider?: string;
   emailHash?: string;
   locale: string;
+  /** Proof held by the browser that asked for a verification email. */
+  browser?: string;
   ip?: string;
 };
 export const audit = new AsyncLocalStorage<Entry>();

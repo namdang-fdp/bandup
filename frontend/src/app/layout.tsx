@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Baloo_2, Geist_Mono, Nunito } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
@@ -16,8 +16,13 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
-const geistSans = Geist({
-    variable: '--font-geist-sans',
+const nunito = Nunito({
+    variable: '--font-nunito',
+    subsets: ['latin', 'vietnamese'],
+});
+
+const baloo = Baloo_2({
+    variable: '--font-baloo',
     subsets: ['latin', 'vietnamese'],
 });
 
@@ -36,7 +41,7 @@ export default async function RootLayout({
         <html
             lang={await getLocale()}
             suppressHydrationWarning
-            className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+            className={`${nunito.variable} ${baloo.variable} ${geistMono.variable} antialiased`}
         >
             <body>
                 <NextIntlClientProvider>

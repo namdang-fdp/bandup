@@ -1,8 +1,8 @@
 # Đối chiếu màn hình BAND-36 với design
 
-BAND-38 · 2026-12-22 · Danh sách 9 màn lấy từ comment BAND-36, **chờ owner chốt**. Đọc từ nội dung file `.dc.html`, chưa so từng màn bằng ảnh.
+BAND-38 · 2026-12-22 · Owner đã duyệt 9 nhóm màn và menu trong [spec BAND-36](../docs/superpowers/specs/2026-12-22-band-36-identity-screens-design.md). Cột còn thiếu mô tả nguồn design ban đầu. Đọc từ nội dung file `.dc.html`, chưa so từng màn bằng ảnh.
 
-Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [design system](system/README.md). Đăng nhập chỉ có Google và Facebook, bỏ Microsoft.
+Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [design system](system/README.md). Đăng nhập chỉ có Google và Facebook, bỏ Microsoft. Cập nhật 23/12: thêm GitHub, danh sách lấy từ cấu hình của auth.
 
 | # | Màn hình | Design | Còn thiếu |
 |---|---|---|---|
@@ -14,15 +14,21 @@ Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [
 | 6 | Đặt lại mật khẩu | [ResetPassword](screens/ResetPassword.dc.html) | Link sai hoặc hết hạn, hoàn tất |
 | 7 | Hồ sơ học | Một phần: [Account](screens/Account.dc.html) | Sửa tên hiển thị, chọn kỳ thi IELTS/VSTEP, múi giờ. API hồ sơ có cả ba |
 | 8 | Bảo mật tài khoản | Một phần: khối Bảo mật trong [Account](screens/Account.dc.html) | Form đổi mật khẩu, đổi email, bật 2FA (QR, mã dự phòng), liên kết OAuth, danh sách phiên |
-| 9 | Admin: user và role | [AdminUsers](screens/AdminUsers.dc.html) | Tìm kiếm, phân trang |
+| 9 | Admin: user và role | [AdminUsers](screens/AdminUsers.dc.html) | Thêm phân trang. Hoãn tìm kiếm tới khi có API |
 | + | Menu tài khoản | Một phần: đăng xuất và ngôn ngữ nằm trong [Account](screens/Account.dc.html) | Menu mở từ [Sidebar](screens/Sidebar.dc.html) |
 
 ## Thiếu ở mọi màn trên
 
-- **Trạng thái:** đang tải, rỗng, lỗi mạng, 401, 403, 429 và 503.
+- **Trạng thái:** đang tải, rỗng, lỗi mạng, 401, 403, 429 và 503. Cập nhật 23/12: 404 dựng theo [NotFound](screens/NotFound.dc.html), trang lỗi và màn chờ tự dựng cùng kiểu.
 - **Tiếng Anh:** các màn chỉ có bản tiếng Việt. Ô chọn ngôn ngữ có trong Login và Account, chữ tiếng Anh cần viết khi làm i18n.
 
 ## Design lệch với hệ thống hiện tại
 
 - AdminUsers sửa cả gói PRO, phần này thuộc billing (BAND-23), chưa có API.
 - Mục tiêu mỗi ngày và nhắc học trong Account chưa có trong API hồ sơ.
+
+## Bản tích hợp BAND-36
+
+Chạy theo [README frontend](../frontend/README.md), mở `/auth/login` qua proxy. Các trang dùng phiên thật, email thử gửi tới Mailpit. Bảng trên mô tả nguồn thiết kế ban đầu. Xem [kế hoạch nghiệm thu](../docs/superpowers/plans/2026-12-22-band-36-identity-screens.md).
+
+Ảnh chụp Chromium qua proxy gồm [đăng nhập trên desktop](evidence/band-36/login.png) và [xác thực hai bước trên điện thoại](evidence/band-36/two-factor.png). Ảnh đã ẩn nút công cụ Next.js.

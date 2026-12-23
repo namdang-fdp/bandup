@@ -14,9 +14,10 @@ export const emailHooks = (pool: Pool, c: Config, send: Send) => ({
     url: string;
     token: string;
   }) {
+    const browser = audit.getStore()?.browser;
     await pool.query(
-      `insert into challenge values($1,'verify',$2,'{}',now()+interval '24 hours') on conflict do nothing`,
-      [digest(token), user.id],
+      `insert into challenge values($1,'verify',$2,$3,now()+interval '24 hours') on conflict do nothing`,
+      [digest(token), user.id, { browser: browser && digest(browser) }],
     );
     await send({
       email: user.email,

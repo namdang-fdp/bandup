@@ -24,6 +24,7 @@ export const post = [
 ];
 export const get = [
   "get-session",
+  "providers",
   "confirm-email",
   "verify-email",
   "verify-provider",

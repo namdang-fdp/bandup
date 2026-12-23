@@ -42,7 +42,13 @@ const threeChunks = process.env.SMOKE_URL
       );
 
 const checks: Check[] = [
-    ...routes.map((path) => ({ path, status: 200 })),
+    ...routes.map((path) => ({
+        path,
+        status:
+            path.startsWith('/account') || path.startsWith('/admin')
+                ? 307
+                : 200,
+    })),
     {
         path: '/',
         status: 200,
@@ -67,7 +73,17 @@ const checks: Check[] = [
         contains: [vi.town.title, 'content="noindex, nofollow"'],
         excludes: threeChunks,
     },
-    { path: '/does-not-exist', status: 404 },
+    {
+        path: '/does-not-exist',
+        status: 404,
+        contains: [vi.status.notFoundTitle, '/bu-wow.svg'],
+    },
+    {
+        path: '/does-not-exist',
+        status: 404,
+        locale: 'en',
+        contains: [en.status.home],
+    },
 ];
 
 async function freePort() {
@@ -99,6 +115,7 @@ async function run(
 ) {
     try {
         const response = await fetch(base + path, {
+            redirect: 'manual',
             headers: locale ? { cookie: `NEXT_LOCALE=${locale}` } : {},
             signal: AbortSignal.timeout(20_000),
         });

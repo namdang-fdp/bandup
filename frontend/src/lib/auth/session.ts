@@ -1,12 +1,16 @@
 import { cookies } from 'next/headers';
 
+/** The session cookie as the browser sent it. HTTPS adds the prefix. */
+export async function readSessionCookie() {
+    const store = await cookies();
+    return (
+        store.get('__Secure-bandup.session_token') ??
+        store.get('bandup.session_token')
+    );
+}
+
 /**
  * Whether the browser holds a session cookie. Only a hint that asking for the profile is worth it:
  * the session may have ended, and Spring alone decides.
  */
-export async function hasSessionCookie() {
-    const store = await cookies();
-    return ['bandup.session_token', '__Secure-bandup.session_token'].some(
-        (name) => store.has(name),
-    );
-}
+export const hasSessionCookie = async () => !!(await readSessionCookie());

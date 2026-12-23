@@ -40,5 +40,342 @@
         "INTERNAL_ERROR": "The system ran into a problem. Please try again later.",
         "INVALID_PROFILE": "Some profile details are not valid.",
         "OWN_ROLE_CHANGE": "You cannot change your own role."
+    },
+    "status": {
+        "notFoundTitle": "Oops, this page got lost",
+        "notFoundText": "The link may be old or mistyped. Let’s head back home.",
+        "errorTitle": "Something went wrong",
+        "errorText": "Bu couldn’t open this page. Please try again.",
+        "retry": "Try again",
+        "home": "Go home",
+        "loading": "Loading…"
+    },
+    "identity": {
+        "invalidProof": "The password or code is not right.",
+        "needMfa": "Enable two-step verification to manage users.",
+        "reauth": "Sign in again to manage users.",
+        "denied": "Access denied.",
+        "unavailable": "Service unavailable.",
+        "continue": "Continue",
+        "close": "Close",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "sending": "Sending…",
+        "checking": "Checking…",
+        "working": "Working…",
+        "greeting": {
+            "login": {
+                "title": "Welcome back!",
+                "text": "A little practice each day brings you closer to your goal. Let’s pick up where you left off!"
+            },
+            "register": {
+                "title": "Let’s get started!",
+                "text": "I’m Bu. We’ll practise each skill together, one day at a time."
+            },
+            "verify": {
+                "title": "Almost there!",
+                "text": "One small step is waiting in your inbox."
+            },
+            "twoFactor": {
+                "title": "Quick check!",
+                "text": "One more code, just to be sure it’s you."
+            },
+            "forgot": {
+                "title": "It happens to everyone!",
+                "text": "No problem. I’ll help you get back in."
+            },
+            "reset": {
+                "title": "New key, fresh start!",
+                "text": "Pick a password that’s easy for you and hard for others."
+            }
+        },
+        "signIn": "Sign in",
+        "signInHint": "Pick up where you left off.",
+        "signingIn": "Signing in…",
+        "wrongCredentials": "The email or password is not right, or the email is not verified yet.",
+        "emailNotVerified": "Resend the verification email",
+        "signInProblem": {
+            "oauth": "Social sign-in failed. Try again or use email.",
+            "limited": "Too many attempts. Try again in a few minutes.",
+            "unavailable": "The service is unavailable. Try again later."
+        },
+        "orUseEmail": "or use email",
+        "email": "Email",
+        "emailExample": "you@gmail.com",
+        "password": "Password",
+        "passwordExample": "Create your password",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "forgotPassword": "Forgot password?",
+        "noAccount": "New to BandUp?",
+        "signUp": "Sign up",
+        "createAccount": "Create account",
+        "signUpHint": "Free, and it takes less than a minute.",
+        "creatingAccount": "Creating account…",
+        "haveAccount": "Already a member?",
+        "displayName": "Display name",
+        "nameExample": "What should we call you?",
+        "passwordRules": {
+            "length": "At least 8 characters",
+            "uncommon": "Not an easy one to guess",
+            "met": "done",
+            "unmet": "not yet"
+        },
+        "validation": {
+            "email": "That doesn’t look like an email, e.g. you@gmail.com.",
+            "password": "Enter your password.",
+            "passwordShort": "Use at least 8 characters.",
+            "passwordLong": "Use at most 128 characters.",
+            "passwordCommon": "That one is easy to guess. Pick another.",
+            "name": "Enter a display name.",
+            "confirm": "The passwords do not match.",
+            "code": "Enter the whole code.",
+            "zone": "Invalid time zone.",
+            "level": "Choose the level or band you want."
+        },
+        "checkInbox": "Check your inbox",
+        "checkInboxText": "Open the link we sent to <b>{email}</b> and you’re in.",
+        "openMailbox": "Open mailbox",
+        "checkSpam": "No email? Check your spam folder. If you already have an account, just <a>sign in</a>.",
+        "resendIn": "Resend in {seconds}s",
+        "resendEmail": "Resend email",
+        "wrongAddress": "Change the email address",
+        "verifyEmail": "Verify email",
+        "sendVerification": "Send verification email",
+        "backToSignIn": "Back to sign in",
+        "emailResult": {
+            "request": {
+                "title": "Verify your email",
+                "text": "Enter the email you signed up with and we’ll send the link again."
+            },
+            "verified": {
+                "title": "Email verified",
+                "text": "This isn’t the browser you signed up in, so please sign in here once."
+            },
+            "changed": {
+                "title": "Email changed",
+                "text": "Sign in with your new address from now on."
+            },
+            "changePending": {
+                "title": "Open both inboxes",
+                "text": "Follow the links sent to your old and new address within 30 minutes to change your email."
+            },
+            "providerPending": {
+                "title": "Check your inbox",
+                "text": "Open the confirmation email in this browser within 10 minutes."
+            },
+            "invalid": {
+                "title": "This link no longer works",
+                "text": "It has expired or was already used. Enter your email to get a new one."
+            }
+        },
+        "forgotPasswordTitle": "Forgot password",
+        "forgotPasswordText": "Enter your email and we’ll send you a link to set a new one.",
+        "sendResetLink": "Send link",
+        "resetSent": "If {email} has an account, a reset link is on its way. It works for 30 minutes.",
+        "sendAgain": "No email? Send again",
+        "resetPassword": "Set a new password",
+        "resetPasswordText": "Every signed-in device will be signed out.",
+        "newPassword": "New password",
+        "confirmPassword": "Confirm new password",
+        "confirmPasswordExample": "Type it once more",
+        "savePassword": "Save password",
+        "passwordSaved": "All done!",
+        "passwordSavedText": "Your new password is saved. Sign in to continue.",
+        "resetLinkInvalid": "This link no longer works",
+        "resetLinkInvalidText": "It has expired or was already used. Request a new one.",
+        "requestAnotherLink": "Request a new link",
+        "twoFactor": "Two-step verification",
+        "twoFactorText": "Open your authenticator app and enter the 6-digit code.",
+        "verificationCode": "Verification code",
+        "backupCode": "Backup code",
+        "useBackupCode": "No phone? Use a backup code",
+        "useAuthenticatorApp": "Use the authenticator app",
+        "wrongCode": "The code is wrong or has expired.",
+        "verify": "Verify",
+        "goalQuestion": "Hi {name}, which exam are you aiming for?",
+        "goalHint": "I’ll plan your practice around it. You can change it any time.",
+        "exam": "Exam",
+        "examHint": {
+            "VSTEP": "Levels B1, B2, C1",
+            "IELTS": "Band 1.0 – 9.0"
+        },
+        "targetLevel": "Target level",
+        "targetBand": "Target band",
+        "examDate": "Exam date (optional)",
+        "chooseDate": "Choose a date",
+        "clearDate": "Clear the exam date",
+        "skip": "Later",
+        "finish": "Done",
+        "studyGoal": "Study goal",
+        "studyGoalText": "Your exam and the result you want.",
+        "clearGoal": "Clear goal",
+        "goalSummary": "Aiming for {exam} {level}",
+        "noGoal": "No goal yet",
+        "personalDetails": "About you",
+        "personalDetailsText": "How BandUp addresses you and explains things.",
+        "explanationLanguage": "Language Bu explains in",
+        "explanationLanguageText": "Used when explaining mistakes and answers. Model sentences are always in English.",
+        "timeZone": "Time zone",
+        "timeZoneText": "So your study days are counted correctly.",
+        "zones": {
+            "Asia/Ho_Chi_Minh": "Việt Nam",
+            "Asia/Bangkok": "Bangkok",
+            "Asia/Singapore": "Singapore",
+            "Asia/Seoul": "Seoul",
+            "Asia/Tokyo": "Tokyo",
+            "Australia/Sydney": "Sydney",
+            "Europe/London": "London",
+            "Europe/Paris": "Paris",
+            "America/New_York": "New York",
+            "America/Los_Angeles": "Los Angeles"
+        },
+        "unsavedChanges": "You have unsaved changes",
+        "saveChanges": "Save changes",
+        "profile": "Profile",
+        "security": "Security",
+        "users": "Users",
+        "account": "Account",
+        "collapseSidebar": "Collapse sidebar",
+        "expandSidebar": "Expand sidebar",
+        "openSidebar": "Open menu",
+        "accountMenu": "Account menu",
+        "signOut": "Sign out",
+        "signingInTitle": "How you sign in",
+        "signingInText": "Your password, email and the accounts that open BandUp.",
+        "change": "Change",
+        "set": "Set",
+        "on": "On",
+        "turnOn": "Turn on",
+        "turnOff": "Turn off",
+        "passwordSet": "A password is set",
+        "passwordNotSet": "No password yet",
+        "emailText": "The address you sign in with and get mail at",
+        "emailNeedsPassword": "Set a password and unlink other accounts before changing it.",
+        "twoFactorOnText": "Signing in also needs a code from your authenticator app.",
+        "twoFactorOffText": "Add another layer with an authenticator app.",
+        "newBackupCodes": "New backup codes",
+        "providerLinked": "Linked",
+        "providerNotLinked": "Not linked",
+        "link": "Link",
+        "unlink": "Unlink",
+        "devices": "Signed-in devices",
+        "devicesText": "See one you don’t know? Sign it out and change your password.",
+        "thisDevice": "This device",
+        "browserOnSystem": "{browser} on {system}",
+        "unknownDevice": "Unknown device",
+        "signedInAt": "Signed in {time}",
+        "showMoreDevices": "Show {count} more",
+        "signOutEverywhere": "Sign out everywhere",
+        "signOutEverywhereText": "You will need to sign in again on every device, this one included.",
+        "signOutDevice": "Sign this device out?",
+        "signOutDeviceText": "{device} will have to sign in again.",
+        "changePassword": "Change password",
+        "setPassword": "Set password",
+        "currentPassword": "Current password",
+        "otherDevicesSignedOut": "Other devices will be signed out.",
+        "changeEmail": "Change email",
+        "changeEmailText": "We’ll send a confirmation to both your old and new address.",
+        "newEmail": "New email",
+        "enableTwoFactor": "Turn on two-step verification",
+        "enableTwoFactorText": "You need an app such as Google Authenticator. Other devices will be signed out.",
+        "disableTwoFactor": "Turn off two-step verification",
+        "scanQr": "Scan the QR code",
+        "scanQrText": "Scan it with your authenticator app, then enter the 6-digit code within 5 minutes.",
+        "backupCodes": "Backup codes",
+        "backupCodesText": "Keep these 10 codes somewhere safe. Each works once when you don’t have your phone. They are shown only now.",
+        "copyAll": "Copy all",
+        "copied": "Copied",
+        "codesSaved": "I’ve saved them",
+        "replaceBackupCodes": "New backup codes",
+        "replaceBackupCodesText": "Your old codes will stop working. Other devices will be signed out.",
+        "createNewCodes": "Create new codes",
+        "linkProvider": "Link {name}",
+        "linkProviderText": "You’ll confirm at {name} and come back here.",
+        "unlinkProvider": "Unlink {name}",
+        "unlinkProviderText": "You will no longer be able to sign in with {name}.",
+        "learner": "Learner",
+        "reviewer": "Reviewer",
+        "admin": "Admin",
+        "revokeRole": "Revoke role",
+        "grantRole": "Grant role",
+        "usersAndRoles": "Users and roles",
+        "user": "User",
+        "status": "Status",
+        "roles": "Roles",
+        "created": "Created",
+        "actions": "Actions",
+        "noUsersYet": "No users yet",
+        "active": "Active",
+        "deleted": "Deleted",
+        "suspended": "Suspended",
+        "you": "You",
+        "edit": "Edit",
+        "previousPage": "Previous page",
+        "nextPage": "Next page",
+        "editRoles": "Edit roles",
+        "changeOneRoleAtATime": "Change one role at a time for this account.",
+        "role": "Role",
+        "cannotScan": "Can’t scan it? Enter this key:",
+        "wrongPassword": "The password is not right.",
+        "backToAccount": "Back to security",
+        "toast": {
+            "signedIn": {
+                "title": "You’re signed in",
+                "text": "Good to see you again. Let’s keep learning!"
+            },
+            "signedOut": {
+                "title": "You’re signed out",
+                "text": "See you soon!"
+            },
+            "signedOutEverywhere": {
+                "title": "Signed out on every device",
+                "text": "Sign in again to carry on."
+            },
+            "emailSent": {
+                "title": "Email sent again",
+                "text": "Can’t find it? Try your spam folder."
+            },
+            "goalSaved": {
+                "title": "Goal saved",
+                "text": "You can change it in your profile."
+            },
+            "profileSaved": {
+                "title": "Changes saved",
+                "text": "Bu will remember that!"
+            },
+            "passwordChanged": {
+                "title": "New password saved",
+                "text": "Your other devices have been signed out."
+            },
+            "twoFactorOn": {
+                "title": "Two-step verification is on",
+                "text": "Next time you sign in, enter a code from your app too."
+            },
+            "twoFactorOff": {
+                "title": "Two-step verification is off",
+                "text": "Signing in no longer asks for a code."
+            },
+            "codesReplaced": {
+                "title": "New backup codes created",
+                "text": "The old codes no longer work."
+            },
+            "unlinked": {
+                "title": "{name} removed",
+                "text": "You can no longer sign in with {name}."
+            },
+            "deviceSignedOut": {
+                "title": "Device signed out",
+                "text": "It has to sign in to get back in."
+            },
+            "roleGranted": {
+                "title": "Role granted",
+                "text": "{user} now has the {role} role."
+            },
+            "roleRevoked": {
+                "title": "Role removed",
+                "text": "{user} no longer has the {role} role."
+            }
+        }
     }
 }

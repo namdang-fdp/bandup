@@ -14,12 +14,23 @@ apiClient.interceptors.request.use(async (config) => {
     return config;
 });
 
-apiClient.interceptors.response.use(undefined, (error) => {
+/** Browser client for the auth service, which answers without the {data} envelope. */
+export const authClient = axios.create({ baseURL: '/api/auth' });
+
+// Mails are written in the language of the page, not of the browser.
+authClient.interceptors.request.use((config) => {
+    config.headers.set('Accept-Language', document.documentElement.lang);
+    return config;
+});
+
+function rejectAsApiError(error: unknown): never {
     if (axios.isCancel(error) || !axios.isAxiosError(error)) throw error;
     const { response } = error;
     throw toApiError(
         response?.status ?? null,
         response?.data,
-        response?.headers['x-retry-after'],
+        response?.headers['x-retry-after'] ?? response?.headers['retry-after'],
     );
-});
+}
+apiClient.interceptors.response.use(undefined, rejectAsApiError);
+authClient.interceptors.response.use(undefined, rejectAsApiError);

@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import { QueryClientProvider } from '@tanstack/react-query';
+import { NextIntlClientProvider } from 'next-intl';
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { PasswordInput } from '@/components/ui/password-input';
+import { WorkspaceShell } from '@/features/identity/components/workspace-shell';
+import { AccountContext } from '@/features/identity/hooks/use-account';
+import { makeQueryClient } from '@/providers/query-client';
+import messages from '../../../../messages/vi.json';
+
+const path = vi.hoisted(() => ({ now: '/account' }));
+vi.mock('next/navigation', () => ({
+    usePathname: () => path.now,
+    useRouter: () => ({}),
+}));
+
+let root: Root;
+let container: HTMLElement;
+beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    vi.stubGlobal('matchMedia', () => ({
+        matches: false,
+        addEventListener() {},
+        removeEventListener() {},
+        addListener() {},
+        removeListener() {},
+    }));
+    container = document.body.appendChild(document.createElement('div'));
+    root = createRoot(container);
+});
+afterEach(async () => {
+    await act(async () => root.unmount());
+    container.remove();
+});
+
+async function open(href: string, permissions: string[]) {
+    path.now = href;
+    const account = {
+        session: { id: 'user-1', permissions },
+        profile: { displayName: 'Demo' },
+    } as unknown as React.ContextType<typeof AccountContext>;
+    await act(async () =>
+        root.render(
+            <NextIntlClientProvider locale="vi" messages={messages}>
+                <QueryClientProvider client={makeQueryClient()}>
+                    <AccountContext.Provider value={account}>
+                        <WorkspaceShell>page</WorkspaceShell>
+                    </AccountContext.Provider>
+                </QueryClientProvider>
+            </NextIntlClientProvider>,
+        ),
+    );
+}
+const links = () =>
+    [...container.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
+const current = () =>
+    [...container.querySelectorAll('nav [aria-current=page]')].map((a) =>
+        a.getAttribute('href'),
+    );
+
+it('marks the open page and keeps the same sidebar between pages', async () => {
+    await open('/account', []);
+    expect(current()).toEqual(['/account']);
+    const nav = container.querySelector('nav');
+    await open('/account/security', []);
+    expect(current()).toEqual(['/account/security']);
+    expect(container.querySelector('nav')).toBe(nav);
+});
+
+it('offers user management to those who may manage users', async () => {
+    await open('/account', []);
+    expect(links()).not.toContain('/admin/users');
+    await open('/account', ['user:manage']);
+    expect(links()).toContain('/admin/users');
+});
+
+it('shows an open eye only while the password can be read', async () => {
+    await act(async () =>
+        root.render(<PasswordInput showLabel="show" hideLabel="hide" />),
+    );
+    const icon = () => container.querySelector('button svg')!.innerHTML;
+    const hidden = icon();
+    // The struck-through eye has the diagonal line.
+    expect(hidden).toContain('m2 2 20 20');
+    await act(async () => container.querySelector('button')!.click());
+    expect(container.querySelector('input')!.type).toBe('text');
+    expect(icon()).not.toContain('m2 2 20 20');
+});
