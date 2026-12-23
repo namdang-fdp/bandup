@@ -15,11 +15,14 @@ from bandup_ai.ledger import Claim, Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase, actual, worst_case
 from bandup_ai.providers import (
     FakeLlm,
+    FakeSpeech,
     LlmReply,
     LlmRequest,
     ProviderRejected,
     ProviderUnavailable,
     ProviderUnclear,
+    Segment,
+    SpeechText,
 )
 from bandup_ai.routes import ApiModel
 
@@ -329,7 +332,7 @@ async def test_a_scheduled_price_applies_without_a_restart(
     finally:
         async with engine.begin() as db:
             await db.execute(text("TRUNCATE ai_cost.operation, ai_cost.attempt"))
-            await db.execute(text("DELETE FROM ai_cost.price WHERE input_per_million = 100"))
+            await db.execute(text("DELETE FROM ai_cost.price WHERE output_per_million = 200"))
 
 
 class Ratio(ApiModel):
@@ -406,3 +409,93 @@ async def test_the_lease_outlives_the_deadline(ledger: Ledger, engine: AsyncEngi
 
     runner, _ = await build(ledger, {"primary": [GOOD]})
     await run(runner, uuid4(), UseCase("look", 7, {"grade": Route(TARGETS, 5, 10)}, look))
+
+
+async def transcribe(
+    ledger: Ledger, pcm: bytes, script: list[Any], timeout: float = 5
+) -> tuple[dict[str, Any], FakeSpeech]:
+    async def listen(steps: Steps, essay: Essay) -> Essay:
+        segments = await steps.transcribe("listen", pcm)
+        return Essay(text=" ".join(segment.text for segment in segments))
+
+    speech = FakeSpeech({"stt": script})
+    runner = OperationRunner(ledger, {}, {"fake": speech})
+    case = UseCase("listen", 5, {"listen": Route(("fake:stt",), timeout)}, listen)
+    return await runner.run(case, uuid4(), USER, Essay(text="audio-hash")), speech
+
+
+async def synthesize(ledger: Ledger, speech: SpeechText) -> dict[str, Any]:
+    async def speak(steps: Steps, essay: Essay) -> Mark:
+        return Mark(score_total=len(await steps.synthesize("speak", speech)))
+
+    runner = OperationRunner(ledger, {}, {"fake": FakeSpeech()})
+    case = UseCase("speak", 5, {"speak": Route(("fake:tts",), 5)}, speak)
+    return await runner.run(case, uuid4(), USER, Essay(text="x"))
+
+
+async def charges(engine: AsyncEngine) -> list[Any]:
+    async with engine.connect() as db:
+        found = await db.execute(
+            text("SELECT status, input_quantity, cost, max_cost FROM ai_cost.attempt")
+        )
+        return [tuple(row) for row in found]
+
+
+async def test_transcription_is_priced_by_started_second(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    answer, _ = await transcribe(ledger, bytes(32_002), [])
+    assert answer == {"provider": "fake", "model": "stt", "result": {"text": "hello"}}
+    price = Decimal("0.0002")
+    assert await charges(engine) == [("SUCCEEDED", 2, price, price)]
+
+
+async def test_silence_is_a_charged_result(ledger: Ledger, engine: AsyncEngine) -> None:
+    answer, _ = await transcribe(ledger, bytes(32_000), [()])
+    assert answer["result"] == {"text": ""}
+    assert await charges(engine) == [("SUCCEEDED", 1, Decimal("0.0001"), Decimal("0.0001"))]
+
+
+async def test_text_postgres_cannot_store_is_invalid(ledger: Ledger, engine: AsyncEngine) -> None:
+    with pytest.raises(ApiError):
+        await transcribe(ledger, bytes(32_000), [(Segment("a\x00", 0, 1, None, None, ()),)])
+    assert (await charges(engine))[0][0] == "INVALID_OUTPUT"
+
+
+async def test_speech_timeout_keeps_the_ceiling(ledger: Ledger, engine: AsyncEngine) -> None:
+    with pytest.raises(ApiError) as error:
+        await transcribe(ledger, bytes(64_000), [30.0], timeout=0.05)
+    assert error.value.status == 503
+    assert await charges(engine) == [("UNKNOWN", None, None, Decimal("0.0002"))]
+
+
+async def test_speech_is_priced_by_character(ledger: Ledger, engine: AsyncEngine) -> None:
+    # Sent as "a &amp; b".
+    answer = await synthesize(ledger, SpeechText("a & b", "en-US-JennyNeural"))
+    assert answer["result"] == {"score_total": 32_000}
+    price = Decimal("0.00009")
+    assert await charges(engine) == [("SUCCEEDED", 9, price, price)]
+
+
+@pytest.mark.parametrize("size", [0, 32_001, 600 * 32_000 + 2])
+async def test_bad_audio_costs_nothing(ledger: Ledger, engine: AsyncEngine, size: int) -> None:
+    with pytest.raises(ValueError, match="audio"):
+        await transcribe(ledger, bytes(size), [])
+    assert await charges(engine) == []
+
+
+@pytest.mark.parametrize(
+    "speech",
+    [
+        SpeechText(" ", "en-US-JennyNeural"),
+        SpeechText("a" * 5001, "en-US-JennyNeural"),
+        SpeechText("a\x00", "en-US-JennyNeural"),
+        SpeechText("a", "en-US-Ava:DragonHDLatestNeural"),
+    ],
+)
+async def test_bad_text_costs_nothing(
+    ledger: Ledger, engine: AsyncEngine, speech: SpeechText
+) -> None:
+    with pytest.raises(ValueError, match=r"text|voice"):
+        await synthesize(ledger, speech)
+    assert await charges(engine) == []

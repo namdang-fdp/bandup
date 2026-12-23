@@ -1,7 +1,8 @@
 import asyncio
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
+from xml.sax.saxutils import escape
 
 import httpx2
 
@@ -28,6 +29,72 @@ class LlmProvider(Protocol):
     """One call, no retries: OperationRunner records and repeats calls."""
 
     async def complete(self, model: str, request: LlmRequest) -> LlmReply: ...
+
+
+@dataclass(frozen=True)
+class Word:
+    text: str
+    offset_ms: int
+    duration_ms: int
+    accuracy: float | None
+    error: str | None
+
+
+@dataclass(frozen=True)
+class Segment:
+    text: str
+    offset_ms: int
+    duration_ms: int
+    accuracy: float | None
+    fluency: float | None
+    words: tuple[Word, ...]
+
+
+@dataclass(frozen=True)
+class SpeechText:
+    text: str
+    voice: str
+    format: Literal["mp3", "pcm"] = "mp3"
+
+
+class SpeechProvider(Protocol):
+    """One call each, no retries. PCM is always 16 kHz, 16-bit, mono."""
+
+    async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
+        """No segments means that nobody spoke."""
+        ...
+
+    async def synthesize(self, speech: SpeechText) -> bytes: ...
+
+
+PCM_BYTES_PER_SECOND = 32_000
+MAX_AUDIO_SECONDS = 600
+# Azure cuts speech off at 10 minutes.
+MAX_SPEECH_CHARACTERS = 5000
+
+
+def audio_seconds(pcm: bytes) -> int:
+    """What Azure charges for: started seconds."""
+    return -(-len(pcm) // PCM_BYTES_PER_SECOND)
+
+
+def billable_characters(text: str) -> int:
+    return len(escape(text))
+
+
+def check_audio(pcm: bytes) -> None:
+    if not pcm or len(pcm) % 2 or audio_seconds(pcm) > MAX_AUDIO_SECONDS:
+        raise ValueError("audio must be 16-bit PCM of at most 10 minutes")
+
+
+def check_speech(speech: SpeechText) -> None:
+    text = speech.text
+    if not text.strip() or len(text) > MAX_SPEECH_CHARACTERS:
+        raise ValueError("text must have 1 to 5000 characters")
+    if any(ord(char) < 32 and char not in "\t\n\r" for char in text):
+        raise ValueError("text must not contain control characters")
+    if ":" in speech.voice:
+        raise ValueError("voice must not be an HD voice, which has another price")
 
 
 class ProviderError(Exception):
@@ -91,3 +158,31 @@ class FakeLlm:
                 return item
         words = len(request.user.split())
         return LlmReply(request.user, words, words)
+
+
+class FakeSpeech:
+    """Free provider. Scripted like FakeLlm, under the names "stt" and "tts"."""
+
+    def __init__(self, script: Mapping[str, Sequence[Any]] | None = None) -> None:
+        self._script = {model: list(items) for model, items in (script or {}).items()}
+
+    async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
+        hello = Segment("hello", 0, 500, 100, 100, (Word("hello", 0, 500, 100, None),))
+        reply: tuple[Segment, ...] = await self._play("stt", (hello,))
+        return reply
+
+    async def synthesize(self, speech: SpeechText) -> bytes:
+        reply: bytes = await self._play("tts", bytes(PCM_BYTES_PER_SECOND))
+        return reply
+
+    async def _play(self, model: str, default: Any) -> Any:
+        items = self._script.get(model, [])
+        while items:
+            item = items.pop(0)
+            if isinstance(item, float):
+                await asyncio.sleep(item)
+            elif isinstance(item, Exception):
+                raise item
+            else:
+                return item
+        return default

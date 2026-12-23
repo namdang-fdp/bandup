@@ -35,6 +35,13 @@ from bandup_ai.providers import (
     ProviderRejected,
     ProviderUnavailable,
     ProviderUnclear,
+    Segment,
+    SpeechProvider,
+    SpeechText,
+    audio_seconds,
+    billable_characters,
+    check_audio,
+    check_speech,
 )
 
 log = logging.getLogger(__name__)
@@ -53,7 +60,8 @@ FRAMING_TOKENS = 500
 class Route:
     targets: tuple[str, ...]
     attempt_timeout: float
-    max_output_tokens: int
+    # Only for language models.
+    max_output_tokens: int = 0
 
 
 @dataclass(frozen=True)
@@ -134,11 +142,13 @@ class Steps:
         self,
         ledger: Ledger,
         providers: Mapping[str, LlmProvider],
+        speech: Mapping[str, SpeechProvider],
         claim: Claim,
         routes: Mapping[str, Route],
     ) -> None:
         self._ledger = ledger
         self._providers = providers
+        self._speech = speech
         self.prices: Mapping[str, Price] = {}
         self._claim = claim
         self._routes = routes
@@ -172,6 +182,35 @@ class Steps:
                 actual(price, reply), reply.input_tokens, reply.output_tokens, reply.cached_tokens
             ),
             accept,
+        )
+
+    async def transcribe(self, step: str, pcm: bytes) -> tuple[Segment, ...]:
+        check_audio(pcm)
+        seconds = audio_seconds(pcm)
+
+        def accept(segments: tuple[Segment, ...]) -> tuple[Segment, ...]:
+            if any("\x00" in segment.text for segment in segments):
+                raise Unusable("NUL")
+            return segments
+
+        return await self._attempt(
+            step,
+            lambda price: _cost(price, seconds, 0),
+            lambda price: self._speech[price.provider].transcribe(pcm),
+            lambda price, _: Bill(_cost(price, seconds, 0), seconds),
+            accept,
+        )
+
+    async def synthesize(self, step: str, speech: SpeechText) -> bytes:
+        """The audio cannot be part of a stored result: keep it elsewhere to replay it."""
+        check_speech(speech)
+        characters = billable_characters(speech.text)
+        return await self._attempt(
+            step,
+            lambda price: _cost(price, characters, 0),
+            lambda price: self._speech[price.provider].synthesize(speech),
+            lambda price, _: Bill(_cost(price, characters, 0), characters),
+            lambda audio: audio,
         )
 
     async def _attempt[R, T](
@@ -263,9 +302,15 @@ class Steps:
 
 
 class OperationRunner:
-    def __init__(self, ledger: Ledger, providers: Mapping[str, LlmProvider]) -> None:
+    def __init__(
+        self,
+        ledger: Ledger,
+        providers: Mapping[str, LlmProvider],
+        speech: Mapping[str, SpeechProvider] | None = None,
+    ) -> None:
         self._ledger = ledger
         self._providers = providers
+        self._speech = speech or {}
 
     async def run[I: BaseModel, O: BaseModel](
         self, use_case: UseCase[I, O], request_id: UUID, user_id: UUID, payload: I
@@ -297,7 +342,7 @@ class OperationRunner:
         if isinstance(claim, Replay):
             return _replay(claim)
 
-        steps = Steps(self._ledger, self._providers, claim, use_case.routes)
+        steps = Steps(self._ledger, self._providers, self._speech, claim, use_case.routes)
         try:
             async with asyncio.timeout(use_case.deadline):
                 # Read every time: a price can take effect while the service runs.
