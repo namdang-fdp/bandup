@@ -69,6 +69,15 @@ class OpenApiSpecTest {
     }
 
     @Test
+    void everyRouteDeclaresTheRateLimit() {
+        for (var path : spec.path("paths").properties())
+            for (var operation : path.getValue().properties())
+                assertThat(operation.getValue().at("/responses/429").isObject())
+                        .as(operation.getKey() + " " + path.getKey())
+                        .isTrue();
+    }
+
+    @Test
     void describesResponses() {
         var profile = spec.at("/components/schemas/ProfileResponse");
         assertThat(profile.path("required").valueStream().map(JsonNode::asString))

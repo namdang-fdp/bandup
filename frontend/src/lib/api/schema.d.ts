@@ -949,6 +949,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
+                };
+            };
         };
     };
     read_3: {
@@ -991,6 +1000,15 @@ export interface operations {
             };
             /** @description Unknown test, or a draft */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1078,6 +1096,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
         };
     };
     publish: {
@@ -1158,6 +1185,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
         };
     };
     requestChanges: {
@@ -1229,6 +1265,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
         };
     };
     history_1: {
@@ -1271,6 +1316,15 @@ export interface operations {
             };
             /** @description Unknown test, or a draft */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1329,6 +1383,15 @@ export interface operations {
             };
             /** @description TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1396,6 +1459,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListUserResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserResponse"];
+                };
+            };
         };
     };
     grant: {
@@ -1456,6 +1528,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseUserResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
         };
     };
     revoke: {
@@ -1509,6 +1590,15 @@ export interface operations {
             };
             /** @description OWN_ROLE_CHANGE */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1643,6 +1733,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponsePrincipal"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePrincipal"];
+                };
+            };
             /** @description Authentication unavailable */
             503: {
                 headers: {
@@ -1701,6 +1800,15 @@ export interface operations {
             };
             /** @description Missing permission */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1786,6 +1894,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
             /** @description STORAGE_UNAVAILABLE */
             503: {
                 headers: {
@@ -1848,6 +1965,15 @@ export interface operations {
             };
             /** @description TOO_MANY_DRAFTS: at most 10 drafts and tests in review */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1973,6 +2099,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
             /** @description STORAGE_UNAVAILABLE */
             503: {
                 headers: {
@@ -2062,6 +2197,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
             /** @description STORAGE_UNAVAILABLE */
             503: {
                 headers: {
@@ -2129,6 +2273,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
         };
     };
     history: {
@@ -2171,6 +2324,15 @@ export interface operations {
             };
             /** @description Unknown test, or not yours */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2229,6 +2391,15 @@ export interface operations {
             };
             /** @description TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2312,6 +2483,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
         };
     };
     read: {
@@ -2334,6 +2514,15 @@ export interface operations {
             };
             /** @description Invalid session */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2392,6 +2581,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseProfileResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
         };
     };
     updateUiLocale: {
@@ -2436,6 +2634,15 @@ export interface operations {
             };
             /** @description Wrong Origin or CSRF token */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2492,6 +2699,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListTestSummaryResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestSummaryResponse"];
+                };
+            };
         };
     };
     read_2: {
@@ -2525,6 +2741,15 @@ export interface operations {
             };
             /** @description Unknown or unpublished test */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestOverviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
