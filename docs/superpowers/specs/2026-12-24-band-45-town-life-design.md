@@ -1,6 +1,6 @@
 # BAND-45: Maggie, mèo, âm thanh và máy yếu
 
-**Chờ owner duyệt Q1–Q4** · 2026-12-24 · [Kaneo BAND-45](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/m46fbkg9ttixgan2qz238o00) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Quán Mây BAND-44](2026-12-23-band-44-may-cafe-design.md) · [Kế hoạch triển khai](../plans/2026-12-24-band-45-town-life.md)
+**Owner đã duyệt Q1–Q4 theo đề xuất (2026-12-24)** · 2026-12-24 · [Kaneo BAND-45](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/m46fbkg9ttixgan2qz238o00) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Quán Mây BAND-44](2026-12-23-band-44-may-cafe-design.md) · [Kế hoạch triển khai](../plans/2026-12-24-band-45-town-life.md)
 
 ## Task này làm gì
 

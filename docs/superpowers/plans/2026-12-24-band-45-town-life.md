@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **Gate:** chờ owner duyệt spec (Q1–Q4) và kế hoạch này. Kế hoạch viết theo cột Đề xuất. Q1 đổi thì sửa Task 2, Q2 đổi thì sửa Task 5, Q3 đổi thì sửa Task 3, Q4 đổi thì sửa Task 8. Dừng cho owner đi thử sau Task 5 và trong Task 8.
+> **Gate:** owner đã duyệt spec (Q1–Q4 theo đề xuất) và kế hoạch này, làm thẳng trong một phiên, review cả nhánh ở cuối (2026-12-24). Dừng cho owner đi thử sau Task 5 và trong Task 8.
 
 **Goal:** Owner đi trọn hẻm và quán, gặp Maggie và con mèo, nghe mỗi buổi và mỗi chỗ một khác, và máy yếu tự vẽ nhẹ đi.
 
