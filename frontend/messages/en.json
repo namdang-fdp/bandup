@@ -173,7 +173,8 @@
         "OWN_ACCOUNT": "You cannot do this to your own account.",
         "TARGET_IS_ADMIN": "This person is an administrator. Revoke that role first.",
         "EMAIL_MISMATCH": "This is not the email of the user you chose.",
-        "NO_TWO_FACTOR": "This person has not turned on two-step verification."
+        "NO_TWO_FACTOR": "This person has not turned on two-step verification.",
+        "DRAFT_NOT_SAVED": "Your last changes were not saved. Open the test again to check it."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
