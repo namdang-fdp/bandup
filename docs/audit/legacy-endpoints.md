@@ -94,13 +94,13 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/admin/craw-tests/reading/import-all` | `importAllReadingTests` | |
-| POST | `/api/admin/craw-tests/reading/import/{testNumber}` | `importSingleReadingTest` | |
-| POST | `/api/admin/craw-tests/reading/import-batch` | `importBatchReadingTests` | |
-| POST | `/api/admin/craw-tests/listening/import-all` | `importAllListeningTests` | |
-| POST | `/api/admin/craw-tests/listening/import-batch` | `importBatchListeningTests` | |
-| POST | `/api/admin/craw-tests/speaking/import-all` | `importAllSpeakingTests` | |
-| POST | `/api/admin/craw-tests/writing/import-all` | `importAllWritingTests` | |
+| POST | `/api/admin/craw-tests/reading/import-all` | `importAllReadingTests` | BAND-21 quyết |
+| POST | `/api/admin/craw-tests/reading/import/{testNumber}` | `importSingleReadingTest` | BAND-21 quyết |
+| POST | `/api/admin/craw-tests/reading/import-batch` | `importBatchReadingTests` | BAND-21 quyết |
+| POST | `/api/admin/craw-tests/listening/import-all` | `importAllListeningTests` | BAND-21 quyết |
+| POST | `/api/admin/craw-tests/listening/import-batch` | `importBatchListeningTests` | BAND-21 quyết |
+| POST | `/api/admin/craw-tests/speaking/import-all` | `importAllSpeakingTests` | BAND-21 quyết |
+| POST | `/api/admin/craw-tests/writing/import-all` | `importAllWritingTests` | BAND-21 quyết |
 
 ## DeckController
 
@@ -126,10 +126,10 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/media/presign` | `createPresignedUploadUrl` | |
-| POST | `/api/media` | `saveMediaRecord` | |
-| POST | `/api/media/media/bulk-save` | `saveMultipleMedia` | |
-| GET | `/api/media/signed-url` | `getSignedUrl` | |
+| POST | `/api/media/presign` | `createPresignedUploadUrl` | `POST /api/v1/admin/tests/uploads` (BAND-20) |
+| POST | `/api/media` | `saveMediaRecord` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| POST | `/api/media/media/bulk-save` | `saveMultipleMedia` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| GET | `/api/media/signed-url` | `getSignedUrl` | Bỏ. Ai có key là đọc được file |
 
 ## PaymentController
 
@@ -155,12 +155,12 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/sections/{sectionId}/questions` | `createQuestion` | |
-| POST | `/api/sections/{sectionId}/questions/bulk` | `createMultipleQuestions` | |
-| GET | `/api/sections/{sectionId}/questions` | `getAllQuestionsBySectionId` | |
-| GET | `/api/questions/{id}` | `getQuestionById` | |
-| PUT | `/api/questions/{id}` | `updateQuestion` | |
-| DELETE | `/api/questions/{id}` | `deleteQuestion` | |
+| POST | `/api/sections/{sectionId}/questions` | `createQuestion` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| POST | `/api/sections/{sectionId}/questions/bulk` | `createMultipleQuestions` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| GET | `/api/sections/{sectionId}/questions` | `getAllQuestionsBySectionId` | Nội dung qua bài làm, không có đáp án (BAND-22) |
+| GET | `/api/questions/{id}` | `getQuestionById` | Nội dung qua bài làm, không có đáp án (BAND-22) |
+| PUT | `/api/questions/{id}` | `updateQuestion` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| DELETE | `/api/questions/{id}` | `deleteQuestion` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
 
 ## ReplyController
 
@@ -193,13 +193,13 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/sections/test/{testId}` | `createSection` | |
-| POST | `/api/sections/test/{testId}/bulk` | `createMultipleSections` | |
-| GET | `/api/sections/{id}` | `getSectionById` | |
-| GET | `/api/sections/test/{testId}` | `getSectionsByTestId` | |
-| PUT | `/api/sections/{id}` | `updateSection` | |
-| DELETE | `/api/sections/{id}` | `deleteSection` | |
-| DELETE | `/api/sections/{testId}` | `deletedSectionByTestIdandStatus` | |
+| POST | `/api/sections/test/{testId}` | `createSection` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| POST | `/api/sections/test/{testId}/bulk` | `createMultipleSections` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| GET | `/api/sections/{id}` | `getSectionById` | Nội dung qua bài làm, không có đáp án (BAND-22) |
+| GET | `/api/sections/test/{testId}` | `getSectionsByTestId` | Nội dung qua bài làm, không có đáp án (BAND-22) |
+| PUT | `/api/sections/{id}` | `updateSection` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| DELETE | `/api/sections/{id}` | `deleteSection` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| DELETE | `/api/sections/{testId}` | `deletedSectionByTestIdandStatus` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
 
 ## SpeakingEvaluationController
 
@@ -256,16 +256,16 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/tests` | `createTest` | |
-| GET | `/api/tests` | `getAllTests` | |
-| GET | `/api/tests/sorted` | `getAllTestsSorted` | |
-| GET | `/api/tests/{id}` | `getTestById` | |
-| POST | `/api/tests/{id}/increase-view` | `increaseViewCount` | |
-| GET | `/api/tests/by-skill` | `getBySkillName` | |
-| GET | `/api/tests/search` | `searchByTitle` | |
-| PUT | `/api/tests/{id}` | `updateTest` | |
-| DELETE | `/api/tests/{id}` | `deleteTest` | |
-| DELETE | `/api/tests/{userId}/by-status` | `deleteAllTestsByUserIdAndStatus` | |
+| POST | `/api/tests` | `createTest` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| GET | `/api/tests` | `getAllTests` | `GET /api/v1/tests` (BAND-20) |
+| GET | `/api/tests/sorted` | `getAllTestsSorted` | `GET /api/v1/tests` (BAND-20) |
+| GET | `/api/tests/{id}` | `getTestById` | `GET /api/v1/tests/{testId}` (BAND-20) |
+| POST | `/api/tests/{id}/increase-view` | `increaseViewCount` | Bỏ. Đếm từ bài làm thật |
+| GET | `/api/tests/by-skill` | `getBySkillName` | `GET /api/v1/tests` (BAND-20) |
+| GET | `/api/tests/search` | `searchByTitle` | `GET /api/v1/tests` (BAND-20) |
+| PUT | `/api/tests/{id}` | `updateTest` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
+| DELETE | `/api/tests/{id}` | `deleteTest` | Hoãn sang BAND-21 |
+| DELETE | `/api/tests/{userId}/by-status` | `deleteAllTestsByUserIdAndStatus` | Hoãn sang BAND-21 |
 
 ## WritingEvaluationController
 

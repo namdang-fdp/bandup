@@ -60,7 +60,7 @@ Mọi người có quyền duyệt sửa được mọi bản nháp. Người h�
 |---|---|---|
 | `TEST_NOT_EDITABLE` | 409 | Sửa đề không còn là nháp, tạo phiên bản từ đề chưa xuất bản |
 | `TEST_OUTDATED` | 409 | Xuất bản phiên bản mới khi bản gốc đã bị thay |
-| `TEST_INVALID` | 422 | Xuất bản đề sai luật. `details.problems` gồm `path` và `code` |
+| `TEST_INVALID` | 422 | Xuất bản đề sai luật. `details.problems` gồm `path` và `code`. Thiếu phần nào thì `path` là mã phần đó |
 | `RATE_LIMITED` | 429 | Xin tải file quá nhanh. `details.retryAfterSeconds` là số giây phải chờ |
 
 ### Ví dụ một phần trong đề

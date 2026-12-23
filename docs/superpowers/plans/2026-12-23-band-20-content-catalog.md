@@ -83,7 +83,7 @@ Trong plan, `J` là `backend/src/main/java/com/bandup`, `T` là `backend/src/tes
   - Lớp con chỉ khai báo bảng `List<Part>`, với `record Part(String code, Skill skill, int min, int max, Set<QuestionType> types)`, và luật riêng qua `void check(...)`
   - `TestFixtures.vstep(TestKind, Skill)`, `ielts(TestKind, Skill)` trả `ExamTest` hợp lệ, chữ tự đặt
 
-Mã lỗi: `DURATION_MISSING`, `PART_UNKNOWN`, `PART_DUPLICATED`, `PART_MISSING`, `PART_ORDER`, `PART_EXTRA`, `QUESTION_TYPE`, `QUESTION_COUNT`, `GROUP_COUNT`, `NUMBERING`, `OPTIONS`, `ANSWER`, `PASSAGE_MISSING`, `AUDIO_MISSING`, `IMAGE_MISSING`. `path` có dạng `sections[0].groups[1].questions[2]`, lỗi cấp đề có `path` rỗng.
+Mã lỗi: `DURATION_MISSING`, `PART_UNKNOWN`, `PART_DUPLICATED`, `PART_MISSING`, `PART_ORDER`, `PART_EXTRA`, `QUESTION_TYPE`, `QUESTION_COUNT`, `GROUP_COUNT`, `NUMBERING`, `OPTIONS`, `ANSWER`, `PASSAGE_MISSING`, `AUDIO_MISSING`, `IMAGE_MISSING`. `path` có dạng `sections[0].groups[1].questions[2]`, `PART_MISSING` có `path` là mã phần bị thiếu, lỗi cấp đề khác có `path` rỗng.
 
 - [ ] **Step 1: Viết `ExamPolicyTest`** (không cần Spring). Mỗi ca sửa đúng một chỗ của fixture hợp lệ và so khớp cả `path` lẫn `code`:
   - `acceptsCompleteTests`: `FULL` và từng `SKILL` của hai kỳ thi, `validate` trả rỗng.
