@@ -19,7 +19,7 @@ export function Header({
                 <Logo className="h-8 w-auto object-contain object-left md:h-10" />
                 <nav
                     aria-label={t('label')}
-                    className="flex items-center gap-6 font-extrabold"
+                    className="flex items-center gap-1 font-extrabold md:gap-6"
                 >
                     <a href="#words" className="link max-lg:hidden">
                         {t('words')}
@@ -32,7 +32,11 @@ export function Header({
                     </a>
                     {language}
                     {!signedIn && <SignInLink className="link max-md:hidden" />}
-                    <Button asChild className="max-md:hidden">
+                    {/* A visitor on a phone has the big button right below. */}
+                    <Button
+                        asChild
+                        className={signedIn ? 'max-md:px-4' : 'max-md:hidden'}
+                    >
                         <AccountLink signedIn={signedIn} />
                     </Button>
                 </nav>

@@ -75,14 +75,15 @@ describe.each(['vi', 'en'] as const)('in %s', (locale) => {
     });
 });
 
-it('offers an account to a visitor and the way back to a member', () => {
+it('offers an account to a visitor, and never asks a member to sign in again', () => {
     const visitor = page('vi');
     expect(visitor).toContain('href="/auth/register"');
     expect(visitor).toContain('href="/auth/login"');
     expect(visitor).not.toContain('href="/account"');
 
     const member = page('vi', true);
-    expect(member).toContain('href="/account"');
+    const [corner] = member.match(/<nav.*?<\/nav>/)!;
+    expect(corner).toMatch(/href="\/account"[^>]*>Open Workspace</);
     expect(member).not.toContain('href="/auth/');
 });
 

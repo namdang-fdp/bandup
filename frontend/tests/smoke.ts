@@ -16,6 +16,7 @@ type Check = {
     contains?: string[];
     excludes?: string[];
     locale?: string;
+    signedIn?: boolean;
 };
 
 const routes = readdirSync(`${root}/src/app`, { recursive: true })
@@ -82,6 +83,13 @@ const checks: Check[] = [
     },
     { path: '/', status: 200, excludes: threeChunks },
     {
+        path: '/',
+        status: 200,
+        signedIn: true,
+        contains: [vi.landing.nav.account],
+        excludes: ['href="/auth/'],
+    },
+    {
         path: '/alley',
         status: 200,
         contains: [vi.town.title, 'content="noindex, nofollow"'],
@@ -125,12 +133,19 @@ async function waitUntilReady(base: string) {
 
 async function run(
     base: string,
-    { path, status, contains = [], excludes = [], locale }: Check,
+    { path, status, contains = [], excludes = [], locale, signedIn }: Check,
 ) {
     try {
         const response = await fetch(base + path, {
             redirect: 'manual',
-            headers: locale ? { cookie: `NEXT_LOCALE=${locale}` } : {},
+            headers: {
+                cookie: [
+                    locale && `NEXT_LOCALE=${locale}`,
+                    signedIn && 'bandup.session_token=any',
+                ]
+                    .filter(Boolean)
+                    .join('; '),
+            },
             signal: AbortSignal.timeout(20_000),
         });
         const body = await response.text();
