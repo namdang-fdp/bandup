@@ -83,7 +83,11 @@ Kiểm sau deploy: gửi 130 request không cookie tới `/api/v1/auth/me`, mỗ
 
 ## Giới hạn đã biết
 
-- Nếu ai đó gọi quá nhanh bằng cookie giả thì người khác cùng IP cũng nhận 429 trong lúc đó, vì Spring chưa biết ai là ai trước khi hỏi auth. Tương tự nếu hơn 120 request từ một IP cùng chờ auth một lúc.
+- Người khác cùng IP có thể nhận 429 oan, vì Spring chưa biết ai là ai trước khi hỏi auth. Có ba trường hợp:
+  - Ai đó gọi dồn dập mà không có phiên. Dừng lại thì vài giây sau IP có lượt trở lại.
+  - Ai đó gọi liên tục khoảng 90 phút và làm cạn 10.000 lượt trong ngày. Sau đó IP chỉ hồi khoảng 7 lượt mỗi phút, nên người đã đăng nhập cùng IP bị chặn chập chờn lâu hơn nhiều.
+  - Hơn 120 request từ một IP cùng chờ auth một lúc, hoặc auth sập. Request nhận 503 cũng tính lượt.
+- Muốn ghi đè ngưỡng bằng biến môi trường ở production thì phải thêm biến đó vào `deploy/compose.prod.yaml`.
 - Trang Next gọi Spring không kèm IP, nên ai mở trang đó liên tục bằng cookie giả thì không bị giới hạn theo IP.
 - Request sai CSRF bị từ chối trước filter này nên không bị đếm. Nó không gọi auth hay database.
 
