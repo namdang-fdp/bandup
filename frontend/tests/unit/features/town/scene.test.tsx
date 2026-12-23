@@ -30,6 +30,9 @@ vi.mock('@/features/town/engine/sign', () => ({
     signTexture: () => new Texture(),
 }));
 
+// Rays through the whole café take seconds when the machine is busy.
+vi.setConfig({ testTimeout: 15_000 });
+
 let calm: boolean;
 beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -260,7 +263,8 @@ describe('what you see', () => {
             [-9, -24],
         ])
             for (let i = 0; i < 24; i++)
-                for (const pitch of [-0.2, 0.3, 0.9]) {
+                // As low as you can look, a little lower than usual, and from above
+                for (const pitch of [-0.3, 0, 0.3, 0.9]) {
                     const me = { ...town.player, x, z, y: 0.15 };
                     const look = { yaw: (i * Math.PI) / 12, pitch, zoom: 9 };
                     createView().follow(camera, me, look, 1, town.place);
@@ -277,8 +281,8 @@ describe('what you see', () => {
                     });
                     // The ink comes last, is small, and settles nearly every ray.
                     seen.reverse();
-                    for (const sx of [-0.98, 0, 0.98])
-                        for (const sy of [-0.98, 0, 0.98]) {
+                    for (const sx of [-0.98, -0.5, 0, 0.5, 0.98])
+                        for (const sy of [-0.98, -0.5, 0, 0.5, 0.98]) {
                             ray.setFromCamera(new Vector2(sx, sy), camera);
                             checked++;
                             if (throughWindow(ray.ray)) continue;
@@ -293,7 +297,7 @@ describe('what you see', () => {
                                 );
                         }
                 }
-        expect(checked).toBeGreaterThan(4000);
+        expect(checked).toBeGreaterThan(16_000);
         expect(leaks).toEqual([]);
         await close();
     });

@@ -106,6 +106,8 @@ export function side({
                     );
                 inked.box(w + 0.1, 0.1, 0.24, C.teal, x, y + h, z);
                 if (kind === 'door') {
+                    // A sill, or you would see out under the door.
+                    inked.box(w, FLOOR + 0.02, 0.24, C.wood, x, 0, z);
                     inked.box(w - 0.1, h - FLOOR, 0.07, C.teal, x, FLOOR, z);
                     glow.box(w - 0.4, 1.1, 0.1, C.glassLit, x, 0.9, z);
                     inked.blob(0.055, C.sun, x - w / 2 + 0.16, 1.05, 0);

@@ -170,7 +170,7 @@ Ngày 2026-12-23 owner đi hai vòng. Vòng 1 (phòng khối trơn): đổi phò
 - **Bốn lượt khác bị bỏ** vì agent khác đang chạy test và trình duyệt cùng lúc. Lúc đó cả hai bản đều tụt, thấp nhất 26 fps ở bản mới và 46 fps ở `main`. Máy đang bận thì hẻm vẫn có thể giật.
 - **Vào quán lần đầu không khựng:** khung chậm nhất 33 ms, đo ba lần mở trang. Không cần chuẩn bị trước chất liệu.
 - **Lúc vào trang**, trình duyệt bận khoảng 0,46 giây, `main` khoảng 0,4 giây.
-- **Số tam giác:** hẻm 145.056 trên trần 150.000, trong quán 20.288 trên trần 40.000.
+- **Số tam giác:** hẻm 145.056 trên trần 150.000, trong quán khoảng 20.300 trên trần 40.000.
 - **Ra vào trang 18 lần, rồi qua cửa 10 lần và rời trang lúc màn hình đang tối:** bộ lắng nghe trở về như trước khi vào, 19 âm thanh đều `closed`, 19 bộ vẽ của hẻm đều `lost`.
 - **Chưa kiểm được:** chuột có còn khoá khi qua cửa không (trình duyệt tự động không khoá được chuột), Firefox, Safari, máy yếu.
 

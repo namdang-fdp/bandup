@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, useState } from 'react';
-import type { Group, Material, Mesh } from 'three';
+import { BoxGeometry, type Group, type Material, type Mesh } from 'three';
 import { Batch, createRandom } from '../engine/batch';
 import type { Materials } from '../engine/materials';
 import { C } from '../engine/palette';
@@ -93,7 +93,7 @@ export function Alley({ town }: { town: TownState }) {
 
 /** Past the camera, and higher than it can see. */
 const FAR = OUT + 0.2;
-const HIGH = 14;
+const HIGH = 24;
 
 /**
  * Ink around a room, for when you look in through a wall. The window still shows the alley,
@@ -101,32 +101,39 @@ const HIGH = 14;
  */
 function buildDark({ x0, x1, z0, z1, top }: Room) {
     const [x, w] = [(x0 + x1) / 2, x1 - x0 + FAR * 2];
-    const dark = (draw: (batch: Batch) => void) => {
+    /** Boxes by their size and the middle of their lower side. Flat, so nothing needs cutting up. */
+    const dark = (...boxes: number[][]) => {
         const batch = new Batch(createRandom(1), { bend: false });
-        draw(batch);
+        for (const [w, h, d, x, y, z] of boxes)
+            batch.add(new BoxGeometry(w, h, d), C.ink, {
+                pos: [x, y + h / 2, z],
+            });
         return batch.build();
     };
     /** The ground, and a wall at both ends of it. */
-    const sides = (batch: Batch, from: number, to: number) => {
+    const sides = (from: number, to: number) => {
         const [z, d] = [(from + to) / 2, to - from];
-        batch.box(w, 0.04, d, C.ink, x, 0, z);
-        for (const end of [x0 - FAR, x1 + FAR])
-            batch.box(0.1, HIGH, d, C.ink, end, 0, z);
+        return [
+            [w, 0.04, d, x, 0, z],
+            [0.1, HIGH, d, x0 - FAR, 0, z],
+            [0.1, HIGH, d, x1 + FAR, 0, z],
+        ];
     };
     return {
-        always: dark((batch) => {
-            sides(batch, z0 - FAR, z1);
-            batch.box(w, HIGH, 0.1, C.ink, x, 0, z0 - FAR);
-        }),
-        withFront: dark((batch) => {
-            for (const end of [x0 - FAR / 2, x1 + FAR / 2])
-                batch.box(FAR, HIGH, 0.1, C.ink, end, 0, z1 + 0.05);
-            batch.box(w, HIGH, 0.1, C.ink, x, top + 0.2, z1 + 0.05);
-        }),
-        withoutFront: dark((batch) => {
-            sides(batch, z1, z1 + FAR);
-            batch.box(w, HIGH, 0.1, C.ink, x, 0, z1 + FAR);
-        }),
+        always: dark(...sides(z0 - FAR, z1), [w, HIGH, 0.1, x, 0, z0 - FAR]),
+        withFront: dark(
+            [FAR, HIGH, 0.1, x0 - FAR / 2, 0, z1 + 0.05],
+            [FAR, HIGH, 0.1, x1 + FAR / 2, 0, z1 + 0.05],
+            [w, HIGH, 0.1, x, top + 0.2, z1 + 0.05],
+        ),
+        withoutFront: dark(...sides(z1, z1 + FAR), [
+            w,
+            HIGH,
+            0.1,
+            x,
+            0,
+            z1 + FAR,
+        ]),
     };
 }
 
