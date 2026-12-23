@@ -24,6 +24,7 @@ export async function navigation(
     else if (data.emailVerificationRequired)
       location = verification + "provider-pending";
     else if (data.twoFactorRequired) location = "/auth/2fa";
+    else if (data.twoFactorSetupRequired) location = "/auth/2fa/setup";
     else if (path === "verify-email")
       location = data.success ? "/account/goal" : verification + "verified";
     else if (data.success) location = "/account";

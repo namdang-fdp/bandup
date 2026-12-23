@@ -16,6 +16,14 @@ it.each([
   ],
   ["verify-provider", { twoFactorRequired: true }, "/auth/2fa"],
   ["callback/facebook", { success: true }, "/account"],
+  ...(["callback/google", "verify-provider", "verify-email"] as const).map(
+    (path) =>
+      [
+        path,
+        { success: true, twoFactorSetupRequired: true },
+        "/auth/2fa/setup",
+      ] as const,
+  ),
 ] as const)(
   "redirects %s and preserves cookies",
   async (path, data, target) => {

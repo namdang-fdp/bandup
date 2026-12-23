@@ -12,7 +12,7 @@ Web / Android → Cloudflare Tunnel → core_nginx
                                     ├─ /ws/speaking   → ai-service  → ai_cost
                                     └─ host media     → MinIO (URL ký)
 
-Spring → Better Auth (xác minh phiên)
+Spring → Better Auth (xác minh phiên, thao tác bảo mật của admin)
 Spring → ai-service (REST nội bộ) → Foundry / Azure Speech
 ai-service → Spring (đổi vé, kiểm lại phiên và gói)
 ```

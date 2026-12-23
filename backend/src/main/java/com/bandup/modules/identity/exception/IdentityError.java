@@ -9,7 +9,13 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public enum IdentityError implements ErrorCode {
     INVALID_PROFILE(HttpStatus.BAD_REQUEST, "Invalid profile value"),
-    OWN_ROLE_CHANGE(HttpStatus.CONFLICT, "Administrators cannot change their own roles");
+    OWN_ROLE_CHANGE(HttpStatus.CONFLICT, "Administrators cannot change their own roles"),
+    // Not 401: the web app would take that for the end of the administrator's session.
+    INVALID_CODE(HttpStatus.FORBIDDEN, "Wrong or used verification code"),
+    OWN_ACCOUNT(HttpStatus.CONFLICT, "Administrators cannot do this to themselves"),
+    TARGET_IS_ADMIN(HttpStatus.CONFLICT, "Revoke the ADMIN role first"),
+    EMAIL_MISMATCH(HttpStatus.CONFLICT, "The email is not this user's"),
+    NO_TWO_FACTOR(HttpStatus.CONFLICT, "This user has no two-factor to reset");
 
     private final HttpStatus status;
     private final String message;

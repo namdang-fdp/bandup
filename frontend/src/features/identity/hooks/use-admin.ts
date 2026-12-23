@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { getUsers, grantRole, revokeRole, type Role } from '../api/admin';
+import {
+    applySecurityAction,
+    getUsers,
+    grantRole,
+    revokeRole,
+    type Role,
+} from '../api/admin';
 
 const usersKey = 'users';
 
@@ -26,4 +32,13 @@ export function useChangeRole() {
         onSuccess: () =>
             void queries.invalidateQueries({ queryKey: [usersKey] }),
     });
+}
+
+/** For useAuthAction, which keeps no trace of the code. */
+export function useSecurityAction(userId: string) {
+    const queries = useQueryClient();
+    return async (request: Parameters<typeof applySecurityAction>[1]) => {
+        await applySecurityAction(userId, request);
+        void queries.invalidateQueries({ queryKey: [usersKey] });
+    };
 }

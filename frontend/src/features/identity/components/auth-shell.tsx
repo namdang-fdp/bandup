@@ -12,6 +12,7 @@ const greetings = {
     '/auth/register': 'register',
     '/auth/verify-email': 'verify',
     '/auth/2fa': 'twoFactor',
+    '/auth/2fa/setup': 'twoFactorSetup',
     '/auth/forgot-password': 'forgot',
     '/reset-password': 'reset',
 } as const;

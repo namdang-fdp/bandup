@@ -71,7 +71,9 @@ export function management(pool: Pool, c: Config, send: Send) {
           return { backupCodes };
         }
         // 3. Everything else: password (or a session under 5 minutes) plus MFA.
-        if (hash) {
+        const fresh = Date.now() - active.createdAt.getTime() <= 300000;
+        // After a reset only enroll gets this far, right after the user typed the password.
+        if (hash && !(u.reset_factor && fresh)) {
           if (
             !input.password ||
             !(await ctx.context.password.verify({
@@ -80,7 +82,7 @@ export function management(pool: Pool, c: Config, send: Send) {
             }))
           )
             deny();
-        } else if (Date.now() - active.createdAt.getTime() > 300000) deny();
+        } else if (!fresh) deny();
         if (u.factor) await checkFactor(db, u, c.secret, input.code || "");
         switch (action) {
           case "enroll":

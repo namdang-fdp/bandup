@@ -37,4 +37,12 @@ public class AppUser extends BaseEntity {
     private AccountStatus status = AccountStatus.ACTIVE;
 
     private Instant deletedAt;
+
+    public void suspend() {
+        if (status == AccountStatus.ACTIVE) status = AccountStatus.SUSPENDED;
+    }
+
+    public void reactivate() {
+        if (status == AccountStatus.SUSPENDED) status = AccountStatus.ACTIVE;
+    }
 }

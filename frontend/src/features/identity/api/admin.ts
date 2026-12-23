@@ -2,6 +2,8 @@ import { apiClient } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 
 export type Member = components['schemas']['UserResponse'];
+type SecurityRequest = components['schemas']['SecurityActionRequest'];
+export type SecurityAction = SecurityRequest['action'];
 export type Role = 'USER' | 'ADMIN' | 'CONTENT_REVIEWER';
 
 /** One page of users, with the total next to it. */
@@ -21,3 +23,9 @@ export const grantRole = (userId: string, role: Role) =>
 
 export const revokeRole = (userId: string, role: Role) =>
     apiClient.delete(rolePath(userId, role));
+
+export const applySecurityAction = (userId: string, request: SecurityRequest) =>
+    apiClient.post(
+        `/admin/users/${encodeURIComponent(userId)}/security-actions`,
+        request,
+    );

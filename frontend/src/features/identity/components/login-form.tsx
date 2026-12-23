@@ -39,7 +39,8 @@ export function LoginForm({
     });
     const action = useAuthAction(signIn, {
         refused: t('wrongCredentials'),
-        onSuccess: ({ twoFactorRequired }) => {
+        onSuccess: ({ twoFactorRequired, twoFactorSetupRequired }) => {
+            if (twoFactorSetupRequired) return enter('/auth/2fa/setup');
             if (!twoFactorRequired) toast.success('signedIn');
             enter(twoFactorRequired ? '/auth/2fa' : '/account');
         },

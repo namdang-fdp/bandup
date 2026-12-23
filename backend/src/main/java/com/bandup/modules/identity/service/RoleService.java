@@ -15,6 +15,9 @@ public interface RoleService {
     /** Newest accounts first. */
     Page<UserResponse> list(int page, int size);
 
+    /** One user with current roles. */
+    UserResponse get(UUID userId);
+
     UserResponse grant(UUID actorId, UUID userId, String role);
 
     UserResponse revoke(UUID actorId, UUID userId, String role);

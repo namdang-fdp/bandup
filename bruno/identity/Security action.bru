@@ -1,0 +1,27 @@
+meta {
+  name: Security action
+  type: http
+  seq: 11
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/users/{{userId}}/security-actions
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"action":"LOCK","reason":"Shared the account","code":"{{adminCode}}"}
+}
+
+docs {
+  action is LOCK, UNLOCK, REVOKE_SESSIONS or RESET_TWO_FACTOR. A reset also needs the user's email.
+  Set adminCode to a fresh code from your own authenticator app, or to a backup code. It works once.
+  Set xsrf to the value of the XSRF-TOKEN cookie that any GET under /api/v1 returns.
+}

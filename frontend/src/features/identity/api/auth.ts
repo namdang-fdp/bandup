@@ -3,7 +3,12 @@ import { authClient } from '@/lib/api/client';
 import { toApiError } from '@/lib/api/errors';
 
 // Better Auth is not in Spring's openapi.json, so these follow auth/src by hand.
-export type SignInResult = { success?: boolean; twoFactorRequired?: boolean };
+export type SignInResult = {
+    success?: boolean;
+    twoFactorRequired?: boolean;
+    /** An administrator removed the old factor; nothing else works until there is a new one. */
+    twoFactorSetupRequired?: boolean;
+};
 export type SecurityOverview = {
     providers: string[];
     twoFactor: boolean;

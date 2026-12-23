@@ -575,46 +575,267 @@ it("replays migrations safely, rejects checksum drift and expires only old audit
       .rowCount,
   ).toBe(1);
 });
-it("requires recent service-authorized MFA and never restores unlocked sessions", async () => {
-  const { administer } = await import("../../src/admin/internal");
-  const { email, password, cookie } = await signup();
-  const subject = (
-    await db.query('select id from "user" where email=$1', [email])
-  ).rows[0].id;
-  const action = {
-    subject,
+async function person(email: string) {
+  return (await db.query('select * from "user" where email=$1', [email]))
+    .rows[0];
+}
+/** A verified account with a known TOTP key and backup codes. */
+async function withFactor() {
+  const account = await signup();
+  const key = randomUUID();
+  const codes = Array.from({ length: 10 }, () => randomUUID().slice(0, 16));
+  await db.query('update "user" set factor=$2,backups=$3 where email=$1', [
+    account.email,
+    await symmetricEncrypt({ key: secret, data: key }),
+    await symmetricEncrypt({ key: secret, data: JSON.stringify(codes) }),
+  ]);
+  const { id } = await person(account.email);
+  return { ...account, id: id as string, key, codes };
+}
+function command(body: object, key: string | null = config.serviceKey) {
+  return app(
+    new Request("http://auth:3001/internal/admin", {
+      method: "POST",
+      headers: key ? { "x-auth-service": key } : {},
+      body: JSON.stringify(body),
+    }),
+  );
+}
+const live = async (cookie: string) =>
+  (await (await request("get-session", undefined, cookie)).json()) !== null;
+it("keeps the admin route to the service key, POST and valid input", async () => {
+  const admin = await withFactor();
+  const { email } = await signup();
+  const lock = {
     action: "lock",
+    actor: admin.id,
+    subject: (await person(email)).id,
     reason: "policy",
-    proof: randomUUID(),
+    code: admin.codes[0],
   };
-  const authorized = async () => ({
-    adminId: "fixture",
-    identityChecked: true,
-    reauthenticatedAt: Date.now(),
+  expect((await command(lock, null)).status).toBe(403);
+  expect((await command(lock, "wrong")).status).toBe(403);
+  for (const bad of [
+    { reason: " " },
+    { reason: "x".repeat(201) },
+    { action: "delete" },
+    { code: "" },
+    { code: "x".repeat(65) },
+    { action: "recovery" },
+  ])
+    expect((await command({ ...lock, ...bad })).status).toBe(400);
+  expect(
+    (await app(new Request("http://auth:3001/internal/admin"))).status,
+  ).toBe(404);
+  expect((await request("internal/admin", lock)).status).toBe(404);
+  expect((await person(email)).locked).toBe(false);
+  expect((await command(lock)).status).toBe(200);
+});
+it("locks, unlocks and signs out with one admin code each", async () => {
+  const admin = await withFactor();
+  const { email, password, cookie } = await signup();
+  const { id: subject } = await person(email);
+  const run = (action: string, code: number, locale?: string) =>
+    command({
+      action,
+      actor: admin.id,
+      subject,
+      reason: "policy",
+      code: admin.codes[code],
+      locale,
+    });
+  const signIn = () => request("sign-in/email", { email, password });
+  const other = cookies(await signIn());
+  mail.length = 0;
+
+  expect(await (await run("lock", 0, "en")).json()).toEqual({ success: true });
+  expect([await live(cookie), await live(other)]).toEqual([false, false]);
+  expect((await signIn()).ok).toBe(false);
+  expect((await run("lock", 1)).status).toBe(200);
+  expect(mail).toMatchObject([{ email, event: "lock", locale: "en" }]);
+
+  expect((await run("unlock", 2)).status).toBe(200);
+  expect(await live(cookie)).toBe(false);
+  const again = cookies(await signIn());
+  expect(await live(again)).toBe(true);
+  expect((await run("revoke", 3)).status).toBe(200);
+  expect(await live(again)).toBe(false);
+  expect(sentTo(email).filter((event) => event !== "device")).toEqual([
+    "lock",
+    "unlock",
+    "revoke",
+  ]);
+  expect(mail.findLast((m) => m.event === "revoke")!.locale).toBe("vi");
+
+  const { rows } = await db.query(
+    "select event_type,outcome,reason from audit_log where actor_id=$1 and user_id=$2 order by created_at",
+    [admin.id, subject],
+  );
+  expect(rows).toEqual(
+    ["lock", "lock", "unlock", "revoke"].map((event_type) => ({
+      event_type,
+      outcome: "success",
+      reason: "policy",
+    })),
+  );
+});
+it("refuses wrong, old, reused and borrowed admin codes", async () => {
+  const [admin, colleague] = [await withFactor(), await withFactor()];
+  const { email, cookie } = await signup();
+  const { id: subject } = await person(email);
+  const lock = (code: string, change = {}) =>
+    command({
+      action: "revoke",
+      actor: admin.id,
+      subject,
+      reason: "security",
+      code,
+      ...change,
+    });
+  const refused = async (res: Response) => {
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "INVALID_CODE" });
+  };
+  const at = (step: number) => createOTP(admin.key).hotp(step);
+  const step = Math.floor(Date.now() / 30000);
+  await refused(await lock(await at(step - 2)));
+  await refused(await lock(colleague.codes[0]));
+  await refused(await lock("not-a-code"));
+  await refused(await lock(admin.codes[0], { subject: admin.id }));
+  await db.query('update "user" set locked=true where id=$1', [admin.id]);
+  await refused(await lock(admin.codes[0]));
+  await db.query('update "user" set locked=false where id=$1', [admin.id]);
+  expect(await live(cookie)).toBe(true);
+  expect(
+    (
+      await db.query(
+        "select 1 from audit_log where actor_id=$1 and outcome='failure' and reason='INVALID_CODE'",
+        [admin.id],
+      )
+    ).rowCount,
+  ).toBe(5);
+
+  // One code, two requests at the same moment.
+  const both = await Promise.all([lock(admin.codes[1]), lock(admin.codes[1])]);
+  expect(both.map((r) => r.status).sort()).toEqual([200, 403]);
+  expect(await live(cookie)).toBe(false);
+  await refused(await lock(admin.codes[1]));
+  const code = await createOTP(admin.key).totp();
+  expect((await lock(code)).status).toBe(200);
+  await refused(await lock(code));
+  expect((await lock(admin.codes[2], { subject: "nobody" })).status).toBe(404);
+});
+it("lets two administrators act on each other without a deadlock", async () => {
+  const [a, b] = [await withFactor(), await withFactor()];
+  const lock = (actor: typeof a, subject: typeof a) =>
+    command({
+      action: "lock",
+      actor: actor.id,
+      subject: subject.id,
+      reason: "security",
+      code: actor.codes[0],
+    });
+  const both = await Promise.all([lock(a, b), lock(b, a)]);
+  expect(both.map((r) => r.status).sort()).toEqual([200, 403]);
+});
+it("answers before the notice is delivered", async () => {
+  const admin = await withFactor();
+  const { email } = await signup();
+  const stuck = createService(config, db, () => new Promise(() => {}));
+  const res = await stuck(
+    new Request("http://auth:3001/internal/admin", {
+      method: "POST",
+      headers: { "x-auth-service": config.serviceKey },
+      body: JSON.stringify({
+        action: "lock",
+        actor: admin.id,
+        subject: (await person(email)).id,
+        reason: "security",
+        code: admin.codes[0],
+      }),
+    }),
+  );
+  expect(res.status).toBe(200);
+});
+it("resets a second factor and only lets that user set it up again", async () => {
+  const admin = await withFactor();
+  const user = await withFactor();
+  const reset = (code: number, email = user.email, subject = user.id) =>
+    command({
+      action: "recovery",
+      actor: admin.id,
+      subject,
+      reason: "Lost the phone",
+      code: admin.codes[code],
+      email,
+    });
+  const plain = await signup();
+  const { id } = await person(plain.email);
+  mail.length = 0;
+  for (const [res, error] of [
+    [await reset(0, "other@example.test"), "EMAIL_MISMATCH"],
+    [await reset(0, plain.email, id), "NO_TWO_FACTOR"],
+  ] as const) {
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error });
+  }
+  // Neither mistake used up the code. Addresses compare without case.
+  expect((await reset(0, " " + user.email.toUpperCase())).status).toBe(200);
+  expect((await reset(1)).status).toBe(200);
+  expect(sentTo(user.email)).toEqual(["recovery"]);
+  expect(await person(user.email)).toMatchObject({
+    factor: null,
+    backups: null,
+    reset_factor: true,
   });
-  const send = async () => {};
-  await expect(
-    administer(db, send, async () => null, action),
-  ).rejects.toThrow();
-  await expect(
-    administer(db, send, authorized, { ...action, reason: "" }),
-  ).rejects.toThrow();
-  await administer(db, send, authorized, action);
-  expect((await request("sign-in/email", { email, password })).ok).toBe(false);
-  await administer(db, send, authorized, { ...action, action: "unlock" });
+  expect(await live(user.cookie)).toBe(false);
+
+  const { email, password } = user;
+  const signIn = await request("sign-in/email", { email, password });
+  expect(await signIn.json()).toEqual({
+    success: true,
+    twoFactorSetupRequired: true,
+  });
+  const cookie = cookies(signIn);
+  expect(await live(cookie)).toBe(false);
+  for (const [path, body] of [
+    ["list", {}],
+    ["password", { password, newPassword: randomUUID() }],
+    ["email", { password, email: "new@example.test" }],
+  ] as const)
+    expect((await request("manage/" + path, body, cookie)).ok).toBe(false);
+
+  const age = (interval: string) =>
+    db.query(
+      `update session set "createdAt"="createdAt"-$2::interval where "userId"=$1`,
+      [user.id, interval],
+    );
+  await age("6 minutes");
+  expect((await request("manage/enroll", {}, cookie)).ok).toBe(false);
+  await age("-6 minutes");
+  const enrollment = await request("manage/enroll", {}, cookie);
+  expect(enrollment.status).toBe(200);
+  const { uri } = (await enrollment.json()) as { uri: string };
+  const { base32 } = await import("@better-auth/utils/base32");
+  const code = await createOTP(
+    base32.decode(new URL(uri).searchParams.get("secret")!),
+  ).totp();
+  expect((await request("manage/enable", { code }, cookie)).ok).toBe(true);
+  expect(await live(cookie)).toBe(true);
   expect(
-    await (await request("get-session", undefined, cookie)).json(),
-  ).toBeNull();
-  await administer(db, send, authorized, { ...action, action: "recovery" });
-  const restricted = cookies(
-    await request("sign-in/email", { email, password }),
-  );
-  expect(
-    await (await request("get-session", undefined, restricted)).json(),
-  ).toBeNull();
-  expect((await request("manage/enroll", { password }, restricted)).ok).toBe(
-    true,
-  );
+    await (await request("sign-in/email", { email, password })).json(),
+  ).toEqual({ twoFactorRequired: true });
+
+  // Everyone else still confirms the password, however recent the session.
+  expect((await request("manage/enroll", {}, plain.cookie)).ok).toBe(false);
+});
+it("sends a provider sign-in to the setup after a reset", async () => {
+  const email = randomUUID() + "@example.test";
+  await google(email);
+  await db.query('update "user" set reset_factor=true where email=$1', [email]);
+  const cookie = await google(email);
+  expect(await live(cookie)).toBe(false);
+  expect((await request("manage/enroll", {}, cookie)).status).toBe(200);
 });
 it("requires service credentials for the Spring session endpoint", async () => {
   expect((await request("get-session?disableCookieCache=true")).status).toBe(

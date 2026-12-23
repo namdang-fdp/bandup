@@ -189,9 +189,14 @@ export function EmailDialog({ needs }: Pick<Props, 'needs'>) {
 /** Proof, then the QR code, then the backup codes. */
 export function EnableTwoFactorDialog({
     needs,
+    refused,
     onDone,
     onCodes,
-}: Props & { onCodes: () => void }) {
+}: Props & {
+    onCodes: () => void;
+    /** Shown when the first step is refused, if not about a wrong password. */
+    refused?: string;
+}) {
     const t = useTranslations('identity');
     const [uri, setUri] = useState('');
     const [codes, setCodes] = useState<string[]>([]);
@@ -204,7 +209,7 @@ export function EnableTwoFactorDialog({
         defaultValues: { code: '' },
     });
     const start = useAuthAction(startTwoFactor, {
-        refused: t(refusal(needs)),
+        refused: refused ?? t(refusal(needs)),
         onSuccess: (result) => setUri(result.uri),
     });
     const enable = useAuthAction(enableTwoFactor, {
