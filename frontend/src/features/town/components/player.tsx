@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import type { Group, Mesh } from 'three';
 import { buildBody, HIP, SHOULDER } from '../engine/body';
+import { hear, REACH, SILENT } from '../engine/hearing';
 import { SHADE, stepPlayer, type Offer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
@@ -46,6 +47,16 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
             town.sound.footstep(onPavement, input.run || landed);
         }
         if (tile !== undefined) town.sound.note(tile);
+        town.sound.setIndoors(!!place.room);
+        for (const name of ['radio', 'well'] as const) {
+            const source = place.uses.find(
+                (use) => use.kind === 'sound' && use.name === name,
+            );
+            town.sound.hear(
+                name,
+                source ? hear(source, REACH[name], me, look.yaw) : SILENT,
+            );
+        }
         if (offer !== offered.current) {
             offered.current = offer;
             onOffer(offer);

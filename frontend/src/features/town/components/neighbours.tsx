@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { MathUtils, Vector3, type Group, type Mesh } from 'three';
 import { buildBody, HIP, MAGGIE, SHOULDER } from '../engine/body';
 import { buildCat } from '../engine/cat';
+import { hear, REACH, SILENT } from '../engine/hearing';
 import {
     createCat,
     createMaggie,
@@ -97,13 +98,16 @@ export function Cat({ town, mood }: { town: TownState; mood: Mood }) {
     useFrame(({ camera, clock }, dt) => {
         if (!root.current || !body.current || !head.current) return;
         if (!shut.current || !open.current) return;
-        const { calm, place, player } = town;
-        const { at, up } = cat.step(
+        const { calm, controls, place, player, sound } = town;
+        const { at, near, up, meow } = cat.step(
             dt,
             mood,
             (nap) => inSight(camera, place, middleOf(nap)),
             place.room ? undefined : player,
         );
+        const { yaw } = controls.look;
+        sound.hear('cat', near ? hear(at, REACH.cat, player, yaw) : SILENT);
+        if (meow) sound.meow();
         root.current.position.set(at.x, at.height, at.z);
         // It is built looking towards +x.
         root.current.rotation.y = at.face - Math.PI / 2;

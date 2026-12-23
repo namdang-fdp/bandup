@@ -223,6 +223,17 @@ export function house({
                 : []),
         ],
         circles,
-        uses,
+        uses:
+            !shop && front === 'radio'
+                ? [
+                      {
+                          kind: 'sound',
+                          name: 'radio',
+                          x: w * 0.18 - 0.08,
+                          z: 0.12,
+                          face: 0,
+                      },
+                  ]
+                : uses,
     };
 }

@@ -38,6 +38,8 @@ export type Use = { x: number; z: number; face: number } & (
       }
     /** Where the cat sleeps at this time of day. `height` is counted from the road. */
     | { kind: 'nap'; mood: Mood; height: number }
+    /** Something you hear from here. */
+    | { kind: 'sound'; name: 'radio' | 'well' }
     /** A square on the ground that plays `note` when stepped on. */
     | { kind: 'tile'; note: number }
 );

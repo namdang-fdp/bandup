@@ -1,3 +1,4 @@
+import { SILENT, type Heard, type Source } from './hearing';
 import { between, createNoises } from './noises';
 import type { Mood } from './sky';
 
@@ -15,6 +16,9 @@ const CALLS = [
     ['bell', 'dusk', 25, 45],
     ['gecko', 'night', 30, 60],
 ] as const;
+
+/** How loud each of them would be right on top of you. The cat purrs lower than the wind, so it gets more. */
+const LOUD: Record<Source, number> = { radio: 0.55, well: 1, cat: 2 };
 
 function open(volume: number) {
     const context = new AudioContext();
@@ -35,12 +39,36 @@ function open(volume: number) {
         type: 'lowpass',
         frequency: 20_000,
     });
-    outdoors.connect(new GainNode(context, { gain: 1 })).connect(out);
+    const alley = new GainNode(context, { gain: 1 });
+    outdoors.connect(alley).connect(out);
     noises.breeze(outdoors);
     const cicadas = new GainNode(context, { gain: 0 });
     cicadas.connect(outdoors);
     noises.cicada(cicadas);
-    return { context, out, noise, noises, outdoors, cicadas };
+
+    const inside = new GainNode(context, { gain: 0 });
+    inside.connect(out);
+    noises.fridge(inside);
+
+    const from = (): { gain: GainNode; pan: StereoPannerNode; now: Heard } => {
+        const gain = new GainNode(context, { gain: 0 });
+        const pan = new StereoPannerNode(context, { pan: 0 });
+        gain.connect(pan).connect(out);
+        return { gain, pan, now: SILENT };
+    };
+    const sources = { radio: from(), well: from(), cat: from() };
+    return {
+        context,
+        out,
+        noise,
+        noises,
+        outdoors,
+        alley,
+        cicadas,
+        inside,
+        indoors: false,
+        sources,
+    };
 }
 
 export function createSound() {
@@ -64,27 +92,58 @@ export function createSound() {
                 void playing.context.resume();
                 return;
             }
-            playing = open(muted ? 0 : VOLUME);
-            const { context, noises, outdoors } = playing;
+            const here = (playing = open(muted ? 0 : VOLUME));
+            const { context, noises, outdoors, inside, sources } = here;
             tune();
 
             const timers = new Set<ReturnType<typeof setTimeout>>();
-            /** Again and again, and only when there is somebody to hear it. */
-            const every = (low: number, high: number, run: () => void) => {
-                const timer = setTimeout(
-                    () => {
-                        timers.delete(timer);
-                        if (context.state === 'running') run();
-                        every(low, high, run);
-                    },
-                    between(low, high) * 1000,
-                );
+            const after = (seconds: number, run: () => void) => {
+                const timer = setTimeout(() => {
+                    timers.delete(timer);
+                    run();
+                }, seconds * 1000);
                 timers.add(timer);
             };
-            for (const [name, when, low, high] of CALLS)
-                every(low, high, () => {
-                    if (mood === when) noises[name](outdoors);
+            const awake = () => context.state === 'running';
+            /** Again and again, and only when there is somebody to hear it. */
+            const every = (
+                low: number,
+                high: number,
+                heard: () => boolean,
+                run: () => void,
+            ) =>
+                after(between(low, high), () => {
+                    if (awake() && heard()) run();
+                    every(low, high, heard, run);
                 });
+            const near = (source: Source) => sources[source].now.volume > 0;
+            const visiting = () => here.indoors;
+
+            for (const [name, when, low, high] of CALLS)
+                every(
+                    low,
+                    high,
+                    () => mood === when,
+                    () => noises[name](outdoors),
+                );
+            every(2.5, 7, visiting, () => noises.clink(inside));
+            every(14, 22, visiting, () => noises.steam(inside));
+            every(
+                1.5,
+                4,
+                () => near('well'),
+                () => noises.drop(sources.well.gain),
+            );
+            every(
+                4.6,
+                4.6,
+                () => near('cat'),
+                () => noises.purr(sources.cat.gain),
+            );
+            const play = noises.radio(sources.radio.gain);
+            const tuneIn = () =>
+                after(awake() && near('radio') ? play() : 1, tuneIn);
+            tuneIn();
 
             const onTab = () =>
                 void (document.hidden ? context.suspend() : context.resume());
@@ -104,6 +163,34 @@ export function createSound() {
         setMood(value: Mood) {
             mood = value;
             tune();
+        },
+        /** Call every frame: it does something only when that changes. */
+        setIndoors(value: boolean) {
+            if (!playing || playing.indoors === value) return;
+            const { context, outdoors, alley, inside } = playing;
+            const now = context.currentTime;
+            playing.indoors = value;
+            outdoors.frequency.setTargetAtTime(value ? 500 : 20_000, now, 0.1);
+            alley.gain.setTargetAtTime(value ? 0.6 : 1, now, 0.1);
+            inside.gain.setTargetAtTime(value ? 1 : 0, now, 0.1);
+        },
+        /** Call every frame too. */
+        hear(source: Source, heard: Heard) {
+            if (!playing) return;
+            const { context, sources } = playing;
+            const { gain, pan, now } = sources[source];
+            const same =
+                Math.abs(heard.volume - now.volume) < 0.005 &&
+                Math.abs(heard.pan - now.pan) < 0.005;
+            // The last bit of fading out is small, and must not be left behind.
+            if (same && (heard.volume || !now.volume)) return;
+            const at = context.currentTime;
+            gain.gain.setTargetAtTime(heard.volume * LOUD[source], at, 0.05);
+            pan.pan.setTargetAtTime(heard.pan, at, 0.05);
+            sources[source].now = heard;
+        },
+        meow() {
+            playing?.noises.meow(playing.sources.cat.gain);
         },
         toggleMute() {
             muted = !muted;

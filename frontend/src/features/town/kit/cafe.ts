@@ -399,6 +399,7 @@ export function bookcase({ w }: { w: number }): Part {
             plant(w * 0.3, 1.9, 0.2, 1.1, C.pink);
         }),
         boxes: [[-w / 2, w / 2, 0, 0.46, FLOOR + 1.9]],
+        uses: [{ kind: 'sound', name: 'radio', x: -w / 4, z: 0.18, face: 0 }],
     };
 }
 

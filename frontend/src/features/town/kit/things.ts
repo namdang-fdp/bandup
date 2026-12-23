@@ -300,6 +300,7 @@ export function well({ r }: { r: number }): Part {
             inked.cyl(0.14, 0.1, 0.2, C.steel, 0.1, 0.76, 0, { sides: 10 });
         },
         circles: [[0, 0, r]],
+        uses: [{ kind: 'sound', name: 'well', x: 0, z: 0, face: 0 }],
     };
 }
 

@@ -15,10 +15,12 @@ import {
     type Scene,
 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Maggie } from '@/features/town/components/neighbours';
+import { Cat, Maggie } from '@/features/town/components/neighbours';
 import { Alley, Cafe } from '@/features/town/components/places';
 import { Scene as Page } from '@/features/town/components/scene';
+import { Player } from '@/features/town/components/player';
 import { Sky } from '@/features/town/components/sky';
+import { SILENT } from '@/features/town/engine/hearing';
 import { MOODS, type Mood } from '@/features/town/engine/sky';
 import { createTown, type TownState } from '@/features/town/engine/town';
 import { createView } from '@/features/town/engine/view';
@@ -230,6 +232,30 @@ describe('Maggie', () => {
     });
 });
 
+describe('the cat', () => {
+    it('is heard only while you visit it', async () => {
+        const town = newTown();
+        const hear = vi.spyOn(town.sound, 'hear');
+        const meow = vi.spyOn(town.sound, 'meow');
+        const show = await stage(<Cat town={town} mood="morning" />);
+        const { x, z } = alley.uses.find(
+            (use) => use.kind === 'nap' && use.mood === 'morning',
+        )!;
+        show.frame();
+        expect(hear).toHaveBeenLastCalledWith('cat', SILENT);
+        Object.assign(town.player, { x: x - 1, z });
+        for (let i = 0; i < 60; i++) show.frame();
+        const [name, heard] = hear.mock.lastCall!;
+        expect(name).toBe('cat');
+        expect(heard.volume).toBeGreaterThan(0.4);
+        expect(meow).toHaveBeenCalledOnce();
+        town.enter('cafe');
+        show.frame();
+        expect(hear).toHaveBeenLastCalledWith('cat', SILENT);
+        await show.close();
+    });
+});
+
 describe('what you see', () => {
     async function open() {
         const town = newTown();
@@ -399,6 +425,38 @@ describe('what you see', () => {
         expect(ghosts()).toEqual([]);
         await close();
     });
+});
+
+it('changes what you hear with the place', async () => {
+    const town = newTown();
+    const hear = vi.spyOn(town.sound, 'hear');
+    const indoors = vi.spyOn(town.sound, 'setIndoors');
+    const show = await stage(
+        <Player town={town} onOffer={() => {}} onDoor={() => {}} />,
+    );
+    const loud = () => {
+        show.frame();
+        return Object.fromEntries(
+            hear.mock.calls
+                .slice(-2)
+                .map(([name, { volume }]) => [name, volume > 0]),
+        );
+    };
+    const { player } = town;
+    // Outside Mây: too far from the one in the window
+    Object.assign(player, { x: -3.56, z: -18 });
+    expect(loud()).toEqual({ radio: false, well: false });
+    expect(indoors).toHaveBeenLastCalledWith(false);
+    // The one on the bookcase
+    town.enter('cafe');
+    Object.assign(player, { x: -11, z: -26 });
+    expect(loud()).toEqual({ radio: true, well: false });
+    expect(indoors).toHaveBeenLastCalledWith(true);
+    town.enter('alley');
+    Object.assign(player, { x: -3.56, z: -18 });
+    expect(loud()).toEqual({ radio: false, well: false });
+    expect(indoors).toHaveBeenLastCalledWith(false);
+    await show.close();
 });
 
 it('takes you through the door and back with E, and hides walls in the very frame you turn', async () => {
