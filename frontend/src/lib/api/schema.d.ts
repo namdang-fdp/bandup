@@ -2271,6 +2271,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListAttemptSummaryResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAttemptSummaryResponse"];
+                };
+            };
         };
     };
     start: {
@@ -2389,6 +2398,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseAttemptResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResponse"];
+                };
+            };
         };
     };
     abandon: {
@@ -2440,6 +2458,15 @@ export interface operations {
             };
             /** @description ATTEMPT_CLOSED: already submitted or abandoned */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2518,6 +2545,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseAttemptResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResponse"];
+                };
+            };
         };
     };
     paper: {
@@ -2551,6 +2587,15 @@ export interface operations {
             };
             /** @description Unknown attempt, or not yours */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptPaperResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2600,6 +2645,15 @@ export interface operations {
             };
             /** @description ATTEMPT_NOT_SUBMITTED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2658,6 +2712,15 @@ export interface operations {
             };
             /** @description ATTEMPT_CLOSED: it was abandoned */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2770,6 +2833,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
                 };
             };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
+                };
+            };
         };
     };
     clip: {
@@ -2813,6 +2885,15 @@ export interface operations {
             };
             /** @description TEST_NOT_OPEN: withdrawn or replaced */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2887,6 +2968,15 @@ export interface operations {
             };
             /** @description TEST_NOT_OPEN: withdrawn or replaced */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
