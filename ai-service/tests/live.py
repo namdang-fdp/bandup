@@ -124,10 +124,10 @@ LIVE = UseCase(
     feature="live-check",
     deadline=240,
     routes={
-        "think": Route(("foundry:gpt-5.4-mini",), 60, 500),
-        "speak": Route(("azure-speech:tts-neural",), 60),
-        "listen": Route(("azure-speech:stt",), 120),
-        "silence": Route(("azure-speech:stt",), 30),
+        "think": Route({"foundry:gpt-5.4-mini": 60}, 500),
+        "speak": Route({"azure-speech:tts-neural": 60}),
+        "listen": Route({"azure-speech:stt": 120}),
+        "silence": Route({"azure-speech:stt": 30}),
     },
     run=converse,
 )

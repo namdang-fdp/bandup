@@ -35,7 +35,7 @@ async def _echo(steps: Steps, payload: SmokeText) -> SmokeText:
 SMOKE = UseCase(
     feature="smoke",
     deadline=30,
-    routes={"echo": Route(("fake:primary", "fake:fallback"), 10, 256)},
+    routes={"echo": Route({"fake:primary": 10, "fake:fallback": 10}, 256)},
     run=_echo,
 )
 
