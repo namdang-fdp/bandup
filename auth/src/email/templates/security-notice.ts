@@ -121,6 +121,15 @@ export const securityNotice: Template = {
     action: signIn,
     note: administrator,
   },
+  revoke: {
+    title: ["Đã đăng xuất mọi thiết bị", "Every device was signed out"],
+    body: [
+      "Người quản trị đã đăng xuất tài khoản BandUp của bạn trên mọi thiết bị. Bạn có thể đăng nhập lại ngay.",
+      "An administrator signed your BandUp account out on every device. You can sign in again right away.",
+    ],
+    action: signIn,
+    note: administrator,
+  },
   recovery: {
     title: [
       "Đã đặt lại xác thực hai bước",

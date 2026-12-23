@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { constantTimeEqual } from "better-auth/crypto";
 import type { Pool } from "pg";
 import type { Config, Send } from "../auth";
+import { administer, refusals } from "../admin/internal";
 import { audit, identify, record } from "../audit";
 import { confirmEmail } from "../account/email-change";
 import { passwordSchema } from "../security/password-policy";
@@ -170,8 +171,25 @@ export function gateway(
     if (path.startsWith("callback/") && res.status >= 300) return failure(400);
     return res;
   }
+  // Only Spring calls this. Proxies never forward /internal, and the key stops anyone else.
+  async function internalAdmin(req: Request) {
+    const key = req.headers.get("x-auth-service");
+    if (!key || !constantTimeEqual(key, c.serviceKey)) return failure(403);
+    try {
+      const refused = await administer(pool, send, c.secret, await req.json());
+      return refused
+        ? Response.json({ error: refused }, { status: refusals[refused] })
+        : Response.json({ success: true });
+    } catch (e) {
+      return failure(
+        e instanceof z.ZodError || e instanceof SyntaxError ? 400 : 503,
+      );
+    }
+  }
   return async (req: Request) => {
     const url = new URL(req.url);
+    if (url.pathname === "/internal/admin" && req.method === "POST")
+      return internalAdmin(req);
     const path = url.pathname.slice("/api/auth/".length);
     if (
       !url.pathname.startsWith("/api/auth/") ||
