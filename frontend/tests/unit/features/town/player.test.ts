@@ -6,7 +6,7 @@ import {
     type Input,
     type PlayerState,
 } from '@/features/town/engine/player';
-import type { Place } from '@/features/town/engine/walk';
+import { tileAt, type Place } from '@/features/town/engine/walk';
 import { yardPlace } from './fixtures';
 
 const FRAME = 1 / 60;
@@ -180,4 +180,62 @@ it('says the café is closed, and E does nothing there', () => {
 
 it('offers nothing in the open', () => {
     expect(once(createPlayer(field), idle, field).offer).toBeUndefined();
+});
+
+/** Three squares in a row, with road before and after. */
+const chalked: Place = {
+    ...field,
+    spawn: { x: 0, z: 0, face: Math.PI, yaw: 0 },
+    uses: [0, 1, 2].map((note) => ({
+        kind: 'tile',
+        note,
+        x: 0,
+        z: -1 - note * 0.62,
+        face: 0,
+    })),
+};
+function hop(moves: (player: PlayerState, i: number) => Input | undefined) {
+    const player = createPlayer(chalked);
+    const notes: number[] = [];
+    for (let i = 0; i < 600; i++) {
+        const input = moves(player, i);
+        if (!input) break;
+        const { tile } = stepPlayer(player, input, 0, FRAME, chalked);
+        if (tile !== undefined) notes.push(tile);
+    }
+    return notes;
+}
+
+it('plays each tile once as you walk over them', () => {
+    expect(hop(({ z }) => (z > -2.2 ? forward : idle))).toEqual([0, 1, 2]);
+});
+
+it('plays only the tile you land on', () => {
+    let jumped = false;
+    const notes = hop((player) => {
+        // From the first square, fast enough to clear the second
+        const jump = !jumped && player.z < -0.95;
+        jumped ||= jump;
+        if (jumped && !jump && player.air === 0) return undefined;
+        return { ...forward, jump };
+    });
+    expect(notes).toEqual([0, 2]);
+});
+
+it('plays a tile again after leaving it', () => {
+    let back = false;
+    const notes = hop(({ x, z }) => {
+        back ||= z < -1.6;
+        if (back && z > -1.1) return undefined;
+        // Turning around takes you off the line, so steer back to it.
+        return back ? { ...idle, x: -x * 4, z: 1 } : forward;
+    });
+    expect(notes).toEqual([0, 1, 0]);
+});
+
+it('plays a square to its corners, and nothing outside', () => {
+    expect(tileAt(chalked, 0.27, -1.27)).toBe(0);
+    expect(tileAt(chalked, 0, -1.35)).toBe(1);
+    expect(tileAt(chalked, 0.35, -1)).toBeUndefined();
+    expect(tileAt(chalked, 0, 0)).toBeUndefined();
 });

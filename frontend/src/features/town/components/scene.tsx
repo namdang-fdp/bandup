@@ -27,7 +27,7 @@ function Ink({ ink }: { ink: TownState['ink'] }) {
 type Look = { materials: TownState['materials'] };
 
 function Zone({ zone, materials }: Look & { zone: WorldGeometry }) {
-    const { inked, glow, ticks, signs } = zone;
+    const { inked, glow, ticks, pools, signs } = zone;
     return (
         <>
             <mesh
@@ -38,6 +38,7 @@ function Zone({ zone, materials }: Look & { zone: WorldGeometry }) {
             />
             <mesh geometry={glow} material={materials.glow} />
             <mesh geometry={ticks} material={materials.flat} layers={1} />
+            <mesh geometry={pools} material={materials.pool} layers={1} />
             {signs.map(({ geometry, map }) => (
                 <mesh key={geometry.id} geometry={geometry} receiveShadow>
                     <meshToonMaterial map={map} gradientMap={materials.ramp} />

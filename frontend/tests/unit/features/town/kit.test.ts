@@ -1,5 +1,10 @@
-import { Texture } from 'three';
+import { Texture, Vector3, type BufferGeometry } from 'three';
 import { expect, it, vi } from 'vitest';
+import { Batch, createRandom } from '@/features/town/engine/batch';
+import { createMaterials } from '@/features/town/engine/materials';
+import { SHADE } from '@/features/town/engine/player';
+import { MOODS } from '@/features/town/engine/sky';
+import { collide } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
 
@@ -35,8 +40,6 @@ function blocked(piece: Placed) {
 
 const at = [7, -9] as const;
 const solid: Placed[] = [
-    { piece: 'house', at, options: { w: 4, d: 2.6, floors: 0 } },
-    { piece: 'house', at, options: { w: 4, d: 2.6, floors: 2 } },
     { piece: 'wall', at, options: { w: 5 } },
     { piece: 'low', at, options: { w: 3, look: 'rope' } },
     { piece: 'low', at, options: { w: 3, look: 'hedge' } },
@@ -54,6 +57,131 @@ it.each(
         // Everything drawn leans a little.
         expect(Math.abs(side - shape[i])).toBeLessThan(0.15),
     );
+});
+
+const fronts = ['shutter', 'doors', 'window', 'grille', 'radio'] as const;
+const shops = ['banhMi', 'books', 'cafe', 'florist'] as const;
+const houses: Placed[] = [
+    ...fronts.map((front) => ({ floors: 2, front })),
+    ...shops.map((shop) => ({ floors: 1, shop })),
+    { floors: 0 },
+].map((look) => ({ piece: 'house', at, options: { w: 4, d: 2.6, ...look } }));
+it.each(
+    houses.flatMap((house) => [0, 1, 2, 3].map((turn) => ({ ...house, turn }))),
+)(
+    'has no invisible walls around a house: $options, turned $turn times',
+    (house) => {
+        const [x0, x1, z0, z1] = drawn(house);
+        const [a0, a1, b0, b1] = blocked(house);
+        // What sticks out is the alley's business: awnings, balconies, roofs.
+        expect(x0 - a0).toBeLessThan(0.15);
+        expect(a1 - x1).toBeLessThan(0.15);
+        expect(z0 - b0).toBeLessThan(0.15);
+        expect(b1 - z1).toBeLessThan(0.15);
+    },
+);
+
+it.each([
+    ['banhMi', 0.4, 0.6],
+    ['books', 0.7, 0.85],
+    ['florist', 0, 0.6],
+] as const)('makes the goods of %s solid', (shop, x, z) => {
+    const street = place(
+        { piece: 'floor', at: [0, 0], options: { w: 9, d: 9 } },
+        { piece: 'house', at: [0, 0], options: { w: 4, floors: 0, shop } },
+    );
+    expect(collide(street, x, z)).not.toEqual([x, z]);
+    expect(collide(street, x, 1.4)).toEqual([x, 1.4]);
+});
+
+it('dresses neighbours differently', () => {
+    const colors = (seed: number) =>
+        zones({
+            piece: 'house',
+            at,
+            seed,
+            options: { w: 4, floors: 1, front: 'doors' },
+        })[0].inked.getAttribute('color').array;
+    expect(colors(1)).toEqual(colors(1));
+    expect(colors(1)).not.toEqual(colors(2));
+});
+
+it('leaves out the balcony of a house without one', () => {
+    const over = (balcony?: boolean) => {
+        const house: Placed = {
+            piece: 'house',
+            at: [0, 0],
+            options: { w: 4, floors: 1, balcony },
+        };
+        const all = points(house);
+        // In front of the wall, above the ground floor and below the roof
+        return all.some(
+            (z, i) =>
+                i % 3 === 2 && z > 0.5 && all[i - 1] > 3 && all[i - 1] < 4,
+        );
+    };
+    expect(over()).toBe(true);
+    expect(over(false)).toBe(false);
+});
+
+it('puts light on the ground in front of a shop', () => {
+    const { pools } = zones({
+        piece: 'house',
+        at: [0, 0],
+        options: { w: 4, floors: 0, shop: 'books' },
+    })[0];
+    const { count, array } = pools.getAttribute('position');
+    expect(count).toBeGreaterThan(0);
+    expect(Array.from(array).every((y, i) => i % 3 !== 1 || y > 0)).toBe(true);
+});
+
+it('lays chalk, the shadow of the player and light on each other, or one would hide or flicker', () => {
+    const heights = (geometry: BufferGeometry) =>
+        Array.from(geometry.getAttribute('position').array).filter(
+            (_, i) => i % 3 === 1,
+        );
+    const [chalk] = zones({ piece: 'hopscotch', at: [0, 0] });
+    const top = Math.max(...chalk.signs.flatMap((s) => heights(s.geometry)));
+    expect(SHADE - top).toBeGreaterThan(0.005);
+    const lit: Placed[] = [
+        { piece: 'lamp', at: [0, 0] },
+        { piece: 'house', at: [0, 0], options: { w: 4, floors: 0 } },
+        {
+            piece: 'house',
+            at: [0, 0],
+            options: { w: 4, floors: 0, shop: 'florist' },
+        },
+    ];
+    for (const piece of lit)
+        expect(
+            Math.min(...heights(zones(piece)[0].pools)) - SHADE,
+        ).toBeGreaterThan(0.005);
+});
+
+it('lights the ground under the middle of a string, where asked', () => {
+    const under = (pool?: boolean) =>
+        zones({
+            piece: 'lights',
+            at: [2, 0],
+            options: { to: [10, -4], h: 4, pool },
+        })[0].pools;
+    expect(under().getAttribute('position')?.count ?? 0).toBe(0);
+    const pools = under(true);
+    pools.computeBoundingBox();
+    const middle = pools.boundingBox!.getCenter(new Vector3());
+    // Everything drawn is bent a little.
+    expect(middle.x).toBeCloseTo(7, 0);
+    expect(middle.z).toBeCloseTo(-2, 0);
+});
+
+it('puts the light out by day', () => {
+    const { pool, follow } = createMaterials();
+    expect(pool.visible).toBe(false);
+    follow(MOODS.night, 1);
+    expect(pool.visible).toBe(true);
+    expect(pool.opacity).toBeCloseTo(0.3);
+    follow(MOODS.noon, 1);
+    expect(pool.visible).toBe(false);
 });
 
 it('turns a house around the middle of its front', () => {
@@ -148,6 +276,17 @@ it('groups pieces by squares of twelve metres', () => {
     expect(zones(tree(0), tree(11), tree(13))).toHaveLength(2);
 });
 
+it('gives scenery a zone of its own, or it would keep its neighbours from being skipped', () => {
+    const tree: Placed = { piece: 'tree', at: [1, 1], options: { r: 0.3 } };
+    const slab = (walkable: boolean): Placed => ({
+        piece: 'floor',
+        at: [2, 2],
+        options: { w: 40, d: 40, walkable },
+    });
+    expect(zones(tree, slab(true))).toHaveLength(1);
+    expect(zones(tree, slab(false))).toHaveLength(2);
+});
+
 it('joins floors of one height without a line of ink between them', () => {
     const [zone] = zones(
         { piece: 'floor', at: [1, 1], options: { w: 2, d: 2 } },
@@ -159,6 +298,16 @@ it('joins floors of one height without a line of ink between them', () => {
     expect(ids.size).toBe(2);
 });
 
+it('numbers the hopscotch in walking order', () => {
+    const { uses } = place({ piece: 'hopscotch', at: [0, 0] });
+    expect(uses.map((use) => use.kind === 'tile' && use.note)).toEqual([
+        0, 1, 2, 3, 4, 5,
+    ]);
+    const ahead = uses.map(({ z }) => -z);
+    expect(ahead).toEqual([...ahead].sort((a, b) => a - b));
+    expect(new Set(ahead).size).toBe(6);
+});
+
 it('names shops on a board and gives the café its door', () => {
     const cafe: Placed = {
         piece: 'house',
@@ -167,4 +316,14 @@ it('names shops on a board and gives the café its door', () => {
     };
     expect(zones(cafe)[0].signs).toHaveLength(1);
     expect(place(cafe).uses).toMatchObject([{ kind: 'door', to: 'cafe' }]);
+});
+
+it('draws leaves with fewer facets when told to', () => {
+    const triangles = (shape?: { facets: number }) => {
+        const batch = new Batch(createRandom(1));
+        batch.blob(0.2, 'green', 0, 0, 0, shape);
+        return batch.build().getAttribute('position').count / 3;
+    };
+    expect(triangles()).toBe(320);
+    expect(triangles({ facets: 1 })).toBe(80);
 });

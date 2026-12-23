@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { newId } from '../engine/batch';
 import { C as base } from '../engine/palette';
-import { createWorld } from '../engine/world';
+import type { World } from '../engine/world';
 
 export const C = {
     ...base,
@@ -16,7 +16,7 @@ export const C = {
 };
 
 type Shop = (w: number) => void;
-type House = {
+export type House = {
     w: number;
     d?: number;
     floors: number;
@@ -26,14 +26,36 @@ type House = {
     roof: 'gable' | 'flat';
     shop: Shop;
     flower: string;
+    /** Which side walls anyone can see: 1 is right. */
+    sides?: readonly (-1 | 1)[];
+    /** False for a plain front above the ground floor. */
+    balcony?: boolean;
 };
 
-/** Things to put on the hill. The alley gets its own kit in BAND-42 and 43; once it has these, use that one. */
-export function createProps(seed: number, family: string) {
-    const world = createWorld(seed, family);
-    const { inked: b, glow, ticks: t, random: rnd, sign } = world;
-    const pick = <T>(list: T[]) => list[Math.floor(rnd(0, list.length))];
+export type Look = {
+    /** Height of the ground floor. */
+    ground: number;
+    /** Shop names hang in front of the balcony, or lie flat on the wall. */
+    boards: 'balcony' | 'wall';
+    /** For a street with many plants. */
+    fewFacets?: boolean;
+};
 
+/** How things look, shared by the hill and the alley. It knows nothing of what blocks a walker. */
+export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
+    const { inked: b, glow, ticks: t, random: rnd, sign } = world;
+    const leaves = (r: number) =>
+        fewFacets ? { facets: r > 0.5 ? 3 : 1 } : {};
+    const pick = <T>(list: readonly T[]) =>
+        list[Math.floor(rnd(0, list.length))];
+
+    /** Light on the ground: `w` to each side of `x`, `reach` before and behind `z`. */
+    const shine = (x: number, y: number, z: number, w: number, reach: number) =>
+        world.pools.add(new THREE.CircleGeometry(1, 32), C.glassLit, {
+            pos: [x, y, z],
+            rot: [-Math.PI / 2, 0, 0],
+            scale: [w, reach, 1],
+        });
     const strokes = (
         n: number,
         x0: number,
@@ -61,8 +83,15 @@ export function createProps(seed: number, family: string) {
             y,
             z,
         );
-        b.blob(0.2 * s, C.leaf, x, y + 0.38 * s, z);
-        b.blob(0.14 * s, C.leafDark, x + 0.1 * s, y + 0.3 * s, z + 0.08 * s);
+        b.blob(0.2 * s, C.leaf, x, y + 0.38 * s, z, leaves(0.2 * s));
+        b.blob(
+            0.14 * s,
+            C.leafDark,
+            x + 0.1 * s,
+            y + 0.3 * s,
+            z + 0.08 * s,
+            leaves(0.14 * s),
+        );
         if (flower)
             for (let i = 0; i < 3; i++)
                 b.blob(
@@ -71,6 +100,7 @@ export function createProps(seed: number, family: string) {
                     x + rnd(-0.14, 0.14) * s,
                     y + rnd(0.42, 0.56) * s,
                     z + rnd(0.05, 0.16) * s,
+                    leaves(0.055 * s),
                 );
     };
     const stool = (x: number, y: number, z: number, c: string) => {
@@ -104,7 +134,7 @@ export function createProps(seed: number, family: string) {
                 [0.25, 3.15, 0.75, 0.6, c2],
                 [0.4, 4.6, -0.2, 0.7, c1],
             ] as const)
-                b.blob(r * s, c, dx * s, dy * s, dz * s);
+                b.blob(r * s, c, dx * s, dy * s, dz * s, leaves(r * s));
         });
     };
     const awning = (
@@ -237,9 +267,10 @@ export function createProps(seed: number, family: string) {
         bg: string,
         fg: string,
     ) => {
-        b.box(w, h, 0.08, bg, 0, 2.3, 0.84, { rot: [0.06, 0, 0] });
-        sign(text, w * 0.94, h * 0.86, 0, 2.3 + h / 2, 0.895, {
-            rot: [0.06, 0, 0],
+        const [z, tilt] = boards === 'wall' ? [0.06, 0] : [0.84, 0.06];
+        b.box(w, h, 0.08, bg, 0, 2.3, z, { rot: [tilt, 0, 0] });
+        sign(text, w * 0.94, h * 0.86, 0, 2.3 + h / 2, z + 0.055, {
+            rot: [tilt, 0, 0],
             background: bg,
             color: fg,
         });
@@ -357,6 +388,7 @@ export function createProps(seed: number, family: string) {
                         x,
                         y + 0.29,
                         0.2 + s * 0.3,
+                        leaves(0.15),
                     );
                 }
             }
@@ -415,8 +447,9 @@ export function createProps(seed: number, family: string) {
         roof,
         shop,
         flower,
+        sides = [-1, 1],
+        balcony: hasBalcony = true,
     }: House) => {
-        const ground = 2.35;
         const fh = 1.95;
         const h = ground + floors * fh;
         b.box(w, h, d, wall, 0, 0, -d / 2);
@@ -425,7 +458,8 @@ export function createProps(seed: number, family: string) {
         shop(w);
         for (let f = 0; f < floors; f++) {
             const y = ground + f * fh;
-            if (f % 2 === 0) balcony(w - 0.25, y + 0.05, 0, trim, flower);
+            if (hasBalcony && f % 2 === 0)
+                balcony(w - 0.25, y + 0.05, 0, trim, flower);
             const n = w > 3.2 ? 2 : 1;
             for (let i = 0; i < n; i++)
                 windowAt(
@@ -439,10 +473,11 @@ export function createProps(seed: number, family: string) {
                 );
             strokes(5, -w / 2 + 0.15, w / 2 - 0.3, y + 0.3, y + 1.8, 0.01);
         }
-        for (const s of [-1, 1])
+        for (const s of sides)
             b.at((s * w) / 2, 0, -d / 2, (s * Math.PI) / 2, () => {
                 for (let f = 0; f <= floors; f++) {
-                    const y = 1.1 + f * fh;
+                    // A taller ground floor lifts what is above it.
+                    const y = 1.1 + f * fh + (f && ground - 2.35);
                     windowAt(s * -0.45, y, 0.02, 0.5, 0.62, undefined, f === 1);
                     strokes(
                         6,
@@ -536,6 +571,7 @@ export function createProps(seed: number, family: string) {
     ) => {
         const a = new THREE.Vector3(...from);
         const z = new THREE.Vector3(...to);
+        const round = fewFacets ? [6, 4] : [10, 8];
         const at = (k: number) => {
             const v = a.clone().lerp(z, k);
             v.y -= Math.sin(k * Math.PI) * sag;
@@ -550,7 +586,7 @@ export function createProps(seed: number, family: string) {
         );
         for (let i = 1; i < n; i++) {
             const v = at(i / n);
-            glow.add(new THREE.SphereGeometry(0.085, 10, 8), C.glassLit, {
+            glow.add(new THREE.SphereGeometry(0.085, ...round), C.glassLit, {
                 pos: [v.x, v.y - 0.1, v.z],
             });
         }
@@ -562,12 +598,14 @@ export function createProps(seed: number, family: string) {
     };
 
     return {
-        ...world,
+        pick,
+        shine,
         strokes,
         plant,
         stool,
         table,
         tree,
+        windowAt,
         house,
         shops,
         scooter,

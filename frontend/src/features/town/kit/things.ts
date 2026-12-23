@@ -1,7 +1,8 @@
-import { TorusGeometry } from 'three';
+import { BoxGeometry, TorusGeometry } from 'three';
 import { newId } from '../engine/batch';
-import { C } from '../engine/palette';
 import type { Circle, Use } from '../engine/walk';
+import { C, createDraw } from './draw';
+import { LOOK } from './houses';
 import type { Part } from '.';
 
 const TOP = 0.42;
@@ -66,21 +67,62 @@ export function trellis({ w, d }: { w: number; d: number }): Part {
     };
 }
 
-/** Whatever opens tomorrow. */
+/** Whatever opens tomorrow, under a sheet tied down with rope. */
 export function tarp(): Part {
     return {
         draw({ inked, sign }) {
-            inked.box(2.1, 1.8, 1.2, C.blue, 0, 0, 0);
-            sign('mai mở nha', 1.2, 0.36, 0, 0.9, 0.62, { background: C.sun });
+            const id = newId();
+            inked.blob(0.75, C.blue, -0.15, 0.4, 0, {
+                scale: [1, 0.98, 0.6],
+                id,
+            });
+            inked.blob(0.55, C.blue, 0.4, 0.32, 0, {
+                scale: [0.9, 0.9, 0.75],
+                id,
+            });
+            for (const x of [-0.5, 0, 0.45]) {
+                const top = 1.2 - Math.abs(x + 0.1) * 0.45;
+                inked.tube(
+                    [
+                        [x, 0, 0.53],
+                        [x + 0.02, top * 0.62, 0.42],
+                        [x + 0.02, top, 0],
+                        [x, top * 0.62, -0.42],
+                        [x, 0, -0.53],
+                    ],
+                    0.018,
+                    C.cream,
+                );
+            }
+            for (const [x, z] of [
+                [-0.9, 0.43],
+                [0.9, 0.43],
+                [0.9, -0.43],
+            ]) {
+                inked.box(0.28, 0.04, 0.28, C.clay, x, 0, z);
+                inked.cyl(0.03, 0.1, 0.4, C.clay, x, 0.04, z, { sides: 10 });
+                inked.cyl(0.056, 0.074, 0.1, C.paper, x, 0.19, z, {
+                    sides: 10,
+                });
+            }
+            for (const x of [-0.42, 0.42])
+                inked.box(0.06, 0.85, 0.06, C.wood, x, 0, 0.54);
+            inked.box(1.1, 0.42, 0.05, C.sun, 0, 0.45, 0.57);
+            sign('mai mở nha', 1.02, 0.36, 0, 0.66, 0.605, {
+                background: C.sun,
+            });
         },
-        boxes: [[-1.05, 1.05, -0.6, 0.6, 1.8]],
+        boxes: [[-1.05, 1.05, -0.6, 0.6, 1.3]],
     };
 }
 
 export function laundry({ w }: { w: number }): Part {
     return {
-        draw({ inked }) {
-            const y = 2.2;
+        draw(world) {
+            const { inked } = world;
+            const { pick } = createDraw(world, LOOK);
+            // The camera looks over it, and the washing ends above your head.
+            const y = 1.95;
             inked.tube(
                 [
                     [-w / 2, y, 0],
@@ -90,9 +132,36 @@ export function laundry({ w }: { w: number }): Part {
                 0.015,
                 C.ink,
             );
-            [C.paper, C.blush, C.sun].forEach((color, i) =>
-                inked.box(0.45, 0.6, 0.03, color, (i - 1) * 0.55, y - 0.66, 0),
-            );
+            const wash = [C.paper, C.blush, C.sun, C.sky, C.red, C.sage];
+            for (const x of [-0.58, 0, 0.58]) {
+                const id = newId();
+                const color = pick(wash);
+                if (world.random() > 0.4) {
+                    // A shirt, by its hem
+                    inked.box(0.3, 0.45, 0.03, color, x, y - 0.51, 0, { id });
+                    for (const side of [-1, 1])
+                        inked.box(
+                            0.15,
+                            0.16,
+                            0.03,
+                            color,
+                            x + side * 0.19,
+                            y - 0.27,
+                            0,
+                            { rot: [0, 0, side * 0.5], id },
+                        );
+                } else inked.box(0.42, 0.42, 0.03, color, x, y - 0.48, 0);
+                for (const side of [-1, 1])
+                    inked.box(
+                        0.025,
+                        0.08,
+                        0.04,
+                        C.wood,
+                        x + side * 0.11,
+                        y - 0.1,
+                        0,
+                    );
+            }
         },
     };
 }
@@ -100,25 +169,46 @@ export function laundry({ w }: { w: number }): Part {
 export function bike(): Part {
     const wheels = [-0.45, 0.45];
     return {
-        draw({ inked }) {
-            for (const x of wheels)
-                inked.add(new TorusGeometry(0.32, 0.035, 6, 24), C.ink, {
+        draw(world) {
+            const { inked, ticks } = world;
+            for (const x of wheels) {
+                inked.add(new TorusGeometry(0.32, 0.03, 6, 24), C.ink, {
                     pos: [x, 0.36, 0],
                 });
+                for (let i = 0; i < 3; i++)
+                    ticks.add(new BoxGeometry(0.012, 0.6, 0.012), C.ink, {
+                        pos: [x, 0.36, 0],
+                        rot: [0, 0, (i * Math.PI) / 3],
+                    });
+            }
+            const [back, front] = [
+                [-0.45, 0.36, 0],
+                [0.45, 0.36, 0],
+            ] as const;
+            const [pedals, saddle, stem] = [
+                [-0.02, 0.33, 0],
+                [-0.2, 0.86, 0],
+                [0.32, 0.84, 0],
+            ] as const;
             const id = newId();
-            inked.tube(
-                [
-                    [-0.45, 0.36, 0],
-                    [-0.18, 0.8, 0],
-                    [0.32, 0.8, 0],
-                    [0.45, 0.36, 0],
-                ],
-                0.035,
-                C.sun,
-                { id },
-            );
+            for (const bar of [
+                [back, saddle],
+                [back, pedals],
+                [pedals, saddle],
+                [pedals, stem],
+                [saddle, stem],
+                [front, [0.29, 1, 0]],
+            ] as const)
+                inked.tube([...bar], 0.028, C.sun, { id });
             inked.box(0.24, 0.07, 0.13, C.wood, -0.2, 0.86, 0);
-            inked.box(0.05, 0.05, 0.46, C.ink, 0.32, 0.98, 0);
+            inked.box(0.05, 0.05, 0.46, C.ink, 0.29, 0.99, 0);
+            inked.box(0.26, 0.22, 0.3, C.wood, 0.53, 0.78, 0);
+            for (const [x, z, color] of [
+                [0.48, 0.06, C.pink],
+                [0.58, -0.07, C.paper],
+                [0.56, 0.09, C.sun],
+            ] as const)
+                inked.blob(0.1, color, x, 1.05, z, { facets: 1 });
         },
         circles: [...wheels, 0].map((x): Circle => [x, 0, 0.25]),
     };
@@ -127,25 +217,56 @@ export function bike(): Part {
 export function well({ r }: { r: number }): Part {
     return {
         draw({ inked, ticks }) {
-            inked.cyl(r, r, 0.7, C.pave, 0, 0, 0, { sides: 20 });
-            ticks.cyl(r * 0.78, r * 0.78, 0.01, C.ink, 0, 0.7, 0, {
+            inked.cyl(r - 0.05, r - 0.05, 0.62, C.pave, 0, 0, 0, { sides: 20 });
+            // Stones, laid like bricks
+            for (let row = 0; row < 3; row++)
+                for (let i = 0; i < 12; i++) {
+                    const a = ((i + (row % 2) / 2) * Math.PI) / 6;
+                    ticks.box(
+                        0.02,
+                        0.18,
+                        0.02,
+                        C.ink,
+                        Math.sin(a) * (r - 0.05),
+                        0.02 + row * 0.2,
+                        Math.cos(a) * (r - 0.05),
+                    );
+                }
+            inked.cyl(r, r, 0.1, C.cream, 0, 0.62, 0, { sides: 20 });
+            ticks.cyl(r * 0.78, r * 0.78, 0.01, C.ink, 0, 0.72, 0, {
                 sides: 20,
             });
-            for (const side of [-1, 1])
-                inked.cyl(0.06, 0.06, 1.7, C.wood, side * (r - 0.08), 0, 0);
-            inked.box(r * 2, 0.1, 0.1, C.wood, 0, 1.7, 0);
+            for (const side of [-1, 1]) {
+                inked.cyl(0.06, 0.06, 1.6, C.wood, side * (r - 0.08), 0, 0);
+                inked.box(r * 2.1, 0.05, 0.5, C.clay, 0, 1.68, side * 0.2, {
+                    rot: [side * 0.55, 0, 0],
+                });
+            }
+            inked.cyl(0.05, 0.05, r * 1.8, C.wood, 0, 1.3 - r * 0.9, 0, {
+                rot: [0, 0, Math.PI / 2],
+            });
+            inked.box(0.02, 0.42, 0.02, C.ink, 0.1, 0.95, 0);
+            inked.cyl(0.14, 0.1, 0.2, C.steel, 0.1, 0.76, 0, { sides: 10 });
         },
         circles: [[0, 0, r]],
     };
 }
 
+/** Its leaves start above the camera. */
 export function tree({ r }: { r: number }): Part {
     return {
         draw({ inked }) {
-            inked.cyl(r * 0.6, r, 2.4, C.wood, 0, 0, 0, { sides: 9 });
-            inked.blob(1.3, C.leaf, 0, 3.2, 0);
-            inked.blob(0.85, C.leafDark, 0.8, 2.7, 0.4);
-            inked.blob(0.75, C.leaf, -0.8, 2.8, -0.3);
+            inked.cyl(r + 0.22, r + 0.27, 0.14, C.cream, 0, 0, 0, { sides: 9 });
+            inked.cyl(r * 0.6, r, 3.4, C.wood, 0, 0, 0, { sides: 9 });
+            for (const [x, y, z, size, color] of [
+                [0, 4.6, 0, 1.4, C.leaf],
+                [1.1, 4.1, 0.5, 0.95, C.leafDark],
+                [-1, 4.2, -0.2, 0.9, C.leaf],
+                [0.2, 4, 1.1, 0.8, C.leafDark],
+                [0.4, 5.6, -0.3, 0.9, C.leaf],
+                [-0.7, 5.2, 0.5, 0.7, C.leafDark],
+            ] as const)
+                inked.blob(size, color, x, y, z, { facets: 3 });
         },
         circles: [[0, 0, r]],
     };

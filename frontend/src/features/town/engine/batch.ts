@@ -157,10 +157,13 @@ export class Batch {
         x: number,
         y: number,
         z: number,
-        shape: Shape = {},
+        {
+            facets = r > 0.5 ? 6 : 3,
+            ...shape
+        }: Shape & { facets?: number } = {},
     ) {
         const ball = mergeVertices(
-            new THREE.IcosahedronGeometry(r, r > 0.5 ? 6 : 3)
+            new THREE.IcosahedronGeometry(r, facets)
                 .deleteAttribute('uv')
                 .deleteAttribute('normal'),
         );

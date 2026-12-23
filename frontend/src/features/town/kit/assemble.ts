@@ -4,7 +4,7 @@ import type { Box, Circle, Place, Use } from '../engine/walk';
 import { createWorld, type WorldGeometry } from '../engine/world';
 import { kit, type Part, type Placed } from '.';
 
-/** Metres along the side of a zone. Zones out of sight are not drawn. */
+/** Metres along the side of a zone. Zones out of sight are not drawn, so scenery as wide as the map gets its own. */
 const ZONE = 12;
 /** Ground must run out before the edge does, or the edge would hide a gap in the walls. */
 const MARGIN = 2;
@@ -91,16 +91,22 @@ export function toZones(
         world.inked.at(x, 0, z, angle(placed), () =>
             partOf(placed).draw(world),
         );
-        const key = `${Math.floor(x / ZONE)},${Math.floor(z / ZONE)}`;
+        const scenery =
+            placed.piece === 'floor' && placed.options.walkable === false;
+        const key = scenery
+            ? 'scenery'
+            : `${Math.floor(x / ZONE)},${Math.floor(z / ZONE)}`;
         zones.set(key, [...(zones.get(key) ?? []), world.finish()]);
     }
     return [...zones.values()].map((pieces) => {
-        const merge = (layer: 'inked' | 'glow' | 'ticks'): BufferGeometry =>
-            join(pieces.map((piece) => piece[layer]));
+        const merge = (
+            layer: 'inked' | 'glow' | 'ticks' | 'pools',
+        ): BufferGeometry => join(pieces.map((piece) => piece[layer]));
         return {
             inked: merge('inked'),
             glow: merge('glow'),
             ticks: merge('ticks'),
+            pools: merge('pools'),
             signs: pieces.flatMap(({ signs }) => signs),
         };
     });

@@ -1,5 +1,5 @@
-import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
-import { expect, it } from 'vitest';
+import { Matrix4, PerspectiveCamera, Texture, Vector3 } from 'three';
+import { expect, it, vi } from 'vitest';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
 import { MOODS, SHADOW, shadowCentre } from '@/features/town/engine/sky';
 import { createView } from '@/features/town/engine/view';
@@ -10,8 +10,14 @@ import {
     type Box,
     type Place,
 } from '@/features/town/engine/walk';
-import { toPlace } from '@/features/town/kit/assemble';
+import type { Placed } from '@/features/town/kit';
+import { toPlace, toZones } from '@/features/town/kit/assemble';
 import { alley, alleyMap } from '@/features/town/maps/alley';
+
+// Node has no canvas to write on.
+vi.mock('@/features/town/engine/sign', () => ({
+    signTexture: () => new Texture(),
+}));
 
 /** Finer than the gaps a walker fits through. */
 const STEP = 0.1;
@@ -107,7 +113,7 @@ it('would notice a missing wall', () => {
 });
 
 it('reaches every seat, door and standing spot', () => {
-    const count = { seat: 0, door: 0, stand: 0 };
+    const count = { seat: 0, door: 0, stand: 0, tile: 0 };
     for (const use of alley.uses) {
         count[use.kind]++;
         const spot = spots.reduce((best, next) =>
@@ -116,10 +122,10 @@ it('reaches every seat, door and standing spot', () => {
         expect(away(use, spot)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
         // Standing there, that is the one you are offered.
         expect(nearby(alley, ...spot)).toBe(
-            use.kind === 'stand' ? undefined : use,
+            use.kind === 'seat' || use.kind === 'door' ? use : undefined,
         );
     }
-    expect(count).toEqual({ seat: 13, door: 1, stand: 2 });
+    expect(count).toEqual({ seat: 13, door: 1, stand: 2, tile: 6 });
 });
 
 it('takes about half a minute to walk to the well', () => {
@@ -260,4 +266,184 @@ it('has no two walls inside each other', () => {
         }),
     );
     expect(clashes).toEqual([]);
+});
+
+/** What stops walkers: a box, or a circle as a box without size and `r` around it. */
+type Solid = { box: Box; r: number };
+const solidsOf = ({ boxes, circles }: Place): Solid[] => [
+    ...boxes
+        .filter(([, , , , , bottom]) => !bottom)
+        .map((box) => ({ box, r: 0 })),
+    ...circles.map(([x, z, r]) => ({ box: [x, x, z, z, 0] as const, r })),
+];
+const outside = ({ box: [x0, x1, z0, z1], r }: Solid, x: number, z: number) =>
+    Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) - r;
+
+/** Leans on every gap a little narrower than a walker, and lists where that leads if you cannot walk there. */
+function squeezes(place: Place, { cells, rim }: Known) {
+    const solids = solidsOf(place);
+    const gaps = solids.flatMap((a, i) =>
+        solids.slice(i + 1).flatMap((b) => {
+            const [ax0, ax1, az0, az1] = a.box;
+            const [bx0, bx1, bz0, bz1] = b.box;
+            const wide =
+                Math.hypot(
+                    Math.max(ax0 - bx1, bx0 - ax1, 0),
+                    Math.max(az0 - bz1, bz0 - az1, 0),
+                ) -
+                a.r -
+                b.r;
+            if (wide < 0.25 || wide >= BODY * 2) return [];
+            // All of the ground between the two, however long.
+            const x = [Math.max(ax0, bx0), Math.min(ax1, bx1)];
+            const z = [Math.max(az0, bz0), Math.min(az1, bz1)];
+            const box: Box = [
+                Math.min(...x),
+                Math.max(...x),
+                Math.min(...z),
+                Math.max(...z),
+                0,
+            ];
+            return [{ box, r: 0 }];
+        }),
+    );
+    const known = (x: number, z: number) => {
+        const i = Math.round((x - place.spawn.x) / STEP);
+        const j = Math.round((z - place.spawn.z) / STEP);
+        for (let di = -2; di <= 2; di++)
+            for (let dj = -2; dj <= 2; dj++)
+                if (cells.has(`${i + di},${j + dj}`)) return true;
+        return false;
+    };
+    return rim.flatMap(([i, j]) => {
+        const from: Spot = [place.spawn.x + i * STEP, place.spawn.z + j * STEP];
+        if (!gaps.some((gap) => outside(gap, ...from) < 1)) return [];
+        return [0, 1, 2, 3, 4, 5, 6, 7].flatMap((eighth) => {
+            const way = (eighth * Math.PI) / 4;
+            let [x, z] = from;
+            // As far as you run in one frame, a dozen times
+            for (let n = 0; n < 12; n++)
+                [x, z] = collide(
+                    place,
+                    x + Math.sin(way) * 0.06,
+                    z + Math.cos(way) * 0.06,
+                );
+            return known(x, z) ? [] : [`${x.toFixed(1)},${z.toFixed(1)}`];
+        });
+    });
+}
+
+it('lets nobody squeeze through a gap narrower than they are', () => {
+    expect(squeezes(alley, all)).toEqual([]);
+});
+
+it.each([
+    [
+        'short',
+        [
+            { piece: 'wall', at: [-1.1, -23], options: { w: 1.4 } },
+            { piece: 'wall', at: [1.11, -23], options: { w: 2.3 } },
+        ],
+    ],
+    [
+        'long',
+        [
+            { piece: 'wall', at: [-0.32, -10], turn: 1, options: { w: 4 } },
+            { piece: 'wall', at: [0.32, -10], turn: 1, options: { w: 4 } },
+        ],
+    ],
+] satisfies [string, Placed[]][])('would notice such a gap, %s', (_, walls) => {
+    const narrow = toPlace([...alleyMap, ...walls], alley.spawn);
+    expect(squeezes(narrow, explore(narrow))).not.toEqual([]);
+});
+
+/** How far things may stick out of what stops you, before you walk or look through them: 0.25, and what the bend adds. */
+const LOOSE = 0.3;
+
+/** Points along every edge of what is drawn. A trunk has corners at its ends only. */
+function* outline(placed: Placed) {
+    const { position } = toZones([placed], 'Sign')[0].inked.attributes;
+    const [a, b] = [new Vector3(), new Vector3()];
+    for (let i = 0; i < (position?.count ?? 0); i++) {
+        a.fromBufferAttribute(position, i);
+        b.fromBufferAttribute(position, i % 3 === 2 ? i - 2 : i + 1);
+        const steps = Math.ceil(a.distanceTo(b) / 0.2);
+        for (let step = 0; step < steps; step++)
+            yield a
+                .clone()
+                .lerp(b, step / steps)
+                .toArray();
+    }
+}
+
+/** Whatever is drawn where a walker's body or the camera goes, although nothing says it is there. */
+function sticksOut(list: readonly Placed[]) {
+    const solids = solidsOf(alley);
+    const tall = alley.boxes.filter(([, , , , top]) => top > 2);
+    return list.flatMap((placed) => {
+        let worst = 0;
+        for (const [x, y, z] of outline(placed)) {
+            const body = y > 0.3 && y < 1.4;
+            // Awnings meet their wall just above 2 m, well under the camera.
+            const lens = y > 2.1 && y < 2.95;
+            if (!body && !lens) continue;
+            const near = body
+                ? solids
+                : [
+                      ...tall
+                          // A balcony overhead says nothing about what hangs under it.
+                          .filter(
+                              ([, , , , top, bottom = 0]) =>
+                                  y > bottom - 0.15 && y < top + 0.15,
+                          )
+                          .map((box) => ({ box, r: 0 })),
+                      // The camera may pass through trunks and posts: they are thin.
+                      ...solids.filter(({ r }) => r),
+                  ];
+            const far = Math.min(...near.map((solid) => outside(solid, x, z)));
+            if (far <= Math.max(worst, LOOSE)) continue;
+            // Behind the gate or outside the rope it bothers nobody.
+            if (spots.some((spot) => away({ x, z }, spot) < 1)) worst = far;
+        }
+        return worst
+            ? [`${placed.piece} at ${placed.at}: ${worst.toFixed(2)}`]
+            : [];
+    });
+}
+
+it('keeps clear of walkers and the camera', () => {
+    expect(sticksOut(alleyMap)).toEqual([]);
+});
+
+it('would notice something hanging under a balcony', () => {
+    const loose: Placed = {
+        piece: 'board',
+        at: [1.2, -3.3],
+        turn: 3,
+        options: { text: 'x', w: 2, y: 2.2 },
+    };
+    expect(sticksOut([loose])).toHaveLength(1);
+});
+
+it('would notice a trunk you can walk through', () => {
+    // No corner of it is at the height of a body: it only passes there.
+    expect(
+        sticksOut([{ piece: 'tree', at: [0, -10], options: { r: 0.3 } }]),
+    ).toHaveLength(1);
+});
+
+it('stays light enough to draw', () => {
+    const triangles = toZones(alleyMap, 'Sign')
+        .flatMap(({ inked, glow, ticks }) => [inked, glow, ticks])
+        .reduce(
+            (sum, { attributes }) =>
+                sum + (attributes.position?.count ?? 0) / 3,
+            0,
+        );
+    expect(triangles).toBeLessThan(150_000);
+});
+
+it('sounds like stone in the well yard', () => {
+    // Steps go by the height of the ground.
+    expect(alley.groundAt(-12, -47)).toBeGreaterThan(0);
 });

@@ -87,7 +87,8 @@ The words are ordinary HTML in `src/features/marketing/`; the hill is in
 ## The alley
 
 `/alley` is a 3D place drawn with React Three Fiber ([engine](../docs/superpowers/specs/2026-12-22-band-41-town-engine-design.md),
-[kit and map](../docs/superpowers/specs/2026-12-23-band-42-town-kit-design.md)).
+[kit and map](../docs/superpowers/specs/2026-12-23-band-42-town-kit-design.md),
+[details](../docs/superpowers/specs/2026-12-23-band-43-alley-details-design.md)).
 Nothing links to it yet and search engines are told to stay away. To look at it
 without the rest of the stack, run `bun run dev` here and open
 http://localhost:3000/alley.
@@ -108,8 +109,16 @@ http://localhost:3000/alley.
 - A new piece is a function in `kit/` that returns a `Part`, plus its name in
   `kit/index.ts`. Its front faces +z; use `world.random`, never `Math.random`. A
   line in the map places it, and walls, seats and prompts follow from that.
+- `kit/draw.ts` draws what the alley shares with the home page's hill: houses, shops,
+  plants. Changing it changes the home page too, and then its pictures.
+- What sticks out of a wall must leave room for walkers and the camera behind them: an
+  awning just under 2 m may reach 1.1 m, from 2 to 3 m nothing reaches past 0.25 m, above 3 m
+  anything goes. What is in a walker's way belongs in the piece's `boxes` or `circles`.
+  The test covers body height and 2.1 to 3 m, not the awnings between them.
+- The alley stays under 150,000 triangles. It has about 137,000.
 - `alley.test.ts` walks the real map: no way out, every seat in reach, the camera
-  free, shadows as far as you can see. Run it after moving anything.
+  free, nothing in its way, no gap to squeeze through, shadows as far as you can see,
+  not too many triangles. Run it after moving anything.
 - `tests/town-probe.js` measures frame time and what is left behind after leaving,
   and walks. Load it before the page (a DevTools init script) and call
   `townProbe.frames()`, `townProbe.left()`, `townProbe.go(seconds, ...codes)` or

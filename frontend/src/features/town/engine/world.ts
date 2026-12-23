@@ -10,6 +10,8 @@ export type WorldGeometry = {
     glow: THREE.BufferGeometry;
     /** Paint and pen strokes, colour only. */
     ticks: THREE.BufferGeometry;
+    /** Light on the ground after dark, colour only. */
+    pools: THREE.BufferGeometry;
     signs: { geometry: THREE.BufferGeometry; map: THREE.Texture }[];
 };
 
@@ -23,9 +25,10 @@ type SignLook = {
 export function createWorld(seed: number, family: string) {
     const random = createRandom(seed);
     const inked = new Batch(random);
-    // One stack: `at` on any of the three moves them all.
+    // One stack: `at` on any of them moves them all.
     const glow = new Batch(random, { stack: inked.stack });
     const ticks = new Batch(random, { stack: inked.stack });
+    const pools = new Batch(random, { stack: inked.stack });
     const signs: WorldGeometry['signs'] = [];
 
     return {
@@ -33,6 +36,7 @@ export function createWorld(seed: number, family: string) {
         inked,
         glow,
         ticks,
+        pools,
         sign(
             text: string,
             w: number,
@@ -68,6 +72,7 @@ export function createWorld(seed: number, family: string) {
             inked: inked.build(),
             glow: glow.build(),
             ticks: ticks.build(),
+            pools: pools.build(),
             signs,
         }),
     };

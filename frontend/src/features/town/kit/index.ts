@@ -1,7 +1,19 @@
 import type { Box, Circle, Use } from '../engine/walk';
 import type { World } from '../engine/world';
+import {
+    basket,
+    hopscotch,
+    lamp,
+    lights,
+    menu,
+    notices,
+    pots,
+    scooter,
+    stencil,
+    wires,
+} from './decor';
 import { house } from './houses';
-import { board, floor, gate, low, pole, stairs, wall } from './street';
+import { age, board, floor, gate, low, pole, stairs, wall } from './street';
 import {
     bench,
     bike,
@@ -23,22 +35,33 @@ export type Part = {
 };
 
 export const kit = {
+    age,
+    basket,
     bench,
     bike,
     board,
     floor,
     gate,
+    hopscotch,
     house,
+    lamp,
     laundry,
+    lights,
     low,
+    menu,
+    notices,
     pole,
+    pots,
+    scooter,
     stairs,
+    stencil,
     table,
     tarp,
     tree,
     trellis,
     wall,
     well,
+    wires,
 };
 
 type Kit = typeof kit;

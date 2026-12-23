@@ -1,4 +1,6 @@
 const VOLUME = 0.8;
+/** Five notes that always go together, then the first again an octave up. */
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
 /** Everything is synthesised, so there are no audio files to license. */
 export function createSound() {
@@ -120,6 +122,12 @@ export function createSound() {
             muted = !muted;
             if (playing) playing.out.gain.value = muted ? 0 : VOLUME;
             return muted;
+        },
+        /** One square of the hopscotch, like a struck bell. */
+        note(index: number) {
+            const pitch = SCALE[index];
+            tone(pitch, pitch, 0, 0.7, 0.13);
+            tone(pitch * 2, pitch * 2, 0, 0.35, 0.03);
         },
         footstep(hard: boolean, running: boolean) {
             if (!playing) return;

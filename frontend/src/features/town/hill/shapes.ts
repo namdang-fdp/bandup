@@ -1,11 +1,13 @@
 import { newId } from '../engine/batch';
+import { createWorld } from '../engine/world';
+import { C, createDraw } from '../kit/draw';
 import { flats, RISE, RUN, STEPS, TREAD, UP } from './path';
-import { C, createProps } from './props';
 
 /** A lane that climbs from the street to B1, B2 and C1. It pauses at every `yield`: built in one go, it would freeze a phone. */
 export function* buildHill(family: string, clouds: boolean) {
-    const props = createProps(46, family);
-    const { inked: b, ticks: t, sign, random: rnd } = props;
+    const world = createWorld(46, family);
+    const { inked: b, ticks: t, sign, random: rnd } = world;
+    const props = createDraw(world, { ground: 2.35, boards: 'balcony' });
     const DEEP = 14;
     const faces = [C.rose, C.butter, C.sage, C.plaster];
     for (const [i, { x0, x1, y }] of flats.entries()) {
@@ -246,5 +248,5 @@ export function* buildHill(family: string, clouds: boolean) {
                 });
         });
     yield;
-    return props.finish();
+    return world.finish();
 }

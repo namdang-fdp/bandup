@@ -1,5 +1,5 @@
 import { HIP } from './body';
-import { collide, nearby, type Place } from './walk';
+import { collide, nearby, tileAt, type Place } from './walk';
 
 export const WALK = 1.9;
 const RUN = 3.6;
@@ -27,6 +27,9 @@ type Seat = {
     settled: boolean;
 };
 
+/** How high above the ground the shadow under a player lies. Paint goes below it, light above. */
+export const SHADE = 0.018;
+
 export function createPlayer({ spawn, groundAt }: Place) {
     const { x, z, face } = spawn;
     return {
@@ -44,6 +47,8 @@ export function createPlayer({ spawn, groundAt }: Place) {
         /** 0 standing, 1 walking: how much the limbs swing. */
         pace: 0,
         seat: undefined as Seat | undefined,
+        /** The square last stood on. Stays while you jump. */
+        tile: undefined as number | undefined,
     };
 }
 
@@ -58,7 +63,7 @@ export function stepPlayer(
     yaw: number,
     elapsed: number,
     place: Place,
-): { stepped: boolean; landed: boolean; offer?: Offer } {
+): { stepped: boolean; landed: boolean; offer?: Offer; tile?: number } {
     // A slow frame or a hidden tab must not throw the player across the map.
     const dt = Math.min(elapsed, 0.05);
     const going = input.x !== 0 || input.z !== 0;
@@ -120,5 +125,8 @@ export function stepPlayer(
     player.pace = dt && Math.min(1, moved / dt / WALK);
     const near = nearby(place, player.x, player.z);
     const offer = near && (near.kind === 'door' ? 'closed' : 'sit');
-    return { stepped, landed, offer };
+    const before = player.tile;
+    if (player.air === 0) player.tile = tileAt(place, player.x, player.z);
+    const tile = player.tile === before ? undefined : player.tile;
+    return { stepped, landed, offer, tile };
 }
