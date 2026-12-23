@@ -5,21 +5,19 @@ import { buildBody, HIP, SHOULDER } from '../engine/body';
 import { SHADE, stepPlayer, type Offer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
-import type { Place } from '../engine/walk';
+import type { PlaceName } from '../engine/walk';
 
 type PlayerProps = {
     town: TownState;
-    place: Place;
     /** Called when there is something else to do here, or nothing any more. */
     onOffer: (offer?: Offer) => void;
+    onDoor: (to: PlaceName) => void;
 };
 
-export function Player({ town, place, onOffer }: PlayerProps) {
+export function Player({ town, onOffer, onDoor }: PlayerProps) {
     const canvas = useThree(({ gl }) => gl.domElement);
     const [body] = useState(buildBody);
-    const [view] = useState(() =>
-        createView(town.player, town.controls.look.zoom),
-    );
+    const [view] = useState(createView);
     const root = useRef<Group>(null);
     const rig = useRef<Group>(null);
     const shadow = useRef<Mesh>(null);
@@ -32,13 +30,16 @@ export function Player({ town, place, onOffer }: PlayerProps) {
         const me = town.player;
         const { look, read } = town.controls;
         const input = read();
-        const { stepped, landed, offer, tile } = stepPlayer(
+        const { stepped, landed, offer, tile, door } = stepPlayer(
             me,
             input,
             look.yaw,
             elapsed,
-            place,
+            town.place,
         );
+        if (door) onDoor(door);
+        // The door may already have led somewhere else.
+        const { place } = town;
         if (stepped || landed) {
             const onPavement = place.groundAt(me.x, me.z) > 0;
             town.sound.footstep(onPavement, input.run || landed);

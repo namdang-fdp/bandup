@@ -144,7 +144,8 @@
         "offers": {
             "sit": "<k>E</k> sit down",
             "stand": "<k>E</k> stand up",
-            "closed": "Mây café is not open yet"
+            "enter": "<k>E</k> enter Mây café",
+            "leave": "<k>E</k> back to the alley"
         }
     },
     "errors": {

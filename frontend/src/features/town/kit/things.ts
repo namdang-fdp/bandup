@@ -25,6 +25,13 @@ export function table({ seats }: { seats: number }): Part {
             inked.cyl(0.05, 0.05, 0.68, C.wood, 0, 0, 0);
             for (const { x, z } of stools)
                 inked.cyl(0.17, 0.2, STOOL, C.pink, x, 0, z, { sides: 8 });
+            // Somebody's coffee, and somebody's tea
+            inked.cyl(0.07, 0.055, 0.17, C.wood, -0.14, 0.74, 0.08, {
+                sides: 8,
+            });
+            inked.cyl(0.07, 0.055, 0.17, C.sun, 0.16, 0.74, -0.06, {
+                sides: 8,
+            });
         },
         circles: [
             [0, 0, TOP],
@@ -52,17 +59,60 @@ export function bench(): Part {
     };
 }
 
-/** Flowers will hang here. High enough for the camera, like the balconies. */
+const RIM = 0.2;
+/** Bougainvillea on a wooden frame. High enough for the camera, like the balconies. */
 export function trellis({ w, d }: { w: number; d: number }): Part {
     const posts = [-1, 1].flatMap((a) =>
         [-1, 1].map((b): Circle => [(a * w) / 2, (b * d) / 2, 0.07]),
     );
     return {
-        draw({ inked }) {
+        draw(world) {
+            const { inked, random } = world;
+            const { pick } = createDraw(world, LOOK);
             for (const [x, z, r] of posts) inked.cyl(r, r, 3, C.wood, x, 0, z);
-            inked.box(w, 0.2, d, C.blush, 0, 3, 0);
+            for (const side of [-1, 1])
+                inked.box(w + 0.3, 0.1, 0.09, C.wood, 0, 2.97, (side * d) / 2);
+            for (let i = 0; i < 7; i++)
+                inked.box(
+                    0.07,
+                    0.09,
+                    d + 0.3,
+                    C.wood,
+                    (i / 6 - 0.5) * w,
+                    3.04,
+                    0,
+                );
+
+            // One id for each shade, so ink runs around the flowers and not over them.
+            const shades = [C.pink, C.rose, C.leaf, C.leafDark].map(
+                (color) => ({ color, id: newId() }),
+            );
+            const clump = (r: number, x: number, y: number, z: number) => {
+                const { color, id } = pick(shades);
+                inked.blob(r, color, x, y, z, {
+                    scale: [1.2, 0.7, 1.1],
+                    facets: r > 0.25 ? 1 : 0,
+                    id,
+                });
+            };
+            for (let i = 0; i < 38; i++)
+                clump(
+                    random(0.18, 0.34),
+                    random(-0.5, 0.5) * w,
+                    random(3.18, 3.34),
+                    random(-0.5, 0.5) * d,
+                );
+            // Over the long edges, where you see it from afar
+            for (let i = 0; i < 16; i++)
+                clump(
+                    random(0.1, 0.18),
+                    random(-0.5, 0.5) * w,
+                    random(3.08, 3.2),
+                    (i % 2 ? 0.5 : -0.5) * d + random(-0.1, 0.1),
+                );
         },
-        boxes: [[-w / 2, w / 2, -d / 2, d / 2, 3.2, 3]],
+        // As far as the flowers hang over
+        boxes: [[-w / 2 - RIM, w / 2 + RIM, -d / 2 - RIM, d / 2 + RIM, 3.5, 3]],
         circles: posts,
     };
 }

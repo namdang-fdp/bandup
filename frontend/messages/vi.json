@@ -144,7 +144,8 @@
         "offers": {
             "sit": "<k>E</k> ngồi xuống",
             "stand": "<k>E</k> đứng dậy",
-            "closed": "Quán Mây chưa mở cửa"
+            "enter": "<k>E</k> vào quán Mây",
+            "leave": "<k>E</k> ra hẻm"
         }
     },
     "errors": {
