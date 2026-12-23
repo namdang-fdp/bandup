@@ -42,7 +42,6 @@ export default async function RootLayout({
     return (
         <html
             lang={await getLocale()}
-            suppressHydrationWarning
             className={`${nunito.variable} ${baloo.variable} ${geistMono.variable} antialiased`}
         >
             <body>

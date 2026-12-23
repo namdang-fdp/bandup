@@ -71,7 +71,7 @@ Xưng "mình – bạn", ngắn, ấm áp, hơi tinh nghịch như Duolingo như
   - `mark-upgrade`: nền chàm nhạt cho thẻ câu nâng bậc.
 - **Transcript phần Nói:** `pron-miss` là gạch lượn sóng dưới từ phát âm sai. `speech-hesitation` đánh dấu khoảng lặng, "ờ/um" và chỗ tự sửa.
 - **Trạng thái:** `success`, `warning`, `info` và `destructive`, mỗi màu có `-soft`.
-- **Theme:** `light` (mặc định), `dark` (mận đậm) và **`exam`**. Theme `exam` chỉ dùng trong phòng thi thử: nền trắng, xám mận trung tính, thanh bên không hồng, logo một màu. Mọi màu kỹ năng và trạng thái vẫn giữ để chấm điểm sau bài thi.
+- **Theme:** chỉ có `light` và **`exam`**, không có giao diện tối. Theme `exam` chỉ dùng trong phòng thi thử: nền trắng, xám mận trung tính, thanh bên không hồng, logo một màu. Mọi màu kỹ năng và trạng thái vẫn giữ để chấm điểm sau bài thi.
 
 ## Chữ
 
