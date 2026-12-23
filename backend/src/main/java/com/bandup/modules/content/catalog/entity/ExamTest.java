@@ -1,0 +1,73 @@
+package com.bandup.modules.content.catalog.entity;
+
+import com.bandup.infrastructure.persistence.BaseEntity;
+import com.bandup.modules.content.catalog.enumType.ExamCode;
+import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestStatus;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+
+import org.hibernate.annotations.BatchSize;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** One exam paper. Only a DRAFT may change; learners see PUBLISHED and ARCHIVED ones. */
+@Entity
+@Table(schema = "content", name = "test")
+@Getter
+@Setter
+public class ExamTest extends BaseEntity {
+    @Enumerated(EnumType.STRING)
+    private ExamCode examCode;
+
+    @Enumerated(EnumType.STRING)
+    private TestKind kind;
+
+    private String title;
+    private String description;
+    private Integer durationSeconds;
+
+    @Enumerated(EnumType.STRING)
+    private TestStatus status = TestStatus.DRAFT;
+
+    @Enumerated(EnumType.STRING)
+    private SourceType sourceType;
+
+    private String sourceRef;
+    private UUID derivedFromTestId;
+    private UUID createdBy;
+    private Instant publishedAt;
+
+    @OneToMany(mappedBy = "test", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orderIndex")
+    @BatchSize(size = 100)
+    @Setter(AccessLevel.NONE)
+    private List<TestSection> sections = new ArrayList<>();
+
+    /**
+     * Replaces the whole tree. Hibernate inserts before it deletes, so a stored test must first be
+     * emptied and flushed, or the new rows collide on their order.
+     */
+    public void replaceSections(List<TestSection> replacement) {
+        sections.clear();
+        for (var section : replacement) {
+            section.setTest(this);
+            section.setOrderIndex(sections.size());
+            sections.add(section);
+        }
+    }
+}
