@@ -104,11 +104,13 @@ Một danh sách món và vị trí, đúng dạng đã duyệt ở chặng 1:
 - `turn` là số lần quay 90 độ. Món có khối chữ nhật chỉ nhận số nguyên, có test giữ luật này. Món chỉ có khối tròn quay góc nào cũng được.
 - Hình và khối chắn quay bằng cùng một phép tính.
 - Mỗi món có bộ số ngẫu nhiên riêng theo `seed`. Thêm hay bớt một món không đổi hình món khác.
-- Bề rộng mỗi đoạn là một hằng số ở đầu file. Hai dãy nhà bám theo hằng số đó. Muốn đoạn dài ra thì sửa bề ngang nhà trong dãy.
+- Bề rộng mỗi đoạn là một hằng số ở đầu file. Hai dãy nhà bám theo hằng số đó. Muốn đoạn 1 dài ra thì sửa `BEND`, nhà trong dãy tự dãn theo. Số nào làm hở tường thì `alley.test.ts` báo.
 
 ### Camera
 
-Bỏ khoảng chừa 1 m. Camera tránh đúng hình của từng khối, chừa 0,15. Số này nhỏ hơn thân người (0,2), nên đi sát tường camera không bị kẹt. Mặt cắt gần của camera giảm từ 0,2 xuống 0,1 để màn hình rất rộng không nhìn xuyên tường.
+Bỏ khoảng chừa 1 m. Camera tránh đúng hình của từng khối, chừa 0,15. Mặt cắt gần của camera giảm từ 0,2 xuống 0,1 để không nhìn xuyên tường. Màn hình cực rộng (32:9) áp sát tường thì đôi lúc vẫn cắt vào mặt nhà.
+
+Chừa ít thôi chưa đủ: thân người 0,2 trừ 0,15 chỉ còn dư 5 cm, nên đang chạm tường mà quay lệch ra 3 độ là camera sập vào còn 0,6 và nhân vật biến mất. Vì vậy camera nhìn về phía sau bằng chín tia song song rồi nhích sang phía thoáng hơn, nên khi đi sát tường nhân vật hơi lệch khỏi giữa màn hình. Mô phỏng 200 lượt đi lắc góc nhìn trong 15 độ: số lượt có cú giật trên 1 m giảm từ 47 còn 5 (đều là lúc rẽ qua góc nhà), số khung hình mất nhân vật từ 1,4% còn 0.
 
 Quay camera vuông góc với tường trong hẻm hẹp thì nó vẫn phải lại gần, và khi quá gần thì nhìn bằng mắt nhân vật, như spike.
 

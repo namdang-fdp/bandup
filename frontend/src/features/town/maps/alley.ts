@@ -5,8 +5,8 @@ import { toPlace } from '../kit/assemble';
 /*
  * Hẻm Bậc Thang, in metres. You start at [0, 0]; -z leads deeper in.
  * Three stretches: up to the bend, behind the café, then up to the well.
- * Change a stretch's width or BEND and the houses along it follow. Moving LAST
- * also means moving the yard and the houses on the bend.
+ * Houses along a stretch follow its width and BEND. Moving LAST also means moving
+ * the yard and the houses on the bend. alley.test.ts finds any gap that leaves.
  */
 const WIDTH = { first: 3.6, bend: 3.4, last: 3.2, nook: 2 };
 const START = 2.6;
