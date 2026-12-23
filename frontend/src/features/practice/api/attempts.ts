@@ -71,7 +71,11 @@ export const getPaper = (id: string) =>
 /** Replaces these answers and keeps the others. At most 100 at a time. */
 export const saveAnswers = (id: string, answers: AnswerItem[]) =>
     apiClient
-        .put<{ data: Attempt }>(`${at(id)}/answers`, { answers })
+        .put<{ data: Attempt }>(
+            `${at(id)}/answers`,
+            { answers },
+            { timeout: 30_000 },
+        )
         .then(unwrap);
 
 export const submitAttempt = (id: string) =>
