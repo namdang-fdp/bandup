@@ -281,7 +281,7 @@ Khác với thiết kế ban đầu:
 3. BAND-36 merge xong thì rebase, gắn link thật `/auth/register`, `/auth/login`, `/account`, và dùng chung màu, font.
 4. Đo, mở một PR tiếng Anh. Owner merge.
 
-Bước 3 xong ngày 2026-12-23. Bước 4 đã đo, chưa mở PR.
+Bước 3 xong ngày 2026-12-23. Bước 4: đã đo và mở PR cùng ngày, chờ owner merge.
 
 ## Tôi tự quyết, owner kiểm khi duyệt
 
