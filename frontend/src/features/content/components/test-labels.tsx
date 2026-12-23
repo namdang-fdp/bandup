@@ -132,5 +132,25 @@ export function useTestText() {
                     });
         return `${test.examCode} · ${what}`;
     };
-    return { part, date, time, scope };
+    /** The same for a whole test, with how long it takes. */
+    const about = (test: TestDraft) =>
+        [
+            scope({
+                ...test,
+                skills: [...new Set(test.sections.map(({ skill }) => skill))],
+                partCode:
+                    test.kind === 'PART'
+                        ? test.sections[0]?.partCode
+                        : undefined,
+            }),
+            test.durationSeconds &&
+                t('view.minutes', {
+                    count: Math.round(test.durationSeconds / 60),
+                }),
+            t(`source.${test.sourceType}`) +
+                (test.sourceRef ? `: ${test.sourceRef}` : ''),
+        ]
+            .filter(Boolean)
+            .join(' · ');
+    return { part, date, time, scope, about };
 }

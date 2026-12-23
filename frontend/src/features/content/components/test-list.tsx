@@ -48,7 +48,7 @@ export function TestList({
     /** Without one the list starts with every status. */
     defaultStatus?: TestStatus;
     renderActions: (test: ManagedTest) => ReactNode;
-    /** Shown while there is no test at all. */
+    /** Shown while there is no test at all, or none with the default status. */
     empty: ReactNode;
 }) {
     const t = useTranslations('content');
@@ -86,7 +86,7 @@ export function TestList({
     const pages = Math.max(1, Math.ceil(total / pageSize));
     const narrowed = !!(examCode || title || params.get('status') || page);
 
-    if (list.isSuccess && !total && !narrowed) return empty;
+    if (list.isSuccess && !total && !narrowed && !defaultStatus) return empty;
     return (
         <Tabs
             value={status ?? 'ALL'}
@@ -190,23 +190,21 @@ export function TestList({
                             ))}
                         </ul>
                     </Card>
+                ) : !narrowed ? (
+                    empty
                 ) : (
                     <Card className="items-center gap-4 px-6 py-12 text-center">
-                        <p className="text-lg font-bold">
-                            {narrowed ? t('list.noMatch') : t('list.none')}
-                        </p>
-                        {narrowed && (
-                            <Button
-                                variant="outline"
-                                onClick={() => {
-                                    clearTimeout(timer.current);
-                                    type('');
-                                    router.replace(path, { scroll: false });
-                                }}
-                            >
-                                {t('list.clear')}
-                            </Button>
-                        )}
+                        <p className="text-lg font-bold">{t('list.noMatch')}</p>
+                        <Button
+                            variant="outline"
+                            onClick={() => {
+                                clearTimeout(timer.current);
+                                type('');
+                                router.replace(path, { scroll: false });
+                            }}
+                        >
+                            {t('list.clear')}
+                        </Button>
                     </Card>
                 )}
                 {pages > 1 && (

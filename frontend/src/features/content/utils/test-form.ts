@@ -153,8 +153,11 @@ export const toRequest = (form: TestForm): SaveTest => ({
     })),
 });
 
-const slots = (type: QuestionType, question: QuestionForm) =>
-    shapeOf(type) === 'MANY' ? Math.max(1, question.answers.length) : 1;
+/** How many numbers a question takes. */
+export const slots = (
+    type: QuestionType,
+    { answers }: { answers: string[] },
+) => (shapeOf(type) === 'MANY' ? Math.max(1, answers.length) : 1);
 
 /**
  * Numbers restart at 1 with every skill, and a question with several answers takes several. Part

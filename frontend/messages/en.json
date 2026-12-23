@@ -646,7 +646,6 @@
             "exam": "Exam",
             "allExams": "All exams",
             "noMatch": "No test matches these filters.",
-            "none": "No tests yet.",
             "clear": "Clear filters",
             "pages": "Pages",
             "previous": "Previous page",
@@ -876,6 +875,46 @@
             "removePartTitle": "Remove this part?",
             "removeGroupTitle": "Delete this whole group?",
             "removeText": "Everything in it is gone for good."
+        },
+        "view": {
+            "empty": "This test has no parts yet.",
+            "minutes": "{count, plural, one {# minute} other {# minutes}}",
+            "transcript": "Transcript",
+            "right": "Right answer",
+            "answer": "Answer:",
+            "explanation": "Explanation",
+            "noPrompt": "This question has no text."
+        },
+        "history": {
+            "title": "History",
+            "someone": "A reviewer",
+            "author": "You",
+            "SUBMIT": "{name} submitted it",
+            "REQUEST_CHANGES": "{name} sent it back",
+            "PUBLISH": "{name} published it",
+            "ARCHIVE": "{name} took it down"
+        },
+        "review": {
+            "title": "Review tests",
+            "empty": "No test has been submitted yet",
+            "emptyText": "When someone submits a test, you read it and decide here.",
+            "read": "Read",
+            "view": "Open",
+            "submission": "submission {count}, {date} at {time}",
+            "publish": "Publish",
+            "publishing": "Publishing",
+            "publishHint": "Once published, every learner sees the test right away.",
+            "return": "Send back",
+            "returning": "Sending back",
+            "returnTitle": "Send the test back to its author",
+            "returnText": "The author reads this to know what to fix. They do not see your name.",
+            "archive": "Take down",
+            "archiving": "Taking down",
+            "archiveTitle": "Take this test down",
+            "archiveText": "Learners no longer see the test. Its author can read the reason.",
+            "note": "Reason",
+            "noteRequired": "Please give a reason.",
+            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
         }
     }
 }

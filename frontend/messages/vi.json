@@ -646,7 +646,6 @@
             "exam": "Kỳ thi",
             "allExams": "Mọi kỳ thi",
             "noMatch": "Không có đề nào khớp bộ lọc.",
-            "none": "Chưa có đề nào.",
             "clear": "Bỏ bộ lọc",
             "pages": "Trang",
             "previous": "Trang trước",
@@ -876,6 +875,46 @@
             "removePartTitle": "Bỏ phần này khỏi đề?",
             "removeGroupTitle": "Xoá cả nhóm câu này?",
             "removeText": "Nội dung bên trong mất hẳn, không lấy lại được."
+        },
+        "view": {
+            "empty": "Đề này chưa có phần nào.",
+            "minutes": "{count} phút",
+            "transcript": "Transcript",
+            "right": "Đáp án đúng",
+            "answer": "Đáp án:",
+            "explanation": "Lời giải",
+            "noPrompt": "Câu này chưa có nội dung."
+        },
+        "history": {
+            "title": "Lịch sử",
+            "someone": "Người duyệt",
+            "author": "Bạn",
+            "SUBMIT": "{name} gửi duyệt",
+            "REQUEST_CHANGES": "{name} trả về",
+            "PUBLISH": "{name} xuất bản",
+            "ARCHIVE": "{name} gỡ đề"
+        },
+        "review": {
+            "title": "Duyệt đề",
+            "empty": "Chưa có đề nào được gửi duyệt",
+            "emptyText": "Khi có người gửi đề, bạn đọc và quyết định ở đây.",
+            "read": "Đọc đề",
+            "view": "Xem đề",
+            "submission": "gửi lần {count}, {date} lúc {time}",
+            "publish": "Xuất bản",
+            "publishing": "Đang xuất bản",
+            "publishHint": "Xuất bản xong, mọi người học thấy đề ngay.",
+            "return": "Trả về",
+            "returning": "Đang trả về",
+            "returnTitle": "Trả đề về cho người đăng",
+            "returnText": "Người đăng đọc lời nhắn này để biết cần sửa gì. Tên bạn không hiện với họ.",
+            "archive": "Gỡ đề",
+            "archiving": "Đang gỡ",
+            "archiveTitle": "Gỡ đề khỏi danh sách",
+            "archiveText": "Người học không thấy đề nữa. Người đăng đọc được lý do.",
+            "note": "Lý do",
+            "noteRequired": "Bạn viết lý do giúp nhé.",
+            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
         }
     }
 }

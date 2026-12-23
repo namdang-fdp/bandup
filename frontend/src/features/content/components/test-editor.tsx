@@ -94,6 +94,7 @@ import {
     removeOption,
     renumber,
     retype,
+    slots,
     toForm,
     toGroup,
     toQuestion,
@@ -110,10 +111,6 @@ const info = 'info';
 type SectionPath = `sections.${number}`;
 type GroupPath = `${SectionPath}.groups.${number}`;
 type QuestionPath = `${GroupPath}.questions.${number}`;
-
-/** How many numbers a question takes. */
-const slots = (type: QuestionType, { answers }: QuestionForm) =>
-    shapeOf(type) === 'MANY' ? Math.max(1, answers.length) : 1;
 
 /** Writes one test part by part. Saves by itself. */
 export function TestEditor({ test }: { test: TestDraft }) {
@@ -1234,10 +1231,10 @@ function QuestionEditor({
     const [answers, setAnswers] = useValue(`${path}.answers`);
     const [initial] = useState(() => getValues(path));
     const shape = shapeOf(type);
-    const last = number + (shape === 'MANY' ? Math.max(1, answers.length) : 1);
+    const last = number + slots(type, { answers }) - 1;
     const name =
-        last - number > 1
-            ? t('editor.range', { from: number, to: last - 1 })
+        last > number
+            ? t('editor.range', { from: number, to: last })
             : t('editor.question', { number });
     const choices = choicesOf(type, options, shared);
     const answer = (next: string[]) => {
