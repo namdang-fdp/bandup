@@ -35,17 +35,17 @@
 ### Task 1: Cảnh con dốc trong `features/town`
 
 **Files:**
-- Create: `src/features/town/maps/hill-path.ts` (đường đi, chỗ nghỉ, góc camera, không import `three`)
-- Create: `src/features/town/maps/hill-props.ts` (đồ vật, chuyển từ `lab/kit.ts`)
-- Create: `src/features/town/maps/hill.ts` (dựng cảnh, chuyển từ `lab/scene-a.tsx`)
-- Create: `src/features/town/engine/hill-view.ts` (`createHill`)
+- Create: `src/features/town/hill/path.ts` (đường đi, chỗ nghỉ, góc camera, không import `three`)
+- Create: `src/features/town/hill/props.ts` (đồ vật, chuyển từ `lab/kit.ts`)
+- Create: `src/features/town/hill/shapes.ts` (dựng cảnh, chuyển từ `lab/scene-a.tsx`)
+- Create: `src/features/town/hill/view.ts` (`createHill`)
 - Create: `src/features/town/components/hill.tsx`, `src/features/town/components/hill-scene.tsx`
 - Test: `tests/unit/features/town/hill.test.tsx`
 
 **Interfaces:**
 - Produces:
-  - `hill-path.ts`: `STOPS: number[]` (4 chỗ nghỉ), `groundAt(x: number): number`, `between(p: number): { from: number; to: number; k: number }`, `frameAt(p: number, aspect: number): Frame`
-  - `hill-view.ts`: `createHill(canvas: HTMLCanvasElement, family: string)` trả `{ draw(shot: { p: number; pointer: { x: number; y: number }; dt: number }), resize(width, height, dpr), evening(), dispose() }`
+  - `path.ts`: `STOPS: number[]` (4 chỗ nghỉ), `groundAt(x: number): number`, `between(p: number): { from: number; to: number; k: number }`, `frameAt(p: number, aspect: number): Frame`
+  - `view.ts`: `createHill(canvas: HTMLCanvasElement, family: string)` trả `{ draw(shot: { p: number; pointer: { x: number; y: number }; dt: number }), resize(width, height, dpr), evening(), dispose() }`
   - `hill.tsx`: `<Hill progress={RefObject<number>} />`. Tự kiểm máy, tự tải, tự bỏ khi lỗi. Phủ kín phần tử cha.
 
 - [ ] **Step 1: Viết test hỏng**
