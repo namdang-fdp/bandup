@@ -38,9 +38,6 @@ vi.mock('@/features/town/engine/sign', () => ({
     signTexture: () => new Texture(),
 }));
 
-// Rays through the whole café take seconds when the machine is busy.
-vi.setConfig({ testTimeout: 15_000 });
-
 // jsdom cannot draw: keep what `Scene` puts in its canvas, and draw it on a stage.
 let canvas: ReactNode;
 vi.mock('@react-three/fiber', async (original) => ({

@@ -34,9 +34,6 @@ vi.mock('@/features/town/engine/sign', () => ({
     signTexture: () => new Texture(),
 }));
 
-// Walking all over the map takes seconds when the machine is busy.
-vi.setConfig({ testTimeout: 15_000 });
-
 const all = explore(alley);
 const { spots } = all;
 
