@@ -94,13 +94,13 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/admin/craw-tests/reading/import-all` | `importAllReadingTests` | BAND-21 quyết |
-| POST | `/api/admin/craw-tests/reading/import/{testNumber}` | `importSingleReadingTest` | BAND-21 quyết |
-| POST | `/api/admin/craw-tests/reading/import-batch` | `importBatchReadingTests` | BAND-21 quyết |
-| POST | `/api/admin/craw-tests/listening/import-all` | `importAllListeningTests` | BAND-21 quyết |
-| POST | `/api/admin/craw-tests/listening/import-batch` | `importBatchListeningTests` | BAND-21 quyết |
-| POST | `/api/admin/craw-tests/speaking/import-all` | `importAllSpeakingTests` | BAND-21 quyết |
-| POST | `/api/admin/craw-tests/writing/import-all` | `importAllWritingTests` | BAND-21 quyết |
+| POST | `/api/admin/craw-tests/reading/import-all` | `importAllReadingTests` | Loại: đọc ổ đĩa của server và xuất bản thẳng. Thay bằng `POST /api/v1/my/tests/import` (BAND-21) |
+| POST | `/api/admin/craw-tests/reading/import/{testNumber}` | `importSingleReadingTest` | Loại: đọc ổ đĩa của server và xuất bản thẳng. Thay bằng `POST /api/v1/my/tests/import` (BAND-21) |
+| POST | `/api/admin/craw-tests/reading/import-batch` | `importBatchReadingTests` | Loại: đọc ổ đĩa của server và xuất bản thẳng. Thay bằng `POST /api/v1/my/tests/import` (BAND-21) |
+| POST | `/api/admin/craw-tests/listening/import-all` | `importAllListeningTests` | Loại: đọc ổ đĩa của server và xuất bản thẳng. Thay bằng `POST /api/v1/my/tests/import` (BAND-21) |
+| POST | `/api/admin/craw-tests/listening/import-batch` | `importBatchListeningTests` | Loại: đọc ổ đĩa của server và xuất bản thẳng. Thay bằng `POST /api/v1/my/tests/import` (BAND-21) |
+| POST | `/api/admin/craw-tests/speaking/import-all` | `importAllSpeakingTests` | Loại: đọc ổ đĩa của server và xuất bản thẳng. Thay bằng `POST /api/v1/my/tests/import` (BAND-21) |
+| POST | `/api/admin/craw-tests/writing/import-all` | `importAllWritingTests` | Loại: đọc ổ đĩa của server và xuất bản thẳng. Thay bằng `POST /api/v1/my/tests/import` (BAND-21) |
 
 ## DeckController
 
@@ -264,8 +264,8 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 | GET | `/api/tests/by-skill` | `getBySkillName` | `GET /api/v1/tests` (BAND-20) |
 | GET | `/api/tests/search` | `searchByTitle` | `GET /api/v1/tests` (BAND-20) |
 | PUT | `/api/tests/{id}` | `updateTest` | `/api/v1/admin/tests`: lưu cả cây (BAND-20) |
-| DELETE | `/api/tests/{id}` | `deleteTest` | Hoãn sang BAND-21 |
-| DELETE | `/api/tests/{userId}/by-status` | `deleteAllTestsByUserIdAndStatus` | Hoãn sang BAND-21 |
+| DELETE | `/api/tests/{id}` | `deleteTest` | Bản nháp: `DELETE /api/v1/my/tests/{id}`. Đề đã xuất bản: `POST /api/v1/admin/tests/{id}/archive` (BAND-21) |
+| DELETE | `/api/tests/{userId}/by-status` | `deleteAllTestsByUserIdAndStatus` | Loại: xoá hàng loạt, kể cả đề đã xuất bản (BAND-21) |
 
 ## WritingEvaluationController
 

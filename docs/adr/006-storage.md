@@ -23,7 +23,8 @@ URL còn hiệu lực tới khi hết hạn. Test upload qua proxy, sai owner, s
 - `promote` kiểm chủ, cỡ và loại của object thật, rồi copy theo ETag sang `media/<purpose>/<uuid>`. Chỉ key `media/` được lưu vào DB. Form còn hạn không ghi đè được bản này.
 - URL đọc do module chọn thời hạn, tối đa 1 giờ. Module kiểm quyền trước mỗi lần cấp.
 - Lifecycle của MinIO xoá `tmp/` sau 1 ngày. MinIO quét nền nên có thể muộn hơn. Bản `media/` mồ côi do process chết trước khi ghi DB thì chấp nhận.
-- Loại file là do client khai, chưa kiểm nội dung thật. Xem lại khi mở cho người lạ hoặc nhập đề từ file.
+- Loại file là do client khai, chưa kiểm nội dung thật. Từ BAND-21 mọi tài khoản tải được file cho đề. Tạm chấp nhận vì file chỉ phục vụ đúng loại ảnh hoặc âm thanh đã khai, và người học chỉ thấy sau khi có người duyệt. Xem lại khi nhập đề từ ảnh/PDF.
+- Giới hạn cho đề (BAND-21): 20 lượt xin form mỗi phút, 30 mỗi ngày, 200 MB cho mỗi đề, 10 đề chưa xuất bản cho mỗi người.
 - Chưa có URL cho ai-service: URL ký theo host công khai, BAND-24 bổ sung.
 
 Chi tiết và phần bàn giao cho VPS: [spec BAND-15](../superpowers/specs/2026-12-22-band-15-minio-presign-design.md).
