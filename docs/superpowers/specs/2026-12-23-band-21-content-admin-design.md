@@ -131,7 +131,7 @@ stateDiagram-v2
 2. Server chuẩn hoá request rồi tính SHA-256. Đổi khoảng trắng hoặc thứ tự khoá trong file không làm đổi mã này.
 3. Người gửi đã nhập mã này: trả lại đề cũ với `created: false`, không ghi gì, không đè lên những chỗ đã sửa sau khi nhập.
 4. Chưa nhập: tạo bản nháp và dòng `import_job` trong một transaction. Process chết giữa chừng thì không còn gì, gửi lại là xong.
-5. Hai request cùng lúc: ràng buộc UNIQUE chặn request sau, request đó trả lại đề của request trước.
+5. Hai request cùng lúc: mỗi người chỉ tạo hoặc lưu một đề tại một thời điểm, nên request sau chờ rồi trả lại đề của request trước. Ràng buộc UNIQUE là lớp chặn cuối.
 
 Chống trùng theo từng người. Hai người nhập cùng file có hai bản nháp riêng, vì không ai được thấy nháp của người khác. Người duyệt loại bản trùng. Xoá bản nháp thì nhập lại được từ đầu. Sửa file rồi nhập lại sẽ thành đề khác.
 

@@ -145,6 +145,18 @@ class TestImportTest extends CatalogApiTestBase {
     }
 
     @Test
+    void importingTwiceAtTheLimitStillFindsTheTest() throws Exception {
+        for (int i = 0; i < 9; i++)
+            api.send("POST", TESTS, "learner", reading().put("title", "Draft " + i).toString());
+        Callable<Reply> call = () -> send("learner", reading());
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            for (var future : pool.invokeAll(Collections.nCopies(8, call)))
+                assertThat(future.get().status()).isEqualTo(200);
+        }
+        assertThat(count("test")).isEqualTo(10);
+    }
+
+    @Test
     void failureLeavesNothing() {
         jdbc.execute(
                 "ALTER TABLE content.import_job ADD CONSTRAINT ck_broken CHECK (false) NOT VALID");

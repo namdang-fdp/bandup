@@ -17,6 +17,7 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.List;
@@ -31,6 +32,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     ExamTestRepository tests;
     TestDraftService drafts;
     List<ExamPolicy> policies;
+    TransactionTemplate transaction;
 
     @Override
     @Transactional
@@ -78,18 +80,21 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     }
 
     @Override
-    @Transactional
     public TestDraftResponse createRevision(UUID actorId, UUID testId) {
         return revise(actorId, testId, test -> test.getCreatedBy().equals(actorId));
     }
 
     @Override
-    @Transactional
     public TestDraftResponse reviseAny(UUID actorId, UUID testId) {
         return revise(actorId, testId, test -> test.getStatus() != TestStatus.DRAFT);
     }
 
     private TestDraftResponse revise(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+        return drafts.oneAtATime(
+                actorId, () -> transaction.execute(status -> copy(actorId, testId, visible)));
+    }
+
+    private TestDraftResponse copy(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
         var original =
                 tests.findById(testId)
                         .filter(visible)

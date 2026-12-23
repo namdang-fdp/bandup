@@ -11,6 +11,10 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 
 class DraftLimitsTest extends CatalogApiTestBase {
     private static ObjectNode listening() {
@@ -52,6 +56,31 @@ class DraftLimitsTest extends CatalogApiTestBase {
 
         status(last, "PUBLISHED");
         assertThat(api.send("POST", revisions, "learner", null).status()).isEqualTo(201);
+    }
+
+    @Test
+    void parallelCreationsKeepTheLimit() throws Exception {
+        String published = create("learner").data().path("id").asString();
+        status(published, "PUBLISHED");
+        for (int i = 0; i < 9; i++) create("learner");
+        List<Callable<Reply>> calls = new ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            String file = listening().put("title", "File " + i).toString();
+            calls.add(() -> create("learner"));
+            calls.add(() -> api.send("POST", TESTS + "/import", "learner", file));
+            calls.add(() ->
+                    api.send("POST", TESTS + "/" + published + "/revisions", "learner", null));
+        }
+        int created = 0;
+        try (var pool = Executors.newFixedThreadPool(calls.size())) {
+            for (var future : pool.invokeAll(calls)) {
+                var reply = future.get();
+                if (reply.status() == 409) assertThat(reply.error()).isEqualTo("TOO_MANY_DRAFTS");
+                else created++;
+            }
+        }
+        assertThat(created).isEqualTo(1);
+        assertThat(count("test")).isEqualTo(11);
     }
 
     @Test

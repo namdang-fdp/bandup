@@ -47,6 +47,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -83,6 +84,11 @@ public class TestDraftServiceImpl implements TestDraftService {
     List<ExamPolicy> policies;
     TestMapper mapper;
     TransactionTemplate transaction;
+
+    // shortcut: the locks live in this process, use a database lock before running a second backend
+    // instance. Authors share 256 of them, so a stranger may rarely wait a moment.
+    ReentrantLock[] locks =
+            Stream.generate(ReentrantLock::new).limit(256).toArray(ReentrantLock[]::new);
 
     @Override
     public UploadResponse createUpload(UUID actorId, CreateUploadRequest request) {
@@ -130,14 +136,18 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public TestDraftResponse create(UUID actorId, SaveTestRequest request) {
-        requireRoom(actorId);
-        return save(
+        return oneAtATime(
                 actorId,
-                request,
                 () -> {
-                    var test = new ExamTest();
-                    test.setCreatedBy(actorId);
-                    return test;
+                    requireRoom(actorId);
+                    return save(
+                            actorId,
+                            request,
+                            () -> {
+                                var test = new ExamTest();
+                                test.setCreatedBy(actorId);
+                                return test;
+                            });
                 });
     }
 
@@ -145,8 +155,14 @@ public class TestDraftServiceImpl implements TestDraftService {
     public TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request) {
         // Refuse before copying files; the check that counts runs again under the lock.
         requireDraft(own(tests.findById(testId), actorId));
-        return save(
-                actorId, request, () -> requireDraft(own(tests.findLockedById(testId), actorId)));
+        // One at a time, or parallel saves would each copy up to 200 MB before one of them wins.
+        return oneAtATime(
+                actorId,
+                () ->
+                        save(
+                                actorId,
+                                request,
+                                () -> requireDraft(own(tests.findLockedById(testId), actorId))));
     }
 
     @Override
@@ -163,9 +179,18 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
+    public <T> T oneAtATime(UUID actorId, Supplier<T> change) {
+        var lock = locks[Math.floorMod(actorId.hashCode(), locks.length)];
+        lock.lock();
+        try {
+            return change.get();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
     public void requireRoom(UUID actorId) {
-        // shortcut: two creations at once can pass the limit by one, lock the author's row if the
-        // number must be exact.
         if (tests.countByCreatedByAndStatusIn(
                         actorId, Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW))
                 >= MAX_UNFINISHED) throw new ApiException(CatalogError.TOO_MANY_DRAFTS, null);

@@ -10,6 +10,7 @@ import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import org.springframework.data.domain.Page;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Authors only reach their own tests: any other id answers NOT_FOUND. Callers check permissions.
@@ -25,7 +26,16 @@ public interface TestDraftService {
     /** Deletes a draft for good, with the files no other version uses. */
     void delete(UUID actorId, UUID testId);
 
-    /** Throws TOO_MANY_DRAFTS when the author has no room for one more unfinished test. */
+    /**
+     * Runs {@code change} while no other change of the same author runs, so counting their tests
+     * and adding one cannot overlap. Call it outside a transaction: the change must commit first.
+     */
+    <T> T oneAtATime(UUID actorId, Supplier<T> change);
+
+    /**
+     * Throws TOO_MANY_DRAFTS when the author has no room for one more unfinished test. Only exact
+     * inside {@link #oneAtATime}.
+     */
     void requireRoom(UUID actorId);
 
     TestDraftResponse get(UUID actorId, UUID testId);

@@ -15,7 +15,6 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -44,15 +43,13 @@ public class TestImportServiceImpl implements TestImportService {
         if (content.findValues("media").stream().anyMatch(media -> !media.isEmpty()))
             throw new ApiException(CommonError.INVALID_REQUEST, null);
         String hash = sha256(content.toString());
-        return existing(actorId, hash)
-                .orElseGet(() -> {
-                    try {
-                        return new ImportTestResponse(true, create(actorId, request, hash));
-                    } catch (DataIntegrityViolationException e) {
-                        // The same import won a race; ours is rolled back by now.
-                        return existing(actorId, hash).orElseThrow(() -> e);
-                    }
-                });
+        return drafts.oneAtATime(
+                actorId,
+                () ->
+                        existing(actorId, hash)
+                                .orElseGet(() ->
+                                        new ImportTestResponse(
+                                                true, create(actorId, request, hash))));
     }
 
     private Optional<ImportTestResponse> existing(UUID actorId, String hash) {
