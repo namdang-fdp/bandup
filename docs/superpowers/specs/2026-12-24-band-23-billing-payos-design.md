@@ -1,6 +1,6 @@
 # BAND-23 — Gói, hạn mức AI và thanh toán payOS
 
-**Chờ owner duyệt · 24/12/2026** · Kaneo BAND-23 · Kế hoạch triển khai viết sau khi duyệt
+**Đã duyệt · 24/12/2026** · Kaneo BAND-23 · [Kế hoạch triển khai](../plans/2026-12-24-band-23-billing-payos.md)
 
 BAND-22 đã xong. BAND-23 đang chặn BAND-24 (chấm AI và phiên nói).
 
@@ -21,16 +21,16 @@ Sau BAND-23:
 - Ba gói theo tháng: **79.000đ, 99.000đ, 129.000đ**, mỗi gói một hạn mức riêng.
 - **Không bán trọn đời.** Chỉ admin bật cho một số tài khoản thử nghiệm, qua API.
 
-## Đề xuất, chờ duyệt
+## Các quyết định đã duyệt
 
-| # | Câu hỏi | Đề xuất |
+| # | Câu hỏi | Đã duyệt |
 |---|---|---|
 | Q1 | Số lượt từng gói? | Theo bảng ở [phần gói](#gói-và-số-lượt), như đã trình khi bàn giá |
 | Q2 | Tài khoản thường có AI không? | **Có, ít:** 2 bài Viết mỗi tháng và một phần Nói 4 phút, một lần duy nhất. Phải liên kết Google. Có trần mỗi ngày cho cả hệ thống, tương đương khoảng 500.000đ/tháng |
 | Q3 | Mở bán khi nào? | **Khi BAND-24 chạy thật.** Hôm nay gói trả tiền chưa mở khoá được gì. Code thanh toán vẫn làm và kiểm đủ, chỉ để gói ở trạng thái chưa bán |
 | Q4 | Hoàn tiền? | **Trong 7 ngày, nếu chưa dùng lượt AI nào từ lúc mua.** Không thấy API hoàn tiền trong tài liệu payOS, nên owner chuyển khoản tay rồi ghi nhận qua API |
 | Q5 | Có làm màn hình trong PR này không? | **Không, tách task mới.** BAND-49 đang sửa sidebar và `use-account.ts`, làm cùng lúc sẽ đụng nhau. Tiền lệ: BAND-22 làm API, BAND-52 làm màn hình |
-| Q6 | Cho thử bằng tiền thật không? | **Cần owner đồng ý.** payOS không có môi trường thử. Đề xuất một đơn 5.000đ, owner quét bằng app ngân hàng của mình, tiền về tài khoản của owner. Đồng ý ở đây gồm cả mở một tunnel tạm tới máy dev và đăng ký URL đó trên kênh payOS thử |
+| Q6 | Cho thử bằng tiền thật không? | **Owner tự thử khi test.** payOS không có môi trường thử |
 | Q7 | Tài khoản thường có cần một dòng `subscription` không? | **Không**, nhưng owner từng chọn cách rõ ràng ở BAND-19 (mỗi tài khoản có một dòng role `USER`), nên cần owner quyết. Đề xuất: `FREE` là dòng thật trong bảng `plan`, API luôn trả `FREE`, còn `subscription` chỉ có khi được cấp hoặc đã mua. Nếu muốn mỗi người một dòng: tạo ở lần gọi billing đầu tiên, thêm nguồn `DEFAULT`, và mỗi lần mua hoặc hết hạn phải thay dòng |
 | Q8 | Practice báo billing chốt lượt bằng cách nào? | **Practice nghe event của chính nó rồi gọi billing.** Billing không nghe event của practice được, vì practice đã gọi billing để giữ lượt, thêm chiều ngược lại là phụ thuộc vòng tròn. Chi tiết ở [phần giữ lượt](#giữ-chốt-và-trả-lượt) |
 | Q9 | Đổi gói giữa chừng? | **Lên gói có hiệu lực ngay**, ngày còn lại quy đổi theo giá. **Không xuống gói** khi gói cao hơn còn hạn |
@@ -41,8 +41,8 @@ Sau BAND-23:
 
 | Phương án | Đánh giá |
 |---|---|
-| **A. `PayOsAdapter` bằng `RestClient` trong `infrastructure`** (đề xuất) | Chỉ cần tạo link, xem đơn và kiểm chữ ký HMAC. Cùng kiểu với `BetterAuthAdapter`, không thêm thư viện. Phải tự viết khoảng 30 dòng kiểm chữ ký |
-| B. SDK `vn.payos:payos-java` như bản cũ | Có sẵn hàm kiểm chữ ký. Kéo theo Jackson 2 và OkHttp 4, trong khi app dùng Jackson 3 |
+| **A. SDK chính thức `vn.payos:payos-java` 2.0.2**, bọc trong `infrastructure/payment` (owner chọn) | Có sẵn tạo link, xem đơn, kiểm chữ ký trên đúng dữ liệu nhận được và so sánh thời gian cố định. Dùng chung OkHttp 5 đang có. Kéo theo Jackson 2, chỉ dùng bên trong SDK |
+| B. Tự viết bằng `RestClient` | Không thêm thư viện, nhưng phải tự viết và tự giữ phần chữ ký |
 
 ### Giữ lượt
 
@@ -233,14 +233,14 @@ Tài liệu payOS không ghi chính sách gửi lại webhook, nên không thể
 
 - `PAID` và đủ tiền thì đi qua đúng hàm cấp gói của webhook.
 - `CANCELLED`, `EXPIRED`, `FAILED` thì ghi vào đơn.
-- payOS báo chưa trả hoặc không biết đơn này, và đơn đã quá hạn hơn 5 phút: ghi `EXPIRED`. Nhờ vậy đơn bị kẹt do server sập giữa chừng không bị hỏi mãi. Tiền đến muộn vẫn được cấp gói qua webhook.
+- payOS báo chưa trả hoặc không biết đơn này (mã `101`), và đơn đã quá hạn hơn 5 phút: ghi `EXPIRED`. Nhờ vậy đơn bị kẹt do server sập giữa chừng không bị hỏi mãi. Tiền đến muộn vẫn được cấp gói qua webhook.
 - Còn lại, hoặc payOS lỗi, thì để lượt sau.
 
 Hai đơn khác nhau của người chưa có gói được trả cùng lúc thì một bên có thể đụng ràng buộc một gói `ACTIVE`. Đơn đó giữ `PENDING` và job này cấp ở phút sau, thời hạn cộng dồn.
 
 Job này cũng cho phép thử ở máy dev, nơi payOS không gọi webhook tới được. Nếu webhook hỏng, người mua chờ thêm khoảng một đến hai phút.
 
-Tham số payOS gắn vào URL quay về không đáng tin. Màn hình quay về chỉ hỏi backend trạng thái đơn.
+Quay về `/account/plan/orders/{id}` của BandUp, trang này thuộc task màn hình. Tham số payOS gắn vào URL quay về không đáng tin. Màn hình quay về chỉ hỏi backend trạng thái đơn.
 
 ### Hoàn tiền
 
@@ -332,7 +332,7 @@ Seed dev bỏ hai gói cũ, thay bằng mở bán ba gói trả tiền. Checksum
 | Thời hạn | Cộng dồn, mua lại sau khi hết hạn, ngày 31, hết hạn không cần job, tháng hạn mức theo ngày mua |
 | Phân quyền | Khách, học viên, người duyệt, admin thiếu 2FA, admin, trên từng route |
 | Không lộ khoá và thông tin ngân hàng | Đặt chuỗi bí mật vào payload và lỗi giả, soi log, response và DB |
-| Tiền thật (Q6) | Một đơn 5.000đ trên kênh thử, sau khi sửa giá và mở bán gói **chỉ trong DB dev**: link, QR, webhook thật qua một tunnel tạm, hoàn tiền |
+| Tiền thật (Q6), owner làm | Một đơn nhỏ trên kênh thử, sau khi sửa giá và mở bán gói **chỉ trong DB dev**: link, QR, webhook thật qua một tunnel tạm, hoàn tiền |
 
 Chạy `mvnw verify`, OpenAPI, type cho frontend, Bruno cho từng route và Gitleaks.
 
