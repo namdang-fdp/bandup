@@ -1,0 +1,15 @@
+meta {
+  name: Read attempt
+  type: http
+  seq: 41
+}
+
+get {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and an attempt of yours. Returns the saved answers and the deadline.
+}

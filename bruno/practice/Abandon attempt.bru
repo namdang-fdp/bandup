@@ -1,0 +1,20 @@
+meta {
+  name: Abandon attempt
+  type: http
+  seq: 44
+}
+
+post {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/abandon
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session and an open attempt of yours. It stays in the history without a score.
+}

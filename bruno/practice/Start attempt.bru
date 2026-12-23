@@ -1,0 +1,25 @@
+meta {
+  name: Start attempt
+  type: http
+  seq: 40
+}
+
+post {
+  url: http://localhost:3000/api/v1/attempts
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"testId":"{{testId}}","sectionIds":["{{sectionId}}"],"timeLimitSeconds":3600}
+}
+
+docs {
+  Needs a session. sectionIds come from Read test. Leave timeLimitSeconds out to practise without a clock.
+}

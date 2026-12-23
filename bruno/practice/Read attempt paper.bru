@@ -1,0 +1,15 @@
+meta {
+  name: Read attempt paper
+  type: http
+  seq: 42
+}
+
+get {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/paper
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and an attempt of yours. The questions have no answers. Media URLs work for one hour.
+}
