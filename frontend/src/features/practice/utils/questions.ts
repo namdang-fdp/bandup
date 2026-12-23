@@ -36,5 +36,13 @@ export const countOf = (items: Item[]) =>
 export const isAnswered = (answer?: Pick<Answer, 'choices' | 'text'>) =>
     !!answer && (answer.choices.length > 0 || answer.text.trim() !== '');
 
+type Given = { choices: string[]; text?: string | null };
+/** Whether two versions would be marked the same. No answer is the same as an empty one. */
+export function sameAnswer(one?: Given, other?: Given) {
+    const plain = (given?: Given) =>
+        JSON.stringify([[...(given?.choices ?? [])].sort(), given?.text ?? '']);
+    return plain(one) === plain(other);
+}
+
 export const countWords = (text: string) =>
     text.split(/\s+/).filter(Boolean).length;

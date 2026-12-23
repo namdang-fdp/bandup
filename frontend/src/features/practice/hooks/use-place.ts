@@ -24,8 +24,8 @@ export function usePlace(sections: PaperSection[], first = sections[0]) {
     const [partCode, setPartCode] = useState(asked ?? first.partCode);
     const section =
         sections.find((part) => part.partCode === partCode) ?? first;
-    /** Where to go. A new object goes there again. */
-    const [target, setTarget] = useState(start);
+    /** Where to go, if anywhere. A new object goes there again. */
+    const [target, setTarget] = useState<{ id: string } | undefined>(start);
     const [current, setCurrent] = useState(
         start?.id ?? questionsOf(section)[0]?.id,
     );
@@ -33,12 +33,12 @@ export function usePlace(sections: PaperSection[], first = sections[0]) {
     function openPart(code: string, question?: string) {
         const part = sections.find((other) => other.partCode === code)!;
         setPartCode(code);
+        setTarget(question ? { id: question } : undefined);
         setCurrent(question ?? questionsOf(part)[0]?.id);
         setAddress('part', code);
     }
     function openQuestion(id: string) {
         openPart(sections.find(has(id))!.partCode, id);
-        setTarget({ id });
     }
     return { section, target, current, setCurrent, openPart, openQuestion };
 }

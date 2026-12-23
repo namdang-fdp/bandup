@@ -155,9 +155,9 @@ it('says why it cannot start with nothing chosen', async () => {
 
 it('promises an estimated score only for a whole skill that is graded', async () => {
     await open();
-    expect(text()).toContain('điểm quy đổi ước tính');
+    expect(text()).toContain('nên có thêm điểm quy đổi ước tính');
     await click(box('Nghe · Phần 1'));
-    expect(text()).not.toContain('điểm quy đổi ước tính');
+    expect(text()).not.toContain('nên có thêm điểm quy đổi ước tính');
     vi.mocked(api.getTest).mockResolvedValue(
         overview({
             kind: 'PART',
@@ -166,14 +166,14 @@ it('promises an estimated score only for a whole skill that is graded', async ()
         }),
     );
     await open();
-    expect(text()).not.toContain('điểm quy đổi ước tính');
+    expect(text()).not.toContain('nên có thêm điểm quy đổi ước tính');
 });
 
 it('says that writing is kept but not graded', async () => {
     await open('/practice/t-1?skill=WRITING');
     expect(text()).toContain(t.start.writing);
     expect(text()).toContain('từ 120 từ');
-    expect(text()).not.toContain('điểm quy đổi ước tính');
+    expect(text()).not.toContain('nên có thêm điểm quy đổi ước tính');
 });
 
 it('starts only one attempt for a double click', async () => {

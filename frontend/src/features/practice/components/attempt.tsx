@@ -32,7 +32,12 @@ import { useIsPast } from '../hooks/use-countdown';
 import { usePlace } from '../hooks/use-place';
 import { useRetake } from '../hooks/use-retake';
 import { useToast } from '../hooks/use-toast';
-import { countOf, isAnswered, questionsOf } from '../utils/questions';
+import {
+    countOf,
+    isAnswered,
+    questionsOf,
+    sameAnswer,
+} from '../utils/questions';
 import { AnswerField } from './answer-field';
 import { AttemptClock } from './attempt-clock';
 import { PaperSection, QuestionBlock } from './paper-section';
@@ -141,7 +146,16 @@ function Taking({
     // The clock of the server decides, also when the one of this page runs behind.
     const late = pastGrace || saving.state === 'expired';
     const timeUp = pastDeadline || late;
-    const lost = late && saving.unsent.length > 0;
+    const stored = new Map(
+        attempt.sections
+            .flatMap(({ answers }) => answers)
+            .map((answer) => [answer.questionId, answer]),
+    );
+    // A flag that did not arrive costs nothing.
+    const missed = saving.unsent.filter(
+        (id) => !sameAnswer(answers.get(id), stored.get(id)),
+    );
+    const lost = late && missed.length > 0;
 
     const submit = useMutation({
         mutationFn: async () => {
@@ -176,8 +190,8 @@ function Taking({
         const again = () => onTimeUp();
         window.addEventListener('online', again);
         return () => window.removeEventListener('online', again);
-        // Tried again as soon as the last answer has arrived.
-    }, [ending, allSent]);
+        // Tried again when the last answer has arrived, or no longer can.
+    }, [ending, allSent, late]);
 
     const problem =
         submit.error instanceof Unsent
@@ -333,7 +347,7 @@ function Taking({
                     attempt={attempt}
                     sections={sections}
                     answers={answers}
-                    unsent={saving.unsent}
+                    unsent={late ? missed : saving.unsent}
                     refusedAt={refusedAt}
                     late={late}
                     busy={busy}

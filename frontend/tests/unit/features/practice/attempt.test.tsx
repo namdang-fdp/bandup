@@ -89,6 +89,16 @@ it('keeps the answers and the place in the recording between parts', async () =>
     expect(text()).toContain('00:33');
 });
 
+it('stays at the tabs when a part is opened again', async () => {
+    await open();
+    await click(number('Câu 2'));
+    await click('Đọc · Bài đọc 1');
+    button('Nghe · Phần 1')!.focus();
+    await click('Nghe · Phần 1');
+    expect(document.querySelector('#q-l-2')).not.toBeNull();
+    expect(document.activeElement).toBe(button('Nghe · Phần 1'));
+});
+
 it('goes to a question, in another part too', async () => {
     await open();
     await click(number('Câu 2'));
@@ -417,7 +427,9 @@ it('says what did not arrive in time, and submits the rest when told to', async 
     expect(submit).not.toHaveBeenCalled();
     await wait(31_000);
     expect(submit).not.toHaveBeenCalled();
-    expect(dialog()!.textContent).toContain('2 câu không gửi kịp');
+    expect(dialog()!.textContent).toContain(
+        'Câu trả lời mới nhất của 2 câu không gửi kịp',
+    );
     expect(dialog()!.textContent).toContain('Nghe · Phần 1: câu 2');
     await click(t.copy);
     expect(writeText).toHaveBeenCalledWith('Dear Lan');
@@ -426,6 +438,19 @@ it('says what did not arrive in time, and submits the rest when told to', async 
     expect(submit).toHaveBeenCalledTimes(1);
     expect(save).not.toHaveBeenCalled();
     expect(toast.success).not.toHaveBeenCalled();
+    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+});
+
+it('does not call an answer lost when only its flag did not arrive', async () => {
+    const now = timed(3);
+    now.sections[0].answers = [saved('l-1', { choices: ['A'] })];
+    await open();
+    save.mockRejectedValue(offline);
+    await click(document.querySelector<HTMLElement>('#q-l-1 [aria-pressed]')!);
+    await wait(3000);
+    expect(submit).not.toHaveBeenCalled();
+    await wait(31_000);
+    expect(submit).toHaveBeenCalledTimes(1);
     expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
 });
 

@@ -1063,7 +1063,7 @@
             "timeUp": "Time is up",
             "timeUpBusy": "I am sending your last answers and submitting the test for you.",
             "timeUpTrying": "{count, plural, one {# answer has} other {# answers have}} not been sent yet. I am trying again, and what arrives in the next {seconds} seconds still counts.",
-            "timeUpLost": "{count, plural, one {# answer did} other {# answers did}} not arrive in time and will not count. Only saved answers are marked.",
+            "timeUpLost": "The latest answer to {count, plural, one {# question} other {# questions}} did not arrive in time and will not count. Only what was saved before is marked.",
             "timeUpStored": "{done} of {total} questions are saved. Submit to see your result.",
             "lostOf": "{part}: {questions}",
             "submitSaved": "Submit what is saved",

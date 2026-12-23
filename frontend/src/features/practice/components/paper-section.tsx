@@ -56,12 +56,20 @@ export function PaperSection({
     const [gone, setGone] = useState(target);
     if (target !== gone) {
         setGone(target);
-        setView('questions');
+        if (target) setView('questions');
     }
     // A player leaves with its part, and starts here when the part comes back.
     const [places, setPlaces] = useState<Record<string, number>>({});
     const box = useRef<HTMLDivElement>(null);
+    const shown = useRef(section.id);
     useEffect(() => {
+        const moved = shown.current !== section.id;
+        shown.current = section.id;
+        // The tabs of the parts are drawn again with every part, which drops the focus on them.
+        if (moved && !target && document.activeElement === document.body)
+            box.current
+                ?.querySelector<HTMLElement>('[role=tab][data-state=active]')
+                ?.focus({ preventScroll: true });
         const element =
             target &&
             box.current?.querySelector<HTMLElement>(`#q-${target.id}`);
