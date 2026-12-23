@@ -3,9 +3,9 @@ import { expect, it, vi } from 'vitest';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
 import { MOODS, SHADOW, shadowCentre } from '@/features/town/engine/sky';
 import { createView } from '@/features/town/engine/view';
-import { BODY, collide, nearby } from '@/features/town/engine/walk';
+import { BODY, collide } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
-import { toPlace, toZones } from '@/features/town/kit/assemble';
+import { toPlace } from '@/features/town/kit/assemble';
 import { alley, alleyMap } from '@/features/town/maps/alley';
 import {
     away,
@@ -238,6 +238,21 @@ it.each([
 /** How far things may stick out of what stops you, before you walk or look through them: 0.25, and what the bend adds. */
 const LOOSE = 0.3;
 
+/** Spots by square metre: looking through all of them for every point took seconds. */
+const squares = Map.groupBy(spots, (spot) => spot.map(Math.floor).join());
+function walkedNear(x: number, z: number) {
+    const [i, j] = [Math.floor(x), Math.floor(z)];
+    for (let di = -1; di <= 1; di++)
+        for (let dj = -1; dj <= 1; dj++)
+            if (
+                squares
+                    .get(`${i + di},${j + dj}`)
+                    ?.some((spot) => away({ x, z }, spot) < 1)
+            )
+                return true;
+    return false;
+}
+
 /** Whatever is drawn where a walker's body or the camera goes, although nothing says it is there. */
 function sticksOut(list: readonly Placed[]) {
     const solids = solidsOf(alley);
@@ -265,7 +280,7 @@ function sticksOut(list: readonly Placed[]) {
             const far = Math.min(...near.map((solid) => outside(solid, x, z)));
             if (far <= Math.max(worst, LOOSE)) continue;
             // Behind the gate or outside the rope it bothers nobody.
-            if (spots.some((spot) => away({ x, z }, spot) < 1)) worst = far;
+            if (walkedNear(x, z)) worst = far;
         }
         return worst
             ? [`${placed.piece} at ${placed.at}: ${worst.toFixed(2)}`]
