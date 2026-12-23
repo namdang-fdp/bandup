@@ -1,0 +1,161 @@
+package com.bandup.modules.content.review.controller;
+
+import com.bandup.common.config.ApiConfiguration;
+import com.bandup.common.response.ApiResponse;
+import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.content.review.dto.request.ReviewNoteRequest;
+import com.bandup.modules.content.review.dto.response.TestReviewResponse;
+import com.bandup.modules.content.review.service.TestReviewService;
+
+import jakarta.validation.Valid;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.UUID;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@RestController
+@RequestMapping(path = ApiConfiguration.V1 + "/admin/tests", version = ApiConfiguration.VERSION)
+@PreAuthorize("hasAuthority('content:review')")
+@Tag(
+        name = "Test review",
+        description =
+                "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.")
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TestReviewController {
+    TestReviewService reviews;
+
+    @PostMapping("/{testId}/request-changes")
+    @Operation(
+            summary = "Return a test to its author",
+            description = "The test becomes a draft again. Needs a note, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The recorded step"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Missing or too long note"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "TEST_NOT_EDITABLE: the test is not in review")
+    })
+    public ApiResponse<TestReviewResponse> requestChanges(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId,
+            @Valid @RequestBody ReviewNoteRequest request) {
+        return ApiResponse.ok(reviews.requestChanges(actor.id(), testId, request.note()));
+    }
+
+    @PostMapping("/{testId}/publish")
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Publish a test",
+            description =
+                    "Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The recorded step"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description =
+                        "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. TEST_OUTDATED: the original was replaced or archived"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "422",
+                description = "TEST_INVALID with details.problems")
+    })
+    public ApiResponse<TestReviewResponse> publish(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(reviews.publish(actor.id(), testId));
+    }
+
+    @PostMapping("/{testId}/archive")
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Archive a published test",
+            description =
+                    "Takes it out of the catalog. Needs a note, content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The recorded step"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Missing or too long note"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "TEST_NOT_EDITABLE: the test is not published")
+    })
+    public ApiResponse<TestReviewResponse> archive(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId,
+            @Valid @RequestBody ReviewNoteRequest request) {
+        return ApiResponse.ok(reviews.archive(actor.id(), testId, request.note()));
+    }
+
+    @GetMapping("/{testId}/reviews")
+    @Operation(summary = "Read the review history", description = "Oldest first.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Every step, oldest first"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test, or a draft")
+    })
+    public ApiResponse<List<TestReviewResponse>> history(@PathVariable UUID testId) {
+        return ApiResponse.ok(reviews.history(testId));
+    }
+}

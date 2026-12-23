@@ -38,17 +38,17 @@ import java.util.UUID;
  * the user's name; "reviewer" and "reviewer2" may review content, everyone else is a learner.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-abstract class CatalogApiTestBase {
-    static final JsonMapper JSON = JsonMapper.shared();
-    static final String TESTS = "/my/tests";
-    static final String ADMIN_TESTS = "/admin/tests";
+public abstract class CatalogApiTestBase {
+    protected static final JsonMapper JSON = JsonMapper.shared();
+    protected static final String TESTS = "/my/tests";
+    protected static final String ADMIN_TESTS = "/admin/tests";
 
     @Value("${local.server.port}")
     int port;
 
     @MockitoBean BetterAuthAdapter auth;
-    @Autowired JdbcTemplate jdbc;
-    ApiClient api;
+    @Autowired protected JdbcTemplate jdbc;
+    protected ApiClient api;
 
     @DynamicPropertySource
     static void stack(DynamicPropertyRegistry registry) throws Exception {
@@ -79,11 +79,11 @@ abstract class CatalogApiTestBase {
             grant(reviewer, "CONTENT_REVIEWER");
     }
 
-    String userId(String user) {
+    protected String userId(String user) {
         return api.send("GET", "/auth/me", user, null).data().path("id").asString();
     }
 
-    void grant(String user, String role) {
+    protected void grant(String user, String role) {
         jdbc.update(
                 "INSERT INTO identity.user_role (user_id, role_id, granted_at)"
                         + " SELECT ?::uuid, id, now() FROM identity.role WHERE code = ?",
@@ -92,31 +92,31 @@ abstract class CatalogApiTestBase {
     }
 
     /** Takes away the role every account starts with. */
-    void forbidWriting(String user) {
+    protected void forbidWriting(String user) {
         jdbc.update("DELETE FROM identity.user_role WHERE user_id = ?::uuid", userId(user));
     }
 
-    static ObjectNode json(Object request) {
+    protected static ObjectNode json(Object request) {
         return JSON.valueToTree(request);
     }
 
     /** Saves a new draft and returns the response data. */
-    JsonNode draft(JsonNode request) {
+    protected JsonNode draft(JsonNode request) {
         var reply = api.send("POST", TESTS, "reviewer", request.toString());
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(201);
         return reply.data();
     }
 
-    Reply put(String id, JsonNode request) {
+    protected Reply put(String id, JsonNode request) {
         return api.send("PUT", TESTS + "/" + id, "reviewer", request.toString());
     }
 
-    JsonNode read(String id) {
+    protected JsonNode read(String id) {
         return api.send("GET", TESTS + "/" + id, "reviewer", null).data();
     }
 
     /** Gets a signed form as {@code user}, sends the file and returns its upload key. */
-    String upload(String user, String kind, String type, String text) throws IOException {
+    protected String upload(String user, String kind, String type, String text) throws IOException {
         var reply =
                 api.send(
                         "POST",
@@ -140,7 +140,7 @@ abstract class CatalogApiTestBase {
     }
 
     /** Uploads every file a complete test needs and attaches it. */
-    ObjectNode withMedia(ObjectNode request) throws IOException {
+    protected ObjectNode withMedia(ObjectNode request) throws IOException {
         for (var section : request.path("sections")) {
             if (section.path("partCode").asString().startsWith("LISTENING"))
                 attach(section, "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "sound"));
@@ -151,20 +151,20 @@ abstract class CatalogApiTestBase {
         return request;
     }
 
-    static void attach(JsonNode owner, String kind, String uploadKey) {
+    protected static void attach(JsonNode owner, String kind, String uploadKey) {
         media(owner).addObject().put("kind", kind).put("uploadKey", uploadKey);
     }
 
-    static ArrayNode media(JsonNode owner) {
+    protected static ArrayNode media(JsonNode owner) {
         return (ArrayNode) owner.path("media");
     }
 
-    int count(String table) {
+    protected int count(String table) {
         return jdbc.queryForObject("SELECT count(*) FROM content." + table, Integer.class);
     }
 
     /** Names of the audio files in the permanent folder. */
-    static List<String> stored() {
+    protected static List<String> stored() {
         return StorageStack.run(
                         "sh", "-c", "ls /data/bandup-media/media/content-audio 2>/dev/null || true")
                 .lines()
@@ -172,7 +172,7 @@ abstract class CatalogApiTestBase {
                 .toList();
     }
 
-    static String unknownId() {
+    protected static String unknownId() {
         return UUID.randomUUID().toString();
     }
 }

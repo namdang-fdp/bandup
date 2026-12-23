@@ -1,0 +1,27 @@
+package com.bandup.modules.content.review.service;
+
+import com.bandup.modules.content.review.dto.response.TestReviewResponse;
+
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Moves a test through its review and records each step with it. Callers check permissions:
+ * content:write for the author's part, content:review for the rest, content:publish to publish and
+ * archive.
+ */
+public interface TestReviewService {
+    TestReviewResponse submit(UUID actorId, UUID testId);
+
+    TestReviewResponse requestChanges(UUID actorId, UUID testId, String note);
+
+    TestReviewResponse publish(UUID actorId, UUID testId);
+
+    TestReviewResponse archive(UUID actorId, UUID testId, String note);
+
+    /** Oldest first; only the author's own tests. */
+    List<TestReviewResponse> myHistory(UUID actorId, UUID testId);
+
+    /** Oldest first; any test but a draft. */
+    List<TestReviewResponse> history(UUID testId);
+}

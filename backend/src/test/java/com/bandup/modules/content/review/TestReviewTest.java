@@ -1,0 +1,225 @@
+package com.bandup.modules.content.review;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.bandup.ApiClient.Reply;
+import com.bandup.modules.content.catalog.CatalogApiTestBase;
+import com.bandup.modules.content.catalog.TestFixtures;
+import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestKind;
+
+import org.junit.jupiter.api.Test;
+
+import tools.jackson.databind.node.ObjectNode;
+
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
+
+class TestReviewTest extends CatalogApiTestBase {
+    private static final String NOTE = "{\"note\":\"  Question 3 has two right answers.  \"}";
+
+    private static ObjectNode reading() {
+        return json(TestFixtures.toRequest(TestFixtures.vstep(TestKind.PART, Skill.READING)));
+    }
+
+    private String written(String user) {
+        var reply = api.send("POST", TESTS, user, reading().toString());
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(201);
+        return reply.data().path("id").asString();
+    }
+
+    private String submitted(String user) {
+        String id = written(user);
+        assertThat(submit(id, user).status()).isEqualTo(200);
+        return id;
+    }
+
+    private Reply submit(String id, String user) {
+        return api.send("POST", TESTS + "/" + id + "/submit", user, null);
+    }
+
+    private Reply review(String id, String step, String user, String body) {
+        return api.send("POST", ADMIN_TESTS + "/" + id + "/" + step, user, body);
+    }
+
+    private Reply publish(String id, String user) {
+        return review(id, "publish", user, null);
+    }
+
+    private String status(String id) {
+        return jdbc.queryForObject(
+                "SELECT status FROM content.test WHERE id = ?::uuid", String.class, id);
+    }
+
+    private List<String> actions() {
+        return jdbc.queryForList(
+                "SELECT action FROM content.test_review ORDER BY id", String.class);
+    }
+
+    private boolean listed(String id) {
+        return api.send("GET", "/tests", "learner2", null)
+                .data()
+                .valueStream()
+                .anyMatch(t -> t.path("id").asString().equals(id));
+    }
+
+    @Test
+    void draftToPublished() {
+        String id = submitted("learner");
+        var returned = review(id, "request-changes", "reviewer", NOTE);
+        assertThat(returned.status()).as(returned.body().toString()).isEqualTo(200);
+        assertThat(status(id)).isEqualTo("DRAFT");
+        String mine = TESTS + "/" + id + "/reviews";
+        var last = api.send("GET", mine, "learner", null).data().get(1);
+        assertThat(last).isEqualTo(returned.data());
+        assertThat(last.path("note").asString()).isEqualTo("Question 3 has two right answers.");
+        var fixed = reading().put("title", "Fixed").toString();
+        assertThat(api.send("PUT", TESTS + "/" + id, "learner", fixed).status()).isEqualTo(200);
+        assertThat(submit(id, "learner").status()).isEqualTo(200);
+        assertThat(listed(id)).isFalse();
+        assertThat(publish(id, "reviewer2").status()).isEqualTo(200);
+        assertThat(listed(id)).isTrue();
+
+        var history = api.send("GET", mine, "learner", null);
+        assertThat(history)
+                .isEqualTo(api.send("GET", ADMIN_TESTS + "/" + id + "/reviews", "reviewer", null));
+        assertThat(history.data().valueStream().map(r -> r.path("action").asString()))
+                .containsExactly("SUBMIT", "REQUEST_CHANGES", "SUBMIT", "PUBLISH");
+        String learner = userId("learner");
+        assertThat(history.data().valueStream().map(r -> r.path("actorId").asString()))
+                .containsExactly(learner, userId("reviewer"), learner, userId("reviewer2"));
+        assertThat(history.data().valueStream().map(r -> r.path("note").isNull()))
+                .containsExactly(true, false, true, true);
+    }
+
+    @Test
+    void authorCannotApprove() {
+        String id = submitted("reviewer");
+        assertThat(publish(id, "reviewer").status()).isEqualTo(409);
+        assertThat(publish(id, "reviewer").error()).isEqualTo("OWN_TEST");
+        assertThat(actions()).containsExactly("SUBMIT");
+        assertThat(publish(id, "reviewer2").status()).isEqualTo(200);
+    }
+
+    @Test
+    void onlyReviewersPass() {
+        String id = submitted("learner");
+        String path = ADMIN_TESTS + "/" + id;
+        for (String[] call :
+                new String[][] {
+                    {"POST", "/request-changes", NOTE},
+                    {"POST", "/publish", null},
+                    {"POST", "/archive", NOTE},
+                    {"GET", "/reviews", null}
+                }) {
+            assertThat(api.send(call[0], path + call[1], null, call[2]).status()).isEqualTo(401);
+            assertThat(api.send(call[0], path + call[1], "learner", call[2]).status())
+                    .as(call[1])
+                    .isEqualTo(403);
+        }
+        String draft = written("learner");
+        String mine = TESTS + "/" + draft;
+        assertThat(submit(draft, null).status()).isEqualTo(401);
+        assertThat(api.send("GET", mine + "/reviews", null, null).status()).isEqualTo(401);
+        assertThat(submit(draft, "learner2").status()).isEqualTo(404);
+        assertThat(api.send("GET", mine + "/reviews", "learner2", null).status()).isEqualTo(404);
+        assertThat(
+                        api.send("GET", ADMIN_TESTS + "/" + draft + "/reviews", "reviewer", null)
+                                .status())
+                .isEqualTo(404);
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
+        assertThat(actions()).containsExactly("SUBMIT");
+    }
+
+    @Test
+    void publishingNeedsItsOwnPermission() {
+        jdbc.update(
+                "INSERT INTO identity.role (id, code, name, created_at)"
+                        + " VALUES (gen_random_uuid(), 'READER', 'Reader', now())");
+        try {
+            jdbc.update(
+                    "INSERT INTO identity.role_permission (role_id, permission_id, created_at)"
+                            + " SELECT r.id, p.id, now() FROM identity.role r, identity.permission p"
+                            + " WHERE r.code = 'READER' AND p.code = 'content:review'");
+            grant("reader", "READER");
+            String own = submitted("reader");
+            String id = submitted("learner");
+            for (String step : List.of("publish", "archive"))
+                assertThat(review(id, step, "reader", NOTE).status()).as(step).isEqualTo(403);
+            assertThat(status(id)).isEqualTo("IN_REVIEW");
+            assertThat(status(own)).isEqualTo("IN_REVIEW");
+            assertThat(review(id, "request-changes", "reader", NOTE).status()).isEqualTo(200);
+        } finally {
+            jdbc.update(
+                    "DELETE FROM identity.user_role WHERE role_id IN"
+                            + " (SELECT id FROM identity.role WHERE code = 'READER')");
+            jdbc.update(
+                    "DELETE FROM identity.role_permission WHERE role_id IN"
+                            + " (SELECT id FROM identity.role WHERE code = 'READER')");
+            jdbc.update("DELETE FROM identity.role WHERE code = 'READER'");
+        }
+    }
+
+    @Test
+    void failedStepLeavesNoHistory() {
+        var broken = reading().put("kind", "SKILL");
+        String id =
+                api.send("POST", TESTS, "learner", broken.toString()).data().path("id").asString();
+        assertThat(submit(id, "learner").status()).isEqualTo(422);
+        assertThat(submit(id, "learner").error()).isEqualTo("TEST_INVALID");
+        assertThat(submit(id, "learner").body().at("/error/details/problems").size()).isPositive();
+        assertThat(publish(id, "reviewer").status()).isEqualTo(409);
+        assertThat(publish(unknownId(), "reviewer").status()).isEqualTo(404);
+        assertThat(submit(unknownId(), "learner").status()).isEqualTo(404);
+        assertThat(actions()).isEmpty();
+    }
+
+    @Test
+    void concurrentPublishHappensOnce() throws Exception {
+        String id = submitted("learner");
+        List<Callable<Integer>> calls =
+                List.of(
+                        () -> publish(id, "reviewer").status(),
+                        () -> publish(id, "reviewer2").status());
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var results = pool.invokeAll(calls);
+            assertThat(List.of(results.get(0).get(), results.get(1).get()))
+                    .containsExactlyInAnyOrder(200, 409);
+        }
+        assertThat(actions()).containsExactly("SUBMIT", "PUBLISH");
+    }
+
+    @Test
+    void noteIsRequired() {
+        String id = submitted("learner");
+        for (String step : List.of("request-changes", "archive")) {
+            for (String note :
+                    new String[] {
+                        null,
+                        "{}",
+                        "{\"note\":\"\"}",
+                        "{\"note\":\" \\n \"}",
+                        "{\"note\":\"a\\u0000b\"}",
+                        "{\"note\":\"" + "a".repeat(1001) + "\"}"
+                    })
+                assertThat(review(id, step, "reviewer", note).status())
+                        .as(step + " " + note)
+                        .isEqualTo(400);
+        }
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
+        String longest = "{\"note\":\"Dòng 1\\n" + "a".repeat(993) + "\"}";
+        assertThat(review(id, "request-changes", "reviewer", longest).status()).isEqualTo(200);
+    }
+
+    @Test
+    void archiveRemovesFromTheCatalog() {
+        String id = submitted("learner");
+        assertThat(publish(id, "reviewer").status()).isEqualTo(200);
+        assertThat(review(id, "archive", "reviewer", NOTE).status()).isEqualTo(200);
+        assertThat(listed(id)).isFalse();
+        var last = api.send("GET", TESTS + "/" + id + "/reviews", "learner", null).data().get(2);
+        assertThat(last.path("action").asString()).isEqualTo("ARCHIVE");
+        assertThat(last.path("note").asString()).isEqualTo("Question 3 has two right answers.");
+    }
+}
