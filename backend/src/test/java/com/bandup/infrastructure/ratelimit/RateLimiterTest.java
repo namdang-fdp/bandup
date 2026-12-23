@@ -84,6 +84,21 @@ class RateLimiterTest {
     }
 
     @Test
+    void giveBackReturnsOneCall() {
+        pass(LIMIT, user, 20);
+        limiter.giveBack(LIMIT, user);
+        pass(LIMIT, user, 1);
+        assertThat(call(LIMIT, user)).isPositive();
+    }
+
+    @Test
+    void giveBackNeverExceedsTheLimit() {
+        for (int i = 0; i < 5; i++) limiter.giveBack(LIMIT, user);
+        pass(LIMIT, user, 20);
+        assertThat(call(LIMIT, user)).isPositive();
+    }
+
+    @Test
     void concurrentCallsStayWithinTheLimit() throws Exception {
         Callable<Long> call = () -> call(LIMIT, user);
         int passed = 0;

@@ -130,6 +130,16 @@
               }
             },
             "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "List submitted tests",
@@ -189,6 +199,16 @@
               }
             },
             "description" : "Unknown test, or a draft"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           },
           "503" : {
             "content" : {
@@ -288,6 +308,16 @@
               }
             },
             "description" : "TEST_NOT_EDITABLE: the test is not published"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Archive a published test",
@@ -387,6 +417,16 @@
               }
             },
             "description" : "TEST_INVALID with details.problems"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Publish a test",
@@ -476,6 +516,16 @@
               }
             },
             "description" : "TEST_NOT_EDITABLE: the test is not in review"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Return a test to its author",
@@ -535,6 +585,16 @@
               }
             },
             "description" : "Unknown test, or a draft"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Read the review history",
@@ -604,6 +664,16 @@
               }
             },
             "description" : "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           },
           "503" : {
             "content" : {
@@ -688,6 +758,16 @@
               }
             },
             "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "List users",
@@ -765,6 +845,16 @@
               }
             },
             "description" : "OWN_ROLE_CHANGE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Revoke a role",
@@ -840,6 +930,16 @@
               }
             },
             "description" : "OWN_ROLE_CHANGE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Grant a role",
@@ -1550,6 +1650,16 @@
             },
             "description" : "Inactive account"
           },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePrincipal"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
           "503" : {
             "content" : {
               "*/*" : {
@@ -1891,6 +2001,16 @@
               }
             },
             "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "List my tests",
@@ -1980,6 +2100,16 @@
             },
             "description" : "TEST_TOO_LARGE: more than 200 MB of files"
           },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
           "503" : {
             "content" : {
               "*/*" : {
@@ -2059,6 +2189,16 @@
               }
             },
             "description" : "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Import a test",
@@ -2208,6 +2348,16 @@
               }
             },
             "description" : "TEST_NOT_EDITABLE: only a draft can be deleted"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Delete a draft",
@@ -2265,6 +2415,16 @@
               }
             },
             "description" : "Unknown test, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           },
           "503" : {
             "content" : {
@@ -2373,6 +2533,16 @@
             },
             "description" : "TEST_TOO_LARGE: more than 200 MB of files"
           },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
           "503" : {
             "content" : {
               "*/*" : {
@@ -2441,6 +2611,16 @@
               }
             },
             "description" : "Unknown test, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Read the review history of my test",
@@ -2510,6 +2690,16 @@
               }
             },
             "description" : "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           },
           "503" : {
             "content" : {
@@ -2599,6 +2789,16 @@
               }
             },
             "description" : "TEST_INVALID with details.problems"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Submit a draft for review",
@@ -2629,6 +2829,16 @@
               }
             },
             "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Read own profile",
@@ -2687,6 +2897,16 @@
               }
             },
             "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Replace own profile",
@@ -2747,6 +2967,16 @@
               }
             },
             "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Change own UI locale",
@@ -2846,6 +3076,16 @@
               }
             },
             "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "List tests",
@@ -2895,6 +3135,16 @@
               }
             },
             "description" : "Unknown or unpublished test"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestOverviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Describe a test",

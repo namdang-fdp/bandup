@@ -345,6 +345,25 @@ try {
   for (let i = 0; i < 3; i++) assert.equal(await reset(), 200, "reset");
   assert.equal(await reset(), 429, "a spoofed client IP must not reset limits");
   console.log("Passed: rate limit keyed on the address Caddy sees");
+
+  assert.equal((await request(path, undefined, boss)).status, 200);
+  assert.equal(
+    (await request("/api/auth/get-session", undefined, boss)).status,
+    403,
+    "only Spring may ask for a session",
+  );
+  let refused: Response | undefined;
+  for (let batch = 0; batch < 10 && !refused; batch++)
+    refused = (
+      await Promise.all(Array.from({ length: 25 }, () => request(path)))
+    ).find((res) => res.status === 429);
+  assert(refused, "a spoofed client IP must not reset the API limit");
+  const { error } = (await refused.json()) as {
+    error: { code: string; details: { retryAfterSeconds: number } };
+  };
+  assert.equal(error.code, "RATE_LIMITED");
+  assert(error.details.retryAfterSeconds > 0);
+  console.log("Passed: API rate limit keyed on the address Caddy sees");
 } finally {
   await db.end();
 }

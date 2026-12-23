@@ -46,6 +46,13 @@ bandup:
     bucket: ${STORAGE_BUCKET:bandup-media}
     access-key: ${STORAGE_ACCESS_KEY:}
     secret-key: ${STORAGE_SECRET_KEY:} # Blank: the app boots, storage calls fail.
+  rate-limit: # Modules declare stricter limits for costly actions in code.
+    anonymous: # Per client address, only requests that end without a session.
+      per-minute: 120
+      per-day: 10000
+    user:
+      per-minute: 600
+      per-day: 50000
   admin:
     initial-email: ${INITIAL_ADMIN_EMAIL:} # Receives ADMIN once, at its first verified request.
     mfa-required: ${ADMIN_MFA_REQUIRED:true} # false only works on a local http origin.
