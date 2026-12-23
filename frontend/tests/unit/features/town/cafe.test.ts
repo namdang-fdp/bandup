@@ -278,8 +278,8 @@ it('keeps the neighbours out of the dark around the room', () => {
     const FAR = OUT + 0.2;
     const lost = alley.uses.filter(
         (use) =>
-            use.kind === 'stand' &&
-            use.name === 'maggie' &&
+            (use.kind === 'nap' ||
+                (use.kind === 'stand' && use.name === 'maggie')) &&
             use.x > room.x0 - FAR &&
             use.x < room.x1 + FAR &&
             use.z > room.z0 - FAR &&

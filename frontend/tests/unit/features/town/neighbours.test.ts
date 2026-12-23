@@ -1,7 +1,13 @@
 import type { BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildBody, MAGGIE } from '@/features/town/engine/body';
-import { createMaggie, type Point } from '@/features/town/engine/neighbours';
+import {
+    createCat,
+    createMaggie,
+    type Nap,
+    type Point,
+} from '@/features/town/engine/neighbours';
+import { moodNames } from '@/features/town/engine/sky';
 
 const size = ({ attributes }: BufferGeometry) => attributes.position.count / 3;
 
@@ -74,5 +80,77 @@ describe('Maggie', () => {
         for (let i = 0; i < 50; i++)
             expect(stay(beside)).toEqual({ turn: 0, wave: 0 });
         expect(stay(ahead(8.1))).toEqual({ turn: 0, wave: undefined });
+    });
+});
+
+describe('the cat', () => {
+    /** Ten metres apart. */
+    const naps = moodNames.map((mood, i): Nap => ({
+        kind: 'nap',
+        mood,
+        x: i * 10,
+        z: 0,
+        face: 0,
+        height: 1,
+    }));
+    const seen = () => true;
+    const unseen = () => false;
+    const beside = { x: 1, z: 0 };
+    const away = { x: 3, z: 0 };
+
+    it('starts where the mood says', () => {
+        const cat = createCat(naps);
+        expect(cat.step(0.1, 'dusk', seen).at.mood).toBe('dusk');
+    });
+
+    it.each(['morning', 'noon'])(
+        'never leaves or arrives before your eyes, looking at the %s spot',
+        (looking) => {
+            const cat = createCat(naps);
+            cat.step(0.1, 'morning', unseen);
+            const watch = ({ mood }: Nap) => mood === looking;
+            for (let i = 0; i < 50; i++)
+                expect(cat.step(0.1, 'noon', watch).at.mood).toBe('morning');
+            expect(cat.step(0.1, 'noon', unseen).at.mood).toBe('noon');
+        },
+    );
+
+    it('ends where the last mood says', () => {
+        const cat = createCat(naps);
+        cat.step(0.1, 'morning', seen);
+        for (const mood of ['noon', 'dusk', 'night'] as const)
+            expect(cat.step(0.1, mood, seen).at.mood).toBe('morning');
+        expect(cat.step(0.1, 'night', unseen).at.mood).toBe('night');
+    });
+
+    it('wakes up for you, and meows at most every eight seconds', () => {
+        const cat = createCat(naps);
+        const live = (you: Point | undefined, seconds: number) => {
+            let meows = 0;
+            let now = cat.step(0.1, 'morning', seen, you);
+            for (let i = 0; i < seconds * 10; i++) {
+                if (now.meow) meows++;
+                now = cat.step(0.1, 'morning', seen, you);
+            }
+            return { ...now, meows };
+        };
+        expect(live(away, 2)).toMatchObject({ near: false, up: 0, meows: 0 });
+        const met = live(beside, 3);
+        expect(met).toMatchObject({ near: true, meows: 1 });
+        expect(met.up).toBeGreaterThan(0.95);
+        const left = live(away, 3);
+        expect(left.near).toBe(false);
+        expect(left.up).toBeLessThan(0.05);
+        expect(live(beside, 1).meows).toBe(0);
+        live(undefined, 8);
+        expect(live(beside, 1).meows).toBe(1);
+    });
+
+    it('sleeps on when motion is reduced', () => {
+        const cat = createCat(naps, true);
+        const first = cat.step(0.1, 'morning', seen, beside);
+        expect(first).toMatchObject({ near: true, meow: true, up: 0 });
+        for (let i = 0; i < 20; i++)
+            expect(cat.step(0.1, 'morning', seen, beside).up).toBe(0);
     });
 });

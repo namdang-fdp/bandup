@@ -1,5 +1,6 @@
 import { BoxGeometry, TorusGeometry } from 'three';
 import { newId } from '../engine/batch';
+import type { Mood } from '../engine/sky';
 import type { Circle, Use } from '../engine/walk';
 import { C, createDraw } from './draw';
 import { LOOK } from './houses';
@@ -319,5 +320,13 @@ export function tree({ r }: { r: number }): Part {
                 inked.blob(size, color, x, y, z, { facets: 3 });
         },
         circles: [[0, 0, r]],
+    };
+}
+
+/** Where the cat may sleep, on top of something solid: it moves with the time of day, and what is in your way must not. */
+export function nap({ mood, height }: { mood: Mood; height: number }): Part {
+    return {
+        draw() {},
+        uses: [{ kind: 'nap', mood, height, x: 0, z: 0, face: 0 }],
     };
 }

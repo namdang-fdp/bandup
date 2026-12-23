@@ -1,10 +1,19 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, useState } from 'react';
-import { Vector3, type Group } from 'three';
+import { MathUtils, Vector3, type Group, type Mesh } from 'three';
 import { buildBody, HIP, MAGGIE, SHOULDER } from '../engine/body';
-import { createMaggie, WAVE } from '../engine/neighbours';
+import { buildCat } from '../engine/cat';
+import {
+    createCat,
+    createMaggie,
+    WAVE,
+    wrap,
+    type Nap,
+} from '../engine/neighbours';
 import { SHADE } from '../engine/player';
+import type { Mood } from '../engine/sky';
 import type { TownState } from '../engine/town';
+import { inSight } from '../engine/view';
 import { alley } from '../maps/alley';
 import { Disc } from './disc';
 
@@ -69,6 +78,62 @@ export function Maggie({ town }: { town: TownState }) {
                 <mesh geometry={body.arm} material={toon} receiveShadow />
             </group>
             <Disc position-y={SHADE} scale={1.3} />
+        </group>
+    );
+}
+
+const naps = alley.uses.filter((use) => use.kind === 'nap');
+const middleOf = ({ x, z, height }: Nap) => new Vector3(x, height + 0.2, z);
+
+export function Cat({ town, mood }: { town: TownState; mood: Mood }) {
+    const [shapes] = useState(buildCat);
+    const [cat] = useState(() => createCat(naps, town.calm));
+    const root = useRef<Group>(null);
+    const body = useRef<Mesh>(null);
+    const head = useRef<Group>(null);
+    const shut = useRef<Mesh>(null);
+    const open = useRef<Mesh>(null);
+
+    useFrame(({ camera, clock }, dt) => {
+        if (!root.current || !body.current || !head.current) return;
+        if (!shut.current || !open.current) return;
+        const { calm, place, player } = town;
+        const { at, up } = cat.step(
+            dt,
+            mood,
+            (nap) => inSight(camera, place, middleOf(nap)),
+            place.room ? undefined : player,
+        );
+        root.current.position.set(at.x, at.height, at.z);
+        // It is built looking towards +x.
+        root.current.rotation.y = at.face - Math.PI / 2;
+        root.current.visible = camera.position.distanceTo(middleOf(at)) > 0.6;
+        const breath = Math.sin(clock.elapsedTime * 1.6) * 0.025;
+        body.current.scale.y = calm ? 1 : 1 + breath;
+        const way = Math.atan2(player.x - at.x, player.z - at.z) - at.face;
+        const look = MathUtils.clamp(wrap(way), -1.1, 1.1);
+        head.current.position.y = 0.2 + up * 0.13;
+        head.current.rotation.set((1 - up) * 0.35, up * look, 0);
+        open.current.visible = up > 0.5;
+        shut.current.visible = !open.current.visible;
+    });
+
+    const { toon } = town.materials;
+    return (
+        <group ref={root}>
+            <mesh
+                ref={body}
+                geometry={shapes.body}
+                material={toon}
+                receiveShadow
+            />
+            <mesh geometry={shapes.paws} material={toon} receiveShadow />
+            <mesh geometry={shapes.tail} material={toon} receiveShadow />
+            <group ref={head} position={[0.3, 0.2, 0.05]}>
+                <mesh geometry={shapes.head} material={toon} receiveShadow />
+                <mesh ref={shut} geometry={shapes.shut} material={toon} />
+                <mesh ref={open} geometry={shapes.open} material={toon} />
+            </group>
         </group>
     );
 }

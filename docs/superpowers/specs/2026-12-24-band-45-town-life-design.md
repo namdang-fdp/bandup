@@ -88,7 +88,7 @@ Maggie có mặt cả bốn buổi. Nếu tối Maggie về nhà thì người h
 ### Con mèo
 
 - Ngủ, thở nhè nhẹ. Lại gần dưới 1,7 m thì ngẩng đầu, mở mắt nhìn bạn, kêu một tiếng rồi gừ. Đi ra thì ngủ lại. Kêu cách nhau ít nhất 8 giây, như spike.
-- **Không bao giờ biến mất trước mắt bạn.** Đổi buổi mà bạn đang nhìn thấy mèo hoặc chỗ ngủ mới thì mèo ở yên, chờ bạn nhìn đi chỗ khác mới dời. Xa quá 15 m thì coi như không thấy, vì mèo chỉ còn cao khoảng 35 điểm ảnh. Bấm 1–4 để thử thì phải quay đi mới thấy mèo đổi chỗ.
+- **Không bao giờ biến mất trước mắt bạn.** Đổi buổi mà bạn đang nhìn thấy mèo hoặc chỗ ngủ mới thì mèo ở yên, chờ bạn nhìn đi chỗ khác mới dời. Ngoài trời, xa quá 15 m thì coi như không thấy, vì mèo chỉ còn cao khoảng 35 điểm ảnh. Bấm 1–4 để thử thì phải quay đi mới thấy mèo đổi chỗ.
 - Chiều tà ngồi trong quán nhìn ra cửa sổ thấy mèo trên tấm bạt.
 - Mèo luôn nằm trên một món đã chắn đường, nên luật đi giống nhau ở cả bốn buổi.
 

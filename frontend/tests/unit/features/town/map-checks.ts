@@ -143,6 +143,8 @@ export const trianglesOf = (list: readonly Placed[]) =>
 export function countReached(place: Place, spots: readonly Spot[]) {
     const count = { seat: 0, door: 0, stand: 0, tile: 0 };
     for (const use of place.uses) {
+        // Not for you
+        if (use.kind === 'nap') continue;
         count[use.kind]++;
         const spot = spots.reduce((best, next) =>
             away(use, next) < away(use, best) ? next : best,

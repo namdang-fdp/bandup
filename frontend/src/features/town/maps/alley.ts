@@ -1,4 +1,5 @@
 import { C } from '../engine/palette';
+import type { Mood } from '../engine/sky';
 import type { Place } from '../engine/walk';
 import type { Placed } from '../kit';
 import { toPlace } from '../kit/assemble';
@@ -97,6 +98,13 @@ const wallAlongZ = (
 });
 
 /** A row of plants, its flowers on the side away from the wall. */
+const nap = (
+    mood: Mood,
+    at: Placed['at'],
+    height: number,
+    turn = 0,
+): Placed => ({ piece: 'nap', at, turn, options: { mood, height } });
+
 const pots = (
     x: number,
     z: number,
@@ -407,6 +415,12 @@ export const alleyMap: readonly Placed[] = [
     { piece: 'bench', at: [3.4, NOOK], turn: 3 },
     { piece: 'basket', at: [3.6, NOOK + 1.25] },
     pots(2.2, NOOK + 1.6, 3, 10, 2),
+
+    // The cat: on the scooter, on Maggie's books, on the tarp, in its basket
+    nap('morning', [1.42, -1.44], 0.99),
+    nap('noon', [1.95, -16.12], 0.55),
+    nap('dusk', [-4.75, -9], 1.12, 1),
+    nap('night', [3.6, NOOK + 1.25], 0.2, -0.53),
 ];
 
 /** What the window of the café looks out on. The rest would stand in the way in there. */

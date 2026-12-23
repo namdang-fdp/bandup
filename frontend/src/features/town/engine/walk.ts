@@ -1,4 +1,5 @@
 import type { Vector3 } from 'three';
+import type { Mood } from './sky';
 
 /** With a `bottom` it hangs overhead: walkers pass below, the camera goes round. */
 export type Box = readonly [
@@ -35,6 +36,8 @@ export type Use = { x: number; z: number; face: number } & (
           kind: 'stand';
           name: 'maggie' | 'coBa' | 'order' | 'brew' | 'sink' | 'serve';
       }
+    /** Where the cat sleeps at this time of day. `height` is counted from the road. */
+    | { kind: 'nap'; mood: Mood; height: number }
     /** A square on the ground that plays `note` when stepped on. */
     | { kind: 'tile'; note: number }
 );
@@ -59,7 +62,7 @@ export type Place = {
 /** Radius of the walker. */
 export const BODY = 0.2;
 /** Room around the camera: less than the walker, or a wall you brush past would block it. */
-const LENS = 0.15;
+export const LENS = 0.15;
 /** How far out of a room the camera may step. */
 export const OUT = 1.5;
 

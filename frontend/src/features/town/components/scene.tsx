@@ -10,7 +10,7 @@ import { useMood } from '../hooks/use-mood';
 import { alley } from '../maps/alley';
 import { cafe } from '../maps/cafe';
 import { Hud } from './hud';
-import { Maggie } from './neighbours';
+import { Cat, Maggie } from './neighbours';
 import { Alley, Cafe } from './places';
 import { Player } from './player';
 import { Sky } from './sky';
@@ -60,6 +60,7 @@ export function Scene() {
                 <Alley town={town} />
                 <Cafe town={town} />
                 <Maggie town={town} />
+                <Cat town={town} mood={mood} />
                 <Ink ink={town.ink} />
             </Canvas>
             {/* A little faster than the door, so it is dark by then. */}

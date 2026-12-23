@@ -1,7 +1,7 @@
-import { Vector3, type Camera } from 'three';
+import { Frustum, Matrix4, Sphere, Vector3, type Camera } from 'three';
 import type { Look } from './controls';
 import { ease, type PlayerState } from './player';
-import { clearDistance, type Place } from './walk';
+import { clearDistance, LENS, type Box, type Place } from './walk';
 
 const EYES = 1.05;
 /** How far to the side a wall matters, as a share of the zoom. */
@@ -72,4 +72,52 @@ export function createView() {
             return distance;
         },
     };
+}
+
+/** Metres. Further away the cat is a few pixels high. */
+const SHARP = 15;
+/** Half a cat, tail included. */
+const SIZE = 0.5;
+
+/**
+ * Whether you could be looking at a cat with its middle here. In doubt it says yes:
+ * a wrong no would make the cat vanish before your eyes.
+ */
+export function inSight(camera: Camera, place: Place, at: Vector3) {
+    // The camera has moved in this very frame.
+    camera.updateMatrixWorld();
+    const picture = new Frustum().setFromProjectionMatrix(
+        new Matrix4().multiplyMatrices(
+            camera.projectionMatrix,
+            camera.matrixWorldInverse,
+        ),
+    );
+    if (!picture.intersectsSphere(new Sphere(at, SIZE))) return false;
+    // From the café you see it through the window.
+    if (place.room) return true;
+    const way = at.clone().sub(camera.position);
+    if (way.length() > SHARP) return false;
+
+    // What stops the camera is wider than what is drawn, and you see below awnings.
+    const boxes = place.boxes
+        .filter(([, , , , , bottom]) => !bottom)
+        .map(([x0, x1, z0, z1, top]): Box => [
+            x0 + LENS,
+            x1 - LENS,
+            z0 + LENS,
+            z1 - LENS,
+            top,
+        ]);
+    const right = new Vector3(-way.z, 0, way.x).normalize();
+    return [0, SIZE, -SIZE].some((side) => {
+        const to = way.clone().addScaledVector(right, side);
+        const far = to.length();
+        const clear = clearDistance(
+            { ...place, boxes },
+            camera.position,
+            to.normalize(),
+            far,
+        );
+        return clear > far - SIZE;
+    });
 }
