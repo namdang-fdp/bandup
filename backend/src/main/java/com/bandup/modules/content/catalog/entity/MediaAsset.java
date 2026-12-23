@@ -65,4 +65,9 @@ public class MediaAsset {
     @Column(updatable = false)
     @Setter(AccessLevel.NONE)
     private Instant createdAt;
+
+    /** A new row for the same stored object. */
+    public MediaAsset copy() {
+        return new MediaAsset(kind, objectKey, mimeType, sizeBytes);
+    }
 }

@@ -43,6 +43,13 @@ public abstract class ExamPolicy {
     /** In the order of the paper. */
     private final List<Part> parts;
 
+    public static ExamPolicy of(List<ExamPolicy> policies, ExamCode examCode) {
+        return policies.stream()
+                .filter(policy -> policy.examCode == examCode)
+                .findFirst()
+                .orElseThrow();
+    }
+
     /** Rules only this exam has. {@code complete} is false for part practice. */
     protected abstract void check(ExamTest test, boolean complete, Set<Problem> problems);
 
