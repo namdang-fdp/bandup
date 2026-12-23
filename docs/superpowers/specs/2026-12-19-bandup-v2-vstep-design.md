@@ -50,7 +50,7 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
 - Không crawl Facebook hay bất kỳ trang nào.
 - Không dùng machine learning phức tạp cho phân tích hành vi; công cụ DA/DE cơ bản là đủ.
 - Không dùng model realtime giọng-ra-giọng bản đầy đủ (quá đắt).
-- Không mở public, không thu phí ở v2 (chỉ chuẩn bị nền: khoá tính năng AI theo gói, sổ chi phí).
+- Không thu phí ở v2 (chỉ chuẩn bị nền: khoá tính năng AI theo gói, sổ chi phí). Owner đổi ngày 2026-12-23: ai cũng tạo tài khoản và dùng thử được, nên đề từ sách và đề cộng đồng phải ẩn với người ngoài.
 - Không đầu tư thêm cho blog, phòng học chung, phần IELTS; giữ nguyên, không xoá.
 
 **Điều phải tránh (làm đúng kỹ thuật vẫn là thất bại nếu dính vào)**

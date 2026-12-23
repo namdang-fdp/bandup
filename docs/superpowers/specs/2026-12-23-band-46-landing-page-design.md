@@ -1,6 +1,6 @@
 # BAND-46: Trang giới thiệu "Leo hẻm"
 
-**Đã sửa theo góp ý lần 2 của owner, chờ xem lại** (2026-12-23). Q1 và Q3 đang theo đề xuất · [Kết quả đo](#kết-quả) · [Kế hoạch](../plans/2026-12-23-band-46-landing-page.md) · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
+**Owner đã duyệt giao diện, còn chờ thử 3D trên điện thoại thật** (2026-12-23) · [Kết quả đo](#kết-quả) · [Kế hoạch](../plans/2026-12-23-band-46-landing-page.md) · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
 
 ## Trang này làm gì
 
@@ -21,14 +21,11 @@ Khách mở `/` và hiểu ba điều: BandUp giúp ôn VSTEP, cách ôn là t�
   - **Không hứa hẹn:** bỏ mọi chữ "sắp có", "mở dần", "đang xây". Có tính năng mới thì mới báo, bằng một dải tin. Điều này thay tiêu chí "tính năng chưa có ghi sắp có" trên Kaneo.
   - Tiêu đề có chữ lật, câu phụ tô nổi bốn kỹ năng, nút chính tạo động lực, cuối trang có chân trang thật.
   - Bỏ điểm trung bình trên thẻ, bỏ dòng "Dưới 4.0" và dòng nguồn ULIS.
-  - Ô ngôn ngữ dạng cờ lấy từ BAND-36 khi rebase, không làm ở đây.
-
-## Quyết định cần owner
-
-| # | Câu hỏi | Đề xuất | Nếu chọn khác |
-|---|---|---|---|
-| Q1 | Thiết kế v2 ghi "không mở public ở v2", còn trang này mời bất kỳ ai tạo tài khoản và Google tìm thấy được. Có mở không? | Mở đăng ký. Tính năng AI vẫn khoá theo gói như đã chốt, nên người lạ không tiêu credit | Bỏ nút "Tạo tài khoản", chỉ giữ "Đăng nhập", và chặn công cụ tìm kiếm |
-| Q3 | Điện thoại hiện ảnh tĩnh thay vì 3D chạy thật. Có được không? | Được. Ảnh đổi theo từng bậc và phóng nhẹ khi cuộn. Trang vẫn nhanh | Chạy 3D trên cả điện thoại: phải tải thêm khoảng 270 KB, tốn pin, và chưa đo trên máy thật nào |
+- Góp ý lần 3 (2026-12-23):
+  - **Ai cũng tạo tài khoản và dùng thử được.** Trang giữ nút đăng ký và cho Google tìm thấy.
+  - **Điện thoại chạy 3D thật.** Đây là bản tạm: owner thử trên máy của mình rồi quyết giữ hay về ảnh tĩnh.
+  - Chữ lật không đổi màu. Nút "Tạo tài khoản" trên menu màu hồng. Bỏ dòng "Câu ví dụ trên trang do BandUp soạn".
+  - Ô ngôn ngữ dạng cờ lấy nguyên từ nhánh BAND-36.
 
 ## Các phương án
 
@@ -67,7 +64,7 @@ Giữ như bản thử: cảnh đứng yên trên màn hình trong lúc cuộn, 
 
 - **Tiêu đề có chữ lật:** "VSTEP, lên" đứng yên, phần sau lần lượt là "từng bậc", "B1", "B2", "C1". Hiệu ứng theo [flip-words](https://ui.aceternity.com/components/flip-words), viết lại bằng CSS nên không thêm thư viện. Trình đọc màn hình và công cụ tìm kiếm luôn nhận câu "VSTEP, lên từng bậc".
 - **Câu phụ tô bốn chữ Nghe, Đọc, Viết, Nói,** mỗi chữ một màu kỹ năng của design system.
-- **Hai nút, một nút nổi.** Nút hồng "Bắt đầu lên bậc" nói việc khách sẽ đạt được. "Xem cách học" là link chữ cho người chưa sẵn sàng. Nút trên menu màu trắng, để mỗi màn chỉ có một nút hồng.
+- **Hai nút, một nút nổi.** Nút hồng "Bắt đầu lên bậc" nói việc khách sẽ đạt được. "Xem cách học" là link chữ cho người chưa sẵn sàng. Nút "Tạo tài khoản" trên menu cùng màu hồng nhưng nhỏ hơn.
 - **Dải tin** trên cùng báo một thứ mới đã dùng được, bấm vào là tới nơi. Không có gì mới thì không hiện.
 
 Sửa hai chỗ so với bản thử:
@@ -149,7 +146,7 @@ Bản nháp để owner sửa. Tiêu đề không quá hai dòng ở mọi cỡ 
 | Thi thử | **Thi thử như ngày thi.** Đủ bốn kỹ năng, đúng giờ. Xong bài mới xem điểm và bậc. | **Sit a full mock test.** Four skills, real timing. Your score and level come at the end. |
 | Phần 4 | **Một buổi thi khoảng 172 phút.** Bốn kỹ năng, làm trên máy trong một buổi. Điểm trung bình bốn kỹ năng quyết định bậc của bạn. | **One exam, about 172 minutes.** Four skills, on a computer, in one sitting. Your average across the four skills decides your level. |
 | Phần 5 | **Bậc đầu tiên ở ngay đây.** Chọn bậc bạn cần và ngày thi. Phần còn lại, mỗi ngày leo một ít. | **The first step is right here.** Pick the level you need and your exam date. After that, climb a little each day. |
-| Chân trang | Ôn VSTEP B1, B2, C1, mỗi ngày một ít. · Câu ví dụ trên trang do BandUp soạn. | VSTEP practice for B1, B2 and C1, a little each day. · Example sentences on this page were written by BandUp. |
+| Chân trang | Ôn VSTEP B1, B2, C1, mỗi ngày một ít. | VSTEP practice for B1, B2 and C1, a little each day. |
 | Bu | Hẹn gặp bạn ở bậc trên nhé! | See you one step up! |
 | Tên trang | BandUp: ôn VSTEP, lên từng bậc | BandUp: VSTEP practice, step by step |
 | Mô tả khi chia sẻ | Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử. | Practise for VSTEP B1, B2 and C1 a little each day: Listening, Reading, Writing, Speaking, vocabulary and mock tests. |
@@ -190,16 +187,16 @@ Trang không khoá hay sửa tốc độ cuộn của trình duyệt.
 
 | Tình huống | Khách thấy gì |
 |---|---|
-| Máy tính có chuột, cửa sổ rộng từ 900 | Ảnh tĩnh hiện trước, 3D tải sau rồi hiện đè lên |
-| Điện thoại, máy tính bảng, cửa sổ hẹp | Ảnh tĩnh đổi theo từng bậc. Không tải gói 3D |
+| Cửa sổ rộng từ 900, cao từ 600 | Ảnh tĩnh hiện trước, 3D tải sau rồi hiện đè lên |
+| Điện thoại, máy tính bảng cầm dọc | Như trên. 3D lấy đúng khung hình của ảnh tĩnh nên không thấy giật lúc thay |
 | Bật giảm chuyển động, tắt JavaScript, cửa sổ máy tính thấp dưới 600, hoặc điện thoại xoay ngang | Bốn chặng xếp dọc thành trang cuộn thường, mỗi chặng một ảnh. Năm tấm nằm nối tiếp |
 | Điện thoại, máy tính bảng, hoặc cửa sổ thấp dưới 630 | Riêng năm tấm của phần 3 nằm nối tiếp, không xếp chồng |
-| 3D lỗi, GPU bị ngắt, hoặc máy vẽ quá chậm | Bỏ 3D, về ảnh tĩnh. Không có lời báo lỗi |
+| 3D lỗi, GPU bị ngắt, máy vẽ quá chậm, hoặc trình duyệt không có GPU | Dùng ảnh tĩnh, ảnh đổi theo từng bậc. Không có lời báo lỗi |
 | Trình đọc màn hình | Đọc được cả bốn chặng dù chưa cuộn tới. Hình được bỏ qua vì chữ đã nói đủ |
 | Chỉ dùng bàn phím | Tab không rơi vào nút đang ẩn. Viền chọn luôn thấy rõ |
 | Cuộn qua đoạn leo hoặc ẩn tab | Ngừng vẽ 3D |
 | Đã đăng nhập | Vẫn thấy trang này. Các nút đăng nhập và tạo tài khoản thành "Vào tài khoản", dải tin dẫn tới trang đặt mục tiêu. Chưa chuyển thẳng vì chưa có trang học |
-| Đổi ngôn ngữ | Dùng ô chọn ngôn ngữ chung, đặt trong menu. BAND-36 đang đổi ô này sang dạng cờ |
+| Đổi ngôn ngữ | Bấm lá cờ trong menu rồi chọn. Trang đổi tại chỗ, 3D vẫn chạy |
 
 ## Cách dựng
 
@@ -237,7 +234,7 @@ flowchart TD
 | Owner duyệt trên máy tính và điện thoại thật | Owner tự xem hai lần: khi đủ năm phần, và trước khi merge |
 | Lighthouse di động: Performance từ 85, Accessibility từ 95, LCP dưới 2,5 giây | Đo ba lần trên bản build, lấy số giữa. Bản thử đạt 100, 100 và 0,9 giây, nhưng mới có hero và đo trên localhost |
 | Không làm nặng trang khác | So JavaScript và HTML của `/auth/login` trước và sau |
-| 3D mượt | GPU mỗi khung ở 1920x1080 khi cuộn: p95 dưới 12 ms trên máy owner. Bản thử 7,5 ms |
+| 3D mượt | GPU mỗi khung ở 1920x1080 khi cuộn: p95 dưới 12 ms trên máy owner. Điện thoại: owner thử trên máy thật |
 | Đủ vi và en | Test hai file cùng khoá có sẵn. Xem cả hai ngôn ngữ ở 360, 820 và 1440 |
 | Dùng được bằng bàn phím và khi giảm chuyển động | Đi hết trang bằng Tab. Thử từng dòng trong bảng "Từng tình huống" |
 | Có title, description, ảnh chia sẻ | Smoke test kiểm thẻ trong HTML ở cả hai ngôn ngữ |
@@ -252,15 +249,18 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 
 | Việc | Kết quả |
 |---|---|
-| Lighthouse di động, ba lần | Performance 100, Accessibility 100, SEO 100. LCP 0,9 giây, CLS 0, TBT 20 đến 30 ms |
-| 3D khi cuộn ở 1920x1080 | 60 khung/giây. Ba lần đo: GPU mỗi khung p50 4,3 tới 4,7 ms, p95 9,9 tới 11,3 ms, sát mức 12 ms đặt ra |
+| Lighthouse di động, trình duyệt không có GPU nên dùng ảnh tĩnh | Performance 100, Accessibility 100, SEO 100. LCP 1,1 giây, CLS 0, TBT 40 ms |
+| Lighthouse di động, có GPU nên chạy 3D | **Performance 68 đến 80, dưới mức 85.** Accessibility 100, LCP 1,1 giây, CLS 0. TBT từ 0,9 giây trở lên, dao động mạnh vì máy đo đang bận |
+| 3D khi cuộn ở 1920x1080 | Lúc máy rảnh: 60 khung/giây, GPU mỗi khung p95 9,9 tới 11,3 ms, sát mức 12 ms. Lúc máy bận cùng ngày: 28 đến 50 khung/giây, p95 20 tới 34 ms. Đo xen kẽ ba lượt lúc đó, bản trước và sau khi thêm điện thoại nặng như nhau |
+| 3D cỡ điện thoại 390x844, trên GPU máy tính | p95 6 ms lúc rảnh, 16 ms lúc bận. Chưa nói được gì về điện thoại thật |
 | 3D ngoài màn hình | Ngừng vẽ hẳn, cuộn lại thì vẽ tiếp |
 | Mất GPU giữa chừng | Bỏ canvas, ảnh tĩnh hiện đúng chỗ |
-| Điện thoại 360, 375, 390, máy tính bảng 820 và điện thoại xoay ngang | Không tải gói 3D, không tràn ngang |
+| Điện thoại 360, 375, 390 và máy tính bảng 820 cầm dọc | 3D chạy, khớp khung hình ảnh tĩnh, không tràn ngang |
+| Điện thoại xoay ngang, giảm chuyển động | Không tải gói 3D |
 | Bố cục đã xem | Cả hai ngôn ngữ ở 360, 375, 1100, 1366 và 1440. Tiếng Việt ở 390, 820, 1920 và điện thoại xoay ngang. Tiếng Anh ở cửa sổ nhỏ 900x600 và cửa sổ dọc 1000x1200 |
 | Bàn phím | 15 điểm dừng, điểm nào cũng thấy được, có viền, không rơi vào nút ẩn |
 | Giảm chuyển động, tắt JavaScript, cửa sổ thấp | Trang cuộn thường, đủ chữ và ảnh |
-| Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 166/166, `test:smoke` 8/8 |
+| Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 170/170, `test:smoke` 8/8 |
 
 Khác với thiết kế ban đầu:
 
@@ -291,5 +291,7 @@ PR phải chờ BAND-36, vì trước đó các nút dẫn tới trang không t�
 
 - **Chưa thử** điện thoại thật, Safari, Firefox và máy yếu.
 - **Trang đọc như cả năm tính năng đã có.** Bỏ nhãn "Sắp có" thì chưa nên chia sẻ rộng trước khi chúng chạy thật.
-- **Chưa có trang quyền riêng tư** trong khi trang mời người lạ đăng ký. Ngoài phạm vi task này, nhưng nên có trước khi chia sẻ rộng.
+- **3D làm điện thoại nặng hơn.** Tải thêm khoảng 200 KB và cần 1 đến 2 giây dựng cảnh trên máy tầm trung. Đã chia nhỏ việc dựng để trang không đứng: cú dài nhất giảm từ khoảng 700 ms còn 100 đến 200 ms khi CPU chậm 4 lần. Nếu máy thật vẫn giật thì chuyển việc vẽ sang luồng riêng, hoặc về ảnh tĩnh.
+- **Mở đăng ký thì phải giấu đề có bản quyền.** Thiết kế v2 ghi đề từ sách và đề cộng đồng chỉ dùng riêng. Phần đề thi phải ẩn chúng với người ngoài trước khi trang lên mạng.
+- **Chưa có trang quyền riêng tư**
 - BAND-20 và BAND-42 đang chạy song song, có thể đụng `messages/` và README frontend. Task merge sau phải gộp tay.

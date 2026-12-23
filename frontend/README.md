@@ -75,8 +75,8 @@ Create a folder when it gets its first file.
 The words are ordinary HTML in `src/features/marketing/`; the hill is in
 `src/features/town/hill/`.
 
-- Computers with a mouse and a capable GPU get the live hill. Everyone else gets
-  pictures of it from `public/landing/`. After changing the hill, take them again
+- Browsers with a GPU get the live hill, small screens only when held upright.
+  Everyone else gets pictures of it from `public/landing/`. After changing the hill, take them again
   with `bun scripts/hill-stills` (needs Chrome) and commit them.
 - The page makes no promises. The bar at the top announces only something that already
   works: when it ships, change `newest` in `components/news.tsx` and the `landing.news`
