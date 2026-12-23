@@ -3,11 +3,11 @@ import { randomUUID } from "node:crypto";
 import { createOTP } from "@better-auth/utils/otp";
 import { symmetricEncrypt } from "better-auth/crypto";
 import { database, migrate } from "../../src/db";
-import { createService } from "../../src/auth";
+import { createService, type Send } from "../../src/auth";
 const origin = "http://localhost:3000";
 const secret = randomUUID() + randomUUID();
 const db = database(process.env.TEST_DATABASE_URL!);
-const mail: { event: string; url?: string }[] = [];
+const mail: Parameters<Send>[0][] = [];
 const config = {
   origin,
   secret,
@@ -248,6 +248,7 @@ it("signs in after verification only in the browser that asked for the email", a
   expect(own.status).toBe(200);
   const session = cookies(own);
   expect(session).toContain("session_token");
+  expect(mail.at(-1)!.event).toBe("verify"); // no new-device notice
   expect(
     await (await request("get-session", undefined, session)).json(),
   ).not.toBeNull();
@@ -278,6 +279,87 @@ it("keeps the first link working in the same browser after a resend", async () =
   expect(cookies(await request(first, undefined, browser))).toContain(
     "session_token",
   );
+});
+/** Signs in with a Google account that has this address, in the browser that holds `browser`. */
+async function google(email: string, browser = "") {
+  const { vi } = await import("vitest");
+  const claims = { sub: email, email, email_verified: true };
+  const payload = Buffer.from(JSON.stringify(claims)).toString("base64url");
+  const mock = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+    Response.json({
+      access_token: "fake",
+      id_token: "e30." + payload + ".fixture",
+      token_type: "bearer",
+    }),
+  );
+  try {
+    const start = await request("sign-in/social", { provider: "google" });
+    const { url } = (await start.json()) as { url: string };
+    const state = new URL(url).searchParams.get("state");
+    const done = await request(
+      "callback/google?code=fixture&state=" + state,
+      undefined,
+      cookies(start) + "; " + browser,
+    );
+    expect(done.status).toBe(200);
+    return cookies(done);
+  } finally {
+    mock.mockRestore();
+  }
+}
+const sentTo = (email: string) =>
+  mail.filter((m) => m.email === email).map((m) => m.event);
+it("warns about a new device, but not on the first sign-in or after signing out", async () => {
+  const email = randomUUID() + "@example.test";
+  const browser = await google(email);
+  expect(sentTo(email)).toEqual([]);
+
+  const out = await request("sign-out", {}, browser);
+  expect(out.status).toBe(200);
+  expect(cookies(out)).not.toContain("bandup.device");
+  const device = browser.split("; ").find((v) => v.includes("device"))!;
+  await google(email, device);
+  expect(sentTo(email)).toEqual([]);
+
+  await google(email);
+  expect(sentTo(email)).toEqual(["device"]);
+  // Neither a forged cookie nor one that belongs to another account counts.
+  await google(email, "bandup.device=forged");
+  const other = await google(randomUUID() + "@example.test");
+  await google(
+    email,
+    other.split("; ").find((v) => v.includes("device")),
+  );
+  expect(sentTo(email)).toEqual(["device", "device", "device"]);
+});
+it("tells an existing account that a sign-in method was added", async () => {
+  const email = randomUUID() + "@example.test";
+  await request("sign-up/email", {
+    email,
+    password: randomUUID(),
+    name: "Demo",
+  });
+  const link = mail.findLast((m) => m.event === "verify")!.url!;
+  await request(link.split("/api/auth/")[1]);
+  await google(email);
+  expect(sentTo(email)).toEqual(["verify", "link", "device"]);
+  expect(mail.findLast((m) => m.event === "link")!.provider).toBe("google");
+});
+it("writes in the language chosen on the site", async () => {
+  const register = async (cookie: string) => {
+    await request(
+      "sign-up/email",
+      {
+        email: randomUUID() + "@example.test",
+        password: randomUUID(),
+        name: "Demo",
+      },
+      cookie,
+    );
+    return mail.at(-1)!.locale;
+  };
+  expect(await register("")).toBe("vi");
+  expect(await register("a=b; NEXT_LOCALE=en")).toBe("en");
 });
 it("lists only the configured providers", async () => {
   const response = await request("providers");

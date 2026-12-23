@@ -17,6 +17,8 @@ export interface Login {
   sessionId?: string;
   passwordHash?: string;
   verified: boolean;
+  /** The browser that just signed up, so there is nothing to warn about. */
+  firstDevice?: boolean;
 }
 export async function login(
   ctx: GenericEndpointContext,
@@ -40,11 +42,13 @@ export async function login(
         [provider, accountId],
       )
     ).rows[0]?.userId;
+    let created = false;
     if (!owner && !info.target && !pending && provider !== "credential") {
-      await db.query(
+      const inserted = await db.query(
         'insert into "user"(id,email,name,"emailVerified") values($1,$2,$3,true) on conflict(email) do nothing',
         [randomUUID(), email, info.name || "BandUp"],
       );
+      created = !!inserted.rowCount;
     }
     const id =
       owner ??
@@ -95,10 +99,6 @@ export async function login(
         [randomUUID(), provider, accountId, id],
       );
     }
-    const seen = await db.query(
-      'select 1 from session where "userId"=$1 and "userAgent"=$2',
-      [id, ctx.headers?.get("user-agent")?.slice(0, 256)],
-    );
     // Better Auth signs the cookie only after this transaction commits.
     const session = (
       await db.query(
@@ -111,7 +111,13 @@ export async function login(
         ],
       )
     ).rows[0];
-    return { session, user: u, linked: !owner, device: !seen.rowCount };
+    return {
+      session,
+      user: u,
+      provider,
+      linked: !owner && !created,
+      firstDevice: created || !!info.firstDevice,
+    };
   });
   if ("pending" in result) {
     ctx.setCookie(cookie.name, result.pending!, cookie.attributes);
@@ -119,9 +125,22 @@ export async function login(
   }
   if (raw) ctx.setCookie(cookie.name, "", { ...cookie.attributes, maxAge: 0 });
   await setSessionCookie(ctx, result, false);
+  // Outlives the session, so signing out and in again is not a new device.
+  const device = ctx.context.createAuthCookie("device", { maxAge: 31536000 });
+  const known = await ctx.getSignedCookie(device.name, ctx.context.secret);
+  await ctx.setSignedCookie(
+    device.name,
+    result.user.id,
+    ctx.context.secret,
+    device.attributes,
+  );
   if (result.linked)
-    await notice(send, { email: result.user.email, event: "link" });
-  if (result.device)
+    await notice(send, {
+      email: result.user.email,
+      event: "link",
+      provider: result.provider,
+    });
+  if (!result.firstDevice && known !== result.user.id)
     await notice(send, { email: result.user.email, event: "device" });
   return ctx.json({ success: true });
 }

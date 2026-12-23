@@ -28,6 +28,7 @@ export const verifiedLogin = (pool: Pool, send: Send) =>
         provider: "credential",
         passwordHash: hash,
         verified: user.emailVerified,
+        firstDevice: true,
       });
     },
   );
