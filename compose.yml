@@ -175,7 +175,8 @@ services:
     depends_on:
       ai-migrate:
         condition: service_completed_successfully
-    stop_grace_period: 30s
+    # 25 seconds for requests, then up to 10 for a speech call that hangs.
+    stop_grace_period: 40s
     ports:
       - "127.0.0.1:${AI_PORT:-8000}:8000"
 

@@ -2,7 +2,7 @@ import asyncio
 import logging
 import os
 from collections.abc import AsyncIterator, Mapping
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
 from fastapi import FastAPI, Request
@@ -73,25 +73,24 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         except LEDGER_DOWN as error:
             # The driver's message can contain parts of the connection string.
             raise RuntimeError(f"Database unavailable: {type(error).__name__}") from None
-        housekeeping = asyncio.create_task(_every_hour(ledger, settings.azure))
-        if settings.azure is None:
-            app.state.runner = OperationRunner(
-                ledger, providers or {"fake": FakeLlm()}, {"fake": FakeSpeech()}
-            )
+        async with AsyncExitStack() as closing:
+            closing.push_async_callback(engine.dispose)
+            housekeeping = asyncio.create_task(_every_hour(ledger, settings.azure))
+            closing.callback(housekeeping.cancel)
+            if settings.azure is None:
+                app.state.runner = OperationRunner(
+                    ledger, providers or {"fake": FakeLlm()}, {"fake": FakeSpeech()}
+                )
+            else:
+                azure = settings.azure
+                llm = FoundryLlm(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
+                closing.push_async_callback(llm.close)
+                speech = AzureSpeech(azure.speech_region, azure.speech_key.get_secret_value())
+                closing.push_async_callback(speech.close)
+                app.state.runner = OperationRunner(
+                    ledger, {"foundry": llm}, {"azure-speech": speech}
+                )
             yield
-        else:
-            llm = FoundryLlm(
-                settings.azure.foundry_endpoint, settings.azure.foundry_key.get_secret_value()
-            )
-            speech = AzureSpeech(
-                settings.azure.speech_region, settings.azure.speech_key.get_secret_value()
-            )
-            app.state.runner = OperationRunner(ledger, {"foundry": llm}, {"azure-speech": speech})
-            yield
-            await llm.close()
-            await speech.close()
-        housekeeping.cancel()
-        await engine.dispose()
 
     app = FastAPI(title="BandUp AI service", lifespan=lifespan)
     app.state.ledger = ledger
