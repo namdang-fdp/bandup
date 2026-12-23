@@ -5,139 +5,111 @@
     "version" : "v0"
   },
   "tags" : [ {
+    "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
+    "name" : "My tests"
+  }, {
+    "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
+    "name" : "Admin tests"
+  }, {
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
-  }, {
-    "description" : "Write exam tests. Needs content:review. Responses contain the answers.",
-    "name" : "Admin tests"
   }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
   }, {
+    "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
+    "name" : "Test review"
+  }, {
+    "description" : "Hand in your own tests and read what reviewers said. Needs content:write.",
+    "name" : "Test submission"
+  }, {
     "description" : "Published exam tests. Questions come with an attempt.",
     "name" : "Tests"
+  }, {
+    "description" : "Create a draft from a JSON file. Needs content:write.",
+    "name" : "Test import"
   } ],
   "paths" : {
     "/api/v1/admin/tests" : {
-      "post" : {
-        "description" : "Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/SaveTestRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "201" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
-                }
-              }
-            },
-            "description" : "Saved draft"
-          },
-          "400" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
-                }
-              }
-            },
-            "description" : "Invalid field or media reference"
-          },
-          "401" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
-                }
-              }
-            },
-            "description" : "Invalid session"
-          },
-          "403" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
-                }
-              }
-            },
-            "description" : "Missing permission, wrong Origin or CSRF token"
-          },
-          "404" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
-                }
-              }
-            },
-            "description" : "The upload does not exist"
-          },
-          "503" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
-                }
-              }
-            },
-            "description" : "STORAGE_UNAVAILABLE"
+      "get" : {
+        "description" : "Every test but drafts, newest first. meta holds page, size, total.",
+        "operationId" : "list_3",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED" ]
           }
-        },
-        "summary" : "Create a draft",
-        "tags" : [ "Admin tests" ]
-      }
-    },
-    "/api/v1/admin/tests/uploads" : {
-      "post" : {
-        "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 100 a day. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "createUpload",
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/CreateUploadRequest"
-              }
-            }
-          },
-          "required" : true
-        },
+        }, {
+          "in" : "query",
+          "name" : "examCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          }
+        }, {
+          "description" : "Part of the title, in any case",
+          "in" : "query",
+          "name" : "title",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
         "responses" : {
           "200" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
                 }
               }
             },
-            "description" : "Signed form"
+            "description" : "One page of tests"
           },
           "400" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
                 }
               }
             },
-            "description" : "Unsupported kind or content type"
+            "description" : "Invalid filter, page or size"
           },
           "401" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
                 }
               }
             },
@@ -147,41 +119,21 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
                 }
               }
             },
-            "description" : "Missing permission, wrong Origin or CSRF token"
-          },
-          "429" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
-                }
-              }
-            },
-            "description" : "RATE_LIMITED with details.retryAfterSeconds"
-          },
-          "503" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
-                }
-              }
-            },
-            "description" : "STORAGE_UNAVAILABLE"
+            "description" : "Missing permission"
           }
         },
-        "summary" : "Prepare a media upload",
+        "summary" : "List submitted tests",
         "tags" : [ "Admin tests" ]
       }
     },
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
-        "description" : "Any status, with answers, transcripts and problems.",
-        "operationId" : "read_1",
+        "description" : "Any status but DRAFT, with answers, transcripts and problems.",
+        "operationId" : "read_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -230,7 +182,7 @@
                 }
               }
             },
-            "description" : "Unknown test"
+            "description" : "Unknown test, or a draft"
           },
           "503" : {
             "content" : {
@@ -243,12 +195,14 @@
             "description" : "STORAGE_UNAVAILABLE"
           }
         },
-        "summary" : "Read a test as a reviewer",
+        "summary" : "Read a submitted test",
         "tags" : [ "Admin tests" ]
-      },
-      "put" : {
-        "description" : "Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "replace",
+      }
+    },
+    "/api/v1/admin/tests/{testId}/archive" : {
+      "post" : {
+        "description" : "Takes it out of the catalog. Needs a note, content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "archive",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -262,7 +216,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/SaveTestRequest"
+                "$ref" : "#/components/schemas/ReviewNoteRequest"
               }
             }
           },
@@ -273,27 +227,27 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
                 }
               }
             },
-            "description" : "Saved draft"
+            "description" : "The recorded step"
           },
           "400" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
                 }
               }
             },
-            "description" : "Invalid field or media reference"
+            "description" : "Missing or too long note"
           },
           "401" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
                 }
               }
             },
@@ -303,7 +257,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
                 }
               }
             },
@@ -313,41 +267,278 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
                 }
               }
             },
-            "description" : "Unknown test or upload"
+            "description" : "Unknown test"
           },
           "409" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE"
+            "description" : "TEST_NOT_EDITABLE: the test is not published"
+          }
+        },
+        "summary" : "Archive a published test",
+        "tags" : [ "Test review" ]
+      }
+    },
+    "/api/v1/admin/tests/{testId}/publish" : {
+      "post" : {
+        "description" : "Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "publish",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishTestRequest"
+              }
+            }
           },
-          "503" : {
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
                 }
               }
             },
-            "description" : "STORAGE_UNAVAILABLE"
+            "description" : "The recorded step"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing submissionId"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "TEST_INVALID with details.problems"
           }
         },
-        "summary" : "Replace a draft",
-        "tags" : [ "Admin tests" ]
+        "summary" : "Publish a test",
+        "tags" : [ "Test review" ]
+      }
+    },
+    "/api/v1/admin/tests/{testId}/request-changes" : {
+      "post" : {
+        "description" : "The test becomes a draft again. Needs a note, Origin and X-XSRF-TOKEN.",
+        "operationId" : "requestChanges",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReviewNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "The recorded step"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing or too long note"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: the test is not in review"
+          }
+        },
+        "summary" : "Return a test to its author",
+        "tags" : [ "Test review" ]
+      }
+    },
+    "/api/v1/admin/tests/{testId}/reviews" : {
+      "get" : {
+        "description" : "Oldest first.",
+        "operationId" : "history_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Every step, oldest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or a draft"
+          }
+        },
+        "summary" : "Read the review history",
+        "tags" : [ "Test review" ]
       }
     },
     "/api/v1/admin/tests/{testId}/revisions" : {
       "post" : {
-        "description" : "Copies a published test into a draft. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "createRevision",
+        "description" : "Copies a published test into a draft of yours. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createRevision_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -396,7 +587,7 @@
                 }
               }
             },
-            "description" : "Unknown test"
+            "description" : "Unknown test, or a draft"
           },
           "409" : {
             "content" : {
@@ -406,7 +597,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: only a published test can be revised"
+            "description" : "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"
           },
           "503" : {
             "content" : {
@@ -419,14 +610,14 @@
             "description" : "STORAGE_UNAVAILABLE"
           }
         },
-        "summary" : "Start a new version",
+        "summary" : "Start a new version of any test",
         "tags" : [ "Admin tests" ]
       }
     },
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -699,6 +890,814 @@
         "tags" : [ "Identity" ]
       }
     },
+    "/api/v1/my/tests" : {
+      "get" : {
+        "description" : "Any status, newest first. meta holds page, size, total.",
+        "operationId" : "list",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "examCode",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          }
+        }, {
+          "description" : "Part of the title, in any case",
+          "in" : "query",
+          "name" : "title",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
+                }
+              }
+            },
+            "description" : "One page of tests"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
+                }
+              }
+            },
+            "description" : "Invalid filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListManagedTestResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          }
+        },
+        "summary" : "List my tests",
+        "tags" : [ "My tests" ]
+      },
+      "post" : {
+        "description" : "Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveTestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Saved draft"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid field or media reference"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "The upload does not exist"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TEST_TOO_LARGE: more than 200 MB of files"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Create a draft",
+        "tags" : [ "My tests" ]
+      }
+    },
+    "/api/v1/my/tests/import" : {
+      "post" : {
+        "description" : "Takes the same body as creating a draft, without media. Sending the same content again returns the first test as it is now. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "importTest",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveTestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "The draft, and whether it is new"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "Invalid field, or media in the file"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseImportTestResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"
+          }
+        },
+        "summary" : "Import a test",
+        "tags" : [ "Test import" ]
+      }
+    },
+    "/api/v1/my/tests/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createUpload",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Unsupported kind or content type"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare a media upload",
+        "tags" : [ "My tests" ]
+      }
+    },
+    "/api/v1/my/tests/{testId}" : {
+      "delete" : {
+        "description" : "Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted; data is null"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: only a draft can be deleted"
+          }
+        },
+        "summary" : "Delete a draft",
+        "tags" : [ "My tests" ]
+      },
+      "get" : {
+        "description" : "Any status, with answers, transcripts and problems.",
+        "operationId" : "read_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "The test"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Read my test",
+        "tags" : [ "My tests" ]
+      },
+      "put" : {
+        "description" : "Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "replace",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveTestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Saved draft"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid field or media reference"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Unknown test or upload, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TEST_TOO_LARGE: more than 200 MB of files"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Replace a draft",
+        "tags" : [ "My tests" ]
+      }
+    },
+    "/api/v1/my/tests/{testId}/reviews" : {
+      "get" : {
+        "description" : "Oldest first, with the notes of reviewers.",
+        "operationId" : "history",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Every step, oldest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          }
+        },
+        "summary" : "Read the review history of my test",
+        "tags" : [ "Test submission" ]
+      }
+    },
+    "/api/v1/my/tests/{testId}/revisions" : {
+      "post" : {
+        "description" : "Copies a published test into a draft. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createRevision",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "The new draft"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Start a new version",
+        "tags" : [ "My tests" ]
+      }
+    },
+    "/api/v1/my/tests/{testId}/submit" : {
+      "post" : {
+        "description" : "The draft cannot change while it is in review. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "submit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "The recorded step"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: only a draft can be submitted"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "TEST_INVALID with details.problems"
+          }
+        },
+        "summary" : "Submit a draft for review",
+        "tags" : [ "Test submission" ]
+      }
+    },
     "/api/v1/profile" : {
       "get" : {
         "description" : "Returns defaults when nothing was saved yet.",
@@ -850,7 +1849,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list",
+        "operationId" : "list_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -1010,6 +2009,57 @@
           }
         }
       },
+      "ApiResponseImportTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ImportTestResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListManagedTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ManagedTestResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListTestReviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestReviewResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListTestSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -1106,6 +2156,21 @@
           }
         }
       },
+      "ApiResponseTestReviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TestReviewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseUploadResponse" : {
         "type" : "object",
         "properties" : {
@@ -1136,6 +2201,19 @@
           }
         }
       },
+      "ApiResponseVoid" : {
+        "type" : "object",
+        "properties" : {
+          "data" : { },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "CreateUploadRequest" : {
         "type" : "object",
         "properties" : {
@@ -1152,6 +2230,64 @@
           }
         },
         "required" : [ "contentType", "kind" ]
+      },
+      "ImportTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "created" : {
+            "type" : "boolean",
+            "description" : "False when you imported the same content before"
+          },
+          "test" : {
+            "$ref" : "#/components/schemas/TestDraftResponse"
+          }
+        },
+        "required" : [ "created", "test" ]
+      },
+      "ManagedTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "derivedFromTestId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FULL", "SKILL", "PART" ]
+          },
+          "publishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "sourceType" : {
+            "type" : "string",
+            "enum" : [ "OFFICIAL_SAMPLE", "BOOK", "COMMUNITY", "AI_GENERATED", "CRAWLED" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "createdBy", "derivedFromTestId", "examCode", "id", "kind", "publishedAt", "sourceType", "status", "title" ]
       },
       "Principal" : {
         "type" : "object",
@@ -1218,6 +2354,29 @@
           }
         },
         "required" : [ "displayName", "examDate", "explanationLocale", "targetExam", "targetLevel", "timezone", "uiLocale" ]
+      },
+      "PublishTestRequest" : {
+        "type" : "object",
+        "properties" : {
+          "submissionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Id of the last SUBMIT step in the history. Read the history before the test, so it never names a version you have not seen."
+          }
+        },
+        "required" : [ "submissionId" ]
+      },
+      "ReviewNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "note" ]
       },
       "SaveTestRequest" : {
         "type" : "object",
@@ -1773,6 +2932,31 @@
           }
         },
         "required" : [ "number", "prompt" ]
+      },
+      "TestReviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string",
+            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE" ]
+          },
+          "actorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "action", "actorId", "createdAt", "id", "note" ]
       },
       "TestSectionContentRequest" : {
         "type" : "object",

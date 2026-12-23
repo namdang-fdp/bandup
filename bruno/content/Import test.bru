@@ -1,11 +1,11 @@
 meta {
-  name: Replace test draft
+  name: Import test
   type: http
-  seq: 15
+  seq: 30
 }
 
-put {
-  url: http://localhost:3000/api/v1/admin/tests/{{testId}}
+post {
+  url: http://localhost:3000/api/v1/my/tests/import
   body: json
   auth: none
 }
@@ -20,7 +20,7 @@ body:json {
   {
     "examCode": "VSTEP",
     "kind": "PART",
-    "title": "Short reading practice, revised",
+    "title": "Imported reading practice",
     "durationSeconds": 300,
     "sourceType": "COMMUNITY",
     "sections": [
@@ -73,5 +73,5 @@ body:json {
 }
 
 docs {
-  Needs CONTENT_REVIEWER or ADMIN. Replaces the whole draft.
+  Needs USER. The same body as Create test draft, without media. Send it twice: created is false and data.test.id stays the same.
 }

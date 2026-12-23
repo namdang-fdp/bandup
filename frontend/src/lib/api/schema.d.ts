@@ -11,33 +11,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
         /**
-         * Create a draft
-         * @description Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.
+         * List submitted tests
+         * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        post: operations["create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/tests/uploads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
+        get: operations["list_3"];
         put?: never;
-        /**
-         * Prepare a media upload
-         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 100 a day. Needs Origin and X-XSRF-TOKEN.
-         */
-        post: operations["createUpload"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -52,15 +32,91 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read a test as a reviewer
-         * @description Any status, with answers, transcripts and problems.
+         * Read a submitted test
+         * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_1"];
+        get: operations["read_3"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tests/{testId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
         /**
-         * Replace a draft
-         * @description Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.
+         * Archive a published test
+         * @description Takes it out of the catalog. Needs a note, content:publish, Origin and X-XSRF-TOKEN.
          */
-        put: operations["replace"];
+        post: operations["archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tests/{testId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a test
+         * @description Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        post: operations["publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tests/{testId}/request-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return a test to its author
+         * @description The test becomes a draft again. Needs a note, Origin and X-XSRF-TOKEN.
+         */
+        post: operations["requestChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tests/{testId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the review history
+         * @description Oldest first.
+         */
+        get: operations["history_1"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -78,10 +134,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start a new version
-         * @description Copies a published test into a draft. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.
+         * Start a new version of any test
+         * @description Copies a published test into a draft of yours. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["createRevision"];
+        post: operations["createRevision_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -99,7 +155,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -146,6 +202,158 @@ export interface paths {
         get: operations["me"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my tests
+         * @description Any status, newest first. meta holds page, size, total.
+         */
+        get: operations["list"];
+        put?: never;
+        /**
+         * Create a draft
+         * @description Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/tests/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import a test
+         * @description Takes the same body as creating a draft, without media. Sending the same content again returns the first test as it is now. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["importTest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/tests/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare a media upload
+         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["createUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/tests/{testId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my test
+         * @description Any status, with answers, transcripts and problems.
+         */
+        get: operations["read_1"];
+        /**
+         * Replace a draft
+         * @description Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["replace"];
+        post?: never;
+        /**
+         * Delete a draft
+         * @description Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/tests/{testId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the review history of my test
+         * @description Oldest first, with the notes of reviewers.
+         */
+        get: operations["history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/tests/{testId}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a new version
+         * @description Copies a published test into a draft. Learners keep the published one until the new version replaces it. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["createRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my/tests/{testId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit a draft for review
+         * @description The draft cannot change while it is in review. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -207,7 +415,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list"];
+        get: operations["list_1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -245,6 +453,24 @@ export interface components {
             details?: unknown;
             message?: string;
         };
+        ApiResponseImportTestResponse: {
+            data?: components["schemas"]["ImportTestResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListManagedTestResponse: {
+            data?: components["schemas"]["ManagedTestResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListTestReviewResponse: {
+            data?: components["schemas"]["TestReviewResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListTestSummaryResponse: {
             data?: components["schemas"]["TestSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -281,6 +507,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseTestReviewResponse: {
+            data?: components["schemas"]["TestReviewResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseUploadResponse: {
             data?: components["schemas"]["UploadResponse"];
             error?: components["schemas"]["ApiError"];
@@ -293,6 +525,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseVoid: {
+            data?: unknown;
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         CreateUploadRequest: {
             /**
              * @description AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE: image/png, image/jpeg or image/webp, up to 5 MB.
@@ -301,6 +539,32 @@ export interface components {
             contentType: string;
             /** @enum {string} */
             kind: "AUDIO" | "IMAGE";
+        };
+        ImportTestResponse: {
+            /** @description False when you imported the same content before */
+            created: boolean;
+            test: components["schemas"]["TestDraftResponse"];
+        };
+        ManagedTestResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: uuid */
+            derivedFromTestId: string | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "FULL" | "SKILL" | "PART";
+            /** Format: date-time */
+            publishedAt: string | null;
+            /** @enum {string} */
+            sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            title: string;
         };
         Principal: {
             /** @enum {string} */
@@ -325,6 +589,16 @@ export interface components {
             timezone: string;
             /** @description Null until the user picks one; keep the browser's locale. */
             uiLocale: string | null;
+        };
+        PublishTestRequest: {
+            /**
+             * Format: uuid
+             * @description Id of the last SUBMIT step in the history. Read the history before the test, so it never names a version you have not seen.
+             */
+            submissionId: string;
+        };
+        ReviewNoteRequest: {
+            note: string;
         };
         SaveTestRequest: {
             description?: string;
@@ -500,6 +774,17 @@ export interface components {
             number: number;
             prompt: components["schemas"]["TestPromptRequest"];
         };
+        TestReviewResponse: {
+            /** @enum {string} */
+            action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
+            /** Format: uuid */
+            actorId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            note: string | null;
+        };
         /** @description Markdown */
         TestSectionContentRequest: {
             passage?: string;
@@ -580,104 +865,40 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    create: {
+    list_3: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+                examCode?: "IELTS" | "VSTEP";
+                /** @description Part of the title, in any case */
+                title?: string;
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveTestRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description Saved draft */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
-                };
-            };
-            /** @description Invalid field or media reference */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
-                };
-            };
-            /** @description Missing permission, wrong Origin or CSRF token */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
-                };
-            };
-            /** @description The upload does not exist */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
-                };
-            };
-            /** @description STORAGE_UNAVAILABLE */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
-                };
-            };
-        };
-    };
-    createUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUploadRequest"];
-            };
-        };
-        responses: {
-            /** @description Signed form */
+            /** @description One page of tests */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
                 };
             };
-            /** @description Unsupported kind or content type */
+            /** @description Invalid filter, page or size */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
                 };
             };
             /** @description Invalid session */
@@ -686,39 +907,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
                 };
             };
-            /** @description Missing permission, wrong Origin or CSRF token */
+            /** @description Missing permission */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
-                };
-            };
-            /** @description STORAGE_UNAVAILABLE */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
                 };
             };
         };
     };
-    read_1: {
+    read_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -756,7 +959,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description Unknown test */
+            /** @description Unknown test, or a draft */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -776,7 +979,7 @@ export interface operations {
             };
         };
     };
-    replace: {
+    archive: {
         parameters: {
             query?: never;
             header?: never;
@@ -787,26 +990,26 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveTestRequest"];
+                "application/json": components["schemas"]["ReviewNoteRequest"];
             };
         };
         responses: {
-            /** @description Saved draft */
+            /** @description The recorded step */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description Invalid field or media reference */
+            /** @description Missing or too long note */
             400: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
             /** @description Invalid session */
@@ -815,7 +1018,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
             /** @description Missing permission, wrong Origin or CSRF token */
@@ -824,39 +1027,230 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description Unknown test or upload */
+            /** @description Unknown test */
             404: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE */
+            /** @description TEST_NOT_EDITABLE: the test is not published */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
-                };
-            };
-            /** @description STORAGE_UNAVAILABLE */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
         };
     };
-    createRevision: {
+    publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishTestRequest"];
+            };
+        };
+        responses: {
+            /** @description The recorded step */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Missing submissionId */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Unknown test */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description TEST_INVALID with details.problems */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+        };
+    };
+    requestChanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description The recorded step */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Missing or too long note */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Unknown test */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE: the test is not in review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+        };
+    };
+    history_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every step, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description Unknown test, or a draft */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+        };
+    };
+    createRevision_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -894,7 +1288,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description Unknown test */
+            /** @description Unknown test, or a draft */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -903,7 +1297,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE: only a published test can be revised */
+            /** @description TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -923,7 +1317,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -1141,6 +1535,666 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+                examCode?: "IELTS" | "VSTEP";
+                /** @description Part of the title, in any case */
+                title?: string;
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of tests */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
+                };
+            };
+            /** @description Invalid filter, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListManagedTestResponse"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved draft */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid field or media reference */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description The upload does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description TOO_MANY_DRAFTS: at most 10 drafts and tests in review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description TEST_TOO_LARGE: more than 200 MB of files */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    importTest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTestRequest"];
+            };
+        };
+        responses: {
+            /** @description The draft, and whether it is new */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description Invalid field, or media in the file */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+            /** @description TOO_MANY_DRAFTS: at most 10 drafts and tests in review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseImportTestResponse"];
+                };
+            };
+        };
+    };
+    createUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Unsupported kind or content type */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+        };
+    };
+    read_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid field or media reference */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Unknown test or upload, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description TEST_TOO_LARGE: more than 200 MB of files */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE: only a draft can be deleted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every step, oldest first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTestReviewResponse"];
+                };
+            };
+        };
+    };
+    createRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The new draft */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded step */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE: only a draft can be submitted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description TEST_INVALID with details.problems */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+        };
+    };
     read: {
         parameters: {
             query?: never;
@@ -1272,7 +2326,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_1: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";

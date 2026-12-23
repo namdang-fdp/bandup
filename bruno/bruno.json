@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "BandUp auth",
+  "name": "BandUp",
   "type": "collection",
   "ignore": ["node_modules", ".git"]
 }

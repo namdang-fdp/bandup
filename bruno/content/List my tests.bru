@@ -1,0 +1,15 @@
+meta {
+  name: List my tests
+  type: http
+  seq: 19
+}
+
+get {
+  url: http://localhost:3000/api/v1/my/tests?status=DRAFT&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs USER. Every filter is optional: status, examCode, title.
+}

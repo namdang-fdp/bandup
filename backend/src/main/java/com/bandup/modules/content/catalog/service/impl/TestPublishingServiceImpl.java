@@ -17,11 +17,13 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @Service
 @RequiredArgsConstructor
@@ -30,17 +32,43 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     ExamTestRepository tests;
     TestDraftService drafts;
     List<ExamPolicy> policies;
+    TransactionTemplate transaction;
 
     @Override
     @Transactional
-    public void publish(UUID testId) {
+    public void submit(UUID actorId, UUID testId) {
+        var test = lock(testId);
+        if (!test.getCreatedBy().equals(actorId)) throw notFound();
+        requireStatus(test, TestStatus.DRAFT);
+        requireValid(test);
+        test.setStatus(TestStatus.IN_REVIEW);
+    }
+
+    @Override
+    @Transactional
+    public void returnToDraft(UUID testId) {
+        var test = lock(testId);
+        requireStatus(test, TestStatus.IN_REVIEW);
+        test.setStatus(TestStatus.DRAFT);
+    }
+
+    @Override
+    @Transactional
+    public void archive(UUID testId) {
+        var test = lock(testId);
+        requireStatus(test, TestStatus.PUBLISHED);
+        test.setStatus(TestStatus.ARCHIVED);
+    }
+
+    @Override
+    @Transactional
+    public void publish(UUID actorId, UUID testId) {
         // Always lock the new version before the old one, so two publications cannot deadlock.
         var test = lock(testId);
-        if (test.getStatus() != TestStatus.DRAFT && test.getStatus() != TestStatus.IN_REVIEW)
-            throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
-        var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
-        if (!problems.isEmpty())
-            throw new ApiException(CatalogError.TEST_INVALID, Map.of("problems", problems));
+        requireStatus(test, TestStatus.IN_REVIEW);
+        if (test.getCreatedBy().equals(actorId))
+            throw new ApiException(CatalogError.OWN_TEST, null);
+        requireValid(test);
         if (test.getDerivedFromTestId() != null) {
             var original = lock(test.getDerivedFromTestId());
             if (original.getStatus() != TestStatus.PUBLISHED)
@@ -52,16 +80,43 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     }
 
     @Override
-    @Transactional
     public TestDraftResponse createRevision(UUID actorId, UUID testId) {
-        var original = tests.findById(testId).orElseThrow(TestPublishingServiceImpl::notFound);
-        if (original.getStatus() != TestStatus.PUBLISHED)
-            throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
-        return drafts.get(tests.saveAndFlush(original.revise(actorId)).getId());
+        return revise(actorId, testId, test -> test.getCreatedBy().equals(actorId));
+    }
+
+    @Override
+    public TestDraftResponse reviseAny(UUID actorId, UUID testId) {
+        return revise(actorId, testId, test -> test.getStatus() != TestStatus.DRAFT);
+    }
+
+    private TestDraftResponse revise(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+        return drafts.oneAtATime(
+                actorId, () -> transaction.execute(status -> copy(actorId, testId, visible)));
+    }
+
+    private TestDraftResponse copy(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+        var original =
+                tests.findById(testId)
+                        .filter(visible)
+                        .orElseThrow(TestPublishingServiceImpl::notFound);
+        requireStatus(original, TestStatus.PUBLISHED);
+        drafts.requireRoom(actorId);
+        return drafts.get(actorId, tests.saveAndFlush(original.revise(actorId)).getId());
     }
 
     private ExamTest lock(UUID testId) {
         return tests.findLockedById(testId).orElseThrow(TestPublishingServiceImpl::notFound);
+    }
+
+    private static void requireStatus(ExamTest test, TestStatus expected) {
+        if (test.getStatus() != expected)
+            throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
+    }
+
+    private void requireValid(ExamTest test) {
+        var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
+        if (!problems.isEmpty())
+            throw new ApiException(CatalogError.TEST_INVALID, Map.of("problems", problems));
     }
 
     private static ApiException notFound() {

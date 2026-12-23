@@ -1,13 +1,20 @@
 package com.bandup.modules.content.catalog.service;
 
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
+import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 
-import java.util.UUID;
+import org.springframework.data.domain.Page;
 
-/** Reviewers write tests here. Callers check the content:review permission. */
+import java.util.UUID;
+import java.util.function.Supplier;
+
+/**
+ * Authors only reach their own tests: any other id answers NOT_FOUND. Callers check permissions.
+ */
 public interface TestDraftService {
     UploadResponse createUpload(UUID actorId, CreateUploadRequest request);
 
@@ -16,5 +23,28 @@ public interface TestDraftService {
     /** Replaces the whole draft. The last save wins. */
     TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request);
 
-    TestDraftResponse get(UUID testId);
+    /** Deletes a draft for good, with the files no other version uses. */
+    void delete(UUID actorId, UUID testId);
+
+    /**
+     * Runs {@code change} while no other change of the same author runs, so counting their tests
+     * and adding one cannot overlap. Call it outside a transaction: the change must commit first.
+     */
+    <T> T oneAtATime(UUID actorId, Supplier<T> change);
+
+    /**
+     * Throws TOO_MANY_DRAFTS when the author has no room for one more unfinished test. Only exact
+     * inside {@link #oneAtATime}.
+     */
+    void requireRoom(UUID actorId);
+
+    TestDraftResponse get(UUID actorId, UUID testId);
+
+    Page<ManagedTestResponse> listMine(UUID actorId, ListManagedTestsRequest request);
+
+    /** For reviewers: any test but a draft. */
+    TestDraftResponse getSubmitted(UUID testId);
+
+    /** For reviewers: every test but drafts. */
+    Page<ManagedTestResponse> listSubmitted(ListManagedTestsRequest request);
 }

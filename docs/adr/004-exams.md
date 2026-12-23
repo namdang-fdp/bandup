@@ -12,6 +12,8 @@ Chọn adapter theo loại thi trong content.catalog, kiểm part_code, question
 
 **Đã duyệt ở BAND-20** — adapter, kiểm khi xuất bản, phiên bản và giấu đáp án. Bản nháp được phép dở dang, luật chỉ chặn lúc xuất bản. Bản cũ chuyển ARCHIVED khi bản mới ra, vẫn đọc được theo ID. Người học chỉ nhận nội dung đề sau khi bắt đầu làm bài. Chi tiết ở [spec BAND-20](../superpowers/specs/2026-12-23-band-20-content-catalog-design.md).
 
+**Đã duyệt ở BAND-21** — Đề phải qua chờ duyệt mới xuất bản được, và người đăng không xuất bản được đề của mình. Luật kỳ thi kiểm lúc gửi duyệt và kiểm lại lúc xuất bản. Đề đã xuất bản chỉ gỡ (ARCHIVED), không xoá. Chi tiết ở [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
+
 **Còn chờ duyệt** — phần tính điểm dưới đây và ScoringPolicy.
 
 Lưu raw_score, max_score, scaled_score, scale, level, is_estimate và scoring_policy. IELTS giữ band 9. VSTEP theo [thiết kế §2](../superpowers/specs/2026-12-19-bandup-v2-vstep-design.md), thang 10, làm tròn từng kỹ năng và trung bình tới 0,5. Đánh dấu ước lượng khi thiếu bảng quy đổi chính thức. Không tự đặt trọng số rubric chưa duyệt.

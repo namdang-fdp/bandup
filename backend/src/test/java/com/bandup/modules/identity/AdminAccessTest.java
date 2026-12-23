@@ -92,13 +92,14 @@ class AdminAccessTest {
     @Test
     @Order(2)
     void restrictedAdminKeepsLearning() {
-        String all = "[\"content:publish\",\"content:review\",\"user:manage\"]";
+        assertThat(grant("owner", "USER")).isEqualTo(1);
+        String all = "[\"content:publish\",\"content:review\",\"content:write\",\"user:manage\"]";
         expect("owner", "GRANTED", all);
         mfa = false;
-        expect("owner", "MFA_REQUIRED", "[]");
+        expect("owner", "MFA_REQUIRED", "[\"content:write\"]");
         mfa = true;
         signedInAt = Instant.now().minus(Duration.ofHours(12));
-        expect("owner", "REAUTH_REQUIRED", "[]");
+        expect("owner", "REAUTH_REQUIRED", "[\"content:write\"]");
         assertThat(api.send("GET", "/profile", "owner", null).status()).isEqualTo(200);
     }
 
@@ -107,13 +108,16 @@ class AdminAccessTest {
     void reviewerRoleSurvivesTheRestriction() {
         assertThat(grant("owner", "CONTENT_REVIEWER")).isEqualTo(1);
         mfa = false;
-        expect("owner", "MFA_REQUIRED", "[\"content:publish\",\"content:review\"]");
+        expect(
+                "owner",
+                "MFA_REQUIRED",
+                "[\"content:publish\",\"content:review\",\"content:write\"]");
     }
 
     @Test
     @Order(4)
-    void learnersHaveNoPermissions() {
-        expect("learner", "NONE", "[]");
+    void learnersMayOnlyWriteTests() {
+        expect("learner", "NONE", "[\"content:write\"]");
         assertThat(
                         jdbc.queryForList(
                                 "SELECT r.code FROM identity.user_role ur"

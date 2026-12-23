@@ -8,7 +8,9 @@ import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
 import com.bandup.infrastructure.storage.UploadPolicy;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
+import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
@@ -29,6 +31,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,8 +44,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -63,7 +69,9 @@ public class TestDraftServiceImpl implements TestDraftService {
                             "content-image",
                             Set.of("image/png", "image/jpeg", "image/webp"),
                             5 * MEGABYTE));
-    private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 100);
+    private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 30);
+    private static final int MAX_UNFINISHED = 10;
+    private static final long MAX_TEST_SIZE = 200L * MEGABYTE;
     private static final Duration READ_TTL = Duration.ofHours(1);
 
     /** One uploaded file; a request may use it in several places. */
@@ -77,6 +85,11 @@ public class TestDraftServiceImpl implements TestDraftService {
     TestMapper mapper;
     TransactionTemplate transaction;
 
+    // shortcut: the locks live in this process, use a database lock before running a second backend
+    // instance. Authors share 256 of them, so a stranger may rarely wait a moment.
+    ReentrantLock[] locks =
+            Stream.generate(ReentrantLock::new).limit(256).toArray(ReentrantLock[]::new);
+
     @Override
     public UploadResponse createUpload(UUID actorId, CreateUploadRequest request) {
         limiter.check(UPLOAD_LIMIT, actorId);
@@ -86,33 +99,101 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     @Transactional(readOnly = true)
-    public TestDraftResponse get(UUID testId) {
-        return response(tests.findById(testId).orElseThrow(TestDraftServiceImpl::notFound));
+    public TestDraftResponse get(UUID actorId, UUID testId) {
+        return response(own(tests.findById(testId), actorId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TestDraftResponse getSubmitted(UUID testId) {
+        return response(
+                tests.findById(testId)
+                        .filter(test -> test.getStatus() != TestStatus.DRAFT)
+                        .orElseThrow(TestDraftServiceImpl::notFound));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ManagedTestResponse> listMine(UUID actorId, ListManagedTestsRequest request) {
+        return list(actorId, request);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ManagedTestResponse> listSubmitted(ListManagedTestsRequest request) {
+        return list(null, request);
+    }
+
+    private Page<ManagedTestResponse> list(UUID createdBy, ListManagedTestsRequest request) {
+        return tests.findManaged(
+                        createdBy,
+                        request.status(),
+                        request.examCode(),
+                        request.title(),
+                        PageRequest.of(request.page(), request.size()))
+                .map(mapper::toManaged);
     }
 
     @Override
     public TestDraftResponse create(UUID actorId, SaveTestRequest request) {
-        return save(
+        return oneAtATime(
                 actorId,
-                request,
                 () -> {
-                    var test = new ExamTest();
-                    test.setCreatedBy(actorId);
-                    return test;
+                    requireRoom(actorId);
+                    return save(
+                            actorId,
+                            request,
+                            () -> {
+                                var test = new ExamTest();
+                                test.setCreatedBy(actorId);
+                                return test;
+                            });
                 });
     }
 
     @Override
     public TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request) {
         // Refuse before copying files; the check that counts runs again under the lock.
-        requireDraft(tests.findById(testId).orElseThrow(TestDraftServiceImpl::notFound));
-        return save(
+        requireDraft(own(tests.findById(testId), actorId));
+        // One at a time, or parallel saves would each copy up to 200 MB before one of them wins.
+        return oneAtATime(
                 actorId,
-                request,
                 () ->
-                        requireDraft(
-                                tests.findLockedById(testId)
-                                        .orElseThrow(TestDraftServiceImpl::notFound)));
+                        save(
+                                actorId,
+                                request,
+                                () -> requireDraft(own(tests.findLockedById(testId), actorId))));
+    }
+
+    @Override
+    public void delete(UUID actorId, UUID testId) {
+        Set<String> files =
+                transaction.execute(status -> {
+                    var test = requireDraft(own(tests.findLockedById(testId), actorId));
+                    Set<String> keys =
+                            media(test).map(MediaAsset::getObjectKey).collect(Collectors.toSet());
+                    tests.delete(test);
+                    return keys;
+                });
+        deleteUnused(files);
+    }
+
+    @Override
+    public <T> T oneAtATime(UUID actorId, Supplier<T> change) {
+        var lock = locks[Math.floorMod(actorId.hashCode(), locks.length)];
+        lock.lock();
+        try {
+            return change.get();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    @Override
+    public void requireRoom(UUID actorId) {
+        if (tests.countByCreatedByAndStatusIn(
+                        actorId, Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW))
+                >= MAX_UNFINISHED) throw new ApiException(CatalogError.TOO_MANY_DRAFTS, null);
     }
 
     private TestDraftResponse save(
@@ -153,6 +234,7 @@ public class TestDraftServiceImpl implements TestDraftService {
         test.replaceSections(List.of());
         tests.saveAndFlush(test);
         test.replaceSections(sections);
+        requireSize(test);
         tests.flush();
         Set<String> dropped =
                 current.values().stream().map(MediaAsset::getObjectKey).collect(Collectors.toSet());
@@ -218,6 +300,25 @@ public class TestDraftServiceImpl implements TestDraftService {
     private TestDraftResponse response(ExamTest test) {
         var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
         return mapper.toDraft(test, problems, key -> storage.presignRead(key, READ_TTL));
+    }
+
+    private static void requireSize(ExamTest test) {
+        // A file used in several places is stored once.
+        Map<String, Long> sizes =
+                media(test)
+                        .collect(
+                                Collectors.toMap(
+                                        MediaAsset::getObjectKey,
+                                        MediaAsset::getSizeBytes,
+                                        (a, b) -> a));
+        if (sizes.values().stream().mapToLong(Long::longValue).sum() > MAX_TEST_SIZE)
+            throw new ApiException(CatalogError.TEST_TOO_LARGE, null);
+    }
+
+    /** Someone else's test looks like one that does not exist. */
+    private static ExamTest own(Optional<ExamTest> test, UUID actorId) {
+        return test.filter(t -> t.getCreatedBy().equals(actorId))
+                .orElseThrow(TestDraftServiceImpl::notFound);
     }
 
     private static ExamTest requireDraft(ExamTest test) {

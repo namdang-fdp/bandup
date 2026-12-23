@@ -12,6 +12,8 @@ Better Auth standalone sở hữu schema auth. Spring chuyển riêng cookie phi
 
 **Quyền (BAND-19)** — Spring đọc role và permission từ schema identity ở mỗi request, không cache. `@PreAuthorize` kiểm permission, không kiểm tên role. Role ADMIN chỉ dùng được khi tài khoản đã bật 2FA và phiên đăng nhập chưa quá 12 giờ. Khi không đủ, chỉ mất quyền từ ADMIN, tài khoản vẫn học bình thường. `INITIAL_ADMIN_EMAIL` nhận ADMIN đúng một lần, ghi dấu ở `identity.role.bootstrapped_at`. Chi tiết trong [spec BAND-19](../superpowers/specs/2026-12-22-band-19-identity-rbac-design.md).
 
+**Quyền nội dung (BAND-21)** — Mọi tài khoản có role `USER` được `content:write`: soạn, nhập và gửi duyệt đề của chính mình. `content:review` đọc đề đã gửi và trả về, `content:publish` xuất bản và gỡ. Đề của người khác trả 404 như ID không tồn tại. Chi tiết trong [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
+
 **D7** — Chọn vé opaque một lần, TTL 30 giây. Spring kiểm phiên và gói rồi lưu băm vé gắn user, phiên, speaking session và scope vào Redis. Client gửi vé trong frame đầu qua WSS sau kiểm Origin. AI đổi vé qua API nội bộ Spring có xác thực service, Spring tiêu thụ nguyên tử. Không đưa vé vào URL/log. Không nhận audio trước khi đổi vé. Mỗi 60 giây kiểm lại phiên và gói qua Spring, đóng khi mất quyền hoặc không xác minh được. Kết nối lại cần vé mới.
 
 ## Hệ quả và kiểm chứng

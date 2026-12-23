@@ -1,0 +1,25 @@
+meta {
+  name: Publish test
+  type: http
+  seq: 27
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/tests/{{testId}}/publish
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"submissionId":"{{submissionId}}"}
+}
+
+docs {
+  Needs CONTENT_REVIEWER or ADMIN, and a test in review that someone else wrote. First run List test reviews and copy the id of the last SUBMIT step into submissionId.
+}

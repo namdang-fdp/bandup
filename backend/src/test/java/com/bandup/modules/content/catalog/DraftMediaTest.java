@@ -3,12 +3,14 @@ package com.bandup.modules.content.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
-import com.bandup.infrastructure.storage.StorageStack;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.service.impl.TestDraftServiceImpl;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -55,14 +57,6 @@ class DraftMediaTest extends CatalogApiTestBase {
                 "SELECT object_key FROM content.media_asset ORDER BY object_key", String.class);
     }
 
-    private static List<String> stored() {
-        return StorageStack.run(
-                        "sh", "-c", "ls /data/bandup-media/media/content-audio 2>/dev/null || true")
-                .lines()
-                .sorted()
-                .toList();
-    }
-
     @Test
     void attachesAnUploadedFile() throws IOException {
         var test = saved("listen to this");
@@ -76,7 +70,7 @@ class DraftMediaTest extends CatalogApiTestBase {
     }
 
     @Test
-    void refusesAnotherReviewersUpload() throws IOException {
+    void refusesAnotherAuthorsUpload() throws IOException {
         var test = saved("mine");
         var before = keys();
         String foreign = upload("reviewer2", "AUDIO", "audio/mpeg", "theirs");
@@ -165,8 +159,9 @@ class DraftMediaTest extends CatalogApiTestBase {
 
     @Test
     void limitsUploadRequests() {
+        forbidWriting("outsider");
         for (int i = 0; i < 21; i++)
-            assertThat(api.send("POST", TESTS + "/uploads", "learner", FORM).status())
+            assertThat(api.send("POST", TESTS + "/uploads", "outsider", FORM).status())
                     .isEqualTo(403);
         // Tokens return every three seconds, so a slow run may pass a call or two more than 20.
         int passed = 0;
@@ -179,5 +174,9 @@ class DraftMediaTest extends CatalogApiTestBase {
         assertThat(reply.error()).isEqualTo("RATE_LIMITED");
         assertThat(reply.body().at("/error/details/retryAfterSeconds").asInt()).isPositive();
         assertThat(api.send("POST", TESTS + "/uploads", "reviewer2", FORM).status()).isEqualTo(200);
+        // RateLimiterTest covers the daily bucket; spending 30 tokens here would take half a
+        // minute.
+        assertThat(ReflectionTestUtils.getField(TestDraftServiceImpl.class, "UPLOAD_LIMIT"))
+                .isEqualTo(new RateLimit("content-upload", 20, 30));
     }
 }

@@ -5,6 +5,7 @@ import com.bandup.modules.content.catalog.entity.TestSkill;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestStatus;
 
 import jakarta.persistence.LockModeType;
 
@@ -37,6 +38,21 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             """)
     Page<ExamTest> findPublished(
             ExamCode examCode, TestKind kind, Skill skill, String title, Pageable page);
+
+    long countByCreatedByAndStatusIn(UUID createdBy, Collection<TestStatus> statuses);
+
+    /** All tests of one author, or without an author everything that is no longer a draft. */
+    @Query(
+            """
+            SELECT t FROM ExamTest t
+            WHERE (t.createdBy = :createdBy OR (:createdBy IS NULL AND t.status <> DRAFT))
+              AND (:status IS NULL OR t.status = :status)
+              AND (:examCode IS NULL OR t.examCode = :examCode)
+              AND LOCATE(LOWER(:title), LOWER(t.title)) > 0
+            ORDER BY t.id DESC
+            """)
+    Page<ExamTest> findManaged(
+            UUID createdBy, TestStatus status, ExamCode examCode, String title, Pageable page);
 
     @Query(
             """

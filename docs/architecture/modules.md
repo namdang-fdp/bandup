@@ -81,9 +81,11 @@ Chỉ `practice` và `content`. Mỗi mảng con dùng lại đúng bộ thư m�
 | Module | Mảng con |
 |---|---|
 | `practice` | `attempt` (làm bài, lưu đáp án, nộp) · `scoring` (chấm Nghe/Đọc, policy IELTS/VSTEP, job chấm AI Viết/Nói) · `speaking` (phiên giám khảo live) · `mockexam` (phòng thi thử full) |
-| `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Duyệt → Xuất bản, nguồn đề, cờ lỗi) · `importing` (nhập đề ảnh/PDF) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) |
+| `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Chờ duyệt → Xuất bản, lịch sử duyệt, cờ lỗi) · `importing` (nhập đề từ JSON, sau này ảnh/PDF) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) |
 
-- Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity của mảng kia; **không** dùng `repository` của mảng khác.
+- Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity và dùng `dto`, `enumType` của mảng kia (để `importing` nhận đúng `SaveTestRequest` của `catalog`, không chép lại); **không** dùng `repository` của mảng khác.
+- `generation` tạo **bản nháp** qua `TestDraftService.create` như `importing`, rồi đi cùng đường duyệt. Không bao giờ tự xuất bản.
+- `topic` giữ bốn bảng `topic*` và `sentence_frame`, không đi qua `catalog` vì chủ đề không phải đề thi. Đề xuất cho task làm `topic`, chưa sửa DB: bảng `topic_review` riêng cùng hình dạng với `test_review`, và cột `generation_job.topic_id`. Lý do ở [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
 - Danh sách mảng con **cố định**. Thêm mảng con = quyết định có ghi chép: sửa tài liệu này và test cùng lúc. Agent không tự tạo mảng mới.
 - Các module khác không có mảng con.
 

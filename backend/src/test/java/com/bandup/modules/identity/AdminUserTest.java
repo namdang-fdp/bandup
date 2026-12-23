@@ -126,7 +126,7 @@ class AdminUserTest {
             assertThat(revoked.status()).isEqualTo(200);
             assertThat(revoked.data().path("roles").toString()).isEqualTo("[\"USER\"]");
         }
-        assertThat(me("learner").path("permissions").toString()).isEqualTo("[]");
+        assertThat(me("learner").path("permissions").toString()).isEqualTo("[\"content:write\"]");
     }
 
     @Test

@@ -1,0 +1,25 @@
+meta {
+  name: Archive test
+  type: http
+  seq: 28
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/tests/{{testId}}/archive
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"note":"Question 3 has two right answers."}
+}
+
+docs {
+  Needs CONTENT_REVIEWER or ADMIN, and a published test. The note is required, at most 1000 characters.
+}

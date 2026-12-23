@@ -1,0 +1,85 @@
+package com.bandup.modules.content.review.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.modules.content.catalog.service.TestDraftService;
+import com.bandup.modules.content.catalog.service.TestPublishingService;
+import com.bandup.modules.content.review.dto.response.TestReviewResponse;
+import com.bandup.modules.content.review.entity.TestReview;
+import com.bandup.modules.content.review.enumType.ReviewAction;
+import com.bandup.modules.content.review.exception.ReviewError;
+import com.bandup.modules.content.review.mapper.TestReviewMapper;
+import com.bandup.modules.content.review.repository.TestReviewRepository;
+import com.bandup.modules.content.review.service.TestReviewService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TestReviewServiceImpl implements TestReviewService {
+    TestPublishingService publishing;
+    TestDraftService drafts;
+    TestReviewRepository reviews;
+    TestReviewMapper mapper;
+
+    @Override
+    @Transactional
+    public TestReviewResponse submit(UUID actorId, UUID testId) {
+        publishing.submit(actorId, testId);
+        return record(testId, ReviewAction.SUBMIT, actorId, null);
+    }
+
+    @Override
+    @Transactional
+    public TestReviewResponse requestChanges(UUID actorId, UUID testId, String note) {
+        publishing.returnToDraft(testId);
+        return record(testId, ReviewAction.REQUEST_CHANGES, actorId, note);
+    }
+
+    @Override
+    @Transactional
+    public TestReviewResponse publish(UUID actorId, UUID testId, UUID submissionId) {
+        publishing.publish(actorId, testId);
+        // The test is locked now, so no newer submission can appear; throwing undoes the step
+        // above.
+        reviews.findFirstByTestIdAndActionOrderByIdDesc(testId, ReviewAction.SUBMIT)
+                .filter(last -> last.getId().equals(submissionId))
+                .orElseThrow(() -> new ApiException(ReviewError.SUBMISSION_OUTDATED, null));
+        return record(testId, ReviewAction.PUBLISH, actorId, null);
+    }
+
+    @Override
+    @Transactional
+    public TestReviewResponse archive(UUID actorId, UUID testId, String note) {
+        publishing.archive(testId);
+        return record(testId, ReviewAction.ARCHIVE, actorId, note);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TestReviewResponse> myHistory(UUID actorId, UUID testId) {
+        drafts.get(actorId, testId); // Answers NOT_FOUND for a test the caller may not see.
+        return mapper.toResponses(reviews.findByTestIdOrderById(testId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TestReviewResponse> history(UUID testId) {
+        drafts.getSubmitted(testId);
+        return mapper.toResponses(reviews.findByTestIdOrderById(testId));
+    }
+
+    private TestReviewResponse record(UUID testId, ReviewAction action, UUID actorId, String note) {
+        // Flushed, so the response carries the time the database keeps.
+        return mapper.toResponse(
+                reviews.saveAndFlush(new TestReview(testId, action, actorId, note)));
+    }
+}
