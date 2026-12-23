@@ -1,5 +1,7 @@
 import {
+    Box3,
     DoubleSide,
+    Group,
     Mesh,
     MeshBasicMaterial,
     PerspectiveCamera,
@@ -10,15 +12,22 @@ import {
 import { expect, it, vi } from 'vitest';
 import { createPlayer } from '@/features/town/engine/player';
 import { createView } from '@/features/town/engine/view';
-import { collide, hiddenSides, nearby } from '@/features/town/engine/walk';
+import {
+    collide,
+    hiddenSides,
+    nearby,
+    tooClose,
+} from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
-import { toZones } from '@/features/town/kit/assemble';
+import { toPlace, toZones } from '@/features/town/kit/assemble';
 import { alley, alleyMap, seenFromCafe } from '@/features/town/maps/alley';
 import { cafe, cafeMap } from '@/features/town/maps/cafe';
 import {
     countReached,
     explore,
     outline,
+    outside,
+    solidsOf,
     squeezes,
     trianglesOf,
 } from './map-checks';
@@ -132,6 +141,100 @@ it('never lets a wall hide your head', () => {
 it('would notice a wall that stays', () => {
     const none = { front: false, back: false, left: false, right: false };
     expect(covered(() => none)).toBeGreaterThan(100);
+});
+
+it('seldom lets the counter or a lamp hide your head', () => {
+    const standing = cafeMap
+        .filter(({ piece }) => piece === 'counter' || piece === 'pendant')
+        .map((placed) => ({ placed, mesh: solid(placed) }));
+    let [count, checked] = [0, 0];
+    for (const { camera, me } of views([0.3])) {
+        const head = new Vector3(me.x, me.y + 0.95, me.z);
+        checked++;
+        if (
+            standing.some(
+                ({ placed, mesh }) =>
+                    !(
+                        placed.piece === 'pendant' &&
+                        tooClose(placed.at, camera.position)
+                    ) && blocks(mesh, camera.position, head),
+            )
+        )
+            count++;
+    }
+    expect(count / checked).toBeLessThan(0.036);
+});
+
+it('lets nothing cover you as you walk around', () => {
+    const things = cafeMap
+        .filter(({ piece }) => piece === 'pendant')
+        .map((placed) => ({ placed, mesh: solid(placed) }));
+    const camera = new PerspectiveCamera(42, 16 / 9, 0.1, 90);
+    let [count, checked] = [0, 0];
+    // Every second metre, in steps of fifteen degrees
+    for (const [x, z] of all.spots.filter((spot) =>
+        spot.every((at) => Math.round(at * 10) % 20 === 0),
+    ))
+        for (let i = 0; i < 24; i++) {
+            const me = { ...createPlayer(cafe), x, z };
+            const look = { yaw: (i * Math.PI) / 12, pitch: 0.3, zoom: 5.4 };
+            createView().follow(camera, me, look, 1, cafe);
+            const head = new Vector3(x, me.y + 0.95, z);
+            checked++;
+            for (const { placed, mesh } of things)
+                if (
+                    !tooClose(placed.at, camera.position) &&
+                    blocks(mesh, camera.position, head)
+                )
+                    count++;
+        }
+    expect(checked).toBeGreaterThan(300);
+    expect(count).toBe(0);
+});
+
+it('hangs lamps higher than anyone reaches', () => {
+    const lamps = cafeMap.filter(({ piece }) => piece === 'pendant');
+    expect(lamps.length).toBeGreaterThan(4);
+    const { min } = new Box3().setFromObject(
+        new Group().add(...lamps.map(solid)),
+    );
+    expect(min.y).toBeGreaterThan(2.45);
+});
+
+it('draws every seat where you sit', () => {
+    const down = new Vector3(0, -1, 0);
+    let checked = 0;
+    for (const placed of cafeMap)
+        for (const use of toPlace([placed], cafe.spawn).uses) {
+            if (use.kind !== 'seat') continue;
+            const above = new Vector3(use.x, 1.2, use.z);
+            const [hit] = new Raycaster(above, down).intersectObject(
+                solid(placed),
+            );
+            const seat = cafe.groundAt(use.x, use.z) + use.height;
+            // Everything drawn is bent a little.
+            expect(Math.abs(hit.point.y - seat)).toBeLessThan(0.04);
+            checked++;
+        }
+    expect(checked).toBe(15);
+});
+
+it('keeps the way from the door to the till free, for a line of guests', () => {
+    const till = cafe.uses.find(
+        (use) => use.kind === 'stand' && use.name === 'order',
+    )!;
+    const from = cafe.spawn;
+    // Where the first guest stands, in front of the counter
+    const to = { x: till.x, z: room.z0 + 2.8 };
+    for (let i = 0; i <= 20; i++) {
+        const x = from.x + ((to.x - from.x) * i) / 20;
+        const z = from.z + ((to.z - from.z) * i) / 20;
+        const near = Math.min(
+            ...solidsOf(cafe).map((solid) => outside(solid, x, z)),
+        );
+        // The counter itself is right behind the first one.
+        expect(near).toBeGreaterThan(i < 18 ? 0.6 : 0.2);
+    }
 });
 
 it('hangs only flat things on three walls', () => {

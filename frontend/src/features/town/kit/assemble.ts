@@ -78,12 +78,15 @@ export function toPlace(list: readonly Placed[], spawn: Place['spawn']): Place {
     };
 }
 
-/** One wall of a room with everything on it, or things close together. */
-export type Zone = WorldGeometry & { side?: Side };
+/** One wall of a room with everything on it, one lamp overhead, or things close together. */
+export type Zone = WorldGeometry & { side?: Side; lamp?: Placed['at'] };
 
 /** Everything there is to see, one set of meshes for each zone. */
 export function toZones(list: readonly Placed[], family: string): Zone[] {
-    const zones = new Map<string, { side?: Side; pieces: WorldGeometry[] }>();
+    const zones = new Map<
+        string,
+        Pick<Zone, 'side' | 'lamp'> & { pieces: WorldGeometry[] }
+    >();
     for (const placed of list) {
         const [x, z] = placed.at;
         // Its own world, so its shape never depends on its neighbours.
@@ -94,21 +97,24 @@ export function toZones(list: readonly Placed[], family: string): Zone[] {
         const scenery =
             placed.piece === 'floor' && placed.options.walkable === false;
         const { side } = placed;
+        const lamp = placed.piece === 'pendant' ? placed.at : undefined;
         const key =
             side ??
+            lamp?.join('/') ??
             (scenery
                 ? 'scenery'
                 : `${Math.floor(x / ZONE)},${Math.floor(z / ZONE)}`);
-        const zone = zones.get(key) ?? { side, pieces: [] };
+        const zone = zones.get(key) ?? { side, lamp, pieces: [] };
         zone.pieces.push(world.finish());
         zones.set(key, zone);
     }
-    return [...zones.values()].map(({ side, pieces }) => {
+    return [...zones.values()].map(({ side, lamp, pieces }) => {
         const merge = (
             layer: 'inked' | 'glow' | 'ticks' | 'pools',
         ): BufferGeometry => join(pieces.map((piece) => piece[layer]));
         return {
             side,
+            lamp,
             inked: merge('inked'),
             glow: merge('glow'),
             ticks: merge('ticks'),

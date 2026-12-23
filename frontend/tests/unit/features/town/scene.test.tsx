@@ -275,12 +275,19 @@ describe('what you see', () => {
                         )
                             seen.push(thing);
                     });
+                    // The ink comes last, is small, and settles nearly every ray.
+                    seen.reverse();
                     for (const sx of [-0.98, 0, 0.98])
                         for (const sy of [-0.98, 0, 0.98]) {
                             ray.setFromCamera(new Vector2(sx, sy), camera);
                             checked++;
                             if (throughWindow(ray.ray)) continue;
-                            if (!ray.intersectObjects(seen, false).length)
+                            if (
+                                !seen.some(
+                                    (mesh) =>
+                                        ray.intersectObject(mesh, false).length,
+                                )
+                            )
                                 leaks.push(
                                     `${x},${z} ${i * 15}° ${pitch}: ${sx},${sy}`,
                                 );
@@ -288,6 +295,19 @@ describe('what you see', () => {
                 }
         expect(checked).toBeGreaterThan(4000);
         expect(leaks).toEqual([]);
+        await close();
+    });
+
+    it('takes away a lamp the camera is about to bump into, and only that one', async () => {
+        const { town, inside, drawn, ghosts, stand, close } = await open();
+        town.enter('cafe');
+        // Nothing hangs here
+        stand(-7, -23);
+        const all = drawn(inside).length;
+        // The one over the table by the window
+        stand(-7, -21.5);
+        expect(ghosts()).toHaveLength(1);
+        expect(drawn(inside)).toHaveLength(all - 1);
         await close();
     });
 

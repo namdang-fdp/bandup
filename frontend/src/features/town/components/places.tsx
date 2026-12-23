@@ -5,7 +5,7 @@ import { Batch, createRandom } from '../engine/batch';
 import type { Materials } from '../engine/materials';
 import { C } from '../engine/palette';
 import type { TownState } from '../engine/town';
-import { hiddenSides, OUT, type Room } from '../engine/walk';
+import { hiddenSides, OUT, tooClose, type Room } from '../engine/walk';
 import { signFamily } from '../fonts';
 import { toZones, type Zone as ZoneGeometry } from '../kit/assemble';
 import { alleyMap, seenFromCafe } from '../maps/alley';
@@ -144,8 +144,11 @@ export function Cafe({ town }: { town: TownState }) {
         all.current.visible = !!room;
         if (!room) return;
         const hidden = hiddenSides(room, camera.position);
-        zones.forEach(({ side }, i) => {
-            if (side) clear(all.current!.children[i], hidden[side], materials);
+        zones.forEach(({ side, lamp }, i) => {
+            const away = side
+                ? hidden[side]
+                : !!lamp && tooClose(lamp, camera.position);
+            clear(all.current!.children[i], away, materials);
         });
         withFront.current.visible = !hidden.front;
         withoutFront.current.visible = hidden.front;

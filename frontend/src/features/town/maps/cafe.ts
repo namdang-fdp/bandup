@@ -115,8 +115,41 @@ export const cafeMap: readonly Placed[] = [
     {
         piece: 'bookcase',
         side: 'back',
-        at: [room.x0 + 1.35, room.z0],
-        options: { w: 2.2 },
+        at: [room.x0 + 2, room.z0],
+        options: { w: 3.4 },
+    },
+    { piece: 'rug', at: byBooks, options: { r: 1.4 } },
+
+    // On the walls, and in the corners nobody needs
+    ...[-27.4, -24.6, -21.8].map((at, seed): Placed => ({
+        piece: 'picture',
+        side: 'left',
+        at: [room.x0, at],
+        turn: 1,
+        seed,
+        options: seed === 1 ? { w: 1.5, h: 1 } : { w: 0.9, h: 0.7 },
+    })),
+    ...[-25.6, -22.6].map((at, seed): Placed => ({
+        piece: 'picture',
+        side: 'right',
+        at: [room.x1, at],
+        turn: 3,
+        seed: seed + 5,
+        options: { w: 1.1, h: 0.8 },
+    })),
+    {
+        piece: 'pots',
+        at: [room.x1 - 0.3, room.z0 + 4.4],
+        turn: 3,
+        seed: 2,
+        options: { n: 3 },
+    },
+    {
+        piece: 'pots',
+        at: [room.x0 + 0.3, room.z1 - 0.7],
+        turn: 1,
+        seed: 4,
+        options: { n: 3 },
     },
     ...[
         // None in the middle: it would hide you at the table by the window.

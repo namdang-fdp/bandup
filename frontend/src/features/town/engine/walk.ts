@@ -132,6 +132,12 @@ export function hiddenSides(
     };
 }
 
+/** Whether something overhead is so near the camera that it would fill the picture. */
+export const tooClose = (
+    [x, z]: readonly [x: number, z: number],
+    camera: { x: number; z: number },
+) => Math.hypot(camera.x - x, camera.z - z) < 1.6;
+
 /** How far the camera can go from here before it touches a house, or leaves the room. */
 export function clearDistance(
     { boxes, room }: Place,
