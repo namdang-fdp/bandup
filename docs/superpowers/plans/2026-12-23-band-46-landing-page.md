@@ -108,6 +108,8 @@
 - [x] **Step 4:** Lighthouse di động ba lần, GPU khi cuộn ở 1920x1080. Ghi số vào spec, mục "Kết quả".
 - [x] **Step 5:** Commit, mở trang ở cổng 34605, mời owner xem.
 
+**Khác với kế hoạch:** Task 2 đến 4 vào chung một commit vì dùng chung CSS và file chữ. Test của ba task này viết sau code, không phải trước.
+
 ### Task 6: Sau khi owner xem và BAND-36 merge
 
 - [ ] Sửa theo ý owner.

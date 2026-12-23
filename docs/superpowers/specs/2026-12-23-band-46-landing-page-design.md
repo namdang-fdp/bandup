@@ -112,7 +112,7 @@ Nhãn "Sắp có" đọc từ một danh sách duy nhất. Tính năng nào ra m
 
 Bốn bậc thang, **bề ngang mỗi bậc đúng theo số phút**: Nghe khoảng 40, Đọc 60, Viết 60, Nói 12. Nhìn là thấy Nói rất ngắn. Trên điện thoại các bậc xếp dọc, thanh dài ngắn theo phút.
 
-Bên dưới là cách quy điểm ra bậc và link nguồn ULIS. Số liệu lấy từ [thiết kế v2, mục 2](2026-12-19-bandup-v2-vstep-design.md), đã kiểm lại với [trang định dạng đề](https://vstep.vnu.edu.vn/test-format/) và [trang điểm](https://vstep.vnu.edu.vn/scores-levels/) của ULIS ngày 2026-12-23, khớp hết. Không ghi số câu từng phần Nghe vì v2 còn để ngỏ.
+Bên dưới là cách quy điểm ra bậc và link nguồn ULIS. Số liệu lấy từ [thiết kế v2, mục 2](2026-12-19-bandup-v2-vstep-design.md), đã kiểm lại với [trang định dạng đề](https://vstep.vnu.edu.vn/test-format/) và [trang điểm](https://vstep.vnu.edu.vn/scores-levels/) của ULIS ngày 2026-12-23: số phút, số phần, số câu và mốc điểm đều khớp, và thông báo thi của ULIS ghi thi trên máy tính. Hai ý "trong một buổi" và "điểm trung bình bốn kỹ năng" vẫn lấy từ thiết kế v2. Không ghi số câu từng phần Nghe vì v2 còn để ngỏ.
 
 ### 5. Bậc đầu tiên ở ngay đây
 
@@ -126,7 +126,7 @@ Bản nháp để owner sửa. Tiêu đề không quá hai dòng ở mọi cỡ 
 |---|---|---|
 | Menu | Thử viết · Cách ôn · Đề thi | Try it · How it works · The exam |
 | Tiêu đề chính | VSTEP, lên từng bậc | VSTEP, step by step |
-| Câu phụ | Ôn mỗi ngày một ít: từ vựng, viết câu, đủ Nghe Đọc Viết Nói, rồi thi thử như trên máy. | A little practice each day: vocabulary, sentences, all four skills, then a mock test on screen. |
+| Câu phụ | Ôn mỗi ngày một ít: từ vựng, viết câu, đủ Nghe Đọc Viết Nói, rồi thi thử như trên máy. | A little each day: vocabulary, sentences, all four skills, then a mock test on screen. |
 | Nút | Tạo tài khoản · Leo thử một câu | Create an account · Follow one sentence up |
 | Trạng thái | Bản mới đang xây, tính năng mở dần. | The new version is being built. Features open one by one. |
 | B1 | Điền được từ còn thiếu | Find the missing word |
@@ -248,10 +248,11 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 | Việc | Kết quả |
 |---|---|
 | Lighthouse di động, ba lần | Performance 100, Accessibility 100, Best Practices 100, SEO 100. LCP 0,9 giây, CLS 0, TBT 20 đến 30 ms, tải 757 KiB |
-| 3D khi cuộn ở 1920x1080 | 60 khung/giây, GPU mỗi khung p50 4,5 ms, p95 9,9 ms |
+| 3D khi cuộn ở 1920x1080 | 60 khung/giây. Hai lần đo: GPU mỗi khung p50 4,5 và 4,7 ms, p95 9,9 và 11,3 ms, sát mức 12 ms đặt ra |
 | 3D ngoài màn hình | Ngừng vẽ hẳn, cuộn lại thì vẽ tiếp |
 | Mất GPU giữa chừng | Bỏ canvas, ảnh tĩnh hiện đúng chỗ |
-| Điện thoại 360, 375, 390 và máy tính bảng 820 | Không tải gói 3D, không tràn ngang |
+| Điện thoại 360, 375, 390, máy tính bảng 820 và điện thoại xoay ngang | Không tải gói 3D, không tràn ngang |
+| Bố cục đã xem | Tiếng Việt và tiếng Anh ở 360, 375, 390, 820, 1366, 1440. Cửa sổ nhỏ 900x600 tới 1100x640, cửa sổ dọc 1000x1200, và 1920x1080 |
 | Bàn phím | 13 điểm dừng, điểm nào cũng thấy được, có viền, không rơi vào nút ẩn |
 | Giảm chuyển động, tắt JavaScript, cửa sổ thấp | Trang cuộn thường, đủ chữ và ảnh |
 | Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 164/164, `test:smoke` 8/8 |
@@ -260,6 +261,10 @@ Khác với thiết kế ban đầu:
 
 - **Điện thoại không xếp chồng năm tấm.** Tấm cao thấp khác nhau nên thò ra dưới nhau, mà trang cũng không ngắn đi.
 - **Điện thoại dọc ghim cảnh từ 540 thay vì 600.** Thanh địa chỉ co giãn làm chiều cao đổi giữa lúc cuộn, ngưỡng 600 có thể làm trang nhảy.
+
+- **Nút "Leo thử một câu" ẩn khi cửa sổ hẹp hơn 1100**, vì nó đè lên mái nhà.
+
+Còn lại: tiếng Anh ở đúng cỡ 900x600 có một dòng chữ nhỏ đi ngang qua cột đèn, vẫn đọc được.
 
 Chưa làm được: so độ nặng của `/auth/login`, vì trang đó thuộc BAND-36.
 
