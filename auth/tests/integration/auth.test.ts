@@ -1,5 +1,5 @@
 import { it, expect, beforeAll, afterAll } from "vitest";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createOTP } from "@better-auth/utils/otp";
 import { symmetricEncrypt } from "better-auth/crypto";
 import { database, migrate } from "../../src/db";
@@ -600,6 +600,40 @@ function command(body: object, key: string | null = config.serviceKey) {
     }),
   );
 }
+const linkedGoogle = (cookie: string, key: string | null = config.serviceKey) =>
+  app(
+    new Request("http://auth:3001/internal/google-account", {
+      headers: { cookie, ...(key && { "x-auth-service": key }) },
+    }),
+  );
+it("tells the backend a hash of the linked Google account and nothing more", async () => {
+  const { email, cookie } = await signup();
+  const { id } = await person(email);
+  expect((await linkedGoogle(cookie, null)).status).toBe(403);
+  expect((await linkedGoogle(cookie, "wrong")).status).toBe(403);
+  expect((await linkedGoogle("")).status).toBe(401);
+  expect(await (await linkedGoogle(cookie)).json()).toEqual({ account: null });
+
+  const link = (provider: string, account: string) =>
+    db.query(
+      'insert into account(id,"providerId","accountId","userId","updatedAt") values($1,$2,$3,$4,now())',
+      [randomUUID(), provider, account, id],
+    );
+  await link("github", randomUUID());
+  expect(await (await linkedGoogle(cookie)).json()).toEqual({ account: null });
+  const googleId = randomUUID();
+  await link("google", googleId);
+  const answer = await linkedGoogle(cookie);
+  expect(answer.status).toBe(200);
+  expect(await answer.json()).toEqual({
+    account: createHash("sha256")
+      .update("google:" + googleId)
+      .digest("hex"),
+  });
+
+  await db.query('update "user" set locked=true where id=$1', [id]);
+  expect((await linkedGoogle(cookie)).status).toBe(401);
+});
 const live = async (cookie: string) =>
   (await (await request("get-session", undefined, cookie)).json()) !== null;
 it("keeps the admin route to the service key, POST and valid input", async () => {
