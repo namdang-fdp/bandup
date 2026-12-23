@@ -1,6 +1,7 @@
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
+import { MOODS, SHADOW, shadowCentre } from '@/features/town/engine/sky';
 import {
     BODY,
     clearDistance,
@@ -67,11 +68,14 @@ const nearest = ({ x, z }: { x: number; z: number }) =>
 /** Walls you cannot see over. */
 const tall = alley.boxes.filter(([, , , , top, bottom]) => top > 2 && !bottom);
 function sees([ax, az]: Spot, [bx, bz]: Spot) {
-    for (let k = 0.002; k < 1; k += 0.002) {
-        const [x, z] = [ax + (bx - ax) * k, az + (bz - az) * k];
-        if (tall.some((box) => inside(box, x, z))) return false;
-    }
-    return true;
+    return !tall.some(([x0, x1, z0, z1]) => {
+        // How far along the line it is between the two sides, both ways.
+        const [u0, u1] = [(x0 - ax) / (bx - ax), (x1 - ax) / (bx - ax)];
+        const [v0, v1] = [(z0 - az) / (bz - az), (z1 - az) / (bz - az)];
+        const enters = Math.max(Math.min(u0, u1), Math.min(v0, v1), 0);
+        const leaves = Math.min(Math.max(u0, u1), Math.max(v0, v1), 1);
+        return enters < leaves;
+    });
 }
 /** Where the camera is when the page opens. */
 const opening: Spot = [0, 5.2];
@@ -185,6 +189,32 @@ it('keeps the well a surprise, and shows the stairs from it', () => {
     expect(sees(opening, well)).toBe(false);
     expect(sees([-5, -16], well)).toBe(false);
     expect(sees([-12, -47], [-12, -51.9])).toBe(true);
+});
+
+it('casts shadows on all the ground in sight', () => {
+    // Or they pop up in the distance as you walk
+    const metres = spots.filter((spot) =>
+        spot.every((at) => Math.round(at / STEP) % 10 === 0),
+    );
+    const suns = Object.values(MOODS).map(({ sunAt }) =>
+        new Matrix4()
+            .lookAt(new Vector3(...sunAt), new Vector3(), new Vector3(0, 1, 0))
+            .invert(),
+    );
+    let reach = 0;
+    for (const from of metres) {
+        const [x, z] = shadowCentre(...from);
+        for (const to of metres) {
+            if (!sees(from, to)) continue;
+            for (const sun of suns) {
+                const at = new Vector3(to[0] - x, 0, to[1] - z);
+                at.applyMatrix4(sun);
+                reach = Math.max(reach, Math.abs(at.x), Math.abs(at.y));
+            }
+        }
+    }
+    expect(reach).toBeGreaterThan(20);
+    expect(reach).toBeLessThan(SHADOW);
 });
 
 it('turns pieces with straight sides by whole quarters', () => {

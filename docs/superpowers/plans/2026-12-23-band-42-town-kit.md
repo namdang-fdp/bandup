@@ -18,7 +18,7 @@
 - `spikes/town` chỉ để đọc. Không import, không sửa.
 - Giữ luật của BAND-41: không trạng thái đổi được ở cấp file, không đọc `window` hay `document` lúc nạp module, chỉ `components/scene.tsx` và những gì nó import mới được import `three`, trong `useFrame` lấy `gl` và `camera` từ tham số callback.
 - Trong `kit/` chỉ dùng `world.random`, không dùng `Math.random`.
-- Số từ spec: đoạn rộng 3.6, 3.4, 3.2, ngách 2. Trệt cao 3, mỗi tầng 1.95. Ban công nhô 0.75. Camera chừa 0.15, `near` 0.1. Khu 12 x 12. Bóng phủ ±20, bước 5. Với tới ghế 1, cửa 0.75.
+- Số từ spec: đoạn rộng 3.6, 3.4, 3.2, ngách 2. Trệt cao 3, mỗi tầng 1.95. Ban công nhô 0.75. Camera chừa 0.15, `near` 0.1. Khu 12 x 12. Bóng phủ ±26, bước 5. Với tới ghế 1, cửa 0.75.
 - Mọi chữ nằm dưới khoá `town` trong `messages/`, hai file cùng khoá. Chữ trên biển nằm trong bản đồ.
 - Mỗi commit qua `lint`, `check-types`, `test`. Chạy `prettier` cho file đã sửa.
 
@@ -173,7 +173,7 @@ it('has no two walls inside each other');          // chồng nhau dưới 0.4 m
 it('moves the shadows in steps of five metres');  // (1,1) và (2.4,-2.4) -> [0,0]; (2.6,0) -> [5,0]; (-12,-46) -> [-10,-45]
 ```
 
-- [ ] **Step 2:** Viết code. Đèn đặt ở tâm bóng cộng hướng nắng dài 30, `far` 70, phủ ±20. `target` không nằm trong cảnh nên phải tự gọi `updateMatrixWorld()`. Đặt `shadowMap.needsUpdate` khi tâm đổi hoặc trời đang chuyển. Đổi buổi vẫn chuyển mượt 3 giây như cũ.
+- [ ] **Step 2:** Viết code. Đèn đặt ở tâm bóng cộng hướng nắng dài 30, `far` 70, phủ ±26 (bản đầu ±20, xem spec). `target` không nằm trong cảnh nên phải tự gọi `updateMatrixWorld()`. Đặt `shadowMap.needsUpdate` khi tâm đổi hoặc trời đang chuyển. Đổi buổi vẫn chuyển mượt 3 giây như cũ.
 - [ ] **Step 3:** Sao và mây nằm trong một nhóm bám theo x, z của người chơi. Mây (x, y, z, cỡ): `[-16,15,-32,2.4]`, `[15,18,-34,2.8]`, `[-34,14,8,2.2]`, `[24,17,26,2.4]`.
 - [ ] **Step 4:** Xem bốn buổi ở đầu hẻm, ngã ba, sân giếng. Nhìn dọc đoạn 1 và đoạn 3 lúc trưa và chiều tà, vừa đi vừa nhìn chỗ bóng hiện ra. Thấy chướng thì thử ±26 và ghi số đo cả hai vào spec. Ghi lại nét bóng so với BAND-41, vì độ mịn giảm từ 6 xuống 10 mm mỗi điểm.
 - [ ] **Step 5:** Commit `feat(town): keep sky and shadows around the player (BAND-42)`

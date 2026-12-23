@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { moodAt } from '@/features/town/engine/sky';
+import { moodAt, shadowCentre } from '@/features/town/engine/sky';
 import { useMood } from '@/features/town/hooks/use-mood';
 
 let root: Root;
@@ -60,4 +60,13 @@ it('stops watching the clock once the page is left', () => {
     expect(vi.getTimerCount()).toBe(1);
     act(() => root.unmount());
     expect(vi.getTimerCount()).toBe(0);
+});
+
+it.each([
+    [1, 1, 0, 0],
+    [2.4, 2.4, 0, 0],
+    [2.6, 0, 5, 0],
+    [-12, -46, -10, -45],
+])('at %d, %d the shadows are drawn around %d, %d', (x, z, cx, cz) => {
+    expect(shadowCentre(x, z)).toEqual([cx, cz]);
 });

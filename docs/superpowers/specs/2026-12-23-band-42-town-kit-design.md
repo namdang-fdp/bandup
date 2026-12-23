@@ -115,7 +115,7 @@ Quay camera vuông góc với tường trong hẻm hẹp thì nó vẫn phải l
 ### Vẽ theo khu, trời và bóng đi theo người
 
 - Bản đồ chia ô 12 x 12 m theo vị trí món, khoảng 15 ô. Mỗi ô gộp thành một cụm hình. Three.js tự bỏ qua cụm ngoài tầm nhìn, không viết thêm luật ẩn hiện.
-- Bóng đổ phủ 20 m quanh người chơi (sân thử: 13 m quanh gốc bản đồ). Tâm bóng nhảy theo bước 5 m và chỉ vẽ lại khi nhảy. Ngoài vùng đó không có bóng, nên nhìn dọc đoạn 1 có thể thấy bóng hiện ra ở cách khoảng 17 m. Tôi sẽ nhìn trên hình thật và ghi lại.
+- Bóng đổ phủ 26 m quanh người chơi (sân thử: 13 m quanh gốc bản đồ). Tâm bóng nhảy theo bước 5 m và chỉ vẽ lại khi nhảy. Bản đầu phủ 20 m: lúc chiều tà, mặt tiệm hoa cuối đoạn 1 đổi từ cam sang nâu trong một khung hình khi đi tới. Muốn mọi nền đất trong tầm nhìn đều có bóng thì cần khoảng 25,8 m lúc chiều tà và 23,7 m lúc trưa, nên chọn 26; `alley.test.ts` giữ điều này khi hẻm đổi kích thước. Đổi lại, bản đồ bóng thô đi từ 6 xuống 13 mm mỗi điểm, nhìn gần thấy mép bóng hơi răng cưa.
 - Sao và mây đi theo người chơi. Hiện chúng đứng quanh gốc bản đồ, đi tới sân giếng sẽ thấy lệch. Mây dời ra xa và cao hơn mái nhà.
 
 ### Ngồi và lời nhắc

@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import type { Group, Mesh } from 'three';
 import { buildBody, HIP, SHOULDER } from '../engine/body';
-import { createPlayer, stepPlayer } from '../engine/player';
+import { stepPlayer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
 import type { Place } from '../engine/walk';
@@ -10,8 +10,9 @@ import type { Place } from '../engine/walk';
 export function Player({ town, place }: { town: TownState; place: Place }) {
     const canvas = useThree(({ gl }) => gl.domElement);
     const [body] = useState(buildBody);
-    const [me] = useState(() => createPlayer(place));
-    const [view] = useState(() => createView(me, town.controls.look.zoom));
+    const [view] = useState(() =>
+        createView(town.player, town.controls.look.zoom),
+    );
     const root = useRef<Group>(null);
     const rig = useRef<Group>(null);
     const shadow = useRef<Mesh>(null);
@@ -20,6 +21,7 @@ export function Player({ town, place }: { town: TownState; place: Place }) {
 
     useFrame(({ camera, clock }, elapsed) => {
         if (!root.current || !rig.current || !shadow.current) return;
+        const me = town.player;
         const { look, read } = town.controls;
         const input = read();
         const { stepped, landed } = stepPlayer(
