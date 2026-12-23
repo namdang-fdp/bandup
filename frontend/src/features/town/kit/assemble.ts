@@ -99,12 +99,14 @@ export function toZones(
         zones.set(key, [...(zones.get(key) ?? []), world.finish()]);
     }
     return [...zones.values()].map((pieces) => {
-        const merge = (layer: 'inked' | 'glow' | 'ticks'): BufferGeometry =>
-            join(pieces.map((piece) => piece[layer]));
+        const merge = (
+            layer: 'inked' | 'glow' | 'ticks' | 'pools',
+        ): BufferGeometry => join(pieces.map((piece) => piece[layer]));
         return {
             inked: merge('inked'),
             glow: merge('glow'),
             ticks: merge('ticks'),
+            pools: merge('pools'),
             signs: pieces.flatMap(({ signs }) => signs),
         };
     });

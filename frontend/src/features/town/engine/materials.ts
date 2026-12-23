@@ -21,6 +21,14 @@ export function createMaterials() {
         }),
         /** Paint and pen strokes, which take no shade. */
         flat: new THREE.MeshBasicMaterial({ vertexColors: true }),
+        /** Light on the ground under windows and lamps. */
+        pool: new THREE.MeshBasicMaterial({
+            vertexColors: true,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+            visible: false,
+        }),
         star: new THREE.PointsMaterial({
             color: '#fff4e6',
             size: 3,
@@ -35,13 +43,15 @@ export function createMaterials() {
         ramp,
         /** Moves everything lit by the sky towards `to`; `k` goes from 0 to 1. */
         follow(to: MoodLight, k: number) {
-            const { flat, glow, star } = all;
+            const { flat, glow, pool, star } = all;
             flat.color.lerp(new THREE.Color(to.paint), k);
             glow.emissiveIntensity = THREE.MathUtils.lerp(
                 glow.emissiveIntensity,
                 to.lamp * 0.85,
                 k,
             );
+            pool.opacity = THREE.MathUtils.lerp(pool.opacity, to.lamp * 0.3, k);
+            pool.visible = pool.opacity > 0.01;
             star.opacity = THREE.MathUtils.lerp(star.opacity, to.stars, k);
         },
         dispose() {

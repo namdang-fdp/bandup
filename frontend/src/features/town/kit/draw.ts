@@ -28,6 +28,8 @@ export type House = {
     flower: string;
     /** Which side walls anyone can see: 1 is right. */
     sides?: readonly (-1 | 1)[];
+    /** False for a plain front above the ground floor. */
+    balcony?: boolean;
 };
 
 export type Look = {
@@ -438,6 +440,7 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
         shop,
         flower,
         sides = [-1, 1],
+        balcony: hasBalcony = true,
     }: House) => {
         const fh = 1.95;
         const h = ground + floors * fh;
@@ -447,7 +450,8 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
         shop(w);
         for (let f = 0; f < floors; f++) {
             const y = ground + f * fh;
-            if (f % 2 === 0) balcony(w - 0.25, y + 0.05, 0, trim, flower);
+            if (hasBalcony && f % 2 === 0)
+                balcony(w - 0.25, y + 0.05, 0, trim, flower);
             const n = w > 3.2 ? 2 : 1;
             for (let i = 0; i < n; i++)
                 windowAt(
@@ -464,7 +468,8 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
         for (const s of sides)
             b.at((s * w) / 2, 0, -d / 2, (s * Math.PI) / 2, () => {
                 for (let f = 0; f <= floors; f++) {
-                    const y = 1.1 + f * fh;
+                    // A taller ground floor lifts what is above it.
+                    const y = 1.1 + f * fh + (f && ground - 2.35);
                     windowAt(s * -0.45, y, 0.02, 0.5, 0.62, undefined, f === 1);
                     strokes(
                         6,
@@ -589,6 +594,7 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
         stool,
         table,
         tree,
+        windowAt,
         house,
         shops,
         scooter,

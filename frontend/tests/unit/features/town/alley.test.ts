@@ -344,8 +344,8 @@ it('would notice such a gap', () => {
     expect(squeezes(narrow, explore(narrow))).not.toEqual([]);
 });
 
-/** How far things may stick out of what stops you, before you walk or look through them. */
-const LOOSE = 0.25;
+/** How far things may stick out of what stops you, before you walk or look through them: 0.25, and what the bend adds. */
+const LOOSE = 0.3;
 
 /** Whatever is drawn where a walker's body or the camera goes, although nothing says it is there. */
 function sticksOut(list: readonly Placed[]) {

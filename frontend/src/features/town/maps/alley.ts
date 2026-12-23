@@ -32,23 +32,25 @@ const COVERED = { x0: left - 4.7, z0: -13, z1: -4.6 };
 
 type House = Extract<Placed, { piece: 'house' }>['options'];
 
-/** Houses side by side along x, from z0 down to z1. Their widths are shares of that length. */
+/** Houses side by side along x, from z0 down to z1. Their widths are shares of that length, and each has its own seed. */
 function row(
     x: number,
     z0: number,
     z1: number,
     turn: 1 | 3,
+    seed: number,
     houses: House[],
 ): Placed[] {
     const share = (z0 - z1) / houses.reduce((sum, { w }) => sum + w, 0);
     let z = z0;
-    return houses.map((options) => {
+    return houses.map((options, i) => {
         const w = options.w * share;
         z -= w;
         return {
             piece: 'house',
             at: [x, z + w / 2],
             turn,
+            seed: seed + i,
             options: { ...options, w },
         };
     });
@@ -110,9 +112,9 @@ export const alleyMap: readonly Placed[] = [
     { piece: 'low', at: [0, 2.4], options: { w: WIDTH.first, look: 'rope' } },
 
     // First stretch, left: bánh mì, the covered corner, the café and its yard
-    ...row(left, START, COVERED.z1, 1, [
-        { w: 3.8, floors: 1, wall: C.clay, shop: 'banhMi' },
-        { w: 3.4, floors: 2, wall: C.blush },
+    ...row(left, START, COVERED.z1, 1, 10, [
+        { w: 3.8, floors: 1, wall: C.clay, shop: 'banhMi', sides: [-1] },
+        { w: 3.4, floors: 2, wall: C.blush, front: 'shutter', sides: [1] },
     ]),
     wallAlongX(COVERED.x0, left - 2.4, COVERED.z1),
     wallAlongZ(COVERED.x0, COVERED.z0, COVERED.z1),
@@ -132,6 +134,7 @@ export const alleyMap: readonly Placed[] = [
             d: CAFE.front - bendSouth,
             floors: 1,
             shop: 'cafe',
+            sides: [1],
         },
     },
     { piece: 'trellis', at: [left - 5.6, -16.9], options: { w: 3.4, d: 2.6 } },
@@ -150,20 +153,20 @@ export const alleyMap: readonly Placed[] = [
     { piece: 'table', at: [left - 1.8, -15], turn: 0.1, options: { seats: 2 } },
 
     // First stretch, right: number 24 and the bookshop, a step back
-    ...row(right, START, BOOKS.z1, 3, [
-        { w: 4.2, floors: 2, wall: C.cream },
-        { w: 3.4, floors: 1, wall: C.blush },
-        { w: 3.2, floors: 3, wall: C.butter },
-        { w: 3.4, floors: 2, wall: C.paper },
-        { w: 2.6, floors: 1, wall: C.clay },
+    ...row(right, START, BOOKS.z1, 3, 20, [
+        { w: 4.2, floors: 2, wall: C.cream, front: 'window', sides: [1] },
+        { w: 3.4, floors: 1, wall: C.blush, front: 'doors' },
+        { w: 3.2, floors: 3, wall: C.butter, front: 'grille' },
+        { w: 3.4, floors: 2, wall: C.paper, front: 'shutter' },
+        { w: 2.6, floors: 1, wall: C.clay, front: 'window' },
     ]),
-    ...row(right + BOOKS.back, BOOKS.z1, BOOKS.z0, 3, [
+    ...row(right + BOOKS.back, BOOKS.z1, BOOKS.z0, 3, 30, [
         { w: 4, floors: 1, wall: C.cream, shop: 'books' },
     ]),
-    ...row(right, BOOKS.z0, bendNorth, 3, [
-        { w: 3.2, floors: 2, wall: C.blush },
-        { w: 3.4, floors: 3, wall: C.cream },
-        { w: 3, floors: 1, wall: C.butter },
+    ...row(right, BOOKS.z0, bendNorth, 3, 40, [
+        { w: 3.2, floors: 2, wall: C.blush, front: 'doors' },
+        { w: 3.4, floors: 3, wall: C.cream, front: 'grille' },
+        { w: 3, floors: 1, wall: C.butter, front: 'window' },
     ]),
     {
         piece: 'board',
@@ -187,12 +190,14 @@ export const alleyMap: readonly Placed[] = [
     {
         piece: 'house',
         at: [-3.6, bendNorth],
-        options: { w: 2.8, floors: 1, wall: C.blush },
+        seed: 50,
+        options: { w: 2.8, floors: 1, wall: C.blush, front: 'grille' },
     },
     {
         piece: 'house',
         at: [-6.4, bendNorth],
-        options: { w: 2.8, floors: 2, wall: C.paper },
+        seed: 51,
+        options: { w: 2.8, floors: 2, wall: C.paper, front: 'window' },
     },
     { piece: 'pole', at: [left + 0.3, -24], options: { r: 0.15 } },
     { piece: 'bike', at: [-6.2, bendSouth - 0.4] },
@@ -200,34 +205,55 @@ export const alleyMap: readonly Placed[] = [
         piece: 'house',
         at: [CAFE.x0 - 2.1, bendSouth],
         turn: 2,
-        options: { w: 4.2, floors: 1, wall: C.clay, balcony: false },
+        seed: 52,
+        options: {
+            w: 4.2,
+            floors: 1,
+            wall: C.clay,
+            balcony: false,
+            front: 'shutter',
+        },
     },
 
     // Last stretch: a mossy wall, and a house with a radio in the window
     wallAlongZ(lastWest - 0.15, YARD.z1 - 0.15, bendSouth, { color: C.leaf }),
-    ...row(lastEast, bendNorth, YARD.z1, 3, [
-        { w: 3.6, floors: 2, wall: C.cream },
-        { w: 3.5, floors: 1, wall: C.butter },
-        { w: 3.5, floors: 2, wall: C.blush },
-        { w: 3.6, floors: 1, wall: C.paper },
+    ...row(lastEast, bendNorth, YARD.z1, 3, 60, [
+        { w: 3.6, floors: 2, wall: C.cream, front: 'doors', sides: [1] },
+        { w: 3.5, floors: 1, wall: C.butter, front: 'radio' },
+        { w: 3.5, floors: 2, wall: C.blush, front: 'grille' },
+        { w: 3.6, floors: 1, wall: C.paper, front: 'doors' },
     ]),
 
     // The well, and the locked way up
     wallAlongX(YARD.x0, lastWest - 0.3, YARD.z1),
     wallAlongX(lastEast + 2.6, YARD.x1, YARD.z1),
-    ...row(YARD.x0, YARD.z1, YARD.z0, 1, [
-        { w: 5, floors: 1, wall: C.butter },
-        { w: 5, floors: 2, wall: C.cream },
+    ...row(YARD.x0, YARD.z1, YARD.z0, 1, 70, [
+        { w: 5, floors: 1, wall: C.butter, front: 'window' },
+        { w: 5, floors: 2, wall: C.cream, front: 'doors' },
     ]),
     {
         piece: 'house',
         at: [LAST - 3.2, YARD.z0],
-        options: { w: 3.8, floors: 2, wall: C.blush },
+        seed: 80,
+        options: {
+            w: 3.8,
+            floors: 2,
+            wall: C.blush,
+            front: 'window',
+            sides: [1],
+        },
     },
     {
         piece: 'house',
         at: [LAST + 3.2, YARD.z0],
-        options: { w: 3.8, floors: 1, wall: C.paper },
+        seed: 81,
+        options: {
+            w: 3.8,
+            floors: 1,
+            wall: C.paper,
+            front: 'shutter',
+            sides: [-1],
+        },
     },
     { piece: 'gate', at: [LAST, YARD.z0 - 0.1], options: { w: 2.6 } },
     {
@@ -235,11 +261,11 @@ export const alleyMap: readonly Placed[] = [
         at: [LAST, YARD.z0 - 0.5],
         options: { w: 2.6, steps: 14 },
     },
-    ...row(YARD.x1, YARD.z1, nookSouth, 3, [
-        { w: 5.2, floors: 2, wall: C.cream },
+    ...row(YARD.x1, YARD.z1, nookSouth, 3, 82, [
+        { w: 5.2, floors: 2, wall: C.cream, front: 'doors', sides: [-1] },
     ]),
-    ...row(YARD.x1, nookNorth, YARD.z0, 3, [
-        { w: 2.8, floors: 1, wall: C.clay },
+    ...row(YARD.x1, nookNorth, YARD.z0, 3, 83, [
+        { w: 2.8, floors: 1, wall: C.clay, front: 'shutter', sides: [1] },
     ]),
     { piece: 'well', at: [LAST - 2.3, -46.2], options: { r: 0.75 } },
     { piece: 'tree', at: [LAST + 3, -50], options: { r: 0.3 } },
@@ -256,7 +282,8 @@ export const alleyMap: readonly Placed[] = [
         piece: 'house',
         at: [4, NOOK],
         turn: 3,
-        options: { w: 4.2, floors: 1, wall: C.butter },
+        seed: 84,
+        options: { w: 4.2, floors: 1, wall: C.butter, front: 'window' },
     },
     ...[-5, -3.6, -2.2].map((x): Placed => ({
         piece: 'laundry',
