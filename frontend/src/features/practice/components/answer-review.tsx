@@ -207,7 +207,8 @@ function Verdict({ right, children }: { right: boolean; children: ReactNode }) {
         <span
             className={cn(
                 'flex shrink-0 items-center gap-1 text-sm font-extrabold',
-                right ? 'text-success' : 'text-destructive',
+                // Red letters are too faint on the red tint behind them.
+                right ? 'text-success' : '[&>svg]:text-destructive',
             )}
         >
             <Icon aria-hidden="true" className="size-4" strokeWidth={3} />

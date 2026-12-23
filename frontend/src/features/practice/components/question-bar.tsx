@@ -24,7 +24,7 @@ export const lookStyles: Record<Look, string> = {
     blank: 'bg-card',
     ungraded: 'border-transparent bg-muted text-muted-foreground',
     right: 'border-transparent bg-success-soft text-success',
-    wrong: 'border-destructive bg-destructive-soft text-destructive line-through decoration-2',
+    wrong: 'border-destructive bg-destructive-soft line-through decoration-destructive decoration-2',
     partly: 'border-dashed border-warning bg-warning-soft text-warning',
 };
 

@@ -256,7 +256,7 @@ const keep = (section: Section, wanted: (id: string) => boolean): Section => ({
 const badges: Record<Exclude<Mark, 'ungraded'>, string> = {
     right: 'bg-success-soft text-success',
     partly: 'bg-warning-soft text-warning',
-    wrong: 'bg-destructive-soft text-destructive',
+    wrong: 'bg-destructive-soft text-foreground',
     blank: 'bg-muted text-muted-foreground',
 };
 

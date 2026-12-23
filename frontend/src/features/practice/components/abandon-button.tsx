@@ -51,9 +51,7 @@ export function AbandonButton({
             }}
         >
             <AlertDialogTrigger asChild>
-                <Button variant="ghost" className="text-brand-text">
-                    {t('open')}
-                </Button>
+                <Button variant="ghost">{t('open')}</Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
