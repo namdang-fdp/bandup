@@ -22,8 +22,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 /**
- * One answer and how it was given. Never changed. Answers of one request share {@code reviewedAt};
- * the id keeps their order.
+ * One answer and how it was given. Never changed. The id keeps the order in which answers were
+ * counted; {@code reviewedAt} is when the learner gave them.
  */
 @Entity
 @Table(schema = "vocabulary", name = "review_log")

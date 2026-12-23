@@ -6279,6 +6279,11 @@
             "type" : "string",
             "enum" : [ "FLASHCARD", "CHOICE", "TYPING" ]
           },
+          "answeredAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the answer was given; now if missing. Moved between the creation of the card and now, so a wrong clock never loses an answer"
+          },
           "confusedItemId" : {
             "type" : "string",
             "format" : "uuid",

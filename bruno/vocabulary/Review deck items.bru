@@ -17,9 +17,9 @@ headers {
 }
 
 body:json {
-  {"reviews":[{"itemId":"{{itemId}}","direction":"VI_EN","activity":"TYPING","rating":"AGAIN","typedAnswer":"tak up","durationMs":4200},{"itemId":"{{itemId}}","direction":"EN_VI","activity":"FLASHCARD","rating":"GOOD"}]}
+  {"reviews":[{"itemId":"{{itemId}}","direction":"VI_EN","activity":"TYPING","rating":"AGAIN","typedAnswer":"tak up","durationMs":4200,"answeredAt":"2026-12-24T08:00:00Z"},{"itemId":"{{itemId}}","direction":"EN_VI","activity":"FLASHCARD","rating":"GOOD"}]}
 }
 
 docs {
-  Needs a session. AGAIN is a wrong answer; HARD, GOOD and EASY are right ones. typedAnswer goes with TYPING, confusedItemId with a wrong CHOICE. Collect answers and send them together.
+  Needs a session. AGAIN is a wrong answer; HARD, GOOD and EASY are right ones. typedAnswer goes with TYPING, confusedItemId with a wrong CHOICE. Collect answers and send them together, each with its own answeredAt.
 }

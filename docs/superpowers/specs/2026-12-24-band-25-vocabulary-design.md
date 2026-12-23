@@ -100,11 +100,12 @@ Mọi route cần đăng nhập. Ghi dữ liệu cần `Origin` và `X-XSRF-TOKE
 | `POST /decks/{deckId}/reviews` | Ghi một hoặc nhiều lần trả lời, theo thứ tự gửi. Trả các thẻ vừa ôn kèm kết quả mới |
 
 - Một thẻ là `{term, meaningVi, partOfSpeech, ipa, exampleEn, exampleVi, collocations}`. Chỉ hai trường đầu bắt buộc. Mặt trước cũ (`front`) thành `term`, mặt sau (`back`) thành `meaningVi`. Mặt sau là định nghĩa tiếng Anh cũng nhận. Sửa thẻ là thay cả thẻ: trường không gửi thì thành trống.
-- Một lần trả lời là `{itemId, direction, activity, rating, typedAnswer, confusedItemId, durationMs}`. Bốn trường đầu bắt buộc.
+- Một lần trả lời là `{itemId, direction, activity, rating, typedAnswer, confusedItemId, durationMs, answeredAt}`. Bốn trường đầu bắt buộc.
   - `activity` là cách trả lời: `FLASHCARD` lật thẻ rồi tự chấm, `CHOICE` trắc nghiệm, `TYPING` gõ ra. Trò chơi mới thêm giá trị mới. Cả ba cách đổi kết quả ôn như nhau.
   - `typedAnswer` là chữ đã gõ, đúng hay sai đều lưu, chỉ đi với `TYPING`.
   - `confusedItemId` là thẻ bị chọn nhầm, phải nằm trong cùng bộ, chỉ đi với `CHOICE` trả lời sai.
   - `durationMs` là thời gian trả lời.
+  - `answeredAt` là giờ trả lời, không gửi thì lấy giờ server nhận. Màn hình gửi theo lô nên giờ nhận có thể lệch sang ngày khác, làm sai chuỗi ngày học về sau. Đồng hồ máy người học có thể sai: giờ ở tương lai thành giờ nhận, giờ trước khi có thẻ thành giờ thêm thẻ, không lần trả lời nào bị từ chối vì giờ. (Thêm sau khi review code, owner duyệt 24/12/2026.)
 - `direction` là `EN_VI` hoặc `VI_EN`. `rating` dùng bốn mức có sẵn trong database: `AGAIN` là sai, `HARD`, `GOOD`, `EASY` là đúng. Màn hình trắc nghiệm chỉ gửi `AGAIN` hoặc `GOOD`.
 - Server tin kết quả trình duyệt gửi lên, vì người học thấy sẵn cả hai mặt thẻ và kết quả chỉ ảnh hưởng chính họ.
 - Một lô sai một mục thì cả lô không ghi gì.
@@ -195,9 +196,9 @@ Số bảng vẫn là 67 (BAND-23 thêm ba bảng của billing). Mọi thẻ t�
 | Nhập CSV/XLSX, "biến ý thành câu" | E1 |
 | Màn hình flashcard: danh sách, tạo và sửa bộ, lật thẻ, học, kiểm tra | Đề xuất task mới, sau BAND-49 (Q3) |
 | Bộ thẻ công khai | Đề xuất task mới nếu owner muốn (Q2) |
-| Phát event cho chuỗi ngày học | BAND-27, khi có nơi nghe. `review_log` đủ để tính bù |
+| Phát event cho chuỗi ngày học | BAND-27, khi có nơi nghe. `review_log` tính bù được, trừ những ngày chỉ ôn thẻ hoặc bộ đã xoá (Q4) |
 
-**Ghi cho task màn hình.** Design FlashcardIelts có tab "Cộng đồng", nhãn "IELTS" và lời giới thiệu Kho từ có lặp lại ngắt quãng. Những thứ đó chưa có dữ liệu nên không hiện. Phiên âm ở FlashcardLearn chỉ hiện khi thẻ có. Xoá bộ và xoá thẻ cần hỏi lại vì không khôi phục được. Kết quả ôn nên gom lại gửi theo lô: gửi từng câu một mà trả lời nhanh hơn 60 câu mỗi phút sẽ bị 429. Trang quyền riêng tư (BAND-51) nên kể thêm bộ thẻ, lịch sử ôn và chữ người học gõ khi ôn.
+**Ghi cho task màn hình.** Design FlashcardIelts có tab "Cộng đồng", nhãn "IELTS" và lời giới thiệu Kho từ có lặp lại ngắt quãng. Những thứ đó chưa có dữ liệu nên không hiện. Phiên âm ở FlashcardLearn chỉ hiện khi thẻ có. Xoá bộ và xoá thẻ cần hỏi lại vì không khôi phục được. Kết quả ôn nên gom lại gửi theo lô, mỗi câu kèm `answeredAt`: gửi từng câu một mà trả lời nhanh hơn 60 câu mỗi phút sẽ bị 429. Trang quyền riêng tư (BAND-51) nên kể thêm bộ thẻ, lịch sử ôn và chữ người học gõ khi ôn.
 
 ## Nghiệm thu
 

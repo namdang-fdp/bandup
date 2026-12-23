@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -132,6 +134,34 @@ class ReviewTest extends DeckApiTestBase {
         assertThat(jdbc.queryForList(LOG))
                 .hasSize(3)
                 .allSatisfy(row -> assertThat(row.get("confused_item_id")).isNull());
+    }
+
+    /** Screens collect answers, so a batch may arrive long after they were given. */
+    @Test
+    void keepsWhenEachAnswerWasGiven() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        String item = item(deck, 0);
+        jdbc.update("UPDATE vocabulary.vocab_item SET created_at = now() - interval '2 days'");
+        var added =
+                jdbc.queryForObject("SELECT created_at FROM vocabulary.vocab_item", Instant.class);
+        var yesterday = Instant.now().minus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MICROS);
+        var sent = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        var reply =
+                reviewed(
+                        deck,
+                        answer(item, "EN_VI", "GOOD").put("answeredAt", yesterday.toString()),
+                        answer(item, "VI_EN", "GOOD").put("answeredAt", "2001-01-01T00:00:00Z"),
+                        answer(item, "VI_EN", "GOOD").put("answeredAt", "2999-01-01T00:00:00Z"),
+                        answer(item, "VI_EN", "GOOD"));
+
+        var times =
+                jdbc.queryForList(
+                        "SELECT reviewed_at FROM vocabulary.review_log ORDER BY id", Instant.class);
+        assertThat(times.subList(0, 2)).containsExactly(yesterday, added);
+        assertThat(times.subList(2, 4))
+                .allSatisfy(time -> assertThat(time).isBetween(sent, Instant.now()));
+        assertThat(Instant.parse(reply.at("/0/reviews/0/lastReviewedAt").asString()))
+                .isEqualTo(yesterday);
     }
 
     @Test

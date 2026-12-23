@@ -15,7 +15,7 @@
 ## Global Constraints
 
 - Theo [backend/AGENTS.md](../../../backend/AGENTS.md): JPA, không native query, controller chỉ gọi service, có `@PreAuthorize("isAuthenticated()")` ở lớp. Lấy `AttemptController` và `AttemptServiceImpl` làm mẫu.
-- Không sửa V1. Số bảng giữ 64. SQL nhiều dòng, từ khoá viết hoa.
+- Không sửa V1. Số bảng giữ nguyên (67 sau BAND-23). SQL nhiều dòng, từ khoá viết hoa.
 - Giới hạn: 100 bộ mỗi người, 500 thẻ mỗi bộ, `title` 200, `description` 1.000, `term` 200, `meaningVi` 1.000, `partOfSpeech` 50, `ipa` 200, `exampleEn` và `exampleVi` 1.000, `typedAnswer` 200 ký tự, `collocations` 20 cụm mỗi cụm 200 ký tự, 100 lần trả lời mỗi request, `RateLimit("vocabulary-write", 60, 2000)`.
 - Bộ của người khác trả 404 giống hệt ID lạ. Repository luôn tìm theo `ownerId`.
 - Không trả `visibility`, `dueAt`, `stability`, `difficulty`. Không log nội dung thẻ và chữ người học gõ.
@@ -149,7 +149,7 @@ CREATE INDEX ix_review_log_confused_item_id ON vocabulary.review_log (confused_i
   - `ReviewActivity {FLASHCARD, CHOICE, TYPING}`, `ReviewDirection {EN_VI, VI_EN}`, `ReviewRating {AGAIN, HARD, GOOD, EASY}`, `ReviewStatus {NEW, LEARNING, REVIEW, RELEARNING}`
   - `VocabItem.states`: `@OneToMany(mappedBy = "item", cascade = PERSIST)`. Thẻ mới luôn có hai `ReviewState` ở `NEW`, một cho mỗi chiều
   - `ReviewPolicy.next(ReviewStatus current, ReviewRating rating): ReviewStatus`, hàm tĩnh. Không bao giờ trả `NEW`
-  - `ReviewItemsRequest(List<Review> reviews)`: 1–100 mục, `Review(UUID itemId, ReviewDirection direction, ReviewActivity activity, ReviewRating rating, String typedAnswer, UUID confusedItemId, Integer durationMs)`. Bốn trường đầu bắt buộc. `typedAnswer` chỉ đi với `TYPING`, `confusedItemId` chỉ đi với `CHOICE` và `AGAIN` và khác `itemId`, `durationMs` không âm
+  - `ReviewItemsRequest(List<Review> reviews)`: 1–100 mục, `Review(UUID itemId, ReviewDirection direction, ReviewActivity activity, ReviewRating rating, String typedAnswer, UUID confusedItemId, Integer durationMs, Instant answeredAt)`. Bốn trường đầu bắt buộc. `answeredAt` thêm sau review, xem spec. `typedAnswer` chỉ đi với `TYPING`, `confusedItemId` chỉ đi với `CHOICE` và `AGAIN` và khác `itemId`, `durationMs` không âm
   - `DeckService`: `List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request)`, mỗi thẻ vừa ôn xuất hiện một lần, theo thứ tự trong bộ
   - `VocabItemResponse` thêm `List<Progress> reviews`, `Progress(ReviewDirection direction, ReviewStatus state, int reps, int lapses, Instant lastReviewedAt)`. Luôn có hai phần tử, `EN_VI` trước `VI_EN`. `lastReviewedAt` null khi chưa ôn
   - `DeckSummaryResponse` thêm `long knownCount`

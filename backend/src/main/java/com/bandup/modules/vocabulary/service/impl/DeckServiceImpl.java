@@ -158,8 +158,10 @@ public class DeckServiceImpl implements DeckService {
         var byId = found.stream().collect(Collectors.toMap(VocabItem::getId, Function.identity()));
         var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         for (var review : request.reviews()) {
-            var state = byId.get(review.itemId()).state(review.direction());
-            state.moveTo(ReviewPolicy.next(state.getState(), review.rating()), now);
+            var item = byId.get(review.itemId());
+            var state = item.state(review.direction());
+            var answeredAt = answeredAt(review, item, now);
+            state.moveTo(ReviewPolicy.next(state.getState(), review.rating()), answeredAt);
             var log = new ReviewLog();
             log.setReviewState(state);
             log.setActivity(review.activity());
@@ -167,7 +169,7 @@ public class DeckServiceImpl implements DeckService {
             log.setTypedAnswer(review.typedAnswer());
             log.setConfusedItemId(review.confusedItemId());
             log.setDurationMs(review.durationMs());
-            log.setReviewedAt(now);
+            log.setReviewedAt(answeredAt);
             logs.save(log);
         }
         return found.stream()
@@ -184,6 +186,16 @@ public class DeckServiceImpl implements DeckService {
                 || review.activity() == ReviewActivity.CHOICE
                         && review.rating() == ReviewRating.AGAIN
                         && !review.confusedItemId().equals(review.itemId());
+    }
+
+    /** The learner's clock may be wrong: an answer lies between adding the card and now. */
+    private static Instant answeredAt(
+            ReviewItemsRequest.Review review, VocabItem item, Instant now) {
+        var at = review.answeredAt();
+        if (at == null || at.isAfter(now)) return now;
+        return at.isBefore(item.getCreatedAt())
+                ? item.getCreatedAt()
+                : at.truncatedTo(ChronoUnit.MICROS);
     }
 
     private VocabItem item(UUID actorId, UUID deckId, UUID itemId) {

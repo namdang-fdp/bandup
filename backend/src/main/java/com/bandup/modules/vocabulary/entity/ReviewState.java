@@ -52,11 +52,11 @@ public class ReviewState extends BaseEntity {
         this.dueAt = Instant.now();
     }
 
-    public void moveTo(ReviewStatus next, Instant now) {
+    public void moveTo(ReviewStatus next, Instant answeredAt) {
         if (state == ReviewStatus.REVIEW && next == ReviewStatus.RELEARNING) lapses++;
         reps++;
         state = next;
-        lastReviewedAt = now;
-        dueAt = now;
+        lastReviewedAt = answeredAt;
+        dueAt = answeredAt;
     }
 }

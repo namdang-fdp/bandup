@@ -11,6 +11,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -33,5 +34,9 @@ public record ReviewItemsRequest(@NotEmpty @Size(max = 100) List<@NotNull @Valid
                             description =
                                     "The card of this deck that was picked instead; only for a wrong CHOICE")
                     UUID confusedItemId,
-            @PositiveOrZero @Schema(description = "Time the answer took") Integer durationMs) {}
+            @PositiveOrZero @Schema(description = "Time the answer took") Integer durationMs,
+            @Schema(
+                            description =
+                                    "When the answer was given; now if missing. Moved between the creation of the card and now, so a wrong clock never loses an answer")
+                    Instant answeredAt) {}
 }

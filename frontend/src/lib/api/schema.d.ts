@@ -1618,6 +1618,11 @@ export interface components {
             /** @enum {string} */
             activity: "FLASHCARD" | "CHOICE" | "TYPING";
             /**
+             * Format: date-time
+             * @description When the answer was given; now if missing. Moved between the creation of the card and now, so a wrong clock never loses an answer
+             */
+            answeredAt?: string;
+            /**
              * Format: uuid
              * @description The card of this deck that was picked instead; only for a wrong CHOICE
              */
