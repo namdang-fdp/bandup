@@ -21,8 +21,19 @@ async def check(
     ledger: Ledger, threshold: Decimal, send: Callable[[str], Awaitable[None]], now: datetime
 ) -> None:
     """Months are UTC. Calls of unknown cost count at their maximum."""
-    start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    end = (start + timedelta(days=32)).replace(day=1)
+    # The month of a day ago too, or the last hour of a month would never be checked.
+    for month in sorted({_month(now - timedelta(days=1)), _month(now)}):
+        await _check_month(ledger, threshold, send, month)
+
+
+def _month(moment: datetime) -> datetime:
+    return moment.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+
+async def _check_month(
+    ledger: Ledger, threshold: Decimal, send: Callable[[str], Awaitable[None]], start: datetime
+) -> None:
+    end = _month(start + timedelta(days=32))
     total = sum((row.cost for row in await ledger.totals(start, end)), Decimal(0))
     if total < threshold or await ledger.alert_sent(start.date(), threshold):
         return

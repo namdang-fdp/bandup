@@ -84,6 +84,14 @@ async def test_only_this_month_counts(ledger: Ledger, engine: AsyncEngine) -> No
     assert len(inbox.messages) == 1
 
 
+async def test_the_last_hour_of_a_month_is_not_lost(ledger: Ledger, engine: AsyncEngine) -> None:
+    inbox = Inbox()
+    await spend(engine, "6", datetime(2026, 12, 31, 23, 50, tzinfo=UTC))
+    await check(ledger, FIVE, inbox.send, datetime(2027, 1, 1, 0, 30, tzinfo=UTC))
+    [message] = inbox.messages
+    assert "2026-12" in message
+
+
 async def test_the_webhook_message() -> None:
     bodies = []
 
