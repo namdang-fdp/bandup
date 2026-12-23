@@ -46,8 +46,16 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
     const { inked: b, glow, ticks: t, random: rnd, sign } = world;
     const leaves = (r: number) =>
         fewFacets ? { facets: r > 0.5 ? 3 : 1 } : {};
-    const pick = <T>(list: T[]) => list[Math.floor(rnd(0, list.length))];
+    const pick = <T>(list: readonly T[]) =>
+        list[Math.floor(rnd(0, list.length))];
 
+    /** Light on the ground: `w` to each side of `x`, `reach` before and behind `z`. */
+    const shine = (x: number, y: number, z: number, w: number, reach: number) =>
+        world.pools.add(new THREE.CircleGeometry(1, 32), C.glassLit, {
+            pos: [x, y, z],
+            rot: [-Math.PI / 2, 0, 0],
+            scale: [w, reach, 1],
+        });
     const strokes = (
         n: number,
         x0: number,
@@ -589,6 +597,8 @@ export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
     };
 
     return {
+        pick,
+        shine,
         strokes,
         plant,
         stool,

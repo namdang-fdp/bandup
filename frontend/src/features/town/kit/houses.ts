@@ -1,8 +1,8 @@
-import { CircleGeometry, SphereGeometry } from 'three';
+import { SphereGeometry } from 'three';
 import { newId } from '../engine/batch';
 import type { Box, Use } from '../engine/walk';
 import type { World } from '../engine/world';
-import { C, createDraw } from './draw';
+import { C, createDraw, type Look } from './draw';
 import type { Part } from '.';
 
 /** High enough for the camera behind a walker to pass under a balcony. */
@@ -10,10 +10,12 @@ const GROUND = 3;
 const FLOOR = 1.95;
 const ROOF = 0.6;
 const BALCONY = 0.75;
+/** How this street draws what it shares with the hill. */
+export const LOOK: Look = { ground: GROUND, boards: 'wall', fewFacets: true };
 
 type Shop = 'banhMi' | 'books' | 'cafe' | 'florist';
-/** Light on the ground: how far out its middle is, how far it reaches from there, how high the ground is. */
-type Light = readonly [z: number, reach: number, y: number];
+/** Light on the ground: how high that is, how far out its middle is, how far it reaches from there. */
+type Light = readonly [y: number, z: number, reach: number];
 
 /** What a shop this wide puts in your way, who has a spot there, and where its light falls. */
 const shops: Record<
@@ -23,7 +25,7 @@ const shops: Record<
     banhMi: (w) => ({
         goods: [[w * -0.23, w * 0.43, 0, 0.91, 0.9]],
         uses: [{ kind: 'stand', name: 'coBa', x: -w * 0.36, z: 0.85, face: 0 }],
-        lights: [[1, 1.1, 0.02]],
+        lights: [[0.02, 1, 1.1]],
     }),
     books: (w) => ({
         goods: [[w * 0.02 - 0.39, w * 0.33 + 0.39, 0, 1.1, 0.6]],
@@ -32,8 +34,8 @@ const shops: Record<
         ],
         // On its own step, then on over the road
         lights: [
-            [0.5, 0.5, 0.15],
-            [1, 1.1, 0.02],
+            [0.15, 0.5, 0.5],
+            [0.02, 1, 1.1],
         ],
     }),
     cafe: (w) => ({
@@ -41,11 +43,11 @@ const shops: Record<
         uses: [
             { kind: 'door', to: 'cafe', x: w * 0.28, z: 0.45, face: Math.PI },
         ],
-        lights: [[1.1, 1.1, 0.15]],
+        lights: [[0.15, 1.1, 1.1]],
     }),
     florist: (w) => ({
         goods: [[w * -0.4, w * 0.4, 0, 0.95, 0.9]],
-        lights: [[1.2, 1.1, 0.02]],
+        lights: [[0.02, 1.2, 1.1]],
     }),
 };
 
@@ -164,20 +166,9 @@ export function house({
     const { goods = [], uses, lights = [] } = shop ? shops[shop](w) : {};
     return {
         draw(world) {
-            const { inked, glow, pools, random } = world;
-            const draw = createDraw(world, {
-                ground: GROUND,
-                boards: 'wall',
-                fewFacets: true,
-            });
-            const pick = <T>(list: readonly T[]) =>
-                list[Math.floor(random(0, list.length))];
-            const shine = (x: number, w: number, [z, reach, y]: Light) =>
-                pools.add(new CircleGeometry(1, 32), C.glassLit, {
-                    pos: [x, y, z],
-                    rot: [-Math.PI / 2, 0, 0],
-                    scale: [w, reach, 1],
-                });
+            const { inked, glow } = world;
+            const draw = createDraw(world, LOOK);
+            const { pick, shine } = draw;
             const trim = pick([C.teal, C.pink, C.blue, C.leafDark, C.wood]);
             draw.house({
                 w,
@@ -194,14 +185,14 @@ export function house({
                     ? draw.shops[shop]
                     : () => drawFront(front, w, { wall, trim }, world, draw),
             });
-            for (const light of lights) shine(0, w * 0.5, light);
+            for (const [y, z, reach] of lights) shine(0, y, z, w * 0.5, reach);
             if (shop) return;
             const lamp = w * 0.44;
             inked.box(0.05, 0.05, 0.2, C.ink, lamp, 1.94, 0.1);
             glow.add(new SphereGeometry(0.09, 10, 8), C.glassLit, {
                 pos: [lamp, 1.86, 0.18],
             });
-            shine(lamp, 1.1, [0.7, 0.9, 0.02]);
+            shine(lamp, 0.02, 0.7, 1.1, 0.9);
         },
         boxes: [
             [-w / 2, w / 2, -d, 0, eaves + ROOF],
