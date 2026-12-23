@@ -30,6 +30,11 @@ public class Subscription extends BaseEntity {
     @JoinColumn(name = "plan_id")
     private Plan plan;
 
+    /** The latest payment; earlier ones only show in the orders. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "payment_order_id")
+    private PaymentOrder paymentOrder;
+
     @Enumerated(EnumType.STRING)
     private SubscriptionStatus status = SubscriptionStatus.ACTIVE;
 

@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntFunction;
 
 /** One application and one database for all billing tests; every test starts without customers. */
@@ -109,6 +110,29 @@ abstract class BillingTestBase {
                         + ", now(), now() FROM billing.plan WHERE code = ?",
                 user,
                 plan);
+    }
+
+    /** An order for one month at today's price, created now and valid for 15 minutes. */
+    UUID order(UUID user, String plan, String status) {
+        var id = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO billing.payment_order (id, user_id, plan_id, provider, order_code, amount_vnd, status, expires_at, created_at, updated_at)"
+                        + " SELECT ?, ?, id, 'PAYOS', ?, price_vnd, ?, now() + interval '15 minutes', now(), now() FROM billing.plan WHERE code = ?",
+                id,
+                user,
+                ThreadLocalRandom.current().nextLong(1L << 53),
+                status,
+                plan);
+        return id;
+    }
+
+    void use(UUID user, String feature, int times) {
+        jdbc.update(
+                "INSERT INTO billing.feature_usage (id, user_id, feature_code, period_start, used_count, updated_at)"
+                        + " SELECT gen_random_uuid(), user_id, ?, starts_at, ?, now() FROM billing.subscription WHERE user_id = ? AND status = 'ACTIVE'",
+                feature,
+                times,
+                user);
     }
 
     /** What the free allowance needs besides the free plan. */
