@@ -181,6 +181,9 @@ export const alleyMap: readonly Placed[] = [
         options: { text: '24', w: 0.4, y: 2.2 },
     },
 
+    // Between the bookshop and the flowers, six squares to jump on
+    { piece: 'hopscotch', at: [0, -19.4] },
+
     // The bend: flowers at the end of the view, then the back of the café
     {
         piece: 'house',

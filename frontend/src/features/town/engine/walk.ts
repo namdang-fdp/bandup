@@ -17,6 +17,8 @@ export type Use = { x: number; z: number; face: number } & (
     | { kind: 'door'; to: 'cafe' }
     /** Kept free for a neighbour. */
     | { kind: 'stand'; name: 'maggie' | 'coBa' }
+    /** A square on the ground that plays `note` when stepped on. */
+    | { kind: 'tile'; note: number }
 );
 
 /** What a map says about its ground, in metres. */
@@ -81,6 +83,16 @@ export function nearby({ uses }: Place, x: number, z: number) {
             .filter((use) => use.kind === kind && away(use) <= reach)
             .sort((a, b) => away(a) - away(b))[0];
     return nearest('door', 0.75) ?? nearest('seat', 1);
+}
+
+/** The square underfoot, by its note. */
+export function tileAt({ uses }: Place, x: number, z: number) {
+    for (const use of uses)
+        if (
+            use.kind === 'tile' &&
+            Math.max(Math.abs(use.x - x), Math.abs(use.z - z)) < 0.31
+        )
+            return use.note;
 }
 
 /** How far the camera can go from here before it touches a house. */

@@ -258,6 +258,16 @@ it('joins floors of one height without a line of ink between them', () => {
     expect(ids.size).toBe(2);
 });
 
+it('numbers the hopscotch in walking order', () => {
+    const { uses } = place({ piece: 'hopscotch', at: [0, 0] });
+    expect(uses.map((use) => use.kind === 'tile' && use.note)).toEqual([
+        0, 1, 2, 3, 4, 5,
+    ]);
+    const ahead = uses.map(({ z }) => -z);
+    expect(ahead).toEqual([...ahead].sort((a, b) => a - b));
+    expect(new Set(ahead).size).toBe(6);
+});
+
 it('names shops on a board and gives the café its door', () => {
     const cafe: Placed = {
         piece: 'house',

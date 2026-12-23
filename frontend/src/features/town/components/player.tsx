@@ -32,7 +32,7 @@ export function Player({ town, place, onOffer }: PlayerProps) {
         const me = town.player;
         const { look, read } = town.controls;
         const input = read();
-        const { stepped, landed, offer } = stepPlayer(
+        const { stepped, landed, offer, tile } = stepPlayer(
             me,
             input,
             look.yaw,
@@ -43,6 +43,7 @@ export function Player({ town, place, onOffer }: PlayerProps) {
             const onPavement = place.groundAt(me.x, me.z) > 0;
             town.sound.footstep(onPavement, input.run || landed);
         }
+        if (tile !== undefined) town.sound.note(tile);
         if (offer !== offered.current) {
             offered.current = offer;
             onOffer(offer);

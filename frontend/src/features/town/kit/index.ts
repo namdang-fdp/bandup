@@ -2,6 +2,7 @@ import type { Box, Circle, Use } from '../engine/walk';
 import type { World } from '../engine/world';
 import {
     basket,
+    hopscotch,
     lamp,
     lights,
     menu,
@@ -40,6 +41,7 @@ export const kit = {
     board,
     floor,
     gate,
+    hopscotch,
     house,
     lamp,
     laundry,

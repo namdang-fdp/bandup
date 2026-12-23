@@ -83,6 +83,7 @@ afterEach(() => {
 
 it('stays silent until the first gesture', () => {
     sound.footstep(true, false);
+    sound.note(0);
     sound.setNight(true);
     sound.stop();
     expect(Context.all).toHaveLength(0);
@@ -95,6 +96,18 @@ it('makes a sound for a footstep', () => {
     const before = context.nodes.length;
     sound.footstep(true, false);
     expect(context.nodes.length).toBeGreaterThan(before);
+});
+
+it('climbs with every square of the hopscotch', () => {
+    sound.start();
+    const [context] = Context.all;
+    const heard = [0, 1, 2, 3, 4, 5].map((i) => {
+        const before = context.nodes.length;
+        sound.note(i);
+        return context.nodes[before].frequency.value;
+    });
+    expect(heard).toEqual([...heard].sort((a, b) => a - b));
+    expect(new Set(heard).size).toBe(6);
 });
 
 it('has birds by day and crickets by night', () => {

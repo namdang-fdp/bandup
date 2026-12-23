@@ -1,5 +1,5 @@
 import { ConeGeometry, TorusGeometry } from 'three';
-import type { Circle } from '../engine/walk';
+import type { Circle, Use } from '../engine/walk';
 import { C, createDraw } from './draw';
 import { LOOK } from './houses';
 import type { Part } from '.';
@@ -49,6 +49,30 @@ export function menu({ text }: { text: string }): Part {
             });
         },
         circles: [[0, 0, 0.3]],
+    };
+}
+
+const SQUARE = 0.62;
+
+/** Six squares chalked on the road. The first is where it stands, the last furthest from its front. */
+export function hopscotch(): Part {
+    const squares = [0, 1, 2, 3, 4, 5].map((note): Use => ({
+        kind: 'tile',
+        note,
+        x: note % 2 ? 0.05 : -0.05,
+        z: -note * SQUARE,
+        face: Math.PI,
+    }));
+    return {
+        draw({ sign }) {
+            squares.forEach(({ x, z }, i) =>
+                sign(String(i + 1), 0.56, 0.56, x, 0.02, z, {
+                    rot: [-Math.PI / 2, 0, 0],
+                    background: i === 5 ? C.sun : i % 2 ? C.blush : C.paper,
+                }),
+            );
+        },
+        uses: squares,
     };
 }
 

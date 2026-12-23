@@ -113,7 +113,7 @@ it('would notice a missing wall', () => {
 });
 
 it('reaches every seat, door and standing spot', () => {
-    const count = { seat: 0, door: 0, stand: 0 };
+    const count = { seat: 0, door: 0, stand: 0, tile: 0 };
     for (const use of alley.uses) {
         count[use.kind]++;
         const spot = spots.reduce((best, next) =>
@@ -122,10 +122,10 @@ it('reaches every seat, door and standing spot', () => {
         expect(away(use, spot)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
         // Standing there, that is the one you are offered.
         expect(nearby(alley, ...spot)).toBe(
-            use.kind === 'stand' ? undefined : use,
+            use.kind === 'seat' || use.kind === 'door' ? use : undefined,
         );
     }
-    expect(count).toEqual({ seat: 13, door: 1, stand: 2 });
+    expect(count).toEqual({ seat: 13, door: 1, stand: 2, tile: 6 });
 });
 
 it('takes about half a minute to walk to the well', () => {
