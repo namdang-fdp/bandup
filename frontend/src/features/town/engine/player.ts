@@ -27,6 +27,9 @@ type Seat = {
     settled: boolean;
 };
 
+/** How high above the ground the shadow under a player lies. Paint goes below it, light above. */
+export const SHADE = 0.018;
+
 export function createPlayer({ spawn, groundAt }: Place) {
     const { x, z, face } = spawn;
     return {

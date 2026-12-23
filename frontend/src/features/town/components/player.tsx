@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import type { Group, Mesh } from 'three';
 import { buildBody, HIP, SHOULDER } from '../engine/body';
-import { stepPlayer, type Offer } from '../engine/player';
+import { SHADE, stepPlayer, type Offer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
 import type { Place } from '../engine/walk';
@@ -74,7 +74,7 @@ export function Player({ town, place, onOffer }: PlayerProps) {
             Math.sin(stride) * 0.04 * pace,
         );
         shadow.current.visible = !seat;
-        shadow.current.position.set(x, y + 0.018, z);
+        shadow.current.position.set(x, y + SHADE, z);
         shadow.current.scale.setScalar(1 - Math.min(0.5, air));
 
         const distance = view.follow(camera, me, look, elapsed, place);

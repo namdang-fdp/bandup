@@ -66,7 +66,7 @@ export function hopscotch(): Part {
     return {
         draw({ sign }) {
             squares.forEach(({ x, z }, i) =>
-                sign(String(i + 1), 0.56, 0.56, x, 0.02, z, {
+                sign(String(i + 1), 0.56, 0.56, x, 0.01, z, {
                     rot: [-Math.PI / 2, 0, 0],
                     background: i === 5 ? C.sun : i % 2 ? C.blush : C.paper,
                 }),
