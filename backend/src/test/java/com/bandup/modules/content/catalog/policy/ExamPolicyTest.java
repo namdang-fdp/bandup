@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import com.bandup.modules.content.catalog.TestFixtures;
 import com.bandup.modules.content.catalog.entity.AnswerKey;
 import com.bandup.modules.content.catalog.entity.ExamTest;
+import com.bandup.modules.content.catalog.entity.Option;
 import com.bandup.modules.content.catalog.entity.Question;
 import com.bandup.modules.content.catalog.entity.QuestionGroup;
 import com.bandup.modules.content.catalog.entity.QuestionPrompt;
@@ -227,6 +228,56 @@ class ExamPolicyTest {
     private static List<Problem> answered(ExamTest test, int section, List<String> answers) {
         question(test, section, 0, 0).setAnswerKey(answers == null ? null : new AnswerKey(answers));
         return validate(test);
+    }
+
+    @Test
+    void reportsEmptyQuestions() {
+        var at = "sections[0].groups[0].questions[0]";
+        var blank = vstep(Skill.READING);
+        group(blank, 0, 0).setContent(null);
+        question(blank, 0, 0, 0).setPrompt(new QuestionPrompt(" ", TestFixtures.options(4)));
+        assertThat(validate(blank)).containsExactly(problem(at, "PROMPT_MISSING"));
+        question(blank, 0, 0, 0).addMedia(TestFixtures.image());
+        assertThat(validate(blank)).isEmpty();
+        question(blank, 0, 0, 0).setPrompt(null);
+        assertThat(validate(blank)).extracting(Problem::code).doesNotContain("PROMPT_MISSING");
+
+        var gaps = ielts(Skill.LISTENING);
+        question(gaps, 0, 0, 0).setPrompt(new QuestionPrompt(null, null));
+        assertThat(validate(gaps)).as("the group has the text").isEmpty();
+        group(gaps, 1, 0).setContent(null);
+        question(gaps, 1, 0, 0).setPrompt(new QuestionPrompt(null, null));
+        assertThat(validate(gaps)).as("the group has the diagram").isEmpty();
+    }
+
+    @Test
+    void reportsEmptyOptions() {
+        for (var type :
+                List.of(
+                        QuestionType.MCQ_SINGLE,
+                        QuestionType.MULTI_RESPONSE,
+                        QuestionType.SPEAKING_SOLUTION)) {
+            var test = blankOption(type);
+            var missing = problem("sections[0].groups[0].questions[0]", "OPTION_TEXT_MISSING");
+            assertThat(validate(test)).as(type.name()).contains(missing);
+            group(test, 0, 0).addMedia(TestFixtures.image());
+            assertThat(validate(test)).as(type + " with an image").doesNotContain(missing);
+        }
+        // The keys name paragraphs of the passage, so they need no text.
+        assertThat(validate(blankOption(QuestionType.MATCHING_INFORMATION)))
+                .extracting(Problem::code)
+                .doesNotContain("OPTION_TEXT_MISSING");
+    }
+
+    private static ExamTest blankOption(QuestionType type) {
+        var test = TestFixtures.ielts(TestKind.PART, Skill.READING);
+        test.getSections().getFirst().getGroups().clear();
+        var group = TestFixtures.group(type, 1, 1);
+        test.getSections().getFirst().addGroup(group);
+        var options = new ArrayList<>(TestFixtures.options(5));
+        options.set(1, new Option("B", " "));
+        group.getQuestions().getFirst().setPrompt(new QuestionPrompt("Which?", options));
+        return test;
     }
 
     @Test

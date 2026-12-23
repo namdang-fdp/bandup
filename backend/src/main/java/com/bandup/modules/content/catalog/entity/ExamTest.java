@@ -52,6 +52,9 @@ public class ExamTest extends BaseEntity {
     private UUID createdBy;
     private Instant publishedAt;
 
+    /** Goes up with every save, so a save based on an older copy can be refused. */
+    private int editVersion;
+
     @OneToMany(mappedBy = "test", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("orderIndex")
     @BatchSize(size = 100)

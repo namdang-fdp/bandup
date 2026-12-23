@@ -29,14 +29,15 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { useAccount } from '../hooks/use-account';
+import { useAccount } from '@/lib/auth/use-account';
 import { useUpdateProfile } from '../hooks/use-identity';
 import { useToast } from '../hooks/use-toast';
 import { profileSchema } from '../schemas/identity';
 import { toUpdate, toValues } from '../utils/profile';
-import { FieldError, FormError, IdentityForm, TextField } from './form-fields';
+import { FormError } from '@/components/form-error';
+import { FieldError, IdentityForm, TextField } from './form-fields';
 import { GoalFields } from './goal-fields';
-import { Workspace } from './workspace';
+import { Workspace } from '@/components/workspace';
 
 const zones = [
     'Asia/Ho_Chi_Minh',

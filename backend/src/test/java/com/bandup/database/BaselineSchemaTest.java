@@ -106,8 +106,7 @@ class BaselineSchemaTest {
                     .as(module)
                     .isEqualTo(
                             switch (module) {
-                                case "identity", "practice" -> List.of("1", "2", "3");
-                                case "content" -> List.of("1", "2");
+                                case "identity", "content", "practice" -> List.of("1", "2", "3");
                                 default -> List.of("1");
                             });
         }

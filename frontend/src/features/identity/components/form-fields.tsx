@@ -1,6 +1,5 @@
 'use client';
 
-import { CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -8,7 +7,6 @@ import {
     type FieldValues,
     type UseFormReturn,
 } from 'react-hook-form';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Form,
@@ -84,19 +82,6 @@ export function FieldError() {
         >
             {t(error.message as 'email')}
         </p>
-    );
-}
-
-export function FormError({ children }: { children: ReactNode }) {
-    if (!children) return null;
-    return (
-        <Alert
-            variant="destructive"
-            className="bg-destructive-soft animate-in fade-in slide-in-from-top-1 border-transparent"
-        >
-            <CircleAlert />
-            <AlertDescription>{children}</AlertDescription>
-        </Alert>
     );
 }
 

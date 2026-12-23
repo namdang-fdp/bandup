@@ -6,6 +6,7 @@ import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.review.entity.TestReview;
 
 import jakarta.persistence.LockModeType;
 
@@ -16,9 +17,12 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -60,4 +64,24 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             WHERE s.test.id IN :testIds
             """)
     List<TestSkill> findSkills(Collection<UUID> testIds);
+
+    /** Skills by test id, in the order of the paper. A test without parts is left out. */
+    default Map<UUID, List<Skill>> skillsOf(Collection<UUID> testIds) {
+        return findSkills(testIds).stream()
+                .sorted(Comparator.comparing(TestSkill::skill))
+                .collect(
+                        Collectors.groupingBy(
+                                TestSkill::testId,
+                                Collectors.mapping(TestSkill::skill, Collectors.toList())));
+    }
+
+    /** The newest review step of each test, if it has one. Ids are UUIDv7, so they sort by time. */
+    @Query(
+            """
+            SELECT r FROM TestReview r
+            WHERE r.testId IN :testIds
+              AND NOT EXISTS (SELECT 1 FROM TestReview newer
+                              WHERE newer.testId = r.testId AND newer.id > r.id)
+            """)
+    List<TestReview> findLastReviews(Collection<UUID> testIds);
 }

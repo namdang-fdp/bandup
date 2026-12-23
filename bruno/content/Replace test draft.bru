@@ -5,9 +5,13 @@ meta {
 }
 
 put {
-  url: http://localhost:3000/api/v1/my/tests/{{testId}}
+  url: http://localhost:3000/api/v1/my/tests/{{testId}}?editVersion=0
   body: json
   auth: none
+}
+
+params:query {
+  editVersion: 0
 }
 
 headers {
@@ -73,5 +77,6 @@ body:json {
 }
 
 docs {
-  Needs USER and a test of yours. Replaces the whole draft.
+  Needs USER and a test of yours. Replaces the whole draft. editVersion is
+  the one you last read; an older one answers TEST_CHANGED.
 }

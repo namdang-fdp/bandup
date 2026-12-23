@@ -14,7 +14,8 @@ import type { Member, SecurityAction } from '../api/admin';
 import { useSecurityAction } from '../hooks/use-admin';
 import { useAuthAction } from '../hooks/use-auth-action';
 import { securityActionSchema } from '../schemas/identity';
-import { CodeField, FormError, IdentityForm, TextField } from './form-fields';
+import { FormError } from '@/components/form-error';
+import { CodeField, IdentityForm, TextField } from './form-fields';
 
 /** One confirmed action on somebody else's account. Lives inside an open dialog only. */
 export function AdminSecurityDialog({

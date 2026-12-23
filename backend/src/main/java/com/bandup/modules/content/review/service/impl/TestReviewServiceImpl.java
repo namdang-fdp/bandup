@@ -10,6 +10,7 @@ import com.bandup.modules.content.review.exception.ReviewError;
 import com.bandup.modules.content.review.mapper.TestReviewMapper;
 import com.bandup.modules.content.review.repository.TestReviewRepository;
 import com.bandup.modules.content.review.service.TestReviewService;
+import com.bandup.modules.identity.api.IdentityApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class TestReviewServiceImpl implements TestReviewService {
     TestDraftService drafts;
     TestReviewRepository reviews;
     TestReviewMapper mapper;
+    IdentityApi identity;
 
     @Override
     @Transactional
@@ -67,19 +69,26 @@ public class TestReviewServiceImpl implements TestReviewService {
     @Transactional(readOnly = true)
     public List<TestReviewResponse> myHistory(UUID actorId, UUID testId) {
         drafts.get(actorId, testId); // Answers NOT_FOUND for a test the caller may not see.
-        return mapper.toResponses(reviews.findByTestIdOrderById(testId));
+        // Authors do not learn who reviewed them.
+        return reviews.findByTestIdOrderById(testId).stream()
+                .map(step -> mapper.toResponse(step, null))
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<TestReviewResponse> history(UUID testId) {
         drafts.getSubmitted(testId);
-        return mapper.toResponses(reviews.findByTestIdOrderById(testId));
+        var steps = reviews.findByTestIdOrderById(testId);
+        var names = identity.displayNames(steps.stream().map(TestReview::getActorId).toList());
+        return steps.stream()
+                .map(step -> mapper.toResponse(step, names.get(step.getActorId())))
+                .toList();
     }
 
     private TestReviewResponse record(UUID testId, ReviewAction action, UUID actorId, String note) {
         // Flushed, so the response carries the time the database keeps.
         return mapper.toResponse(
-                reviews.saveAndFlush(new TestReview(testId, action, actorId, note)));
+                reviews.saveAndFlush(new TestReview(testId, action, actorId, note)), null);
     }
 }

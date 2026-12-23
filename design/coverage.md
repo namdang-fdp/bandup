@@ -32,3 +32,13 @@ Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [
 Chạy theo [README frontend](../frontend/README.md), mở `/auth/login` qua proxy. Các trang dùng phiên thật, email thử gửi tới Mailpit. Bảng trên mô tả nguồn thiết kế ban đầu. Xem [kế hoạch nghiệm thu](../docs/superpowers/plans/2026-12-22-band-36-identity-screens.md).
 
 Ảnh chụp Chromium qua proxy gồm [đăng nhập trên desktop](evidence/band-36/login.png) và [xác thực hai bước trên điện thoại](evidence/band-36/two-factor.png). Ảnh đã ẩn nút công cụ Next.js.
+
+## Màn hình BAND-49
+
+BAND-49 · 2026-12-23 · Chỗ lệch với design và lý do nằm trong [spec BAND-49](../docs/superpowers/specs/2026-12-23-band-49-test-authoring-ui-design.md).
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Đề của tôi | [list.png](evidence/band-49/list.png) |
+| Soạn đề | [1440 px](evidence/band-49/editor.png), [360 px](evidence/band-49/editor-phone.png) |
+| Duyệt đề | [review.png](evidence/band-49/review.png) |

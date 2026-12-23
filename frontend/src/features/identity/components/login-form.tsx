@@ -13,12 +13,8 @@ import { useFarewell } from '../hooks/use-sign-out';
 import { useToast } from '../hooks/use-toast';
 import { loginSchema } from '../schemas/identity';
 import { AuthScreen } from './auth-shell';
-import {
-    FormError,
-    IdentityForm,
-    PasswordField,
-    TextField,
-} from './form-fields';
+import { FormError } from '@/components/form-error';
+import { IdentityForm, PasswordField, TextField } from './form-fields';
 import { SocialSignIn } from './social-sign-in';
 
 export function LoginForm({

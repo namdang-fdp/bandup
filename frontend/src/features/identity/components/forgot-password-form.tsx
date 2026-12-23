@@ -12,7 +12,8 @@ import { requestPasswordReset } from '../api/auth';
 import { useAuthAction } from '../hooks/use-auth-action';
 import { emailSchema } from '../schemas/identity';
 import { AuthScreen } from './auth-shell';
-import { FormError, IdentityForm, TextField } from './form-fields';
+import { FormError } from '@/components/form-error';
+import { IdentityForm, TextField } from './form-fields';
 import { BackToSignIn } from './verify-email';
 
 export function ForgotPasswordForm() {

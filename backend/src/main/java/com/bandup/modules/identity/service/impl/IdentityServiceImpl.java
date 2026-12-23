@@ -4,6 +4,7 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
+import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.Permission;
 import com.bandup.modules.identity.entity.Role;
@@ -26,14 +27,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class IdentityServiceImpl implements SessionAuthenticator {
+public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     BetterAuthAdapter auth;
     AppUserRepository users;
     RoleRepository roles;
@@ -63,6 +67,12 @@ public class IdentityServiceImpl implements SessionAuthenticator {
             return new Session(null, CommonError.FORBIDDEN, result.cookie());
         }
         return new Session(principal(user, result), null, result.cookie());
+    }
+
+    @Override
+    public Map<UUID, String> displayNames(Collection<UUID> userIds) {
+        return users.findAllById(userIds).stream()
+                .collect(Collectors.toMap(AppUser::getId, AppUser::getDisplayName));
     }
 
     private Principal principal(AppUser user, BetterAuthAdapter.Result session) {

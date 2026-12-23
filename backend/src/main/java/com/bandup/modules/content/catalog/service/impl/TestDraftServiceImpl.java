@@ -25,6 +25,8 @@ import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
+import com.bandup.modules.content.review.entity.TestReview;
+import com.bandup.modules.identity.api.IdentityApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -81,6 +83,7 @@ public class TestDraftServiceImpl implements TestDraftService {
     MediaAssetRepository media;
     ObjectStorage storage;
     RateLimiter limiter;
+    IdentityApi identity;
     List<ExamPolicy> policies;
     TestMapper mapper;
     TransactionTemplate transaction;
@@ -125,13 +128,25 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     private Page<ManagedTestResponse> list(UUID createdBy, ListManagedTestsRequest request) {
-        return tests.findManaged(
+        var found =
+                tests.findManaged(
                         createdBy,
                         request.status(),
                         request.examCode(),
                         request.title(),
-                        PageRequest.of(request.page(), request.size()))
-                .map(mapper::toManaged);
+                        PageRequest.of(request.page(), request.size()));
+        var ids = found.map(ExamTest::getId).getContent();
+        var skills = tests.skillsOf(ids);
+        var names = identity.displayNames(found.map(ExamTest::getCreatedBy).toSet());
+        var reviews =
+                tests.findLastReviews(ids).stream()
+                        .collect(Collectors.toMap(TestReview::getTestId, mapper::toLastReview));
+        return found.map(test ->
+                mapper.toManaged(
+                        test,
+                        skills.getOrDefault(test.getId(), List.of()),
+                        names.get(test.getCreatedBy()),
+                        reviews.get(test.getId())));
     }
 
     @Override
@@ -152,17 +167,24 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request) {
-        // Refuse before copying files; the check that counts runs again under the lock.
-        requireDraft(own(tests.findById(testId), actorId));
+    public TestDraftResponse replace(
+            UUID actorId, UUID testId, int editVersion, SaveTestRequest request) {
         // One at a time, or parallel saves would each copy up to 200 MB before one of them wins.
         return oneAtATime(
                 actorId,
-                () ->
-                        save(
-                                actorId,
-                                request,
-                                () -> requireDraft(own(tests.findLockedById(testId), actorId))));
+                () -> {
+                    // Refuse before copying files; the check that counts runs under the row lock.
+                    requireVersion(own(tests.findById(testId), actorId), editVersion);
+                    return save(
+                            actorId,
+                            request,
+                            () -> {
+                                var test = own(tests.findLockedById(testId), actorId);
+                                requireVersion(test, editVersion);
+                                test.setEditVersion(editVersion + 1);
+                                return test;
+                            });
+                });
     }
 
     @Override
@@ -299,7 +321,9 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     private TestDraftResponse response(ExamTest test) {
         var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
-        return mapper.toDraft(test, problems, key -> storage.presignRead(key, READ_TTL));
+        var author = test.getCreatedBy();
+        String name = identity.displayNames(List.of(author)).get(author);
+        return mapper.toDraft(test, name, problems, key -> storage.presignRead(key, READ_TTL));
     }
 
     private static void requireSize(ExamTest test) {
@@ -325,6 +349,11 @@ public class TestDraftServiceImpl implements TestDraftService {
         if (test.getStatus() != TestStatus.DRAFT)
             throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
         return test;
+    }
+
+    private static void requireVersion(ExamTest test, int editVersion) {
+        if (requireDraft(test).getEditVersion() != editVersion)
+            throw new ApiException(CatalogError.TEST_CHANGED, null);
     }
 
     private static Stream<SaveTestRequest.Media> media(SaveTestRequest request) {

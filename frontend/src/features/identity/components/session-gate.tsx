@@ -7,7 +7,7 @@ import { ErrorScreen } from '@/components/error-screen';
 import { writeLocaleCookie } from '@/i18n/locale';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
-import { AccountContext } from '../hooks/use-account';
+import { AccountContext } from '@/lib/auth/use-account';
 import { useProfile, useSession } from '../hooks/use-identity';
 import { sessionChannel } from '../hooks/use-sign-out';
 

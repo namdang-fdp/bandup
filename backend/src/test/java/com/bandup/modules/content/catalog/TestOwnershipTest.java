@@ -53,7 +53,7 @@ class TestOwnershipTest extends CatalogApiTestBase {
                     {"POST", TESTS + "/uploads", FORM, "200"},
                     {"POST", TESTS, body, "201"},
                     {"GET", TESTS + "/" + id, null, "200"},
-                    {"PUT", TESTS + "/" + id, body, "200"},
+                    {"PUT", version(id, 0), body, "200"},
                     {"POST", TESTS + "/" + id + "/revisions", null, "409"}
                 }) {
             String as = call[0] + " " + call[1];
@@ -76,7 +76,7 @@ class TestOwnershipTest extends CatalogApiTestBase {
             for (String[] call :
                     new String[][] {
                         {"GET", "", null},
-                        {"PUT", "", reading().put("title", "Stolen").toString()},
+                        {"PUT", "?editVersion=0", reading().put("title", "Stolen").toString()},
                         {"POST", "/revisions", null}
                     }) {
                 var reply = api.send(call[0], TESTS + "/" + id + call[1], other, call[2]);
@@ -118,6 +118,31 @@ class TestOwnershipTest extends CatalogApiTestBase {
             }
             assertThat(get(TESTS + "/" + id, "learner2").status()).as(status).isEqualTo(404);
         }
+    }
+
+    @Test
+    void reviewersSeeAuthors() {
+        String learner = userId("learner");
+        var full = json(TestFixtures.toRequest(TestFixtures.vstep(TestKind.FULL, null)));
+        String id = written("learner", full);
+        status(id, "IN_REVIEW");
+        var listed = get(ADMIN_TESTS, "reviewer").data();
+        assertThat(listed.size()).isEqualTo(1);
+        for (var test : List.of(listed.get(0), get(ADMIN_TESTS + "/" + id, "reviewer").data())) {
+            assertThat(test.path("createdBy").asString()).isEqualTo(learner);
+            assertThat(test.path("createdByName").asString()).isEqualTo("learner");
+        }
+        assertThat(listed.at("/0/skills").valueStream().map(s -> s.asString()))
+                .containsExactly("LISTENING", "READING", "WRITING", "SPEAKING");
+    }
+
+    @Test
+    void aTestWithoutPartsHasNoSkills() {
+        var request = reading();
+        request.putArray("sections");
+        written("learner", request);
+        assertThat(get(TESTS, "learner").data().at("/0/skills").isArray()).isTrue();
+        assertThat(get(TESTS, "learner").data().at("/0/skills").isEmpty()).isTrue();
     }
 
     @Test

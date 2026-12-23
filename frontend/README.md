@@ -52,7 +52,7 @@ Create a folder when it gets its first file.
   feature's internals.
 - TanStack Query owns server data, React Hook Form and Zod own forms, Zustand
   holds only client state. Do not copy server data into a store.
-- Icons come from `lucide-react`; `components/ui/{eye,eye-off,mail-check,shield-check,user,users}.tsx`
+- Icons come from `lucide-react`; `components/ui/{clipboard-check,eye,eye-off,mail-check,shield-check,square-pen,user,users}.tsx`
   are the animated versions from [lucide-animated](https://lucide-animated.com).
 - Colours, fonts and shadows are tokens in `src/app/globals.css`, with the values of
   [design/system](../design/README.md). Use the shadcn components and those tokens
@@ -136,10 +136,26 @@ http://localhost:3000/alley.
   `townProbe.frames()`, `townProbe.left()`, `townProbe.go(seconds, ...codes)` or
   `townProbe.turn(degrees)`. Measure the production build, on an idle computer.
 
+## Writing and reviewing tests
+
+`features/content/` has the author's pages (`/my/tests`) and the reviewers' (`/admin/tests`).
+
+- The rules of an exam live in Spring (`ExamPolicy`). The editor shows the `problems` that every
+  save answers with and does not check them itself. `utils/exam-structure.ts` only knows what a
+  new test looks like; `backend/src/test/resources/exam-skeletons.json` is tested on both sides.
+- `hooks/use-autosave.ts` saves 2 seconds after the last change, one request at a time. Each save
+  sends the `editVersion` it started from. `TEST_CHANGED` stops it until the author picks a version.
+- A save gives every file a new id. `utils/test-form.ts` puts the new ids in the form without
+  touching the texts, so the caret stays where it is.
+- The review page reads the history before the test and never reads again by itself, so nobody
+  publishes a version they did not see.
+
 ## Calling the API
 
 - `src/lib/api/schema.d.ts` is generated. After `backend/openapi.json` changes, run
   `bun run api:types`. CI fails when the two disagree.
+- Files go straight to storage with plain `axios`, never `apiClient`: it is another site and must
+  not get our headers. See `features/content/hooks/use-upload.ts`.
 - Every call lives in `features/<domain>/api/`, one function per endpoint:
   `client.method<Response>(path, body).then(unwrap)`. Queries are wrapped in
   `hooks/`; components call no client. Calls made by the Next.js server are in `api/server.ts`.
@@ -172,6 +188,8 @@ such as a container.
 
 ## Rules for this code
 
+- Text of a test is Markdown by any user. Show it only through `src/components/markdown.tsx`:
+  HTML stays text, links open in a new tab, pictures from other sites do not load.
 - Render user or exam HTML only through `src/components/safe-html.tsx`. Lint
   rejects `dangerouslySetInnerHTML` elsewhere.
 - Admin routes need a role check on the server and in the API, not only a hidden

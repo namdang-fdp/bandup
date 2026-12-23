@@ -510,7 +510,7 @@ export interface paths {
         get: operations["read_1"];
         /**
          * Replace a draft
-         * @description Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces everything, so ids inside the test change. editVersion is the one you last read. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["replace"];
         post?: never;
@@ -985,11 +985,19 @@ export interface components {
             created: boolean;
             test: components["schemas"]["TestDraftResponse"];
         };
+        LastReviewResponse: {
+            /** @enum {string} */
+            action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
+            /** Format: date-time */
+            createdAt: string;
+            note: string | null;
+        };
         ManagedTestResponse: {
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             createdBy: string;
+            createdByName: string | null;
             /** Format: uuid */
             derivedFromTestId: string | null;
             /** @enum {string} */
@@ -998,8 +1006,11 @@ export interface components {
             id: string;
             /** @enum {string} */
             kind: "FULL" | "SKILL" | "PART";
+            /** @description Null until the test is submitted */
+            lastReview: components["schemas"]["LastReviewResponse"] | null;
             /** Format: date-time */
             publishedAt: string | null;
+            skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             /** @enum {string} */
             sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
             /** @enum {string} */
@@ -1161,10 +1172,18 @@ export interface components {
         };
         TestDraftResponse: {
             /** Format: uuid */
+            createdBy: string;
+            createdByName: string | null;
+            /** Format: uuid */
             derivedFromTestId: string | null;
             description: string | null;
             /** Format: int32 */
             durationSeconds: number | null;
+            /**
+             * Format: int32
+             * @description Send it back with the next save
+             */
+            editVersion: number;
             /** @enum {string} */
             examCode: "IELTS" | "VSTEP";
             /** Format: uuid */
@@ -1338,6 +1357,8 @@ export interface components {
             action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
             /** Format: uuid */
             actorId: string;
+            /** @description Only in the history reviewers read */
+            actorName: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -3354,7 +3375,9 @@ export interface operations {
     };
     replace: {
         parameters: {
-            query?: never;
+            query: {
+                editVersion: number;
+            };
             header?: never;
             path: {
                 testId: string;
@@ -3412,7 +3435,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE */
+            /** @description TEST_NOT_EDITABLE. TEST_CHANGED: another save happened since editVersion */
             409: {
                 headers: {
                     [name: string]: unknown;
