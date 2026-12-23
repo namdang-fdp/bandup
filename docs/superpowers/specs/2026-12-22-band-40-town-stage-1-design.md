@@ -39,7 +39,7 @@ Owner duyệt **C**. Mỗi món là cả căn nhà, cái bàn hay cái cây, kh�
 
 ## 4. Bản đồ
 
-Đơn vị xấp xỉ mét. Hẻm chính dài khoảng 58, lòng hẻm rộng 3 đến 4. Đi bộ 1,9 mỗi giây.
+Đơn vị xấp xỉ mét. Hẻm chính dài khoảng 58, lòng hẻm rộng 3 đến 4. Đi bộ 1,9 mỗi giây. Kích thước đã chốt nằm ở [BAND-42](2026-12-23-band-42-town-kit-design.md#bản-đồ), sơ đồ dưới đây chỉ là ý ban đầu.
 
 ```text
         ▲ bậc thang cuối làng (có cổng khoá, nhìn xuyên qua được)

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createControls } from '@/features/town/engine/controls';
 
-const still = { x: 0, z: 0, run: false, jump: false };
+const still = { x: 0, z: 0, run: false, jump: false, use: false };
 const exitPointerLock = vi.fn();
 let canvas: HTMLCanvasElement;
 let locked: Element | null;
@@ -53,10 +53,32 @@ it('reads WASD, arrows, Shift and Space', () => {
     key('keydown', 'ArrowUp');
     key('keydown', 'ShiftLeft');
     key('keydown', 'Space');
-    expect(controls.read()).toEqual({ x: 1, z: -1, run: true, jump: true });
+    expect(controls.read()).toEqual({
+        x: 1,
+        z: -1,
+        run: true,
+        jump: true,
+        use: false,
+    });
     for (const code of ['KeyD', 'ArrowUp', 'ShiftLeft', 'Space'])
         key('keyup', code);
     expect(controls.read()).toEqual(still);
+});
+
+it('reports E once, however long it is held', () => {
+    key('keydown', 'KeyE');
+    key('keydown', 'KeyE', { repeat: true });
+    expect(controls.read().use).toBe(true);
+    key('keydown', 'KeyE', { repeat: true });
+    expect(controls.read().use).toBe(false);
+});
+
+it('catches an E shorter than a frame, but not one with Ctrl', () => {
+    key('keydown', 'KeyE');
+    key('keyup', 'KeyE');
+    expect(controls.read().use).toBe(true);
+    key('keydown', 'KeyE', { ctrlKey: true });
+    expect(controls.read().use).toBe(false);
 });
 
 it('walks while a Vietnamese input method is on', () => {
@@ -66,6 +88,7 @@ it('walks while a Vietnamese input method is on', () => {
 
 it('stops when the window loses focus', () => {
     key('keydown', 'KeyW');
+    key('keydown', 'KeyE');
     window.dispatchEvent(new Event('blur'));
     expect(controls.read()).toEqual(still);
 });
@@ -133,6 +156,7 @@ it('asks for the mouse, and lives with a refusal', async () => {
 
 it('removes every listener and releases the mouse', () => {
     key('keydown', 'KeyW');
+    key('keydown', 'KeyE');
     locked = canvas;
     disconnect();
     expect(exitPointerLock).toHaveBeenCalledTimes(1);

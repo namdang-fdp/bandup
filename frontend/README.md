@@ -86,7 +86,8 @@ The words are ordinary HTML in `src/features/marketing/`; the hill is in
 
 ## The alley
 
-`/alley` is a 3D place drawn with React Three Fiber ([design](../docs/superpowers/specs/2026-12-22-band-41-town-engine-design.md)).
+`/alley` is a 3D place drawn with React Three Fiber ([engine](../docs/superpowers/specs/2026-12-22-band-41-town-engine-design.md),
+[kit and map](../docs/superpowers/specs/2026-12-23-band-42-town-kit-design.md)).
 Nothing links to it yet and search engines are told to stay away. To look at it
 without the rest of the stack, run `bun run dev` here and open
 http://localhost:3000/alley.
@@ -94,7 +95,8 @@ http://localhost:3000/alley.
 | Path in `src/features/town/` | Content                                                                     |
 | ---------------------------- | --------------------------------------------------------------------------- |
 | `engine/`                    | Rules and drawing without React: ink, shapes, sky, walking, controls, sound |
-| `maps/`                      | One file per place: its shapes, and what is solid                           |
+| `kit/`                       | Whole pieces, such as a house or a bench: shape, what is solid, seats       |
+| `maps/`                      | One file per place: a list of pieces and where they stand                   |
 | `hill/`                      | The home page's hill in plain Three.js: path, shapes, camera                |
 | `components/`                | Thin: they call the engine once a frame                                     |
 
@@ -103,9 +105,15 @@ http://localhost:3000/alley.
   3D arrives. The smoke test checks that no page's HTML asks for it.
 - Whatever makes sound, listens or holds GPU memory belongs to `createTown()`, and
   its `dispose()` must let go of it.
-- `tests/town-probe.js` measures frame time and what is left behind after leaving.
-  Load it before the page (a DevTools init script) and call `townProbe.frames()` or
-  `townProbe.left()`. Measure the production build.
+- A new piece is a function in `kit/` that returns a `Part`, plus its name in
+  `kit/index.ts`. Its front faces +z; use `world.random`, never `Math.random`. A
+  line in the map places it, and walls, seats and prompts follow from that.
+- `alley.test.ts` walks the real map: no way out, every seat in reach, the camera
+  free, shadows as far as you can see. Run it after moving anything.
+- `tests/town-probe.js` measures frame time and what is left behind after leaving,
+  and walks. Load it before the page (a DevTools init script) and call
+  `townProbe.frames()`, `townProbe.left()`, `townProbe.go(seconds, ...codes)` or
+  `townProbe.turn(degrees)`. Measure the production build, on an idle computer.
 
 ## Calling the API
 

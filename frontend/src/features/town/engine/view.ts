@@ -4,6 +4,31 @@ import { ease, type PlayerState } from './player';
 import { clearDistance, type Place } from './walk';
 
 const EYES = 1.05;
+/** How far to the side a wall matters, as a share of the zoom. */
+const SHOULDER = 0.3;
+const RAYS = 9;
+/** Room to keep between the camera and what is behind it. */
+const SPARE = 0.25;
+
+/**
+ * The way to where there is most room behind you.
+ * Right at a wall, turning away from it by one degree would leave nowhere for the camera to be.
+ */
+function aside(place: Place, eyes: Vector3, back: Vector3, zoom: number) {
+    const right = new Vector3(back.z, 0, -back.x).normalize();
+    const reach = zoom * SHOULDER;
+    const most = clearDistance(place, eyes, right, reach);
+    const least = -clearDistance(place, eyes, right.clone().negate(), reach);
+    let [sum, total] = [0, 0];
+    for (let i = 0.5; i < RAYS; i++) {
+        const far = least + ((most - least) * i) / RAYS;
+        const from = eyes.clone().addScaledVector(right, far);
+        const room = clearDistance(place, from, back, zoom);
+        sum += far * room * room;
+        total += room * room;
+    }
+    return right.multiplyScalar(sum / (total || 1));
+}
 
 /** The camera that follows the player. */
 export function createView({ x, y, z }: PlayerState, zoom: number) {
@@ -18,13 +43,18 @@ export function createView({ x, y, z }: PlayerState, zoom: number) {
             elapsed: number,
             place: Place,
         ) {
-            at.lerp(new Vector3(x, y + EYES + air * 0.4, z), ease(9, elapsed));
             const back = new Vector3(
                 Math.sin(yaw) * Math.cos(pitch),
                 Math.sin(pitch),
                 Math.cos(yaw) * Math.cos(pitch),
             );
-            const room = clearDistance(place, at, back, zoom);
+            const eyes = new Vector3(x, y + EYES + air * 0.4, z);
+            eyes.add(aside(place, eyes, back, zoom));
+            at.lerp(eyes, ease(9, elapsed));
+            const room = Math.max(
+                0.1,
+                clearDistance(place, at, back, zoom + SPARE) - SPARE,
+            );
             // Quick to come closer, so walls never cut the view; slow to pull back.
             distance =
                 room < distance

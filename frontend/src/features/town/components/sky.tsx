@@ -10,11 +10,13 @@ import {
 } from 'three';
 import { Batch, createRandom, newId } from '../engine/batch';
 import { C } from '../engine/palette';
-import { MOODS, type Mood } from '../engine/sky';
+import { MOODS, SHADOW, shadowCentre, type Mood } from '../engine/sky';
 import type { TownState } from '../engine/town';
 
 /** Seconds a change of sky takes to settle. */
 const FADE = 3;
+/** Metres to the sun: far enough to stand behind every house. */
+const SUN = 30;
 
 function starPositions() {
     const points = new Float32Array(260 * 3);
@@ -36,9 +38,10 @@ function buildClouds() {
         [1.3, -0.05, 0.45],
     ];
     return [
-        { x: -7, y: 8.5, z: -11, scale: 1.2 },
-        { x: 6.5, y: 10, z: -12, scale: 1.4 },
-        { x: -13, y: 6.5, z: 4, scale: 1 },
+        { x: -16, y: 15, z: -32, scale: 2.4 },
+        { x: 15, y: 18, z: -34, scale: 2.8 },
+        { x: -34, y: 14, z: 8, scale: 2.2 },
+        { x: 24, y: 17, z: 26, scale: 2.4 },
     ].map((cloud) => {
         const batch = new Batch(random);
         const id = newId();
@@ -81,6 +84,9 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
     const ambient = useRef<AmbientLight>(null);
     const sun = useRef<DirectionalLight>(null);
     const [stars] = useState(starPositions);
+    const above = useRef<Group>(null);
+    /** Towards the sun. */
+    const aim = useRef(new Vector3());
     const left = useRef(FADE);
     const opening = useRef(true);
 
@@ -110,10 +116,25 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
             to.sunPower * Math.PI,
             k,
         );
-        sun.current.position.lerp(new Vector3(...to.sunAt), k);
+        aim.current.lerp(new Vector3(...to.sunAt), k);
         town.materials.follow(to, k);
-        // Only the sun moves shadows, so nothing else redraws them.
         gl.shadowMap.needsUpdate = true;
+    });
+
+    useFrame(({ gl }) => {
+        if (!above.current || !sun.current) return;
+        const { x, z } = town.player;
+        // Nobody ever gets closer to the stars.
+        above.current.position.set(x, 0, z);
+
+        const { position, target } = sun.current;
+        const [cx, cz] = shadowCentre(x, z);
+        if (target.position.x !== cx || target.position.z !== cz)
+            gl.shadowMap.needsUpdate = true;
+        target.position.set(cx, 0, cz);
+        // The target is not in the scene, so nobody else does this.
+        target.updateMatrixWorld();
+        position.copy(aim.current).setLength(SUN).add(target.position);
     });
 
     return (
@@ -124,23 +145,25 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
                 ref={sun}
                 castShadow
                 shadow-mapSize={[4096, 4096]}
-                shadow-bias={-0.0004}
+                shadow-bias={-0.0001}
                 shadow-normalBias={0.03}
-                shadow-camera-left={-13}
-                shadow-camera-right={13}
-                shadow-camera-top={13}
-                shadow-camera-bottom={-13}
-                shadow-camera-far={45}
+                shadow-camera-left={-SHADOW}
+                shadow-camera-right={SHADOW}
+                shadow-camera-top={SHADOW}
+                shadow-camera-bottom={-SHADOW}
+                shadow-camera-far={70}
             />
-            <points material={town.materials.star} layers={1}>
-                <bufferGeometry>
-                    <bufferAttribute
-                        attach="attributes-position"
-                        args={[stars, 3]}
-                    />
-                </bufferGeometry>
-            </points>
-            <Clouds materials={town.materials} />
+            <group ref={above}>
+                <points material={town.materials.star} layers={1}>
+                    <bufferGeometry>
+                        <bufferAttribute
+                            attach="attributes-position"
+                            args={[stars, 3]}
+                        />
+                    </bufferGeometry>
+                </points>
+                <Clouds materials={town.materials} />
+            </group>
         </>
     );
 }

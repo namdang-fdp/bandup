@@ -69,3 +69,13 @@ export function moodAt(hour: number): Mood {
     if (hour < 10) return 'morning';
     return hour < 16 ? 'noon' : 'dusk';
 }
+
+/** How far around the player shadows reach, in metres: past the end of any stretch. */
+export const SHADOW = 26;
+const STEP = 5;
+
+/** Moves in steps, so shadows are drawn again only now and then. */
+export const shadowCentre = (x: number, z: number): [x: number, z: number] => [
+    Math.round(x / STEP) * STEP,
+    Math.round(z / STEP) * STEP,
+];
