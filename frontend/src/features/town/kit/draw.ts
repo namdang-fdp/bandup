@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { newId } from '../engine/batch';
 import { C as base } from '../engine/palette';
-import { createWorld } from '../engine/world';
+import type { World } from '../engine/world';
 
 export const C = {
     ...base,
@@ -16,7 +16,7 @@ export const C = {
 };
 
 type Shop = (w: number) => void;
-type House = {
+export type House = {
     w: number;
     d?: number;
     floors: number;
@@ -26,12 +26,24 @@ type House = {
     roof: 'gable' | 'flat';
     shop: Shop;
     flower: string;
+    /** Which side walls anyone can see: 1 is right. */
+    sides?: readonly (-1 | 1)[];
 };
 
-/** Things to put on the hill. The alley gets its own kit in BAND-42 and 43; once it has these, use that one. */
-export function createProps(seed: number, family: string) {
-    const world = createWorld(seed, family);
+export type Look = {
+    /** Height of the ground floor. */
+    ground: number;
+    /** Shop names hang in front of the balcony, or lie flat on the wall. */
+    boards: 'balcony' | 'wall';
+    /** For a street with many plants. */
+    fewFacets?: boolean;
+};
+
+/** How things look, shared by the hill and the alley. It knows nothing of what blocks a walker. */
+export function createDraw(world: World, { ground, boards, fewFacets }: Look) {
     const { inked: b, glow, ticks: t, random: rnd, sign } = world;
+    const leaves = (r: number) =>
+        fewFacets ? { facets: r > 0.5 ? 3 : 1 } : {};
     const pick = <T>(list: T[]) => list[Math.floor(rnd(0, list.length))];
 
     const strokes = (
@@ -61,8 +73,15 @@ export function createProps(seed: number, family: string) {
             y,
             z,
         );
-        b.blob(0.2 * s, C.leaf, x, y + 0.38 * s, z);
-        b.blob(0.14 * s, C.leafDark, x + 0.1 * s, y + 0.3 * s, z + 0.08 * s);
+        b.blob(0.2 * s, C.leaf, x, y + 0.38 * s, z, leaves(0.2 * s));
+        b.blob(
+            0.14 * s,
+            C.leafDark,
+            x + 0.1 * s,
+            y + 0.3 * s,
+            z + 0.08 * s,
+            leaves(0.14 * s),
+        );
         if (flower)
             for (let i = 0; i < 3; i++)
                 b.blob(
@@ -71,6 +90,7 @@ export function createProps(seed: number, family: string) {
                     x + rnd(-0.14, 0.14) * s,
                     y + rnd(0.42, 0.56) * s,
                     z + rnd(0.05, 0.16) * s,
+                    leaves(0.055 * s),
                 );
     };
     const stool = (x: number, y: number, z: number, c: string) => {
@@ -104,7 +124,7 @@ export function createProps(seed: number, family: string) {
                 [0.25, 3.15, 0.75, 0.6, c2],
                 [0.4, 4.6, -0.2, 0.7, c1],
             ] as const)
-                b.blob(r * s, c, dx * s, dy * s, dz * s);
+                b.blob(r * s, c, dx * s, dy * s, dz * s, leaves(r * s));
         });
     };
     const awning = (
@@ -237,9 +257,10 @@ export function createProps(seed: number, family: string) {
         bg: string,
         fg: string,
     ) => {
-        b.box(w, h, 0.08, bg, 0, 2.3, 0.84, { rot: [0.06, 0, 0] });
-        sign(text, w * 0.94, h * 0.86, 0, 2.3 + h / 2, 0.895, {
-            rot: [0.06, 0, 0],
+        const [z, tilt] = boards === 'wall' ? [0.06, 0] : [0.84, 0.06];
+        b.box(w, h, 0.08, bg, 0, 2.3, z, { rot: [tilt, 0, 0] });
+        sign(text, w * 0.94, h * 0.86, 0, 2.3 + h / 2, z + 0.055, {
+            rot: [tilt, 0, 0],
             background: bg,
             color: fg,
         });
@@ -357,6 +378,7 @@ export function createProps(seed: number, family: string) {
                         x,
                         y + 0.29,
                         0.2 + s * 0.3,
+                        leaves(0.15),
                     );
                 }
             }
@@ -415,8 +437,8 @@ export function createProps(seed: number, family: string) {
         roof,
         shop,
         flower,
+        sides = [-1, 1],
     }: House) => {
-        const ground = 2.35;
         const fh = 1.95;
         const h = ground + floors * fh;
         b.box(w, h, d, wall, 0, 0, -d / 2);
@@ -439,7 +461,7 @@ export function createProps(seed: number, family: string) {
                 );
             strokes(5, -w / 2 + 0.15, w / 2 - 0.3, y + 0.3, y + 1.8, 0.01);
         }
-        for (const s of [-1, 1])
+        for (const s of sides)
             b.at((s * w) / 2, 0, -d / 2, (s * Math.PI) / 2, () => {
                 for (let f = 0; f <= floors; f++) {
                     const y = 1.1 + f * fh;
@@ -562,7 +584,6 @@ export function createProps(seed: number, family: string) {
     };
 
     return {
-        ...world,
         strokes,
         plant,
         stool,

@@ -1,5 +1,6 @@
 import { Texture } from 'three';
 import { expect, it, vi } from 'vitest';
+import { Batch, createRandom } from '@/features/town/engine/batch';
 import type { Placed } from '@/features/town/kit';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
 
@@ -178,4 +179,14 @@ it('names shops on a board and gives the café its door', () => {
     };
     expect(zones(cafe)[0].signs).toHaveLength(1);
     expect(place(cafe).uses).toMatchObject([{ kind: 'door', to: 'cafe' }]);
+});
+
+it('draws leaves with fewer facets when told to', () => {
+    const triangles = (shape?: { facets: number }) => {
+        const batch = new Batch(createRandom(1));
+        batch.blob(0.2, 'green', 0, 0, 0, shape);
+        return batch.build().getAttribute('position').count / 3;
+    };
+    expect(triangles()).toBe(320);
+    expect(triangles({ facets: 1 })).toBe(80);
 });
