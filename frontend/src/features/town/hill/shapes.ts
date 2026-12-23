@@ -3,7 +3,7 @@ import { flats, RISE, RUN, STEPS, TREAD, UP } from './path';
 import { C, createProps } from './props';
 
 /** A lane that climbs from the street to B1, B2 and C1. */
-export function buildHill(family: string) {
+export function buildHill(family: string, clouds: boolean) {
     const props = createProps(46, family);
     const { inked: b, ticks: t, sign, random: rnd } = props;
     const DEEP = 14;
@@ -208,10 +208,12 @@ export function buildHill(family: string) {
                 b.blob(0.16, [C.pink, C.sun, C.red][i], x, y - 0.1, 1.78);
         }
     });
-    for (const [x, y, z, size] of [
-        [45, 15, -22, 1.5],
-        [40, 21.5, -30, 1.7],
-    ])
+    for (const [x, y, z, size] of clouds
+        ? [
+              [45, 15, -22, 1.5],
+              [40, 21.5, -30, 1.7],
+          ]
+        : [])
         b.at(x, y, z, 0, () => {
             const id = newId();
             for (const [dx, dy, r] of [

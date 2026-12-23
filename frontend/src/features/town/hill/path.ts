@@ -93,5 +93,5 @@ export function frameAt(p: number, aspect: number): Frame {
 /** Back at the first step in the evening, for the end of the page. */
 export const eveningFrame = (aspect: number): Frame =>
     aspect < 0.9
-        ? { x: 2.2, y: 2.3, far: 30, turn: -0.5, up: 0.07, dx: 0, dy: -0.22 }
+        ? { x: -0.1, y: 2.3, far: 30, turn: -0.5, up: 0.07, dx: 0, dy: -0.22 }
         : { x: 3, y: 2.6, far: 21, turn: -0.5, up: 0.07, dx: -0.2, dy: -0.08 };

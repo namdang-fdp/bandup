@@ -16,7 +16,12 @@ export type HillShot = {
 };
 
 /** The stair hill on a canvas. The page runs it live, `scripts/hill-stills.ts` takes the pictures with it. */
-export function createHill(canvas: HTMLCanvasElement, family: string) {
+export function createHill(
+    canvas: HTMLCanvasElement,
+    family: string,
+    /** Off for phone pictures, where a cloud ends up behind the words. */
+    clouds = true,
+) {
     const gl = new THREE.WebGLRenderer({ canvas, antialias: false });
     gl.shadowMap.enabled = true;
     gl.shadowMap.type = THREE.PCFShadowMap;
@@ -43,7 +48,7 @@ export function createHill(canvas: HTMLCanvasElement, family: string) {
     });
     scene.add(ambient, sun, sun.target);
 
-    const hill = buildHill(family);
+    const hill = buildHill(family, clouds);
     const ground = new THREE.Mesh(hill.inked, materials.toon);
     ground.castShadow = ground.receiveShadow = true;
     const ticks = new THREE.Mesh(hill.ticks, materials.flat);
