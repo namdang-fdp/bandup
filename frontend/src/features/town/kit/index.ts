@@ -1,5 +1,18 @@
-import type { Box, Circle, Use } from '../engine/walk';
+import type { Box, Circle, Side, Use } from '../engine/walk';
 import type { World } from '../engine/world';
+import {
+    backbar,
+    barStool,
+    bookcase,
+    cafeTable,
+    ceiling,
+    counter,
+    fridge,
+    pendant,
+    post,
+    side,
+    tiles,
+} from './cafe';
 import {
     basket,
     hopscotch,
@@ -36,11 +49,18 @@ export type Part = {
 
 export const kit = {
     age,
+    backbar,
+    barStool,
     basket,
     bench,
     bike,
     board,
+    bookcase,
+    cafeTable,
+    ceiling,
+    counter,
     floor,
+    fridge,
     gate,
     hopscotch,
     house,
@@ -50,13 +70,17 @@ export const kit = {
     low,
     menu,
     notices,
+    pendant,
     pole,
+    post,
     pots,
     scooter,
+    side,
     stairs,
     stencil,
     table,
     tarp,
+    tiles,
     tree,
     trellis,
     wall,
@@ -74,6 +98,8 @@ export type Placed = {
         turn?: number;
         /** Another number, another shape for whatever is random in it. */
         seed?: number;
+        /** The wall it hangs on, to be hidden together with that. */
+        side?: Side;
     } & (Parameters<Kit[K]> extends []
         ? { options?: undefined }
         : { options: Parameters<Kit[K]>[0] });

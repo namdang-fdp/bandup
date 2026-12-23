@@ -4,7 +4,7 @@ import { Batch, createRandom } from '@/features/town/engine/batch';
 import { createMaterials } from '@/features/town/engine/materials';
 import { SHADE } from '@/features/town/engine/player';
 import { MOODS } from '@/features/town/engine/sky';
-import { collide } from '@/features/town/engine/walk';
+import { collide, type Side } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
 
@@ -285,6 +285,19 @@ it('gives scenery a zone of its own, or it would keep its neighbours from being 
     });
     expect(zones(tree, slab(true))).toHaveLength(1);
     expect(zones(tree, slab(false))).toHaveLength(2);
+});
+
+it('puts what hangs on a wall in the zone of that wall', () => {
+    const counter: Placed = { piece: 'counter', at, options: { w: 4 } };
+    const shelf = (side: Side): Placed => ({
+        piece: 'bookcase',
+        side,
+        at,
+        options: { w: 2 },
+    });
+    const list = [counter, shelf('back'), shelf('left'), shelf('back')];
+    const sides = zones(...list).map(({ side }) => side);
+    expect(sides).toEqual([undefined, 'back', 'left']);
 });
 
 it('joins floors of one height without a line of ink between them', () => {

@@ -1,6 +1,9 @@
+import { Vector3 } from 'three';
+import { expect } from 'vitest';
 import {
     BODY,
     collide,
+    nearby,
     type Box,
     type Place,
 } from '@/features/town/engine/walk';
@@ -135,3 +138,36 @@ export const trianglesOf = (list: readonly Placed[]) =>
                 sum + (attributes.position?.count ?? 0) / 3,
             0,
         );
+
+/** Every spot made for something can be walked to, and is the one you are offered there. */
+export function countReached(place: Place, spots: readonly Spot[]) {
+    const count = { seat: 0, door: 0, stand: 0, tile: 0 };
+    for (const use of place.uses) {
+        count[use.kind]++;
+        const spot = spots.reduce((best, next) =>
+            away(use, next) < away(use, best) ? next : best,
+        );
+        expect(away(use, spot)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
+        // Standing there, that is the one you are offered.
+        expect(nearby(place, ...spot)).toBe(
+            use.kind === 'seat' || use.kind === 'door' ? use : undefined,
+        );
+    }
+    return count;
+}
+
+/** Points along every edge of what is drawn. A trunk has corners at its ends only. */
+export function* outline(placed: Placed) {
+    const { position } = toZones([placed], 'Sign')[0].inked.attributes;
+    const [a, b] = [new Vector3(), new Vector3()];
+    for (let i = 0; i < (position?.count ?? 0); i++) {
+        a.fromBufferAttribute(position, i);
+        b.fromBufferAttribute(position, i % 3 === 2 ? i - 2 : i + 1);
+        const steps = Math.ceil(a.distanceTo(b) / 0.2);
+        for (let step = 0; step < steps; step++)
+            yield a
+                .clone()
+                .lerp(b, step / steps)
+                .toArray();
+    }
+}

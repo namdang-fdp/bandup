@@ -9,7 +9,9 @@ import { toPlace, toZones } from '@/features/town/kit/assemble';
 import { alley, alleyMap } from '@/features/town/maps/alley';
 import {
     away,
+    countReached,
     explore,
+    outline,
     outside,
     solidsOf,
     squeezes,
@@ -67,19 +69,12 @@ it('would notice a missing wall', () => {
 });
 
 it('reaches every seat, door and standing spot', () => {
-    const count = { seat: 0, door: 0, stand: 0, tile: 0 };
-    for (const use of alley.uses) {
-        count[use.kind]++;
-        const spot = spots.reduce((best, next) =>
-            away(use, next) < away(use, best) ? next : best,
-        );
-        expect(away(use, spot)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
-        // Standing there, that is the one you are offered.
-        expect(nearby(alley, ...spot)).toBe(
-            use.kind === 'seat' || use.kind === 'door' ? use : undefined,
-        );
-    }
-    expect(count).toEqual({ seat: 13, door: 1, stand: 2, tile: 6 });
+    expect(countReached(alley, spots)).toEqual({
+        seat: 13,
+        door: 1,
+        stand: 2,
+        tile: 6,
+    });
 });
 
 it('takes about half a minute to walk to the well', () => {
@@ -242,22 +237,6 @@ it.each([
 
 /** How far things may stick out of what stops you, before you walk or look through them: 0.25, and what the bend adds. */
 const LOOSE = 0.3;
-
-/** Points along every edge of what is drawn. A trunk has corners at its ends only. */
-function* outline(placed: Placed) {
-    const { position } = toZones([placed], 'Sign')[0].inked.attributes;
-    const [a, b] = [new Vector3(), new Vector3()];
-    for (let i = 0; i < (position?.count ?? 0); i++) {
-        a.fromBufferAttribute(position, i);
-        b.fromBufferAttribute(position, i % 3 === 2 ? i - 2 : i + 1);
-        const steps = Math.ceil(a.distanceTo(b) / 0.2);
-        for (let step = 0; step < steps; step++)
-            yield a
-                .clone()
-                .lerp(b, step / steps)
-                .toArray();
-    }
-}
 
 /** Whatever is drawn where a walker's body or the camera goes, although nothing says it is there. */
 function sticksOut(list: readonly Placed[]) {

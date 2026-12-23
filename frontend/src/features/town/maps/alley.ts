@@ -1,4 +1,5 @@
 import { C } from '../engine/palette';
+import type { Place } from '../engine/walk';
 import type { Placed } from '../kit';
 import { toPlace } from '../kit/assemble';
 
@@ -25,7 +26,7 @@ const nookSouth = NOOK + WIDTH.nook / 2;
 const nookNorth = NOOK - WIDTH.nook / 2;
 
 /** The café looks back down the alley, over its own yard. */
-const CAFE = { x0: left - 8, front: -19 };
+export const CAFE = { x0: left - 8, front: -19 };
 /** The bookshop faces that yard, a step back. */
 const BOOKS = { z0: -18.2, z1: -14.2, back: 1 };
 const COVERED = { x0: left - 4.7, z0: -13, z1: -4.6 };
@@ -395,9 +396,13 @@ export const alleyMap: readonly Placed[] = [
     pots(2.2, NOOK + 1.6, 3, 10, 2),
 ];
 
-export const alley = toPlace(alleyMap, {
-    x: 0,
-    z: 0,
-    face: Math.PI,
-    yaw: 0,
-});
+/** What the window of the café looks out on. The rest would stand in the way in there. */
+export const seenFromCafe = (placed: Placed) =>
+    placed.at[1] > CAFE.front ||
+    (placed.piece === 'floor' && placed.options.walkable === false);
+
+export const alley: Place = {
+    ...toPlace(alleyMap, { x: 0, z: 0, face: Math.PI, yaw: 0 }),
+    // Out of the café and past its tables, looking across at the bookshop
+    arrive: { x: -3.56, z: -17.6, face: Math.PI / 2, yaw: -Math.PI / 2 },
+};
