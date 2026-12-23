@@ -16,7 +16,7 @@ const command = z
     action: z.enum(["lock", "unlock", "recovery", "revoke"]),
     actor: z.string().min(1),
     subject: z.string().min(1),
-    reason: z.enum(["security", "lost_factor", "policy", "owner_request"]),
+    reason: z.string().trim().min(1).max(200),
     code: z.string().min(1).max(64),
     email: z.string().max(320).optional(),
     locale: z.enum(["vi", "en"]).default("vi"),

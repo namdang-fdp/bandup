@@ -1,7 +1,6 @@
 package com.bandup.modules.identity.dto.request;
 
 import com.bandup.modules.identity.enumType.SecurityAction;
-import com.bandup.modules.identity.enumType.SecurityReason;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -11,7 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 public record SecurityActionRequest(
         @NotNull SecurityAction action,
-        @NotNull @Schema(description = "Kept in the audit log") SecurityReason reason,
+        @NotBlank @Size(max = 200) @Schema(description = "Kept in the audit log") String reason,
         @NotBlank
                 @Size(max = 64)
                 @Schema(

@@ -29,7 +29,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.Locale;
 import java.util.UUID;
 
 @Slf4j
@@ -75,7 +74,7 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
                         action.getCommand(),
                         actor.getAuthUserId(),
                         target.getAuthUserId(),
-                        request.reason().name().toLowerCase(Locale.ROOT),
+                        request.reason(),
                         request.code(),
                         request.email(),
                         locale);

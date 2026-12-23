@@ -268,7 +268,8 @@
             "confirm": "Hai mật khẩu chưa khớp.",
             "code": "Bạn chưa nhập đủ mã.",
             "zone": "Múi giờ không hợp lệ.",
-            "level": "Chọn bậc hoặc điểm bạn muốn đạt nhé."
+            "level": "Chọn bậc hoặc điểm bạn muốn đạt nhé.",
+            "reason": "Bạn ghi lý do nhé, tối đa 200 ký tự."
         },
         "checkInbox": "Kiểm tra hộp thư nhé",
         "checkInboxText": "Bấm liên kết trong thư gửi tới <b>{email}</b> là vào học luôn.",
@@ -462,27 +463,26 @@
         "theirEmail": "Email của người này",
         "reason": "Lý do",
         "yourCodeHint": "Dùng mã của chính bạn. Mã vừa dùng để đăng nhập không dùng lại được, hãy đợi mã kế tiếp.",
-        "reasons": {
-            "SECURITY": "Bảo mật",
-            "POLICY": "Vi phạm quy định",
-            "OWNER_REQUEST": "Người dùng yêu cầu"
-        },
         "securityActions": {
             "LOCK": {
                 "title": "Khoá tài khoản",
-                "text": "Người này bị đăng xuất khỏi mọi thiết bị và không đăng nhập được cho đến khi bạn mở khoá."
+                "text": "Người này bị đăng xuất khỏi mọi thiết bị và không đăng nhập được cho đến khi bạn mở khoá.",
+                "reason": "Ví dụ: chia sẻ tài khoản"
             },
             "UNLOCK": {
                 "title": "Mở khoá tài khoản",
-                "text": "Người này đăng nhập lại được. Các phiên cũ không được khôi phục."
+                "text": "Người này đăng nhập lại được. Các phiên cũ không được khôi phục.",
+                "reason": "Ví dụ: đã xác minh với chủ tài khoản"
             },
             "REVOKE_SESSIONS": {
                 "title": "Đăng xuất mọi thiết bị",
-                "text": "Người này phải đăng nhập lại trên mọi thiết bị."
+                "text": "Người này phải đăng nhập lại trên mọi thiết bị.",
+                "reason": "Ví dụ: quên đăng xuất ở máy lạ"
             },
             "RESET_TWO_FACTOR": {
                 "title": "Đặt lại xác thực hai bước",
-                "text": "Mã cũ và mã dự phòng mất hiệu lực. Người này phải cài lại ở lần đăng nhập sau. Hãy chắc chắn đúng là họ nhờ bạn."
+                "text": "Mã cũ và mã dự phòng mất hiệu lực. Người này phải cài lại ở lần đăng nhập sau. Hãy chắc chắn đúng là họ nhờ bạn.",
+                "reason": "Ví dụ: mất điện thoại"
             }
         },
         "toast": {

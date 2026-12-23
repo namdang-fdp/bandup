@@ -4,7 +4,6 @@ import type { components } from '@/lib/api/schema';
 export type Member = components['schemas']['UserResponse'];
 type SecurityRequest = components['schemas']['SecurityActionRequest'];
 export type SecurityAction = SecurityRequest['action'];
-export type SecurityReason = SecurityRequest['reason'];
 export type Role = 'USER' | 'ADMIN' | 'CONTENT_REVIEWER';
 
 /** One page of users, with the total next to it. */

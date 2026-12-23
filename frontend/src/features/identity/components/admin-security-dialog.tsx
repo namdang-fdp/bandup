@@ -3,26 +3,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
+import type { z } from 'zod';
 import {
     DialogDescription,
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
-import {
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-} from '@/components/ui/form';
 import { MorphButton } from '@/components/ui/morph-button';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import type { Member, SecurityAction, SecurityReason } from '../api/admin';
+import type { Member, SecurityAction } from '../api/admin';
 import { useSecurityAction } from '../hooks/use-admin';
 import { useAuthAction } from '../hooks/use-auth-action';
 import { securityActionSchema } from '../schemas/identity';
@@ -40,19 +28,11 @@ export function AdminSecurityDialog({
 }) {
     const t = useTranslations('identity');
     const resets = action === 'RESET_TWO_FACTOR';
-    const reasons: Partial<Record<SecurityReason, string>> = {
-        SECURITY: t('reasons.SECURITY'),
-        POLICY: t('reasons.POLICY'),
-        OWNER_REQUEST: t('reasons.OWNER_REQUEST'),
-    };
+    const schema = securityActionSchema(resets);
     const form = useForm({
-        resolver: zodResolver(securityActionSchema(resets)),
+        resolver: zodResolver(schema),
         defaultValues: {
-            reason: (resets
-                ? 'LOST_FACTOR'
-                : action === 'UNLOCK'
-                  ? 'OWNER_REQUEST'
-                  : 'SECURITY') as SecurityReason,
+            reason: '',
             email: '',
             code: '',
         },
@@ -63,6 +43,8 @@ export function AdminSecurityDialog({
         // A code works once, so the next try needs another one.
         onError: () => form.resetField('code'),
     });
+    const submit = ({ email, ...values }: z.infer<typeof schema>) =>
+        request.run({ ...values, action, email: resets ? email : undefined });
     return (
         <>
             <DialogHeader>
@@ -73,17 +55,8 @@ export function AdminSecurityDialog({
                     {t(`securityActions.${action}.text`)}
                 </DialogDescription>
             </DialogHeader>
-            <IdentityForm
-                form={form}
-                onSubmit={({ email, ...values }) =>
-                    request.run({
-                        ...values,
-                        action,
-                        email: resets ? email : undefined,
-                    })
-                }
-            >
-                {resets ? (
+            <IdentityForm form={form} onSubmit={submit}>
+                {resets && (
                     <TextField
                         name="email"
                         type="email"
@@ -91,40 +64,16 @@ export function AdminSecurityDialog({
                         placeholder={t('emailExample')}
                         autoComplete="off"
                     />
-                ) : (
-                    <FormField
-                        name="reason"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>{t('reason')}</FormLabel>
-                                <Select
-                                    value={field.value}
-                                    onValueChange={field.onChange}
-                                >
-                                    <FormControl>
-                                        <SelectTrigger className="w-full">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {Object.entries(reasons).map(
-                                            ([code, label]) => (
-                                                <SelectItem
-                                                    key={code}
-                                                    value={code}
-                                                >
-                                                    {label}
-                                                </SelectItem>
-                                            ),
-                                        )}
-                                    </SelectContent>
-                                </Select>
-                            </FormItem>
-                        )}
-                    />
                 )}
+                <TextField
+                    name="reason"
+                    label={t('reason')}
+                    placeholder={t(`securityActions.${action}.reason`)}
+                    autoComplete="off"
+                    maxLength={200}
+                />
                 <div className="grid gap-2">
-                    <CodeField />
+                    <CodeField onComplete={() => form.handleSubmit(submit)()} />
                     <p className="text-muted-foreground text-sm">
                         {t('yourCodeHint')}
                     </p>

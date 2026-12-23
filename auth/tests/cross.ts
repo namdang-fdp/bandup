@@ -294,7 +294,7 @@ try {
     write(
       "POST",
       `/api/v1/admin/users/${target}/security-actions`,
-      { action, reason: "SECURITY", code, ...more },
+      { action, reason: "Shared the account", code, ...more },
       boss,
     );
   const passwordLogin = () =>
@@ -322,7 +322,7 @@ try {
   assert.equal((await request(path, undefined, tablet)).status, 401);
   await enrollMfa(await signIn(learner), { password });
   const recovery = await administer("RESET_TWO_FACTOR", codes[3], {
-    reason: "LOST_FACTOR",
+    reason: "Lost the phone",
     email: learner,
   });
   assert.equal(recovery.status, 200, "two-factor reset");

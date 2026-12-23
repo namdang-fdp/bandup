@@ -136,19 +136,25 @@ class AdminSecurityTest {
                                 "revoke",
                                 "admin",
                                 "learner",
-                                "policy",
+                                "POLICY",
                                 "123456",
                                 "learner@example.test",
                                 "vi"));
         var saved = api.send("PUT", "/profile/ui-locale", "learner", "{\"uiLocale\":\"en\"}");
         assertThat(saved.status()).isEqualTo(200);
         String reset =
-                "{\"action\":\"RESET_TWO_FACTOR\",\"reason\":\"LOST_FACTOR\",\"code\":\"1\",\"email\":\"a@b.c\"}";
+                "{\"action\":\"RESET_TWO_FACTOR\",\"reason\":\"Mất điện thoại\",\"code\":\"1\",\"email\":\"a@b.c\"}";
         send("admin", learner, reset);
         verify(auth)
                 .administer(
                         new AdminCommand(
-                                "recovery", "admin", "learner", "lost_factor", "1", "a@b.c", "en"));
+                                "recovery",
+                                "admin",
+                                "learner",
+                                "Mất điện thoại",
+                                "1",
+                                "a@b.c",
+                                "en"));
     }
 
     @Test
@@ -197,7 +203,8 @@ class AdminSecurityTest {
                         json("DELETE"),
                         json("LOCK").replace("123456", " "),
                         json("LOCK").replace("123456", "1".repeat(65)),
-                        json("LOCK").replace("POLICY", "BORED"),
+                        json("LOCK").replace("POLICY", " "),
+                        json("LOCK").replace("POLICY", "x".repeat(201)),
                         json("RESET_TWO_FACTOR").replace("learner@example.test", " "),
                         "{\"action\":\"RESET_TWO_FACTOR\",\"reason\":\"POLICY\",\"code\":\"1\"}"))
             assertThat(send("admin", learner, bad).status()).as(bad).isEqualTo(400);

@@ -54,7 +54,11 @@ export const codeSchema = z.object({
 /** An administrator's action: their own code and, for a reset, the user's address. */
 export const securityActionSchema = (needsEmail: boolean) =>
     codeSchema.extend({
-        reason: z.enum(['SECURITY', 'LOST_FACTOR', 'POLICY', 'OWNER_REQUEST']),
+        reason: z
+            .string()
+            .trim()
+            .min(1, { error: 'reason' })
+            .max(200, { error: 'reason' }),
         email: needsEmail ? email : z.string(),
     });
 

@@ -641,11 +641,8 @@ export interface components {
             code: string;
             /** @description The user's address. Required for RESET_TWO_FACTOR. */
             email?: string | null;
-            /**
-             * @description Kept in the audit log
-             * @enum {string}
-             */
-            reason: "SECURITY" | "LOST_FACTOR" | "POLICY" | "OWNER_REQUEST";
+            /** @description Kept in the audit log */
+            reason: string;
         };
         TestDraftExplanation: {
             en: string | null;

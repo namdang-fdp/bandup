@@ -2559,7 +2559,8 @@
           "reason" : {
             "type" : "string",
             "description" : "Kept in the audit log",
-            "enum" : [ "SECURITY", "LOST_FACTOR", "POLICY", "OWNER_REQUEST" ]
+            "maxLength" : 200,
+            "minLength" : 0
           }
         },
         "required" : [ "action", "code", "reason" ]

@@ -616,7 +616,8 @@ it("keeps the admin route to the service key, POST and valid input", async () =>
   expect((await command(lock, null)).status).toBe(403);
   expect((await command(lock, "wrong")).status).toBe(403);
   for (const bad of [
-    { reason: "" },
+    { reason: " " },
+    { reason: "x".repeat(201) },
     { action: "delete" },
     { code: "" },
     { code: "x".repeat(65) },
@@ -764,7 +765,7 @@ it("resets a second factor and only lets that user set it up again", async () =>
       action: "recovery",
       actor: admin.id,
       subject,
-      reason: "lost_factor",
+      reason: "Lost the phone",
       code: admin.codes[code],
       email,
     });

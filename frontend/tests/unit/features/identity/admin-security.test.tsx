@@ -146,6 +146,7 @@ async function type(name: string, value: string) {
             'value',
         )!.set!.call(input, value);
         input.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait();
     });
 }
 const submit = () =>
@@ -187,16 +188,22 @@ it('has no menu on your own row', () => {
     expect(trigger('me')).toBeNull();
 });
 
-it('locks an account with a reason and a code', async () => {
+it('locks an account as soon as the sixth digit is in', async () => {
     await choose('active', actions.LOCK.title);
-    await submit();
-    expect(sent).toEqual([]);
     await type('code', '123456');
-    await submit();
+    expect(sent).toEqual([]);
+    expect(dialog()!.textContent).toContain(text.validation.reason);
+    await type('code', '');
+    await type('reason', ' Shared the account ');
+    await type('code', '123456');
     expect(sent).toEqual([
         {
             url: '/admin/users/active/security-actions',
-            data: { action: 'LOCK', reason: 'SECURITY', code: '123456' },
+            data: {
+                action: 'LOCK',
+                reason: 'Shared the account',
+                code: '123456',
+            },
         },
     ]);
     expect(dialog()).toBeNull();
@@ -204,8 +211,8 @@ it('locks an account with a reason and a code', async () => {
 
 it('resets two-factor only with the email typed in', async () => {
     await choose('active', actions.RESET_TWO_FACTOR.title);
+    await type('reason', 'Lost the phone');
     await type('code', '123456');
-    await submit();
     expect(sent).toEqual([]);
     expect(dialog()!.textContent).toContain(text.validation.email);
     await type('email', 'demo@example.test');
@@ -213,7 +220,7 @@ it('resets two-factor only with the email typed in', async () => {
     expect(sent.map(({ data }) => data)).toEqual([
         {
             action: 'RESET_TWO_FACTOR',
-            reason: 'LOST_FACTOR',
+            reason: 'Lost the phone',
             email: 'demo@example.test',
             code: '123456',
         },
@@ -223,8 +230,8 @@ it('resets two-factor only with the email typed in', async () => {
 it('stays open with an empty code after a wrong one', async () => {
     refusal = { status: 403, code: 'INVALID_CODE' };
     await choose('active', actions.LOCK.title);
+    await type('reason', 'Shared the account');
     await type('code', '123456');
-    await submit();
     expect(dialog()!.textContent).toContain(messages.errors.INVALID_CODE);
     expect(
         document.querySelector<HTMLInputElement>('[role=dialog] [name=code]')!

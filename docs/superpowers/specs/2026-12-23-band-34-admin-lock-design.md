@@ -79,13 +79,13 @@ Plugin có `banUser`, `unbanUser`, `revokeUserSessions`. Đã đọc mã nguồn
 `POST /api/v1/admin/users/{userId}/security-actions`, quyền `user:manage` (đã gồm 2FA và phiên dưới 12 giờ), cần Origin và `X-XSRF-TOKEN` như mọi request ghi.
 
 ```json
-{"action":"RESET_TWO_FACTOR","reason":"LOST_FACTOR","code":"123456","email":"nguoi.dung@example.com"}
+{"action":"RESET_TWO_FACTOR","reason":"Mất điện thoại","code":"123456","email":"nguoi.dung@example.com"}
 ```
 
 | Trường | Giá trị |
 |---|---|
 | `action` | `LOCK`, `UNLOCK`, `REVOKE_SESSIONS`, `RESET_TWO_FACTOR` |
-| `reason` | `SECURITY`, `LOST_FACTOR`, `POLICY`, `OWNER_REQUEST`. Lưu vào audit |
+| `reason` | Admin tự gõ, tối đa 200 ký tự. Lưu vào audit, không gửi cho người bị tác động |
 | `code` | Mã 6 số hoặc một mã dự phòng của admin, tối đa 64 ký tự |
 | `email` | Bắt buộc với `RESET_TWO_FACTOR`, bỏ trống với việc khác |
 
@@ -147,7 +147,7 @@ Lan Anh    Hoạt động   Người học     [⋯]  Sửa quyền
                                           Đặt lại 2FA
 ```
 
-Mỗi mục mở một hộp thoại: một câu nói rõ hậu quả, lý do, mã 2FA. Đặt lại 2FA có thêm ô email và lý do cố định là mất thiết bị. Dòng của admin khác chỉ còn mục Sửa quyền. Hộp thoại nhắc rằng mã vừa dùng để đăng nhập không dùng lại được, cần đợi mã kế tiếp.
+Mỗi mục mở một hộp thoại: một câu nói rõ hậu quả, lý do, mã 2FA. Đặt lại 2FA có thêm ô email. Gõ đủ 6 số thì tự gửi. Dòng của admin khác chỉ còn mục Sửa quyền. Hộp thoại nhắc rằng mã vừa dùng để đăng nhập không dùng lại được, cần đợi mã kế tiếp.
 
 ## Dữ liệu
 

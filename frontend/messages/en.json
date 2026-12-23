@@ -268,7 +268,8 @@
             "confirm": "The passwords do not match.",
             "code": "Enter the whole code.",
             "zone": "Invalid time zone.",
-            "level": "Choose the level or band you want."
+            "level": "Choose the level or band you want.",
+            "reason": "Write a reason, up to 200 characters."
         },
         "checkInbox": "Check your inbox",
         "checkInboxText": "Open the link we sent to <b>{email}</b> and you’re in.",
@@ -462,27 +463,26 @@
         "theirEmail": "This person’s email",
         "reason": "Reason",
         "yourCodeHint": "Use your own code. The one you signed in with does not work again, so wait for the next.",
-        "reasons": {
-            "SECURITY": "Security",
-            "POLICY": "Broke the rules",
-            "OWNER_REQUEST": "The user asked"
-        },
         "securityActions": {
             "LOCK": {
                 "title": "Lock account",
-                "text": "This person is signed out on every device and cannot sign in until you unlock the account."
+                "text": "This person is signed out on every device and cannot sign in until you unlock the account.",
+                "reason": "For example: shared the account"
             },
             "UNLOCK": {
                 "title": "Unlock account",
-                "text": "This person can sign in again. Old sessions are not restored."
+                "text": "This person can sign in again. Old sessions are not restored.",
+                "reason": "For example: checked with the owner"
             },
             "REVOKE_SESSIONS": {
                 "title": "Sign out every device",
-                "text": "This person has to sign in again on every device."
+                "text": "This person has to sign in again on every device.",
+                "reason": "For example: left signed in elsewhere"
             },
             "RESET_TWO_FACTOR": {
                 "title": "Reset two-step verification",
-                "text": "The old codes and backup codes stop working. This person must set it up again at the next sign-in. Make sure it was really them who asked."
+                "text": "The old codes and backup codes stop working. This person must set it up again at the next sign-in. Make sure it was really them who asked.",
+                "reason": "For example: lost the phone"
             }
         },
         "toast": {
