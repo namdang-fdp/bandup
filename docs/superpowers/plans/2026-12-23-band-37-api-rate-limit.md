@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Proposed. Chưa code khi owner chưa duyệt spec.**
+**Owner đã duyệt · 23/12/2026.** Làm thẳng trong một phiên, review độc lập sau task cuối.
 
 **Goal:** Mọi route `/api/v1` có giới hạn theo người dùng, request không có phiên có giới hạn theo IP.
 
@@ -14,7 +14,7 @@
 
 ## Global Constraints
 
-- Ngưỡng mặc định: người dùng 300/phút, 20.000/ngày. IP không có phiên 120/phút, 10.000/ngày.
+- Ngưỡng mặc định: người dùng 600/phút, 50.000/ngày. IP không có phiên 120/phút, 10.000/ngày.
 - IP chỉ lấy từ `X-Bandup-Client-Ip`. IPv6 gộp theo /64. Thiếu hoặc sai định dạng thì bỏ qua giới hạn theo IP.
 - Không sửa service của content và practice (BAND-49, BAND-22 đang làm).
 - Không log IP, cookie.
@@ -71,8 +71,8 @@ bandup:
       per-minute: 120
       per-day: 10000
     user:
-      per-minute: 300
-      per-day: 20000
+      per-minute: 600
+      per-day: 50000
 ```
 
 - [ ] **Step 5: Viết code trong `SessionFilter`.** Trong `doFilterInternal`, theo đúng thứ tự:
@@ -103,7 +103,19 @@ bandup:
 - [ ] **Step 5: Sửa `auth/README.md`**: proxy phải ghi đè header ở cả `/api/auth/*` và `/api/v1/*`, thiếu thì Spring bỏ qua giới hạn theo IP.
 - [ ] **Step 6: Commit** `feat(proxy): pass the visitor address to the API (BAND-37)`
 
-### Task 3: OpenAPI và tài liệu
+### Task 3: Đóng `get-session` công khai
+
+**Files:**
+- Modify: `auth/src/http/gateway.ts`, `auth/README.md`
+- Test: `auth/tests/integration/auth.test.ts`, `auth/tests/cross.ts`
+
+- [ ] **Step 1: Viết test.** Thiếu hoặc sai `X-Auth-Service` nhận 403, có hay không có `disableCookieCache`. Helper của test gửi khóa khi gọi `get-session`. `cross.ts`: `GET /api/auth/get-session` qua proxy với cookie hợp lệ nhận 403.
+- [ ] **Step 2: Chạy test, thấy lỗi.**
+- [ ] **Step 3: Bỏ điều kiện `disableCookieCache` ở `gateway.ts`**, luôn kiểm khóa cho `get-session`. Nhánh trả session không có `mfa` không còn ai dùng thì xóa.
+- [ ] **Step 4: Chạy lại test, PASS. Sửa bảng route trong `auth/README.md`.**
+- [ ] **Step 5: Commit** `fix(auth): answer get-session only to Spring (BAND-37)`
+
+### Task 4: OpenAPI và tài liệu
 
 **Files:**
 - Modify: `J/common/config/OpenApiConfiguration.java`, `backend/openapi.json`, `frontend/src/lib/api/schema.d.ts`, `backend/AGENTS.md`, `docs/adr/002-session.md`, `docs/architecture/modules.md`
@@ -122,4 +134,4 @@ bandup:
 - [ ] **Step 5: Chạy `sh mvnw verify` ở backend. Chạy lint, typecheck, unit test và build ở frontend.** Kiểm link trong docs và `git diff --check`.
 - [ ] **Step 6: Commit** `docs(api): declare the rate limit on every route (BAND-37)`
 
-Trước khi mở PR: rebase lên `main`. Nếu BAND-22 hoặc BAND-49 đã merge thì sinh lại `openapi.json` và kiểu frontend, không sửa conflict bằng tay. PR ghi rõ điều kiện nginx trong spec, để kiểm trước khi merge bản release.
+Trước khi mở PR: rebase lên `main`. Nếu BAND-22 hoặc BAND-49 đã merge thì sinh lại `openapi.json` và kiểu frontend, không sửa conflict bằng tay. PR ghi rõ hai lệnh kiểm sau deploy trong spec.
