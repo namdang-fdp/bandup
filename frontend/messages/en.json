@@ -373,6 +373,8 @@
         "saveChanges": "Save changes",
         "profile": "Profile",
         "security": "Security",
+        "myTests": "My tests",
+        "reviewTests": "Review tests",
         "users": "Users",
         "account": "Account",
         "collapseSidebar": "Collapse sidebar",

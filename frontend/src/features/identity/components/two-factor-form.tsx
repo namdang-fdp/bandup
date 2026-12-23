@@ -11,7 +11,8 @@ import { useEnter } from '../hooks/use-enter';
 import { useToast } from '../hooks/use-toast';
 import { codeSchema } from '../schemas/identity';
 import { AuthScreen } from './auth-shell';
-import { CodeField, FormError, IdentityForm } from './form-fields';
+import { FormError } from '@/components/form-error';
+import { CodeField, IdentityForm } from './form-fields';
 import { BackToSignIn } from './verify-email';
 
 export function TwoFactorForm() {

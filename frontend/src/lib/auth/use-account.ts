@@ -1,9 +1,9 @@
 import { createContext, useContext } from 'react';
-import type { Profile, Session } from '../api/identity';
+import type { components } from '@/lib/api/schema';
 
 export const AccountContext = createContext<{
-    session: Session;
-    profile: Profile;
+    session: components['schemas']['Principal'];
+    profile: components['schemas']['ProfileResponse'];
 } | null>(null);
 
 /** The signed-in user. Works only below SessionGate, which waits for both. */

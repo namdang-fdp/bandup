@@ -23,6 +23,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { ShieldCheckIcon } from '@/components/ui/shield-check';
 import {
     Sidebar,
@@ -34,10 +35,11 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { SquarePenIcon } from '@/components/ui/square-pen';
 import { UserIcon, type UserIconHandle } from '@/components/ui/user';
 import { UsersIcon } from '@/components/ui/users';
 import { cn } from '@/lib/utils';
-import { useAccount } from '../hooks/use-account';
+import { useAccount } from '@/lib/auth/use-account';
 import { useChangeLocale } from '../hooks/use-change-locale';
 import { useSignOut } from '../hooks/use-sign-out';
 import { LocaleItems } from './locale-switcher';
@@ -57,11 +59,27 @@ export function WorkspaceSidebar() {
             text: t('security'),
             icon: ShieldCheckIcon,
         },
+        ...(session.permissions.includes('content:write')
+            ? [{ href: '/my/tests', text: t('myTests'), icon: SquarePenIcon }]
+            : []),
+        ...(session.permissions.includes('content:review')
+            ? [
+                  {
+                      href: '/admin/tests',
+                      text: t('reviewTests'),
+                      icon: ClipboardCheckIcon,
+                  },
+              ]
+            : []),
         ...(session.permissions.includes('user:manage')
             ? [{ href: '/admin/users', text: t('users'), icon: UsersIcon }]
             : []),
     ];
-    const current = items.findIndex(({ href }) => href === path);
+    // The longest match, or Security would also mark Profile above it.
+    const open = items
+        .filter(({ href }) => path === href || path.startsWith(`${href}/`))
+        .sort((a, b) => b.href.length - a.href.length)[0];
+    const current = open ? items.indexOf(open) : -1;
     return (
         <Sidebar variant="floating" collapsible="icon" label={t('account')}>
             <SidebarHeader className="p-3 pb-0">

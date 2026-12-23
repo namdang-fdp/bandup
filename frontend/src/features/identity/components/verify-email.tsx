@@ -14,7 +14,8 @@ import { useAuthAction } from '../hooks/use-auth-action';
 import { emailSchema } from '../schemas/identity';
 import { AuthScreen } from './auth-shell';
 import { CheckInbox } from './check-inbox';
-import { FormError, IdentityForm, TextField } from './form-fields';
+import { FormError } from '@/components/form-error';
+import { IdentityForm, TextField } from './form-fields';
 
 const results = {
     verified: 'verified',

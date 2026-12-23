@@ -23,12 +23,12 @@ import { ShieldCheckIcon } from '@/components/ui/shield-check';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { DeviceSession } from '../api/auth';
-import { useAccount } from '../hooks/use-account';
+import { useAccount } from '@/lib/auth/use-account';
 import { useSecurityOverview } from '../hooks/use-security';
 import { useToast } from '../hooks/use-toast';
 import { describeDevice } from '../utils/device';
 import { describeProviders } from '../utils/providers';
-import { FormError } from './form-fields';
+import { FormError } from '@/components/form-error';
 import {
     DisableTwoFactorDialog,
     EmailDialog,
@@ -40,7 +40,7 @@ import {
     RevokeDialog,
     UnlinkDialog,
 } from './security-dialogs';
-import { Workspace } from './workspace';
+import { Workspace } from '@/components/workspace';
 
 const few = 4;
 
