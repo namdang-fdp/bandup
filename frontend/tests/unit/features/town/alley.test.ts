@@ -200,28 +200,27 @@ it('keeps the well a surprise, and shows the stairs from it', () => {
 });
 
 it('casts shadows on all the ground in sight', () => {
-    // Or they pop up in the distance as you walk
-    const metres = spots.filter((spot) =>
-        spot.every((at) => Math.round(at / STEP) % 10 === 0),
+    // Or they pop up in the distance as you walk. Every half metre is close enough.
+    const some = spots.filter((spot) =>
+        spot.every((at) => Math.round(at / STEP) % 5 === 0),
     );
     const suns = Object.values(MOODS).map(({ sunAt }) =>
         new Matrix4()
             .lookAt(new Vector3(...sunAt), new Vector3(), new Vector3(0, 1, 0))
             .invert(),
     );
+    const at = new Vector3();
     let reach = 0;
-    for (const from of metres) {
+    for (const from of some) {
         const [x, z] = shadowCentre(...from);
-        for (const to of metres) {
-            if (!sees(from, to)) continue;
+        for (const to of some)
             for (const sun of suns) {
-                const at = new Vector3(to[0] - x, 0, to[1] - z);
-                at.applyMatrix4(sun);
-                reach = Math.max(reach, Math.abs(at.x), Math.abs(at.y));
+                at.set(to[0] - x, 0, to[1] - z).applyMatrix4(sun);
+                const far = Math.max(Math.abs(at.x), Math.abs(at.y));
+                if (far > reach && sees(from, to)) reach = far;
             }
-        }
     }
-    expect(reach).toBeGreaterThan(20);
+    expect(reach).toBeGreaterThan(25);
     expect(reach).toBeLessThan(SHADOW);
 });
 
