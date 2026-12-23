@@ -48,7 +48,9 @@ def database_url(provisioned_url: str) -> str:
 async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
     engine = create_async_engine(database_url)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE ai_cost.operation, ai_cost.attempt"))
+        await connection.execute(
+            text("TRUNCATE ai_cost.operation, ai_cost.attempt, ai_cost.budget_alert")
+        )
     yield engine
     await engine.dispose()
 

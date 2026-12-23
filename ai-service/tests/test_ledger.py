@@ -1,5 +1,5 @@
 import asyncio
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
@@ -206,3 +206,33 @@ async def test_a_frozen_database_does_not_hang_the_caller(
         async with asyncio.timeout(5):
             with pytest.raises(LedgerTimeout):
                 await claim(ledger, uuid4())
+
+
+async def test_real_prices(ledger: Ledger) -> None:
+    found = await ledger.prices(
+        ["foundry:gpt-5.4-mini", "azure-speech:stt", "azure-speech:tts-neural"]
+    )
+    assert {
+        target: (
+            price.unit,
+            price.input_per_million,
+            price.cached_input_per_million,
+            price.output_per_million,
+        )
+        for target, price in found.items()
+    } == {
+        "foundry:gpt-5.4-mini": ("TOKEN", Decimal("0.75"), Decimal("0.075"), Decimal("4.5")),
+        # The free F0 tier. Quantities are still recorded.
+        "azure-speech:stt": ("SECOND", 0, None, 0),
+        "azure-speech:tts-neural": ("CHARACTER", 0, None, 0),
+    }
+
+
+async def test_alert_is_recorded_once(ledger: Ledger) -> None:
+    month, threshold = date(2026, 12, 1), Decimal("5")
+    assert not await ledger.alert_sent(month, threshold)
+    await ledger.record_alert(month, threshold)
+    await ledger.record_alert(month, threshold)
+    assert await ledger.alert_sent(month, threshold)
+    assert not await ledger.alert_sent(month, Decimal("10"))
+    assert not await ledger.alert_sent(date(2027, 1, 1), threshold)

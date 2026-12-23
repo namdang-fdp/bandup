@@ -4,7 +4,7 @@ import asyncio
 import math
 from collections.abc import Callable, Coroutine, Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from functools import wraps
 from typing import Any, cast
@@ -40,6 +40,7 @@ class Price(Base):
     output_per_million: Mapped[Decimal]
     currency: Mapped[str]
     effective_from: Mapped[datetime]
+    cached_input_per_million: Mapped[Decimal | None]
 
 
 class Operation(Base):
@@ -74,6 +75,16 @@ class Attempt(Base):
     error_code: Mapped[str | None]
     started_at: Mapped[datetime]
     finished_at: Mapped[datetime | None]
+    cached_input_quantity: Mapped[int | None]
+
+
+class BudgetAlert(Base):
+    __tablename__ = "budget_alert"
+    __table_args__ = {"schema": "ai_cost"}
+
+    month: Mapped[date] = mapped_column(primary_key=True)
+    threshold: Mapped[Decimal] = mapped_column(primary_key=True)
+    sent_at: Mapped[datetime]
 
 
 @dataclass(frozen=True)
@@ -260,6 +271,7 @@ class Ledger:
         *,
         cost: Decimal | None,
         input_quantity: int | None = None,
+        cached_input_quantity: int | None = None,
         output_quantity: int | None = None,
         error_code: str | None = None,
     ) -> None:
@@ -277,6 +289,7 @@ class Ledger:
                     status=status,
                     cost=cost,
                     input_quantity=input_quantity,
+                    cached_input_quantity=cached_input_quantity,
                     output_quantity=output_quantity,
                     error_code=error_code,
                     finished_at=func.clock_timestamp(),
@@ -330,6 +343,20 @@ class Ledger:
                 .order_by(*keys)
             )
             return [CostRow(*row) for row in rows]
+
+    @_bounded
+    async def alert_sent(self, month: date, threshold: Decimal) -> bool:
+        async with self._session() as db:
+            return await db.get(BudgetAlert, (month, threshold)) is not None
+
+    @_bounded
+    async def record_alert(self, month: date, threshold: Decimal) -> None:
+        async with self._session.begin() as db:
+            await db.execute(
+                insert(BudgetAlert)
+                .values(month=month, threshold=threshold, sent_at=func.clock_timestamp())
+                .on_conflict_do_nothing()
+            )
 
     @_bounded
     async def purge_results(self, before: datetime) -> int:
