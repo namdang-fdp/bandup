@@ -83,29 +83,30 @@ export function nearby({ uses }: Place, x: number, z: number) {
     return nearest('door', 0.75) ?? nearest('seat', 1);
 }
 
-/** How far the camera can pull back before it enters a house. */
+/** How far the camera can go from here before it touches a house. */
 export function clearDistance(
     { boxes }: Place,
     from: Vector3,
     direction: Vector3,
     want: number,
 ) {
-    for (let d = 0.3; d < want; d += 0.12) {
-        const x = from.x + direction.x * d;
-        const y = from.y + direction.y * d;
-        const z = from.z + direction.z * d;
-        const blocked = boxes.some(
-            ([x0, x1, z0, z1, top, bottom = 0]) =>
-                // The camera sees over anything lower than this.
-                top > 2 &&
-                y < top &&
-                y > bottom - LENS &&
-                x > x0 - LENS &&
-                x < x1 + LENS &&
-                z > z0 - LENS &&
-                z < z1 + LENS,
-        );
-        if (blocked) return Math.max(0.6, d - 0.25);
+    let [clear, enter, leave] = [want, 0, 0];
+    /** Keeps the part of the way that is between two sides. */
+    function between(at: number, by: number, low: number, high: number) {
+        const a = (low - at) / by;
+        const b = (high - at) / by;
+        enter = Math.max(enter, Math.min(a, b));
+        leave = Math.min(leave, Math.max(a, b));
     }
-    return want;
+    for (const [x0, x1, z0, z1, top, bottom = -Infinity] of boxes) {
+        // The camera sees over anything lower than this.
+        if (top <= 2) continue;
+        enter = 0;
+        leave = clear;
+        between(from.x, direction.x, x0 - LENS, x1 + LENS);
+        between(from.z, direction.z, z0 - LENS, z1 + LENS);
+        between(from.y, direction.y, bottom - LENS, top);
+        if (enter < leave) clear = enter;
+    }
+    return clear;
 }

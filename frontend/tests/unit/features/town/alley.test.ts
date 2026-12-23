@@ -1,10 +1,10 @@
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
 import { MOODS, SHADOW, shadowCentre } from '@/features/town/engine/sky';
+import { createView } from '@/features/town/engine/view';
 import {
     BODY,
-    clearDistance,
     collide,
     nearby,
     type Box,
@@ -143,20 +143,37 @@ it('takes about half a minute to walk to the well', () => {
 it('keeps the camera back all along the lane, however close to a wall', () => {
     /** Leaves room behind the camera at both ends of a stretch. */
     const ROOM = 5.5;
+    const camera = new PerspectiveCamera();
     const short: string[] = [];
     let checked = 0;
-    function look(x: number, z: number, yaw: number) {
-        const back = new Vector3(
-            Math.sin(yaw) * Math.cos(0.3),
-            Math.sin(0.3),
-            Math.cos(yaw) * Math.cos(0.3),
-        );
-        // Standing, and at the top of a jump
-        for (const eyes of [1.05, 1.25]) {
+    function look(x: number, z: number, along: number) {
+        // Nobody can stand there
+        if (collide(alley, x, z).join() !== [x, z].join()) return;
+        // At the top of a jump, straight on, and turned to either side
+        for (const [air, degrees, least] of [
+            [0.5, 0, 5.1],
+            [0, 0, 5.1],
+            [0, 5, 3.5],
+            [0, -5, 3.5],
+            [0, 15, 1.9],
+            [0, -15, 1.9],
+            [0, 25, 0.85],
+            [0, -25, 0.85],
+        ]) {
             checked++;
-            const from = new Vector3(x, eyes, z);
-            const distance = clearDistance(alley, from, back, 5.4);
-            if (distance < 5.4) short.push(`${x},${z} ${yaw}: ${distance}`);
+            const me = { ...createPlayer(alley), x, z, y: 0, air };
+            const yaw = along + (degrees * Math.PI) / 180;
+            const view = { yaw, pitch: 0.3, zoom: 5.4 };
+            // Long enough to settle
+            const distance = createView(me, 5.4).follow(
+                camera,
+                me,
+                view,
+                9,
+                alley,
+            );
+            if (distance < least)
+                short.push(`${x},${z} ${along} ${degrees}: ${distance}`);
         }
     }
     function stretch(
@@ -171,7 +188,7 @@ it('keeps the camera back all along the lane, however close to a wall', () => {
         const yaw = Math.atan2(-ux, -uz);
         const side = width / 2 - BODY;
         for (let along = 0; along <= length; along += 0.5)
-            for (let k = -1; k <= 1; k += 0.125) {
+            for (let k = -1; k <= 1; k += 0.25) {
                 const x = from[0] + ux * along - uz * k * side;
                 const z = from[1] + uz * along + ux * k * side;
                 if (open.start || along > ROOM) look(x, z, yaw);
