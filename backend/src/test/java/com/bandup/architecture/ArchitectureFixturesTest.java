@@ -149,13 +149,30 @@ class ArchitectureFixturesTest {
         for (String pkg : List.of("common", "infrastructure"))
             pair(8, field(pkg + ".Value", "String"), field(pkg + ".Coupled", api));
 
+        String guard = "@org.springframework.security.access.prepost.PreAuthorize(\"x\") ";
+        String route = "@org.springframework.web.bind.annotation.GetMapping void ";
+        String open = source(controller + "OpenController", "class # { " + route + "read(){} }");
+        pair(
+                9,
+                source(
+                        controller + "MethodController",
+                        "class # { " + guard + route + "read(){} void helper(){} }"),
+                open);
+        // Annotations may follow the public modifier that source() writes.
+        pair(
+                9,
+                source(controller + "ClassController", guard + "class # { " + route + "read(){} }"),
+                source(
+                        controller + "HalfController",
+                        "class # { " + guard + route + "read(){} " + route + "list(){} }"));
+
         assertThat(
                         ToolProvider.getSystemJavaCompiler()
                                 .run(null, null, null, sources.toArray(String[]::new)))
                 .isZero();
         var classes = new ClassFileImporter().importPath(root);
         assertThat(examples.stream().map(Example::rule).distinct())
-                .containsExactlyInAnyOrder(1, 2, 3, 4, 5, 6, 7, 8);
+                .containsExactlyInAnyOrder(1, 2, 3, 4, 5, 6, 7, 8, 9);
         for (var example : examples) {
             var rule = ArchitectureRulesTest.RULES.get(example.rule - 1);
             var report =

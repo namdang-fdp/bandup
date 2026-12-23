@@ -44,6 +44,10 @@ it('reads how long a limited client must wait', () => {
         code: 'RATE_LIMITED',
         retryAfter: 37,
     });
+    const spring = {
+        error: { code: 'RATE_LIMITED', details: { retryAfterSeconds: 3 } },
+    };
+    expect(toApiError(429, spring).retryAfter).toBe(3);
     expect(toApiError(429, '', null).retryAfter).toBeUndefined();
     expect(toApiError(429, '', 'soon').retryAfter).toBeUndefined();
 });

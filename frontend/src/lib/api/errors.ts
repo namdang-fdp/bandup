@@ -40,8 +40,17 @@ export function toApiError(
     retryAfter?: string | null,
 ) {
     if (status === null) return new ApiError(null, 'NETWORK_ERROR');
+    const { error, code } = (
+        body && typeof body === 'object' ? body : {}
+    ) as ErrorBody;
     if (status === 429) {
-        const seconds = Number(retryAfter);
+        // Better Auth sends a header, Spring a detail.
+        const details = typeof error === 'object' ? error?.details : undefined;
+        const seconds = Number(
+            retryAfter ??
+                (details as { retryAfterSeconds?: number } | undefined)
+                    ?.retryAfterSeconds,
+        );
         return new ApiError(
             429,
             'RATE_LIMITED',
@@ -49,9 +58,6 @@ export function toApiError(
             seconds > 0 ? seconds : undefined,
         );
     }
-    const { error, code } = (
-        body && typeof body === 'object' ? body : {}
-    ) as ErrorBody;
     const fallback = codeByStatus[status] ?? 'UNKNOWN';
     if (error && typeof error === 'object') {
         return new ApiError(status, error.code ?? fallback, error.details);

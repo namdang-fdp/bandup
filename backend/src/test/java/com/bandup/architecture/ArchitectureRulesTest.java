@@ -151,6 +151,15 @@ class ArchitectureRulesTest {
                 && (!mapper || from.role.equals("mapper"));
     }
 
+    private static boolean guarded(JavaClass c) {
+        String guard = "org.springframework.security.access.prepost.PreAuthorize";
+        String route = "org.springframework.web.bind.annotation.RequestMapping";
+        return c.isAnnotatedWith(guard)
+                || c.getMethods().stream()
+                        .filter(m -> m.isAnnotatedWith(route) || m.isMetaAnnotatedWith(route))
+                        .allMatch(m -> m.isAnnotatedWith(guard));
+    }
+
     interface Targets {
         boolean test(Predicate<JavaClass> predicate);
     }
@@ -261,7 +270,11 @@ class ArchitectureRulesTest {
                             (c, f, all) ->
                                     !(f.in("com.bandup.common")
                                                     || f.in("com.bandup.infrastructure"))
-                                            || all.test(t -> !Location.of(t).business())));
+                                            || all.test(t -> !Location.of(t).business())),
+                    rule(
+                            "declare @PreAuthorize on every route",
+                            "the security filter only asks for a session",
+                            (c, f, all) -> guarded(c)));
 
     @Test
     void productionFollowsAllRules() {

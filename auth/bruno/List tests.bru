@@ -1,0 +1,15 @@
+meta {
+  name: List tests
+  type: http
+  seq: 16
+}
+
+get {
+  url: http://localhost:3000/api/v1/tests?examCode=VSTEP&skill=READING&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Any signed-in user. Optional filters: examCode, kind, skill, title.
+}

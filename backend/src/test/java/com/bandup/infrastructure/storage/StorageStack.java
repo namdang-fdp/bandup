@@ -16,10 +16,10 @@ import okhttp3.Dns;
 import okhttp3.OkHttpClient;
 
 /** One shared MinIO behind the repository's own Caddyfile for the whole test run. */
-final class StorageStack {
-    static final String BUCKET = "bandup-media";
-    static final String ACCESS_KEY = "bandup";
-    static final String SECRET_KEY = UUID.randomUUID().toString();
+public final class StorageStack {
+    public static final String BUCKET = "bandup-media";
+    public static final String ACCESS_KEY = "bandup";
+    public static final String SECRET_KEY = UUID.randomUUID().toString();
 
     private static final String IMAGE =
             "pgsty/minio@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372";
@@ -57,7 +57,7 @@ final class StorageStack {
     private StorageStack() {}
 
     /** Resolves media.localhost itself, so tests do not depend on the host's resolver. */
-    static OkHttpClient http() {
+    public static OkHttpClient http() {
         Dns dns =
                 host ->
                         host.equals("media.localhost")
@@ -66,19 +66,19 @@ final class StorageStack {
         return new OkHttpClient.Builder().dns(dns).build();
     }
 
-    static String endpoint() {
+    public static String endpoint() {
         return "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000);
     }
 
-    static String publicUrl() {
+    public static String publicUrl() {
         return "http://media.localhost:" + CADDY.getMappedPort(3000);
     }
 
-    static String provision() {
+    public static String provision() {
         return run("sh", "/storage/provision.sh");
     }
 
-    static String run(String... command) {
+    public static String run(String... command) {
         try {
             var result = MINIO.execInContainer(command);
             if (result.getExitCode() != 0) throw new IllegalStateException(result.getStderr());

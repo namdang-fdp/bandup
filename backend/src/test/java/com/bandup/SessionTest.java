@@ -82,7 +82,11 @@ class SessionTest {
     }
 
     HttpRequest request(String value) {
-        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth/me"))
+        return request(value, "/api/v1/auth/me");
+    }
+
+    HttpRequest request(String value, String path) {
+        return HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("X-Role", "ADMIN")
                 .header("X-User-Id", "fake")
                 .header("Cookie", "other=value; bandup.session_token=" + value)
@@ -118,6 +122,15 @@ class SessionTest {
         assertThat(a.get().headers().allValues("Set-Cookie"))
                 .noneMatch(v -> v.contains("wrong") || v.contains("leak"));
         assertThat(calls.get()).isEqualTo(2);
+        // A session opens /api/v1 and nothing else.
+        assertThat(client.send(request("valid", "/api/v1/unlisted"), body).statusCode())
+                .isEqualTo(404);
+        assertThat(client.send(request("invalid", "/api/v1/unlisted"), body).statusCode())
+                .isEqualTo(401);
+        for (String path : new String[] {"/api/v2/auth/me", "/api/unlisted", "/actuator/env"})
+            assertThat(client.send(request("valid", path), body).statusCode())
+                    .as(path)
+                    .isIn(401, 403);
         assertThat(
                         jdbc.update(
                                 "update identity.app_user set status='SUSPENDED' where auth_user_id=?",

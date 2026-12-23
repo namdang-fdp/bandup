@@ -1,0 +1,264 @@
+package com.bandup.modules.content.catalog.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ratelimit.RateLimit;
+import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
+import com.bandup.infrastructure.storage.UploadPolicy;
+import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
+import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
+import com.bandup.modules.content.catalog.dto.response.UploadResponse;
+import com.bandup.modules.content.catalog.entity.ExamTest;
+import com.bandup.modules.content.catalog.entity.MediaAsset;
+import com.bandup.modules.content.catalog.entity.TestSection;
+import com.bandup.modules.content.catalog.enumType.MediaKind;
+import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.exception.CatalogError;
+import com.bandup.modules.content.catalog.mapper.TestMapper;
+import com.bandup.modules.content.catalog.policy.ExamPolicy;
+import com.bandup.modules.content.catalog.repository.ExamTestRepository;
+import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
+import com.bandup.modules.content.catalog.service.TestDraftService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TestDraftServiceImpl implements TestDraftService {
+    private static final int MEGABYTE = 1 << 20;
+    private static final Map<MediaKind, UploadPolicy> UPLOADS =
+            Map.of(
+                    MediaKind.AUDIO,
+                    new UploadPolicy(
+                            "content-audio", Set.of("audio/mpeg", "audio/mp4"), 50 * MEGABYTE),
+                    MediaKind.IMAGE,
+                    new UploadPolicy(
+                            "content-image",
+                            Set.of("image/png", "image/jpeg", "image/webp"),
+                            5 * MEGABYTE));
+    private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 100);
+    private static final Duration READ_TTL = Duration.ofHours(1);
+
+    /** One uploaded file; a request may use it in several places. */
+    private record Upload(MediaKind kind, String key) {}
+
+    ExamTestRepository tests;
+    MediaAssetRepository media;
+    ObjectStorage storage;
+    RateLimiter limiter;
+    List<ExamPolicy> policies;
+    TestMapper mapper;
+    TransactionTemplate transaction;
+
+    @Override
+    public UploadResponse createUpload(UUID actorId, CreateUploadRequest request) {
+        limiter.check(UPLOAD_LIMIT, actorId);
+        return mapper.toResponse(
+                storage.presignUpload(UPLOADS.get(request.kind()), actorId, request.contentType()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TestDraftResponse get(UUID testId) {
+        return response(tests.findById(testId).orElseThrow(TestDraftServiceImpl::notFound));
+    }
+
+    @Override
+    public TestDraftResponse create(UUID actorId, SaveTestRequest request) {
+        return save(
+                actorId,
+                request,
+                () -> {
+                    var test = new ExamTest();
+                    test.setCreatedBy(actorId);
+                    return test;
+                });
+    }
+
+    @Override
+    public TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request) {
+        // Refuse before copying files; the check that counts runs again under the lock.
+        requireDraft(tests.findById(testId).orElseThrow(TestDraftServiceImpl::notFound));
+        return save(
+                actorId,
+                request,
+                () ->
+                        requireDraft(
+                                tests.findLockedById(testId)
+                                        .orElseThrow(TestDraftServiceImpl::notFound)));
+    }
+
+    private TestDraftResponse save(
+            UUID actorId, SaveTestRequest request, Supplier<ExamTest> target) {
+        Map<Upload, StoredObject> stored = new HashMap<>();
+        Set<String> replaced = new HashSet<>();
+        TestDraftResponse saved;
+        try {
+            // Outside the transaction: copying a file can take seconds.
+            media(request)
+                    .filter(m -> m.uploadKey() != null)
+                    .map(m -> new Upload(m.kind(), m.uploadKey()))
+                    .distinct()
+                    .forEach(u ->
+                            stored.put(
+                                    u, storage.promote(UPLOADS.get(u.kind()), actorId, u.key())));
+            saved =
+                    transaction.execute(status -> {
+                        var test = target.get();
+                        replaced.addAll(rewrite(test, request, stored));
+                        return response(test);
+                    });
+        } catch (RuntimeException e) {
+            deleteUnused(stored.values().stream().map(StoredObject::key).toList());
+            throw e;
+        }
+        deleteUnused(replaced);
+        return saved;
+    }
+
+    /** Returns the object keys the test no longer uses. */
+    private Set<String> rewrite(
+            ExamTest test, SaveTestRequest request, Map<Upload, StoredObject> stored) {
+        Map<UUID, MediaAsset> current =
+                media(test).collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
+        var sections = request.sections().stream().map(s -> section(s, current, stored)).toList();
+        mapper.update(test, request);
+        test.replaceSections(List.of());
+        tests.saveAndFlush(test);
+        test.replaceSections(sections);
+        tests.flush();
+        Set<String> dropped =
+                current.values().stream().map(MediaAsset::getObjectKey).collect(Collectors.toSet());
+        media(test).map(MediaAsset::getObjectKey).forEach(dropped::remove);
+        return dropped;
+    }
+
+    private TestSection section(
+            SaveTestRequest.Section source,
+            Map<UUID, MediaAsset> current,
+            Map<Upload, StoredObject> stored) {
+        Function<SaveTestRequest.Media, MediaAsset> asset = m -> asset(m, current, stored);
+        var section = mapper.toEntity(source);
+        section.setSkill(Skill.valueOf(source.partCode().split("_", 2)[0]));
+        source.media().stream().map(asset).forEach(section::addMedia);
+        for (var g : source.groups()) {
+            var group = mapper.toEntity(g);
+            g.media().stream().map(asset).forEach(group::addMedia);
+            for (var q : g.questions()) {
+                var question = mapper.toEntity(q);
+                question.setPoints(points(g, q));
+                q.media().stream().map(asset).forEach(question::addMedia);
+                group.addQuestion(question);
+            }
+            section.addGroup(group);
+        }
+        return section;
+    }
+
+    /** In the scale of the column, so a saved test reads the same as a stored one. */
+    private static BigDecimal points(
+            SaveTestRequest.Group group, SaveTestRequest.Question question) {
+        int points = group.questionType().pointsFor(question.answers().size());
+        return BigDecimal.valueOf(points).setScale(2);
+    }
+
+    private static MediaAsset asset(
+            SaveTestRequest.Media source,
+            Map<UUID, MediaAsset> current,
+            Map<Upload, StoredObject> stored) {
+        if ((source.id() == null) == (source.uploadKey() == null)) throw invalid();
+        if (source.uploadKey() != null) {
+            var object = stored.get(new Upload(source.kind(), source.uploadKey()));
+            return new MediaAsset(source.kind(), object.key(), object.contentType(), object.size());
+        }
+        var kept = current.get(source.id());
+        if (kept == null || kept.getKind() != source.kind()) throw invalid();
+        return kept.copy();
+    }
+
+    /** Versions share files, so an object goes only with its last row. */
+    private void deleteUnused(Collection<String> keys) {
+        for (String key : keys) {
+            try {
+                if (!media.existsByObjectKey(key)) storage.delete(key);
+            } catch (RuntimeException e) {
+                // The save already succeeded or failed on its own; an orphan only costs space.
+                log.warn("Could not delete an unused media object: {}", e.getClass().getName());
+            }
+        }
+    }
+
+    private TestDraftResponse response(ExamTest test) {
+        var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
+        return mapper.toDraft(test, problems, key -> storage.presignRead(key, READ_TTL));
+    }
+
+    private static ExamTest requireDraft(ExamTest test) {
+        if (test.getStatus() != TestStatus.DRAFT)
+            throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
+        return test;
+    }
+
+    private static Stream<SaveTestRequest.Media> media(SaveTestRequest request) {
+        return request.sections().stream()
+                .flatMap(s ->
+                        Stream.concat(
+                                s.media().stream(),
+                                s.groups().stream()
+                                        .flatMap(g ->
+                                                Stream.concat(
+                                                        g.media().stream(),
+                                                        g.questions().stream()
+                                                                .flatMap(q ->
+                                                                        q.media().stream())))));
+    }
+
+    private static Stream<MediaAsset> media(ExamTest test) {
+        return test.getSections().stream()
+                .flatMap(s ->
+                        Stream.concat(
+                                s.getMedia().stream(),
+                                s.getGroups().stream()
+                                        .flatMap(g ->
+                                                Stream.concat(
+                                                        g.getMedia().stream(),
+                                                        g.getQuestions().stream()
+                                                                .flatMap(q ->
+                                                                        q.getMedia().stream())))));
+    }
+
+    private static ApiException invalid() {
+        return new ApiException(CommonError.INVALID_REQUEST, null);
+    }
+
+    private static ApiException notFound() {
+        return new ApiException(CommonError.NOT_FOUND, null);
+    }
+}
