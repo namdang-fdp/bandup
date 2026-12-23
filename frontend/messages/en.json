@@ -215,6 +215,10 @@
             "reset": {
                 "title": "New key, fresh start!",
                 "text": "Pick a password that’s easy for you and hard for others."
+            },
+            "twoFactorSetup": {
+                "title": "A quick setup!",
+                "text": "One more step and you can carry on learning."
             }
         },
         "signIn": "Sign in",
@@ -447,6 +451,10 @@
         "cannotScan": "Can’t scan it? Enter this key:",
         "wrongPassword": "The password is not right.",
         "backToAccount": "Back to security",
+        "setUpAgain": "Set up two-step verification again",
+        "setUpAgainText": "An administrator removed your old two-step verification. Set it up again with an authenticator app to open your account.",
+        "setUpNow": "Set up now",
+        "setUpExpired": "This sign-in is more than 5 minutes old. Sign in again to continue.",
         "toast": {
             "signedIn": {
                 "title": "You’re signed in",

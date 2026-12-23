@@ -215,6 +215,10 @@
             "reset": {
                 "title": "Khoá mới, khởi đầu mới!",
                 "text": "Chọn một mật khẩu bạn dễ nhớ mà người khác khó đoán nhé."
+            },
+            "twoFactorSetup": {
+                "title": "Cài lại một chút nhé!",
+                "text": "Xong bước này là bạn vào học tiếp được ngay."
             }
         },
         "signIn": "Đăng nhập",
@@ -447,6 +451,10 @@
         "cannotScan": "Không quét được? Nhập khoá này:",
         "wrongPassword": "Mật khẩu chưa đúng.",
         "backToAccount": "Về trang bảo mật",
+        "setUpAgain": "Cài lại xác thực hai bước",
+        "setUpAgainText": "Người quản trị đã gỡ xác thực hai bước cũ. Bạn cài lại bằng ứng dụng xác thực để vào tài khoản nhé.",
+        "setUpNow": "Cài đặt ngay",
+        "setUpExpired": "Lần đăng nhập này đã quá 5 phút. Bạn đăng nhập lại rồi cài tiếp nhé.",
         "toast": {
             "signedIn": {
                 "title": "Đăng nhập thành công",
