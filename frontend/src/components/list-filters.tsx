@@ -47,10 +47,12 @@ export function useListFilters() {
         clearTimeout(timer.current);
         timer.current = setTimeout(() => filter({ title: value.trim() }), 300);
     }
-    function clear() {
+    /** Drops every filter, except those in `rest`. */
+    function clear(rest: Record<string, string> = {}) {
         clearTimeout(timer.current);
         type('');
-        router.replace(path, { scroll: false });
+        const next = new URLSearchParams(rest);
+        router.replace(next.size ? `${path}?${next}` : path, { scroll: false });
     }
     return { params, title, page, typed, filter, search, clear };
 }
@@ -59,12 +61,12 @@ export function useListFilters() {
 export function SearchBar({
     filters,
     exam,
-    allExams = false,
+    defaultExam,
 }: {
     filters: Filters;
     exam?: ExamCode;
-    /** Whether the exam may be left open. */
-    allExams?: boolean;
+    /** The exam of a list without a filter. */
+    defaultExam?: ExamCode;
 }) {
     const t = useTranslations('content.list');
     return (
@@ -88,7 +90,10 @@ export function SearchBar({
             <Select
                 value={exam ?? 'ALL'}
                 onValueChange={(next) =>
-                    filters.filter({ exam: next === 'ALL' ? undefined : next })
+                    filters.filter({
+                        exam:
+                            next === (defaultExam ?? 'ALL') ? undefined : next,
+                    })
                 }
             >
                 <SelectTrigger
@@ -98,9 +103,7 @@ export function SearchBar({
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent align="end">
-                    {allExams && (
-                        <SelectItem value="ALL">{t('allExams')}</SelectItem>
-                    )}
+                    <SelectItem value="ALL">{t('allExams')}</SelectItem>
                     {exams.map((code) => (
                         <SelectItem key={code} value={code}>
                             {code}

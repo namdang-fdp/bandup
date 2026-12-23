@@ -5,39 +5,20 @@ import { Pager, SearchBar, useListFilters } from '@/components/list-filters';
 import messages from '../../../messages/vi.json';
 import { click, setup, write } from '../render';
 
-const router = vi.hoisted(() => ({ replace: vi.fn() }));
-vi.mock('next/navigation', async () => {
-    const { useSyncExternalStore } = await import('react');
-    const listeners = new Set<() => void>();
-    router.replace.mockImplementation((href: string) => {
-        history.replaceState(null, '', href);
-        listeners.forEach((listener) => listener());
-    });
-    return {
-        usePathname: () => '/practice',
-        useRouter: () => router,
-        useSearchParams: () =>
-            new URLSearchParams(
-                useSyncExternalStore(
-                    (listener) => {
-                        listeners.add(listener);
-                        return () => listeners.delete(listener);
-                    },
-                    () => location.search,
-                ),
-            ),
-    };
-});
+vi.mock('next/navigation', () => import('../navigation'));
 
+let clear: ReturnType<typeof useListFilters>['clear'];
 function List() {
     const filters = useListFilters();
+    // eslint-disable-next-line react-hooks/globals -- the test drives the hook from outside
+    clear = filters.clear;
     return (
         <>
-            <SearchBar filters={filters} exam="VSTEP" allExams />
+            <SearchBar filters={filters} exam="VSTEP" />
             <button onClick={() => filters.filter({ exam: 'IELTS' })}>
                 ielts
             </button>
-            <button onClick={filters.clear}>clear</button>
+            <button onClick={() => filters.clear()}>clear</button>
             <Pager filters={filters} total={45} size={20} />
         </>
     );
@@ -81,6 +62,11 @@ it('clears everything, also a search still waiting', async () => {
     await wait(300);
     expect(location.search).toBe('');
     expect(input().value).toBe('');
+});
+
+it('can clear down to something else than nothing', async () => {
+    await act(async () => clear({ exam: 'ALL' }));
+    expect(query()).toEqual({ exam: 'ALL' });
 });
 
 it('walks the pages', async () => {

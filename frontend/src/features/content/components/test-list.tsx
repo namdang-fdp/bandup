@@ -81,7 +81,7 @@ export function TestList({
                         </TabsTrigger>
                     ))}
                 </TabsList>
-                <SearchBar filters={filters} exam={examCode} allExams />
+                <SearchBar filters={filters} exam={examCode} />
             </div>
             <TabsContent value={status ?? 'ALL'} className="grid gap-4">
                 {list.error ? (
@@ -118,7 +118,10 @@ export function TestList({
                 ) : (
                     <Card className="items-center gap-4 px-6 py-12 text-center">
                         <p className="text-lg font-bold">{t('list.noMatch')}</p>
-                        <Button variant="outline" onClick={filters.clear}>
+                        <Button
+                            variant="outline"
+                            onClick={() => filters.clear()}
+                        >
                             {t('list.clear')}
                         </Button>
                     </Card>

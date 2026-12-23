@@ -582,7 +582,9 @@
                 "title": "Đã đặt lại xác thực hai bước",
                 "text": "{user} sẽ cài lại ở lần đăng nhập sau."
             }
-        }
+        },
+        "practice": "Luyện đề",
+        "history": "Lịch sử làm bài"
     },
     "content": {
         "skill": {
@@ -936,6 +938,30 @@
             "note": "Lý do",
             "noteRequired": "Bạn viết lý do giúp nhé.",
             "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
+        }
+    },
+    "practice": {
+        "title": "Luyện đề",
+        "resume": "Làm tiếp",
+        "resumeTitle": "Bạn đang làm dở: {title}",
+        "startedAt": "bắt đầu {when}",
+        "today": "{time} hôm nay",
+        "onDay": "{time}, {date}",
+        "moreOpen": "Còn {count} bài khác đang làm dở",
+        "abandon": {
+            "open": "Bỏ lượt này",
+            "title": "Bỏ lượt làm này?",
+            "text": "{title} vẫn nằm trong lịch sử nhưng không có điểm, và bạn không làm tiếp được nữa.",
+            "confirm": "Bỏ lượt làm",
+            "busy": "Đang bỏ"
+        },
+        "list": {
+            "skill": "Kỹ năng",
+            "choose": "Chọn phần",
+            "emptyTitle": "Chưa có đề nào",
+            "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
+            "noExam": "Chưa có đề {exam} nào.",
+            "allExams": "Xem mọi kỳ thi"
         }
     }
 }

@@ -582,7 +582,9 @@
                 "title": "Two-step verification reset",
                 "text": "{user} will set it up at the next sign-in."
             }
-        }
+        },
+        "practice": "Practice",
+        "history": "Practice history"
     },
     "content": {
         "skill": {
@@ -936,6 +938,30 @@
             "note": "Reason",
             "noteRequired": "Please give a reason.",
             "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
+        }
+    },
+    "practice": {
+        "title": "Practice",
+        "resume": "Continue",
+        "resumeTitle": "Still open: {title}",
+        "startedAt": "started {when}",
+        "today": "{time} today",
+        "onDay": "{time}, {date}",
+        "moreOpen": "{count, plural, one {# more open attempt} other {# more open attempts}}",
+        "abandon": {
+            "open": "Give up",
+            "title": "Give up this attempt?",
+            "text": "{title} stays in your history without a score, and you cannot go on with it.",
+            "confirm": "Give up the attempt",
+            "busy": "Giving up"
+        },
+        "list": {
+            "skill": "Skill",
+            "choose": "Choose parts",
+            "emptyTitle": "No tests yet",
+            "emptyText": "Every test shows up here as soon as it is approved.",
+            "noExam": "No {exam} tests yet.",
+            "allExams": "Show every exam"
         }
     }
 }
