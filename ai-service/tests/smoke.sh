@@ -9,6 +9,7 @@ PG_PASS=$(random_value)
 APP_DB_PASSWORD=$(random_value)
 AI_SERVICE_KEY=$(random_value)
 export PG_PASS APP_DB_PASSWORD AI_SERVICE_KEY
+export AI_PROVIDER=fake
 export PG_USER=bootstrap PG_DB=bandup
 export REGISTRY=local FRONTEND_TAG=local BACKEND_TAG=local
 PORTS=$(python3 -c 'import socket

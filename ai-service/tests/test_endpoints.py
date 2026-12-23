@@ -10,9 +10,11 @@ from uuid import UUID, uuid4
 import httpx2
 import pytest
 import uvicorn
+from conftest import spend
 from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
+from test_config import AZURE
 
 from bandup_ai.config import Settings
 from bandup_ai.main import create_app, purge
@@ -257,3 +259,45 @@ async def test_a_startup_failure_hides_the_connection() -> None:
     shown = "".join(traceback.format_exception(error.value))
     assert "OperationalError" in shown
     assert "terB" not in shown
+
+
+async def test_azure_mode(
+    database_url: str, engine: AsyncEngine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    alerts = []
+
+    async def record(url: str, message: str) -> None:
+        alerts.append((url, message))
+
+    monkeypatch.setattr("bandup_ai.main.send_alert", record)
+    await spend(engine, "6", datetime.now(UTC))
+    settings = Settings.from_env(AZURE | {"AI_DATABASE_URL": database_url})
+    async with serving(create_app(settings)) as client:
+        assert (await client.get("/readyz")).status_code == 200
+        assert (await client.post(SMOKE, json=body(uuid4()))).status_code == 404
+        async with asyncio.timeout(5):
+            while not alerts:
+                await asyncio.sleep(0.01)
+    [(url, message)] = alerts
+    assert url == AZURE["AI_ALERT_WEBHOOK_URL"]
+    assert "6.00 USD" in message
+
+
+async def test_a_failed_alert_does_not_stop_the_service(
+    database_url: str,
+    engine: AsyncEngine,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    async def fail(url: str, message: str) -> None:
+        raise ValueError(url)
+
+    monkeypatch.setattr("bandup_ai.main.send_alert", fail)
+    await spend(engine, "6", datetime.now(UTC))
+    settings = Settings.from_env(AZURE | {"AI_DATABASE_URL": database_url})
+    async with serving(create_app(settings)) as client:
+        async with asyncio.timeout(5):
+            while "Cost alert failed" not in caplog.text:
+                await asyncio.sleep(0.01)
+        assert (await client.get("/readyz")).status_code == 200
+    assert "hidden" not in caplog.text
