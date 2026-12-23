@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
     between,
+    cropAt,
     flats,
     frameAt,
     groundAt,
@@ -109,6 +111,16 @@ it('starts at the street, stops at each level and ends at C1', () => {
             expect(before.x).toBeCloseTo(after.x);
             expect(before.far).toBeCloseTo(after.far);
         }
+});
+
+it('shows a phone the same part of the picture as landing.css', () => {
+    expect(cropAt(0, 390)).toBe(0);
+    expect(cropAt(0, 820)).toBe(0.5);
+    for (const width of [390, 820])
+        for (const stop of [1 / 3, 2 / 3, 1])
+            expect(cropAt(stop, width)).toBeCloseTo(0.62);
+    const css = readFileSync('src/features/marketing/landing.css', 'utf8');
+    expect(css).toContain('object-position: 50% 62%');
 });
 
 it.each([
