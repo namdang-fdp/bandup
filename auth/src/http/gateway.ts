@@ -21,6 +21,8 @@ export function gateway(
   handler: (req: Request) => Promise<Response>,
 ) {
   async function handle(req: Request, path: string) {
+    if (path === "providers")
+      return Response.json({ providers: Object.keys(c.providers ?? {}) });
     const url = new URL(req.url);
     const headers = new Headers(req.headers);
     headers.delete("content-length");
@@ -160,7 +162,7 @@ export function gateway(
                 : 503,
           );
         }
-        if (path !== "get-session" && path !== "manage/list") {
+        if (!["get-session", "manage/list", "providers"].includes(path)) {
           try {
             await record(pool, req, path, res.status);
           } catch {

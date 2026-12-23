@@ -233,6 +233,12 @@ it("requires verified email, supports MFA enrollment and revokes other devices",
     await (await request("get-session", undefined, one)).json(),
   ).toBeNull();
 });
+it("lists only the configured providers", async () => {
+  const response = await request("providers");
+  expect(await response.json()).toEqual({
+    providers: ["google", "facebook", "github"],
+  });
+});
 async function signup() {
   const email = randomUUID() + "@example.test",
     password = randomUUID();
