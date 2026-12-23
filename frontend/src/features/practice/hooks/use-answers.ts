@@ -308,6 +308,8 @@ export function useAnswers(opened: Attempt) {
         savedAt,
         unsent: [...pending.keys()],
         error: last.error,
+        /** False when this browser keeps nothing, so closing the page loses what was not sent. */
+        durable: store.durable,
         flush,
         /** Forgets what was not sent, once the attempt is over. */
         clear: store.clear,

@@ -1,0 +1,184 @@
+import { ChevronLeft, ChevronRight, ListChecks } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useRef, useState, type ReactNode } from 'react';
+import { useExamText } from '@/components/exam/exam-labels';
+import { Button } from '@/components/ui/button';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import type { PaperSection } from '../api/attempts';
+import { questionsOf, type Item } from '../utils/questions';
+
+export type Look = 'answered' | 'blank' | 'right' | 'wrong' | 'partly';
+
+/** Each differs in shape too, for people who do not see the colours. */
+const looks: Record<Look, string> = {
+    answered: 'border-transparent bg-brand-soft text-brand-text',
+    blank: 'bg-card',
+    right: 'border-transparent bg-success-soft text-success',
+    wrong: 'border-destructive bg-destructive-soft text-destructive line-through decoration-2',
+    partly: 'border-dashed border-warning bg-warning-soft text-warning',
+};
+
+type Marks = {
+    /** The question that is being looked at. */
+    current?: string;
+    looks: Map<string, Look>;
+    flagged?: Set<string>;
+};
+
+/** Question numbers that lead to their questions. */
+export function Numbers({
+    items,
+    current,
+    looks: marks,
+    flagged,
+    onPick,
+}: Marks & { items: Item[]; onPick: (id: string) => void }) {
+    const t = useTranslations('practice.attempt');
+    return (
+        <ul className="flex flex-wrap gap-1.5">
+            {items.map(({ id, label }) => {
+                const look = marks.get(id) ?? 'blank';
+                const marked = flagged?.has(id);
+                return (
+                    <li key={id}>
+                        <button
+                            type="button"
+                            aria-current={id === current || undefined}
+                            aria-label={[
+                                t('question', { label }),
+                                t(`look.${look}`),
+                                marked && t('flagged'),
+                            ]
+                                .filter(Boolean)
+                                .join(', ')}
+                            onClick={() => onPick(id)}
+                            className={cn(
+                                'hover:border-ring focus-visible:ring-ring/50 relative grid h-11 min-w-11 place-items-center rounded-md border-2 px-1.5 text-sm font-extrabold tabular-nums transition-colors outline-none focus-visible:ring-[3px] lg:h-9 lg:min-w-9 lg:pointer-coarse:h-11 lg:pointer-coarse:min-w-11',
+                                looks[look],
+                                id === current &&
+                                    'border-primary ring-primary/25 border-solid ring-2',
+                            )}
+                        >
+                            {label}
+                            {marked && (
+                                <span className="bg-warning ring-card absolute -top-1.5 -right-1.5 size-3.5 rounded-full ring-2" />
+                            )}
+                        </button>
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}
+
+/** At the bottom of a paper. Phones open the numbers in a sheet. */
+export function QuestionBar({
+    sections,
+    section,
+    onOpen,
+    onSubmit,
+    children,
+    ...marks
+}: Marks & {
+    sections: PaperSection[];
+    /** The part that is open. */
+    section: PaperSection;
+    onOpen: (id: string) => void;
+    /** Also offered at the end of the sheet. */
+    onSubmit?: () => void;
+    /** How far it is. */
+    children?: ReactNode;
+}) {
+    const t = useTranslations('practice.attempt');
+    const text = useExamText();
+    const [open, setOpen] = useState(false);
+    // The sheet gives the focus back as it closes, so going somewhere has to wait for that.
+    const next = useRef<() => void>(undefined);
+    const leaveFor = (go: () => void) => {
+        next.current = go;
+        setOpen(false);
+    };
+    const all = sections.flatMap(questionsOf);
+    const own = questionsOf(section);
+    const at = all.findIndex(({ id }) => id === marks.current);
+    const several = new Set(sections.map(({ skill }) => skill)).size > 1;
+    const step = (by: number, name: 'previous' | 'next', icon: ReactNode) => (
+        <Button
+            variant="outline"
+            size="icon"
+            aria-label={t(name)}
+            disabled={!all[at + by]}
+            onClick={() => onOpen(all[at + by].id)}
+        >
+            {icon}
+        </Button>
+    );
+    return (
+        <nav
+            aria-label={t('numbers')}
+            className="bg-card flex items-center gap-3 border-t px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:px-6"
+        >
+            <div className="min-w-0 flex-1 max-lg:hidden">
+                <Numbers {...marks} items={own} onPick={onOpen} />
+            </div>
+            <div className="text-muted-foreground text-right text-sm font-semibold tabular-nums max-lg:hidden">
+                {children}
+            </div>
+            {step(-1, 'previous', <ChevronLeft aria-hidden="true" />)}
+            <Sheet open={open} onOpenChange={setOpen}>
+                <SheetTrigger asChild>
+                    <Button
+                        variant="ghost"
+                        className="text-brand-text flex-1 lg:hidden"
+                    >
+                        <ListChecks aria-hidden="true" />
+                        {all[at]
+                            ? t('question', { label: all[at].label })
+                            : t('numbers')}
+                    </Button>
+                </SheetTrigger>
+                <SheetContent
+                    side="bottom"
+                    closeLabel={t('close')}
+                    className="max-h-[85dvh] gap-5 overflow-y-auto rounded-t-3xl px-5 pt-5 pb-6"
+                    onCloseAutoFocus={(event) => {
+                        if (!next.current) return;
+                        event.preventDefault();
+                        next.current();
+                        next.current = undefined;
+                    }}
+                >
+                    <SheetTitle className="text-2xl">{t('numbers')}</SheetTitle>
+                    {sections.map((part) => (
+                        <div key={part.id} className="grid gap-2">
+                            <h3 className="font-sans text-base font-extrabold">
+                                {text.part(part.partCode, several)}
+                            </h3>
+                            <Numbers
+                                {...marks}
+                                items={questionsOf(part)}
+                                onPick={(id) => leaveFor(() => onOpen(id))}
+                            />
+                        </div>
+                    ))}
+                    <SheetDescription asChild>
+                        <div className="font-semibold">{children}</div>
+                    </SheetDescription>
+                    {onSubmit && (
+                        <Button size="lg" onClick={() => leaveFor(onSubmit)}>
+                            {t('submit')}
+                        </Button>
+                    )}
+                </SheetContent>
+            </Sheet>
+            {step(1, 'next', <ChevronRight aria-hidden="true" />)}
+        </nav>
+    );
+}
