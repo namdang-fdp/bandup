@@ -46,6 +46,8 @@ function request(path: string, body?: object, cookie = "", ip = newIp()) {
         cookie,
         "Content-Type": "application/json",
         "x-bandup-client-ip": ip,
+        // Only Spring asks for a session.
+        ...(path === "get-session" && { "x-auth-service": config.serviceKey }),
       },
       body: body ? JSON.stringify(body) : undefined,
     }),
@@ -378,7 +380,7 @@ async function signup() {
   const cookie = cookies(await request("sign-in/email", { email, password }));
   return { email, password, cookie };
 }
-it("reports MFA only to the service caller and never leaks the secret", async () => {
+it("reports MFA to the service caller and never leaks the secret", async () => {
   const { email, password, cookie } = await signup();
   const asService = async (cookie: string) => {
     const res = await app(
@@ -404,9 +406,6 @@ it("reports MFA only to the service caller and never leaks the secret", async ()
   ).totp();
   expect((await request("manage/enable", { code }, cookie)).ok).toBe(true);
   expect((await asService(cookie)).mfa).toBe(true);
-  expect(
-    await (await request("get-session", undefined, cookie)).json(),
-  ).not.toHaveProperty("mfa");
 
   // Renewal extends the session but must not make the sign-in look recent.
   await db.query(
@@ -838,9 +837,20 @@ it("sends a provider sign-in to the setup after a reset", async () => {
   expect((await request("manage/enroll", {}, cookie)).status).toBe(200);
 });
 it("requires service credentials for the Spring session endpoint", async () => {
-  expect((await request("get-session?disableCookieCache=true")).status).toBe(
-    403,
-  );
+  const { cookie } = await signup();
+  for (const query of ["", "?disableCookieCache=true"])
+    for (const key of [undefined, "", "wrong"]) {
+      const res = await app(
+        new Request(origin + "/api/auth/get-session" + query, {
+          headers: {
+            cookie,
+            ...(key !== undefined && { "x-auth-service": key }),
+          },
+        }),
+      );
+      expect(res.status).toBe(403);
+      expect(res.headers.getSetCookie()).toEqual([]);
+    }
 });
 it("does not return the pending cookie on a missing provider email", async () => {
   const { vi } = await import("vitest");

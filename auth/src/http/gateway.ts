@@ -45,13 +45,9 @@ export function gateway(
     headers.delete("x-forwarded-host");
     headers.delete("x-real-ip");
     if (path === "get-session") {
-      // Only Spring uses this query variant. Authenticate before allowing any renewal.
+      // Only Spring asks, and it limits the visitors. Authenticate before allowing any renewal.
       const key = headers.get("x-auth-service");
-      if (
-        (key !== null || url.searchParams.has("disableCookieCache")) &&
-        (!key || !constantTimeEqual(key, c.serviceKey))
-      )
-        return failure(403);
+      if (!key || !constantTimeEqual(key, c.serviceKey)) return failure(403);
     }
     let body;
     let verified: string | undefined;
@@ -159,13 +155,9 @@ export function gateway(
           return Response.json(null, { headers: out });
         // An account with a factor only holds sessions that passed it, so this speaks for the
         // session. The query above rereads the session: enabling MFA may just have revoked it.
-        if (headers.has("x-auth-service"))
-          return Response.json(
-            { ...session, mfa: status.mfa },
-            { headers: out },
-          );
+        return Response.json({ ...session, mfa: status.mfa }, { headers: out });
       }
-      return Response.json(session, { headers: out });
+      return Response.json(null, { headers: out });
     }
     if (res.status >= 500) return failure(503);
     if (path.startsWith("callback/") && res.status >= 300) return failure(400);
