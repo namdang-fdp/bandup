@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "BandUp AI service: provider layer and cost ledger"
 requires-python = ">=3.14"
 dependencies = [
+    # Exact: tests/fake_azure.py speaks the private protocol of this version.
+    "azure-cognitiveservices-speech==1.53.2",
     "fastapi>=0.168.4",
     "httpx2>=2.18.1",
     "psycopg[binary]>=3.3.10",
@@ -33,6 +35,10 @@ testpaths = ["tests"]
 [tool.mypy]
 strict = true
 files = ["src", "tests"]
+
+[[tool.mypy.overrides]]
+module = "azure.*"
+ignore_missing_imports = true
 
 [tool.ruff]
 line-length = 100
