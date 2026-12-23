@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
 import java.util.List;
@@ -23,6 +24,16 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID
 
     @EntityGraph(attributePaths = "plan")
     Page<PaymentOrder> findByUserIdOrderByIdDesc(UUID userId, Pageable page);
+
+    /** Newest first. Without a status it is every order. */
+    @EntityGraph(attributePaths = "plan")
+    @Query(
+            """
+            SELECT o FROM PaymentOrder o
+            WHERE :status IS NULL OR o.status = :status
+            ORDER BY o.id DESC
+            """)
+    Page<PaymentOrder> findAllByStatus(OrderStatus status, Pageable page);
 
     /** An order the buyer can still pay, so asking twice does not make two. */
     @EntityGraph(attributePaths = "plan")

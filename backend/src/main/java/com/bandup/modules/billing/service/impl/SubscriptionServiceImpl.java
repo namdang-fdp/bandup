@@ -106,15 +106,9 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             upgrade(current, order, now);
         } else {
             // Ordered before an upgrade and paid after it. Money that arrived always counts.
-            var month =
-                    Duration.between(current.getEndsAt(), PlanPolicy.addMonth(current.getEndsAt()));
-            current.setEndsAt(
-                    current.getEndsAt()
-                            .plus(
-                                    PlanPolicy.convert(
-                                            month,
-                                            order.getAmountVnd(),
-                                            current.getPlan().getPriceVnd())));
+            var end = current.getEndsAt();
+            var month = Duration.between(end, PlanPolicy.addMonth(end));
+            current.setEndsAt(end.plus(worth(order, month, current.getPlan())));
             current.setPaymentOrder(order);
         }
     }
@@ -137,6 +131,28 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             int carried = PlanPolicy.carry(used, month, now);
             if (carried > 0) usages.insertIfAbsent(current.getUserId(), code, now, carried, now);
         }
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void refund(PaymentOrder order) {
+        var now = now();
+        var current =
+                locked(order.getUserId())
+                        .filter(subscription -> subscription.isRunning(now))
+                        .orElse(null);
+        if (current == null || current.getPlan().isLifetime()) return;
+        var end = current.getEndsAt();
+        var before = PlanPolicy.minusMonth(end);
+        if (!current.getPlan().getCode().equals(order.getPlan().getCode()))
+            before = end.minus(worth(order, Duration.between(before, end), current.getPlan()));
+        if (before.isAfter(now)) current.setEndsAt(before);
+        else close(current, SubscriptionStatus.CANCELLED);
+    }
+
+    /** How much of a month on this plan the money of an order buys. */
+    private static Duration worth(PaymentOrder order, Duration month, Plan plan) {
+        return PlanPolicy.convert(month, order.getAmountVnd(), plan.getPriceVnd());
     }
 
     @Override

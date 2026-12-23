@@ -13,6 +13,7 @@ public enum BillingError implements ErrorCode {
     PLAN_DOWNGRADE(HttpStatus.CONFLICT, "A better plan is still running"),
     PAYMENT_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Payment unavailable"),
     INVALID_SIGNATURE(HttpStatus.BAD_REQUEST, "Invalid signature"),
+    ORDER_NOT_PAID(HttpStatus.CONFLICT, "Only a paid order can be refunded"),
     FEATURE_LOCKED(HttpStatus.FORBIDDEN, "The current plan does not include this feature"),
     QUOTA_EXCEEDED(HttpStatus.CONFLICT, "No uses left in this period"),
     GOOGLE_REQUIRED(HttpStatus.CONFLICT, "Link a Google account first"),

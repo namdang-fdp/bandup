@@ -6,6 +6,7 @@ import com.bandup.infrastructure.payment.PayOsAdapter;
 import com.bandup.infrastructure.payment.PayOsUnavailableException;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.billing.dto.response.AdminOrderResponse;
 import com.bandup.modules.billing.dto.response.OrderResponse;
 import com.bandup.modules.billing.entity.PaymentOrder;
 import com.bandup.modules.billing.entity.Plan;
@@ -121,6 +122,30 @@ public class OrderServiceImpl implements OrderService {
         return orders.findByIdAndUserId(orderId, userId)
                 .map(mapper::toResponse)
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AdminOrderResponse> listAll(OrderStatus status, int page, int size) {
+        return orders.findAllByStatus(status, PageRequest.of(page, size))
+                .map(mapper::toAdminResponse);
+    }
+
+    @Override
+    @Transactional
+    public AdminOrderResponse refund(UUID actorId, UUID orderId) {
+        var order =
+                orders.findLockedById(orderId)
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        if (order.getStatus() == OrderStatus.PAID) {
+            order.setStatus(OrderStatus.REFUNDED);
+            order.setRefundedAt(Instant.now());
+            subscriptions.refund(order);
+            log.info("User {} recorded a refund of order {}", actorId, orderId);
+        } else if (order.getStatus() != OrderStatus.REFUNDED) {
+            throw new ApiException(BillingError.ORDER_NOT_PAID, null);
+        }
+        return mapper.toAdminResponse(order);
     }
 
     @Override

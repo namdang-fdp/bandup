@@ -25,6 +25,9 @@ public interface SubscriptionService {
     /** Turns a paid order into time. Runs in the transaction that marks the order as paid. */
     void pay(PaymentOrder order);
 
+    /** Takes the time of a refunded order away again. Runs in the transaction of the refund. */
+    void refund(PaymentOrder order);
+
     MyPlanResponse grant(UUID actorId, UUID userId, GrantPlanRequest request);
 
     MyPlanResponse revoke(UUID actorId, UUID userId);
