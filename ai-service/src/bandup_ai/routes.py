@@ -1,5 +1,6 @@
 """Internal REST endpoints. Each use case declares its own typed request and result."""
 
+from collections.abc import Mapping
 from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Any
@@ -12,6 +13,15 @@ from pydantic.alias_generators import to_camel
 from bandup_ai.api import ApiError, internal_router, ok
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
+
+GROQ = "groq:openai/gpt-oss-120b"
+CLOUDFLARE = "cloudflare:@cf/openai/gpt-oss-120b"
+FOUNDRY = "foundry:gpt-5.4-mini"
+
+# Shared orders for Route, with seconds for short answers of about 300 tokens.
+# Careful work, such as grading, uses FOUNDRY alone.
+FAST: Mapping[str, float] = {GROQ: 3, CLOUDFLARE: 6, FOUNDRY: 10}
+SMALL: Mapping[str, float] = {CLOUDFLARE: 12, FOUNDRY: 15}
 
 
 class ApiModel(BaseModel):
