@@ -101,6 +101,31 @@ async def test_missing_usage_is_unknown() -> None:
 
 
 @pytest.mark.parametrize(
+    ("prompt", "completion", "cached", "expected"),
+    [
+        (10, 2, 50, (10, 2, 10)),
+        (10, 2, -1, (10, 2, 0)),
+        (-1, 2, 0, (None, 2, 0)),
+        ("10", 2.5, "3", (None, None, 0)),
+    ],
+)
+async def test_odd_usage_does_not_lose_the_answer(
+    prompt: Any, completion: Any, cached: Any, expected: tuple[int | None, int | None, int]
+) -> None:
+    usage = {
+        "prompt_tokens": prompt,
+        "completion_tokens": completion,
+        "prompt_tokens_details": {"cached_tokens": cached},
+    }
+    assert await ask(Foundry(200, answer(usage=usage))) == LlmReply("hi", *expected)
+
+
+async def test_a_refusal_is_marked() -> None:
+    choices = [{"finish_reason": "stop", "message": {"content": None, "refusal": "no"}}]
+    assert (await ask(Foundry(200, answer(choices=choices)))).problem == "REFUSED"
+
+
+@pytest.mark.parametrize(
     ("finish", "problem"), [("length", "TRUNCATED"), ("content_filter", "CONTENT_FILTER")]
 )
 async def test_an_unfinished_answer_is_marked(finish: str, problem: str) -> None:

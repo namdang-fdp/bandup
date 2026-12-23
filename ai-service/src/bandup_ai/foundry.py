@@ -65,13 +65,22 @@ def _filtered(response: httpx2.Response) -> bool:
 
 def _reply(body: Any) -> LlmReply:
     choice = body["choices"][0]
+    text = choice["message"].get("content")
+    problem = PROBLEMS.get(choice["finish_reason"], "UNFINISHED")
+    if problem is None and not text:
+        problem = "REFUSED"
     usage = body.get("usage") or {}
-    prompt = usage.get("prompt_tokens")
-    cached = (usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0
+    prompt = _count(usage.get("prompt_tokens"))
+    cached = _count((usage.get("prompt_tokens_details") or {}).get("cached_tokens"))
     return LlmReply(
-        choice["message"].get("content") or "",
+        text or "",
         prompt,
-        usage.get("completion_tokens"),
-        cached if prompt is not None else 0,
-        PROBLEMS.get(choice["finish_reason"], "UNFINISHED"),
+        _count(usage.get("completion_tokens")),
+        min(cached or 0, prompt or 0),
+        problem,
     )
+
+
+def _count(value: Any) -> int | None:
+    """An odd count is unknown. The ledger would refuse it and lose an answer already paid for."""
+    return value if type(value) is int and value >= 0 else None
