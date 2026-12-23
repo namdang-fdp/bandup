@@ -45,6 +45,8 @@ The base path is `/api/auth`. For every POST send JSON, the exact public Origin 
 
 For HTML navigation only, GET verify-email, confirm-email, verify-provider and callback/{provider} return 303 to fixed UI routes after audit. API clients should send Accept application/json. Session and challenge cookies survive the redirect. The web UI offers every provider in GET /providers, so adding or removing its client ID and secret is the only switch.
 
+Sign-up and resend set an HttpOnly cookie that lives 24 hours. Opening the verification link in that browser also signs the user in, still asking for the second factor when there is one. In any other browser the link only verifies the address, because a forwarded or leaked email must not open the account.
+
 Better Auth handles provider exchange, state, password hashing, registration, email verification, reset, signed cookies and session validation. The BandUp plugin holds the user row lock across MFA verification, linking and session insertion. It never issues a session or inserts a new link before the challenge succeeds. The explicit route allowlist excludes alternate sign-in and admin endpoints. Recheck SQL and cookie behavior on each library upgrade.
 
 ## First administrator

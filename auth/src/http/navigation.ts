@@ -19,12 +19,13 @@ export async function navigation(
   if (response.status >= 500) location = "/auth/login?error=unavailable";
   else if (response.status === 429) location = "/auth/login?error=limited";
   else if (response.ok && data) {
-    if (path === "verify-email") location = verification + "verified";
-    else if (path === "confirm-email")
+    if (path === "confirm-email")
       location = verification + (data.completed ? "changed" : "change-pending");
     else if (data.emailVerificationRequired)
       location = verification + "provider-pending";
     else if (data.twoFactorRequired) location = "/auth/2fa";
+    else if (path === "verify-email")
+      location = data.success ? "/account/goal" : verification + "verified";
     else if (data.success) location = "/account";
   }
   const headers = new Headers({ Location: location });

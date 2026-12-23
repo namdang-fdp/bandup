@@ -7,7 +7,8 @@ import type { Config, Send } from "../auth";
 import { audit, identify, record } from "../audit";
 import { confirmEmail } from "../account/email-change";
 import { passwordSchema } from "../security/password-policy";
-import { digest } from "../db";
+import { challenge, token } from "../security/challenge";
+import { digest, transaction } from "../db";
 import { get, post } from "./routes";
 const failure = (status: number) =>
   Response.json(
@@ -20,6 +21,19 @@ export function gateway(
   send: Send,
   handler: (req: Request) => Promise<Response>,
 ) {
+  const secure = c.origin.startsWith("https:");
+  const browserCookie = (secure ? "__Secure-" : "") + "bandup.signup";
+  const setBrowser = (res: Response, value: string, maxAge: number) =>
+    res.headers.append(
+      "Set-Cookie",
+      `${browserCookie}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`,
+    );
+  const readBrowser = (req: Request) =>
+    (req.headers.get("cookie") ?? "")
+      .split("; ")
+      .find((v) => v.startsWith(browserCookie + "="))
+      ?.slice(browserCookie.length + 1)
+      .match(/^[\w-]{43}$/)?.[0];
   async function handle(req: Request, path: string) {
     if (path === "providers")
       return Response.json({ providers: Object.keys(c.providers ?? {}) });
@@ -39,6 +53,10 @@ export function gateway(
         return failure(403);
     }
     let body;
+    let verified: string | undefined;
+    const sendsProof =
+      path === "sign-up/email" || path === "send-verification-email";
+    if (sendsProof) audit.getStore()!.browser = readBrowser(req) ?? token();
     if (req.method === "POST") {
       if (
         headers.get("origin") !== c.origin ||
@@ -79,15 +97,17 @@ export function gateway(
       return confirmEmail(pool, url.searchParams.get("proof") || "", send);
     } else if (path === "verify-email") {
       const proof = url.searchParams.get("token") || "";
-      if (
-        !(
-          await pool.query(
-            "delete from challenge where purpose='verify' and digest=$1 and expires_at>now()",
-            [digest(proof)],
-          )
-        ).rowCount
-      )
-        return failure(400);
+      const row = (
+        await pool.query(
+          "delete from challenge where purpose='verify' and digest=$1 and expires_at>now() returning subject,payload",
+          [digest(proof)],
+        )
+      ).rows[0];
+      if (!row) return failure(400);
+      // A forwarded or intercepted link only verifies the address. It never signs anyone in.
+      const browser = readBrowser(req);
+      if (browser && row.payload.browser === digest(browser))
+        verified = row.subject;
       url.searchParams.delete("callbackURL");
     }
     const res = await handler(
@@ -97,6 +117,24 @@ export function gateway(
         body: body ? JSON.stringify(body) : undefined,
       }),
     );
+    if (sendsProof && res.ok)
+      setBrowser(res, audit.getStore()!.browser!, 86400);
+    if (verified && res.ok) {
+      const subject = verified;
+      const proof = await transaction(pool, (db) =>
+        challenge(db, "verified", subject, {}, 1),
+      );
+      const signedIn = await handler(
+        new Request(c.origin + "/api/auth/verified-login?proof=" + proof, {
+          headers,
+        }),
+      );
+      // The address is verified either way, so a refusal here only means signing in by hand.
+      if (signedIn.ok) {
+        setBrowser(signedIn, "", 0);
+        return signedIn;
+      }
+    }
     if (path === "get-session") {
       if (!res.ok && res.status !== 401) return failure(503);
       const out = new Headers({ "Cache-Control": "no-store" });

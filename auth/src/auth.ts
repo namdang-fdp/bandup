@@ -7,6 +7,7 @@ import { gateway } from "./http/gateway";
 import { passwordLogin } from "./login/password";
 import { providerCallback, providerProof } from "./login/provider";
 import { twoFactorVerify } from "./login/two-factor";
+import { verifiedLogin } from "./login/verified";
 
 export type Config = {
   origin: string;
@@ -79,6 +80,7 @@ export function createService(c: Config, pool: Pool, send: Send) {
           bandupProviderProof: providerProof(pool, send),
           bandupVerify: twoFactorVerify(pool, send),
           bandupPassword: passwordLogin(pool, send),
+          bandupVerified: verifiedLogin(pool, send),
         },
       },
     ],

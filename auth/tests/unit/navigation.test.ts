@@ -2,6 +2,8 @@ import { it, expect } from "vitest";
 import { navigation } from "../../src/http/navigation";
 it.each([
   ["verify-email", {}, "/auth/verify-email?result=verified"],
+  ["verify-email", { success: true }, "/account/goal"],
+  ["verify-email", { twoFactorRequired: true }, "/auth/2fa"],
   [
     "confirm-email",
     { completed: false },

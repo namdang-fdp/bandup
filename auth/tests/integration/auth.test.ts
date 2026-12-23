@@ -233,6 +233,52 @@ it("requires verified email, supports MFA enrollment and revokes other devices",
     await (await request("get-session", undefined, one)).json(),
   ).toBeNull();
 });
+it("signs in after verification only in the browser that asked for the email", async () => {
+  const verifyRoute = () =>
+    mail.findLast((m) => m.event === "verify")!.url!.split("/api/auth/")[1];
+  const register = () =>
+    request("sign-up/email", {
+      email: randomUUID() + "@example.test",
+      password: randomUUID(),
+      name: "Demo",
+    });
+  const browser = cookies(await register());
+  expect(browser).toContain("bandup.signup");
+  const own = await request(verifyRoute(), undefined, browser);
+  expect(own.status).toBe(200);
+  const session = cookies(own);
+  expect(session).toContain("session_token");
+  expect(
+    await (await request("get-session", undefined, session)).json(),
+  ).not.toBeNull();
+
+  await register();
+  const elsewhere = await request(verifyRoute(), undefined, browser);
+  expect(elsewhere.ok).toBe(true);
+  expect(cookies(elsewhere)).not.toContain("session_token");
+
+  expect(
+    (await request("verified-login?proof=x", undefined, browser)).status,
+  ).toBe(404);
+});
+it("keeps the first link working in the same browser after a resend", async () => {
+  const email = randomUUID() + "@example.test";
+  const browser = cookies(
+    await request("sign-up/email", {
+      email,
+      password: randomUUID(),
+      name: "Demo",
+    }),
+  );
+  const first = mail
+    .findLast((m) => m.event === "verify")!
+    .url!.split("/api/auth/")[1];
+  const again = await request("send-verification-email", { email }, browser);
+  expect(cookies(again)).toBe(browser);
+  expect(cookies(await request(first, undefined, browser))).toContain(
+    "session_token",
+  );
+});
 it("lists only the configured providers", async () => {
   const response = await request("providers");
   expect(await response.json()).toEqual({
