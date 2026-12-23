@@ -1,6 +1,6 @@
 # BAND-23 — Gói, hạn mức AI và thanh toán payOS
 
-**Chờ owner duyệt · 24/12/2026** · Kaneo BAND-23 · Kế hoạch triển khai viết sau khi chốt Q1–Q7
+**Chờ owner duyệt · 24/12/2026** · Kaneo BAND-23 · Kế hoạch triển khai viết sau khi chốt Q1–Q8
 
 BAND-22 đã xong. BAND-23 đang chặn BAND-24 (chấm AI và phiên nói).
 
@@ -21,13 +21,14 @@ Owner đã chốt ngày 24/12/2026: làm luôn payOS trong task này. Quyết đ
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| Q1 | Giá, thời hạn và số lượt? | **129.000đ/tháng** hoặc **1.290.000đ/năm** (trả 10 tháng dùng 12). Mỗi tháng 60 lượt chấm Viết, 12 buổi Nói. Cách tính ở [phần giá](#giá-và-số-lượt) |
+| Q1 | Giá, thời hạn và số lượt? | **129.000đ/tháng** hoặc **1.290.000đ/năm** (trả 10 tháng dùng 12). Mỗi tháng 60 lượt chấm Viết, 12 buổi Nói. Người dùng hết lượt tốn khoảng 99.000đ/tháng, nên gói năm (107.500đ/tháng) lãi rất mỏng, chưa trừ phí payOS và các lần gọi lại. Cách tính ở [phần giá](#giá-và-số-lượt) |
 | Q2 | Tài khoản thường có lượt AI miễn phí không? | **Không**, đúng thiết kế v2 và màn ProLocked. Seed dev đang ghi 3 lượt Viết, sẽ bỏ. Muốn cho thử thì thêm một dòng dữ liệu, không sửa code |
 | Q3 | Mở bán khi nào? | **Khi BAND-24 chạy thật.** Hôm nay PRO chưa mở khoá được gì, bán ngay là thu tiền cho thứ chưa có. Code thanh toán vẫn làm và kiểm đủ, chỉ để gói ở trạng thái chưa bán |
 | Q4 | Hoàn tiền? | **Trong 7 ngày, nếu chưa dùng lượt AI nào từ lúc mua.** Không thấy API hoàn tiền trong tài liệu payOS, nên owner chuyển khoản tay rồi bấm ghi nhận. Hệ thống trừ lại đúng thời hạn của đơn đó |
 | Q5 | Có làm màn hình trong PR này không? | **Không, tách task mới.** Task này đã gồm API, webhook và đối soát. BAND-49 đang sửa sidebar và `use-account.ts`, làm cùng lúc sẽ đụng nhau. Tiền lệ: BAND-22 làm API, BAND-52 làm màn hình |
-| Q6 | Cho thử bằng tiền thật không? | **Cần owner đồng ý.** payOS không có môi trường thử. Đề xuất một đơn 5.000đ, owner quét bằng app ngân hàng của mình, tiền về tài khoản của owner |
-| Q7 | Tài khoản thường có cần một dòng `subscription` không? | **Không.** `FREE` là một dòng thật trong bảng `plan` và API luôn trả `FREE`. Dòng `subscription` chỉ có khi được cấp hoặc đã mua, đúng hai nguồn mà DB đã duyệt (`MANUAL_GRANT`, `PAYMENT`). Tạo dòng cho mọi tài khoản thì identity phải báo sang billing khi đăng ký, và phải thay dòng mỗi lần lên hoặc hết gói |
+| Q6 | Cho thử bằng tiền thật không? | **Cần owner đồng ý.** payOS không có môi trường thử. Đề xuất một đơn 5.000đ, owner quét bằng app ngân hàng của mình, tiền về tài khoản của owner. Đồng ý ở đây gồm cả mở một tunnel tạm tới máy dev và đăng ký URL đó trên kênh payOS thử |
+| Q7 | Tài khoản thường có cần một dòng `subscription` không? | **Không**, nhưng owner từng chọn cách rõ ràng ở BAND-19 (mỗi tài khoản có một dòng role `USER`), nên cần owner quyết. Đề xuất: `FREE` là dòng thật trong bảng `plan`, API luôn trả `FREE`, còn `subscription` chỉ có khi được cấp hoặc đã mua. Nếu muốn mỗi người một dòng: tạo ở lần gọi billing đầu tiên, thêm nguồn `DEFAULT`, và mỗi lần mua hoặc hết hạn phải thay dòng |
+| Q8 | Practice báo billing chốt lượt bằng cách nào? | **Gọi thẳng `commit` hoặc `release`.** `target.md` đang ghi "phát event để billing chốt", nhưng [BAND-11](2026-12-21-band-11-module-boundaries-api-design.md) quy định billing không phụ thuộc module nào, nên không nghe được event của practice. Mất đi: event có sổ gửi lại, còn gọi thẳng thì server sập đúng lúc có thể bỏ sót. Khi đó lượt được trả sau 48 giờ, tức là người học được lợi một lượt |
 
 ## Hướng làm
 
@@ -62,6 +63,8 @@ Chi phí ước tính cho một lần dùng, theo đơn giá đã ghi ở [BAND-
 | `PRO_YEAR` | 1.290.000đ (107.500đ/tháng) | 60 | 12 | như trên |
 | `PRO_LIFETIME` | không bán, admin cấp | 100 | 40 | 10,8 USD, khoảng 280.000đ |
 
+- **Hạn mức Nói đếm theo buổi, còn chi phí theo phút.** BAND-24 phải tự kết thúc buổi ở 12 phút, nếu không số lượt không giới hạn được chi phí.
+- ADR-005 cho tối đa 6 lần gọi tốn tiền cho một yêu cầu. Bảng trên chưa tính trường hợp xấu đó.
 - Số thật chỉ biết khi BAND-24 chạy và sổ chi phí có dữ liệu. Vì Q3, còn kịp chỉnh giá và số lượt trước khi bán.
 - Không gói nào vô hạn lượt. Seed dev đang để PRO vô hạn lượt Viết, sẽ bỏ.
 - Không bán trọn đời: chi phí phát sinh mãi, tiền chỉ thu một lần. Bản cũ bán 2.600.000đ.
@@ -124,7 +127,9 @@ stateDiagram-v2
 - Gói hết hạn sau khi giữ thì lượt đó vẫn dùng được.
 - Lượt treo quá 48 giờ được job mỗi giờ trả lại. Mốc này dài hơn chuỗi thử lại mặc định của JobRunr. BAND-24 chỉnh nếu cần.
 
-`hold` phải gọi trước transaction của practice, và practice gọi `release` nếu ghi thất bại. Billing không nghe sự kiện của module nào.
+Thứ tự trong practice: `hold`, rồi ghi việc chờ trong transaction của mình (ghi thất bại thì `release`). Khi AI trả kết quả: lưu kết quả, commit xong mới gọi `commit`. Billing không nghe sự kiện của module nào.
+
+**Tạo dòng khi chưa có.** Dòng đếm, lượt giữ và sự kiện webhook đều có thể được hai request tạo cùng lúc. Cả ba dùng câu `insert ... on conflict do nothing` của HQL (Hibernate 7), nên vẫn là JPA, không phải native query. Repo chưa có chỗ nào dùng kiểu này, nên test đồng thời của bước 2 là chỗ kiểm chứng. Nếu không chạy được, tôi hỏi owner trước khi dùng native query.
 
 ## Thanh toán
 
@@ -163,13 +168,13 @@ Hiện mọi POST không có `Origin` của trang đều bị chặn, và mọi 
 |---|---|---|
 | Chữ ký sai, thiếu, hoặc server chưa có khoá | 400 | Không lưu, không cấp. Log cảnh báo, không ghi nội dung |
 | Mã đơn lạ, gồm gói tin mẫu khi đăng ký webhook | 200 | Lưu sự kiện, không cấp |
-| Đúng đơn, `code` là `00`, đúng số tiền, đúng VND | 200 | Đơn thành `PAID`, cấp gói, trong một transaction |
+| Đúng đơn, `data.code` là `00`, `data.amount` đúng giá, `data.currency` là VND | 200 | Đơn thành `PAID`, cấp gói, trong một transaction |
 | Đúng đơn nhưng sai số tiền, sai tiền tệ hoặc mã khác `00` | 200 | Lưu sự kiện, `processed_at` trống, log lỗi, không cấp |
 | Gửi lặp | 200 | Không đổi gì |
 | Đến sau khi đơn đã `EXPIRED`, `CANCELLED`, `FAILED` | 200 | Vẫn cấp: **tiền đã nhận thì luôn thắng** |
 | Đơn đã `REFUNDED` | 200 | Không cấp lại |
 
-- Chữ ký kiểm trên mọi khoá trong `data` đúng như nhận được, không qua DTO, để payOS thêm trường mới không làm hỏng. So sánh bằng hàm thời gian cố định.
+- Chữ ký kiểm trên mọi khoá trong `data` đúng như nhận được, không qua DTO, để payOS thêm trường mới không làm hỏng. `code` và `success` ở ngoài `data` không nằm trong chữ ký, nên không dùng để quyết định. So sánh bằng hàm thời gian cố định.
 - Chống cấp trùng nằm ở **khoá dòng đơn và trạng thái đơn**. Bảng sự kiện chỉ để tra cứu.
 - payOS không có mã sự kiện, nên `provider_event_id` là `paymentLinkId:reference`.
 - Sự kiện chỉ lưu mã đơn, số tiền, tiền tệ, mã giao dịch, thời điểm và mã kết quả. **Không lưu tên và số tài khoản người chuyển.**
@@ -180,7 +185,10 @@ Tài liệu payOS không ghi chính sách gửi lại webhook, nên không thể
 
 - `PAID` và đủ tiền thì đi qua đúng hàm cấp gói của webhook.
 - `CANCELLED`, `EXPIRED`, `FAILED` thì ghi vào đơn.
+- payOS báo chưa trả hoặc không biết đơn này, và đơn đã quá hạn hơn 5 phút: ghi `EXPIRED`. Nhờ vậy đơn bị kẹt do server sập giữa chừng không bị hỏi mãi. Tiền đến muộn vẫn được cấp gói qua webhook.
 - Còn lại, hoặc payOS lỗi, thì để lượt sau.
+
+Hai đơn khác nhau của người chưa có gói được trả cùng lúc thì một bên có thể đụng ràng buộc một gói `ACTIVE`. Đơn đó giữ `PENDING` và job này cấp ở phút sau, thời hạn cộng dồn.
 
 Job này cũng cho phép thử ở máy dev, nơi payOS không gọi webhook tới được. Nếu webhook hỏng, người mua chờ thêm khoảng một đến hai phút.
 
@@ -263,14 +271,14 @@ Seed dev bỏ hai gói cũ, thay bằng mở bán hai gói PRO. Checksum của s
 | Thời hạn | Cộng dồn, mua lại sau khi hết hạn, ngày 31, hết hạn không cần job, tháng hạn mức theo ngày mua |
 | Phân quyền | Khách, học viên, người duyệt, admin thiếu 2FA, admin, trên từng route |
 | Không lộ khoá và thông tin ngân hàng | Đặt chuỗi bí mật vào payload và lỗi giả, soi log, response và DB |
-| Tiền thật (Q6) | Một đơn 5.000đ trên kênh thử: link, QR, webhook thật qua một tunnel tạm, hoàn tiền |
+| Tiền thật (Q6) | Một đơn 5.000đ trên kênh thử, sau khi sửa giá và mở bán gói **chỉ trong DB dev**: link, QR, webhook thật qua một tunnel tạm, hoàn tiền |
 
 Chạy `mvnw verify`, OpenAPI, type cho frontend, Bruno cho từng route và Gitleaks.
 
 ## Tài liệu sửa cùng PR
 
 - Thiết kế v2: dòng "Không thu phí ở v2", mục "Gói Pro" (còn ghi `PREMIUM`, `isLifeTime`) và "nạp tiền (VNPay có sẵn)".
-- `target.md`: practice gọi thẳng `commit` hoặc `release`, thay cho "phát event để billing chốt". Billing ở tầng dưới nên gọi thẳng đúng luật và ít bước hơn.
+- `target.md`: cách chốt lượt theo Q8.
 - `database.md`, `db/billing.sql`: bảng và cột mới.
 - `audit/frontend.md`, `audit/backend.md`: giữ nguyên, vì là ghi chép tại thời điểm audit.
 
