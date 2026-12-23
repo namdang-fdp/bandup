@@ -2,7 +2,6 @@ package com.bandup.modules.identity.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.common.exception.ErrorCode;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminCommand;
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminOutcome;
@@ -54,16 +53,16 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
         SecurityAction action = request.action();
         if (action == SecurityAction.RESET_TWO_FACTOR
                 && (request.email() == null || request.email().isBlank())) {
-            throw refuse(CommonError.INVALID_REQUEST);
+            throw new ApiException(CommonError.INVALID_REQUEST, null);
         }
-        if (actorId.equals(userId)) throw refuse(IdentityError.OWN_ACCOUNT);
+        if (actorId.equals(userId)) throw new ApiException(IdentityError.OWN_ACCOUNT, null);
         AppUser target =
                 users.findById(userId)
                         .filter(user -> user.getStatus() != AccountStatus.DELETED)
-                        .orElseThrow(() -> refuse(CommonError.NOT_FOUND));
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
         // Taking ADMIN away first keeps the rule that one administrator always remains.
         if (roles.get(userId).roles().contains(Role.ADMIN)) {
-            throw refuse(IdentityError.TARGET_IS_ADMIN);
+            throw new ApiException(IdentityError.TARGET_IS_ADMIN, null);
         }
         limiter.check(LIMIT, actorId);
 
@@ -80,10 +79,10 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
                         locale);
         switch (send(command)) {
             case DONE -> log.info("User {} applied {} to user {}", actorId, action, userId);
-            case INVALID_CODE -> throw refuse(IdentityError.INVALID_CODE);
-            case EMAIL_MISMATCH -> throw refuse(IdentityError.EMAIL_MISMATCH);
-            case NO_TWO_FACTOR -> throw refuse(IdentityError.NO_TWO_FACTOR);
-            case NOT_FOUND -> throw refuse(CommonError.NOT_FOUND);
+            case INVALID_CODE -> throw new ApiException(IdentityError.INVALID_CODE, null);
+            case EMAIL_MISMATCH -> throw new ApiException(IdentityError.EMAIL_MISMATCH, null);
+            case NO_TWO_FACTOR -> throw new ApiException(IdentityError.NO_TWO_FACTOR, null);
+            case NOT_FOUND -> throw new ApiException(CommonError.NOT_FOUND, null);
         }
         transaction.executeWithoutResult(status -> {
             AppUser user = users.findLockedById(userId).orElseThrow();
@@ -99,11 +98,7 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
         } catch (RuntimeException e) {
             // The type only: a message could quote the request, which holds the code.
             log.warn("The auth service did not confirm: {}", e.getClass().getSimpleName());
-            throw refuse(CommonError.AUTH_UNAVAILABLE);
+            throw new ApiException(CommonError.AUTH_UNAVAILABLE, null);
         }
-    }
-
-    private static ApiException refuse(ErrorCode code) {
-        return new ApiException(code, null);
     }
 }
