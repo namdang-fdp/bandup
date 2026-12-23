@@ -7,14 +7,14 @@
 | [001](001-modules.md) | Module và schema | BAND-5/6 đã chốt |
 | [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, quyền admin tại BAND-19, khóa tài khoản tại BAND-34, D7 chờ duyệt |
 | [003](003-jobs.md) | Event và JobRunr | Đã duyệt (BAND-14) |
-| [004](004-exams.md) | Adapter thi | Đề thi đã duyệt (BAND-20), chính sách điểm chờ duyệt |
+| [004](004-exams.md) | Adapter thi | Đề thi đã duyệt (BAND-20), điểm Nghe/Đọc đã duyệt (BAND-22), rubric Viết/Nói chờ duyệt |
 | [005](005-ai.md) | AI và chi phí | D1, D3, D4 đã duyệt (BAND-16) |
 | [006](006-storage.md) | MinIO và nguồn dữ liệu | Đã duyệt (BAND-15), D5 chờ duyệt |
 | [007](007-locale.md) | i18n | Đã duyệt (BAND-19, BAND-18) |
 | [008](008-events.md) | Sự kiện làm bài | Thu thập và tính lại |
 | [009](009-delivery.md) | CI và GitOps | D2 đã duyệt (BAND-31), D6, D8 |
 | [010](010-vps.md) | VPS chung | Cách ly và đo tải |
-| [011](011-web.md) | Next.js và API | F2, F8 đã duyệt (BAND-17), F3, F4 đã duyệt (BAND-18), F5–F7 chờ duyệt |
+| [011](011-web.md) | Next.js và API | F2, F8 đã duyệt (BAND-17), F3, F4 đã duyệt (BAND-18), F6 đã duyệt (BAND-22), F5, F7 chờ duyệt |
 | [012](012-port.md) | Hướng B đã chốt | Điều kiện chuyển |
 
 F1–F8 theo thứ tự [audit frontend §7](../audit/frontend.md#7-cần-owner-quyết). D1–D8 theo [audit AI và hạ tầng §8](../audit/ai-and-infra.md). Các đề xuất chi tiết nằm tại ADR tương ứng.

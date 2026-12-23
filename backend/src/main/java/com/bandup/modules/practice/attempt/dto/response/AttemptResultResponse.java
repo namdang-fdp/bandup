@@ -1,0 +1,54 @@
+package com.bandup.modules.practice.attempt.dto.response;
+
+import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
+import com.bandup.modules.practice.enumType.ExamCode;
+import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+
+/** Scores and everything the paper kept back. Only for a submitted attempt. */
+public record AttemptResultResponse(
+        UUID attemptId,
+        UUID testId,
+        ExamCode examCode,
+        AttemptStatus status,
+        Instant submittedAt,
+        List<ScoreResponse> scores,
+        @Schema(description = "Skills nobody graded yet") List<Skill> ungradedSkills,
+        List<Section> sections) {
+
+    @Schema(name = "AttemptResultSection")
+    public record Section(
+            UUID sectionId,
+            Skill skill,
+            String partCode,
+            @Schema(types = {"string", "null"}) String transcript,
+            List<Group> groups) {}
+
+    @Schema(name = "AttemptResultGroup")
+    public record Group(
+            UUID groupId,
+            @Schema(types = {"string", "null"}) String transcript,
+            List<Question> questions) {}
+
+    @Schema(name = "AttemptResultQuestion")
+    public record Question(
+            UUID questionId,
+            List<String> choices,
+            @Schema(types = {"string", "null"}) String text,
+            @Schema(
+                            types = {"boolean", "null"},
+                            description = "Null when it is not graded")
+                    Boolean correct,
+            @Schema(types = {"number", "null"}) BigDecimal points,
+            BigDecimal maxPoints,
+            @Schema(description = "Option keys, or every accepted spelling") List<String> answers,
+            @Schema(types = {"string", "null"}) String explanationVi,
+            @Schema(types = {"string", "null"}) String explanationEn) {}
+}

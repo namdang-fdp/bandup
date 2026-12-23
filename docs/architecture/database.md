@@ -19,21 +19,21 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 63 bảng
+## Tổng quan: 9 module, 64 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 6 | app_user, learner_profile, role, permission, role_permission, user_role |
 | billing | 6 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage |
 | content | 15 | test, section, question_group, question, media_asset, test_review, question_flag, import_job, import_file, generation_job, topic, topic_prompt, topic_idea, topic_expression, sentence_frame |
-| practice | 7 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session |
+| practice | 8 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, dictation_sentence |
 | vocabulary | 7 | deck, vocab_item, review_state, review_log, vocab_import, idea_exercise, missing_term |
 | analytics | 5 | attempt_event, question_signal, user_baseline, skill_progress, question_stat |
 | engagement | 5 | goal_setting, daily_activity, streak, reminder, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 6 | post, tag, post_tag, post_reaction, comment, friendship |
 
-Không tính trong 63 bảng:
+Không tính trong 64 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -54,9 +54,12 @@ Không tính trong 63 bảng:
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
 - V2 của identity (BAND-19) thêm ba role, ba permission, cho phép `target_exam`, `target_level`, `ui_locale` trống và thêm `role.bootstrapped_at`. Seed dev không còn chứa role và permission, nên checksum của nó đổi: DB từng chạy profile `dev` trước BAND-19 phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
 - Cột JSON của đề thi (BAND-20) có hình dạng cố định, là các record trong `content.catalog.entity`: `section.content` `{passage, transcript}`, `question_group.content` `{text, options, transcript}`, `question.prompt` `{text, options}`, `question.answer_key` `{answers}`, `question.explanation` `{vi, en}`. `options` là mảng `{key, text}`. Chữ là Markdown, giao diện phải tắt HTML khi hiển thị.
+- `practice.answer.response` (BAND-22) là `{choices, text}`: `choices` là mã lựa chọn, `text` là chữ điền hoặc bài viết. Trống khi chưa trả lời. Mỗi câu có sẵn một dòng `answer` từ lúc bắt đầu bài.
+- `practice.score_result.scaled_score` và `scale` được phép trống khi chỉ có điểm thô (BAND-22). `attempt_section_id` trống là điểm của cả kỹ năng.
 - Nhiều dòng `content.media_asset` có thể trỏ cùng một `object_key`, vì phiên bản mới dùng chung file với bản gốc. Chỉ xoá file khi không còn dòng nào trỏ tới.
 - V3 của identity (BAND-21) thêm quyền `content:write` cho role `USER`.
 - V2 của content (BAND-21) thêm `import_job.content_hash`, `UNIQUE (requested_by, content_hash)`: mỗi người nhập cùng một nội dung chỉ ra một đề. Có index cho `test.created_by`. FK từ `test_review` và `import_job` tới `test` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`. Hai bảng chỉ là sổ ghi của một đề và thuộc mảng con khác, nên `catalog` không tự xoá chúng được. Chỉ bản nháp mới xoá được, nên lịch sử của đề đã xuất bản không mất.
+- V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, duy nhất theo người học, đoạn nghe và thứ tự câu.
 - V2 của billing sẽ gặp đúng việc này với `plan`: bỏ phần trùng khỏi seed dev, dùng `ON CONFLICT DO NOTHING` trong migration.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).

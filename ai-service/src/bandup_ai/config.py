@@ -11,7 +11,7 @@ def _https(url: SecretStr) -> SecretStr:
     return url
 
 
-class AzureSettings(BaseModel):
+class RealSettings(BaseModel):
     # Errors must not print a rejected secret.
     model_config = ConfigDict(frozen=True, hide_input_in_errors=True)
 
@@ -21,6 +21,12 @@ class AzureSettings(BaseModel):
     foundry_key: Annotated[SecretStr, Field(alias="AZURE_FOUNDRY_API_KEY", min_length=1)]
     speech_region: Annotated[str, Field(alias="AZURE_SPEECH_REGION", pattern=r"^[a-z0-9]+$")]
     speech_key: Annotated[SecretStr, Field(alias="AZURE_SPEECH_KEY", min_length=1)]
+    groq_key: Annotated[SecretStr, Field(alias="GROQ_API_KEY", min_length=1)]
+    # Part of a URL.
+    cloudflare_account_id: Annotated[
+        str, Field(alias="CLOUDFLARE_ACCOUNT_ID", pattern=r"^[0-9a-f]{32}$")
+    ]
+    cloudflare_token: Annotated[SecretStr, Field(alias="CLOUDFLARE_AI_API_TOKEN", min_length=1)]
     monthly_alert_usd: Annotated[
         Decimal, Field(alias="AI_MONTHLY_ALERT_USD", gt=0, max_digits=14, decimal_places=2)
     ]
@@ -35,13 +41,11 @@ class Settings(BaseModel):
     service_key: Annotated[SecretStr, Field(alias="AI_SERVICE_KEY", min_length=32)]
     database_url: Annotated[SecretStr, Field(alias="AI_DATABASE_URL", min_length=1)]
     # Required on purpose: a deployment must never fall back to the fake by accident.
-    provider: Annotated[Literal["fake", "azure"], Field(alias="AI_PROVIDER")]
-    # Set exactly when the provider is azure.
-    azure: AzureSettings | None = None
+    provider: Annotated[Literal["fake", "real"], Field(alias="AI_PROVIDER")]
+    # Set exactly when the provider is real.
+    real: RealSettings | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> Settings:
-        azure = (
-            AzureSettings.model_validate(dict(env)) if env.get("AI_PROVIDER") == "azure" else None
-        )
-        return cls.model_validate({**env, "azure": azure})
+        real = RealSettings.model_validate(dict(env)) if env.get("AI_PROVIDER") == "real" else None
+        return cls.model_validate({**env, "real": real})

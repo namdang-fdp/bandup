@@ -29,6 +29,7 @@ from bandup_ai.ledger import (
     Replay,
 )
 from bandup_ai.providers import (
+    Effort,
     LlmProvider,
     LlmReply,
     LlmRequest,
@@ -58,10 +59,11 @@ FRAMING_TOKENS = 500
 
 @dataclass(frozen=True)
 class Route:
-    targets: tuple[str, ...]
-    attempt_timeout: float
+    # Target to seconds, tried in this order.
+    targets: Mapping[str, float]
     # Only for language models.
     max_output_tokens: int = 0
+    effort: Effort | None = None
 
 
 @dataclass(frozen=True)
@@ -164,7 +166,8 @@ class Steps:
         parse: Callable[[str], T],
         schema: Mapping[str, Any] | None = None,
     ) -> T:
-        request = LlmRequest(system, user, self._routes[step].max_output_tokens, schema)
+        route = self._routes[step]
+        request = LlmRequest(system, user, route.max_output_tokens, schema, route.effort)
 
         def accept(reply: LlmReply) -> T:
             if reply.problem is not None:
@@ -222,14 +225,13 @@ class Steps:
         accept: Callable[[R], T],
     ) -> T:
         """Record, call and price each target in turn until one gives an acceptable reply."""
-        route = self._routes[step]
-        for target in route.targets:
+        for target, seconds in self._routes[step].targets.items():
             price = self.prices[target]
             number = await self._ledger.start_attempt(self._claim, step, price, ceiling(price))
             self._open = (step, number)
             self._started = time.monotonic()
             try:
-                async with asyncio.timeout(route.attempt_timeout):
+                async with asyncio.timeout(seconds):
                     reply = await call(price)
             except ProviderRejected as error:
                 # Azure charges for a prompt its content filter refuses, without saying how much.

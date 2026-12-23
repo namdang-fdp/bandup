@@ -1,6 +1,6 @@
 # ADR-004 — Adapter IELTS và VSTEP
 
-Đề thi **Accepted** (BAND-20) · Tính điểm **Proposed** (BAND-22) · 2026-12-21 · BAND-4
+Đề thi **Accepted** (BAND-20) · Tính điểm Nghe/Đọc **Accepted** (BAND-22) · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -14,9 +14,18 @@ Chọn adapter theo loại thi trong content.catalog, kiểm part_code, question
 
 **Đã duyệt ở BAND-21** — Đề phải qua chờ duyệt mới xuất bản được, và người đăng không xuất bản được đề của mình. Luật kỳ thi kiểm lúc gửi duyệt và kiểm lại lúc xuất bản. Đề đã xuất bản chỉ gỡ (ARCHIVED), không xoá. Chi tiết ở [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
 
-**Còn chờ duyệt** — phần tính điểm dưới đây và ScoringPolicy.
+**Đã duyệt ở BAND-22** — Tính điểm Nghe/Đọc:
 
-Lưu raw_score, max_score, scaled_score, scale, level, is_estimate và scoring_policy. IELTS giữ band 9. VSTEP theo [thiết kế §2](../superpowers/specs/2026-12-19-bandup-v2-vstep-design.md), thang 10, làm tròn từng kỹ năng và trung bình tới 0,5. Đánh dấu ước lượng khi thiếu bảng quy đổi chính thức. Không tự đặt trọng số rubric chưa duyệt.
+- Lưu raw_score, max_score, scaled_score, scale, is_estimate và scoring_policy (`IELTS_V1`, `VSTEP_V1`). Đổi công thức là thêm mã mới, điểm cũ giữ nguyên.
+- IELTS: Nghe và Đọc Academic có bảng riêng. ielts.org chỉ công bố mốc trung bình cho band 5 đến 8, các mốc khác là ước tính.
+- VSTEP: số câu đúng / tổng × 10, làm tròn tới 0,5, điểm giữa làm tròn lên. Không tìm thấy công thức chính thức nên luôn ghi là ước tính.
+- Điểm quy đổi chỉ có khi làm đủ các phần của kỹ năng. Luyện từng phần chỉ có điểm thô.
+- Bậc VSTEP chỉ xét từ trung bình bốn kỹ năng, không ghi cho từng kỹ năng.
+- Đề đã gỡ (ARCHIVED) không nhận bài mới. Bài đang làm vẫn lưu, nộp và xem lại được theo đúng phiên bản đã làm.
+
+Bảng điểm và nguồn ở [spec BAND-22](../superpowers/specs/2026-12-23-band-22-practice-attempt-design.md).
+
+**Còn chờ duyệt** — rubric Viết và Nói (BAND-24). Không tự đặt trọng số rubric chưa duyệt.
 
 ## Hệ quả và kiểm chứng
 

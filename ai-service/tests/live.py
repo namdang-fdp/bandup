@@ -1,6 +1,6 @@
 """Checks real Azure against the ledger. Costs up to about 0.05 USD, so CI never runs it.
 
-Run from ai-service/ with the azure variables of .env.example and a migrated database:
+Run from ai-service/ with the real-mode variables of .env.example and a migrated database:
     uv run python tests/live.py
 """
 
@@ -17,8 +17,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from bandup_ai.azure_speech import AzureSpeech
+from bandup_ai.chat import ChatLlm, foundry
 from bandup_ai.config import Settings
-from bandup_ai.foundry import FoundryLlm
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import (
@@ -70,7 +70,7 @@ class Heard(BaseModel):
 class Watched:
     """Notes what the real adapters reported, to compare with the ledger."""
 
-    def __init__(self, llm: FoundryLlm, speech: AzureSpeech) -> None:
+    def __init__(self, llm: ChatLlm, speech: AzureSpeech) -> None:
         self._llm = llm
         self._speech = speech
         self.usage: list[Row] = []
@@ -124,10 +124,10 @@ LIVE = UseCase(
     feature="live-check",
     deadline=240,
     routes={
-        "think": Route(("foundry:gpt-5.4-mini",), 60, 500),
-        "speak": Route(("azure-speech:tts-neural",), 60),
-        "listen": Route(("azure-speech:stt",), 120),
-        "silence": Route(("azure-speech:stt",), 30),
+        "think": Route({"foundry:gpt-5.4-mini": 60}, 500),
+        "speak": Route({"azure-speech:tts-neural": 60}),
+        "listen": Route({"azure-speech:stt": 120}),
+        "silence": Route({"azure-speech:stt": 30}),
     },
     run=converse,
 )
@@ -135,12 +135,12 @@ LIVE = UseCase(
 
 async def main() -> int:
     settings = Settings.from_env(os.environ)
-    if settings.azure is None:
-        print("Refused: AI_PROVIDER is not azure")
+    if settings.real is None:
+        print("Refused: AI_PROVIDER is not real")
         return 1
-    azure = settings.azure
-    llm = FoundryLlm(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
-    speech = AzureSpeech(azure.speech_region, azure.speech_key.get_secret_value())
+    real = settings.real
+    llm = foundry(real.foundry_endpoint, real.foundry_key.get_secret_value())
+    speech = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
     watched = Watched(llm, speech)
     engine = create_async_engine(settings.database_url.get_secret_value(), hide_parameters=True)
     runner = OperationRunner(Ledger(engine), {"foundry": watched}, {"azure-speech": watched})

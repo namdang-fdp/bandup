@@ -1,0 +1,92 @@
+package com.bandup.modules.practice.attempt;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.practice.PracticeApiTestBase;
+
+import jakarta.persistence.EntityManagerFactory;
+
+import org.hibernate.SessionFactory;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import tools.jackson.databind.JsonNode;
+
+import java.util.List;
+
+class AttemptHistoryTest extends PracticeApiTestBase {
+    @Autowired EntityManagerFactory factory;
+
+    private JsonNode list(String query) {
+        var reply = api.send("GET", ATTEMPTS + query, "learner", null);
+        assertThat(reply.status()).as(query).isEqualTo(200);
+        return reply.body();
+    }
+
+    private List<String> ids(String query) {
+        return list(query).path("data").valueStream().map(PracticeApiTestBase::id).toList();
+    }
+
+    @Test
+    void filtersAndPaginates() {
+        String reading = published(vstep(TestKind.PART, Skill.READING).put("title", "Đọc 1"));
+        String full = published(vstep(TestKind.FULL, null).put("title", "Đủ bốn kỹ năng"));
+        String done = id(started("learner", reading, "READING"));
+        post("learner", done, "submit");
+        String left = id(started("learner", full, "READING"));
+        post("learner", left, "abandon");
+        String open = id(started("learner", full, "LISTENING"));
+        started("stranger", reading, "READING");
+        jdbc.update("UPDATE content.test SET status = 'ARCHIVED' WHERE id = ?::uuid", reading);
+
+        assertThat(ids("")).containsExactly(open, left, done);
+        assertThat(ids("?status=IN_PROGRESS")).containsExactly(open);
+        assertThat(ids("?testId=" + full)).containsExactly(open, left);
+        assertThat(ids("?skill=READING")).containsExactly(left, done);
+        assertThat(ids("?skill=READING&status=GRADED&testId=" + reading)).containsExactly(done);
+        assertThat(ids("?skill=LISTENING&status=GRADED")).isEmpty();
+
+        var second = list("?page=1&size=2");
+        assertThat(second.path("meta").toString()).isEqualTo("{\"page\":1,\"size\":2,\"total\":3}");
+        var oldest = second.at("/data/0");
+        assertThat(oldest.path("testTitle").asString()).isEqualTo("Đọc 1");
+        assertThat(oldest.path("partCodes").toString()).isEqualTo("[\"READING_PASSAGE_1\"]");
+        assertThat(oldest.path("scores").size()).isEqualTo(1);
+        assertThat(oldest.at("/scores/0/maxScore").asInt()).isEqualTo(10);
+        assertThat(list("?status=IN_PROGRESS").at("/data/0/scores").isEmpty()).isTrue();
+
+        for (String bad : List.of("size=101", "size=0", "page=-1", "status=DONE", "testId=x"))
+            assertThat(api.send("GET", ATTEMPTS + "?" + bad, "learner", null).status())
+                    .as(bad)
+                    .isEqualTo(400);
+        assertThat(api.send("GET", ATTEMPTS, null, null).status()).isEqualTo(401);
+    }
+
+    private long statements() {
+        var statistics = factory.unwrap(SessionFactory.class).getStatistics();
+        statistics.setStatisticsEnabled(true);
+        try {
+            statistics.clear();
+            list("?size=100");
+            return statistics.getPrepareStatementCount();
+        } finally {
+            statistics.setStatisticsEnabled(false);
+        }
+    }
+
+    @Test
+    void costsTheSameForManyAttempts() {
+        for (int i = 0; i < 2; i++) take();
+        long few = statements();
+        for (int i = 0; i < 6; i++) take();
+        assertThat(ids("?size=100")).hasSize(8);
+        assertThat(statements()).isEqualTo(few);
+    }
+
+    private void take() {
+        String test = published(vstep(TestKind.PART, Skill.READING));
+        post("learner", id(started("learner", test, "READING")), "submit");
+    }
+}

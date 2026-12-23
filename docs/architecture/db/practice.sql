@@ -66,8 +66,8 @@ CREATE TABLE practice.score_result (
   scoring_policy      text NOT NULL,            -- IELTS_V1 | VSTEP_V1
   raw_score           numeric(8,2),
   max_score           numeric(8,2),
-  scaled_score        numeric(5,2) NOT NULL,
-  scale               text NOT NULL,            -- IELTS_BAND_9 | VSTEP_10
+  scaled_score        numeric(5,2),             -- null khi chỉ có điểm thô (BAND-22), cùng null với scale
+  scale               text,                     -- IELTS_BAND_9 | VSTEP_10
   level               text,                     -- B1 | B2 | C1 (VSTEP)
   is_estimate         boolean NOT NULL,
   computed_at         timestamptz NOT NULL
@@ -106,4 +106,20 @@ CREATE TABLE practice.speaking_session (
   ended_at            timestamptz,
   created_at          timestamptz NOT NULL,
   updated_at          timestamptz NOT NULL
+);
+
+-- ===== dictation (BAND-22) =====
+-- Lần chép gần nhất của mỗi câu, tách khỏi điểm thi.
+CREATE TABLE practice.dictation_sentence (
+  id                  uuid PRIMARY KEY,
+  user_id             uuid NOT NULL,
+  test_id             uuid NOT NULL,
+  clip_id             uuid NOT NULL,            -- section hoặc question_group có audio
+  sentence_index      int NOT NULL,             -- câu đầu là 0
+  response            text NOT NULL,
+  correct_words       int NOT NULL,
+  total_words         int NOT NULL,
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL,
+  UNIQUE (user_id, clip_id, sentence_index)
 );

@@ -7,7 +7,6 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
-import com.bandup.modules.content.catalog.service.TestCatalogService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
 
 import org.junit.jupiter.api.Test;
@@ -26,7 +25,6 @@ import java.util.concurrent.Executors;
 
 class TestPublishingTest extends CatalogApiTestBase {
     @Autowired TestPublishingService publishing;
-    @Autowired TestCatalogService catalog;
 
     /** Needs no media, so it is complete as it is. */
     private static ObjectNode reading() {
@@ -80,10 +78,6 @@ class TestPublishingTest extends CatalogApiTestBase {
     private String status(String id) {
         return jdbc.queryForObject(
                 "SELECT status FROM content.test WHERE id = ?::uuid", String.class, id);
-    }
-
-    private JsonNode paper(String id) {
-        return JSON.valueToTree(catalog.paper(UUID.fromString(id)));
     }
 
     private List<Object> tree() {

@@ -2,14 +2,11 @@ package com.bandup.modules.content.catalog.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.catalog.dto.request.ListTestsRequest;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
-import com.bandup.modules.content.catalog.dto.response.TestPaperResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.TestSection;
-import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.service.TestCatalogService;
@@ -23,17 +20,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class TestCatalogServiceImpl implements TestCatalogService {
-    private static final Duration READ_TTL = Duration.ofHours(1);
-
     ExamTestRepository tests;
-    ObjectStorage storage;
     TestMapper mapper;
 
     @Override
@@ -59,17 +52,9 @@ public class TestCatalogServiceImpl implements TestCatalogService {
         return mapper.toOverview(test, skills.distinct().sorted().toList());
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public TestPaperResponse paper(UUID testId) {
-        return mapper.toPaper(visible(testId), key -> storage.presignRead(key, READ_TTL));
-    }
-
     private ExamTest visible(UUID testId) {
         return tests.findById(testId)
-                .filter(test ->
-                        test.getStatus() == TestStatus.PUBLISHED
-                                || test.getStatus() == TestStatus.ARCHIVED)
+                .filter(ExamTest::isVisible)
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
     }
 }

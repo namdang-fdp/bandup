@@ -12,8 +12,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from bandup_ai.api import error_response, install
 from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.budget import AlertFailed, check, send_alert
-from bandup_ai.config import AzureSettings, Settings
-from bandup_ai.foundry import FoundryLlm
+from bandup_ai.chat import cloudflare, foundry, groq
+from bandup_ai.config import RealSettings, Settings
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
@@ -32,22 +32,22 @@ async def purge(ledger: Ledger) -> None:
         log.error("Purging old results failed: %s", type(error).__name__)
 
 
-async def alert(ledger: Ledger, azure: AzureSettings) -> None:
+async def alert(ledger: Ledger, real: RealSettings) -> None:
     async def send(message: str) -> None:
-        await send_alert(azure.alert_webhook_url.get_secret_value(), message)
+        await send_alert(real.alert_webhook_url.get_secret_value(), message)
 
     try:
-        await check(ledger, azure.monthly_alert_usd, send, datetime.now(UTC))
+        await check(ledger, real.monthly_alert_usd, send, datetime.now(UTC))
     except Exception as error:
         reason = str(error) if isinstance(error, AlertFailed) else type(error).__name__
         log.error("Cost alert failed: %s", reason)
 
 
-async def _every_hour(ledger: Ledger, azure: AzureSettings | None) -> None:
+async def _every_hour(ledger: Ledger, real: RealSettings | None) -> None:
     while True:
         await purge(ledger)
-        if azure is not None:
-            await alert(ledger, azure)
+        if real is not None:
+            await alert(ledger, real)
         await asyncio.sleep(HOUSEKEEPING_INTERVAL.total_seconds())
 
 
@@ -75,21 +75,30 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
             raise RuntimeError(f"Database unavailable: {type(error).__name__}") from None
         async with AsyncExitStack() as closing:
             closing.push_async_callback(engine.dispose)
-            housekeeping = asyncio.create_task(_every_hour(ledger, settings.azure))
+            housekeeping = asyncio.create_task(_every_hour(ledger, settings.real))
             closing.callback(housekeeping.cancel)
-            if settings.azure is None:
+            if settings.real is None:
+                # Under every real name too, so that features run their real order for free.
+                llm, speech = FakeLlm(), FakeSpeech()
                 app.state.runner = OperationRunner(
-                    ledger, providers or {"fake": FakeLlm()}, {"fake": FakeSpeech()}
+                    ledger,
+                    providers or dict.fromkeys(("fake", "groq", "cloudflare", "foundry"), llm),
+                    dict.fromkeys(("fake", "azure-speech"), speech),
                 )
             else:
-                azure = settings.azure
-                llm = FoundryLlm(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
-                closing.push_async_callback(llm.close)
-                speech = AzureSpeech(azure.speech_region, azure.speech_key.get_secret_value())
-                closing.push_async_callback(speech.close)
-                app.state.runner = OperationRunner(
-                    ledger, {"foundry": llm}, {"azure-speech": speech}
-                )
+                real = settings.real
+                llms = {
+                    "groq": groq(real.groq_key.get_secret_value()),
+                    "cloudflare": cloudflare(
+                        real.cloudflare_account_id, real.cloudflare_token.get_secret_value()
+                    ),
+                    "foundry": foundry(real.foundry_endpoint, real.foundry_key.get_secret_value()),
+                }
+                for adapter in llms.values():
+                    closing.push_async_callback(adapter.close)
+                azure = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
+                closing.push_async_callback(azure.close)
+                app.state.runner = OperationRunner(ledger, llms, {"azure-speech": azure})
             yield
 
     app = FastAPI(title="BandUp AI service", lifespan=lifespan)

@@ -2,7 +2,6 @@ package com.bandup.modules.content.catalog.service;
 
 import com.bandup.modules.content.catalog.dto.request.ListTestsRequest;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
-import com.bandup.modules.content.catalog.dto.response.TestPaperResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 
 import org.springframework.data.domain.Page;
@@ -15,10 +14,4 @@ public interface TestCatalogService {
     Page<TestSummaryResponse> list(ListTestsRequest request);
 
     TestOverviewResponse overview(UUID testId);
-
-    /**
-     * The questions, without answers. It has no route: callers must first check that the learner
-     * started this test.
-     */
-    TestPaperResponse paper(UUID testId);
 }

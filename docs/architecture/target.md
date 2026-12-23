@@ -13,7 +13,7 @@ Web / Android → Cloudflare Tunnel → core_nginx
                                     └─ host media     → MinIO (URL ký)
 
 Spring → Better Auth (xác minh phiên, thao tác bảo mật của admin)
-Spring → ai-service (REST nội bộ) → Foundry / Azure Speech
+Spring → ai-service (REST nội bộ) → Foundry / Groq / Cloudflare / Azure Speech
 ai-service → Spring (đổi vé, kiểm lại phiên và gói)
 ```
 
@@ -29,7 +29,7 @@ Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service r
 Giữ [ranh giới module](modules.md) và [thiết kế 63 bảng](database.md). DDL trong [db/](db/) là đầu vào thiết kế, chưa chạy thẳng trên production.
 
 - Khởi tạo DB sạch. Tạo role và schema trước khi chạy migration. Mỗi module có location Flyway riêng, default schema tương ứng, history riêng và V1 riêng. Chạy đủ chín bộ trước khi Hibernate validate. Lỗi ở bất kỳ schema nào thì dừng khởi động, kiểm tra history từng schema trước khi tiếp tục.
-- Hoàn thiện CHECK, UNIQUE phục vụ idempotency và index FK nội bộ. Không thêm FK xuyên module. Seed dev qua location riêng. Better Auth tự migrate auth, loại auth.sql khỏi Flyway. AI quản lý ai_cost. Tách bảng kỹ thuật của Modulith và JobRunr khỏi 63 bảng và kiểm phiên bản khi nâng thư viện.
+- Hoàn thiện CHECK, UNIQUE phục vụ idempotency và index FK nội bộ. Không thêm FK xuyên module. Seed dev qua location riêng. Better Auth tự migrate auth, loại auth.sql khỏi Flyway. AI quản lý ai_cost. Tách bảng kỹ thuật của Modulith và JobRunr khỏi 64 bảng và kiểm phiên bản khi nâng thư viện.
 - CI chạy từ DB rỗng, chạy lại, kiểm checksum, số bảng và ràng buộc. Sau V1 chỉ thêm migration mới. Thay đổi phá tương thích phải qua bước thêm cột, chuyển dữ liệu và đổi ứng dụng trước khi bỏ cột. Sao lưu và thử restore trước thay đổi không đảo được. Không nhập DB AWS cũ hoặc seed crawl.
 - Đối chiếu [audit backend](../audit/backend.md), [frontend](../audit/frontend.md) và [AI/hạ tầng](../audit/ai-and-infra.md) bằng fixture hợp lệ. Không coi hành vi lộ đáp án, truy cập chéo hoặc HTML chưa lọc là chức năng phải giữ.
 

@@ -1,0 +1,25 @@
+meta {
+  name: Save answers
+  type: http
+  seq: 43
+}
+
+put {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/answers
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"answers":[{"questionId":"{{questionId}}","choices":["A"],"markedForReview":false}]}
+}
+
+docs {
+  Needs a session and an open attempt of yours. Send choices for picked answers and text for typed ones. Questions left out keep their answer.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Check dictation sentence
+  type: http
+  seq: 50
+}
+
+post {
+  url: http://localhost:3000/api/v1/dictations/{{testId}}/clips/{{clipId}}/sentences/{{index}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"text":"The library opens at nine."}
+}
+
+docs {
+  Needs a session. The first sentence is 0. Send an empty text to see the answer. The last try is kept.
+}

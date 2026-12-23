@@ -61,6 +61,11 @@ public class ExamTest extends BaseEntity {
     @Setter(AccessLevel.NONE)
     private List<TestSection> sections = new ArrayList<>();
 
+    /** Learners may read it. A replaced version stays readable for those who took it. */
+    public boolean isVisible() {
+        return status == TestStatus.PUBLISHED || status == TestStatus.ARCHIVED;
+    }
+
     /**
      * Replaces the whole tree. Hibernate inserts before it deletes, so a stored test must first be
      * emptied and flushed, or the new rows collide on their order.

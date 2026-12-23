@@ -23,7 +23,7 @@ def test_every_variable_is_required(name: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "bad", [{"AI_SERVICE_KEY": "k" * 31}, {"AI_PROVIDER": "foundry"}, {"AI_SERVICE_KEY": ""}]
+    "bad", [{"AI_SERVICE_KEY": "k" * 31}, {"AI_PROVIDER": "azure"}, {"AI_SERVICE_KEY": ""}]
 )
 def test_refuses_unsafe_values(bad: dict[str, str]) -> None:
     with pytest.raises(ValidationError):
@@ -38,35 +38,41 @@ def test_neither_repr_nor_errors_show_secrets() -> None:
     assert "short-secret" not in str(error.value)
 
 
-AZURE = ENV | {
-    "AI_PROVIDER": "azure",
+REAL = ENV | {
+    "AI_PROVIDER": "real",
     "AZURE_FOUNDRY_ENDPOINT": "https://bandup.openai.azure.com",
     "AZURE_FOUNDRY_API_KEY": "hidden-foundry",
     "AZURE_SPEECH_REGION": "southeastasia",
     "AZURE_SPEECH_KEY": "hidden-speech",
+    "GROQ_API_KEY": "hidden-groq",
+    "CLOUDFLARE_ACCOUNT_ID": "a" * 32,
+    "CLOUDFLARE_AI_API_TOKEN": "hidden-cloudflare",
     "AI_MONTHLY_ALERT_USD": "5",
     "AI_ALERT_WEBHOOK_URL": "https://discord.com/api/webhooks/1/hidden-hook",
 }
 
 
-def test_reads_azure() -> None:
-    azure = Settings.from_env(AZURE).azure
-    assert azure is not None
-    assert azure.foundry_endpoint == "https://bandup.openai.azure.com"
-    assert azure.foundry_key.get_secret_value() == "hidden-foundry"
-    assert azure.speech_region == "southeastasia"
-    assert azure.speech_key.get_secret_value() == "hidden-speech"
-    assert azure.monthly_alert_usd == 5
-    assert azure.alert_webhook_url.get_secret_value().endswith("hidden-hook")
+def test_reads_real() -> None:
+    real = Settings.from_env(REAL).real
+    assert real is not None
+    assert real.foundry_endpoint == "https://bandup.openai.azure.com"
+    assert real.foundry_key.get_secret_value() == "hidden-foundry"
+    assert real.speech_region == "southeastasia"
+    assert real.speech_key.get_secret_value() == "hidden-speech"
+    assert real.groq_key.get_secret_value() == "hidden-groq"
+    assert real.cloudflare_account_id == "a" * 32
+    assert real.cloudflare_token.get_secret_value() == "hidden-cloudflare"
+    assert real.monthly_alert_usd == 5
+    assert real.alert_webhook_url.get_secret_value().endswith("hidden-hook")
 
 
-@pytest.mark.parametrize("name", AZURE.keys() - ENV.keys())
-def test_azure_needs_every_variable(name: str) -> None:
-    for env in ({k: v for k, v in AZURE.items() if k != name}, AZURE | {name: ""}):
+@pytest.mark.parametrize("name", REAL.keys() - ENV.keys())
+def test_real_needs_every_variable(name: str) -> None:
+    for env in ({k: v for k, v in REAL.items() if k != name}, REAL | {name: ""}):
         with pytest.raises(ValidationError, match=name):
             Settings.from_env(env)
     # Compose passes empty values to the fake.
-    assert Settings.from_env(AZURE | {name: "", "AI_PROVIDER": "fake"}).azure is None
+    assert Settings.from_env(REAL | {name: "", "AI_PROVIDER": "fake"}).real is None
 
 
 @pytest.mark.parametrize(
@@ -76,16 +82,18 @@ def test_azure_needs_every_variable(name: str) -> None:
         {"AZURE_FOUNDRY_ENDPOINT": "https://bandup.openai.azure.com/openai/v1"},
         {"AI_ALERT_WEBHOOK_URL": "http://discord.com/hidden-hook"},
         {"AZURE_SPEECH_REGION": "evil.com/"},
+        {"CLOUDFLARE_ACCOUNT_ID": "a" * 31},
+        {"CLOUDFLARE_ACCOUNT_ID": "../" + "a" * 29},
         {"AI_MONTHLY_ALERT_USD": "0"},
         {"AI_MONTHLY_ALERT_USD": "5.001"},
         {"AI_MONTHLY_ALERT_USD": "NaN"},
     ],
 )
-def test_refuses_bad_azure_values(bad: dict[str, str]) -> None:
+def test_refuses_bad_real_values(bad: dict[str, str]) -> None:
     with pytest.raises(ValidationError, match=next(iter(bad))) as error:
-        Settings.from_env(AZURE | bad)
+        Settings.from_env(REAL | bad)
     assert "hidden" not in str(error.value)
 
 
-def test_azure_secrets_are_not_shown() -> None:
-    assert "hidden" not in repr(Settings.from_env(AZURE))
+def test_real_secrets_are_not_shown() -> None:
+    assert "hidden" not in repr(Settings.from_env(REAL))

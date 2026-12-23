@@ -11,11 +11,11 @@ public final class ApiException extends RuntimeException {
         this.details = details;
     }
 
-    ErrorCode code() {
+    public ErrorCode code() {
         return code;
     }
 
-    Object details() {
+    public Object details() {
         return details;
     }
 }

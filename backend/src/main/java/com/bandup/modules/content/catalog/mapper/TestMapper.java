@@ -1,12 +1,14 @@
 package com.bandup.modules.content.catalog.mapper;
 
 import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.modules.content.api.dto.TestKey;
+import com.bandup.modules.content.api.dto.TestOutline;
+import com.bandup.modules.content.api.dto.TestPaper;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.dto.response.LastReviewResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
-import com.bandup.modules.content.catalog.dto.response.TestPaperResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.entity.AnswerKey;
@@ -19,6 +21,7 @@ import com.bandup.modules.content.catalog.entity.QuestionGroup;
 import com.bandup.modules.content.catalog.entity.QuestionPrompt;
 import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.policy.ExamPolicy.Problem;
 import com.bandup.modules.content.review.entity.TestReview;
@@ -31,11 +34,13 @@ import org.mapstruct.Named;
 import org.mapstruct.NullValueMappingStrategy;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 /** {@code sign} turns an object key into a URL. Absent contents and lists become empty ones. */
 @Mapper(
         componentModel = "spring",
+        imports = TestStatus.class,
         nullValueMappingStrategy = NullValueMappingStrategy.RETURN_DEFAULT)
 public interface TestMapper {
     UploadResponse toResponse(ObjectStorage.Upload upload);
@@ -69,31 +74,59 @@ public interface TestMapper {
         return ExamPolicy.questionCount(section);
     }
 
-    TestPaperResponse toPaper(ExamTest test, @Context UnaryOperator<String> sign);
+    @Mapping(target = "sections", source = "chosen")
+    TestPaper toPaper(ExamTest test, List<TestSection> chosen, @Context UnaryOperator<String> sign);
 
     @Mapping(target = "passage", source = "content.passage")
-    TestPaperResponse.Section toPaper(TestSection section, @Context UnaryOperator<String> sign);
+    TestPaper.Section toPaper(TestSection section, @Context UnaryOperator<String> sign);
 
     @Mapping(target = "text", source = "content.text")
     @Mapping(target = "options", source = "content")
-    TestPaperResponse.Group toPaper(QuestionGroup group, @Context UnaryOperator<String> sign);
+    TestPaper.Group toPaper(QuestionGroup group, @Context UnaryOperator<String> sign);
 
     @Mapping(target = "text", source = "prompt.text")
     @Mapping(target = "options", source = "prompt")
-    TestPaperResponse.Question toPaper(Question question, @Context UnaryOperator<String> sign);
+    TestPaper.Question toPaper(Question question, @Context UnaryOperator<String> sign);
 
     @Mapping(target = "url", source = "objectKey", qualifiedByName = "sign")
-    TestPaperResponse.Media toPaper(MediaAsset asset, @Context UnaryOperator<String> sign);
+    TestPaper.Media toPaper(MediaAsset asset, @Context UnaryOperator<String> sign);
 
-    List<TestPaperResponse.Option> toPaper(List<Option> options);
+    List<TestPaper.Option> toPaper(List<Option> options);
 
-    default List<TestPaperResponse.Option> options(GroupContent content) {
+    default List<TestPaper.Option> options(GroupContent content) {
         return content == null ? List.of() : toPaper(content.options());
     }
 
-    default List<TestPaperResponse.Option> options(QuestionPrompt prompt) {
+    default List<TestPaper.Option> options(QuestionPrompt prompt) {
         return toPaper(prompt.options());
     }
+
+    @Mapping(target = "open", expression = "java(test.getStatus() == TestStatus.PUBLISHED)")
+    TestOutline toOutline(ExamTest test);
+
+    @Mapping(target = "questionIds", source = "groups")
+    TestOutline.Section toOutline(TestSection section);
+
+    default List<UUID> questionIds(List<QuestionGroup> groups) {
+        return groups.stream()
+                .flatMap(group -> group.getQuestions().stream())
+                .map(Question::getId)
+                .toList();
+    }
+
+    TestKey toKey(ExamTest test);
+
+    @Mapping(target = "transcript", source = "content.transcript")
+    TestKey.Section toKey(TestSection section);
+
+    @Mapping(target = "transcript", source = "content.transcript")
+    TestKey.Group toKey(QuestionGroup group);
+
+    @Mapping(target = "shape", source = "group.questionType.shape")
+    @Mapping(target = "answers", source = "answerKey")
+    @Mapping(target = "explanationVi", source = "explanation.vi")
+    @Mapping(target = "explanationEn", source = "explanation.en")
+    TestKey.Question toKey(Question question);
 
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "derivedFromTestId", ignore = true)

@@ -1,0 +1,39 @@
+package com.bandup.modules.practice.attempt.repository;
+
+import com.bandup.modules.practice.attempt.entity.Attempt;
+import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
+import com.bandup.modules.practice.enumType.Skill;
+
+import jakarta.persistence.LockModeType;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/** Always asks for the owner, so another learner's attempt looks like an unknown id. */
+public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
+    Optional<Attempt> findByIdAndUserId(UUID id, UUID userId);
+
+    /** Newest first. Null filters match everything. */
+    @Query(
+            """
+            SELECT a FROM Attempt a
+            WHERE a.userId = :userId
+              AND (:status IS NULL OR a.status = :status)
+              AND (:testId IS NULL OR a.testId = :testId)
+              AND (:skill IS NULL
+                   OR EXISTS (SELECT 1 FROM AttemptSection s
+                              WHERE s.attempt = a AND s.skill = :skill))
+            ORDER BY a.id DESC
+            """)
+    Page<Attempt> findMine(
+            UUID userId, AttemptStatus status, UUID testId, Skill skill, Pageable page);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);
+}
