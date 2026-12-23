@@ -473,7 +473,7 @@
         }
     }
     /* On a smaller window it would lie on the roofs. */
-    @media (min-width: 1100px) and (min-height: 720px), (min-width: 1366px) {
+    @media (min-width: 1100px) and (min-height: 720px), (min-width: 1440px) {
         .landing .follow {
             display: inline;
         }

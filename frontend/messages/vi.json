@@ -41,7 +41,7 @@
             },
             "after": {
                 "when": "Nộp xong",
-                "text": "Chỗ trống được điền, cụm từ vào kho của bạn."
+                "text": "Chỗ trống được điền, bạn lưu cụm từ vào kho."
             },
             "tomorrow": {
                 "when": "Ngày mai",

@@ -41,7 +41,7 @@
             },
             "after": {
                 "when": "Once you submit",
-                "text": "The gap is filled and the phrase joins your word bank."
+                "text": "The gap is filled. Save the phrase to your word bank."
             },
             "tomorrow": {
                 "when": "Tomorrow",
