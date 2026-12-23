@@ -52,6 +52,7 @@ com.bandup
 │   ├── storage/             ObjectStorage: form tải lên ký, promote, URL đọc, xoá (MinIO)
 │   ├── ai/                  client ai-service
 │   ├── mail/                Resend
+│   ├── ratelimit/           RateLimiter: giới hạn tần suất theo người dùng và IP
 │   └── job/                 JobIds, job kỹ thuật (gửi lại publication)
 └── modules/
     └── <module>/

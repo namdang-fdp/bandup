@@ -205,8 +205,8 @@ class ApiContractTest {
                 throws Exception {
             return security.errors(http.securityMatcher("/api/**", "/v3/api-docs"))
                     .httpBasic(basic ->
-                            basic.authenticationEntryPoint(
-                                    (req, res, e) -> security.write(res, CommonError.UNAUTHORIZED)))
+                            basic.authenticationEntryPoint((req, res, e) ->
+                                    security.write(res, CommonError.UNAUTHORIZED, null)))
                     .authorizeHttpRequests(auth ->
                             auth.requestMatchers(HttpMethod.GET, "/v3/api-docs")
                                     .permitAll()
