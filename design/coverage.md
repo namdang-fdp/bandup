@@ -2,7 +2,7 @@
 
 BAND-38 · 2026-12-22 · Owner đã duyệt 9 nhóm màn và menu trong [spec BAND-36](../docs/superpowers/specs/2026-12-22-band-36-identity-screens-design.md). Cột còn thiếu mô tả nguồn design ban đầu. Đọc từ nội dung file `.dc.html`, chưa so từng màn bằng ảnh.
 
-Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [design system](system/README.md). Đăng nhập chỉ có Google và Facebook, bỏ Microsoft.
+Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [design system](system/README.md). Đăng nhập chỉ có Google và Facebook, bỏ Microsoft. Cập nhật 23/12: thêm GitHub, danh sách lấy từ cấu hình của auth.
 
 | # | Màn hình | Design | Còn thiếu |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Owner chốt (2026-12-22): phần chưa có design thì agent tự dựng theo [
 
 ## Thiếu ở mọi màn trên
 
-- **Trạng thái:** đang tải, rỗng, lỗi mạng, 401, 403, 429 và 503.
+- **Trạng thái:** đang tải, rỗng, lỗi mạng, 401, 403, 429 và 503. Cập nhật 23/12: 404 dựng theo [NotFound](screens/NotFound.dc.html), trang lỗi và màn chờ tự dựng cùng kiểu.
 - **Tiếng Anh:** các màn chỉ có bản tiếng Việt. Ô chọn ngôn ngữ có trong Login và Account, chữ tiếng Anh cần viết khi làm i18n.
 
 ## Design lệch với hệ thống hiện tại

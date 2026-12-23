@@ -35,7 +35,7 @@ Trong từng bước, viết test hành vi trước, thêm chuỗi vi/en cùng U
 
 | Bước | Phạm vi | Kiểm tra trước khi đi tiếp |
 |---|---|---|
-| 4. Đăng ký và xác minh | Sau 1–3, thêm `(auth)/auth/register`, `verify-email`, form, schema và trạng thái thư trong `features/identity` | Mailpit nhận thư. Mở link không thấy JSON, chưa có phiên tự động. Thử gửi lại, link dùng hai lần, hết hạn, mở tab mới và đăng nhập sau xác minh |
+| 4. Đăng ký và xác minh | Sau 1–3, thêm `(auth)/auth/register`, `verify-email`, form, schema và trạng thái thư trong `features/identity` | Mailpit nhận thư. Mở link không thấy JSON. Trình duyệt đã đăng ký vào thẳng trang mục tiêu, trình duyệt khác không có phiên. Thử gửi lại, link dùng hai lần, hết hạn, mở tab mới và đăng nhập sau xác minh |
 | 5. Quên và đặt lại | Sau 2–3, thêm `(auth)/auth/forgot-password`, `(auth)/reset-password`, helper đọc fragment và hai form. Giữ URL thư do auth phát | Kiểm fragment biến mất trước request, kể cả React Strict Mode. Tải lại không khôi phục token. Kiểm link sai, dùng lại, mật khẩu không trùng, thành công và phiên cũ bị từ chối |
 | 6. Hồ sơ và mục tiêu | Sau 3, hoàn thiện `(workspace)/account`, `account/goal`, dùng chung form và schema trong `features/identity`. Dùng hook hồ sơ và locale của BAND-18. Làm mới tên ở menu sau lưu | Thử bỏ qua, xoá mục tiêu, đổi VSTEP/IELTS, lỗi ngày hoặc múi giờ, huỷ và tải lại. Kiểm PUT đủ sáu trường, không kèm uiLocale. Hai phiên đổi locale không ghi đè khi lưu form cũ |
 
@@ -61,7 +61,7 @@ Mỗi hàng chạy riêng cho **vi và en**. Dùng trình duyệt thật qua pro
 | Ca | Thao tác | Kết quả quan sát được |
 |---|---|---|
 | I1–I2 | Đăng ký, chờ, gửi lại, mở thư, thử lại link, đặt hoặc bỏ qua mục tiêu | Có trang kết quả, không tự cấp phiên, dữ liệu mục tiêu khớp sau đăng nhập và reload |
-| I3 | Email đúng/sai/chưa xác minh. Đăng nhập và liên kết thật lần lượt với Google, Facebook | Chỉ có hai provider. Callback dẫn về UI, nhánh chờ thư và 2FA hoạt động, có thể huỷ và thử lại |
+| I3 | Email đúng/sai/chưa xác minh. Đăng nhập và liên kết thật lần lượt với Google, Facebook, GitHub | Các nút khớp với provider đã cấu hình. Callback dẫn về UI, nhánh chờ thư và 2FA hoạt động, có thể huỷ và thử lại |
 | I4 | Bật, xác minh TOTP, thử mã dự phòng, cấp lại, tắt 2FA | Chưa xác minh không vào được bằng phiên mới, mã đã dùng hoặc đã thay không dùng lại được |
 | I5–I6 | Xin link, kiểm URL trước gửi form, Back, reload, quá hạn, dùng lại, đổi mật khẩu | Không còn fragment trong lịch sử trang vừa mở, token chỉ gửi trong body, phiên cũ bị từ chối, đăng nhập lại được |
 | I7 | Sửa hồ sơ và đổi ngôn ngữ ở hai context, kể cả uiLocale null, lỗi lưu và SSR | Đúng hồ sơ sau tải lại, AI và UI độc lập, không chớp dữ liệu người trước hoặc sai ngôn ngữ |

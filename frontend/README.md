@@ -24,7 +24,9 @@ Open `/auth/login` or `/auth/register` on the proxy. Use Mailpit for local verif
 and password reset. Account settings live under `/account` and `/account/security`.
 The server checks `user:manage` before rendering `/admin/users` using
 `SPRING_INTERNAL_URL` (default `http://backend:8080`). Set it only to a trusted
-internal Spring origin. The browser always uses the public proxy.
+internal Spring origin. The sign-in, sign-up and security pages ask
+`AUTH_INTERNAL_URL` (default `http://auth:3001`) which social providers have
+credentials; there is no list in this app. The browser always uses the public proxy.
 
 ## Structure
 
@@ -37,7 +39,7 @@ Create a folder when it gets its first file.
 | `src/features/<domain>/` | Product code: `api/`, `components/`, `hooks/`, `schemas/`, `utils/`                        |
 | `src/components/ui/`     | shadcn primitives                                                                          |
 | `src/components/`        | Shared UI that knows no feature                                                            |
-| `src/lib/api/`           | The Axios client for Spring, `ApiError` and the generated types                            |
+| `src/lib/api/`           | The Axios clients for Spring and auth, `ApiError` and the generated types                  |
 | `src/i18n/`, `messages/` | Locale cookie and the Vietnamese and English text                                          |
 | `src/lib/auth/`          | Server helper that tells whether the browser holds a session cookie                        |
 | `src/lib/stores/`        | Zustand stores shared across features                                                      |
@@ -50,7 +52,22 @@ Create a folder when it gets its first file.
   feature's internals.
 - TanStack Query owns server data, React Hook Form and Zod own forms, Zustand
   holds only client state. Do not copy server data into a store.
-- Icons come from `lucide-react`.
+- Icons come from `lucide-react`; `components/ui/{eye,eye-off,mail-check,shield-check,user,users}.tsx`
+  are the animated versions from [lucide-animated](https://lucide-animated.com).
+- Colours, fonts and shadows are tokens in `src/app/globals.css`, with the values of
+  [design/system](../design/README.md). Use the shadcn components and those tokens
+  instead of new CSS files.
+- Motion: `enter` and `shake` in `globals.css`, `motion/react` where parts come and
+  go, `MorphButton` for a button that reports progress. All respect reduced motion.
+- An action that succeeds and leaves no other trace on screen confirms itself with a
+  toast: a title and one line from Bu, in `identity.toast` and shown by `hooks/use-toast.ts`.
+  Errors of a form stay in the form.
+- `app/not-found.tsx`, `error.tsx` and `global-error.tsx` cover every route. `StatusScreen` draws
+  them, `ErrorScreen` adds the retry, which loads the data again before it draws the page.
+- Pages with the sidebar live in the `(workspace)/(menu)` route group. Its layout keeps `WorkspaceShell`
+  mounted between pages, which is what lets the sidebar animate.
+- `features/identity/components/` has one file per screen. `form-fields.tsx` holds the
+  fields they share, `hooks/use-auth-action.ts` runs every call to the auth service.
 
 ## The alley
 
@@ -77,8 +94,12 @@ http://localhost:3000/alley.
 
 - `src/lib/api/schema.d.ts` is generated. After `backend/openapi.json` changes, run
   `bun run api:types`. CI fails when the two disagree.
-- Every failure is an `ApiError` with a `code`. Show it with `useErrorMessage()`.
-  Use `toApiError(status, body, retryAfter)` for calls to the auth service.
+- Every call lives in `features/<domain>/api/`, one function per endpoint:
+  `client.method<Response>(path, body).then(unwrap)`. Queries are wrapped in
+  `hooks/`; components call no client. Calls made by the Next.js server are in `api/server.ts`.
+- `apiClient` is for Spring, with types from `schema.d.ts`. `authClient` is for the auth service,
+  which has no OpenAPI file, so its few types are written by hand in `api/auth.ts`.
+- Every failure of either client is an `ApiError` with a `code`. Show it with `useErrorMessage()`.
 - A 401 sets the session query to `null` and drops loaded data. Reads are retried
   only when the server is unreachable, writes never.
 

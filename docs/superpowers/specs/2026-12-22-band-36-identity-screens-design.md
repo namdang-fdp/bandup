@@ -4,6 +4,23 @@
 
 Người học có thể tạo tài khoản, đăng nhập, lấy lại quyền truy cập, bảo vệ tài khoản và sửa hồ sơ bằng tiếng Việt hoặc tiếng Anh. Một phiên bị thu hồi phải mất quyền ở lần gọi tiếp theo, kể cả khi trang cũ vẫn đang mở.
 
+## Thay đổi sau khi owner xem bản chạy thật (23/12/2026)
+
+Phần này thay cho nội dung cũ bên dưới khi hai bên khác nhau.
+
+- **Nhà cung cấp đăng nhập:** Google, Facebook và GitHub. Giao diện lấy danh sách từ `GET /api/auth/providers`, tức là từ biến môi trường của auth, không ghi cứng.
+- **Sau đăng ký:** hiện ngay màn "Kiểm tra hộp thư" với địa chỉ vừa nhập, không hỏi lại email. Địa chỉ chỉ nằm trong bộ nhớ trang.
+- **Xác minh email:** mở link trong trình duyệt đã đăng ký thì vào thẳng `/account/goal`. Trình duyệt khác chỉ xác minh rồi mời đăng nhập, vì ai cầm được thư cũng mở được link.
+- **Bố cục:** các màn đăng nhập dùng chung panel hồng có Bu cử động. Lá cờ chọn ngôn ngữ ở góc phải trên. Bỏ chữ "1 · Tài khoản / 2 · Mục tiêu" và "B1 B2 C1".
+- **Mật khẩu mới:** danh sách điều kiện, mỗi dòng chuyển xanh khi đạt.
+- **Mục tiêu và hồ sơ:** `/account/goal` chỉ hỏi mục tiêu, không có thanh bên. Hồ sơ bỏ ô ngôn ngữ giao diện, đổi tên "AI giải thích bằng" thành "Ngôn ngữ Bu dùng để giải thích bài". Thanh lưu chỉ hiện khi có thay đổi, lưu xong ở lại trang.
+- **Phiên đăng nhập:** hiện tên ngắn như "Chrome trên Linux" và ngày đăng nhập, bỏ chuỗi user agent và ngày hết hạn.
+- **Thanh bên:** theo kiểu RoleCue, dựng trên Sidebar của shadcn. Khối hồng bo góc, thu gọn còn icon (nút hoặc Ctrl+B, có nhớ), tài khoản ở đáy, trên điện thoại mở từ nút menu. Mục đang chọn mang màu nền trang và nối liền vào trang bằng hai góc lượn, trượt theo khi đổi trang. Đổi ngôn ngữ và đăng xuất nằm trong menu tài khoản.
+- **Icon mắt ở ô mật khẩu:** thể hiện trạng thái hiện tại, mắt mở là đang đọc được mật khẩu.
+- **Toast:** dùng goey-toast thay sonner, tắt âm thanh. Mỗi toast có tiêu đề và một câu của Bu, Bu ló lên ở mép (vẫy tay khi thành công, buồn khi lỗi). Báo khi đăng nhập, đăng xuất, gửi lại thư, lưu hồ sơ hoặc mục tiêu, đổi bảo mật và đổi vai trò. Không báo khi trang kế tiếp đã tự xác nhận, như đăng ký hay quên mật khẩu.
+- **404, trang lỗi và màn chờ:** làm luôn ở task này theo yêu cầu của owner, dùng chung cho cả web. Trang lỗi có nút thử lại, lỗi trong khu có thanh bên thì giữ thanh bên.
+- **Chờ owner:** feedback cho trang admin.
+
 ## Phạm vi đã duyệt
 
 Đã đối chiếu hai comment và quan hệ chặn trên Kaneo ngày 22/12. [BAND-38](https://github.com/namdang-fdp/bandup/pull/20) đã đưa design vào Git và xoá màn v1. Dựng mới theo [cấu trúc frontend](../../../frontend/README.md). Owner đã chốt tự dựng phần thiếu theo design system và chỉ cho đăng nhập bằng Google, Facebook ngoài email. Không thêm Microsoft hay nút GitHub. Giữ khả năng tương thích của service auth với client cũ.
