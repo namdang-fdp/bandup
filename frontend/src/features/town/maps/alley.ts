@@ -151,13 +151,14 @@ export const alleyMap: readonly Placed[] = [
     wallAlongX(COVERED.x0, left - 2.4, COVERED.z1, { look: 'old', turn: 2 }),
     wallAlongZ(COVERED.x0, COVERED.z0, COVERED.z1, { look: 'old' }),
     { piece: 'tarp', at: [left - 2.8, -9] },
-    wallAlongX(CAFE.x0, COVERED.x0, COVERED.z0),
+    wallAlongX(CAFE.x0, COVERED.x0, COVERED.z0, { look: 'old', turn: 2 }),
     {
         piece: 'low',
         at: [COVERED.x0 + 1.5, COVERED.z0],
         options: { w: 3, look: 'hedge' },
     },
-    wallAlongZ(CAFE.x0, CAFE.front - 0.1, COVERED.z0 + 0.1),
+    wallAlongZ(CAFE.x0, CAFE.front - 0.1, COVERED.z0 + 0.1, { look: 'old' }),
+    pots(-8.3, COVERED.z0 - 0.4, 3, 11, 2),
     {
         piece: 'house',
         at: [(CAFE.x0 + left) / 2, CAFE.front],
@@ -170,6 +171,18 @@ export const alleyMap: readonly Placed[] = [
         },
     },
     { piece: 'trellis', at: [left - 5.6, -16.9], options: { w: 3.4, d: 2.6 } },
+    // From one corner of it to the other
+    {
+        piece: 'lights',
+        at: [left - 7.2, -18.1],
+        options: {
+            to: [3.2, 2.4],
+            h: 3.15,
+            sag: 0.04,
+            pool: true,
+            ground: 0.13,
+        },
+    },
     {
         piece: 'table',
         at: [left - 5.6, -16.9],

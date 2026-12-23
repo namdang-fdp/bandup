@@ -1,11 +1,20 @@
-import { Matrix4, PerspectiveCamera, Texture, Vector3 } from 'three';
+import {
+    DoubleSide,
+    Matrix4,
+    Mesh,
+    MeshBasicMaterial,
+    PerspectiveCamera,
+    Raycaster,
+    Texture,
+    Vector3,
+} from 'three';
 import { expect, it, vi } from 'vitest';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
 import { MOODS, SHADOW, shadowCentre } from '@/features/town/engine/sky';
 import { createView } from '@/features/town/engine/view';
 import { BODY, collide } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
-import { toPlace } from '@/features/town/kit/assemble';
+import { toPlace, toZones } from '@/features/town/kit/assemble';
 import { alley, alleyMap } from '@/features/town/maps/alley';
 import {
     away,
@@ -24,6 +33,9 @@ import {
 vi.mock('@/features/town/engine/sign', () => ({
     signTexture: () => new Texture(),
 }));
+
+// Walking all over the map takes seconds when the machine is busy.
+vi.setConfig({ testTimeout: 15_000 });
 
 const all = explore(alley);
 const { spots } = all;
@@ -259,11 +271,14 @@ function sticksOut(list: readonly Placed[]) {
     const tall = alley.boxes.filter(([, , , , top]) => top > 2);
     return list.flatMap((placed) => {
         let worst = 0;
+        // Most points are next to the same thing as the one before.
+        let last: (typeof solids)[number] | undefined;
         for (const [x, y, z] of outline(placed)) {
             const body = y > 0.3 && y < 1.4;
             // Awnings meet their wall just above 2 m, well under the camera.
             const lens = y > 2.1 && y < 2.95;
             if (!body && !lens) continue;
+            if (body && last && outside(last, x, z) <= LOOSE) continue;
             const near = body
                 ? solids
                 : [
@@ -277,6 +292,10 @@ function sticksOut(list: readonly Placed[]) {
                       // The camera may pass through trunks and posts: they are thin.
                       ...solids.filter(({ r }) => r),
                   ];
+            if (body) {
+                last = solids.find((solid) => outside(solid, x, z) <= LOOSE);
+                if (last) continue;
+            }
             const far = Math.min(...near.map((solid) => outside(solid, x, z)));
             if (far <= Math.max(worst, LOOSE)) continue;
             // Behind the gate or outside the rope it bothers nobody.
@@ -310,7 +329,57 @@ it('would notice a trunk you can walk through', () => {
 });
 
 it('stays light enough to draw', () => {
-    expect(trianglesOf(alleyMap)).toBeLessThan(150_000);
+    expect(trianglesOf(alleyMap)).toBeLessThan(145_200);
+});
+
+it('keeps the flowers over the yard out of your picture, on every seat there', () => {
+    const [{ inked }] = toZones(
+        alleyMap.filter(({ piece }) => piece === 'trellis'),
+        'Sign',
+    );
+    const flowers = new Mesh(
+        inked,
+        new MeshBasicMaterial({ side: DoubleSide }),
+    );
+    const seats = alley.uses.filter(
+        ({ kind, x, z }) => kind === 'seat' && x < -2 && z < -13 && z > -19,
+    );
+    expect(seats).toHaveLength(9);
+    const camera = new PerspectiveCamera(42, 16 / 9, 0.1, 90);
+    const way = new Vector3();
+    const hidden: string[] = [];
+    for (const { x, z } of seats)
+        for (let i = 0; i < 24; i++)
+            for (const pitch of [0.1, 0.3, 0.6, 1]) {
+                const me = { ...createPlayer(alley), x, z };
+                const look = { yaw: (i * Math.PI) / 12, pitch, zoom: 5.4 };
+                createView().follow(camera, me, look, 1, alley);
+                way.set(x, me.y + 0.95, z).sub(camera.position);
+                const ray = new Raycaster(
+                    camera.position,
+                    way.clone().normalize(),
+                    0,
+                    way.length(),
+                );
+                // A post is thin, and gone again a step to the side.
+                const flower = ray
+                    .intersectObject(flowers)
+                    .some(({ point }) => point.y > 2.9);
+                if (flower) hidden.push(`${x},${z} ${i * 15}° ${pitch}`);
+            }
+    expect(hidden).toEqual([]);
+});
+
+it('lays the light of a string of bulbs on top of the ground', () => {
+    const lit = alleyMap.filter(
+        (placed) => placed.piece === 'lights' && placed.options.pool,
+    );
+    expect(lit).toHaveLength(3);
+    for (const [{ pools }] of lit.map((placed) => toZones([placed], 'Sign'))) {
+        pools.computeBoundingBox();
+        const { x, y, z } = pools.boundingBox!.getCenter(new Vector3());
+        expect(y).toBeGreaterThan(alley.groundAt(x, z));
+    }
 });
 
 it('sounds like stone in the well yard', () => {

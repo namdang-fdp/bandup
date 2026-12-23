@@ -59,6 +59,29 @@ it.each(
     );
 });
 
+it('hangs flowers higher than the camera goes', () => {
+    const trellis: Placed = {
+        piece: 'trellis',
+        at: [0, 0],
+        options: { w: 3.4, d: 2.6 },
+    };
+    const [{ inked }] = zones(trellis);
+    const { circles } = place(trellis);
+    const { array, count } = inked.getAttribute('position');
+    const colors = inked.getAttribute('color').array;
+    const shades = new Set<string>();
+    for (let i = 0; i < count; i++) {
+        const [x, y, z] = array.slice(i * 3);
+        shades.add(colors.slice(i * 3, i * 3 + 3).join());
+        const post = circles.some(
+            ([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.1,
+        );
+        if (!post) expect(y).toBeGreaterThan(2.9);
+    }
+    // Wood, two kinds of flowers and two of leaves
+    expect(shades.size).toBe(5);
+});
+
 const fronts = ['shutter', 'doors', 'window', 'grille', 'radio'] as const;
 const shops = ['banhMi', 'books', 'cafe', 'florist'] as const;
 const houses: Placed[] = [
