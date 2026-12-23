@@ -1,0 +1,90 @@
+import { NextIntlClientProvider } from 'next-intl';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { papers } from '@/features/marketing/components/exam';
+import { Landing } from '@/features/marketing/components/landing';
+import { features } from '@/features/marketing/features';
+import { stepAt } from '@/features/marketing/hooks/use-scroll-step';
+import en from '../../../../messages/en.json';
+import viMessages from '../../../../messages/vi.json';
+
+vi.mock('@/features/marketing/fonts', () => ({ fontVariables: '' }));
+// PostCSS is set up the way Next wants it, which Vite cannot read.
+vi.mock('@/features/marketing/landing.css', () => ({}));
+vi.mock('@/features/town/fonts', () => ({ signFamily: 'Sign' }));
+
+const languages = { vi: viMessages, en };
+type Locale = keyof typeof languages;
+
+const page = (locale: Locale, signedIn = false) =>
+    renderToStaticMarkup(
+        <NextIntlClientProvider
+            locale={locale}
+            messages={languages[locale]}
+            timeZone="Asia/Ho_Chi_Minh"
+        >
+            <Landing signedIn={signedIn} language={null} />
+        </NextIntlClientProvider>,
+    );
+const words = (html: string) => html.replace(/<[^>]+>/g, '');
+
+it.each([
+    [-0.2, 0],
+    [0, 0],
+    [0.16, 0],
+    [0.17, 1],
+    [0.5, 2],
+    [0.84, 3],
+    [1, 3],
+    [1.3, 3],
+])('at %f of the climb the visitor is at step %i of four', (p, step) => {
+    expect(stepAt(p, 4)).toBe(step);
+});
+
+describe.each(['vi', 'en'] as const)('in %s', (locale) => {
+    const t = languages[locale].landing;
+
+    it('has every word of the climb without any script', () => {
+        const text = words(page(locale));
+        for (const said of [t.climb.lead, t.climb.b1, t.climb.b2, t.climb.c1])
+            expect(text).toContain(said);
+        for (const sentence of [
+            'I usually bring túi vải to the market.',
+            'I usually bring a cloth bag to the market.',
+            'I usually bring a cloth bag to cut down on single-use plastic.',
+            'I’ve got into the habit of carrying a cloth bag',
+        ])
+            expect(text).toContain(sentence);
+    });
+
+    it('marks each unfinished feature, and only those, as coming soon', () => {
+        const html = page(locale);
+        for (const { key, ready } of features) {
+            const [, sheet] = html.match(
+                new RegExp(`data-feature="${key}"(.*?)</li>`),
+            )!;
+            expect(sheet.split(t.soon).length - 1).toBe(ready ? 0 : 1);
+        }
+    });
+
+    it('gives the exam as long as its papers take', () => {
+        const total = papers.reduce((sum, { minutes }) => sum + minutes, 0);
+        expect(total).toBe(172);
+        expect(t.exam.title).toContain(String(total));
+    });
+});
+
+it('offers an account to a visitor and the way back to a member', () => {
+    const visitor = page('vi');
+    expect(visitor).toContain('href="/auth/register"');
+    expect(visitor).toContain('href="/auth/login"');
+    expect(visitor).not.toContain('href="/account"');
+
+    const member = page('vi', true);
+    expect(member).toContain('href="/account"');
+    expect(member).not.toContain('href="/auth/');
+});
+
+it('has one h1', () => {
+    expect(page('vi').match(/<h1/g)).toHaveLength(1);
+});

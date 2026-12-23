@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Baloo_2, Geist_Mono, Nunito } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { site } from '@/config/site';
 import { hasSessionCookie } from '@/lib/auth/session';
 import { LocaleSync } from '@/features/identity/components/locale-sync';
@@ -37,6 +37,8 @@ export default async function RootLayout({
     children: React.ReactNode;
 }) {
     const signedIn = await hasSessionCookie();
+    // The home page prints its own long text on the server, so no page has to download it.
+    const messages = { ...(await getMessages()), landing: undefined };
     return (
         <html
             lang={await getLocale()}
@@ -44,7 +46,7 @@ export default async function RootLayout({
             className={`${nunito.variable} ${baloo.variable} ${geistMono.variable} antialiased`}
         >
             <body>
-                <NextIntlClientProvider>
+                <NextIntlClientProvider messages={messages}>
                     <AppProviders>
                         {signedIn && <LocaleSync />}
                         {children}

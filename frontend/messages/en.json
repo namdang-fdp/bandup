@@ -3,7 +3,106 @@
         "description": "VSTEP exam practice platform"
     },
     "landing": {
-        "status": "A new version is on the way."
+        "title": "BandUp: VSTEP practice, step by step",
+        "description": "Practise for VSTEP B1, B2 and C1 a little each day: vocabulary, sentences, four skills and mock tests. Now being built.",
+        "status": "The new version is being built. Features open one by one.",
+        "soon": "Coming soon",
+        "nav": {
+            "label": "Main navigation",
+            "try": "Try it",
+            "daily": "How it works",
+            "exam": "The exam",
+            "signIn": "Sign in",
+            "signUp": "Create an account",
+            "account": "My account"
+        },
+        "climb": {
+            "label": "From B1 to C1",
+            "title": "VSTEP,<br></br>step by step",
+            "lead": "A little practice each day: vocabulary, sentences, all four skills, then a mock test on screen.",
+            "follow": "Follow one sentence up",
+            "average": "average score {from} – {to}",
+            "draft": "You write",
+            "b1": "Find the missing word",
+            "b2": "Say why",
+            "c1": "Say it the way you think it"
+        },
+        "try": {
+            "title": "Your turn",
+            "lead": "Write it your way. Type Vietnamese wherever a word is missing.",
+            "answer": "Your sentence",
+            "submit": "Submit",
+            "empty": "Write a sentence first.",
+            "again": "Write another one",
+            "praise": "You wrote first and looked after. That's the way!",
+            "b2": "“catch up on sleep”: sleep more after sleeping too little",
+            "c1": "“squeeze in”: find time for it in a busy day",
+            "note": "These samples are pre-written. When the feature opens, AI will work on your own sentence. What you write stays on this page."
+        },
+        "daily": {
+            "title": "One small step a day",
+            "vocabulary": {
+                "name": "Vocabulary",
+                "title": "Remember it both ways",
+                "text": "See the word and recall the meaning. Then see the meaning and type the word."
+            },
+            "reading": {
+                "name": "Listening, Reading",
+                "title": "Practise your weak part",
+                "text": "One part at a time, marked at once, with the answers explained.",
+                "why": "You hear “boarding at gate 12”, so this is an airport."
+            },
+            "writing": {
+                "name": "Writing",
+                "title": "Write against the clock",
+                "text": "Two tasks like the real test. Feedback comes after you submit.",
+                "task": "Task 2",
+                "words": "{count} / 250 words"
+            },
+            "speaking": {
+                "name": "Speaking",
+                "title": "Talk to an AI examiner",
+                "text": "All three parts. AI scores are always marked as estimates.",
+                "part": "Part 1"
+            },
+            "mock": {
+                "name": "Mock test",
+                "title": "Sit a full mock test",
+                "text": "Four skills, real timing. Your score and level come at the end.",
+                "part": "Reading · Passage 2",
+                "done": "6 answered · 1 flagged"
+            }
+        },
+        "exam": {
+            "title": "One exam, about 172 minutes",
+            "lead": "Four skills, on a computer, in one sitting.",
+            "minutes": "minutes",
+            "about": "about",
+            "listening": {
+                "name": "Listening",
+                "text": "3 parts, 35 questions"
+            },
+            "reading": {
+                "name": "Reading",
+                "text": "4 passages, 40 questions"
+            },
+            "writing": {
+                "name": "Writing",
+                "text": "1 letter, 1 essay"
+            },
+            "speaking": {
+                "name": "Speaking",
+                "text": "3 parts"
+            },
+            "average": "Your average across the four skills decides your level.",
+            "below": "Below 4.0 is a starting point.",
+            "source": "Based on the ULIS test format"
+        },
+        "ending": {
+            "title": "The first step is right here",
+            "text": "Today you can create an account and set your target level and exam date. Study features open one by one."
+        },
+        "footer": "Example sentences on this page were written by BandUp."
     },
     "locale": {
         "label": "Interface language"

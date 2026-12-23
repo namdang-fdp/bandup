@@ -3,7 +3,106 @@
         "description": "Nền tảng ôn thi VSTEP"
     },
     "landing": {
-        "status": "Phiên bản mới đang được xây dựng."
+        "title": "BandUp: ôn VSTEP, lên từng bậc",
+        "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: từ vựng, viết câu, bốn kỹ năng và thi thử. Bản mới đang xây.",
+        "status": "Bản mới đang xây, tính năng mở dần.",
+        "soon": "Sắp có",
+        "nav": {
+            "label": "Điều hướng chính",
+            "try": "Thử viết",
+            "daily": "Cách ôn",
+            "exam": "Đề thi",
+            "signIn": "Đăng nhập",
+            "signUp": "Tạo tài khoản",
+            "account": "Vào tài khoản"
+        },
+        "climb": {
+            "label": "Từ B1 lên C1",
+            "title": "VSTEP,<br></br>lên từng bậc",
+            "lead": "Ôn mỗi ngày một ít: từ vựng, viết câu, đủ Nghe Đọc Viết Nói, rồi thi thử như trên máy.",
+            "follow": "Leo thử một câu",
+            "average": "điểm trung bình {from} – {to}",
+            "draft": "Bạn viết",
+            "b1": "Điền được từ còn thiếu",
+            "b2": "Nói được vì sao",
+            "c1": "Nói tự nhiên như đang nghĩ"
+        },
+        "try": {
+            "title": "Tới lượt bạn",
+            "lead": "Cứ viết theo cách bạn nghĩ, chỗ nào chưa biết thì gõ tiếng Việt.",
+            "answer": "Câu của bạn",
+            "submit": "Nộp câu này",
+            "empty": "Viết một câu trước đã nhé.",
+            "again": "Viết câu khác",
+            "praise": "Bạn viết trước rồi mới xem mẫu, đúng cách!",
+            "b2": "“catch up on sleep”: ngủ bù",
+            "c1": "“squeeze in”: tranh thủ chen vào lịch",
+            "note": "Câu mẫu soạn sẵn. Khi tính năng mở, AI sẽ sửa đúng câu bạn viết. Câu của bạn không gửi đi đâu."
+        },
+        "daily": {
+            "title": "Mỗi ngày một bậc nhỏ",
+            "vocabulary": {
+                "name": "Từ vựng",
+                "title": "Nhớ cả hai chiều",
+                "text": "Nhìn từ để nhớ nghĩa, rồi nhìn nghĩa mà gõ ra từ."
+            },
+            "reading": {
+                "name": "Nghe, Đọc",
+                "title": "Luyện đúng phần đang yếu",
+                "text": "Làm từng phần của đề, chấm ngay, có giải thích đáp án.",
+                "why": "Nghe được “boarding at gate 12”, nên đây là sân bay."
+            },
+            "writing": {
+                "name": "Viết",
+                "title": "Viết cùng đồng hồ",
+                "text": "Hai bài như đề thật. Nộp xong mới có nhận xét.",
+                "task": "Bài 2",
+                "words": "{count} / 250 từ"
+            },
+            "speaking": {
+                "name": "Nói",
+                "title": "Trò chuyện với giám khảo AI",
+                "text": "Đủ ba phần. Điểm AI luôn ghi là ước tính.",
+                "part": "Phần 1"
+            },
+            "mock": {
+                "name": "Thi thử",
+                "title": "Thi thử như ngày thi",
+                "text": "Đủ bốn kỹ năng, đúng giờ. Xong bài mới xem điểm và bậc.",
+                "part": "Đọc · Bài 2",
+                "done": "Đã làm 6 · đánh dấu 1"
+            }
+        },
+        "exam": {
+            "title": "Một buổi thi khoảng 172 phút",
+            "lead": "Bốn kỹ năng, làm trên máy trong một buổi.",
+            "minutes": "phút",
+            "about": "khoảng",
+            "listening": {
+                "name": "Nghe",
+                "text": "3 phần, 35 câu"
+            },
+            "reading": {
+                "name": "Đọc",
+                "text": "4 bài, 40 câu"
+            },
+            "writing": {
+                "name": "Viết",
+                "text": "1 thư, 1 bài luận"
+            },
+            "speaking": {
+                "name": "Nói",
+                "text": "3 phần"
+            },
+            "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn.",
+            "below": "Dưới 4.0 là điểm xuất phát.",
+            "source": "Theo định dạng đề của ULIS"
+        },
+        "ending": {
+            "title": "Bậc đầu tiên ở ngay đây",
+            "text": "Hôm nay bạn có thể tạo tài khoản, đặt bậc mục tiêu và ngày thi. Các phần học mở dần."
+        },
+        "footer": "Câu ví dụ trên trang do BandUp soạn."
     },
     "locale": {
         "label": "Ngôn ngữ giao diện"
