@@ -123,13 +123,18 @@ async function enrollMfa(cookie: string, proof: object) {
   return ((await enabled.json()) as { backupCodes: string[] }).backupCodes;
 }
 // Writes to Spring echo the CSRF cookie that a plain GET hands out.
-async function put(url: string, body: object, cookie: string) {
+async function write(
+  method: string,
+  url: string,
+  body: object,
+  cookie: string,
+) {
   const token = jar(await request("/api/v1/profile", undefined, cookie)).match(
     /XSRF-TOKEN=([^;]+)/,
   )?.[1];
   assert(token, "CSRF cookie on GET");
   return fetch(origin + url, {
-    method: "PUT",
+    method,
     body: JSON.stringify(body),
     headers: {
       cookie: cookie + "; XSRF-TOKEN=" + token,
@@ -251,7 +256,8 @@ try {
     null,
     "no locale chosen yet",
   );
-  const saved = await put(
+  const saved = await write(
+    "PUT",
     "/api/v1/profile/ui-locale",
     { uiLocale: "en" },
     laptop,
@@ -277,11 +283,53 @@ try {
   );
   assert.equal(await adminState(owner), "REAUTH_REQUIRED 403");
   await data("/api/v1/profile", owner);
-  assert.equal(
-    await adminState(await signIn(adminEmail, codes[0])),
-    "GRANTED 200",
-  );
+  const boss = await signIn(adminEmail, codes[0]);
+  assert.equal(await adminState(boss), "GRANTED 200");
   console.log("Passed: admin bootstrap, MFA requirement and 12 hour limit");
+
+  // One backup code per action, or the test would wait 30 seconds for each new TOTP.
+  // Spring allows 5 actions a minute.
+  const target = (await data<{ id: string }>(path, phone)).id;
+  const administer = (action: string, code: string, more = {}) =>
+    write(
+      "POST",
+      `/api/v1/admin/users/${target}/security-actions`,
+      { action, reason: "SECURITY", code, ...more },
+      boss,
+    );
+  const passwordLogin = () =>
+    request("/api/auth/sign-in/email", { email: learner, password });
+  assert.equal((await administer("LOCK", codes[0])).status, 403, "used code");
+  assert.equal((await request(path, undefined, phone)).status, 200);
+  assert.equal((await administer("LOCK", codes[1])).status, 200, "lock");
+  for (const device of [laptop, phone])
+    assert.equal((await request(path, undefined, device)).status, 401);
+  assert.equal((await passwordLogin()).ok, false, "locked out");
+  await waitFor(async () => {
+    const found = (await (
+      await fetch(mail + "search?query=" + encodeURIComponent("to:" + learner))
+    ).json()) as { messages: { Subject: string }[] };
+    return found.messages.some((m) => m.Subject.includes("locked"));
+  });
+  assert.equal((await administer("UNLOCK", codes[2])).status, 200, "unlock");
+  assert.equal((await request(path, undefined, phone)).status, 401);
+  await enrollMfa(await signIn(learner), { password });
+  const recovery = await administer("RESET_TWO_FACTOR", codes[3], {
+    reason: "LOST_FACTOR",
+    email: learner,
+  });
+  assert.equal(recovery.status, 200, "two-factor reset");
+  const back = await passwordLogin();
+  assert.equal(
+    ((await back.json()) as { twoFactorSetupRequired?: boolean })
+      .twoFactorSetupRequired,
+    true,
+  );
+  assert.equal((await request(path, undefined, jar(back))).status, 401);
+  await enrollMfa(jar(back), {});
+  assert.equal((await request(path, undefined, jar(back))).status, 200);
+  assert.equal((await request("/internal/admin", {}, boss)).status, 404);
+  console.log("Passed: lock, unlock and two-factor reset by an administrator");
 
   const reset = async () =>
     (await request("/api/auth/request-password-reset", { email })).status;
