@@ -4,10 +4,13 @@ import { createRoot, type Root } from 'react-dom/client';
 import {
     Color,
     Mesh,
+    Raycaster,
     Texture,
+    Vector2,
     type AmbientLight,
     type DirectionalLight,
     type Object3D,
+    type Ray,
     type Scene,
 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +18,7 @@ import { Alley, Cafe } from '@/features/town/components/places';
 import { Sky } from '@/features/town/components/sky';
 import { MOODS, type Mood } from '@/features/town/engine/sky';
 import { createTown, type TownState } from '@/features/town/engine/town';
+import { createView } from '@/features/town/engine/view';
 import { useDoor } from '@/features/town/hooks/use-door';
 import { alley } from '@/features/town/maps/alley';
 import { cafe } from '@/features/town/maps/cafe';
@@ -138,8 +142,8 @@ describe('the light', () => {
         for (let i = 0; i < 5; i++) frame(1);
         const { x, z } = sun.target.position;
         // The middle of the room
-        expect(x).toBeCloseTo(-7.3);
-        expect(z).toBeCloseTo(-23.25);
+        expect(x).toBeCloseTo(-8.8);
+        expect(z).toBeCloseTo(-24.25);
         gl.shadowMap.needsUpdate = false;
         town.player.x -= 6;
         frame();
@@ -211,7 +215,7 @@ describe('what you see', () => {
         const all = drawn(inside).length;
         expect(ghosts()).toEqual([]);
 
-        stand(-13.5, -23);
+        stand(-16.5, -23);
         expect(drawn(inside)).toHaveLength(all - 1);
         expect(ghosts()).toHaveLength(1);
         const [wall] = ghosts();
@@ -222,6 +226,68 @@ describe('what you see', () => {
         stand(-7, -23);
         expect(ghosts()).toEqual([]);
         expect(wall.layers.isEnabled(0)).toBe(true);
+        await close();
+    });
+
+    it('is nothing but ink outside the room, unless you look through the window', async () => {
+        const { town, camera, inside, stand, frame, close } = await open();
+        town.enter('cafe');
+        stand(-7, -23);
+        const { x0, x1, z0, z1 } = town.place.room!;
+        const [w, h] = [4.8, 1.6];
+        const throughWindow = ({ origin, direction }: Ray) => {
+            const at = origin
+                .clone()
+                .addScaledVector(direction, (z1 - origin.z) / direction.z);
+            return (
+                direction.z > 0 &&
+                // The frame stands a little out of the wall.
+                Math.abs(at.x + 6.8) < w / 2 + 0.2 &&
+                at.y > 0.6 &&
+                at.y < 0.8 + h + 0.2
+            );
+        };
+        const ray = new Raycaster();
+        const leaks: string[] = [];
+        let checked = 0;
+        for (const [x, z] of [
+            [x0 + 0.3, z0 + 0.8],
+            [x0 + 0.3, z1 - 0.3],
+            [x1 - 0.3, z0 + 0.8],
+            [x1 - 0.3, z1 - 0.3],
+            [-7, z1 - 1],
+            [-7, z0 + 1.2],
+            [-9, -24],
+        ])
+            for (let i = 0; i < 24; i++)
+                for (const pitch of [-0.2, 0.3, 0.9]) {
+                    const me = { ...town.player, x, z, y: 0.15 };
+                    const look = { yaw: (i * Math.PI) / 12, pitch, zoom: 9 };
+                    createView().follow(camera, me, look, 1, town.place);
+                    frame();
+                    camera.updateMatrixWorld();
+                    const seen: Mesh[] = [];
+                    inside.traverseVisible((thing) => {
+                        if (
+                            thing instanceof Mesh &&
+                            thing.material !== town.materials.ghost &&
+                            thing.geometry.hasAttribute('position')
+                        )
+                            seen.push(thing);
+                    });
+                    for (const sx of [-0.98, 0, 0.98])
+                        for (const sy of [-0.98, 0, 0.98]) {
+                            ray.setFromCamera(new Vector2(sx, sy), camera);
+                            checked++;
+                            if (throughWindow(ray.ray)) continue;
+                            if (!ray.intersectObjects(seen, false).length)
+                                leaks.push(
+                                    `${x},${z} ${i * 15}° ${pitch}: ${sx},${sy}`,
+                                );
+                        }
+                }
+        expect(checked).toBeGreaterThan(4000);
+        expect(leaks).toEqual([]);
         await close();
     });
 

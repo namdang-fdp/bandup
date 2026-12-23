@@ -1,13 +1,15 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, useState } from 'react';
 import type { Group, Material, Mesh } from 'three';
+import { Batch, createRandom } from '../engine/batch';
 import type { Materials } from '../engine/materials';
+import { C } from '../engine/palette';
 import type { TownState } from '../engine/town';
-import { hiddenSides } from '../engine/walk';
+import { hiddenSides, OUT, type Room } from '../engine/walk';
 import { signFamily } from '../fonts';
 import { toZones, type Zone as ZoneGeometry } from '../kit/assemble';
 import { alleyMap, seenFromCafe } from '../maps/alley';
-import { cafeMap } from '../maps/cafe';
+import { cafe, cafeMap } from '../maps/cafe';
 
 type ZoneProps = {
     zone: ZoneGeometry;
@@ -89,13 +91,55 @@ export function Alley({ town }: { town: TownState }) {
     );
 }
 
+/** Past the camera, and higher than it can see. */
+const FAR = OUT + 0.2;
+const HIGH = 14;
+
+/**
+ * Ink around a room, for when you look in through a wall. The window still shows the alley,
+ * so one part goes with the front wall and another takes its place.
+ */
+function buildDark({ x0, x1, z0, z1, top }: Room) {
+    const [x, w] = [(x0 + x1) / 2, x1 - x0 + FAR * 2];
+    const dark = (draw: (batch: Batch) => void) => {
+        const batch = new Batch(createRandom(1), { bend: false });
+        draw(batch);
+        return batch.build();
+    };
+    /** The ground, and a wall at both ends of it. */
+    const sides = (batch: Batch, from: number, to: number) => {
+        const [z, d] = [(from + to) / 2, to - from];
+        batch.box(w, 0.04, d, C.ink, x, 0, z);
+        for (const end of [x0 - FAR, x1 + FAR])
+            batch.box(0.1, HIGH, d, C.ink, end, 0, z);
+    };
+    return {
+        always: dark((batch) => {
+            sides(batch, z0 - FAR, z1);
+            batch.box(w, HIGH, 0.1, C.ink, x, 0, z0 - FAR);
+        }),
+        withFront: dark((batch) => {
+            for (const end of [x0 - FAR / 2, x1 + FAR / 2])
+                batch.box(FAR, HIGH, 0.1, C.ink, end, 0, z1 + 0.05);
+            batch.box(w, HIGH, 0.1, C.ink, x, top + 0.2, z1 + 0.05);
+        }),
+        withoutFront: dark((batch) => {
+            sides(batch, z1, z1 + FAR);
+            batch.box(w, HIGH, 0.1, C.ink, x, 0, z1 + FAR);
+        }),
+    };
+}
+
 /** After the player too. */
 export function Cafe({ town }: { town: TownState }) {
     const { materials } = town;
     const [zones] = useState(() => toZones(cafeMap, signFamily));
+    const [dark] = useState(() => buildDark(cafe.room!));
     const all = useRef<Group>(null);
+    const withFront = useRef<Mesh>(null);
+    const withoutFront = useRef<Mesh>(null);
     useFrame(({ camera }) => {
-        if (!all.current) return;
+        if (!all.current || !withFront.current || !withoutFront.current) return;
         const { room } = town.place;
         all.current.visible = !!room;
         if (!room) return;
@@ -103,6 +147,8 @@ export function Cafe({ town }: { town: TownState }) {
         zones.forEach(({ side }, i) => {
             if (side) clear(all.current!.children[i], hidden[side], materials);
         });
+        withFront.current.visible = !hidden.front;
+        withoutFront.current.visible = hidden.front;
     });
     return (
         <group ref={all}>
@@ -114,6 +160,17 @@ export function Cafe({ town }: { town: TownState }) {
                     glow={materials.lamp}
                 />
             ))}
+            <mesh geometry={dark.always} material={materials.dark} />
+            <mesh
+                ref={withFront}
+                geometry={dark.withFront}
+                material={materials.dark}
+            />
+            <mesh
+                ref={withoutFront}
+                geometry={dark.withoutFront}
+                material={materials.dark}
+            />
         </group>
     );
 }

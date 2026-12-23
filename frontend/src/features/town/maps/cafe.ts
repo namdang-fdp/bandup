@@ -9,10 +9,11 @@ import { CAFE } from './alley';
  */
 const HEIGHT = 3.3;
 const room: Room = {
-    x0: CAFE.x0 - 3,
+    // Wider and deeper than the house outside, on the sides nobody sees
+    x0: CAFE.x0 - 6,
     x1: CAFE.x0 + 8,
     // Behind the wall of the yard, or that would show inside.
-    z0: CAFE.front - 8.25,
+    z0: CAFE.front - 10.25,
     z1: CAFE.front - 0.25,
     // Under the beams
     top: HEIGHT - 0.2,
@@ -28,6 +29,8 @@ const COUNTER = room.z0 + 2.05;
 const PASS = room.z0 + 1.14;
 const byWindow = [-7, room.z1 - 1.5] as const;
 const byWall = [-10.3, room.z1 - 2.3] as const;
+const inCorner = [-13.6, room.z1 - 3.6] as const;
+const byBooks = [-12.6, room.z0 + 3.9] as const;
 
 export const cafeMap: readonly Placed[] = [
     { piece: 'tiles', at: [x, z], options: { w, d } },
@@ -103,6 +106,13 @@ export const cafeMap: readonly Placed[] = [
         options: { seats: 4, r: 0.55 },
     },
     {
+        piece: 'cafeTable',
+        at: inCorner,
+        turn: 0.2,
+        options: { seats: 4, r: 0.55 },
+    },
+    { piece: 'cafeTable', at: byBooks, turn: 0.6, options: { seats: 2 } },
+    {
         piece: 'bookcase',
         side: 'back',
         at: [room.x0 + 1.35, room.z0],
@@ -116,6 +126,8 @@ export const cafeMap: readonly Placed[] = [
         [-4.1, COUNTER] as const,
         byWindow,
         byWall,
+        inCorner,
+        byBooks,
     ].map((at): Placed => ({ piece: 'pendant', at, options: { h: HEIGHT } })),
 ];
 

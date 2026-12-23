@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { C } from './palette';
 import type { MoodLight } from './sky';
 
 /** How brightly a lamp shines. */
@@ -33,6 +34,8 @@ export function createMaterials() {
             colorWrite: false,
             depthWrite: false,
         }),
+        /** The colour of ink, so outlines on it do not show. */
+        dark: new THREE.MeshBasicMaterial({ color: C.ink }),
         /** Paint and pen strokes, which take no shade. */
         flat: new THREE.MeshBasicMaterial({ vertexColors: true }),
         /** Light on the ground under windows and lamps. */

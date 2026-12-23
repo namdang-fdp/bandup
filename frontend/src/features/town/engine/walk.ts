@@ -61,7 +61,7 @@ export const BODY = 0.2;
 /** Room around the camera: less than the walker, or a wall you brush past would block it. */
 const LENS = 0.15;
 /** How far out of a room the camera may step. */
-const OUT = 1.5;
+export const OUT = 1.5;
 
 /** Pushes the walker out of anything solid, which also makes them slide along walls. */
 export function collide(

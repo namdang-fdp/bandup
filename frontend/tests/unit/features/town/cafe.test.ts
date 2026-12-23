@@ -31,6 +31,11 @@ vi.mock('@/features/town/engine/sign', () => ({
 const all = explore(cafe);
 const room = cafe.room!;
 
+it('is fourteen metres by ten', () => {
+    expect(room.x1 - room.x0).toBeCloseTo(14);
+    expect(room.z1 - room.z0).toBeCloseTo(10);
+});
+
 it('has no way out', () => {
     expect(all.escape).toBeUndefined();
     expect(all.spots.length).toBeGreaterThan(5_000);
@@ -38,7 +43,7 @@ it('has no way out', () => {
 
 it('reaches every seat, door and post', () => {
     expect(countReached(cafe, all.spots)).toEqual({
-        seat: 9,
+        seat: 15,
         door: 1,
         stand: 4,
         tile: 0,
@@ -83,7 +88,7 @@ it('keeps the camera away from every seat and post', () => {
         least = Math.min(least, far);
         checked++;
     }
-    expect(checked).toBe(13 * 72 * 5);
+    expect(checked).toBe(19 * 72 * 5);
     expect(least).toBeGreaterThan(1.2);
 });
 
