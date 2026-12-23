@@ -97,3 +97,13 @@ it('opens another part, and asks for new links when one stopped working', async 
     expect(text()).toContain('Đáp án: colour / color');
     expect(document.querySelector('audio')).toBeNull();
 });
+
+it('shows the description, which learners read before they start', async () => {
+    const about = { ...draft(), description: `For **B2** ${evil}` };
+    await screen.render(<TestView renew={vi.fn()} test={about} />);
+    expect(text()).toContain(`For B2 ${evil}`);
+    await screen.render(
+        <TestView renew={vi.fn()} test={{ ...about, sections: [] }} />,
+    );
+    expect(text()).toContain(`For B2 ${evil}`);
+});

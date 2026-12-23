@@ -18,6 +18,19 @@ type Renew = { renew: () => void };
 
 /** The whole test to read, with its answers. For the author and for reviewers. */
 export function TestView({ test, renew }: { test: TestDraft } & Renew) {
+    return (
+        <div className="grid min-w-0 gap-4">
+            {test.description?.trim() && (
+                <Card className="px-5 py-6 md:px-7">
+                    <Markdown>{test.description}</Markdown>
+                </Card>
+            )}
+            <Sections test={test} renew={renew} />
+        </div>
+    );
+}
+
+function Sections({ test, renew }: { test: TestDraft } & Renew) {
     const t = useTranslations('content');
     const text = useTestText();
     const [chosen, choose] = useState('0');
