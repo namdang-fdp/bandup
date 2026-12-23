@@ -5,7 +5,8 @@ import { toPlace } from '../kit/assemble';
 /*
  * Hẻm Bậc Thang, in metres. You start at [0, 0]; -z leads deeper in.
  * Three stretches: up to the bend, behind the café, then up to the well.
- * Change a width or an end here and the houses along it follow.
+ * Change a stretch's width or BEND and the houses along it follow. Moving LAST
+ * also means moving the yard and the houses on the bend.
  */
 const WIDTH = { first: 3.6, bend: 3.4, last: 3.2, nook: 2 };
 const START = 2.6;
@@ -25,6 +26,8 @@ const nookNorth = NOOK - WIDTH.nook / 2;
 
 /** The café looks back down the alley, over its own yard. */
 const CAFE = { x0: left - 8, front: -19 };
+/** The bookshop faces that yard, a step back. */
+const BOOKS = { z0: -18.2, z1: -14.2, back: 1 };
 const COVERED = { x0: left - 4.7, z0: -13, z1: -4.6 };
 
 type House = Extract<Placed, { piece: 'house' }>['options'];
@@ -35,16 +38,16 @@ function row(
     z0: number,
     z1: number,
     turn: 1 | 3,
-    houses: (House & { setBack?: number })[],
+    houses: House[],
 ): Placed[] {
     const share = (z0 - z1) / houses.reduce((sum, { w }) => sum + w, 0);
     let z = z0;
-    return houses.map(({ setBack = 0, ...options }) => {
+    return houses.map((options) => {
         const w = options.w * share;
         z -= w;
         return {
             piece: 'house',
-            at: [turn === 1 ? x - setBack : x + setBack, z + w / 2],
+            at: [x, z + w / 2],
             turn,
             options: { ...options, w },
         };
@@ -89,7 +92,10 @@ const wallAlongZ = (
 export const alleyMap: readonly Placed[] = [
     // Ground, only where you can walk
     ground(left, right, bendNorth, 2.4),
-    ground(right, right + 1, -18.2, -14.2, { h: 0.13, color: C.pave }),
+    ground(right, right + BOOKS.back, BOOKS.z0, BOOKS.z1, {
+        h: 0.13,
+        color: C.pave,
+    }),
     ground(COVERED.x0, left, COVERED.z0, COVERED.z1, { color: C.soil }),
     ground(CAFE.x0, left, CAFE.front, COVERED.z0, { h: 0.13, color: C.pave }),
     ground(lastWest, left, bendNorth, bendSouth),
@@ -142,13 +148,17 @@ export const alleyMap: readonly Placed[] = [
     { piece: 'table', at: [left - 1.8, -15], turn: 0.1, options: { seats: 2 } },
 
     // First stretch, right: number 24 and the bookshop, a step back
-    ...row(right, START, bendNorth, 3, [
+    ...row(right, START, BOOKS.z1, 3, [
         { w: 4.2, floors: 2, wall: C.cream },
         { w: 3.4, floors: 1, wall: C.blush },
         { w: 3.2, floors: 3, wall: C.butter },
         { w: 3.4, floors: 2, wall: C.paper },
         { w: 2.6, floors: 1, wall: C.clay },
-        { w: 4, floors: 1, wall: C.cream, shop: 'books', setBack: 1 },
+    ]),
+    ...row(right + BOOKS.back, BOOKS.z1, BOOKS.z0, 3, [
+        { w: 4, floors: 1, wall: C.cream, shop: 'books' },
+    ]),
+    ...row(right, BOOKS.z0, bendNorth, 3, [
         { w: 3.2, floors: 2, wall: C.blush },
         { w: 3.4, floors: 3, wall: C.cream },
         { w: 3, floors: 1, wall: C.butter },
