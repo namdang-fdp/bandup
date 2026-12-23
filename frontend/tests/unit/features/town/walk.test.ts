@@ -7,7 +7,7 @@ import {
     collide,
     type Place,
 } from '@/features/town/engine/walk';
-import { yardPlace } from '@/features/town/maps/yard';
+import { yardPlace } from './fixtures';
 
 const { spawn, edge, boxes, circles } = yardPlace;
 

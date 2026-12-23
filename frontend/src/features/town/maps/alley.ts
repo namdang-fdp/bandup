@@ -1,0 +1,263 @@
+import { C } from '../engine/palette';
+import type { Placed } from '../kit';
+import { toPlace } from '../kit/assemble';
+
+/*
+ * Hẻm Bậc Thang, in metres. You start at [0, 0]; -z leads deeper in.
+ * Three stretches: up to the bend, behind the café, then up to the well.
+ * Change a width or an end here and the houses along it follow.
+ */
+const WIDTH = { first: 3.6, bend: 3.4, last: 3.2, nook: 2 };
+const START = 2.6;
+const BEND = -26.1;
+const LAST = -12;
+const YARD = { x0: -17, x1: -7, z0: -52, z1: -42 };
+const NOOK = -48.2;
+
+const left = -WIDTH.first / 2;
+const right = WIDTH.first / 2;
+const bendSouth = BEND + WIDTH.bend / 2;
+const bendNorth = BEND - WIDTH.bend / 2;
+const lastWest = LAST - WIDTH.last / 2;
+const lastEast = LAST + WIDTH.last / 2;
+const nookSouth = NOOK + WIDTH.nook / 2;
+const nookNorth = NOOK - WIDTH.nook / 2;
+
+/** The café looks back down the alley, over its own yard. */
+const CAFE = { x0: left - 8, front: -19 };
+const COVERED = { x0: left - 4.7, z0: -13, z1: -4.6 };
+
+type House = Extract<Placed, { piece: 'house' }>['options'];
+
+/** Houses side by side along x, from z0 down to z1. Their widths are shares of that length. */
+function row(
+    x: number,
+    z0: number,
+    z1: number,
+    turn: 1 | 3,
+    houses: (House & { setBack?: number })[],
+): Placed[] {
+    const share = (z0 - z1) / houses.reduce((sum, { w }) => sum + w, 0);
+    let z = z0;
+    return houses.map(({ setBack = 0, ...options }) => {
+        const w = options.w * share;
+        z -= w;
+        return {
+            piece: 'house',
+            at: [turn === 1 ? x - setBack : x + setBack, z + w / 2],
+            turn,
+            options: { ...options, w },
+        };
+    });
+}
+
+const ground = (
+    x0: number,
+    x1: number,
+    z0: number,
+    z1: number,
+    look: { h?: number; color?: string; walkable?: boolean } = {},
+): Placed => ({
+    piece: 'floor',
+    at: [(x0 + x1) / 2, (z0 + z1) / 2],
+    options: { w: x1 - x0, d: z1 - z0, ...look },
+});
+
+type WallLook = { h?: number; color?: string };
+const wallAlongX = (
+    x0: number,
+    x1: number,
+    z: number,
+    look: WallLook = {},
+): Placed => ({
+    piece: 'wall',
+    at: [(x0 + x1) / 2, z],
+    options: { w: x1 - x0, ...look },
+});
+const wallAlongZ = (
+    x: number,
+    z0: number,
+    z1: number,
+    look: WallLook = {},
+): Placed => ({
+    piece: 'wall',
+    at: [x, (z0 + z1) / 2],
+    turn: 1,
+    options: { w: z1 - z0, ...look },
+});
+
+export const alleyMap: readonly Placed[] = [
+    // Ground, only where you can walk
+    ground(left, right, bendNorth, 2.4),
+    ground(right, right + 1, -18.2, -14.2, { h: 0.13, color: C.pave }),
+    ground(COVERED.x0, left, COVERED.z0, COVERED.z1, { color: C.soil }),
+    ground(CAFE.x0, left, CAFE.front, COVERED.z0, { h: 0.13, color: C.pave }),
+    ground(lastWest, left, bendNorth, bendSouth),
+    ground(lastWest, lastEast, YARD.z1, bendNorth),
+    ground(YARD.x0, YARD.x1, YARD.z0, YARD.z1, { color: C.pave }),
+    ground(YARD.x1, 1, nookNorth, nookSouth),
+    ground(1, 4, NOOK - 1.9, NOOK + 1.9),
+    // Under it all: the street outside, and no sky through the joints
+    ground(-20, 9, -58, 5.6, { h: -0.02, walkable: false }),
+    { piece: 'low', at: [0, 2.4], options: { w: WIDTH.first, look: 'rope' } },
+
+    // First stretch, left: bánh mì, the covered corner, the café and its yard
+    ...row(left, START, COVERED.z1, 1, [
+        { w: 3.8, floors: 1, wall: C.clay, shop: 'banhMi' },
+        { w: 3.4, floors: 2, wall: C.blush },
+    ]),
+    wallAlongX(COVERED.x0, left - 2.4, COVERED.z1),
+    wallAlongZ(COVERED.x0, COVERED.z0, COVERED.z1),
+    { piece: 'tarp', at: [left - 2.8, -9] },
+    wallAlongX(CAFE.x0, COVERED.x0, COVERED.z0),
+    {
+        piece: 'low',
+        at: [COVERED.x0 + 1.5, COVERED.z0],
+        options: { w: 3, look: 'hedge' },
+    },
+    wallAlongZ(CAFE.x0, CAFE.front - 0.1, COVERED.z0 + 0.1),
+    {
+        piece: 'house',
+        at: [(CAFE.x0 + left) / 2, CAFE.front],
+        options: {
+            w: left - CAFE.x0,
+            d: CAFE.front - bendSouth,
+            floors: 1,
+            shop: 'cafe',
+        },
+    },
+    { piece: 'trellis', at: [left - 5.6, -16.9], options: { w: 3.4, d: 2.6 } },
+    {
+        piece: 'table',
+        at: [left - 5.6, -16.9],
+        turn: 0.3,
+        options: { seats: 4 },
+    },
+    {
+        piece: 'table',
+        at: [left - 5.4, -14.4],
+        turn: 0.8,
+        options: { seats: 3 },
+    },
+    { piece: 'table', at: [left - 1.8, -15], turn: 0.1, options: { seats: 2 } },
+
+    // First stretch, right: number 24 and the bookshop, a step back
+    ...row(right, START, bendNorth, 3, [
+        { w: 4.2, floors: 2, wall: C.cream },
+        { w: 3.4, floors: 1, wall: C.blush },
+        { w: 3.2, floors: 3, wall: C.butter },
+        { w: 3.4, floors: 2, wall: C.paper },
+        { w: 2.6, floors: 1, wall: C.clay },
+        { w: 4, floors: 1, wall: C.cream, shop: 'books', setBack: 1 },
+        { w: 3.2, floors: 2, wall: C.blush },
+        { w: 3.4, floors: 3, wall: C.cream },
+        { w: 3, floors: 1, wall: C.butter },
+    ]),
+    {
+        piece: 'board',
+        at: [right - 0.02, -2],
+        turn: 3,
+        options: { text: 'Ngõ Bậc Thang', w: 1.3, y: 2.2 },
+    },
+    {
+        piece: 'board',
+        at: [right - 0.02, -9.9],
+        turn: 3,
+        options: { text: '24', w: 0.4, y: 2.2 },
+    },
+
+    // The bend: flowers at the end of the view, then the back of the café
+    {
+        piece: 'house',
+        at: [0, bendNorth],
+        options: { w: 4.4, floors: 2, wall: C.butter, shop: 'florist' },
+    },
+    {
+        piece: 'house',
+        at: [-3.6, bendNorth],
+        options: { w: 2.8, floors: 1, wall: C.blush },
+    },
+    {
+        piece: 'house',
+        at: [-6.4, bendNorth],
+        options: { w: 2.8, floors: 2, wall: C.paper },
+    },
+    { piece: 'pole', at: [left + 0.3, -24], options: { r: 0.15 } },
+    { piece: 'bike', at: [-6.2, bendSouth - 0.4] },
+    {
+        piece: 'house',
+        at: [CAFE.x0 - 2.1, bendSouth],
+        turn: 2,
+        options: { w: 4.2, floors: 1, wall: C.clay, balcony: false },
+    },
+
+    // Last stretch: a mossy wall, and a house with a radio in the window
+    wallAlongZ(lastWest - 0.15, YARD.z1 - 0.15, bendSouth, { color: C.leaf }),
+    ...row(lastEast, bendNorth, YARD.z1, 3, [
+        { w: 3.6, floors: 2, wall: C.cream },
+        { w: 3.5, floors: 1, wall: C.butter },
+        { w: 3.5, floors: 2, wall: C.blush },
+        { w: 3.6, floors: 1, wall: C.paper },
+    ]),
+
+    // The well, and the locked way up
+    wallAlongX(YARD.x0, lastWest - 0.3, YARD.z1),
+    wallAlongX(lastEast + 2.6, YARD.x1, YARD.z1),
+    ...row(YARD.x0, YARD.z1, YARD.z0, 1, [
+        { w: 5, floors: 1, wall: C.butter },
+        { w: 5, floors: 2, wall: C.cream },
+    ]),
+    {
+        piece: 'house',
+        at: [LAST - 3.2, YARD.z0],
+        options: { w: 3.8, floors: 2, wall: C.blush },
+    },
+    {
+        piece: 'house',
+        at: [LAST + 3.2, YARD.z0],
+        options: { w: 3.8, floors: 1, wall: C.paper },
+    },
+    { piece: 'gate', at: [LAST, YARD.z0 - 0.1], options: { w: 2.6 } },
+    {
+        piece: 'stairs',
+        at: [LAST, YARD.z0 - 0.5],
+        options: { w: 2.6, steps: 14 },
+    },
+    ...row(YARD.x1, YARD.z1, nookSouth, 3, [
+        { w: 5.2, floors: 2, wall: C.cream },
+    ]),
+    ...row(YARD.x1, nookNorth, YARD.z0, 3, [
+        { w: 2.8, floors: 1, wall: C.clay },
+    ]),
+    { piece: 'well', at: [LAST - 2.3, -46.2], options: { r: 0.75 } },
+    { piece: 'tree', at: [LAST + 3, -50], options: { r: 0.3 } },
+    { piece: 'bench', at: [LAST + 3, -51.1] },
+
+    // The nook, where the washing hangs and a cat will sleep
+    wallAlongX(YARD.x1 + 2.5, 1.1, nookSouth + 0.15, { h: 2.8 }),
+    wallAlongX(YARD.x1 + 2.5, 1.1, nookNorth - 0.15, { h: 2.8 }),
+    wallAlongZ(1, nookSouth + 0.1, NOOK + 2),
+    wallAlongZ(1, NOOK - 2, nookNorth - 0.1),
+    wallAlongX(0.85, 4.15, NOOK + 2),
+    wallAlongX(0.85, 4.15, NOOK - 2),
+    {
+        piece: 'house',
+        at: [4, NOOK],
+        turn: 3,
+        options: { w: 4.2, floors: 1, wall: C.butter },
+    },
+    ...[-5, -3.6, -2.2].map((x): Placed => ({
+        piece: 'laundry',
+        at: [x, NOOK],
+        turn: 1,
+        options: { w: WIDTH.nook },
+    })),
+    { piece: 'bench', at: [3.4, NOOK], turn: 3 },
+];
+
+export const alley = toPlace(alleyMap, {
+    x: 0,
+    z: 0,
+    face: Math.PI,
+    yaw: 0,
+});

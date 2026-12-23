@@ -2,7 +2,7 @@ import { PerspectiveCamera } from 'three';
 import { expect, it } from 'vitest';
 import { createPlayer } from '@/features/town/engine/player';
 import { createView } from '@/features/town/engine/view';
-import { yardPlace } from '@/features/town/maps/yard';
+import { yardPlace } from './fixtures';
 
 const FRAME = 1 / 60;
 const camera = new PerspectiveCamera();

@@ -1,0 +1,209 @@
+import { Vector3 } from 'three';
+import { expect, it } from 'vitest';
+import { createPlayer, stepPlayer } from '@/features/town/engine/player';
+import {
+    BODY,
+    clearDistance,
+    collide,
+    type Box,
+    type Place,
+} from '@/features/town/engine/walk';
+import { toPlace } from '@/features/town/kit/assemble';
+import { alley, alleyMap } from '@/features/town/maps/alley';
+
+/** Finer than the gaps a walker fits through. */
+const STEP = 0.1;
+type Spot = readonly [x: number, z: number];
+
+const inside = ([x0, x1, z0, z1]: Box, x: number, z: number) =>
+    x >= x0 && x <= x1 && z >= z0 && z <= z1;
+const onGround = ({ floors }: Place, [x, z]: Spot) =>
+    floors.some((floor) => inside(floor, x, z));
+
+const around = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+] as const;
+type Known = { cells: ReadonlySet<string>; rim: readonly Spot[] };
+
+/** Walks everywhere there is room, onwards from what is known. Stops at the first spot off the ground. */
+function explore(place: Place, known?: Known) {
+    const seen = new Set<string>(['0,0']);
+    const spots: Spot[] = [];
+    const rim: Spot[] = [];
+    const queue: Spot[] = known ? [...known.rim] : [[0, 0]];
+    for (let cell = queue.pop(); cell; cell = queue.pop()) {
+        let open = true;
+        for (const [di, dj] of around) {
+            const [i, j] = [cell[0] + di, cell[1] + dj];
+            const key = `${i},${j}`;
+            if (seen.has(key) || known?.cells.has(key)) continue;
+            const spot: Spot = [
+                place.spawn.x + i * STEP,
+                place.spawn.z + j * STEP,
+            ];
+            const [x, z] = collide(place, ...spot);
+            if (Math.hypot(x - spot[0], z - spot[1]) > 1e-6) {
+                open = false;
+                continue;
+            }
+            if (!onGround(place, spot))
+                return { cells: seen, rim, spots, escape: spot };
+            seen.add(key);
+            spots.push(spot);
+            queue.push([i, j]);
+        }
+        if (!open) rim.push(cell);
+    }
+    return { cells: seen, rim, spots, escape: undefined };
+}
+const all = explore(alley);
+const { spots } = all;
+const nearest = ({ x, z }: { x: number; z: number }) =>
+    Math.min(...spots.map((spot) => Math.hypot(spot[0] - x, spot[1] - z)));
+
+/** Walls you cannot see over. */
+const tall = alley.boxes.filter(([, , , , top, bottom]) => top > 2 && !bottom);
+function sees([ax, az]: Spot, [bx, bz]: Spot) {
+    for (let k = 0.002; k < 1; k += 0.002) {
+        const [x, z] = [ax + (bx - ax) * k, az + (bz - az) * k];
+        if (tall.some((box) => inside(box, x, z))) return false;
+    }
+    return true;
+}
+/** Where the camera is when the page opens. */
+const opening: Spot = [0, 5.2];
+const well: Spot = [-14.3, -45.3];
+
+it('starts clear of everything', () => {
+    const { x, z } = alley.spawn;
+    expect(collide(alley, x, z)).toEqual([x, z]);
+});
+
+it('has no way out', () => {
+    expect(all.escape).toBeUndefined();
+    expect(spots.length).toBeGreaterThan(25_000);
+});
+
+it('would notice a missing wall', () => {
+    const closing = alleyMap.filter(
+        (placed) =>
+            ['house', 'wall', 'gate'].includes(placed.piece) ||
+            (placed.piece === 'low' && placed.options.look === 'rope'),
+    );
+    expect(closing.length).toBeGreaterThan(30);
+    const unnoticed = closing.filter((gone) => {
+        const rest = alleyMap.filter((placed) => placed !== gone);
+        return !explore(toPlace(rest, alley.spawn), all).escape;
+    });
+    expect(unnoticed).toEqual([]);
+});
+
+it('reaches every seat, door and standing spot', () => {
+    const count = { seat: 0, door: 0, stand: 0 };
+    for (const use of alley.uses) {
+        count[use.kind]++;
+        expect(nearest(use)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
+    }
+    expect(count).toEqual({ seat: 13, door: 1, stand: 2 });
+});
+
+it('takes about half a minute to walk to the well', () => {
+    const player = createPlayer(alley);
+    const forward = { x: 0, z: -1, run: false, jump: false };
+    let seconds = 0;
+    for (const [x, z] of [
+        [0, -26.1],
+        [-12, -26.1],
+        [-12, -46.5],
+    ])
+        while (Math.hypot(player.x - x, player.z - z) > 0.3 && seconds < 60) {
+            const yaw = Math.atan2(player.x - x, player.z - z);
+            stepPlayer(player, forward, yaw, 1 / 60, alley);
+            seconds += 1 / 60;
+        }
+    expect(seconds).toBeGreaterThan(28);
+    expect(seconds).toBeLessThan(33);
+});
+
+it('keeps the camera back all along the lane, however close to a wall', () => {
+    /** Leaves room behind the camera at both ends of a stretch. */
+    const ROOM = 5.5;
+    const short: string[] = [];
+    let checked = 0;
+    function look(x: number, z: number, yaw: number) {
+        const back = new Vector3(
+            Math.sin(yaw) * Math.cos(0.3),
+            Math.sin(0.3),
+            Math.cos(yaw) * Math.cos(0.3),
+        );
+        // Standing, and at the top of a jump
+        for (const eyes of [1.05, 1.25]) {
+            checked++;
+            const from = new Vector3(x, eyes, z);
+            const distance = clearDistance(alley, from, back, 5.4);
+            if (distance < 5.4) short.push(`${x},${z} ${yaw}: ${distance}`);
+        }
+    }
+    function stretch(
+        from: Spot,
+        to: Spot,
+        width: number,
+        open: { start?: boolean; end?: boolean } = {},
+    ) {
+        const [dx, dz] = [to[0] - from[0], to[1] - from[1]];
+        const length = Math.hypot(dx, dz);
+        const [ux, uz] = [dx / length, dz / length];
+        const yaw = Math.atan2(-ux, -uz);
+        const side = width / 2 - BODY;
+        for (let along = 0; along <= length; along += 0.5)
+            for (let k = -1; k <= 1; k += 0.125) {
+                const x = from[0] + ux * along - uz * k * side;
+                const z = from[1] + uz * along + ux * k * side;
+                if (open.start || along > ROOM) look(x, z, yaw);
+                if (open.end || length - along > ROOM)
+                    look(x, z, yaw + Math.PI);
+            }
+    }
+    stretch([0, 2], [0, -27.8], 3.6, { start: true });
+    stretch([1.8, -26.1], [-13.6, -26.1], 3.4);
+    stretch([-12, -24.4], [-12, -42], 3.2, { end: true });
+    expect(checked).toBeGreaterThan(4000);
+    expect(short).toEqual([]);
+});
+
+it('shows the café from the start', () => {
+    let metres = 0;
+    for (let x = -9.8; x <= -1.8; x += 0.25)
+        if (sees(opening, [x, -18.95])) metres += 0.25;
+    expect(metres).toBeGreaterThan(2);
+});
+
+it('keeps the well a surprise, and shows the stairs from it', () => {
+    expect(sees(opening, well)).toBe(false);
+    expect(sees([-5, -16], well)).toBe(false);
+    expect(sees([-12, -47], [-12, -51.9])).toBe(true);
+});
+
+it('turns pieces with straight sides by whole quarters', () => {
+    const crooked = alleyMap.filter(
+        (placed) =>
+            toPlace([placed], alley.spawn).boxes.length > 0 &&
+            !Number.isInteger(placed.turn ?? 0),
+    );
+    expect(crooked).toEqual([]);
+});
+
+it('has no two walls inside each other', () => {
+    const walls = alley.boxes.filter(([, , , , , bottom]) => !bottom);
+    const clashes = walls.flatMap(([x0, x1, z0, z1], i) =>
+        walls.slice(i + 1).filter(([a0, a1, b0, b1]) => {
+            const w = Math.min(x1, a1) - Math.max(x0, a0);
+            const d = Math.min(z1, b1) - Math.max(z0, b0);
+            return w > 0.02 && d > 0.02 && w * d > 0.4;
+        }),
+    );
+    expect(clashes).toEqual([]);
+});

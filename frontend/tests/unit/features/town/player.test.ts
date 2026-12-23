@@ -4,7 +4,7 @@ import {
     stepPlayer,
     type Input,
 } from '@/features/town/engine/player';
-import { yardPlace } from '@/features/town/maps/yard';
+import { yardPlace } from './fixtures';
 
 const FRAME = 1 / 60;
 const idle: Input = { x: 0, z: 0, run: false, jump: false };

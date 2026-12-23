@@ -1,3 +1,4 @@
+import { PlaneGeometry } from 'three';
 import { newId } from '../engine/batch';
 import { C } from '../engine/palette';
 import type { Part } from '.';
@@ -21,8 +22,17 @@ export function floor({
     return {
         draw({ inked }) {
             // The road shares one id, so its pieces join without a line.
-            const id = h ? newId() : 0;
-            inked.box(w, h + 0.25, d, color, 0, -0.25, 0, { id });
+            const id = h > 0 ? newId() : 0;
+            if (h) {
+                inked.box(w, h + 0.25, d, color, 0, -0.25, 0, { id });
+                return;
+            }
+            // Only the top: sides would show as specks of ink in the joints.
+            const cuts = (size: number) => Math.ceil(size / 1.2);
+            inked.add(new PlaneGeometry(w, d, cuts(w), cuts(d)), color, {
+                rot: [-Math.PI / 2, 0, 0],
+                id,
+            });
         },
         floors: walkable ? [[-w / 2, w / 2, -d / 2, d / 2, h]] : [],
     };
@@ -130,7 +140,7 @@ export function board({
     return {
         draw({ inked, sign }) {
             inked.box(w, 0.36, 0.06, C.blue, 0, y, 0);
-            sign(text, w - 0.06, 0.3, 0, y + 0.18, 0.035, colors);
+            sign(text, w - 0.06, 0.3, 0, y + 0.18, 0.05, colors);
         },
     };
 }

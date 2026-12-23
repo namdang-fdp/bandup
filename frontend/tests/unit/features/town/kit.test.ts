@@ -152,6 +152,7 @@ it('joins floors of one height without a line of ink between them', () => {
     const [zone] = zones(
         { piece: 'floor', at: [1, 1], options: { w: 2, d: 2 } },
         { piece: 'floor', at: [3, 1], options: { w: 2, d: 2 } },
+        { piece: 'floor', at: [3, 3], options: { w: 9, d: 9, h: -0.02 } },
         { piece: 'floor', at: [5, 1], options: { w: 2, d: 2, h: 0.13 } },
     );
     const ids = new Set(zone.inked.getAttribute('partId').array);

@@ -4,9 +4,11 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import { PCFShadowMap, type PerspectiveCamera } from 'three';
 import { createTown, type TownState } from '../engine/town';
+import type { WorldGeometry } from '../engine/world';
 import { signFamily } from '../fonts';
 import { useMood } from '../hooks/use-mood';
-import { buildYard, yardPlace } from '../maps/yard';
+import { toZones } from '../kit/assemble';
+import { alley, alleyMap } from '../maps/alley';
 import { Hud } from './hud';
 import { Player } from './player';
 import { Sky } from './sky';
@@ -21,19 +23,21 @@ function Ink({ ink }: { ink: TownState['ink'] }) {
     return null;
 }
 
-function Yard({ materials }: { materials: TownState['materials'] }) {
-    const [yard] = useState(() => buildYard(signFamily));
+type Look = { materials: TownState['materials'] };
+
+function Zone({ zone, materials }: Look & { zone: WorldGeometry }) {
+    const { inked, glow, ticks, signs } = zone;
     return (
         <>
             <mesh
-                geometry={yard.inked}
+                geometry={inked}
                 material={materials.toon}
                 castShadow
                 receiveShadow
             />
-            <mesh geometry={yard.glow} material={materials.glow} />
-            <mesh geometry={yard.ticks} material={materials.flat} layers={1} />
-            {yard.signs.map(({ geometry, map }) => (
+            <mesh geometry={glow} material={materials.glow} />
+            <mesh geometry={ticks} material={materials.flat} layers={1} />
+            {signs.map(({ geometry, map }) => (
                 <mesh key={geometry.id} geometry={geometry} receiveShadow>
                     <meshToonMaterial map={map} gradientMap={materials.ramp} />
                 </mesh>
@@ -42,8 +46,15 @@ function Yard({ materials }: { materials: TownState['materials'] }) {
     );
 }
 
+function Alley({ materials }: Look) {
+    const [zones] = useState(() => toZones(alleyMap, signFamily));
+    return zones.map((zone) => (
+        <Zone key={zone.inked.id} zone={zone} materials={materials} />
+    ));
+}
+
 export function Scene() {
-    const [town] = useState(() => createTown(yardPlace));
+    const [town] = useState(() => createTown(alley));
     const [mood, setMood] = useMood();
     const [muted, setMuted] = useState(false);
 
@@ -67,11 +78,11 @@ export function Scene() {
                 shadows={{ type: PCFShadowMap, autoUpdate: false }}
                 dpr={[1.25, 1.5]}
                 gl={{ antialias: false }}
-                camera={{ fov: 42, near: 0.2, far: 90 }}
+                camera={{ fov: 42, near: 0.1, far: 90 }}
             >
                 <Sky mood={mood} town={town} />
-                <Yard materials={town.materials} />
-                <Player town={town} place={yardPlace} />
+                <Alley materials={town.materials} />
+                <Player town={town} place={alley} />
                 <Ink ink={town.ink} />
             </Canvas>
             <Hud

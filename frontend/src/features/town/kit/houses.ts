@@ -83,7 +83,7 @@ export function house({
             if (shop) {
                 const { name, background, color } = shops[shop];
                 inked.box(w * 0.7, 0.56, 0.08, background, 0, 2.3, 0.06);
-                sign(name, w * 0.66, 0.5, 0, 2.58, 0.105, {
+                sign(name, w * 0.66, 0.5, 0, 2.58, 0.125, {
                     background,
                     color,
                 });
