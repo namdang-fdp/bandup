@@ -65,7 +65,7 @@ Mọi route cần đăng nhập. Ghi dữ liệu cần `Origin` và `X-XSRF-TOKE
 | `GET /attempts/{id}/result` | Điểm, đáp án đúng, giải thích, transcript |
 | `POST /attempts/{id}/abandon` | Bỏ bài đang làm. Bài vẫn nằm trong lịch sử với trạng thái `ABANDONED` |
 | `GET /dictations/{testId}` | Các đoạn nghe chép của một đề, kèm tiến độ của tôi |
-| `GET /dictations/{testId}/clips/{clipId}` | URL audio, số câu, số từ mỗi câu và kết quả các câu đã chép |
+| `GET /dictations/{testId}/clips/{clipId}` | URL audio, số từ của từng câu và lần chép gần nhất của các câu đã chép |
 | `POST /dictations/{testId}/clips/{clipId}/sentences/{index}` | Gửi câu vừa chép, nhận so sánh từng từ và câu đúng |
 
 Một câu trả lời là `{questionId, choices, text, markedForReview}`. Câu chọn dùng `choices`, câu điền và bài Viết dùng `text`. Gửi cả hai rỗng là xoá câu trả lời.
@@ -112,7 +112,7 @@ Giới hạn cho người lạ: mỗi người bắt đầu tối đa 20 bài m�
 | Điền, trả lời ngắn | Trùng một trong các cách viết được chấp nhận, sau khi chuẩn hoá |
 | Viết | Không chấm ở đây |
 
-Câu bỏ trống tính là sai. Chuẩn hoá chữ giữ theo bản cũ: không phân biệt hoa thường, bỏ dấu câu, gộp khoảng trắng. Tôi sửa ba chỗ bản cũ sai: `3.5` không còn khớp với `35`, `café` khớp với `cafe`, và câu trả lời chỉ có dấu câu không còn khớp với gì cả.
+Câu bỏ trống tính là sai. Chuẩn hoá chữ giữ theo bản cũ: không phân biệt hoa thường, bỏ dấu câu, gộp khoảng trắng. Giờ viết `10:30` và `10.30` vẫn khớp nhau. Tôi sửa ba chỗ bản cũ sai: `3.5` không còn khớp với `35`, `café` khớp với `cafe`, và câu trả lời chỉ có dấu câu không còn khớp với gì cả.
 
 ### Quy ra điểm
 
@@ -170,7 +170,7 @@ Task này không có dòng code nào gọi AI hay kiểm gói. Nộp bài Viết
 
 ## Dữ liệu
 
-`practice/V2`:
+`practice/V2` (điểm và index) và `practice/V3` (nghe chép):
 
 - `score_result.scaled_score` và `scale` cho phép trống, vì luyện lẻ chỉ có điểm thô. CHECK buộc hai cột cùng có hoặc cùng trống, và luôn có ít nhất điểm thô hoặc điểm quy đổi.
 - Index `attempt (user_id)` cho màn lịch sử.
