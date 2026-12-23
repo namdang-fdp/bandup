@@ -63,6 +63,8 @@ public class SecurityConfiguration {
                                         "/api/v1/admin/tests",
                                         "/api/v1/admin/tests/uploads")
                                 .authenticated()
+                                .requestMatchers(HttpMethod.GET, "/api/v1/tests", "/api/v1/tests/*")
+                                .authenticated()
                                 .requestMatchers(HttpMethod.GET, "/api/v1/admin/tests/*")
                                 .authenticated()
                                 .requestMatchers(HttpMethod.PUT, "/api/v1/admin/tests/*")
