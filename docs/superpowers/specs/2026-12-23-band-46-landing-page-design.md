@@ -1,6 +1,6 @@
 # BAND-46: Trang giới thiệu "Leo hẻm"
 
-**Chờ owner duyệt Q1–Q3** · 2026-12-23 · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
+**Owner cho bắt đầu làm** (2026-12-23). Q1 và Q3 tạm theo đề xuất, Q2 quyết khi xem trang chạy thật · [Kế hoạch](../plans/2026-12-23-band-46-landing-page.md) · [Kaneo BAND-46](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/c16qnrecg8o2ef8lwmbepity) · [Thiết kế v2](2026-12-19-bandup-v2-vstep-design.md) · [Design system](../../../design/system/README.md) · [Mẫu Main](../../../design/screens/Main.dc.html)
 
 ## Trang này làm gì
 
@@ -207,7 +207,7 @@ flowchart TD
     H -->|lỗi hoặc chậm| S
 ```
 
-- **Ranh giới.** Mọi thứ 3D nằm trong `features/town/`, gồm con dốc và đồ vật của nó. `features/marketing/` chỉ gọi đúng một component mà town mở ra, không đụng vào `engine/`. Bản thử đang vi phạm quy tắc này của [README frontend](../../../frontend/README.md). Không sửa file `engine/` có sẵn, nên không vướng BAND-42.
+- **Ranh giới.** Mọi thứ 3D nằm trong `features/town/`, gồm con dốc và đồ vật của nó. `features/marketing/` chỉ gọi đúng một component mà town mở ra, không đụng vào `engine/`. Bản thử đang vi phạm quy tắc này của [README frontend](../../../frontend/README.md). Không sửa file `engine/` có sẵn, nên không vướng BAND-42. Cảnh con dốc dùng Three.js thuần, để cùng một mã vừa chạy trên trang vừa chụp ảnh tĩnh.
 - **Trang chủ và gói 3D.** BAND-41 chốt trang chủ không nặng thêm vì 3D. Luật giữ nguyên ở chỗ đo được: HTML của `/` không nhắc tới gói 3D. Gói chỉ tải sau khi máy đạt đủ điều kiện. Đã kiểm trên bản thử, nên smoke test hiện có giữ được.
 - **Ảnh tĩnh** chụp từ chính cảnh 3D bằng một lệnh nằm trong repo: bốn chặng, ảnh cuối trang và ảnh chia sẻ. Đổi cảnh thì chạy lại lệnh, không chụp tay.
 - **Chữ** nằm trong `messages/`, nhưng chỉ gửi cho trang chủ. Hiện mọi trang đều nhận toàn bộ file chữ, nên phải tách phần `landing` ra.
@@ -243,7 +243,7 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 
 ## Thứ tự
 
-1. Owner duyệt tài liệu này, tôi viết kế hoạch triển khai.
+1. Viết [kế hoạch triển khai](../plans/2026-12-23-band-46-landing-page.md).
 2. Dựng đủ năm phần, owner xem trên trình duyệt và sửa.
 3. BAND-36 merge xong thì rebase, gắn link thật `/auth/register`, `/auth/login`, `/account`, và dùng chung màu, font.
 4. Đo, mở một PR tiếng Anh. Owner merge.
