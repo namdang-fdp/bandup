@@ -1,4 +1,4 @@
-// Load before the page. Counts what /alley leaves behind and times the GPU work of each frame.
+// Load before the page. Counts what /alley leaves behind, times the GPU work of each frame, and walks.
 (() => {
     const listeners = new Map();
     const ids = new WeakMap();
@@ -85,7 +85,35 @@
             }
         });
 
+    const press = (type, codes) => {
+        for (const code of codes)
+            window.dispatchEvent(new KeyboardEvent(type, { code }));
+    };
+
     window.townProbe = {
+        /** Holds keys down, W unless told otherwise. */
+        async go(seconds, ...codes) {
+            const keys = codes.length ? codes : ['KeyW'];
+            press('keydown', keys);
+            await new Promise((done) => setTimeout(done, seconds * 1000));
+            press('keyup', keys);
+        },
+        /** Turns the camera; to the left is positive. */
+        turn(degrees) {
+            // The page takes at most 120 pixels at a time, 0.0024 radians each.
+            let left = Math.round((-degrees * Math.PI) / 180 / 0.0024);
+            while (left) {
+                const movementX = Math.max(-120, Math.min(120, left));
+                document.querySelector('canvas').dispatchEvent(
+                    new MouseEvent('mousemove', {
+                        bubbles: true,
+                        buttons: 1,
+                        movementX,
+                    }),
+                );
+                left -= movementX;
+            }
+        },
         left: () => ({
             path: location.pathname,
             listeners: [...listeners.values()].sort(),
