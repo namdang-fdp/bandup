@@ -111,9 +111,10 @@ http://localhost:3000/alley.
   line in the map places it, and walls, seats and prompts follow from that.
 - `kit/draw.ts` draws what the alley shares with the home page's hill: houses, shops,
   plants. Changing it changes the home page too, and then its pictures.
-- What sticks out of a wall must leave room for walkers and the camera behind them: up to
-  0.95 m below 2 m, 0.25 m from 2 to 3 m, anything above 3 m. What blocks a walker
-  belongs in the piece's `boxes` or `circles`.
+- What sticks out of a wall must leave room for walkers and the camera behind them: an
+  awning just under 2 m may reach 1.1 m, from 2 to 3 m nothing reaches past 0.25 m, above 3 m
+  anything goes. What is in a walker's way belongs in the piece's `boxes` or `circles`.
+  The test covers body height and 2.1 to 3 m, not the awnings between them.
 - The alley stays under 150,000 triangles. It has about 137,000.
 - `alley.test.ts` walks the real map: no way out, every seat in reach, the camera
   free, nothing in its way, no gap to squeeze through, shadows as far as you can see,

@@ -172,6 +172,7 @@ Khác với thiết kế ở trên:
 
 | Thiết kế | Bản thật | Vì sao |
 |---|---|---|
+| Dưới 2 m nhô tối đa 0,95 m | Mái sọc ba tiệm nhô 1,0–1,13 m | Dùng chung hình với trang chủ. Mái cao gần 2 m nên người đi dưới được. Test không kiểm khoảng 1,4–2,1 m |
 | Từ 2 tới 3 m nhô tối đa 0,25 m | Test cho tới 0,3 m | Hình được uốn nhẹ còn khối chắn thì thẳng, nên món nhô đúng 0,25 vẫn đo ra tới 0,3 |
 | Camera có thể phải tránh mái và quầy thấp | Giữ luật cũ | Owner thấy không vướng. Hạ camera thấp nhất cạnh quầy bánh mì hoặc hàng rào quán Mây thì nó vẫn chui vào |
 | Dây đèn toả ra từ quán Mây | Chăng từ tường sang tường, thêm một cột điện ngoài đầu hẻm | Bản nháp treo đầu dây vào khoảng không |
