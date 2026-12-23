@@ -1,5 +1,10 @@
-import { Goal } from '@/features/identity/components/profile';
+import { getTranslations } from 'next-intl/server';
+import { GoalForm } from '@/features/identity/components/goal-form';
+
+export async function generateMetadata() {
+    return { title: (await getTranslations('identity'))('studyGoal') };
+}
 
 export default function Page() {
-    return <Goal />;
+    return <GoalForm />;
 }
