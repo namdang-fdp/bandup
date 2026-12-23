@@ -3,12 +3,14 @@ package com.bandup.modules.content.catalog;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
-import com.bandup.infrastructure.storage.StorageStack;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.service.impl.TestDraftServiceImpl;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -53,14 +55,6 @@ class DraftMediaTest extends CatalogApiTestBase {
     private List<String> keys() {
         return jdbc.queryForList(
                 "SELECT object_key FROM content.media_asset ORDER BY object_key", String.class);
-    }
-
-    private static List<String> stored() {
-        return StorageStack.run(
-                        "sh", "-c", "ls /data/bandup-media/media/content-audio 2>/dev/null || true")
-                .lines()
-                .sorted()
-                .toList();
     }
 
     @Test
@@ -180,5 +174,9 @@ class DraftMediaTest extends CatalogApiTestBase {
         assertThat(reply.error()).isEqualTo("RATE_LIMITED");
         assertThat(reply.body().at("/error/details/retryAfterSeconds").asInt()).isPositive();
         assertThat(api.send("POST", TESTS + "/uploads", "reviewer2", FORM).status()).isEqualTo(200);
+        // RateLimiterTest covers the daily bucket; spending 30 tokens here would take half a
+        // minute.
+        assertThat(ReflectionTestUtils.getField(TestDraftServiceImpl.class, "UPLOAD_LIMIT"))
+                .isEqualTo(new RateLimit("content-upload", 20, 30));
     }
 }

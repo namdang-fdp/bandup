@@ -149,6 +149,8 @@ class TestPublishingTest extends CatalogApiTestBase {
                 assertThat(edit + " " + publish).isIn("200 TEST_INVALID", "409 ");
                 assertThat(status(id)).isEqualTo(publish.isEmpty() ? "PUBLISHED" : "DRAFT");
                 assertThat(read(id).path("sections").size()).isEqualTo(publish.isEmpty() ? 4 : 3);
+                // Frees the author's room for the next round.
+                jdbc.update("UPDATE content.test SET status = 'ARCHIVED', published_at = now()");
             }
         }
     }

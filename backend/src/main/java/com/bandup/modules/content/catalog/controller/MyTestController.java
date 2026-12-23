@@ -23,6 +23,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -84,7 +85,7 @@ public class MyTestController {
     @Operation(
             summary = "Prepare a media upload",
             description =
-                    "Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 100 a day. Needs Origin and X-XSRF-TOKEN.")
+                    "Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -133,6 +134,12 @@ public class MyTestController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "The upload does not exist"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "422",
+                description = "TEST_TOO_LARGE: more than 200 MB of files"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
@@ -195,6 +202,9 @@ public class MyTestController {
                 responseCode = "409",
                 description = "TEST_NOT_EDITABLE"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "422",
+                description = "TEST_TOO_LARGE: more than 200 MB of files"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
     })
@@ -203,6 +213,35 @@ public class MyTestController {
             @PathVariable UUID testId,
             @Valid @RequestBody SaveTestRequest request) {
         return ApiResponse.ok(drafts.replace(actor.id(), testId, request));
+    }
+
+    @DeleteMapping("/{testId}")
+    @Operation(
+            summary = "Delete a draft",
+            description =
+                    "Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Deleted; data is null"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "TEST_NOT_EDITABLE: only a draft can be deleted")
+    })
+    public ApiResponse<Void> delete(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        drafts.delete(actor.id(), testId);
+        return ApiResponse.ok(null);
     }
 
     @PostMapping("/{testId}/revisions")
@@ -226,7 +265,8 @@ public class MyTestController {
                 description = "Unknown test, or not yours"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "TEST_NOT_EDITABLE: only a published test can be revised"),
+                description =
+                        "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")

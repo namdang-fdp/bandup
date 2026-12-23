@@ -1,0 +1,20 @@
+meta {
+  name: Delete test draft
+  type: http
+  seq: 23
+}
+
+delete {
+  url: http://localhost:3000/api/v1/my/tests/{{testId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs USER and a draft of yours. Deletes it for good, with its files.
+}

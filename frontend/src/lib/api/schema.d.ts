@@ -163,7 +163,7 @@ export interface paths {
         put?: never;
         /**
          * Prepare a media upload
-         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 100 a day. Needs Origin and X-XSRF-TOKEN.
+         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["createUpload"];
         delete?: never;
@@ -190,7 +190,11 @@ export interface paths {
          */
         put: operations["replace"];
         post?: never;
-        delete?: never;
+        /**
+         * Delete a draft
+         * @description Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -359,6 +363,12 @@ export interface components {
         };
         ApiResponseUserResponse: {
             data?: components["schemas"]["UserResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseVoid: {
+            data?: unknown;
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -832,7 +842,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE: only a published test can be revised */
+            /** @description TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -1184,6 +1194,24 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
+            /** @description TOO_MANY_DRAFTS: at most 10 drafts and tests in review */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description TEST_TOO_LARGE: more than 200 MB of files */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
             /** @description STORAGE_UNAVAILABLE */
             503: {
                 headers: {
@@ -1391,6 +1419,15 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
+            /** @description TEST_TOO_LARGE: more than 200 MB of files */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
             /** @description STORAGE_UNAVAILABLE */
             503: {
                 headers: {
@@ -1398,6 +1435,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE: only a draft can be deleted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -1449,7 +1544,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE: only a published test can be revised */
+            /** @description TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS */
             409: {
                 headers: {
                     [name: string]: unknown;

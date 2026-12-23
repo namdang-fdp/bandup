@@ -39,6 +39,8 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
     Page<ExamTest> findPublished(
             ExamCode examCode, TestKind kind, Skill skill, String title, Pageable page);
 
+    long countByCreatedByAndStatusIn(UUID createdBy, Collection<TestStatus> statuses);
+
     /** All tests of one author, or without an author everything that is no longer a draft. */
     @Query(
             """

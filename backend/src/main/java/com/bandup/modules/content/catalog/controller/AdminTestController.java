@@ -120,7 +120,8 @@ public class AdminTestController {
                 description = "Unknown test, or a draft"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "TEST_NOT_EDITABLE: only a published test can be revised"),
+                description =
+                        "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")

@@ -68,7 +68,9 @@ public class TestDraftServiceImpl implements TestDraftService {
                             "content-image",
                             Set.of("image/png", "image/jpeg", "image/webp"),
                             5 * MEGABYTE));
-    private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 100);
+    private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 30);
+    private static final int MAX_UNFINISHED = 10;
+    private static final long MAX_TEST_SIZE = 200L * MEGABYTE;
     private static final Duration READ_TTL = Duration.ofHours(1);
 
     /** One uploaded file; a request may use it in several places. */
@@ -128,6 +130,7 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public TestDraftResponse create(UUID actorId, SaveTestRequest request) {
+        requireRoom(actorId);
         return save(
                 actorId,
                 request,
@@ -144,6 +147,28 @@ public class TestDraftServiceImpl implements TestDraftService {
         requireDraft(own(tests.findById(testId), actorId));
         return save(
                 actorId, request, () -> requireDraft(own(tests.findLockedById(testId), actorId)));
+    }
+
+    @Override
+    public void delete(UUID actorId, UUID testId) {
+        Set<String> files =
+                transaction.execute(status -> {
+                    var test = requireDraft(own(tests.findLockedById(testId), actorId));
+                    Set<String> keys =
+                            media(test).map(MediaAsset::getObjectKey).collect(Collectors.toSet());
+                    tests.delete(test);
+                    return keys;
+                });
+        deleteUnused(files);
+    }
+
+    @Override
+    public void requireRoom(UUID actorId) {
+        // shortcut: two creations at once can pass the limit by one, lock the author's row if the
+        // number must be exact.
+        if (tests.countByCreatedByAndStatusIn(
+                        actorId, Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW))
+                >= MAX_UNFINISHED) throw new ApiException(CatalogError.TOO_MANY_DRAFTS, null);
     }
 
     private TestDraftResponse save(
@@ -184,6 +209,7 @@ public class TestDraftServiceImpl implements TestDraftService {
         test.replaceSections(List.of());
         tests.saveAndFlush(test);
         test.replaceSections(sections);
+        requireSize(test);
         tests.flush();
         Set<String> dropped =
                 current.values().stream().map(MediaAsset::getObjectKey).collect(Collectors.toSet());
@@ -249,6 +275,19 @@ public class TestDraftServiceImpl implements TestDraftService {
     private TestDraftResponse response(ExamTest test) {
         var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
         return mapper.toDraft(test, problems, key -> storage.presignRead(key, READ_TTL));
+    }
+
+    private static void requireSize(ExamTest test) {
+        // A file used in several places is stored once.
+        Map<String, Long> sizes =
+                media(test)
+                        .collect(
+                                Collectors.toMap(
+                                        MediaAsset::getObjectKey,
+                                        MediaAsset::getSizeBytes,
+                                        (a, b) -> a));
+        if (sizes.values().stream().mapToLong(Long::longValue).sum() > MAX_TEST_SIZE)
+            throw new ApiException(CatalogError.TEST_TOO_LARGE, null);
     }
 
     /** Someone else's test looks like one that does not exist. */

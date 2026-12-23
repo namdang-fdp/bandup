@@ -71,6 +71,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
                         .orElseThrow(TestPublishingServiceImpl::notFound);
         if (original.getStatus() != TestStatus.PUBLISHED)
             throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
+        drafts.requireRoom(actorId);
         return drafts.get(actorId, tests.saveAndFlush(original.revise(actorId)).getId());
     }
 

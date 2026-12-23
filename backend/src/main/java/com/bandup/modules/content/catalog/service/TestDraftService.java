@@ -22,6 +22,12 @@ public interface TestDraftService {
     /** Replaces the whole draft. The last save wins. */
     TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request);
 
+    /** Deletes a draft for good, with the files no other version uses. */
+    void delete(UUID actorId, UUID testId);
+
+    /** Throws TOO_MANY_DRAFTS when the author has no room for one more unfinished test. */
+    void requireRoom(UUID actorId);
+
     TestDraftResponse get(UUID actorId, UUID testId);
 
     Page<ManagedTestResponse> listMine(UUID actorId, ListManagedTestsRequest request);

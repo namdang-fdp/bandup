@@ -159,6 +159,8 @@
         "AUTH_UNAVAILABLE": "Chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại sau.",
         "TEST_NOT_EDITABLE": "Đề này không còn ở trạng thái cho phép thao tác đó.",
         "TEST_OUTDATED": "Đề gốc đã được thay bằng một phiên bản khác.",
+        "TOO_MANY_DRAFTS": "Bạn đang có 10 đề nháp hoặc chờ duyệt. Hoàn thành hoặc xoá bớt một đề rồi thử lại.",
+        "TEST_TOO_LARGE": "Các file của một đề không được vượt quá 200 MB.",
         "TEST_INVALID": "Đề chưa đúng cấu trúc kỳ thi nên chưa thể xuất bản.",
         "STORAGE_UNAVAILABLE": "Kho lưu trữ tệp đang gián đoạn. Vui lòng thử lại sau.",
         "INTERNAL_ERROR": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",

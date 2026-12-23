@@ -5,11 +5,11 @@
     "version" : "v0"
   },
   "tags" : [ {
-    "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
-    "name" : "Admin tests"
-  }, {
     "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
     "name" : "My tests"
+  }, {
+    "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
+    "name" : "Admin tests"
   }, {
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
@@ -252,7 +252,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: only a published test can be revised"
+            "description" : "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"
           },
           "503" : {
             "content" : {
@@ -708,6 +708,26 @@
             },
             "description" : "The upload does not exist"
           },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TEST_TOO_LARGE: more than 200 MB of files"
+          },
           "503" : {
             "content" : {
               "*/*" : {
@@ -725,7 +745,7 @@
     },
     "/api/v1/my/tests/uploads" : {
       "post" : {
-        "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 100 a day. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "createUpload",
         "requestBody" : {
           "content" : {
@@ -804,6 +824,73 @@
       }
     },
     "/api/v1/my/tests/{testId}" : {
+      "delete" : {
+        "description" : "Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted; data is null"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: only a draft can be deleted"
+          }
+        },
+        "summary" : "Delete a draft",
+        "tags" : [ "My tests" ]
+      },
       "get" : {
         "description" : "Any status, with answers, transcripts and problems.",
         "operationId" : "read_1",
@@ -954,6 +1041,16 @@
             },
             "description" : "TEST_NOT_EDITABLE"
           },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestDraftResponse"
+                }
+              }
+            },
+            "description" : "TEST_TOO_LARGE: more than 200 MB of files"
+          },
           "503" : {
             "content" : {
               "*/*" : {
@@ -1031,7 +1128,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: only a published test can be revised"
+            "description" : "TEST_NOT_EDITABLE: only a published test can be revised. TOO_MANY_DRAFTS"
           },
           "503" : {
             "content" : {
@@ -1494,6 +1591,19 @@
           "data" : {
             "$ref" : "#/components/schemas/UserResponse"
           },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseVoid" : {
+        "type" : "object",
+        "properties" : {
+          "data" : { },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
           },

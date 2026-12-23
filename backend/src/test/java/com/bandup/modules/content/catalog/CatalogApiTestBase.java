@@ -163,6 +163,15 @@ abstract class CatalogApiTestBase {
         return jdbc.queryForObject("SELECT count(*) FROM content." + table, Integer.class);
     }
 
+    /** Names of the audio files in the permanent folder. */
+    static List<String> stored() {
+        return StorageStack.run(
+                        "sh", "-c", "ls /data/bandup-media/media/content-audio 2>/dev/null || true")
+                .lines()
+                .sorted()
+                .toList();
+    }
+
     static String unknownId() {
         return UUID.randomUUID().toString();
     }
