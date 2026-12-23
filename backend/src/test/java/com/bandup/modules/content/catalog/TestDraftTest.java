@@ -179,4 +179,14 @@ class TestDraftTest extends CatalogApiTestBase {
     private static void repeat(JsonNode array, int size) {
         while (array.size() < size) ((ArrayNode) array).add(array.get(0).deepCopy());
     }
+
+    @Test
+    void refusesHugeBodies() {
+        var request =
+                json(TestFixtures.toRequest(TestFixtures.vstep(TestKind.PART, Skill.READING)));
+        String padding = "\"ignored\":[" + "0,".repeat(2_700_000) + "0],";
+        String body = "{" + padding + request.toString().substring(1);
+        assertThat(api.send("POST", TESTS, "reviewer", body).status()).isEqualTo(400);
+        assertThat(count("test")).isZero();
+    }
 }

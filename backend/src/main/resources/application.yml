@@ -18,6 +18,11 @@ spring:
         resubmitted: PT10M
   application:
     name: bandup-backend
+  jackson:
+    factory:
+      constraints:
+        read:
+          max-document-length: 5000000 # Any account can post a test; a full paper is well under 1 MB.
   datasource:
     url: ${BANDUP_DB_URL}
     username: ${BANDUP_DB_USER}
