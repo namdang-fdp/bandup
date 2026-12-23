@@ -323,7 +323,8 @@ class SubmitTest extends PracticeApiTestBase {
         String test = published(vstep(TestKind.PART, Skill.READING));
         String attempt = id(started("learner", test, "READING"));
         assertThat(read("learner", attempt, "/result").error()).isEqualTo("ATTEMPT_NOT_SUBMITTED");
-        for (String user : List.of("stranger", "reviewer")) {
+        grant("boss", "ADMIN");
+        for (String user : List.of("stranger", "reviewer", "boss")) {
             assertThat(submit(user, attempt)).isEqualTo(submit(user, unknownId()));
             assertThat(submit(user, attempt).status()).isEqualTo(404);
             assertThat(read(user, attempt, "/result"))
