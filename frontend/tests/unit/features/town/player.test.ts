@@ -1,17 +1,20 @@
 import { expect, it } from 'vitest';
+import { HIP } from '@/features/town/engine/body';
 import {
     createPlayer,
     stepPlayer,
     type Input,
+    type PlayerState,
 } from '@/features/town/engine/player';
+import type { Place } from '@/features/town/engine/walk';
 import { yardPlace } from './fixtures';
 
 const FRAME = 1 / 60;
-const idle: Input = { x: 0, z: 0, run: false, jump: false };
+const idle: Input = { x: 0, z: 0, run: false, jump: false, use: false };
 const forward = { ...idle, z: -1 };
 
 /** An open field, so nothing but the rules decides where you end up. */
-const field = {
+const field: Place = {
     ...yardPlace,
     edge: { x0: -1000, x1: 1000, z0: -1000, z1: 1000 },
     boxes: [],
@@ -92,4 +95,89 @@ it('stands still in a frame that took no time', () => {
     const { player } = play(forward, 1);
     stepPlayer(player, forward, 0, 0, field);
     expect(player.pace).toBe(0);
+});
+
+/** A bench against a house, on a pavement, with you in front of it. */
+const benched: Place = {
+    ...field,
+    spawn: { x: 0.1, z: 0.6, face: Math.PI, yaw: 0 },
+    boxes: [
+        [-2, 2, -3, -0.2, 5],
+        [-0.7, 0.7, -0.2, 0.2, 0.45],
+    ],
+    uses: [{ kind: 'seat', height: 0.45, x: 0, z: 0, face: 0 }],
+    groundAt: () => 0.13,
+};
+const use: Input = { ...idle, use: true };
+const once = (player: PlayerState, input: Input, place = benched) =>
+    stepPlayer(player, input, 0, FRAME, place);
+function sitting() {
+    const player = createPlayer(benched);
+    once(player, use);
+    return player;
+}
+
+it('sits the way the seat faces', () => {
+    const player = createPlayer(benched);
+    expect(once(player, idle).offer).toBe('sit');
+    expect(once(player, use).offer).toBe('stand');
+    play(idle, 1, player, benched);
+    expect(player).toMatchObject({ x: 0, z: 0, face: 0, pace: 0 });
+    // Hips on the seat
+    expect(player.y + HIP).toBeCloseTo(0.13 + 0.45 + 0.05);
+});
+
+it.each([
+    ['E', use],
+    ['a walking key', { ...idle, x: 1 }],
+])('gets up with %s where it stood before', (_, input) => {
+    const player = sitting();
+    play(idle, 0.5, player, benched);
+    expect(once(player, input).offer).toBe('sit');
+    expect(player.seat).toBeUndefined();
+    // At most the first step away from there
+    expect(Math.hypot(player.x - 0.1, player.z - 0.6)).toBeLessThan(0.02);
+    play(idle, 1, player, benched);
+    expect(player.y).toBeCloseTo(0.13);
+});
+
+it('stays seated while the key it came with is still down', () => {
+    const player = createPlayer(benched);
+    player.speed = 1.9;
+    once(player, { ...forward, use: true });
+    play(forward, 1, player, benched);
+    // Its speed is gone too, or it would slide when it gets up
+    expect(player).toMatchObject({ x: 0, z: 0, speed: 0 });
+    once(player, idle);
+    once(player, forward);
+    expect(player.seat).toBeUndefined();
+});
+
+it('does not jump from a seat', () => {
+    const player = sitting();
+    const { top, landed } = play({ ...idle, jump: true }, 1, player, benched);
+    expect([top, landed]).toEqual([0, 0]);
+    expect(player.seat).toBeDefined();
+});
+
+it('does not sit down in mid-air', () => {
+    const player = createPlayer(benched);
+    play({ ...idle, jump: true }, 0.2, player, benched);
+    once(player, use);
+    expect(player.seat).toBeUndefined();
+});
+
+it('says the café is closed, and E does nothing there', () => {
+    const closed: Place = {
+        ...field,
+        uses: [{ kind: 'door', to: 'cafe', ...field.spawn }],
+    };
+    const player = createPlayer(closed);
+    const before = { ...player };
+    expect(once(player, use, closed).offer).toBe('closed');
+    expect(player).toEqual(before);
+});
+
+it('offers nothing in the open', () => {
+    expect(once(createPlayer(field), idle, field).offer).toBeUndefined();
 });

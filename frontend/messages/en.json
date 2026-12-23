@@ -140,7 +140,12 @@
         },
         "mute": "Mute",
         "unmute": "Unmute",
-        "keys": "<k>WASD</k> walk <k>Mouse</k> look <k>Shift</k> run <k>Space</k> jump <k>1–4</k> sky <k>M</k> sound <k>Esc</k> free the mouse"
+        "keys": "<k>WASD</k> walk <k>Mouse</k> look <k>Shift</k> run <k>Space</k> jump <k>E</k> sit <k>1–4</k> sky <k>M</k> sound <k>Esc</k> free the mouse",
+        "offers": {
+            "sit": "<k>E</k> sit down",
+            "stand": "<k>E</k> stand up",
+            "closed": "Mây café is not open yet"
+        }
     },
     "errors": {
         "UNKNOWN": "Something went wrong. Please try again.",

@@ -140,7 +140,12 @@
         },
         "mute": "Tắt tiếng",
         "unmute": "Bật tiếng",
-        "keys": "<k>WASD</k> đi <k>Chuột</k> nhìn <k>Shift</k> chạy <k>Space</k> nhảy <k>1–4</k> đổi trời <k>M</k> tiếng <k>Esc</k> thả chuột"
+        "keys": "<k>WASD</k> đi <k>Chuột</k> nhìn <k>Shift</k> chạy <k>Space</k> nhảy <k>E</k> ngồi <k>1–4</k> đổi trời <k>M</k> tiếng <k>Esc</k> thả chuột",
+        "offers": {
+            "sit": "<k>E</k> ngồi xuống",
+            "stand": "<k>E</k> đứng dậy",
+            "closed": "Quán Mây chưa mở cửa"
+        }
     },
     "errors": {
         "UNKNOWN": "Đã có lỗi xảy ra. Vui lòng thử lại.",

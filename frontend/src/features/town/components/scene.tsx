@@ -3,6 +3,7 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
 import { PCFShadowMap, type PerspectiveCamera } from 'three';
+import type { Offer } from '../engine/player';
 import { createTown, type TownState } from '../engine/town';
 import type { WorldGeometry } from '../engine/world';
 import { signFamily } from '../fonts';
@@ -57,6 +58,7 @@ export function Scene() {
     const [town] = useState(() => createTown(alley));
     const [mood, setMood] = useMood();
     const [muted, setMuted] = useState(false);
+    const [offer, setOffer] = useState<Offer>();
 
     useEffect(() => {
         const { start } = town.sound;
@@ -82,7 +84,7 @@ export function Scene() {
             >
                 <Sky mood={mood} town={town} />
                 <Alley materials={town.materials} />
-                <Player town={town} place={alley} />
+                <Player town={town} place={alley} onOffer={setOffer} />
                 <Ink ink={town.ink} />
             </Canvas>
             <Hud
@@ -91,6 +93,7 @@ export function Scene() {
                 muted={muted}
                 onMute={() => setMuted(town.sound.toggleMute())}
                 onEnter={town.controls.lock}
+                offer={offer}
             />
         </>
     );

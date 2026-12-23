@@ -11,9 +11,14 @@ const onButton = ({ target }: Event) =>
 export function createControls(yaw: number) {
     // Codes are places on the keyboard, so they work with any layout or input method.
     const held = new Set<string>();
+    let used = false;
     const look: Look = { yaw, pitch: 0.3, zoom: 5.4 };
     let canvas: HTMLCanvasElement | undefined;
 
+    const release = () => {
+        held.clear();
+        used = false;
+    };
     const down = (...codes: string[]) => codes.some((code) => held.has(code));
     const axis = (plus: boolean, minus: boolean) =>
         Number(plus) - Number(minus);
@@ -24,12 +29,18 @@ export function createControls(yaw: number) {
     return {
         look,
         lock,
-        read: (): Input => ({
-            x: axis(down('KeyD', 'ArrowRight'), down('KeyA', 'ArrowLeft')),
-            z: axis(down('KeyS', 'ArrowDown'), down('KeyW', 'ArrowUp')),
-            run: down('ShiftLeft', 'ShiftRight'),
-            jump: down('Space'),
-        }),
+        /** Call it once a frame: it forgets a press of E. */
+        read(): Input {
+            const use = used;
+            used = false;
+            return {
+                x: axis(down('KeyD', 'ArrowRight'), down('KeyA', 'ArrowLeft')),
+                z: axis(down('KeyS', 'ArrowDown'), down('KeyW', 'ArrowUp')),
+                run: down('ShiftLeft', 'ShiftRight'),
+                jump: down('Space'),
+                use,
+            };
+        },
         /** Returns the way to let go of everything. */
         connect(element: HTMLCanvasElement) {
             canvas = element;
@@ -43,6 +54,7 @@ export function createControls(yaw: number) {
                     if (event.code === 'Space' && onButton(event)) return;
                     if (/^(Arrow|Space)/.test(event.code))
                         event.preventDefault();
+                    if (event.code === 'KeyE' && !event.repeat) used = true;
                     held.add(event.code);
                 },
                 { signal },
@@ -50,7 +62,7 @@ export function createControls(yaw: number) {
             window.addEventListener('keyup', ({ code }) => held.delete(code), {
                 signal,
             });
-            window.addEventListener('blur', () => held.clear(), { signal });
+            window.addEventListener('blur', release, { signal });
             document.addEventListener(
                 'mousemove',
                 (event) => {
@@ -82,7 +94,7 @@ export function createControls(yaw: number) {
 
             return () => {
                 listening.abort();
-                held.clear();
+                release();
                 if (document.pointerLockElement === element)
                     document.exitPointerLock();
             };

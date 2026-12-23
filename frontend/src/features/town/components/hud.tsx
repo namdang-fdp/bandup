@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { C } from '../engine/palette';
+import type { Offer } from '../engine/player';
 import { MOODS, moodNames, type Mood } from '../engine/sky';
 
 const plate =
@@ -14,14 +15,18 @@ type HudProps = {
     muted: boolean;
     onMute: () => void;
     onEnter: () => void;
+    offer?: Offer;
 };
+
+const k = (key: ReactNode) => <b className="ml-2.5 first:ml-0">{key}</b>;
 
 function onLockChange(onChange: () => void) {
     document.addEventListener('pointerlockchange', onChange);
     return () => document.removeEventListener('pointerlockchange', onChange);
 }
 
-export function Hud({ mood, onMood, muted, onMute, onEnter }: HudProps) {
+export function Hud(props: HudProps) {
+    const { mood, onMood, muted, onMute, onEnter, offer } = props;
     const t = useTranslations('town');
     const locked = useSyncExternalStore(
         onLockChange,
@@ -78,6 +83,16 @@ export function Hud({ mood, onMood, muted, onMute, onEnter }: HudProps) {
                     {t(muted ? 'unmute' : 'mute')}
                 </button>
             </nav>
+            {/* Always there, so screen readers notice what appears in it. */}
+            <output className="pointer-events-none! absolute bottom-38 left-1/2 -translate-x-1/2">
+                {offer && (
+                    <span
+                        className={`${plate} block bg-[#fff4e6] px-4 pt-3 pb-2.5 text-lg font-medium whitespace-nowrap`}
+                    >
+                        {t.rich(`offers.${offer}`, { k })}
+                    </span>
+                )}
+            </output>
             {!locked && (
                 <button
                     type="button"
@@ -90,9 +105,7 @@ export function Hud({ mood, onMood, muted, onMute, onEnter }: HudProps) {
             <p
                 className={`${plate} pointer-events-none! absolute bottom-4.5 left-4.5 max-w-[calc(100%-2.25rem)] bg-[#fff4e6] px-3.5 pt-2.5 pb-2 text-[15px] leading-normal font-medium`}
             >
-                {t.rich('keys', {
-                    k: (key) => <b className="ml-2.5 first:ml-0">{key}</b>,
-                })}
+                {t.rich('keys', { k })}
             </p>
         </div>
     );

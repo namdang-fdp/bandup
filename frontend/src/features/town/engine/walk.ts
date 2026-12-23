@@ -73,6 +73,16 @@ export function collide(
     return [x, z];
 }
 
+/** What can be used from here: a door right in front of you, or else the nearest seat. */
+export function nearby({ uses }: Place, x: number, z: number) {
+    const away = (use: Use) => Math.hypot(use.x - x, use.z - z);
+    const nearest = (kind: Use['kind'], reach: number): Use | undefined =>
+        uses
+            .filter((use) => use.kind === kind && away(use) <= reach)
+            .sort((a, b) => away(a) - away(b))[0];
+    return nearest('door', 0.75) ?? nearest('seat', 1);
+}
+
 /** How far the camera can pull back before it enters a house. */
 export function clearDistance(
     { boxes }: Place,

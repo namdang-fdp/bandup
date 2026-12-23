@@ -6,6 +6,7 @@ import {
     BODY,
     clearDistance,
     collide,
+    nearby,
     type Box,
     type Place,
 } from '@/features/town/engine/walk';
@@ -62,8 +63,8 @@ function explore(place: Place, known?: Known) {
 }
 const all = explore(alley);
 const { spots } = all;
-const nearest = ({ x, z }: { x: number; z: number }) =>
-    Math.min(...spots.map((spot) => Math.hypot(spot[0] - x, spot[1] - z)));
+const away = ({ x, z }: { x: number; z: number }, spot: Spot) =>
+    Math.hypot(spot[0] - x, spot[1] - z);
 
 /** Walls you cannot see over. */
 const tall = alley.boxes.filter(([, , , , top, bottom]) => top > 2 && !bottom);
@@ -109,14 +110,21 @@ it('reaches every seat, door and standing spot', () => {
     const count = { seat: 0, door: 0, stand: 0 };
     for (const use of alley.uses) {
         count[use.kind]++;
-        expect(nearest(use)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
+        const spot = spots.reduce((best, next) =>
+            away(use, next) < away(use, best) ? next : best,
+        );
+        expect(away(use, spot)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
+        // Standing there, that is the one you are offered.
+        expect(nearby(alley, ...spot)).toBe(
+            use.kind === 'stand' ? undefined : use,
+        );
     }
     expect(count).toEqual({ seat: 13, door: 1, stand: 2 });
 });
 
 it('takes about half a minute to walk to the well', () => {
     const player = createPlayer(alley);
-    const forward = { x: 0, z: -1, run: false, jump: false };
+    const forward = { x: 0, z: -1, run: false, jump: false, use: false };
     let seconds = 0;
     for (const [x, z] of [
         [0, -26.1],

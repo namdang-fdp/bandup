@@ -5,7 +5,9 @@ import {
     BODY,
     clearDistance,
     collide,
+    nearby,
     type Place,
+    type Use,
 } from '@/features/town/engine/walk';
 import { yardPlace } from './fixtures';
 
@@ -86,4 +88,35 @@ it('keeps the camera back along a wall the walker brushes past', () => {
     const wall = outdoors([[1, 2, -20, 20, 5]]);
     const eyes = new Vector3(1 - BODY, 1.05, 0);
     expect(clearDistance(wall, eyes, lean(0.3), 5.4)).toBe(5.4);
+});
+
+const seat = (x: number, z = 0): Use => ({
+    kind: 'seat',
+    height: 0.45,
+    x,
+    z,
+    face: 0,
+});
+const door: Use = { kind: 'door', to: 'cafe', x: 0, z: 0, face: 0 };
+const stand: Use = { kind: 'stand', name: 'maggie', x: 0, z: 0, face: 0 };
+const having = (...uses: Use[]) => ({ ...outdoors([]), uses });
+
+it('notices the nearest seat within a metre', () => {
+    const [left, right] = [seat(0), seat(1.5)];
+    const place = having(left, right);
+    expect(nearby(place, -0.9, 0)).toBe(left);
+    expect(nearby(place, -1.1, 0)).toBeUndefined();
+    expect(nearby(place, 0.7, 0)).toBe(left);
+    expect(nearby(place, 0.8, 0)).toBe(right);
+});
+
+it('puts a door before a seat, but only right in front of it', () => {
+    const chair = seat(0.6);
+    const place = having(chair, door);
+    expect(nearby(place, 0.7, 0)).toBe(door);
+    expect(nearby(place, 0.8, 0)).toBe(chair);
+});
+
+it('says nothing about a spot kept for a neighbour', () => {
+    expect(nearby(having(stand), 0, 0)).toBeUndefined();
 });

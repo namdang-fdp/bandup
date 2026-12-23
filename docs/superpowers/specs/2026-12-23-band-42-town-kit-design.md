@@ -125,6 +125,7 @@ Quay camera vuông góc với tường trong hẻm hẹp thì nó vẫn phải l
 | Lại gần ghế trống | Hiện "E ngồi xuống" |
 | Bấm E | Ngồi đúng hướng ghế, vẫn xoay camera được. Hiện "E đứng dậy" |
 | Đang ngồi, bấm E hoặc phím đi | Đứng dậy về đúng chỗ vừa đứng, nên không bị đẩy xuyên tường |
+| Bấm E khi vẫn giữ phím đi | Ngồi yên. Phím đang giữ không tính, phải thả ra rồi bấm lại mới đứng dậy |
 | Đang ngồi, bấm Space | Không nhảy |
 | Giữ phím E | Chỉ tính một lần |
 | Lại gần cửa quán | "Quán Mây chưa mở cửa" (Q4), không có phím E |

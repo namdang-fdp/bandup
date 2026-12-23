@@ -1,11 +1,31 @@
-import { collide, type Place } from './walk';
+import { HIP } from './body';
+import { collide, nearby, type Place } from './walk';
 
 export const WALK = 1.9;
 const RUN = 3.6;
 const JUMP = 3.1;
 const GRAVITY = 9.8;
 
-export type Input = { x: number; z: number; run: boolean; jump: boolean };
+export type Input = {
+    x: number;
+    z: number;
+    run: boolean;
+    jump: boolean;
+    /** True once for every press. */
+    use: boolean;
+};
+
+/** What the page tells you about the thing in front of you. */
+export type Offer = 'sit' | 'stand' | 'closed';
+
+type Seat = {
+    /** Where you stood before, so getting up never lands you in a wall. */
+    x: number;
+    z: number;
+    y: number;
+    /** You let go of the keys you came with, so the next one means get up. */
+    settled: boolean;
+};
 
 export function createPlayer({ spawn, groundAt }: Place) {
     const { x, z, face } = spawn;
@@ -23,6 +43,7 @@ export function createPlayer({ spawn, groundAt }: Place) {
         stride: 0,
         /** 0 standing, 1 walking: how much the limbs swing. */
         pace: 0,
+        seat: undefined as Seat | undefined,
     };
 }
 
@@ -37,10 +58,32 @@ export function stepPlayer(
     yaw: number,
     elapsed: number,
     place: Place,
-) {
+): { stepped: boolean; landed: boolean; offer?: Offer } {
     // A slow frame or a hidden tab must not throw the player across the map.
     const dt = Math.min(elapsed, 0.05);
     const going = input.x !== 0 || input.z !== 0;
+
+    const { seat } = player;
+    if (seat) {
+        if (input.use || (going && seat.settled)) {
+            player.x = seat.x;
+            player.z = seat.z;
+            player.seat = undefined;
+        } else seat.settled ||= !going;
+    } else if (input.use && player.air === 0) {
+        const use = nearby(place, player.x, player.z);
+        if (use?.kind === 'seat') {
+            const { x, z, face, height } = use;
+            const y = place.groundAt(x, z) + height - HIP + 0.05;
+            player.seat = { x: player.x, z: player.z, y, settled: !going };
+            Object.assign(player, { x, z, face, speed: 0, pace: 0 });
+        }
+    }
+    if (player.seat) {
+        player.y += (player.seat.y - player.y) * ease(16, dt);
+        return { stepped: false, landed: false, offer: 'stand' };
+    }
+
     const topSpeed = input.run ? RUN : WALK;
     player.speed +=
         ((going ? topSpeed : 0) - player.speed) * ease(going ? 9 : 13, dt);
@@ -75,5 +118,7 @@ export function stepPlayer(
         moved > 0.001 &&
         Math.floor(player.stride / Math.PI) !== steps;
     player.pace = dt && Math.min(1, moved / dt / WALK);
-    return { stepped, landed };
+    const near = nearby(place, player.x, player.z);
+    const offer = near && (near.kind === 'door' ? 'closed' : 'sit');
+    return { stepped, landed, offer };
 }

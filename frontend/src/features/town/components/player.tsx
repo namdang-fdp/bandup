@@ -2,12 +2,19 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import type { Group, Mesh } from 'three';
 import { buildBody, HIP, SHOULDER } from '../engine/body';
-import { stepPlayer } from '../engine/player';
+import { stepPlayer, type Offer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
 import type { Place } from '../engine/walk';
 
-export function Player({ town, place }: { town: TownState; place: Place }) {
+type PlayerProps = {
+    town: TownState;
+    place: Place;
+    /** Called when there is something else to do here, or nothing any more. */
+    onOffer: (offer?: Offer) => void;
+};
+
+export function Player({ town, place, onOffer }: PlayerProps) {
     const canvas = useThree(({ gl }) => gl.domElement);
     const [body] = useState(buildBody);
     const [view] = useState(() =>
@@ -16,6 +23,7 @@ export function Player({ town, place }: { town: TownState; place: Place }) {
     const root = useRef<Group>(null);
     const rig = useRef<Group>(null);
     const shadow = useRef<Mesh>(null);
+    const offered = useRef<Offer>(undefined);
 
     useEffect(() => town.controls.connect(canvas), [town, canvas]);
 
@@ -24,7 +32,7 @@ export function Player({ town, place }: { town: TownState; place: Place }) {
         const me = town.player;
         const { look, read } = town.controls;
         const input = read();
-        const { stepped, landed } = stepPlayer(
+        const { stepped, landed, offer } = stepPlayer(
             me,
             input,
             look.yaw,
@@ -35,7 +43,11 @@ export function Player({ town, place }: { town: TownState; place: Place }) {
             const onPavement = place.groundAt(me.x, me.z) > 0;
             town.sound.footstep(onPavement, input.run || landed);
         }
-        const { x, z, y, air, face, stride, pace } = me;
+        if (offer !== offered.current) {
+            offered.current = offer;
+            onOffer(offer);
+        }
+        const { x, z, y, air, face, stride, pace, seat } = me;
 
         const time = clock.elapsedTime;
         const swing = Math.sin(stride) * pace * (input.run ? 0.95 : 0.62);
@@ -46,15 +58,21 @@ export function Player({ town, place }: { town: TownState; place: Place }) {
         rig.current.position.y = Math.abs(Math.cos(stride)) * 0.045 * pace;
         rig.current.rotation.x = pace * (input.run ? 0.16 : 0.05);
         rig.current.scale.y = 1 + Math.sin(time * 2.2) * 0.012 * (1 - pace);
-        leftLeg.rotation.x = air ? 0.5 : swing;
-        rightLeg.rotation.x = air ? -0.4 : -swing;
-        leftArm.rotation.set(air ? -1.2 : -swing * 0.9, 0, -0.16 - air);
-        rightArm.rotation.set(air ? -1.2 : swing * 0.9, 0, 0.16 + air);
+        const limbs = seat
+            ? [-1.35, -1.35, -0.75, -0.75]
+            : air
+              ? [0.5, -0.4, -1.2, -1.2]
+              : [swing, -swing, -swing * 0.9, swing * 0.9];
+        leftLeg.rotation.x = limbs[0];
+        rightLeg.rotation.x = limbs[1];
+        leftArm.rotation.set(limbs[2], 0, -0.16 - air);
+        rightArm.rotation.set(limbs[3], 0, 0.16 + air);
         head.rotation.set(
             0,
             Math.sin(time * 0.5) * 0.25 * (1 - pace),
             Math.sin(stride) * 0.04 * pace,
         );
+        shadow.current.visible = !seat;
         shadow.current.position.set(x, y + 0.018, z);
         shadow.current.scale.setScalar(1 - Math.min(0.5, air));
 
