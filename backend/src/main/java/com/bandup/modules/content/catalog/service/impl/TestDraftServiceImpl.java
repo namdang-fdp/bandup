@@ -25,6 +25,8 @@ import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
+import com.bandup.modules.content.review.entity.TestReview;
+import com.bandup.modules.identity.api.IdentityApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -81,6 +83,7 @@ public class TestDraftServiceImpl implements TestDraftService {
     MediaAssetRepository media;
     ObjectStorage storage;
     RateLimiter limiter;
+    IdentityApi identity;
     List<ExamPolicy> policies;
     TestMapper mapper;
     TransactionTemplate transaction;
@@ -125,13 +128,25 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     private Page<ManagedTestResponse> list(UUID createdBy, ListManagedTestsRequest request) {
-        return tests.findManaged(
+        var found =
+                tests.findManaged(
                         createdBy,
                         request.status(),
                         request.examCode(),
                         request.title(),
-                        PageRequest.of(request.page(), request.size()))
-                .map(mapper::toManaged);
+                        PageRequest.of(request.page(), request.size()));
+        var ids = found.map(ExamTest::getId).getContent();
+        var skills = tests.skillsOf(ids);
+        var names = identity.displayNames(found.map(ExamTest::getCreatedBy).toSet());
+        var reviews =
+                tests.findLastReviews(ids).stream()
+                        .collect(Collectors.toMap(TestReview::getTestId, mapper::toLastReview));
+        return found.map(test ->
+                mapper.toManaged(
+                        test,
+                        skills.getOrDefault(test.getId(), List.of()),
+                        names.get(test.getCreatedBy()),
+                        reviews.get(test.getId())));
     }
 
     @Override
@@ -306,7 +321,9 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     private TestDraftResponse response(ExamTest test) {
         var problems = ExamPolicy.of(policies, test.getExamCode()).validate(test);
-        return mapper.toDraft(test, problems, key -> storage.presignRead(key, READ_TTL));
+        var author = test.getCreatedBy();
+        String name = identity.displayNames(List.of(author)).get(author);
+        return mapper.toDraft(test, name, problems, key -> storage.presignRead(key, READ_TTL));
     }
 
     private static void requireSize(ExamTest test) {

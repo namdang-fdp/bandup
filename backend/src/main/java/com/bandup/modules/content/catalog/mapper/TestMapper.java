@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog.mapper;
 
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.LastReviewResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
@@ -20,6 +21,7 @@ import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.policy.ExamPolicy.Problem;
+import com.bandup.modules.content.review.entity.TestReview;
 
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
@@ -39,7 +41,10 @@ public interface TestMapper {
     UploadResponse toResponse(ObjectStorage.Upload upload);
 
     TestDraftResponse toDraft(
-            ExamTest test, List<Problem> problems, @Context UnaryOperator<String> sign);
+            ExamTest test,
+            String createdByName,
+            List<Problem> problems,
+            @Context UnaryOperator<String> sign);
 
     @Mapping(target = "answers", source = "answerKey")
     TestDraftResponse.Question toDraft(Question question, @Context UnaryOperator<String> sign);
@@ -47,7 +52,11 @@ public interface TestMapper {
     @Mapping(target = "url", source = "objectKey", qualifiedByName = "sign")
     TestDraftResponse.Media toDraft(MediaAsset asset, @Context UnaryOperator<String> sign);
 
-    ManagedTestResponse toManaged(ExamTest test);
+    @Mapping(target = "createdAt", source = "test.createdAt")
+    ManagedTestResponse toManaged(
+            ExamTest test, List<Skill> skills, String createdByName, LastReviewResponse lastReview);
+
+    LastReviewResponse toLastReview(TestReview review);
 
     TestSummaryResponse toSummary(ExamTest test, List<Skill> skills);
 

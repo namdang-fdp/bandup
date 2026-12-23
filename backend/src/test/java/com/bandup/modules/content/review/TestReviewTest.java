@@ -90,6 +90,7 @@ class TestReviewTest extends CatalogApiTestBase {
         String mine = TESTS + "/" + id + "/reviews";
         var last = api.send("GET", mine, "learner", null).data().get(1);
         assertThat(last).isEqualTo(returned.data());
+        assertThat(last.path("actorName").isNull()).isTrue();
         assertThat(last.path("note").asString()).isEqualTo("Question 3 has two right answers.");
         var fixed = reading().put("title", "Fixed").toString();
         assertThat(api.send("PUT", version(id, 0), "learner", fixed).status()).isEqualTo(200);
@@ -99,8 +100,6 @@ class TestReviewTest extends CatalogApiTestBase {
         assertThat(listed(id)).isTrue();
 
         var history = api.send("GET", mine, "learner", null);
-        assertThat(history)
-                .isEqualTo(api.send("GET", ADMIN_TESTS + "/" + id + "/reviews", "reviewer", null));
         assertThat(history.data().valueStream().map(r -> r.path("action").asString()))
                 .containsExactly("SUBMIT", "REQUEST_CHANGES", "SUBMIT", "PUBLISH");
         String learner = userId("learner");
@@ -108,6 +107,43 @@ class TestReviewTest extends CatalogApiTestBase {
                 .containsExactly(learner, userId("reviewer"), learner, userId("reviewer2"));
         assertThat(history.data().valueStream().map(r -> r.path("note").isNull()))
                 .containsExactly(true, false, true, true);
+    }
+
+    @Test
+    void authorsNeverSeeReviewerNames() {
+        String id = submitted("learner");
+        review(id, "request-changes", "reviewer", NOTE);
+        submit(id, "learner");
+        var mine = api.send("GET", TESTS + "/" + id + "/reviews", "learner", null).data();
+        assertThat(mine.valueStream().map(r -> r.path("actorName").isNull()))
+                .containsExactly(true, true, true);
+        var theirs = api.send("GET", ADMIN_TESTS + "/" + id + "/reviews", "reviewer2", null).data();
+        assertThat(theirs.valueStream().map(r -> r.path("actorName").asString()))
+                .containsExactly("learner", "reviewer", "learner");
+        for (var row : theirs) ((ObjectNode) row).putNull("actorName");
+        assertThat(theirs).isEqualTo(mine);
+    }
+
+    @Test
+    void listsShowTheLastStep() {
+        String untouched = written("learner");
+        String id = submitted("learner");
+        review(id, "request-changes", "reviewer", NOTE);
+        var rows = api.send("GET", TESTS, "learner", null).data();
+        assertThat(rows.at("/0/id").asString()).isEqualTo(id);
+        assertThat(rows.at("/0/lastReview/action").asString()).isEqualTo("REQUEST_CHANGES");
+        assertThat(rows.at("/0/lastReview/note").asString())
+                .isEqualTo("Question 3 has two right answers.");
+        assertThat(rows.at("/0/lastReview/createdAt").asString()).isNotBlank();
+        assertThat(rows.at("/1/id").asString()).isEqualTo(untouched);
+        assertThat(rows.at("/1/lastReview").isNull()).isTrue();
+
+        submit(id, "learner");
+        for (String path : List.of(TESTS, ADMIN_TESTS)) {
+            var row = api.send("GET", path, path.equals(TESTS) ? "learner" : "reviewer", null);
+            assertThat(row.data().at("/0/lastReview/action").asString()).isEqualTo("SUBMIT");
+            assertThat(row.data().at("/0/lastReview/note").isNull()).isTrue();
+        }
     }
 
     @Test

@@ -565,11 +565,19 @@ export interface components {
             created: boolean;
             test: components["schemas"]["TestDraftResponse"];
         };
+        LastReviewResponse: {
+            /** @enum {string} */
+            action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
+            /** Format: date-time */
+            createdAt: string;
+            note: string | null;
+        };
         ManagedTestResponse: {
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
             createdBy: string;
+            createdByName: string | null;
             /** Format: uuid */
             derivedFromTestId: string | null;
             /** @enum {string} */
@@ -578,8 +586,11 @@ export interface components {
             id: string;
             /** @enum {string} */
             kind: "FULL" | "SKILL" | "PART";
+            /** @description Null until the test is submitted */
+            lastReview: components["schemas"]["LastReviewResponse"] | null;
             /** Format: date-time */
             publishedAt: string | null;
+            skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             /** @enum {string} */
             sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
             /** @enum {string} */
@@ -692,6 +703,9 @@ export interface components {
             prompt: components["schemas"]["TestDraftPrompt"];
         };
         TestDraftResponse: {
+            /** Format: uuid */
+            createdBy: string;
+            createdByName: string | null;
             /** Format: uuid */
             derivedFromTestId: string | null;
             description: string | null;
@@ -814,6 +828,8 @@ export interface components {
             action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
             /** Format: uuid */
             actorId: string;
+            /** @description Only in the history reviewers read */
+            actorName: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */

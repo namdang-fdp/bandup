@@ -121,6 +121,31 @@ class TestOwnershipTest extends CatalogApiTestBase {
     }
 
     @Test
+    void reviewersSeeAuthors() {
+        String learner = userId("learner");
+        var full = json(TestFixtures.toRequest(TestFixtures.vstep(TestKind.FULL, null)));
+        String id = written("learner", full);
+        status(id, "IN_REVIEW");
+        var listed = get(ADMIN_TESTS, "reviewer").data();
+        assertThat(listed.size()).isEqualTo(1);
+        for (var test : List.of(listed.get(0), get(ADMIN_TESTS + "/" + id, "reviewer").data())) {
+            assertThat(test.path("createdBy").asString()).isEqualTo(learner);
+            assertThat(test.path("createdByName").asString()).isEqualTo("learner");
+        }
+        assertThat(listed.at("/0/skills").valueStream().map(s -> s.asString()))
+                .containsExactly("LISTENING", "READING", "WRITING", "SPEAKING");
+    }
+
+    @Test
+    void aTestWithoutPartsHasNoSkills() {
+        var request = reading();
+        request.putArray("sections");
+        written("learner", request);
+        assertThat(get(TESTS, "learner").data().at("/0/skills").isArray()).isTrue();
+        assertThat(get(TESTS, "learner").data().at("/0/skills").isEmpty()).isTrue();
+    }
+
+    @Test
     void revisionsKeepAnswersPrivate() {
         String id = written("learner", reading());
         status(id, "PUBLISHED");
