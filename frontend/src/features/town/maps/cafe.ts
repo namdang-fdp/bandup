@@ -109,9 +109,11 @@ export const cafeMap: readonly Placed[] = [
         options: { w: 2.2 },
     },
     ...[
-        [-9.4, COUNTER] as const,
-        [-7.2, COUNTER] as const,
-        [-5, COUNTER] as const,
+        // None in the middle: it would hide you at the table by the window.
+        [-9.8, COUNTER] as const,
+        [-9, COUNTER] as const,
+        [-4.9, COUNTER] as const,
+        [-4.1, COUNTER] as const,
         byWindow,
         byWall,
     ].map((at): Placed => ({ piece: 'pendant', at, options: { h: HEIGHT } })),

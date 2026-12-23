@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 import { PCFShadowMap, type PerspectiveCamera } from 'three';
 import type { Offer } from '../engine/player';
 import { createTown, type TownState } from '../engine/town';
-import type { WorldGeometry } from '../engine/world';
-import { signFamily } from '../fonts';
+import { useDoor } from '../hooks/use-door';
 import { useMood } from '../hooks/use-mood';
-import { toZones } from '../kit/assemble';
-import { alley, alleyMap } from '../maps/alley';
+import { alley } from '../maps/alley';
+import { cafe } from '../maps/cafe';
 import { Hud } from './hud';
+import { Alley, Cafe } from './places';
 import { Player } from './player';
 import { Sky } from './sky';
 
@@ -24,42 +24,12 @@ function Ink({ ink }: { ink: TownState['ink'] }) {
     return null;
 }
 
-type Look = { materials: TownState['materials'] };
-
-function Zone({ zone, materials }: Look & { zone: WorldGeometry }) {
-    const { inked, glow, ticks, pools, signs } = zone;
-    return (
-        <>
-            <mesh
-                geometry={inked}
-                material={materials.toon}
-                castShadow
-                receiveShadow
-            />
-            <mesh geometry={glow} material={materials.glow} />
-            <mesh geometry={ticks} material={materials.flat} layers={1} />
-            <mesh geometry={pools} material={materials.pool} layers={1} />
-            {signs.map(({ geometry, map }) => (
-                <mesh key={geometry.id} geometry={geometry} receiveShadow>
-                    <meshToonMaterial map={map} gradientMap={materials.ramp} />
-                </mesh>
-            ))}
-        </>
-    );
-}
-
-function Alley({ materials }: Look) {
-    const [zones] = useState(() => toZones(alleyMap, signFamily));
-    return zones.map((zone) => (
-        <Zone key={zone.inked.id} zone={zone} materials={materials} />
-    ));
-}
-
 export function Scene() {
-    const [town] = useState(() => createTown({ alley, cafe: alley }));
+    const [town] = useState(() => createTown({ alley, cafe }));
     const [mood, setMood] = useMood();
     const [muted, setMuted] = useState(false);
     const [offer, setOffer] = useState<Offer>();
+    const { leaving, go } = useDoor(town);
 
     useEffect(() => {
         const { start } = town.sound;
@@ -83,18 +53,24 @@ export function Scene() {
                 gl={{ antialias: false }}
                 camera={{ fov: 42, near: 0.1, far: 90 }}
             >
+                {/* The rest looks at where the player and the camera are now. */}
+                <Player town={town} onOffer={setOffer} onDoor={go} />
                 <Sky mood={mood} town={town} />
-                <Alley materials={town.materials} />
-                <Player town={town} onOffer={setOffer} />
+                <Alley town={town} />
+                <Cafe town={town} />
                 <Ink ink={town.ink} />
             </Canvas>
+            {/* A little faster than the door, so it is dark by then. */}
+            <div
+                className={`pointer-events-none absolute inset-0 bg-[#351d2d] transition-opacity duration-200 motion-reduce:duration-0 ${leaving ? '' : 'opacity-0'}`}
+            />
             <Hud
                 mood={mood}
                 onMood={setMood}
                 muted={muted}
                 onMute={() => setMuted(town.sound.toggleMute())}
                 onEnter={town.controls.lock}
-                offer={offer}
+                offer={leaving ? undefined : offer}
             />
         </>
     );

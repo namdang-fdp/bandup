@@ -10,8 +10,9 @@ import {
 } from 'three';
 import { Batch, createRandom, newId } from '../engine/batch';
 import { C } from '../engine/palette';
-import { MOODS, SHADOW, shadowCentre, type Mood } from '../engine/sky';
+import { INDOORS, MOODS, SHADOW, shadowCentre, type Mood } from '../engine/sky';
 import type { TownState } from '../engine/town';
+import type { Place } from '../engine/walk';
 
 /** Seconds a change of sky takes to settle. */
 const FADE = 3;
@@ -79,6 +80,7 @@ function Clouds({ materials }: { materials: TownState['materials'] }) {
     );
 }
 
+/** Comes after the player, so the light changes in the same frame as the place. */
 export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
     const background = useRef<Color>(null);
     const ambient = useRef<AmbientLight>(null);
@@ -88,26 +90,31 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
     /** Towards the sun. */
     const aim = useRef(new Vector3());
     const left = useRef(FADE);
-    const opening = useRef(true);
+    const here = useRef<Place>(undefined);
 
     useEffect(() => {
         left.current = FADE;
     }, [mood]);
 
     useFrame(({ gl }, dt) => {
-        if (left.current <= 0 || !ambient.current || !sun.current) return;
+        const { place } = town;
+        const arrived = here.current !== place;
+        if (!ambient.current || !sun.current) return;
+        if (left.current <= 0 && !arrived) return;
+        here.current = place;
         left.current -= dt;
         const to = MOODS[mood];
-        // The first sky is simply there. The last step lands exactly.
-        const k =
-            opening.current || left.current <= 0 ? 1 : 1 - Math.exp(-3 * dt);
-        opening.current = false;
+        // Where you arrive, the light is simply there. The last step lands exactly.
+        const k = arrived || left.current <= 0 ? 1 : 1 - Math.exp(-3 * dt);
+        const shade = new Color(to.ambient);
+        if (place.room) shade.lerp(new Color(INDOORS.shade), INDOORS.mix);
+        const power = place.room ? INDOORS.power : to.ambientPower;
 
         background.current?.lerp(new Color(to.sky), k);
-        ambient.current.color.lerp(new Color(to.ambient), k);
+        ambient.current.color.lerp(shade, k);
         ambient.current.intensity = MathUtils.lerp(
             ambient.current.intensity,
-            to.ambientPower * Math.PI,
+            power * Math.PI,
             k,
         );
         sun.current.color.lerp(new Color(to.sun), k);
@@ -128,7 +135,10 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
         above.current.position.set(x, 0, z);
 
         const { position, target } = sun.current;
-        const [cx, cz] = shadowCentre(x, z);
+        const { room } = town.place;
+        const [cx, cz] = room
+            ? [(room.x0 + room.x1) / 2, (room.z0 + room.z1) / 2]
+            : shadowCentre(x, z);
         if (target.position.x !== cx || target.position.z !== cz)
             gl.shadowMap.needsUpdate = true;
         target.position.set(cx, 0, cz);

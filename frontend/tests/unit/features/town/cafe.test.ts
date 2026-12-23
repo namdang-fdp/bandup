@@ -11,6 +11,7 @@ import { expect, it, vi } from 'vitest';
 import { createPlayer } from '@/features/town/engine/player';
 import { createView } from '@/features/town/engine/view';
 import { collide, hiddenSides, nearby } from '@/features/town/engine/walk';
+import type { Placed } from '@/features/town/kit';
 import { toZones } from '@/features/town/kit/assemble';
 import { alley, alleyMap, seenFromCafe } from '@/features/town/maps/alley';
 import { cafe, cafeMap } from '@/features/town/maps/cafe';
@@ -86,23 +87,35 @@ it('keeps the camera away from every seat and post', () => {
     expect(least).toBeGreaterThan(1.2);
 });
 
-const hanging = cafeMap.flatMap((placed) => {
-    if (!placed.side) return [];
-    const { inked } = toZones([placed], 'Sign')[0];
-    const material = new MeshBasicMaterial({ side: DoubleSide });
-    return [{ side: placed.side, mesh: new Mesh(inked, material) }];
-});
+const material = new MeshBasicMaterial({ side: DoubleSide });
+const solid = (placed: Placed) =>
+    new Mesh(toZones([placed], 'Sign')[0].inked, material);
+/** Whether it stands between the camera and something. */
+function blocks(mesh: Mesh, from: Vector3, to: Vector3) {
+    if (!mesh.geometry.hasAttribute('position')) return false;
+    const way = to.clone().sub(from);
+    // Stops short of the thing itself
+    const ray = new Raycaster(from, way.clone().normalize(), 0, way.length());
+    ray.far -= 0.25;
+    return ray.intersectObject(mesh).length > 0;
+}
+
+const hanging = cafeMap.flatMap((placed) =>
+    placed.side ? [{ side: placed.side, mesh: solid(placed) }] : [],
+);
 /** How many views have a wall, or something on it, between the camera and your head. */
 function covered(hides: typeof hiddenSides) {
-    const ray = new Raycaster();
     let count = 0;
     for (const { camera, me } of views([0.1, 0.3, 0.6, 1])) {
         const hidden = hides(room, camera.position);
-        const way = new Vector3(me.x, me.y + 0.95, me.z).sub(camera.position);
-        ray.far = way.length() - 0.25;
-        ray.set(camera.position, way.normalize());
-        const shown = hanging.filter(({ side }) => !hidden[side]);
-        if (ray.intersectObjects(shown.map(({ mesh }) => mesh)).length) count++;
+        const head = new Vector3(me.x, me.y + 0.95, me.z);
+        if (
+            hanging.some(
+                ({ side, mesh }) =>
+                    !hidden[side] && blocks(mesh, camera.position, head),
+            )
+        )
+            count++;
     }
     return count;
 }
@@ -166,25 +179,47 @@ it.each([
     expect(far).toBeGreaterThan(2);
 });
 
-it('looks out of the window from a seat', () => {
-    const windows = cafeMap.flatMap((placed) =>
-        placed.piece === 'side' && placed.side === 'front'
+it('looks out of the window from a seat, with nothing in between', () => {
+    const [hole] = cafeMap.flatMap((placed) =>
+        placed.piece === 'side'
             ? (placed.options.holes ?? [])
                   .filter(({ kind }) => kind === 'window')
                   // The front is turned around, so left and right swap.
                   .map(({ x, w }) => ({ x: placed.at[0] - x, w }))
             : [],
     );
-    expect(windows).toHaveLength(1);
-    const [{ x, w }] = windows;
     const seats = cafe.uses.filter(
         (use) =>
             use.kind === 'seat' &&
             Math.cos(use.face) > 0.99 &&
             room.z1 - use.z < 3 &&
-            Math.abs(use.x - x) < w / 2,
+            Math.abs(use.x - hole.x) < hole.w / 2,
     );
-    expect(seats.length).toBeGreaterThan(0);
+    expect(seats).toHaveLength(1);
+    const [seat] = seats;
+    const camera = new PerspectiveCamera(42, 16 / 9, 0.1, 90);
+    const me = { ...createPlayer(cafe), x: seat.x, z: seat.z };
+    const things = cafeMap.map((placed) => ({ placed, mesh: solid(placed) }));
+    const inTheWay = new Set<string>();
+    for (const pitch of [0.1, 0.2, 0.3, 0.4, 0.5])
+        for (let turn = -20; turn <= 20; turn += 2) {
+            const yaw = Math.PI + (turn * Math.PI) / 180;
+            const look = { yaw, pitch, zoom: 5.4 };
+            createView().follow(camera, me, look, 1, cafe);
+            const hidden = hiddenSides(room, camera.position);
+            const shown = things.filter(
+                ({ placed: { side } }) => !side || !hidden[side],
+            );
+            // Your head, and the middle of the window above it
+            for (const to of [
+                new Vector3(me.x, me.y + 0.95, me.z),
+                new Vector3(hole.x, 1.75, room.z1),
+            ])
+                for (const { placed, mesh } of shown)
+                    if (blocks(mesh, camera.position, to))
+                        inTheWay.add(`${placed.piece} at ${placed.at}`);
+        }
+    expect([...inTheWay]).toEqual([]);
 });
 
 it('stays light enough to draw', () => {

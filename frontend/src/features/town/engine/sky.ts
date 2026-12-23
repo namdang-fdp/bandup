@@ -62,6 +62,9 @@ export const MOODS: Record<Mood, MoodLight> = {
     },
 };
 
+/** Lamps make the shade in a room warmer and brighter than outside. `mix` is their share of its colour. */
+export const INDOORS = { shade: '#ffe9c4', mix: 0.6, power: 0.82 };
+
 export const moodNames = Object.keys(MOODS) as Mood[];
 
 export function moodAt(hour: number): Mood {
