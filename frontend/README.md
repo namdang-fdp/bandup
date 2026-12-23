@@ -88,7 +88,8 @@ The words are ordinary HTML in `src/features/marketing/`; the hill is in
 
 `/alley` is a 3D place drawn with React Three Fiber ([engine](../docs/superpowers/specs/2026-12-22-band-41-town-engine-design.md),
 [kit and map](../docs/superpowers/specs/2026-12-23-band-42-town-kit-design.md),
-[details](../docs/superpowers/specs/2026-12-23-band-43-alley-details-design.md)).
+[details](../docs/superpowers/specs/2026-12-23-band-43-alley-details-design.md),
+[café](../docs/superpowers/specs/2026-12-23-band-44-may-cafe-design.md)).
 Nothing links to it yet and search engines are told to stay away. To look at it
 without the rest of the stack, run `bun run dev` here and open
 http://localhost:3000/alley.
@@ -115,10 +116,21 @@ http://localhost:3000/alley.
   awning just under 2 m may reach 1.1 m, from 2 to 3 m nothing reaches past 0.25 m, above 3 m
   anything goes. What is in a walker's way belongs in the piece's `boxes` or `circles`.
   The test covers body height and 2.1 to 3 m, not the awnings between them.
-- The alley stays under 150,000 triangles. It has about 137,000.
+- The café in `maps/cafe.ts` is a second place behind the café's front, in the same
+  coordinates, so its window shows the real alley: change the yard or the houses across
+  from it and the view from the café changes too. `components/places.tsx` draws both and
+  hides what you cannot see from where you are.
+- In a room the camera may step 1.5 m outside, and the walls in between go away with
+  whatever hangs on them. A piece says which wall it is on with `side`. Deep things go
+  on the back wall only; on the other three nothing reaches past 0.3 m, or walking along
+  them would make them vanish.
+- The alley stays under 150,000 triangles, and its test stops at 145,200 to leave room
+  for the cat and Maggie. It has about 145,100. The café stays under 40,000. It has
+  about 20,300.
 - `alley.test.ts` walks the real map: no way out, every seat in reach, the camera
   free, nothing in its way, no gap to squeeze through, shadows as far as you can see,
-  not too many triangles. Run it after moving anything.
+  not too many triangles. `cafe.test.ts` does the same for the café, and checks that no
+  wall hides you at any seat or post. Run both after moving anything.
 - `tests/town-probe.js` measures frame time and what is left behind after leaving,
   and walks. Load it before the page (a DevTools init script) and call
   `townProbe.frames()`, `townProbe.left()`, `townProbe.go(seconds, ...codes)` or

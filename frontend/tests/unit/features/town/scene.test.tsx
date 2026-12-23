@@ -1,0 +1,412 @@
+// @vitest-environment jsdom
+import { NextIntlClientProvider } from 'next-intl';
+import { act, type ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import {
+    Color,
+    Mesh,
+    Raycaster,
+    Texture,
+    Vector2,
+    type AmbientLight,
+    type DirectionalLight,
+    type Object3D,
+    type Ray,
+    type Scene,
+} from 'three';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Alley, Cafe } from '@/features/town/components/places';
+import { Scene as Page } from '@/features/town/components/scene';
+import { Sky } from '@/features/town/components/sky';
+import { MOODS, type Mood } from '@/features/town/engine/sky';
+import { createTown, type TownState } from '@/features/town/engine/town';
+import { createView } from '@/features/town/engine/view';
+import { hiddenSides } from '@/features/town/engine/walk';
+import { useDoor } from '@/features/town/hooks/use-door';
+import { toZones } from '@/features/town/kit/assemble';
+import { alley } from '@/features/town/maps/alley';
+import { cafe, cafeMap } from '@/features/town/maps/cafe';
+import messages from '../../../../messages/vi.json';
+import { stage } from './stage';
+
+vi.mock('@/features/town/fonts', () => ({
+    signFamily: 'Sign',
+    headingFont: 'heading',
+}));
+// Node has no canvas to write on.
+vi.mock('@/features/town/engine/sign', () => ({
+    signTexture: () => new Texture(),
+}));
+
+// jsdom cannot draw: keep what `Scene` puts in its canvas, and draw it on a stage.
+let canvas: ReactNode;
+vi.mock('@react-three/fiber', async (original) => ({
+    ...(await original<object>()),
+    Canvas: ({ children }: { children: ReactNode }) => {
+        canvas = children;
+        return null;
+    },
+}));
+let page: TownState;
+vi.mock('@/features/town/engine/town', async (original) => {
+    const real = await original<{ createTown: typeof createTown }>();
+    return {
+        createTown: (...places: Parameters<typeof createTown>) => {
+            page = real.createTown(...places);
+            page.ink.render = () => {};
+            page.sound.start = () => {};
+            return page;
+        },
+    };
+});
+
+let calm: boolean;
+beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    calm = false;
+    vi.stubGlobal('matchMedia', () => ({ matches: calm }));
+});
+afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+});
+
+describe('a door', () => {
+    const enter = vi.fn();
+    let root: Root;
+    let button: HTMLButtonElement;
+
+    function Door() {
+        const { leaving, go } = useDoor({ enter } as unknown as TownState);
+        return <button onClick={() => go('cafe')}>{String(leaving)}</button>;
+    }
+    beforeEach(() => {
+        enter.mockClear();
+        vi.useFakeTimers();
+        const container = document.createElement('div');
+        root = createRoot(container);
+        act(() => root.render(<Door />));
+        button = container.querySelector('button')!;
+    });
+    afterEach(() => act(() => root.unmount()));
+    const press = () => act(() => button.click());
+    const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+    it('is gone through once, however often you press', () => {
+        for (let i = 0; i < 3; i++) {
+            press();
+            wait(40);
+        }
+        expect(button.textContent).toBe('true');
+        expect(enter).not.toHaveBeenCalled();
+        wait(1000);
+        expect(enter.mock.calls).toEqual([['cafe']]);
+        expect(button.textContent).toBe('false');
+    });
+
+    it('works again afterwards', () => {
+        press();
+        wait(300);
+        press();
+        wait(300);
+        expect(enter).toHaveBeenCalledTimes(2);
+    });
+
+    it('is forgotten when the page closes', () => {
+        press();
+        act(() => root.unmount());
+        expect(vi.getTimerCount()).toBe(0);
+        wait(1000);
+        expect(enter).not.toHaveBeenCalled();
+    });
+
+    it('opens at once with reduced motion', () => {
+        calm = true;
+        press();
+        expect(enter).toHaveBeenCalledOnce();
+        expect(button.textContent).toBe('false');
+        press();
+        expect(enter).toHaveBeenCalledTimes(2);
+    });
+});
+
+const newTown = () => createTown({ alley, cafe });
+const only = <T extends Object3D>(scene: Scene, type: string) =>
+    scene.getObjectsByProperty('type', type)[0] as T;
+
+describe('the light', () => {
+    async function lit(mood: Mood) {
+        const town = newTown();
+        const show = await stage(<Sky mood={mood} town={town} />);
+        const ambient = only<AmbientLight>(show.scene, 'AmbientLight');
+        const sun = only<DirectionalLight>(show.scene, 'DirectionalLight');
+        show.frame();
+        return { ...show, town, ambient, sun };
+    }
+
+    it('changes at once indoors, and back', async () => {
+        const { town, ambient, gl, frame, close } = await lit('dusk');
+        const outside = new Color(MOODS.dusk.ambient).getHexString();
+        const power = ambient.intensity;
+        expect(ambient.color.getHexString()).toBe(outside);
+        // Long after the sky has settled
+        for (let i = 0; i < 5; i++) frame(1);
+        gl.shadowMap.needsUpdate = false;
+
+        town.enter('cafe');
+        frame();
+        expect(ambient.color.r).toBeGreaterThan(ambient.color.b);
+        expect(ambient.intensity).toBeGreaterThan(power);
+        expect(gl.shadowMap.needsUpdate).toBe(true);
+
+        town.enter('alley');
+        frame();
+        expect(ambient.color.getHexString()).toBe(outside);
+        expect(ambient.intensity).toBeCloseTo(power);
+        await close();
+    });
+
+    it('keeps shadows still while you walk indoors', async () => {
+        const { town, sun, gl, frame, close } = await lit('noon');
+        town.enter('cafe');
+        for (let i = 0; i < 5; i++) frame(1);
+        const { x, z } = sun.target.position;
+        // The middle of the room
+        expect(x).toBeCloseTo(-8.8);
+        expect(z).toBeCloseTo(-24.25);
+        gl.shadowMap.needsUpdate = false;
+        town.player.x -= 6;
+        frame();
+        expect(gl.shadowMap.needsUpdate).toBe(false);
+        expect(sun.target.position).toMatchObject({ x, z });
+        await close();
+    });
+});
+
+describe('what you see', () => {
+    async function open() {
+        const town = newTown();
+        const show = await stage(
+            <>
+                <Alley town={town} />
+                <Cafe town={town} />
+            </>,
+        );
+        const { ghost, toon } = town.materials;
+        const [outside, inside] = show.scene.children;
+        /** Solid things that are drawn: not in a hidden group, not a ghost. */
+        const drawn = (group: Object3D) => {
+            const found: Mesh[] = [];
+            group.traverseVisible((thing) => {
+                if (thing instanceof Mesh && thing.material === toon)
+                    found.push(thing);
+            });
+            return found;
+        };
+        const ghosts = () => {
+            const found: Mesh[] = [];
+            show.scene.traverseVisible((thing) => {
+                if (thing instanceof Mesh && thing.material === ghost)
+                    found.push(thing);
+            });
+            return found;
+        };
+        const { camera } = show;
+        const stand = (x: number, z: number) => {
+            camera.position.set(x, 1.5, z);
+            show.frame();
+        };
+        return { ...show, town, outside, inside, drawn, ghosts, stand };
+    }
+
+    it('is one place at a time, and the alley through the window', async () => {
+        const { town, outside, inside, drawn, stand, close } = await open();
+        stand(0, 5);
+        const all = drawn(outside).length;
+        expect(drawn(inside)).toEqual([]);
+
+        town.enter('cafe');
+        stand(-7, -23);
+        expect(drawn(inside).length).toBeGreaterThan(4);
+        expect(drawn(outside).length).toBeGreaterThan(0);
+        expect(drawn(outside).length).toBeLessThan(all);
+
+        town.enter('alley');
+        stand(0, 5);
+        expect(drawn(outside)).toHaveLength(all);
+        expect(drawn(inside)).toEqual([]);
+        await close();
+    });
+
+    it('takes away the wall you look through in the same frame, but not its shadow', async () => {
+        const { town, inside, drawn, ghosts, stand, close } = await open();
+        town.enter('cafe');
+        stand(-7, -23);
+        const all = drawn(inside).length;
+        expect(ghosts()).toEqual([]);
+
+        stand(-16.5, -23);
+        expect(drawn(inside)).toHaveLength(all - 1);
+        expect(ghosts()).toHaveLength(1);
+        const [wall] = ghosts();
+        expect(wall.castShadow).toBe(true);
+        // Layer 1 has no outlines.
+        expect(wall.layers.isEnabled(0)).toBe(false);
+
+        stand(-7, -23);
+        expect(ghosts()).toEqual([]);
+        expect(wall.layers.isEnabled(0)).toBe(true);
+        await close();
+    });
+
+    it('is nothing but ink outside the room, unless you look through the window', async () => {
+        const { town, camera, inside, stand, frame, close } = await open();
+        town.enter('cafe');
+        stand(-7, -23);
+        const { x0, x1, z0, z1 } = town.place.room!;
+        const [w, h] = [4.8, 1.6];
+        const throughWindow = ({ origin, direction }: Ray) => {
+            const at = origin
+                .clone()
+                .addScaledVector(direction, (z1 - origin.z) / direction.z);
+            return (
+                direction.z > 0 &&
+                // The frame stands a little out of the wall.
+                Math.abs(at.x + 6.8) < w / 2 + 0.2 &&
+                at.y > 0.6 &&
+                at.y < 0.8 + h + 0.2
+            );
+        };
+        const ray = new Raycaster();
+        const leaks: string[] = [];
+        let checked = 0;
+        for (const [x, z] of [
+            [x0 + 0.3, z0 + 0.8],
+            [x0 + 0.3, z1 - 0.3],
+            [x1 - 0.3, z0 + 0.8],
+            [x1 - 0.3, z1 - 0.3],
+            [-7, z1 - 1],
+            [-7, z0 + 1.2],
+            [-9, -24],
+        ])
+            for (let i = 0; i < 24; i++)
+                // As low as you can look, a little lower than usual, and from above
+                for (const pitch of [-0.3, 0, 0.3, 0.9]) {
+                    const me = { ...town.player, x, z, y: 0.15 };
+                    const look = { yaw: (i * Math.PI) / 12, pitch, zoom: 9 };
+                    createView().follow(camera, me, look, 1, town.place);
+                    frame();
+                    camera.updateMatrixWorld();
+                    const seen: Mesh[] = [];
+                    inside.traverseVisible((thing) => {
+                        if (
+                            thing instanceof Mesh &&
+                            thing.material !== town.materials.ghost &&
+                            thing.geometry.hasAttribute('position')
+                        )
+                            seen.push(thing);
+                    });
+                    // The ink comes last, is small, and settles nearly every ray.
+                    seen.reverse();
+                    for (const sx of [-0.98, -0.5, 0, 0.5, 0.98])
+                        for (const sy of [-0.98, -0.5, 0, 0.5, 0.98]) {
+                            ray.setFromCamera(new Vector2(sx, sy), camera);
+                            checked++;
+                            if (throughWindow(ray.ray)) continue;
+                            if (
+                                !seen.some(
+                                    (mesh) =>
+                                        ray.intersectObject(mesh, false).length,
+                                )
+                            )
+                                leaks.push(
+                                    `${x},${z} ${i * 15}° ${pitch}: ${sx},${sy}`,
+                                );
+                        }
+                }
+        expect(checked).toBeGreaterThan(16_000);
+        expect(leaks).toEqual([]);
+        await close();
+    });
+
+    it('takes away a lamp the camera is about to bump into, and only that one', async () => {
+        const { town, inside, drawn, ghosts, stand, close } = await open();
+        town.enter('cafe');
+        // Nothing hangs here
+        stand(-7, -23);
+        const all = drawn(inside).length;
+        // The one over the table by the window
+        stand(-7, -21.5);
+        expect(ghosts()).toHaveLength(1);
+        expect(drawn(inside)).toHaveLength(all - 1);
+        await close();
+    });
+
+    it('takes away the yard too when you look in from there', async () => {
+        const { town, ghosts, stand, close } = await open();
+        town.enter('cafe');
+        stand(-7, -18.5);
+        expect(ghosts().length).toBeGreaterThan(1);
+        town.enter('alley');
+        stand(-7, -18.5);
+        expect(ghosts()).toEqual([]);
+        await close();
+    });
+});
+
+it('takes you through the door and back with E, and hides walls in the very frame you turn', async () => {
+    const root = createRoot(document.createElement('div'));
+    await act(async () =>
+        root.render(
+            <NextIntlClientProvider locale="vi" messages={messages}>
+                <Page />
+            </NextIntlClientProvider>,
+        ),
+    );
+    const { scene, camera, frame, close } = await stage(canvas);
+    const press = async () => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE' }));
+        frame();
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyE' }));
+        await act(() => new Promise((done) => setTimeout(done, 300)));
+        frame();
+    };
+    const { player, controls, materials } = page;
+    const zones = toZones(cafeMap, 'Sign');
+    // One for each zone, and three of ink
+    const inside = scene.children.find(
+        ({ children }) => children.length === zones.length + 3,
+    )!;
+
+    Object.assign(player, { x: -3.56, z: -18.3 });
+    await press();
+    expect(page.place.room).toBeDefined();
+    expect(inside.visible).toBe(true);
+
+    // In the corner between the left wall and the window, all the way round
+    const front = scene.children.find(
+        ({ children }) => children.length === 2 && children[0].children.length,
+    )!.children[0];
+    const [yard] = front.children[0].children as Mesh[];
+    const left = zones.findIndex(({ side }) => side === 'left');
+    const [wall] = inside.children[left].children as Mesh[];
+    Object.assign(player, { x: -15, z: -20 });
+    const seen = new Set<string>();
+    for (let i = 0; i < 48; i++) {
+        controls.look.yaw = (i * Math.PI) / 12;
+        frame();
+        const hidden = hiddenSides(page.place.room!, camera.position);
+        expect(wall.material === materials.ghost).toBe(hidden.left);
+        expect(yard.material === materials.ghost).toBe(hidden.front);
+        seen.add(`${hidden.left} ${hidden.front}`);
+    }
+    // Each of them alone, both, and none
+    expect(seen.size).toBe(4);
+
+    Object.assign(player, { x: -3.56, z: -19.9 });
+    await press();
+    expect(page.place.room).toBeUndefined();
+    expect(inside.visible).toBe(false);
+    await close();
+    act(() => root.unmount());
+});

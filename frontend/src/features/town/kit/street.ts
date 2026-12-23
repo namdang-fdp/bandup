@@ -128,9 +128,27 @@ function drawAge(w: number, h: number, world: World) {
 /** Stops walkers, but everyone sees over it. */
 export function low({ w, look }: { w: number; look: 'rope' | 'hedge' }): Part {
     return {
-        draw({ inked }) {
+        draw(world) {
+            const { inked, random } = world;
             if (look === 'hedge') {
+                const { pick } = createDraw(world, LOOK);
                 inked.box(w, 0.8, 0.3, C.leaf, 0, 0, 0);
+                for (let x = 0.2 - w / 2; x < w / 2 - 0.2; x += 0.2) {
+                    const color = pick([
+                        C.leaf,
+                        C.leafDark,
+                        C.leafDark,
+                        C.pink,
+                    ]);
+                    inked.blob(
+                        color === C.pink ? 0.07 : 0.13,
+                        color,
+                        x,
+                        0.8,
+                        random(-0.08, 0.08),
+                        { scale: [1.2, 0.6, 1], facets: 0 },
+                    );
+                }
                 return;
             }
             const gaps = Math.ceil(w / 1.3);

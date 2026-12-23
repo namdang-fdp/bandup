@@ -1,12 +1,17 @@
 import { expect, it } from 'vitest';
 import { HIP } from '@/features/town/engine/body';
 import {
+    arrive,
     createPlayer,
     stepPlayer,
     type Input,
     type PlayerState,
 } from '@/features/town/engine/player';
-import { tileAt, type Place } from '@/features/town/engine/walk';
+import {
+    tileAt,
+    type Place,
+    type PlaceName,
+} from '@/features/town/engine/walk';
 import { yardPlace } from './fixtures';
 
 const FRAME = 1 / 60;
@@ -167,15 +172,42 @@ it('does not sit down in mid-air', () => {
     expect(player.seat).toBeUndefined();
 });
 
-it('says the café is closed, and E does nothing there', () => {
-    const closed: Place = {
-        ...field,
-        uses: [{ kind: 'door', to: 'cafe', ...field.spawn }],
-    };
-    const player = createPlayer(closed);
-    const before = { ...player };
-    expect(once(player, use, closed).offer).toBe('closed');
-    expect(player).toEqual(before);
+const doorway = (to: PlaceName): Place => ({
+    ...field,
+    uses: [{ kind: 'door', to, ...field.spawn }],
+});
+
+it.each([
+    ['cafe', 'enter'],
+    ['alley', 'leave'],
+] as const)('offers the door to %s and goes there on E', (to, offer) => {
+    const place = doorway(to);
+    const player = createPlayer(place);
+    expect(once(player, idle, place)).toMatchObject({ offer, door: undefined });
+    expect(once(player, use, place).door).toBe(to);
+    expect(once(player, idle, place).door).toBeUndefined();
+});
+
+it('ignores the door in mid-air', () => {
+    const place = doorway('cafe');
+    const player = { ...createPlayer(place), air: 0.3 };
+    expect(once(player, use, place).door).toBeUndefined();
+});
+
+it('arrives standing, with nothing left over', () => {
+    const player = sitting();
+    Object.assign(player, { tile: 3, speed: 3, air: 0.2, rise: 1, pace: 1 });
+    const at = { x: 4, z: 5, face: 1, yaw: 2 };
+    arrive(player, { ...benched, arrive: at });
+    expect(player).toMatchObject({ x: 4, z: 5, face: 1, y: 0.13 });
+    expect(player).toMatchObject({ speed: 0, air: 0, rise: 0, pace: 0 });
+    expect([player.seat, player.tile]).toEqual([undefined, undefined]);
+});
+
+it('arrives where a place starts when it names nowhere else', () => {
+    const player = createPlayer(field);
+    arrive(player, benched);
+    expect(player).toMatchObject({ x: 0.1, z: 0.6, face: Math.PI });
 });
 
 it('offers nothing in the open', () => {

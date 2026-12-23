@@ -4,7 +4,7 @@ import { Batch, createRandom } from '@/features/town/engine/batch';
 import { createMaterials } from '@/features/town/engine/materials';
 import { SHADE } from '@/features/town/engine/player';
 import { MOODS } from '@/features/town/engine/sky';
-import { collide } from '@/features/town/engine/walk';
+import { collide, type Side } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
 
@@ -57,6 +57,29 @@ it.each(
         // Everything drawn leans a little.
         expect(Math.abs(side - shape[i])).toBeLessThan(0.15),
     );
+});
+
+it('hangs flowers higher than the camera goes', () => {
+    const trellis: Placed = {
+        piece: 'trellis',
+        at: [0, 0],
+        options: { w: 3.4, d: 2.6 },
+    };
+    const [{ inked }] = zones(trellis);
+    const { circles } = place(trellis);
+    const { array, count } = inked.getAttribute('position');
+    const colors = inked.getAttribute('color').array;
+    const shades = new Set<string>();
+    for (let i = 0; i < count; i++) {
+        const [x, y, z] = array.slice(i * 3);
+        shades.add(colors.slice(i * 3, i * 3 + 3).join());
+        const post = circles.some(
+            ([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.1,
+        );
+        if (!post) expect(y).toBeGreaterThan(2.9);
+    }
+    // Wood, two kinds of flowers and two of leaves
+    expect(shades.size).toBe(5);
 });
 
 const fronts = ['shutter', 'doors', 'window', 'grille', 'radio'] as const;
@@ -285,6 +308,19 @@ it('gives scenery a zone of its own, or it would keep its neighbours from being 
     });
     expect(zones(tree, slab(true))).toHaveLength(1);
     expect(zones(tree, slab(false))).toHaveLength(2);
+});
+
+it('puts what hangs on a wall in the zone of that wall', () => {
+    const counter: Placed = { piece: 'counter', at, options: { w: 4 } };
+    const shelf = (side: Side): Placed => ({
+        piece: 'bookcase',
+        side,
+        at,
+        options: { w: 2 },
+    });
+    const list = [counter, shelf('back'), shelf('left'), shelf('back')];
+    const sides = zones(...list).map(({ side }) => side);
+    expect(sides).toEqual([undefined, 'back', 'left']);
 });
 
 it('joins floors of one height without a line of ink between them', () => {

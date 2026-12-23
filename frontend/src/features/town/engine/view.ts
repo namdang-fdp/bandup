@@ -6,6 +6,8 @@ import { clearDistance, type Place } from './walk';
 const EYES = 1.05;
 /** How far to the side a wall matters, as a share of the zoom. */
 const SHOULDER = 0.3;
+/** The most zoom that counts for that in a room. */
+const INDOORS = 5.4;
 const RAYS = 9;
 /** Room to keep between the camera and what is behind it. */
 const SPARE = 0.25;
@@ -16,7 +18,8 @@ const SPARE = 0.25;
  */
 function aside(place: Place, eyes: Vector3, back: Vector3, zoom: number) {
     const right = new Vector3(back.z, 0, -back.x).normalize();
-    const reach = zoom * SHOULDER;
+    // A room is too small to look past you from far away: you would leave the picture.
+    const reach = Math.min(zoom, place.room ? INDOORS : Infinity) * SHOULDER;
     const most = clearDistance(place, eyes, right, reach);
     const least = -clearDistance(place, eyes, right.clone().negate(), reach);
     let [sum, total] = [0, 0];
@@ -31,9 +34,10 @@ function aside(place: Place, eyes: Vector3, back: Vector3, zoom: number) {
 }
 
 /** The camera that follows the player. */
-export function createView({ x, y, z }: PlayerState, zoom: number) {
-    const at = new Vector3(x, y + EYES, z);
-    let distance = zoom;
+export function createView() {
+    const at = new Vector3();
+    let distance = 0;
+    let last: Place | undefined;
     return {
         /** Places the camera and returns how far it is from the player. */
         follow(
@@ -50,14 +54,16 @@ export function createView({ x, y, z }: PlayerState, zoom: number) {
             );
             const eyes = new Vector3(x, y + EYES + air * 0.4, z);
             eyes.add(aside(place, eyes, back, zoom));
-            at.lerp(eyes, ease(9, elapsed));
+            const arrived = place !== last;
+            last = place;
+            at.lerp(eyes, arrived ? 1 : ease(9, elapsed));
             const room = Math.max(
                 0.1,
                 clearDistance(place, at, back, zoom + SPARE) - SPARE,
             );
             // Quick to come closer, so walls never cut the view; slow to pull back.
             distance =
-                room < distance
+                arrived || room < distance
                     ? room
                     : distance + (room - distance) * ease(4, elapsed);
             camera.position.copy(at).addScaledVector(back, distance);

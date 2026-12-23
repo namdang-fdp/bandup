@@ -1,5 +1,9 @@
 import * as THREE from 'three';
+import { C } from './palette';
 import type { MoodLight } from './sky';
+
+/** How brightly a lamp shines. */
+const LAMP = 0.85;
 
 export function createMaterials() {
     // Two tones only: lit or shaded, nothing between.
@@ -19,6 +23,19 @@ export function createMaterials() {
             emissive: '#ffd27a',
             emissiveIntensity: 0,
         }),
+        /** Lamps in a room, always on. */
+        lamp: new THREE.MeshToonMaterial({
+            ...lit,
+            emissive: '#ffd27a',
+            emissiveIntensity: LAMP,
+        }),
+        /** Not to be seen, but it still throws a shadow. */
+        ghost: new THREE.MeshBasicMaterial({
+            colorWrite: false,
+            depthWrite: false,
+        }),
+        /** The colour of ink, so outlines on it do not show. */
+        dark: new THREE.MeshBasicMaterial({ color: C.ink }),
         /** Paint and pen strokes, which take no shade. */
         flat: new THREE.MeshBasicMaterial({ vertexColors: true }),
         /** Light on the ground under windows and lamps. */
@@ -47,7 +64,7 @@ export function createMaterials() {
             flat.color.lerp(new THREE.Color(to.paint), k);
             glow.emissiveIntensity = THREE.MathUtils.lerp(
                 glow.emissiveIntensity,
-                to.lamp * 0.85,
+                to.lamp * LAMP,
                 k,
             );
             pool.opacity = THREE.MathUtils.lerp(pool.opacity, to.lamp * 0.3, k);

@@ -1,5 +1,5 @@
 import { HIP } from './body';
-import { collide, nearby, tileAt, type Place } from './walk';
+import { collide, nearby, tileAt, type Place, type PlaceName } from './walk';
 
 export const WALK = 1.9;
 const RUN = 3.6;
@@ -16,7 +16,7 @@ export type Input = {
 };
 
 /** What the page tells you about the thing in front of you. */
-export type Offer = 'sit' | 'stand' | 'closed';
+export type Offer = 'sit' | 'stand' | 'enter' | 'leave';
 
 type Seat = {
     /** Where you stood before, so getting up never lands you in a wall. */
@@ -54,6 +54,23 @@ export function createPlayer({ spawn, groundAt }: Place) {
 
 export type PlayerState = ReturnType<typeof createPlayer>;
 
+/** Puts the player inside the door of a place, as if they had just walked in. */
+export function arrive(player: PlayerState, place: Place) {
+    const { x, z, face } = place.arrive ?? place.spawn;
+    Object.assign(player, {
+        x,
+        z,
+        face,
+        y: place.groundAt(x, z),
+        air: 0,
+        rise: 0,
+        speed: 0,
+        pace: 0,
+        seat: undefined,
+        tile: undefined,
+    } satisfies Partial<PlayerState>);
+}
+
 /** How much of the way to cover in `dt`, whatever the frame rate. */
 export const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
 
@@ -63,11 +80,19 @@ export function stepPlayer(
     yaw: number,
     elapsed: number,
     place: Place,
-): { stepped: boolean; landed: boolean; offer?: Offer; tile?: number } {
+): {
+    stepped: boolean;
+    landed: boolean;
+    offer?: Offer;
+    tile?: number;
+    /** Where the door leads that you just opened. */
+    door?: PlaceName;
+} {
     // A slow frame or a hidden tab must not throw the player across the map.
     const dt = Math.min(elapsed, 0.05);
     const going = input.x !== 0 || input.z !== 0;
 
+    let door: PlaceName | undefined;
     const { seat } = player;
     if (seat) {
         if (input.use || (going && seat.settled)) {
@@ -77,6 +102,7 @@ export function stepPlayer(
         } else seat.settled ||= !going;
     } else if (input.use && player.air === 0) {
         const use = nearby(place, player.x, player.z);
+        if (use?.kind === 'door') door = use.to;
         if (use?.kind === 'seat') {
             const { x, z, face, height } = use;
             const y = place.groundAt(x, z) + height - HIP + 0.05;
@@ -124,9 +150,10 @@ export function stepPlayer(
         Math.floor(player.stride / Math.PI) !== steps;
     player.pace = dt && Math.min(1, moved / dt / WALK);
     const near = nearby(place, player.x, player.z);
-    const offer = near && (near.kind === 'door' ? 'closed' : 'sit');
+    let offer: Offer | undefined = near && 'sit';
+    if (near?.kind === 'door') offer = near.to === 'cafe' ? 'enter' : 'leave';
     const before = player.tile;
     if (player.air === 0) player.tile = tileAt(place, player.x, player.z);
     const tile = player.tile === before ? undefined : player.tile;
-    return { stepped, landed, offer, tile };
+    return { stepped, landed, offer, tile, door };
 }
