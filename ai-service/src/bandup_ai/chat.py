@@ -1,5 +1,6 @@
-"""GPT models on Microsoft Foundry, through the stateless Chat Completions API."""
+"""Language models of vendors that speak OpenAI's stateless Chat Completions API."""
 
+from collections.abc import Mapping
 from typing import Any
 
 import httpx2
@@ -16,13 +17,11 @@ from bandup_ai.providers import (
 PROBLEMS = {"stop": None, "length": "TRUNCATED", "content_filter": "CONTENT_FILTER"}
 
 
-class FoundryLlm:
-    """The deployment must have the same name as the model in ai_cost.price."""
-
-    def __init__(self, endpoint: str, key: str) -> None:
+class ChatLlm:
+    def __init__(self, base_url: str, headers: Mapping[str, str]) -> None:
         self._client = httpx2.AsyncClient(
-            base_url=endpoint,
-            headers={"api-key": key},
+            base_url=base_url,
+            headers=headers,
             # The operation runner limits the whole call.
             timeout=httpx2.Timeout(None, connect=5),
         )
@@ -45,7 +44,7 @@ class FoundryLlm:
                 "type": "json_schema",
                 "json_schema": {"name": "result", "strict": True, "schema": request.schema},
             }
-        response = await post(self._client, "/openai/v1/chat/completions", json=body)
+        response = await post(self._client, "/chat/completions", json=body)
         if response.status_code == 400 and _filtered(response):
             raise ProviderRejected("CONTENT_FILTER")
         if response.status_code != 200:
@@ -54,6 +53,11 @@ class FoundryLlm:
             return _reply(response.json())
         except Exception:  # The message would quote the answer.
             raise ProviderUnclear("UNREADABLE") from None
+
+
+def foundry(endpoint: str, key: str) -> ChatLlm:
+    """The deployment must have the same name as the model in ai_cost.price."""
+    return ChatLlm(f"{endpoint.rstrip('/')}/openai/v1", {"api-key": key})
 
 
 def _filtered(response: httpx2.Response) -> bool:

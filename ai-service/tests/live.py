@@ -17,8 +17,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from bandup_ai.azure_speech import AzureSpeech
+from bandup_ai.chat import ChatLlm, foundry
 from bandup_ai.config import Settings
-from bandup_ai.foundry import FoundryLlm
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import (
@@ -70,7 +70,7 @@ class Heard(BaseModel):
 class Watched:
     """Notes what the real adapters reported, to compare with the ledger."""
 
-    def __init__(self, llm: FoundryLlm, speech: AzureSpeech) -> None:
+    def __init__(self, llm: ChatLlm, speech: AzureSpeech) -> None:
         self._llm = llm
         self._speech = speech
         self.usage: list[Row] = []
@@ -139,7 +139,7 @@ async def main() -> int:
         print("Refused: AI_PROVIDER is not azure")
         return 1
     azure = settings.azure
-    llm = FoundryLlm(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
+    llm = foundry(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
     speech = AzureSpeech(azure.speech_region, azure.speech_key.get_secret_value())
     watched = Watched(llm, speech)
     engine = create_async_engine(settings.database_url.get_secret_value(), hide_parameters=True)

@@ -12,8 +12,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from bandup_ai.api import error_response, install
 from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.budget import AlertFailed, check, send_alert
+from bandup_ai.chat import foundry
 from bandup_ai.config import AzureSettings, Settings
-from bandup_ai.foundry import FoundryLlm
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
@@ -83,7 +83,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                 )
             else:
                 azure = settings.azure
-                llm = FoundryLlm(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
+                llm = foundry(azure.foundry_endpoint, azure.foundry_key.get_secret_value())
                 closing.push_async_callback(llm.close)
                 speech = AzureSpeech(azure.speech_region, azure.speech_key.get_secret_value())
                 closing.push_async_callback(speech.close)

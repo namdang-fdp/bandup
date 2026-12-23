@@ -8,7 +8,7 @@ from fake_azure import closed_port, dropping_server, http_server
 from starlette.requests import Request
 from starlette.responses import Response
 
-from bandup_ai.foundry import FoundryLlm
+from bandup_ai.chat import ChatLlm, foundry
 from bandup_ai.providers import (
     LlmReply,
     LlmRequest,
@@ -46,8 +46,8 @@ class Foundry:
 
 
 @asynccontextmanager
-async def connected(url: str) -> AsyncIterator[FoundryLlm]:
-    llm = FoundryLlm(url, KEY)
+async def connected(url: str) -> AsyncIterator[ChatLlm]:
+    llm = foundry(url, KEY)
     try:
         yield llm
     finally:
