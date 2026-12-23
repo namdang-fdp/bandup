@@ -42,7 +42,7 @@ export function Scene() {
             town.dispose();
         };
     }, [town]);
-    useEffect(() => town.sound.setNight(mood === 'night'), [town, mood]);
+    useEffect(() => town.sound.setMood(mood), [town, mood]);
 
     return (
         <>
