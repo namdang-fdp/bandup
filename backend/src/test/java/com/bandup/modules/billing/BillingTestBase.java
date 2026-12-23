@@ -46,8 +46,13 @@ abstract class BillingTestBase {
     /** Cookies look like "name", "name.nomfa" or "name.old"; the name is the Better Auth id. */
     @BeforeEach
     void reset() {
-        for (String table : List.of("feature_usage", "subscription"))
-            jdbc.update("DELETE FROM billing." + table);
+        for (String table :
+                List.of(
+                        "feature_hold",
+                        "feature_usage",
+                        "free_ai_claim",
+                        "free_ai_day",
+                        "subscription")) jdbc.update("DELETE FROM billing." + table);
         jdbc.update("UPDATE billing.plan SET is_active = period = 'MONTH'");
         jdbc.update("DELETE FROM identity.user_role");
         jdbc.update("DELETE FROM identity.app_user");
@@ -104,6 +109,14 @@ abstract class BillingTestBase {
                         + ", now(), now() FROM billing.plan WHERE code = ?",
                 user,
                 plan);
+    }
+
+    /** What the free allowance needs besides the free plan. */
+    void claimFreeAi(UUID user) {
+        jdbc.update(
+                "INSERT INTO billing.free_ai_claim (user_id, google_hash, created_at) VALUES (?, ?, now())",
+                user,
+                "hash-of-" + user);
     }
 
     int count(String fromAndWhere, Object... args) {

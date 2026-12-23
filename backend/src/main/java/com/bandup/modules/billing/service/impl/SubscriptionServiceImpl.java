@@ -3,7 +3,6 @@ package com.bandup.modules.billing.service.impl;
 import com.bandup.modules.billing.api.dto.FeatureAccess;
 import com.bandup.modules.billing.dto.response.MyPlanResponse;
 import com.bandup.modules.billing.dto.response.PlanResponse;
-import com.bandup.modules.billing.entity.FeatureUsage;
 import com.bandup.modules.billing.entity.Plan;
 import com.bandup.modules.billing.entity.PlanFeature;
 import com.bandup.modules.billing.entity.Subscription;
@@ -11,6 +10,7 @@ import com.bandup.modules.billing.enumType.SubscriptionStatus;
 import com.bandup.modules.billing.mapper.PlanMapper;
 import com.bandup.modules.billing.policy.PlanPolicy;
 import com.bandup.modules.billing.repository.FeatureUsageRepository;
+import com.bandup.modules.billing.repository.FreeAiClaimRepository;
 import com.bandup.modules.billing.repository.PlanRepository;
 import com.bandup.modules.billing.repository.SubscriptionRepository;
 import com.bandup.modules.billing.service.SubscriptionService;
@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -33,6 +34,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     PlanRepository plans;
     SubscriptionRepository subscriptions;
     FeatureUsageRepository usages;
+    FreeAiClaimRepository claims;
     PlanMapper mapper;
 
     @Override
@@ -45,39 +47,44 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     @Transactional(readOnly = true)
     public MyPlanResponse mine(UUID userId) {
         var now = Instant.now();
-        var current = current(userId, now);
-        Plan plan = current == null ? plans.findByCode(Plan.FREE).orElseThrow() : current.getPlan();
-        var startsAt = current == null ? null : current.getStartsAt();
+        var current = current(userId);
+        var plan = plan(current);
+        var startsAt = current.map(Subscription::getStartsAt).orElse(null);
+        boolean unclaimed = plan.isFree() && !claims.existsById(userId);
         return new MyPlanResponse(
                 plan.getCode(),
                 plan.getName(),
                 startsAt,
-                current == null ? null : current.getEndsAt(),
+                current.map(Subscription::getEndsAt).orElse(null),
                 plan.getFeatures().stream()
-                        .map(feature -> access(userId, feature, startsAt, now))
+                        .map(feature -> access(userId, feature, startsAt, now, unclaimed))
                         .toList());
     }
 
-    /** Null on the free plan. */
-    private Subscription current(UUID userId, Instant now) {
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Subscription> current(UUID userId) {
         return subscriptions
                 .findByUserIdAndStatus(userId, SubscriptionStatus.ACTIVE)
-                .filter(subscription -> subscription.isRunning(now))
-                .orElse(null);
+                .filter(subscription -> subscription.isRunning(Instant.now()));
     }
 
-    private FeatureAccess access(UUID userId, PlanFeature feature, Instant startsAt, Instant now) {
+    @Override
+    @Transactional(readOnly = true)
+    public Plan plan(Optional<Subscription> current) {
+        return current.map(Subscription::getPlan)
+                .orElseGet(() -> plans.findByCode(Plan.FREE).orElseThrow());
+    }
+
+    private FeatureAccess access(
+            UUID userId, PlanFeature feature, Instant startsAt, Instant now, boolean unclaimed) {
         var period = PlanPolicy.period(feature.getQuotaPeriod(), startsAt, now);
-        int used =
-                usages.findByUserIdAndFeatureCodeAndPeriodStart(
-                                userId, feature.getFeatureCode(), period.start())
-                        .map(FeatureUsage::getUsedCount)
-                        .orElse(0);
+        int used = usages.findUsed(userId, feature.getFeatureCode(), period.start()).orElse(0);
+        String status;
+        if (unclaimed) status = FeatureAccess.CLAIM_REQUIRED;
+        else if (used >= feature.getQuota()) status = FeatureAccess.EXHAUSTED;
+        else status = FeatureAccess.AVAILABLE;
         return new FeatureAccess(
-                feature.getFeatureCode(),
-                used < feature.getQuota() ? FeatureAccess.AVAILABLE : FeatureAccess.EXHAUSTED,
-                feature.getQuota(),
-                used,
-                period.end());
+                feature.getFeatureCode(), status, feature.getQuota(), used, period.end());
     }
 }

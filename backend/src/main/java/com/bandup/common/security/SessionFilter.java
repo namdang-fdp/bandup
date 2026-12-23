@@ -76,7 +76,7 @@ class SessionFilter extends OncePerRequestFilter {
             context.setAuthentication(
                     UsernamePasswordAuthenticationToken.authenticated(
                             session.user(),
-                            null,
+                            value,
                             session.user().permissions().stream()
                                     .map(SimpleGrantedAuthority::new)
                                     .toList()));

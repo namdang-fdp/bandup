@@ -103,4 +103,35 @@ class BetterAuthAdminTest {
         upstream.stop(0);
         assertThatThrownBy(() -> adapter.administer(LOCK)).isInstanceOf(RuntimeException.class);
     }
+
+    @Test
+    void readsTheHashOfTheLinkedGoogleAccount() {
+        upstream.createContext(
+                "/internal/google-account",
+                ex -> {
+                    received =
+                            ex.getRequestHeaders().getFirst("X-Auth-Service")
+                                    + " "
+                                    + ex.getRequestHeaders().getFirst("Cookie");
+                    byte[] body = answer.getBytes(StandardCharsets.UTF_8);
+                    ex.sendResponseHeaders(status, body.length);
+                    ex.getResponseBody().write(body);
+                    ex.close();
+                });
+        String hash = "0123456789abcdef".repeat(4);
+        answer = "{\"account\":\"" + hash + "\"}";
+        assertThat(adapter.googleAccount("value")).isEqualTo(hash);
+        assertThat(received).isEqualTo("service-key bandup.session_token=value");
+        answer = "{\"account\":null}";
+        assertThat(adapter.googleAccount("value")).isNull();
+        for (String unknown : new String[] {"{}", "null", "{\"account\":\"raw-id\"}"}) {
+            answer = unknown;
+            assertThatThrownBy(() -> adapter.googleAccount("value"))
+                    .as(unknown)
+                    .isInstanceOf(RuntimeException.class);
+        }
+        status = 401;
+        assertThatThrownBy(() -> adapter.googleAccount("value"))
+                .isInstanceOf(RuntimeException.class);
+    }
 }
