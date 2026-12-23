@@ -39,7 +39,7 @@ export function Markdown({
     return (
         <div
             className={cn(
-                '[&_th]:bg-muted grid min-w-0 gap-3 leading-relaxed break-words [&_blockquote]:border-l-4 [&_blockquote]:pl-4 [&_code]:font-mono [&_code]:text-[0.9em] [&_h1]:text-xl [&_h2]:text-lg [&_h3]:font-extrabold [&_h4]:font-extrabold [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_strong]:font-extrabold [&_table]:w-full [&_td]:border [&_td]:px-3 [&_td]:py-1.5 [&_th]:border [&_th]:px-3 [&_th]:py-1.5 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-6',
+                '[&_th]:bg-muted grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 leading-relaxed break-words [&_blockquote]:border-l-4 [&_blockquote]:pl-4 [&_code]:font-mono [&_code]:text-[0.9em] [&_h1]:text-xl [&_h2]:text-lg [&_h3]:font-extrabold [&_h4]:font-extrabold [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_pre]:overflow-x-auto [&_strong]:font-extrabold [&_table]:w-full [&_td]:border [&_td]:px-3 [&_td]:py-1.5 [&_th]:border [&_th]:px-3 [&_th]:py-1.5 [&_th]:text-left [&_ul]:list-disc [&_ul]:pl-6',
                 className,
             )}
         >
