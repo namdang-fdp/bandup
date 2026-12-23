@@ -158,7 +158,7 @@
         "NOT_FOUND": "Không tìm thấy nội dung này.",
         "AUTH_UNAVAILABLE": "Chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại sau.",
         "TEST_NOT_EDITABLE": "Đề này không còn ở trạng thái cho phép thao tác đó.",
-        "TEST_OUTDATED": "Đề gốc đã được thay bằng một phiên bản khác.",
+        "TEST_OUTDATED": "Đề gốc đã được thay bằng phiên bản khác hoặc đã bị gỡ.",
         "TOO_MANY_DRAFTS": "Bạn đang có 10 đề nháp hoặc chờ duyệt. Hoàn thành hoặc xoá bớt một đề rồi thử lại.",
         "SUBMISSION_OUTDATED": "Người đăng vừa gửi bản mới hơn. Hãy đọc lại đề trước khi xuất bản.",
         "OWN_TEST": "Đề của bạn cần người khác duyệt.",

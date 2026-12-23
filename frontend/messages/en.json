@@ -158,7 +158,7 @@
         "NOT_FOUND": "This content could not be found.",
         "AUTH_UNAVAILABLE": "Could not check your session. Please try again later.",
         "TEST_NOT_EDITABLE": "This test is no longer in a state that allows that change.",
-        "TEST_OUTDATED": "The original test was already replaced by another version.",
+        "TEST_OUTDATED": "The original test was already replaced or archived.",
         "TOO_MANY_DRAFTS": "You already have 10 drafts or tests in review. Finish or delete one, then try again.",
         "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before publishing.",
         "OWN_TEST": "Someone else must review and publish your test.",
