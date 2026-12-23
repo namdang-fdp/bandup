@@ -12,9 +12,12 @@ function Slider({
     min = 0,
     max = 100,
     thumbLabel,
+    thumbText,
     ...props
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
     thumbLabel?: string;
+    /** Read out instead of the bare number. */
+    thumbText?: string;
 }) {
     const _values = React.useMemo(
         () =>
@@ -57,6 +60,7 @@ function Slider({
                     data-slot="slider-thumb"
                     key={index}
                     aria-label={thumbLabel}
+                    aria-valuetext={thumbText}
                     className="border-primary ring-ring/50 block size-7 shrink-0 rounded-full border-4 bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
                 />
             ))}

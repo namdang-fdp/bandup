@@ -988,6 +988,17 @@
             "others": "Xem đề khác",
             "open": "Bạn đang làm dở đề này",
             "before": "Các lần làm trước"
+        },
+        "audio": {
+            "play": "Phát",
+            "pause": "Dừng",
+            "back": "Lùi 5 giây",
+            "seconds": "5 giây",
+            "position": "Vị trí đang nghe",
+            "at": "{minutes} phút {seconds} giây",
+            "speed": "Tốc độ",
+            "broken": "Không tải được audio.",
+            "retry": "Tải lại"
         }
     }
 }

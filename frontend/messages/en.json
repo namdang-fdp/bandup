@@ -988,6 +988,17 @@
             "others": "See other tests",
             "open": "You have this test open",
             "before": "Earlier attempts"
+        },
+        "audio": {
+            "play": "Play",
+            "pause": "Pause",
+            "back": "Back 5 seconds",
+            "seconds": "5 seconds",
+            "position": "Position",
+            "at": "{minutes} minutes {seconds} seconds",
+            "speed": "Speed",
+            "broken": "The audio did not load.",
+            "retry": "Load again"
         }
     }
 }

@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import { useRef } from 'react';
 import type { components } from '@/lib/api/schema';
+import { useRenewedMedia } from './use-renewed-media';
 
 /** Plays or shows one file. Its link stops working after an hour, then `renew` gets another. */
 export function MediaPlayer({
@@ -13,16 +13,10 @@ export function MediaPlayer({
     kind: components['schemas']['CreateUploadRequest']['kind'];
     url: string;
     label?: string;
-    renew: () => void;
+    renew: () => unknown;
 }) {
     const t = useTranslations('content.media');
-    const renewed = useRef(0);
-    function onError() {
-        // A file that is really broken fails again right away.
-        if (Date.now() - renewed.current < 60_000) return;
-        renewed.current = Date.now();
-        renew();
-    }
+    const { onError } = useRenewedMedia(url, renew);
     return kind === 'AUDIO' ? (
         <audio
             controls
