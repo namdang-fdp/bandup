@@ -6,6 +6,7 @@ import { SHADE, stepPlayer, type Offer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
 import type { PlaceName } from '../engine/walk';
+import { Disc } from './disc';
 
 type PlayerProps = {
     town: TownState;
@@ -115,15 +116,7 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
                     ))}
                 </group>
             </group>
-            <mesh ref={shadow} rotation-x={-Math.PI / 2} layers={1}>
-                <circleGeometry args={[0.27, 20]} />
-                <meshBasicMaterial
-                    color="#4a3a72"
-                    transparent
-                    opacity={0.42}
-                    depthWrite={false}
-                />
-            </mesh>
+            <Disc ref={shadow} />
         </>
     );
 }

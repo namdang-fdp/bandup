@@ -86,6 +86,17 @@ it('reaches every seat, door and standing spot', () => {
     });
 });
 
+it('has Maggie in front of her awning, and you walk round her', () => {
+    const { x, z } = alley.uses.find(
+        (use) => use.kind === 'stand' && use.name === 'maggie',
+    )!;
+    // The awning reaches 1.1 m from the wall at 2.8.
+    expect(x).toBeLessThan(1.7);
+    expect(collide(alley, x, z)).not.toEqual([x, z]);
+    // The other side of the lane stays wide enough for two.
+    expect(collide(alley, x - 0.9, z)).toEqual([x - 0.9, z]);
+});
+
 it('takes about half a minute to walk to the well', () => {
     const player = createPlayer(alley);
     const forward = { x: 0, z: -1, run: false, jump: false, use: false };

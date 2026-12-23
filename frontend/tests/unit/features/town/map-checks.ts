@@ -147,7 +147,10 @@ export function countReached(place: Place, spots: readonly Spot[]) {
         const spot = spots.reduce((best, next) =>
             away(use, next) < away(use, best) ? next : best,
         );
-        expect(away(use, spot)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
+        // Maggie is there herself.
+        const taken = use.kind === 'stand' && use.name === 'maggie';
+        const reach = use.kind === 'seat' || taken ? 0.6 : 0.3;
+        expect(away(use, spot)).toBeLessThan(reach);
         // Standing there, that is the one you are offered.
         expect(nearby(place, ...spot)).toBe(
             use.kind === 'seat' || use.kind === 'door' ? use : undefined,

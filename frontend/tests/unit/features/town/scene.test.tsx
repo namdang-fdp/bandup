@@ -15,6 +15,7 @@ import {
     type Scene,
 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Maggie } from '@/features/town/components/neighbours';
 import { Alley, Cafe } from '@/features/town/components/places';
 import { Scene as Page } from '@/features/town/components/scene';
 import { Sky } from '@/features/town/components/sky';
@@ -179,6 +180,52 @@ describe('the light', () => {
         frame();
         expect(gl.shadowMap.needsUpdate).toBe(false);
         expect(sun.target.position).toMatchObject({ x, z });
+        await close();
+    });
+});
+
+describe('Maggie', () => {
+    const { x, z, face } = alley.uses.find(
+        (use) => use.kind === 'stand' && use.name === 'maggie',
+    )!;
+    async function meet() {
+        const town = newTown();
+        const show = await stage(<Maggie town={town} />);
+        const [maggie] = show.scene.children;
+        show.camera.position.set(0, 2, 5);
+        const wait = (seconds: number) => {
+            for (let i = 0; i < seconds * 60; i++) show.frame();
+        };
+        return { ...show, town, maggie, wait };
+    }
+
+    it('turns to you, and rests while you are indoors', async () => {
+        const { town, maggie, wait, close } = await meet();
+        wait(1);
+        expect(maggie.position).toMatchObject({ x, z });
+        expect(maggie.rotation.y).toBeCloseTo(face);
+        // Further down the lane, to her left
+        Object.assign(town.player, { x: 0, z: z - 3 });
+        wait(1);
+        const [left] = [maggie.rotation.y - face];
+        Object.assign(town.player, { x: 0, z: z + 3 });
+        wait(1);
+        const right = maggie.rotation.y - face;
+        expect(Math.abs(left)).toBeGreaterThan(0.3);
+        expect(Math.sign(left)).toBe(-Math.sign(right));
+        town.enter('cafe');
+        wait(2);
+        expect(maggie.rotation.y).toBeCloseTo(face);
+        await close();
+    });
+
+    it('is not drawn around the camera when you back into her', async () => {
+        const { camera, maggie, frame, close } = await meet();
+        frame();
+        expect(maggie.visible).toBe(true);
+        camera.position.set(x + 0.2, 1.2, z);
+        frame();
+        expect(maggie.visible).toBe(false);
         await close();
     });
 });
