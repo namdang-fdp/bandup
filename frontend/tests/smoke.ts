@@ -6,6 +6,7 @@ import { createServer, type AddressInfo } from 'node:net';
 import { dirname } from 'node:path';
 import en from '../messages/en.json';
 import vi from '../messages/vi.json';
+import { site } from '../src/config/site';
 
 const root = dirname(import.meta.dirname);
 
@@ -52,13 +53,26 @@ const checks: Check[] = [
     {
         path: '/',
         status: 200,
-        contains: ['BandUp', '<html lang="vi"', vi.landing.status],
+        contains: [
+            '<html lang="vi"',
+            vi.landing.status,
+            vi.landing.climb.lead,
+            `<title>${vi.landing.title}</title>`,
+            `<meta name="description" content="${vi.landing.description}"/>`,
+            `<meta property="og:image" content="${site.url}/landing/share.jpg"/>`,
+        ],
     },
     {
         path: '/',
         status: 200,
         locale: 'en',
-        contains: ['<html lang="en"', en.landing.status],
+        contains: [
+            '<html lang="en"',
+            en.landing.status,
+            en.landing.climb.lead,
+            `<title>${en.landing.title}</title>`,
+            `<meta name="description" content="${en.landing.description}"/>`,
+        ],
     },
     {
         path: '/',
