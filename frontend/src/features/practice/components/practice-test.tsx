@@ -25,8 +25,8 @@ import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { AttemptSummary, TestOverview } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts, useStart, useTest } from '../hooks/use-attempts';
-import { formatScore, rawScore } from '../utils/marks';
 import { scopeOf } from '../utils/scope';
+import { AttemptScores } from './attempt-scores';
 import { OpenAttempt } from './open-attempt';
 
 /** Choosing the parts of one test, and whether a clock runs. */
@@ -332,20 +332,7 @@ function Earlier({ attempts }: { attempts: AttemptSummary[] }) {
                                 </span>
                             </span>
                             <span className="shrink-0 text-right text-sm font-extrabold tabular-nums">
-                                {attempt.scores.length
-                                    ? attempt.scores.map((score) => (
-                                          <span
-                                              key={score.skill}
-                                              className="block"
-                                          >
-                                              {formatScore(score)
-                                                  ? `${formatScore(score)} ${t('estimate')}`
-                                                  : t('marks', {
-                                                        marks: rawScore(score),
-                                                    })}
-                                          </span>
-                                      ))
-                                    : t('notGraded')}
+                                <AttemptScores attempt={attempt} />
                             </span>
                         </Link>
                     </li>

@@ -22,13 +22,16 @@ export function Segments<Value extends string>({
             // Pressing the one that is on would turn it off.
             onValueChange={(next) => next && onChange(next as Value)}
             aria-label={label}
-            className={cn('bg-muted gap-1 rounded-full p-1', className)}
+            className={cn(
+                'bg-muted max-w-full [scrollbar-width:none] gap-1 overflow-x-auto rounded-full p-1',
+                className,
+            )}
         >
             {items.map(({ value, text }) => (
                 <ToggleGroupItem
                     key={value}
                     value={value}
-                    className="text-muted-foreground data-[state=on]:bg-card data-[state=on]:text-brand-text h-9 flex-auto rounded-full px-3 font-bold tabular-nums first:rounded-l-full last:rounded-r-full data-[state=on]:shadow-xs"
+                    className="text-muted-foreground data-[state=on]:bg-card data-[state=on]:text-brand-text h-9 flex-auto rounded-full px-3 font-bold tabular-nums first:rounded-l-full last:rounded-r-full data-[state=on]:shadow-xs max-sm:px-2"
                 >
                     {text}
                 </ToggleGroupItem>

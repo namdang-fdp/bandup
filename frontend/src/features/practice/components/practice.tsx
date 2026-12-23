@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { IconTile, kindLooks, skillLooks } from '@/components/exam/exam-labels';
-import { FormError } from '@/components/form-error';
 import {
     exams,
     known,
@@ -15,16 +14,15 @@ import {
 } from '@/components/list-filters';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import type { Skill } from '@/lib/exam/exam-structure';
-import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import type { TestSummary } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts, useTests } from '../hooks/use-attempts';
+import { ListState } from './list-state';
 import { OpenAttempt } from './open-attempt';
 
 const pageSize = 20;
@@ -73,7 +71,6 @@ function Unfinished() {
 function Tests() {
     const t = useTranslations('practice.list');
     const content = useTranslations('content');
-    const message = useErrorMessage();
     const goal = useAccount().profile.targetExam ?? undefined;
     const filters = useListFilters();
     const { params, title, page, filter } = filters;
@@ -89,7 +86,6 @@ function Tests() {
         page,
         size: pageSize,
     });
-    const tests = list.data?.data ?? [];
     const showAll = () => filters.clear(goal && { exam: 'ALL' });
     return (
         <Tabs
@@ -115,65 +111,57 @@ function Tests() {
                 <SearchBar filters={filters} exam={exam} defaultExam={goal} />
             </div>
             <TabsContent value={skill ?? 'ALL'} className="grid gap-4">
-                {list.error ? (
-                    <div className="grid justify-items-start gap-3">
-                        <FormError>{message(list.error)}</FormError>
-                        <Button
-                            variant="outline"
-                            onClick={() => void list.refetch()}
-                        >
-                            {content('retry')}
-                        </Button>
-                    </div>
-                ) : list.isPending ? (
-                    <Card aria-busy className="gap-5 px-6">
-                        {[0, 1, 2].map((row) => (
-                            <Skeleton key={row} className="h-12 rounded-2xl" />
-                        ))}
-                    </Card>
-                ) : tests.length ? (
-                    <Card
-                        aria-busy={list.isPlaceholderData}
-                        className="block px-2 py-2 transition-opacity aria-busy:opacity-60 md:px-3"
-                    >
-                        <ul className="divide-y">
-                            {tests.map((test) => (
-                                <Row key={test.id} test={test} skill={skill} />
-                            ))}
-                        </ul>
-                    </Card>
-                ) : title || skill || page ? (
-                    <Card className="items-center gap-4 px-6 py-12 text-center">
-                        <p className="text-lg font-bold">
-                            {content('list.noMatch')}
-                        </p>
-                        <Button variant="outline" onClick={showAll}>
-                            {content('list.clear')}
-                        </Button>
-                    </Card>
-                ) : exam ? (
-                    <Card className="items-center gap-4 px-6 py-12 text-center">
-                        <p className="text-lg font-bold">
-                            {t('noExam', { exam })}
-                        </p>
-                        <Button variant="outline" onClick={showAll}>
-                            {t('allExams')}
-                        </Button>
-                    </Card>
-                ) : (
-                    <Card className="enter items-center gap-4 px-6 py-14 text-center">
-                        <Image
-                            src="/bu-writing.svg"
-                            width={150}
-                            height={150}
-                            alt=""
-                        />
-                        <h2 className="text-2xl">{t('emptyTitle')}</h2>
-                        <p className="text-muted-foreground max-w-[52ch] text-pretty">
-                            {t('emptyText')}
-                        </p>
-                    </Card>
-                )}
+                <ListState query={list}>
+                    {({ data: tests }) =>
+                        tests.length ? (
+                            <Card
+                                aria-busy={list.isPlaceholderData}
+                                className="block px-2 py-2 transition-opacity aria-busy:opacity-60 md:px-3"
+                            >
+                                <ul className="divide-y">
+                                    {tests.map((test) => (
+                                        <Row
+                                            key={test.id}
+                                            test={test}
+                                            skill={skill}
+                                        />
+                                    ))}
+                                </ul>
+                            </Card>
+                        ) : title || skill || page ? (
+                            <Card className="items-center gap-4 px-6 py-12 text-center">
+                                <p className="text-lg font-bold">
+                                    {content('list.noMatch')}
+                                </p>
+                                <Button variant="outline" onClick={showAll}>
+                                    {content('list.clear')}
+                                </Button>
+                            </Card>
+                        ) : exam ? (
+                            <Card className="items-center gap-4 px-6 py-12 text-center">
+                                <p className="text-lg font-bold">
+                                    {t('noExam', { exam })}
+                                </p>
+                                <Button variant="outline" onClick={showAll}>
+                                    {t('allExams')}
+                                </Button>
+                            </Card>
+                        ) : (
+                            <Card className="enter items-center gap-4 px-6 py-14 text-center">
+                                <Image
+                                    src="/bu-writing.svg"
+                                    width={150}
+                                    height={150}
+                                    alt=""
+                                />
+                                <h2 className="text-2xl">{t('emptyTitle')}</h2>
+                                <p className="text-muted-foreground max-w-[52ch] text-pretty">
+                                    {t('emptyText')}
+                                </p>
+                            </Card>
+                        )
+                    }
+                </ListState>
                 <Pager
                     filters={filters}
                     total={list.data?.meta.total ?? 0}

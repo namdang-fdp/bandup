@@ -1117,6 +1117,22 @@
             "explanation": "Explanation",
             "language": "Language of the explanations",
             "transcript": "Transcript"
+        },
+        "notGradedSkill": "Writing not marked",
+        "history": {
+            "allSkills": "All skills",
+            "status": {
+                "IN_PROGRESS": "In progress",
+                "GRADED": "Marked",
+                "SUBMITTED": "Not marked",
+                "ABANDONED": "Given up"
+            },
+            "today": "Today",
+            "week": "This week",
+            "look": "Review",
+            "noMatch": "No attempts match these filters.",
+            "emptyTitle": "You have not taken a test yet",
+            "emptyText": "Pick a test and take all of it or just one part. Everything you take is kept here."
         }
     }
 }

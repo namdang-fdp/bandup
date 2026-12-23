@@ -1117,6 +1117,22 @@
             "explanation": "Lời giải",
             "language": "Ngôn ngữ lời giải",
             "transcript": "Transcript"
+        },
+        "notGradedSkill": "Bài Viết chưa chấm",
+        "history": {
+            "allSkills": "Mọi kỹ năng",
+            "status": {
+                "IN_PROGRESS": "Đang làm",
+                "GRADED": "Đã chấm",
+                "SUBMITTED": "Chưa chấm",
+                "ABANDONED": "Đã bỏ"
+            },
+            "today": "Hôm nay",
+            "week": "Tuần này",
+            "look": "Xem lại",
+            "noMatch": "Không có bài nào khớp bộ lọc.",
+            "emptyTitle": "Bạn chưa làm bài nào",
+            "emptyText": "Chọn một đề, làm cả đề hay chỉ một phần đều được. Bài nào bạn làm cũng nằm ở đây."
         }
     }
 }
