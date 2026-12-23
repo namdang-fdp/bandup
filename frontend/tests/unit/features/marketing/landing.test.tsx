@@ -81,7 +81,7 @@ it('offers an account to a visitor, and never asks a member to sign in again', (
     expect(visitor).toContain('href="/auth/login"');
     expect(visitor).not.toContain('href="/account"');
 
-    const member = page('vi', true);
+    const member = page('en', true);
     const [corner] = member.match(/<nav.*?<\/nav>/)!;
     expect(corner).toMatch(/href="\/account"[^>]*>Open Workspace</);
     expect(member).not.toContain('href="/auth/');
