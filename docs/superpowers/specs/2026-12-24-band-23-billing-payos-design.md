@@ -1,6 +1,6 @@
 # BAND-23 — Gói, hạn mức AI và thanh toán payOS
 
-**Chờ owner duyệt · 24/12/2026** · Kaneo BAND-23 · Kế hoạch triển khai viết sau khi chốt Q1–Q8
+**Chờ owner duyệt · 24/12/2026** · Kaneo BAND-23 · Kế hoạch triển khai viết sau khi duyệt
 
 BAND-22 đã xong. BAND-23 đang chặn BAND-24 (chấm AI và phiên nói).
 
@@ -10,25 +10,30 @@ Chấm Viết và giám khảo Nói bằng AI tốn tiền theo từng lần dù
 
 Sau BAND-23:
 
-- Mỗi tài khoản có gói rõ ràng. Gói PRO có số lượt AI mỗi tháng.
+- Mỗi tài khoản có gói rõ ràng. Ba gói trả tiền theo tháng, mỗi gói một hạn mức. Tài khoản thường có một ít lượt AI miễn phí.
 - BAND-24 có sẵn API nội bộ để giữ lượt trước khi gọi AI, rồi chốt hoặc trả lại lượt. Hai yêu cầu tranh lượt cuối thì chỉ một được.
-- Mua PRO bằng QR ngân hàng qua payOS. Đơn nằm trong Postgres. Webhook gửi lặp, gửi muộn hay bị giả đều không cấp sai gói.
+- Mua gói bằng QR ngân hàng qua payOS. Đơn nằm trong Postgres. Webhook gửi lặp, gửi muộn hay bị giả đều không cấp sai gói.
 - Admin cấp gói tay, gồm PRO trọn đời, và ghi nhận hoàn tiền.
 
-Owner đã chốt ngày 24/12/2026: làm luôn payOS trong task này. Quyết định này thay câu "không thu phí ở v2".
+## Owner đã chốt (24/12/2026)
 
-## Cần owner chốt
+- Làm luôn payOS trong task này, thay câu "không thu phí ở v2".
+- Ba gói theo tháng: **79.000đ, 99.000đ, 129.000đ**, mỗi gói một hạn mức riêng.
+- **Không bán trọn đời.** Chỉ admin bật cho một số tài khoản thử nghiệm, qua API.
+
+## Đề xuất, chờ duyệt
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| Q1 | Giá, thời hạn và số lượt? | **129.000đ/tháng** hoặc **1.290.000đ/năm** (trả 10 tháng dùng 12). Mỗi tháng 60 lượt chấm Viết, 12 buổi Nói. Người dùng hết lượt tốn khoảng 99.000đ/tháng, nên gói năm (107.500đ/tháng) lãi rất mỏng, chưa trừ phí payOS và các lần gọi lại. Cách tính ở [phần giá](#giá-và-số-lượt) |
-| Q2 | Tài khoản thường có lượt AI miễn phí không? | **Không**, đúng thiết kế v2 và màn ProLocked. Seed dev đang ghi 3 lượt Viết, sẽ bỏ. Muốn cho thử thì thêm một dòng dữ liệu, không sửa code |
-| Q3 | Mở bán khi nào? | **Khi BAND-24 chạy thật.** Hôm nay PRO chưa mở khoá được gì, bán ngay là thu tiền cho thứ chưa có. Code thanh toán vẫn làm và kiểm đủ, chỉ để gói ở trạng thái chưa bán |
-| Q4 | Hoàn tiền? | **Trong 7 ngày, nếu chưa dùng lượt AI nào từ lúc mua.** Không thấy API hoàn tiền trong tài liệu payOS, nên owner chuyển khoản tay rồi bấm ghi nhận. Hệ thống trừ lại đúng thời hạn của đơn đó |
-| Q5 | Có làm màn hình trong PR này không? | **Không, tách task mới.** Task này đã gồm API, webhook và đối soát. BAND-49 đang sửa sidebar và `use-account.ts`, làm cùng lúc sẽ đụng nhau. Tiền lệ: BAND-22 làm API, BAND-52 làm màn hình |
+| Q1 | Số lượt từng gói? | Theo bảng ở [phần gói](#gói-và-số-lượt), như đã trình khi bàn giá |
+| Q2 | Tài khoản thường có AI không? | **Có, ít:** 2 bài Viết mỗi tháng và một phần Nói 4 phút, một lần duy nhất. Phải liên kết Google. Có trần mỗi ngày cho cả hệ thống, tương đương khoảng 500.000đ/tháng |
+| Q3 | Mở bán khi nào? | **Khi BAND-24 chạy thật.** Hôm nay gói trả tiền chưa mở khoá được gì. Code thanh toán vẫn làm và kiểm đủ, chỉ để gói ở trạng thái chưa bán |
+| Q4 | Hoàn tiền? | **Trong 7 ngày, nếu chưa dùng lượt AI nào từ lúc mua.** Không thấy API hoàn tiền trong tài liệu payOS, nên owner chuyển khoản tay rồi ghi nhận qua API |
+| Q5 | Có làm màn hình trong PR này không? | **Không, tách task mới.** BAND-49 đang sửa sidebar và `use-account.ts`, làm cùng lúc sẽ đụng nhau. Tiền lệ: BAND-22 làm API, BAND-52 làm màn hình |
 | Q6 | Cho thử bằng tiền thật không? | **Cần owner đồng ý.** payOS không có môi trường thử. Đề xuất một đơn 5.000đ, owner quét bằng app ngân hàng của mình, tiền về tài khoản của owner. Đồng ý ở đây gồm cả mở một tunnel tạm tới máy dev và đăng ký URL đó trên kênh payOS thử |
 | Q7 | Tài khoản thường có cần một dòng `subscription` không? | **Không**, nhưng owner từng chọn cách rõ ràng ở BAND-19 (mỗi tài khoản có một dòng role `USER`), nên cần owner quyết. Đề xuất: `FREE` là dòng thật trong bảng `plan`, API luôn trả `FREE`, còn `subscription` chỉ có khi được cấp hoặc đã mua. Nếu muốn mỗi người một dòng: tạo ở lần gọi billing đầu tiên, thêm nguồn `DEFAULT`, và mỗi lần mua hoặc hết hạn phải thay dòng |
-| Q8 | Practice báo billing chốt lượt bằng cách nào? | **Gọi thẳng `commit` hoặc `release`.** `target.md` đang ghi "phát event để billing chốt", nhưng [BAND-11](2026-12-21-band-11-module-boundaries-api-design.md) quy định billing không phụ thuộc module nào, nên không nghe được event của practice. Mất đi: event có sổ gửi lại, còn gọi thẳng thì server sập đúng lúc có thể bỏ sót. Khi đó lượt được trả sau 48 giờ, tức là người học được lợi một lượt |
+| Q8 | Practice báo billing chốt lượt bằng cách nào? | **Practice nghe event của chính nó rồi gọi billing.** Billing không nghe event của practice được, vì practice đã gọi billing để giữ lượt, thêm chiều ngược lại là phụ thuộc vòng tròn. Chi tiết ở [phần giữ lượt](#giữ-chốt-và-trả-lượt) |
+| Q9 | Đổi gói giữa chừng? | **Lên gói có hiệu lực ngay**, ngày còn lại quy đổi theo giá. **Không xuống gói** khi gói cao hơn còn hạn |
 
 ## Hướng làm
 
@@ -47,39 +52,54 @@ Owner đã chốt ngày 24/12/2026: làm luôn payOS trong task này. Quyết đ
 | B. Chỉ cộng `feature_usage.used_count` | Không thêm bảng. Không biết lượt nào đã trừ cho yêu cầu nào, nên chạy lại là trừ hai lần |
 | C. Đếm lại số bài đã chấm | Billing phải đọc dữ liệu của practice, ngược chiều phụ thuộc |
 
-## Giá và số lượt
+## Gói và số lượt
 
 Chi phí ước tính cho một lần dùng, theo đơn giá đã ghi ở [BAND-39](2026-12-23-band-39-foundry-speech-design.md). Tôi giả định gói Azure Speech trả tiền (S0) và 26.000đ/USD:
 
-| | Giả định | USD |
-|---|---|---|
-| Chấm một bài Viết | 3.000 token vào, 2.500 token ra, dư ra cho gọi lại | 0,02 |
-| Một buổi Nói 12 phút | 6 phút nghe (0,10), 4.000 ký tự đọc (0,06), hội thoại (0,036), chấm (0,02) | 0,22 |
+| | Giả định | USD | VND |
+|---|---|---|---|
+| Chấm một bài Viết | 3.000 token vào, 2.500 token ra, dư ra cho gọi lại | 0,02 | 520 |
+| Một buổi Nói 12 phút | 6 phút nghe (0,10), 4.000 ký tự đọc (0,06), hội thoại (0,036), chấm (0,02) | 0,22 | 5.700 |
+| Một phần Nói 4 phút | Một phần ba buổi | 0,07 | 1.900 |
 
-| Gói | Giá | Viết / tháng | Nói / tháng | Chi phí nếu dùng hết, mỗi tháng |
-|---|---|---|---|---|
-| `FREE` | 0 | khoá | khoá | 0 |
-| `PRO_MONTH` | 129.000đ | 60 | 12 | 3,8 USD, khoảng 99.000đ |
-| `PRO_YEAR` | 1.290.000đ (107.500đ/tháng) | 60 | 12 | như trên |
-| `PRO_LIFETIME` | không bán, admin cấp | 100 | 40 | 10,8 USD, khoảng 280.000đ |
+| Mã gói | Giá mỗi tháng | Chấm Viết | Buổi Nói 12 phút | Chi phí nếu dùng hết | Còn lại |
+|---|---|---|---|---|---|
+| `FREE` | 0 | 2/tháng | một phần 4 phút, một lần | khoảng 1.000đ, tháng đầu 2.900đ | |
+| `PRO_LITE` | 79.000đ | 20/tháng | 5/tháng | 39.000đ | 40.000đ |
+| `PRO` | 99.000đ | 35/tháng | 7/tháng | 58.000đ | 41.000đ |
+| `PRO_MAX` | 129.000đ | 60/tháng | 10/tháng | 88.000đ | 41.000đ |
+| `PRO_LIFETIME` | không bán, admin bật | 100/tháng | 40/tháng | 281.000đ | |
 
-- **Hạn mức Nói đếm theo buổi, còn chi phí theo phút.** BAND-24 phải tự kết thúc buổi ở 12 phút, nếu không số lượt không giới hạn được chi phí.
+- Mã gói là tên trong code. Tên hiển thị chốt ở task màn hình.
+- "Còn lại" chưa trừ phí payOS, thuế, máy chủ, và chưa tính lượt AI sửa câu và bổ sung từ.
+- **AI sửa câu và bổ sung từ chưa có task nào làm**, nên chưa có dòng hạn mức. Mức đã bàn là 30 lượt/tháng cho `FREE` và 300 đến 500 lượt cho gói trả tiền. Chốt khi làm tính năng đó.
+- **Không gói nào vô hạn lượt.** Cột hạn mức không cho phép trống.
+- **Hạn mức Nói đếm theo buổi, còn chi phí theo phút.** BAND-24 phải tự kết thúc buổi ở 12 phút và phần thử ở 4 phút, nếu không số lượt không giới hạn được chi phí.
 - ADR-005 cho tối đa 6 lần gọi tốn tiền cho một yêu cầu. Bảng trên chưa tính trường hợp xấu đó.
-- Số thật chỉ biết khi BAND-24 chạy và sổ chi phí có dữ liệu. Vì Q3, còn kịp chỉnh giá và số lượt trước khi bán.
-- Không gói nào vô hạn lượt. Seed dev đang để PRO vô hạn lượt Viết, sẽ bỏ.
-- Không bán trọn đời: chi phí phát sinh mãi, tiền chỉ thu một lần. Bản cũ bán 2.600.000đ.
-- `PRO_LIFETIME` nhiều lượt hơn vì thiết kế v2 tính khoảng 150 buổi Nói đến tháng 3 cho hai người, tức 25 buổi mỗi người mỗi tháng.
-- Bản cũ có gói 3 tháng giá 395.000đ. DB chỉ có `MONTH`, `YEAR`, `LIFETIME`, và tôi không thêm.
+- `PRO_LIFETIME` nhiều lượt vì thiết kế v2 tính khoảng 150 buổi Nói đến tháng 3 cho hai người, tức 25 buổi mỗi người mỗi tháng.
+- Số thật chỉ biết khi BAND-24 chạy. Vì Q3, còn kịp chỉnh số lượt trước khi bán.
 
 > [!NOTE]
 > Trang chủ payOS ghi ưu đãi 1.000 giao dịch/năm miễn phí, áp dụng đến 31/12/2026. Tôi không tìm thấy phí sau đó. Owner xem trong my.payos.vn trước khi chốt giá.
+
+## Lượt AI miễn phí
+
+Free user vẫn dùng không giới hạn mọi thứ không gọi AI. Lượt AI thì có ba lớp chặn, vì không cách nào cấm hẳn một người tạo nhiều tài khoản:
+
+1. **Phải liên kết Google.** Hiện đăng ký chỉ cần xác minh email, nên email tạm hoặc `ten+1@gmail.com` đều tạo được tài khoản mới.
+2. **Mỗi tài khoản Google nhận một lần**, cho một tài khoản BandUp. Gỡ liên kết rồi gắn sang tài khoản khác cũng không nhận thêm được.
+3. **Trần mỗi ngày cho cả hệ thống:** 20 bài Viết và 3 phần Nói, khoảng 16.000đ/ngày. Hết thì báo quay lại hôm sau. Hai số này nằm trong cấu hình.
+
+Lớp 3 là lớp giữ tiền: dù hai lớp kia bị qua mặt, số tiền mất vẫn có trần. Đổi lại, vào ngày bị bào thì người dùng thật cũng hết suất.
+
+Người học bấm nhận lượt một lần. Backend hỏi auth qua một endpoint nội bộ mới, kèm cookie phiên. Auth trả mã băm của tài khoản Google đang liên kết, hoặc báo chưa liên kết. Billing lưu mã băm đó, không lưu email hay mã gốc. Gói trả tiền không cần bước này.
 
 ## Ai làm được gì
 
 | Việc | Học viên | Người duyệt | Admin |
 |---|---|---|---|
 | Xem gói đang bán, gói và lượt của mình | ✓ | ✓ | ✓ |
-| Mua gói, xem đơn **của mình** | ✓ | ✓ | ✓ |
+| Nhận lượt AI miễn phí, mua gói, xem đơn **của mình** | ✓ | ✓ | ✓ |
 | Dùng AI | theo gói | theo gói | theo gói |
 | Xem mọi đơn, cấp và thu gói, ghi nhận hoàn tiền | | | ✓ |
 
@@ -91,12 +111,22 @@ Chi phí ước tính cho một lần dùng, theo đơn giá đã ghi ở [BAND-
 
 - **Hết hạn tính lúc đọc.** Gói có `ends_at` đã qua thì coi như `FREE` ngay, không chờ job.
 - **payOS chỉ thu một lần.** Không tự gia hạn, không trừ tiền định kỳ.
-- **Mua khi còn hạn thì cộng dồn.** Thời hạn mới nối vào `ends_at` cũ, không mất ngày nào. Dòng gói trỏ tới đơn mới nhất, lịch sử nằm ở các đơn.
+- **Mua lại cùng gói khi còn hạn thì cộng dồn.** Thêm một tháng vào `ends_at` cũ. Dòng gói trỏ tới đơn mới nhất, lịch sử nằm ở các đơn.
 - **Mua khi đã hết hạn** thì dòng cũ thành `EXPIRED` và có dòng mới.
-- **Đang có `PRO_LIFETIME`** thì không mua được (`PLAN_NOT_NEEDED`). Nếu lỡ có đơn trả tiền sau khi được cấp trọn đời, đơn vẫn ghi `PAID`, gói trọn đời giữ nguyên, và admin hoàn tiền.
+- **Lên gói** thì có hiệu lực ngay: dòng cũ thành `CANCELLED`, dòng mới dài một tháng cộng phần còn lại đã quy đổi. Ví dụ còn 20 ngày gói 79.000đ thành khoảng 16 ngày gói 99.000đ (20 × 79 / 99). Tháng hạn mức bắt đầu lại, và mang theo một phần lượt đã dùng (xem dưới).
+- **Xuống gói** khi gói cao hơn còn hạn thì bị từ chối (`PLAN_DOWNGRADE`). Người học chờ hết hạn rồi mua.
+- **Tiền đã nhận thì luôn có giá trị.** Nếu một đơn gói thấp được trả sau khi đã lên gói cao, tiền đó đổi thành thời gian của gói cao theo cùng công thức.
+- **Đang có `PRO_LIFETIME`** thì không mua được (`PLAN_NOT_NEEDED`). Nếu lỡ có đơn trả tiền sau khi được bật trọn đời, đơn vẫn ghi `PAID`, gói trọn đời giữ nguyên, và admin hoàn tiền.
 - **Admin cấp gói** thay gói hiện tại: dòng cũ thành `CANCELLED`. Thu gói cũng vậy.
 
-**Tháng hạn mức tính từ ngày bắt đầu gói**, theo giờ Việt Nam, không theo tháng dương lịch. Tính theo tháng dương lịch thì người mua ngày 25 được hai lần hạn mức trong một tháng tiền. Lượt không dùng thì không cộng sang tháng sau.
+**Tháng hạn mức:**
+
+- Gói trả tiền và trọn đời tính từ lúc bắt đầu gói, theo giờ Việt Nam. Tính theo tháng dương lịch thì người mua ngày 25 được hai lần hạn mức trong một tháng tiền.
+- `FREE` không có ngày bắt đầu nên tính theo tháng dương lịch.
+- Phần Nói thử tính một lần, không làm mới.
+- Lượt không dùng thì không cộng sang tháng sau.
+
+**Lượt đã dùng khi lên gói** được mang sang theo tỉ lệ thời gian còn lại của tháng hạn mức, làm tròn lên. Người đã dùng 20 bài và lên gói ngay ngày đầu thì mang theo 20. Lên gói khi còn 3 trong 30 ngày thì mang theo 2. Không có luật này thì ai mua liền ba gói trong một ngày được ba hạn mức đầy, tốn khoảng 361.000đ trên 307.000đ đã thu. Có luật này thì cùng cách mua đó tốn nhiều nhất khoảng 264.000đ.
 
 ## Giữ, chốt và trả lượt
 
@@ -104,7 +134,7 @@ Chi phí ước tính cho một lần dùng, theo đơn giá đã ghi ở [BAND-
 
 | Hàm | Ý nghĩa |
 |---|---|
-| `access(userId, feature)` | Trả gói có mở tính năng không, tổng lượt, đã dùng, ngày làm mới. Dùng để hiển thị và để kiểm lại gói mỗi 60 giây trong phiên nói ([ADR-002](../../adr/002-session.md)) |
+| `access(userId, feature)` | Trả gói có mở tính năng không, còn thiếu bước nhận lượt miễn phí không, tổng lượt, đã dùng, ngày làm mới. Dùng để hiển thị và để kiểm lại gói mỗi 60 giây trong phiên nói ([ADR-002](../../adr/002-session.md)) |
 | `hold(requestId, userId, feature)` | Giữ một lượt. Gọi lại cùng mã thì không trừ thêm |
 | `commit(requestId)` | AI đã trả kết quả, lượt tính là đã dùng |
 | `release(requestId)` | AI hỏng hoặc bên gọi ghi thất bại, trả lại lượt |
@@ -127,9 +157,27 @@ stateDiagram-v2
 - Gói hết hạn sau khi giữ thì lượt đó vẫn dùng được.
 - Lượt treo quá 48 giờ được job mỗi giờ trả lại. Mốc này dài hơn chuỗi thử lại mặc định của JobRunr. BAND-24 chỉnh nếu cần.
 
-Thứ tự trong practice: `hold`, rồi ghi việc chờ trong transaction của mình (ghi thất bại thì `release`). Khi AI trả kết quả: lưu kết quả, commit xong mới gọi `commit`. Billing không nghe sự kiện của module nào.
+Thứ tự trong practice (BAND-24 làm):
 
-**Tạo dòng khi chưa có.** Dòng đếm, lượt giữ và sự kiện webhook đều có thể được hai request tạo cùng lúc. Cả ba dùng câu `insert ... on conflict do nothing` của HQL (Hibernate 7), nên vẫn là JPA, không phải native query. Repo chưa có chỗ nào dùng kiểu này, nên test đồng thời của bước 2 là chỗ kiểm chứng. Nếu không chạy được, tôi hỏi owner trước khi dùng native query.
+```mermaid
+sequenceDiagram
+    participant P as Practice
+    participant B as Billing
+    P->>B: hold, gọi thẳng
+    P->>P: Ghi việc chờ
+    P->>P: AI trả kết quả
+    P->>P: Lưu kết quả và phát event, cùng transaction
+    P->>P: Listener của practice nhận event
+    P->>B: commit hoặc release
+```
+
+- `hold` gọi thẳng vì phải biết ngay còn lượt hay không. Ghi việc chờ thất bại thì gọi `release`.
+- Server sập sau khi lưu kết quả thì event còn trong DB và được gửi lại, nên không mất lượt nào. `commit` gọi lặp vô hại.
+- Billing không biết practice tồn tại, nên không có phụ thuộc vòng tròn.
+
+Với `FREE`, `hold` còn kiểm đã nhận lượt miễn phí chưa và trừ vào trần ngày. Trả lượt không hoàn lại trần ngày, vì lần gọi hỏng vẫn có thể đã tốn tiền.
+
+**Tạo dòng khi chưa có.** Dòng đếm, trần ngày, lượt giữ và sự kiện webhook đều có thể được hai request tạo cùng lúc. Tất cả dùng câu `insert ... on conflict do nothing` của HQL (Hibernate 7), nên vẫn là JPA, không phải native query. Repo chưa có chỗ nào dùng kiểu này, nên test đồng thời của bước 2 là chỗ kiểm chứng. Nếu không chạy được, tôi hỏi owner trước khi dùng native query.
 
 ## Thanh toán
 
@@ -138,7 +186,7 @@ sequenceDiagram
     participant N as Người học
     participant B as Backend
     participant P as payOS
-    N->>B: Mua PRO_MONTH
+    N->>B: Mua gói PRO
     B->>B: Lưu đơn PENDING
     B->>P: Tạo link, hạn 15 phút
     P-->>B: checkoutUrl
@@ -197,9 +245,9 @@ Tham số payOS gắn vào URL quay về không đáng tin. Màn hình quay về
 ### Hoàn tiền
 
 1. Người mua liên hệ. Owner xem đơn và số lượt đã dùng, rồi chuyển khoản tay.
-2. Admin ghi nhận: đơn `PAID` thành `REFUNDED`, `ends_at` lùi đúng một kỳ của đơn. Nếu vì vậy mà hết hạn thì gói thành `CANCELLED`.
+2. Admin ghi nhận: đơn `PAID` thành `REFUNDED`, `ends_at` lùi phần thời gian ứng với số tiền của đơn theo giá gói hiện tại. Đơn cùng gói là một tháng. Nếu vì vậy mà hết hạn thì gói thành `CANCELLED`.
 
-Hệ thống không tự kiểm điều kiện 7 ngày, để owner còn xử lý được ngoại lệ. Gói do admin cấp không bị ảnh hưởng.
+Hệ thống không tự kiểm điều kiện 7 ngày, để owner còn xử lý được ngoại lệ. Gói trọn đời không bị ảnh hưởng.
 
 ## API
 
@@ -207,6 +255,7 @@ Hệ thống không tự kiểm điều kiện 7 ngày, để owner còn xử l�
 |---|---|---|
 | `GET /plans` | Đã đăng nhập | Gói đang bán. Chưa mở bán thì rỗng |
 | `GET /me` | Đã đăng nhập | Gói của tôi, ngày hết hạn, từng tính năng: tổng lượt, đã dùng, ngày làm mới |
+| `POST /free-ai` | Đã đăng nhập | Nhận lượt AI miễn phí. Gọi lặp không đổi gì |
 | `POST /orders` | Đã đăng nhập | Gửi `planCode`, nhận `id`, `checkoutUrl`, `expiresAt` |
 | `GET /orders`, `GET /orders/{id}` | Chủ đơn | Đơn của tôi |
 | `POST /payos/webhook` | payOS | Như trên |
@@ -216,7 +265,7 @@ Hệ thống không tự kiểm điều kiện 7 ngày, để owner còn xử l�
 | `GET /orders` | Mọi đơn, mới nhất trước, lọc theo trạng thái |
 | `POST /orders/{id}/refund` | Ghi nhận đã hoàn tiền |
 | `GET /users/{userId}` | Gói và lượt của một người |
-| `PUT /users/{userId}/plan` | Cấp gói: `planCode`, và `endsAt` nếu không phải trọn đời |
+| `PUT /users/{userId}/plan` | Cấp gói. Bật trọn đời: `{"planCode": "PRO_LIFETIME"}`. Gói khác thì kèm `endsAt` |
 | `DELETE /users/{userId}/plan` | Thu gói, về `FREE` |
 
 Billing không gọi identity (hai module cùng tầng), nên cấp gói không kiểm `userId` có tồn tại. Màn hình admin luôn chọn từ danh sách người dùng.
@@ -225,6 +274,11 @@ Billing không gọi identity (hai module cùng tầng), nên cấp gói không 
 |---|---|---|
 | `PLAN_NOT_FOR_SALE` | 409 | Gói không tồn tại hoặc chưa mở bán |
 | `PLAN_NOT_NEEDED` | 409 | Đã có gói trọn đời |
+| `PLAN_DOWNGRADE` | 409 | Mua gói thấp hơn khi gói hiện tại còn hạn |
+| `GOOGLE_REQUIRED` | 409 | Nhận lượt miễn phí khi chưa liên kết Google |
+| `FREE_AI_TAKEN` | 409 | Tài khoản Google này đã nhận lượt ở nơi khác |
+| `FREE_AI_NOT_CLAIMED` | 403 | Free user dùng AI khi chưa nhận lượt |
+| `FREE_AI_SOLD_OUT` | 409 | Hết suất miễn phí của hôm nay |
 | `PAYMENT_UNAVAILABLE` | 503 | payOS lỗi hoặc server chưa có khoá |
 | `INVALID_SIGNATURE` | 400 | Webhook sai chữ ký |
 | `ORDER_NOT_PAID` | 409 | Hoàn tiền cho đơn chưa trả |
@@ -235,13 +289,17 @@ Billing không gọi identity (hai module cùng tầng), nên cấp gói không 
 
 Billing `V2`, không sửa V1:
 
-- Thêm bảng `feature_hold`: `request_id` duy nhất, `user_id`, `feature_code`, `period_start`, `status`, thời điểm. Có index cho lượt đang treo. Tổng số bảng thành 65.
+- Thêm bảng `feature_hold`: `request_id` duy nhất, `user_id`, `feature_code`, `period_start`, `status`, thời điểm. Có index cho lượt đang treo.
+- Thêm bảng `free_ai_claim` (người dùng, mã băm Google, cả hai duy nhất) và `free_ai_day` (ngày, tính năng, đã dùng). Tổng số bảng từ 64 thành 67.
+- `plan_feature`: `monthly_quota` đổi tên thành `quota` và không được trống, thêm `quota_period` là `MONTH` hoặc `ONCE`.
+- `feature_usage.period_start` đổi từ ngày sang thời điểm, để lên gói trong cùng ngày có dòng đếm riêng. Bảng này chưa có dữ liệu ở đâu.
+- Mã tính năng: `AI_WRITING_GRADING`, `AI_SPEAKING_LIVE` (buổi 12 phút), `AI_SPEAKING_TRIAL` (phần thử 4 phút).
 - `payment_order`: thêm trạng thái `REFUNDED` và cột `refunded_at`. Có index theo `user_id` và theo đơn `PENDING`.
-- Bốn gói và số lượt ở bảng giá. `is_active` nghĩa là **đang bán**: cả bốn đều `false` cho tới khi mở bán (Q3).
+- Năm gói và số lượt ở bảng trên. `is_active` nghĩa là **đang bán**: tất cả là `false` cho tới khi mở bán (Q3). `FREE` và `PRO_LIFETIME` không bao giờ bán: có `CHECK` buộc gói giá 0 không được mở bán.
 
 Identity `V4`: quyền `billing:manage` cho `ADMIN`.
 
-Seed dev bỏ hai gói cũ, thay bằng mở bán hai gói PRO. Checksum của seed đổi, nên DB từng chạy profile `dev` phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
+Seed dev bỏ hai gói cũ, thay bằng mở bán ba gói trả tiền. Checksum của seed đổi, nên DB từng chạy profile `dev` phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
 
 **Mở bán sau này** là một migration một dòng, làm cùng BAND-24 hoặc task màn hình.
 
@@ -265,6 +323,9 @@ Seed dev bỏ hai gói cũ, thay bằng mở bán hai gói PRO. Checksum của s
 | Kaneo: webhook lặp | Gửi 2 lần nối tiếp và 8 lần cùng lúc: một lần cấp, một thời hạn |
 | Kaneo: đảo thứ tự | Webhook đến sau `EXPIRED` và `CANCELLED`: vẫn cấp. Đến sau `REFUNDED`: không cấp. Webhook và đối soát chạy cùng lúc: một lần cấp |
 | Kaneo: tranh lượt cuối | Còn 1 lượt, 8 mã khác nhau cùng lúc: đúng một mã được. Chạy cả khi chưa có dòng đếm |
+| Lượt miễn phí | Chưa liên kết Google, một Google cho hai tài khoản (cả khi gọi cùng lúc), gỡ rồi gắn lại, hết trần ngày với 8 yêu cầu cùng lúc, phần Nói thử không làm mới sang tháng sau |
+| Đổi gói | Lên gói quy đổi đúng ngày và mang đúng số lượt đã dùng, mua liền ba gói trong một ngày, xuống gói bị chặn, đơn gói thấp trả muộn, hoàn tiền sau khi lên gói |
+| Trọn đời | Không có trong danh sách bán, đặt đơn bị từ chối, DB từ chối mở bán, chỉ admin bật và tắt được |
 | Giữ lượt an toàn khi chạy lại | Cùng một mã 8 lần cùng lúc: trừ một lượt. `release` hai lần trả một lượt. Lượt treo 48 giờ được trả |
 | Đúng số tiền | Thiếu, thừa, sai tiền tệ, mã khác `00`: không cấp, sự kiện còn đó |
 | Chỉ webhook được mở | Đường dẫn khác, phương thức khác, thêm `/` cuối: vẫn 401 hoặc 403 |
@@ -278,7 +339,7 @@ Chạy `mvnw verify`, OpenAPI, type cho frontend, Bruno cho từng route và Git
 ## Tài liệu sửa cùng PR
 
 - Thiết kế v2: dòng "Không thu phí ở v2", mục "Gói Pro" (còn ghi `PREMIUM`, `isLifeTime`) và "nạp tiền (VNPay có sẵn)".
-- `target.md`: cách chốt lượt theo Q8.
+- `target.md`: ghi rõ listener nằm trong practice và gọi billing (Q8).
 - `database.md`, `db/billing.sql`: bảng và cột mới.
 - `audit/frontend.md`, `audit/backend.md`: giữ nguyên, vì là ghi chép tại thời điểm audit.
 
@@ -286,27 +347,29 @@ Chạy `mvnw verify`, OpenAPI, type cho frontend, Bruno cho từng route và Git
 
 - Màn hình (Q5). Task mới cần: gói của tôi, trang quay về sau thanh toán, bảng gói, cấp gói và hoàn tiền trong AdminUsers, chữ mới cho ProLocked (đang ghi "chưa mở nạp tiền").
 - Gọi AI thật và chặn trong practice (BAND-24).
-- Mã giảm giá, tự gia hạn, email nhắc hết hạn, hoá đơn, đổi số lượt bằng giao diện, nút huỷ đơn.
+- Gói 3 tháng và gói năm, mã giảm giá, tự gia hạn, email nhắc hết hạn, hoá đơn, đổi số lượt bằng giao diện, nút huỷ đơn.
 - Mục "biến ý thành câu", bổ sung từ và sinh đề: thêm mã tính năng khi có task gọi AI cho chúng.
 
 ## Thứ tự làm
 
-1. Migration, bốn gói, đọc gói hiện tại và số lượt.
+1. Migration, năm gói, đọc gói hiện tại và số lượt.
 2. `BillingApi`: giữ, chốt, trả lượt, job lượt treo.
-3. Cấp và thu gói của admin, quyền `billing:manage`.
-4. Adapter payOS và chữ ký.
-5. Tạo đơn, webhook, mở đúng một đường dẫn, đối soát.
-6. Hoàn tiền, danh sách đơn.
-7. Cấu hình, tài liệu, Bruno, OpenAPI. Sau đó thử tiền thật nếu Q6 được duyệt.
+3. Lượt AI miễn phí: endpoint nội bộ ở auth, nhận lượt, trần ngày.
+4. Cấp và thu gói của admin, quyền `billing:manage`.
+5. Adapter payOS và chữ ký.
+6. Tạo đơn, đổi gói, webhook, mở đúng một đường dẫn, đối soát.
+7. Hoàn tiền, danh sách đơn.
+8. Cấu hình, tài liệu, Bruno, OpenAPI. Sau đó thử tiền thật nếu Q6 được duyệt.
 
-Bước 1–6 không cần khoá payOS.
+Bước 1–7 không cần khoá payOS.
 
 ## Rủi ro
 
 - **Giá dựa trên ước tính**, chưa có lần chấm thật nào. Xem lại trước khi mở bán.
 - **Giả định về tài khoản ngân hàng.** payOS ghi rằng với tài khoản liên kết VietQR Pro, chuyển sai số tiền sẽ bị ngân hàng từ chối hoặc hoàn lại. Loại tài khoản khác thì tiền có thể vào mà đơn không được xác nhận, admin phải xem log.
 - **Thuế và quy định bán hàng online** cho cá nhân: tôi chưa tra. Owner nên kiểm trước khi mở bán.
-- **BAND-51 (chính sách riêng tư)** cần thêm mục thanh toán qua payOS.
+- **BAND-51 (chính sách riêng tư)** cần thêm mục thanh toán qua payOS và mã băm tài khoản Google.
+- **Task lớn hơn bản đầu** vì có lượt miễn phí và đổi gói, và chạm cả service auth. Nếu PR quá dài, tách bước 3 thành PR riêng, nhưng phải xong trước khi BAND-24 bật AI thật.
 
 ## Nguồn
 
