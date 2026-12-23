@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/practice/api/attempts';
 import { AttemptHistory } from '@/features/practice/components/attempt-history';
 import { periodOf } from '@/features/practice/utils/periods';
@@ -29,6 +29,7 @@ beforeEach(() => {
     vi.resetAllMocks();
     show();
 });
+afterEach(() => void vi.unstubAllGlobals());
 
 it.each([
     // Thursday 24 December 2026, on the clock of this browser.
@@ -52,6 +53,9 @@ it('starts the week on Monday, also on a Sunday', () => {
 });
 
 it('groups attempts by when they started', async () => {
+    // Safari has it from 17.4 on only.
+    vi.stubGlobal('Map', class extends Map {});
+    Object.defineProperty(Map, 'groupBy', { value: undefined });
     show(
         summary({ id: 'a-1', startedAt: new Date().toISOString() }),
         summary({ id: 'a-2', startedAt: '2025-03-04T03:00:00Z' }),

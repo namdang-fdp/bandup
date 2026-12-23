@@ -128,9 +128,12 @@ function Periods({ attempts }: { attempts: AttemptSummary[] }) {
         });
         return name[0].toUpperCase() + name.slice(1);
     };
-    const periods = Map.groupBy(attempts, ({ startedAt }) =>
-        periodOf(startedAt),
-    );
+    // Not Map.groupBy: Safari has it from 17.4 on only.
+    const periods = new Map<string, AttemptSummary[]>();
+    for (const attempt of attempts) {
+        const period = periodOf(attempt.startedAt);
+        periods.set(period, [...(periods.get(period) ?? []), attempt]);
+    }
     return [...periods].map(([period, own]) => (
         <section key={period} className="grid gap-3">
             <h2 className="font-sans text-lg font-extrabold">
