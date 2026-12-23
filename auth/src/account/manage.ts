@@ -108,7 +108,11 @@ export function management(pool: Pool, c: Config, send: Send) {
           default:
             deny();
         }
-        messages.push({ email: u.email, event: action });
+        messages.push({
+          email: u.email,
+          event: action,
+          provider: input.provider,
+        });
         return { success: true };
       });
       for (const msg of messages) await notice(send, msg);

@@ -21,6 +21,10 @@ export type Send = (msg: {
   event: string;
   url?: string;
   locale?: string;
+  /** Which sign-in provider was added or removed. */
+  provider?: string;
+  /** User agent of the browser that caused it. */
+  agent?: string;
 }) => Promise<void>;
 export function createService(c: Config, pool: Pool, send: Send) {
   const hooks = emailHooks(pool, c, send);

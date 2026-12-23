@@ -188,6 +188,7 @@ export function gateway(
         )
           ? "en"
           : "vi",
+        agent: req.headers.get("user-agent")?.slice(0, 256),
         ip: req.headers.get("x-bandup-client-ip") || undefined,
       },
       async () => {

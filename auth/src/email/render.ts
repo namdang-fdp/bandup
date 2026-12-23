@@ -1,18 +1,74 @@
 import { render } from "@react-email/render";
 import { createElement } from "react";
+import type { Send } from "../auth";
+import { deviceName } from "./device";
+import { Layout } from "./layout";
+import type { Template, Text } from "./template";
 import { confirmEmailChange } from "./templates/confirm-email";
 import { resetPassword } from "./templates/reset-password";
 import { securityNotice } from "./templates/security-notice";
 import { verifyEmail } from "./templates/verify";
-const templates = [
-  verifyEmail,
-  confirmEmailChange,
-  resetPassword,
-  securityNotice,
-];
-export async function template(event: string, url?: string, locale = "vi") {
-  const { titles, Body } = templates.find((t) => event in t.titles)!;
-  const subject = "BandUp · " + titles[event][locale === "en" ? 1 : 0];
-  const html = await render(createElement(Body, { subject, url, locale }));
-  return { subject, html };
+export const templates: Template = {
+  ...verifyEmail,
+  ...confirmEmailChange,
+  ...resetPassword,
+  ...securityNotice,
+};
+const providers: Record<string, string> = {
+  google: "Google",
+  facebook: "Facebook",
+  github: "GitHub",
+};
+export async function template(
+  {
+    event,
+    url,
+    locale,
+    provider = "",
+    agent,
+  }: Omit<Parameters<Send>[0], "email">,
+  origin: string,
+) {
+  const content = templates[event];
+  if (!content) throw Error("Unknown email: " + event);
+  const en = locale === "en";
+  const say = (text: Text) =>
+    text[en ? 1 : 0].replace("{provider}", providers[provider] ?? provider);
+  const { action } = content;
+  const href = action?.path ? origin + action.path : url;
+  const details: [string, string][] = [];
+  if (content.details) {
+    const time = new Intl.DateTimeFormat(en ? "en-GB" : "vi-VN", {
+      dateStyle: "short",
+      timeStyle: "short",
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date());
+    details.push([
+      say(["Thời gian", "Time"]),
+      time + say([" (giờ Việt Nam)", " (Vietnam)"]),
+    ]);
+    const device = deviceName(agent);
+    if (device) details.push([say(["Thiết bị", "Device"]), device]);
+  }
+  const subject = say(content.title);
+  const element = createElement(Layout, {
+    locale: en ? "en" : "vi",
+    origin,
+    title: subject,
+    text: say(content.body),
+    button:
+      action && href ? { label: say(action.label), url: href } : undefined,
+    details,
+    note: say(content.note),
+    footer: say([
+      "BandUp gửi email này tự động, bạn không cần trả lời.",
+      "BandUp sent this email automatically. No reply is needed.",
+    ]),
+    mascot: content.mascot,
+  });
+  return {
+    subject,
+    html: await render(element),
+    text: await render(element, { plainText: true }),
+  };
 }
