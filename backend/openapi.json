@@ -1483,7 +1483,7 @@
         "tags" : [ "My tests" ]
       },
       "put" : {
-        "description" : "Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Replaces everything, so ids inside the test change. editVersion is the one you last read. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "replace",
         "parameters" : [ {
           "in" : "path",
@@ -1492,6 +1492,14 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "editVersion",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         } ],
         "requestBody" : {
@@ -1563,7 +1571,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE"
+            "description" : "TEST_NOT_EDITABLE. TEST_CHANGED: another save happened since editVersion"
           },
           "422" : {
             "content" : {
@@ -2724,6 +2732,11 @@
             "type" : [ "integer", "null" ],
             "format" : "int32"
           },
+          "editVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Send it back with the next save"
+          },
           "examCode" : {
             "type" : "string",
             "enum" : [ "IELTS", "VSTEP" ]
@@ -2768,7 +2781,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "derivedFromTestId", "description", "durationSeconds", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title" ]
+        "required" : [ "derivedFromTestId", "description", "durationSeconds", "editVersion", "examCode", "id", "kind", "problems", "publishedAt", "sections", "sourceRef", "sourceType", "status", "title" ]
       },
       "TestDraftSection" : {
         "type" : "object",

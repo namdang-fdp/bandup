@@ -20,8 +20,8 @@ public interface TestDraftService {
 
     TestDraftResponse create(UUID actorId, SaveTestRequest request);
 
-    /** Replaces the whole draft. The last save wins. */
-    TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request);
+    /** Replaces the whole draft, or throws TEST_CHANGED when {@code editVersion} is outdated. */
+    TestDraftResponse replace(UUID actorId, UUID testId, int editVersion, SaveTestRequest request);
 
     /** Deletes a draft for good, with the files no other version uses. */
     void delete(UUID actorId, UUID testId);

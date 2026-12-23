@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public enum CatalogError implements ErrorCode {
     TEST_NOT_EDITABLE(HttpStatus.CONFLICT, "The test is in the wrong state for this change"),
+    TEST_CHANGED(HttpStatus.CONFLICT, "The test was saved from somewhere else in the meantime"),
     TEST_OUTDATED(HttpStatus.CONFLICT, "The original test was already replaced or archived"),
     TOO_MANY_DRAFTS(HttpStatus.CONFLICT, "Finish or delete a test before starting another"),
     OWN_TEST(HttpStatus.CONFLICT, "Someone else must publish your test"),

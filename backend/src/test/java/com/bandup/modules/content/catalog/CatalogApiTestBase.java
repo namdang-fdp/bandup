@@ -107,8 +107,17 @@ public abstract class CatalogApiTestBase {
         return reply.data();
     }
 
+    /** Saves on top of the current version. */
     protected Reply put(String id, JsonNode request) {
-        return api.send("PUT", TESTS + "/" + id, "reviewer", request.toString());
+        return put(id, read(id).path("editVersion").asInt(0), request);
+    }
+
+    protected Reply put(String id, int editVersion, JsonNode request) {
+        return api.send("PUT", version(id, editVersion), "reviewer", request.toString());
+    }
+
+    protected static String version(String id, int editVersion) {
+        return TESTS + "/" + id + "?editVersion=" + editVersion;
     }
 
     protected JsonNode read(String id) {

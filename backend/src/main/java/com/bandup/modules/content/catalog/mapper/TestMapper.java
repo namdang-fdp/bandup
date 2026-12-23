@@ -90,6 +90,7 @@ public interface TestMapper {
     @Mapping(target = "derivedFromTestId", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "publishedAt", ignore = true)
+    @Mapping(target = "editVersion", ignore = true)
     @Mapping(target = "sections", ignore = true)
     void update(@MappingTarget ExamTest test, SaveTestRequest request);
 

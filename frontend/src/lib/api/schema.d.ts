@@ -306,7 +306,7 @@ export interface paths {
         get: operations["read_1"];
         /**
          * Replace a draft
-         * @description Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.
+         * @description Replaces everything, so ids inside the test change. editVersion is the one you last read. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["replace"];
         post?: never;
@@ -697,6 +697,11 @@ export interface components {
             description: string | null;
             /** Format: int32 */
             durationSeconds: number | null;
+            /**
+             * Format: int32
+             * @description Send it back with the next save
+             */
+            editVersion: number;
             /** @enum {string} */
             examCode: "IELTS" | "VSTEP";
             /** Format: uuid */
@@ -1986,7 +1991,9 @@ export interface operations {
     };
     replace: {
         parameters: {
-            query?: never;
+            query: {
+                editVersion: number;
+            };
             header?: never;
             path: {
                 testId: string;
@@ -2044,7 +2051,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE */
+            /** @description TEST_NOT_EDITABLE. TEST_CHANGED: another save happened since editVersion */
             409: {
                 headers: {
                     [name: string]: unknown;

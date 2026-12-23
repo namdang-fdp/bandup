@@ -92,7 +92,7 @@ class TestReviewTest extends CatalogApiTestBase {
         assertThat(last).isEqualTo(returned.data());
         assertThat(last.path("note").asString()).isEqualTo("Question 3 has two right answers.");
         var fixed = reading().put("title", "Fixed").toString();
-        assertThat(api.send("PUT", TESTS + "/" + id, "learner", fixed).status()).isEqualTo(200);
+        assertThat(api.send("PUT", version(id, 0), "learner", fixed).status()).isEqualTo(200);
         assertThat(submit(id, "learner").status()).isEqualTo(200);
         assertThat(listed(id)).isFalse();
         assertThat(publish(id, "reviewer2").status()).isEqualTo(200);
@@ -125,7 +125,7 @@ class TestReviewTest extends CatalogApiTestBase {
         String read = submission(id);
         assertThat(review(id, "request-changes", "reviewer2", NOTE).status()).isEqualTo(200);
         String changed = reading().put("title", "Not what you read").toString();
-        assertThat(api.send("PUT", TESTS + "/" + id, "learner", changed).status()).isEqualTo(200);
+        assertThat(api.send("PUT", version(id, 0), "learner", changed).status()).isEqualTo(200);
         assertThat(submit(id, "learner").status()).isEqualTo(200);
 
         var stale = review(id, "publish", "reviewer", approving(read));

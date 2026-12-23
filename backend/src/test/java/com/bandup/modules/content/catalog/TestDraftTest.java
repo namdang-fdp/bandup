@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bandup.ApiClient.Reply;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 
@@ -11,9 +12,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 class TestDraftTest extends CatalogApiTestBase {
@@ -72,6 +77,58 @@ class TestDraftTest extends CatalogApiTestBase {
         assertThat(stored.at("/sections/1/groups/0/questions/0/points").asInt()).isEqualTo(2);
         assertThat(count("section")).isEqualTo(2);
         assertThat(count("question")).isEqualTo(2);
+    }
+
+    @Test
+    void refusesAStaleSave() throws IOException {
+        var created = draft(reading());
+        String id = created.path("id").asString();
+        assertThat(created.path("editVersion").asInt(-1)).isZero();
+        var first = put(id, 0, reading().put("title", "First"));
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(first.data().path("editVersion").asInt()).isEqualTo(1);
+
+        var files = stored();
+        var stale = reading().put("title", "Stale");
+        attach(section(stale), "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "sound"));
+        var refused = put(id, 0, stale);
+        assertThat(refused.status()).isEqualTo(409);
+        assertThat(refused.error()).isEqualTo("TEST_CHANGED");
+        assertThat(read(id)).isEqualTo(first.data());
+        assertThat(stored()).isEqualTo(files);
+    }
+
+    @Test
+    void countsASaveThatOnlyChangesQuestions() {
+        String id = draft(reading()).path("id").asString();
+        var request = reading();
+        ((ObjectNode) question(request).path("prompt")).put("text", "Another question?");
+        put(id, 0, request);
+        assertThat(read(id).path("editVersion").asInt()).isEqualTo(1);
+        assertThat(put(id, 0, reading()).error()).isEqualTo("TEST_CHANGED");
+    }
+
+    @Test
+    void parallelSavesKeepOne() throws Exception {
+        String id = draft(reading()).path("id").asString();
+        Callable<Reply> save = () -> put(id, 0, reading());
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            List<Integer> statuses = new ArrayList<>();
+            for (var future : pool.invokeAll(List.of(save, save)))
+                statuses.add(future.get().status());
+            assertThat(statuses).containsExactlyInAnyOrder(200, 409);
+        }
+        assertThat(read(id).path("editVersion").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void requiresTheVersion() {
+        String id = draft(reading()).path("id").asString();
+        String body = reading().toString();
+        for (String query : List.of("", "?editVersion=", "?editVersion=x"))
+            assertThat(api.send("PUT", TESTS + "/" + id + query, "reviewer", body).status())
+                    .as(query)
+                    .isEqualTo(400);
     }
 
     @Test

@@ -152,17 +152,24 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public TestDraftResponse replace(UUID actorId, UUID testId, SaveTestRequest request) {
-        // Refuse before copying files; the check that counts runs again under the lock.
-        requireDraft(own(tests.findById(testId), actorId));
+    public TestDraftResponse replace(
+            UUID actorId, UUID testId, int editVersion, SaveTestRequest request) {
         // One at a time, or parallel saves would each copy up to 200 MB before one of them wins.
         return oneAtATime(
                 actorId,
-                () ->
-                        save(
-                                actorId,
-                                request,
-                                () -> requireDraft(own(tests.findLockedById(testId), actorId))));
+                () -> {
+                    // Refuse before copying files; the check that counts runs under the row lock.
+                    requireVersion(own(tests.findById(testId), actorId), editVersion);
+                    return save(
+                            actorId,
+                            request,
+                            () -> {
+                                var test = own(tests.findLockedById(testId), actorId);
+                                requireVersion(test, editVersion);
+                                test.setEditVersion(editVersion + 1);
+                                return test;
+                            });
+                });
     }
 
     @Override
@@ -325,6 +332,11 @@ public class TestDraftServiceImpl implements TestDraftService {
         if (test.getStatus() != TestStatus.DRAFT)
             throw new ApiException(CatalogError.TEST_NOT_EDITABLE, null);
         return test;
+    }
+
+    private static void requireVersion(ExamTest test, int editVersion) {
+        if (requireDraft(test).getEditVersion() != editVersion)
+            throw new ApiException(CatalogError.TEST_CHANGED, null);
     }
 
     private static Stream<SaveTestRequest.Media> media(SaveTestRequest request) {
