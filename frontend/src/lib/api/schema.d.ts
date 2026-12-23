@@ -15,7 +15,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -155,7 +155,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -215,7 +215,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List my attempts
+         * @description Newest first, open ones included. meta holds page, size, total.
+         */
+        get: operations["list_1"];
         put?: never;
         /**
          * Start an attempt
@@ -302,6 +306,46 @@ export interface paths {
         get: operations["paper"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attemptId}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the result of my attempt
+         * @description Scores are estimates. A new version of the test never changes them.
+         */
+        get: operations["result"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attemptId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit an attempt
+         * @description Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing stays ungraded. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["submit_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -535,7 +579,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -595,8 +639,20 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseAttemptResultResponse: {
+            data?: components["schemas"]["AttemptResultResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseImportTestResponse: {
             data?: components["schemas"]["ImportTestResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListAttemptSummaryResponse: {
+            data?: components["schemas"]["AttemptSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -700,6 +756,51 @@ export interface components {
             /** Format: uuid */
             testId: string;
         };
+        AttemptResultGroup: {
+            /** Format: uuid */
+            groupId: string;
+            questions: components["schemas"]["AttemptResultQuestion"][];
+            transcript: string | null;
+        };
+        AttemptResultQuestion: {
+            /** @description Option keys, or every accepted spelling */
+            answers: string[];
+            choices: string[];
+            /** @description Null when it is not graded */
+            correct: boolean | null;
+            explanationEn: string | null;
+            explanationVi: string | null;
+            maxPoints: number;
+            points: number | null;
+            /** Format: uuid */
+            questionId: string;
+            text: string | null;
+        };
+        AttemptResultResponse: {
+            /** Format: uuid */
+            attemptId: string;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            scores: components["schemas"]["ScoreResponse"][];
+            sections: components["schemas"]["AttemptResultSection"][];
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "SUBMITTED" | "GRADING" | "GRADED" | "ABANDONED";
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: uuid */
+            testId: string;
+            /** @description Skills nobody graded yet */
+            ungradedSkills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
+        };
+        AttemptResultSection: {
+            groups: components["schemas"]["AttemptResultGroup"][];
+            partCode: string;
+            /** Format: uuid */
+            sectionId: string;
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+            transcript: string | null;
+        };
         AttemptSection: {
             answers: components["schemas"]["SavedAnswer"][];
             partCode: string;
@@ -707,6 +808,28 @@ export interface components {
             sectionId: string;
             /** @enum {string} */
             skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+        };
+        AttemptSummaryResponse: {
+            /** Format: date-time */
+            deadlineAt: string | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            mode: "PRACTICE" | "MOCK_EXAM";
+            partCodes: string[];
+            /** @description One per graded skill; empty before submitting */
+            scores: components["schemas"]["ScoreResponse"][];
+            /** Format: date-time */
+            startedAt: string;
+            /** @enum {string} */
+            status: "IN_PROGRESS" | "SUBMITTED" | "GRADING" | "GRADED" | "ABANDONED";
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: uuid */
+            testId: string;
+            testTitle: string;
         };
         CreateUploadRequest: {
             /**
@@ -805,6 +928,28 @@ export interface components {
             /** Format: uuid */
             questionId: string;
             text: string | null;
+        };
+        ScoreResponse: {
+            /** @description True when no official formula exists */
+            estimate: boolean;
+            maxScore: number;
+            rawScore: number;
+            /** @enum {string|null} */
+            scale: "IELTS_BAND_9" | "VSTEP_10" | null;
+            /** @description Null unless every part of the skill was taken */
+            scaledScore: number | null;
+            /**
+             * @description Version of the formula
+             * @example VSTEP_V1
+             */
+            scoringPolicy: string;
+            /**
+             * Format: uuid
+             * @description The part, or null for the whole skill
+             */
+            sectionId: string | null;
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
         };
         SecurityActionRequest: {
             /** @enum {string} */
@@ -1139,7 +1284,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -1591,7 +1736,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -1847,6 +1992,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                status?: "IN_PROGRESS" | "SUBMITTED" | "GRADING" | "GRADED" | "ABANDONED";
+                testId?: string;
+                /** @description Attempts with at least one part of this skill */
+                skill?: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of attempts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAttemptSummaryResponse"];
+                };
+            };
+            /** @description Invalid filter, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAttemptSummaryResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAttemptSummaryResponse"];
                 };
             };
         };
@@ -2134,6 +2326,113 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAttemptPaperResponse"];
+                };
+            };
+        };
+    };
+    result: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scores, answers, explanations and transcripts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description ATTEMPT_NOT_SUBMITTED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+        };
+    };
+    submit_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Scores, answers, explanations and transcripts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
+                };
+            };
+            /** @description ATTEMPT_CLOSED: it was abandoned */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptResultResponse"];
                 };
             };
         };
@@ -2976,7 +3275,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";

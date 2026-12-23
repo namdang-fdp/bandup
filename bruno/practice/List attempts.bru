@@ -1,0 +1,15 @@
+meta {
+  name: List attempts
+  type: http
+  seq: 47
+}
+
+get {
+  url: http://localhost:3000/api/v1/attempts?status=GRADED&skill=READING&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Your own attempts, newest first. Every filter is optional.
+}

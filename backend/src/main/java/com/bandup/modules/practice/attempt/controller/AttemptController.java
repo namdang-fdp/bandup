@@ -2,11 +2,15 @@ package com.bandup.modules.practice.attempt.controller;
 
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
+import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.practice.attempt.dto.request.ListAttemptsRequest;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.attempt.dto.request.StartAttemptRequest;
 import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
 import com.bandup.modules.practice.attempt.service.AttemptService;
 
 import jakarta.validation.Valid;
@@ -15,10 +19,12 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -27,6 +33,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -76,6 +83,30 @@ public class AttemptController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody StartAttemptRequest request) {
         return ApiResponse.ok(attempts.start(actor.id(), request));
+    }
+
+    @GetMapping
+    @Operation(
+            summary = "List my attempts",
+            description = "Newest first, open ones included. meta holds page, size, total.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "One page of attempts"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Invalid filter, page or size"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session")
+    })
+    public ApiResponse<List<AttemptSummaryResponse>> list(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @Valid @ModelAttribute @ParameterObject ListAttemptsRequest request) {
+        var found = attempts.list(actor.id(), request);
+        return ApiResponse.ok(
+                found.getContent(),
+                new PageResponse(request.page(), request.size(), found.getTotalElements()));
     }
 
     @GetMapping("/{attemptId}")
@@ -151,6 +182,58 @@ public class AttemptController {
             @PathVariable UUID attemptId,
             @Valid @RequestBody SaveAnswersRequest request) {
         return ApiResponse.ok(attempts.save(actor.id(), attemptId, request));
+    }
+
+    @PostMapping("/{attemptId}/submit")
+    @Operation(
+            summary = "Submit an attempt",
+            description =
+                    "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing stays ungraded. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Scores, answers, explanations and transcripts"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown attempt, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "ATTEMPT_CLOSED: it was abandoned")
+    })
+    public ApiResponse<AttemptResultResponse> submit(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID attemptId) {
+        return ApiResponse.ok(attempts.submit(actor.id(), attemptId));
+    }
+
+    @GetMapping("/{attemptId}/result")
+    @Operation(
+            summary = "Read the result of my attempt",
+            description = "Scores are estimates. A new version of the test never changes them.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Scores, answers, explanations and transcripts"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown attempt, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "ATTEMPT_NOT_SUBMITTED")
+    })
+    public ApiResponse<AttemptResultResponse> result(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID attemptId) {
+        return ApiResponse.ok(attempts.result(actor.id(), attemptId));
     }
 
     @PostMapping("/{attemptId}/abandon")

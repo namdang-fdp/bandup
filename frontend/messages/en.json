@@ -167,6 +167,7 @@
         "SPEAKING_NOT_AVAILABLE": "Speaking cannot be practised yet. Choose other parts.",
         "ATTEMPT_CLOSED": "This attempt was already submitted or abandoned, so it cannot change.",
         "ATTEMPT_EXPIRED": "Time is up. You can still submit the answers saved so far.",
+        "ATTEMPT_NOT_SUBMITTED": "Submit the attempt before reading its result.",
         "TEST_INVALID": "This test does not match its exam's structure, so it cannot be published yet.",
         "STORAGE_UNAVAILABLE": "File storage is temporarily unavailable. Please try again later.",
         "INTERNAL_ERROR": "The system ran into a problem. Please try again later.",

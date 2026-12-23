@@ -36,7 +36,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -620,7 +620,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -953,6 +953,92 @@
       }
     },
     "/api/v1/attempts" : {
+      "get" : {
+        "description" : "Newest first, open ones included. meta holds page, size, total.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "testId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Attempts with at least one part of this skill",
+          "in" : "query",
+          "name" : "skill",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page of attempts"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          }
+        },
+        "summary" : "List my attempts",
+        "tags" : [ "Attempts" ]
+      },
       "post" : {
         "description" : "Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "start",
@@ -1295,6 +1381,134 @@
           }
         },
         "summary" : "Read the questions of my attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/result" : {
+      "get" : {
+        "description" : "Scores are estimates. A new version of the test never changes them.",
+        "operationId" : "result",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Scores, answers, explanations and transcripts"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_NOT_SUBMITTED"
+          }
+        },
+        "summary" : "Read the result of my attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/submit" : {
+      "post" : {
+        "description" : "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing stays ungraded. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "submit_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Scores, answers, explanations and transcripts"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_CLOSED: it was abandoned"
+          }
+        },
+        "summary" : "Submit an attempt",
         "tags" : [ "Attempts" ]
       }
     },
@@ -2307,7 +2521,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -2530,11 +2744,44 @@
           }
         }
       },
+      "ApiResponseAttemptResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptResultResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseImportTestResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/ImportTestResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListAttemptSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptSummaryResponse"
+            }
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -2793,6 +3040,139 @@
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "sections", "startedAt", "status", "submittedAt", "testId" ]
       },
+      "AttemptResultGroup" : {
+        "type" : "object",
+        "properties" : {
+          "groupId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptResultQuestion"
+            }
+          },
+          "transcript" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "groupId", "questions", "transcript" ]
+      },
+      "AttemptResultQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "description" : "Option keys, or every accepted spelling",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "correct" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "Null when it is not graded"
+          },
+          "explanationEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "explanationVi" : {
+            "type" : [ "string", "null" ]
+          },
+          "maxPoints" : {
+            "type" : "number"
+          },
+          "points" : {
+            "type" : [ "number", "null" ]
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "answers", "choices", "correct", "explanationEn", "explanationVi", "maxPoints", "points", "questionId", "text" ]
+      },
+      "AttemptResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "scores" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScoreResponse"
+            }
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptResultSection"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ungradedSkills" : {
+            "type" : "array",
+            "description" : "Skills nobody graded yet",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+            }
+          }
+        },
+        "required" : [ "attemptId", "examCode", "scores", "sections", "status", "submittedAt", "testId", "ungradedSkills" ]
+      },
+      "AttemptResultSection" : {
+        "type" : "object",
+        "properties" : {
+          "groups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptResultGroup"
+            }
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "transcript" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "groups", "partCode", "sectionId", "skill", "transcript" ]
+      },
       "AttemptSection" : {
         "type" : "object",
         "properties" : {
@@ -2815,6 +3195,60 @@
           }
         },
         "required" : [ "answers", "partCode", "sectionId", "skill" ]
+      },
+      "AttemptSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deadlineAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "PRACTICE", "MOCK_EXAM" ]
+          },
+          "partCodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "scores" : {
+            "type" : "array",
+            "description" : "One per graded skill; empty before submitting",
+            "items" : {
+              "$ref" : "#/components/schemas/ScoreResponse"
+            }
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+          },
+          "submittedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
       },
       "CreateUploadRequest" : {
         "type" : "object",
@@ -3070,6 +3504,44 @@
           }
         },
         "required" : [ "answeredAt", "choices", "markedForReview", "questionId", "text" ]
+      },
+      "ScoreResponse" : {
+        "type" : "object",
+        "properties" : {
+          "estimate" : {
+            "type" : "boolean",
+            "description" : "True when no official formula exists"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "rawScore" : {
+            "type" : "number"
+          },
+          "scale" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "IELTS_BAND_9", "VSTEP_10" ]
+          },
+          "scaledScore" : {
+            "type" : [ "number", "null" ],
+            "description" : "Null unless every part of the skill was taken"
+          },
+          "scoringPolicy" : {
+            "type" : "string",
+            "description" : "Version of the formula",
+            "example" : "VSTEP_V1"
+          },
+          "sectionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The part, or null for the whole skill"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        },
+        "required" : [ "estimate", "maxScore", "rawScore", "scale", "scaledScore", "scoringPolicy", "sectionId", "skill" ]
       },
       "SecurityActionRequest" : {
         "type" : "object",
