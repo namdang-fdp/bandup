@@ -19,6 +19,7 @@ from bandup_ai.ledger import (
     Price,
     Replay,
 )
+from bandup_ai.routes import CLOUDFLARE, FAST, FOUNDRY, GROQ, SMALL
 
 USER = uuid4()
 MINUTE = timedelta(minutes=1)
@@ -210,7 +211,7 @@ async def test_a_frozen_database_does_not_hang_the_caller(
 
 async def test_real_prices(ledger: Ledger) -> None:
     found = await ledger.prices(
-        ["foundry:gpt-5.4-mini", "azure-speech:stt", "azure-speech:tts-neural"]
+        [FOUNDRY, GROQ, CLOUDFLARE, "azure-speech:stt", "azure-speech:tts-neural"]
     )
     assert {
         target: (
@@ -221,11 +222,19 @@ async def test_real_prices(ledger: Ledger) -> None:
         )
         for target, price in found.items()
     } == {
-        "foundry:gpt-5.4-mini": ("TOKEN", Decimal("0.75"), Decimal("0.075"), Decimal("4.5")),
-        # The free F0 tier. Quantities are still recorded.
+        FOUNDRY: ("TOKEN", Decimal("0.75"), Decimal("0.075"), Decimal("4.5")),
+        # Free tiers. Quantities are still recorded.
+        GROQ: ("TOKEN", 0, None, 0),
+        CLOUDFLARE: ("TOKEN", 0, None, 0),
         "azure-speech:stt": ("SECOND", 0, None, 0),
         "azure-speech:tts-neural": ("CHARACTER", 0, None, 0),
     }
+
+
+async def test_shared_orders(ledger: Ledger) -> None:
+    assert list(FAST) == [GROQ, CLOUDFLARE, FOUNDRY]
+    assert list(SMALL) == [CLOUDFLARE, FOUNDRY]
+    assert await ledger.prices({*FAST, *SMALL})
 
 
 async def test_alert_is_recorded_once(ledger: Ledger) -> None:

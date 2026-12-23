@@ -14,6 +14,7 @@ from bandup_ai.api import ApiError
 from bandup_ai.ledger import Claim, Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase, actual, worst_case
 from bandup_ai.providers import (
+    Effort,
     FakeLlm,
     FakeSpeech,
     LlmReply,
@@ -47,7 +48,9 @@ async def grade(steps: Steps, essay: Essay) -> Mark:
 
 
 def use_case(attempt_timeout: float = 5, deadline: float = 10) -> UseCase[Essay, Mark]:
-    return UseCase("grading", deadline, {"grade": Route(TARGETS, attempt_timeout, 10)}, grade)
+    return UseCase(
+        "grading", deadline, {"grade": Route(dict.fromkeys(TARGETS, attempt_timeout), 10)}, grade
+    )
 
 
 GOOD = LlmReply("7", 100, 20)
@@ -335,6 +338,33 @@ async def test_a_scheduled_price_applies_without_a_restart(
             await db.execute(text("DELETE FROM ai_cost.price WHERE output_per_million = 200"))
 
 
+async def test_each_target_has_its_own_timeout(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, _ = await build(ledger, {"primary": [1.0, GOOD], "fallback": [0.2, GOOD]})
+    route = Route({"fake:primary": 0.05, "fake:fallback": 5}, 10)
+    answer = await run(runner, uuid4(), UseCase("grading", 10, {"grade": route}, grade))
+    assert answer["model"] == "fallback"
+    async with engine.connect() as db:
+        found = await db.execute(
+            text("SELECT status, error_code FROM ai_cost.attempt ORDER BY started_at")
+        )
+        assert [tuple(row) for row in found] == [("UNKNOWN", "TIMEOUT"), ("SUCCEEDED", None)]
+
+
+@pytest.mark.parametrize("effort", ["low", None])
+async def test_effort_reaches_the_provider(ledger: Ledger, effort: Effort | None) -> None:
+    seen = []
+
+    class Recorder:
+        async def complete(self, model: str, request: LlmRequest) -> LlmReply:
+            seen.append(request.effort)
+            return GOOD
+
+    route = Route({"fake:primary": 5}, 10, effort)
+    runner = OperationRunner(ledger, {"fake": Recorder()})
+    await run(runner, uuid4(), UseCase("grading", 10, {"grade": route}, grade))
+    assert seen == [effort]
+
+
 class Ratio(ApiModel):
     value: float
 
@@ -346,7 +376,7 @@ async def test_a_number_postgres_cannot_store_is_invalid(
         return await steps.llm("grade", "", "x", lambda reply: Ratio(value=float(reply)))
 
     runner, _ = await build(ledger, {"primary": [LlmReply("nan", 1, 1)], "fallback": [GOOD]})
-    case = UseCase("ratio", 5, {"grade": Route(TARGETS, 5, 10)}, measure)
+    case = UseCase("ratio", 5, {"grade": Route(dict.fromkeys(TARGETS, 5), 10)}, measure)
     answer = await runner.run(case, uuid4(), USER, Essay(text="x"))
     assert answer["result"] == {"value": 7.0}
     assert (await rows(engine))[0][0] == "INVALID_OUTPUT"
@@ -361,7 +391,7 @@ async def test_output_of_the_wrong_shape_falls_back(ledger: Ledger, engine: Asyn
     runner, _ = await build(
         ledger, {"primary": [LlmReply("{}", 1, 1)], "fallback": [LlmReply('{"score": 7}', 1, 1)]}
     )
-    case = UseCase("pick", 5, {"grade": Route(TARGETS, 5, 10)}, pick)
+    case = UseCase("pick", 5, {"grade": Route(dict.fromkeys(TARGETS, 5), 10)}, pick)
     assert (await runner.run(case, uuid4(), USER, Essay(text="x")))["model"] == "fallback"
     assert (await rows(engine))[0][0] == "INVALID_OUTPUT"
 
@@ -408,7 +438,9 @@ async def test_the_lease_outlives_the_deadline(ledger: Ledger, engine: AsyncEngi
         return await steps.llm("grade", "", "x", parse)
 
     runner, _ = await build(ledger, {"primary": [GOOD]})
-    await run(runner, uuid4(), UseCase("look", 7, {"grade": Route(TARGETS, 5, 10)}, look))
+    await run(
+        runner, uuid4(), UseCase("look", 7, {"grade": Route(dict.fromkeys(TARGETS, 5), 10)}, look)
+    )
 
 
 async def transcribe(
@@ -420,7 +452,7 @@ async def transcribe(
 
     speech = FakeSpeech({"stt": script})
     runner = OperationRunner(ledger, {}, {"fake": speech})
-    case = UseCase("listen", 5, {"listen": Route(("fake:stt",), timeout)}, listen)
+    case = UseCase("listen", 5, {"listen": Route({"fake:stt": timeout})}, listen)
     return await runner.run(case, uuid4(), USER, Essay(text="audio-hash")), speech
 
 
@@ -429,7 +461,7 @@ async def synthesize(ledger: Ledger, speech: SpeechText) -> dict[str, Any]:
         return Mark(score_total=len(await steps.synthesize("speak", speech)))
 
     runner = OperationRunner(ledger, {}, {"fake": FakeSpeech()})
-    case = UseCase("speak", 5, {"speak": Route(("fake:tts",), 5)}, speak)
+    case = UseCase("speak", 5, {"speak": Route({"fake:tts": 5})}, speak)
     return await runner.run(case, uuid4(), USER, Essay(text="x"))
 
 

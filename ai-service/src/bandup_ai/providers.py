@@ -6,6 +6,8 @@ from xml.sax.saxutils import escape
 
 import httpx2
 
+Effort = Literal["low", "medium", "high"]
+
 
 @dataclass(frozen=True)
 class LlmRequest:
@@ -13,6 +15,8 @@ class LlmRequest:
     user: str
     max_output_tokens: int
     schema: Mapping[str, Any] | None = None
+    # None leaves it to the model. Reasoning counts against max_output_tokens.
+    effort: Effort | None = None
 
 
 @dataclass(frozen=True)
