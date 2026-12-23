@@ -1,0 +1,25 @@
+meta {
+  name: Admin grant plan
+  type: http
+  seq: 61
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/billing/users/{{userId}}/plan
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"planCode":"PRO_LIFETIME"}
+}
+
+docs {
+  Needs billing:manage. Other plans also need endsAt.
+}

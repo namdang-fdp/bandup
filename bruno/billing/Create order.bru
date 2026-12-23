@@ -1,0 +1,25 @@
+meta {
+  name: Create order
+  type: http
+  seq: 54
+}
+
+post {
+  url: http://localhost:3000/api/v1/billing/orders
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"planCode":"PRO"}
+}
+
+docs {
+  Needs a session and a plan on sale. With real keys this makes a real payOS link; paying it moves real money.
+}
