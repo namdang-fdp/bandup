@@ -25,7 +25,7 @@ const shops: Record<
     banhMi: (w) => ({
         goods: [[w * -0.23, w * 0.43, 0, 0.91, 0.9]],
         uses: [{ kind: 'stand', name: 'coBa', x: -w * 0.36, z: 0.85, face: 0 }],
-        lights: [[0.02, 1, 1.1]],
+        lights: [[0.03, 1, 1.1]],
     }),
     books: (w) => ({
         goods: [[w * 0.02 - 0.39, w * 0.33 + 0.39, 0, 1.1, 0.6]],
@@ -35,7 +35,7 @@ const shops: Record<
         // On its own step, then on over the road
         lights: [
             [0.15, 0.5, 0.5],
-            [0.02, 1, 1.1],
+            [0.03, 1, 1.1],
         ],
     }),
     cafe: (w) => ({
@@ -47,7 +47,7 @@ const shops: Record<
     }),
     florist: (w) => ({
         goods: [[w * -0.4, w * 0.4, 0, 0.95, 0.9]],
-        lights: [[0.02, 1.2, 1.1]],
+        lights: [[0.03, 1.2, 1.1]],
     }),
 };
 
@@ -192,7 +192,7 @@ export function house({
             glow.add(new SphereGeometry(0.09, 10, 8), C.glassLit, {
                 pos: [lamp, 1.86, 0.18],
             });
-            shine(lamp, 0.02, 0.7, 1.1, 0.9);
+            shine(lamp, 0.03, 0.7, 1.1, 0.9);
         },
         boxes: [
             [-w / 2, w / 2, -d, 0, eaves + ROOF],

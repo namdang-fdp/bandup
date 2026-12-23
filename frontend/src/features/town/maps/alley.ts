@@ -68,27 +68,51 @@ const ground = (
     options: { w: x1 - x0, d: z1 - z0, ...look },
 });
 
-type WallLook = { h?: number; color?: string };
+type WallLook = Omit<Extract<Placed, { piece: 'wall' }>['options'], 'w'> & {
+    /** Which way its front looks. */
+    turn?: number;
+};
 const wallAlongX = (
     x0: number,
     x1: number,
     z: number,
-    look: WallLook = {},
+    { turn = 0, ...look }: WallLook = {},
 ): Placed => ({
     piece: 'wall',
     at: [(x0 + x1) / 2, z],
+    turn,
     options: { w: x1 - x0, ...look },
 });
 const wallAlongZ = (
     x: number,
     z0: number,
     z1: number,
-    look: WallLook = {},
+    { turn = 1, ...look }: WallLook = {},
 ): Placed => ({
     piece: 'wall',
     at: [x, (z0 + z1) / 2],
-    turn: 1,
+    turn,
     options: { w: z1 - z0, ...look },
+});
+
+/** A row of plants against the wall to the left or right. */
+const pots = (x: number, z: number, n: number, seed: number): Placed => ({
+    piece: 'pots',
+    at: [x, z],
+    turn: 1,
+    seed,
+    options: { n },
+});
+
+/** Bulbs from one spot to another. */
+const lights = (
+    [x0, z0]: readonly [number, number],
+    [x1, z1]: readonly [number, number],
+    h: number,
+): Placed => ({
+    piece: 'lights',
+    at: [x0, z0],
+    options: { to: [x1 - x0, z1 - z0], h },
 });
 
 export const alleyMap: readonly Placed[] = [
@@ -116,8 +140,8 @@ export const alleyMap: readonly Placed[] = [
         { w: 3.8, floors: 1, wall: C.clay, shop: 'banhMi', sides: [-1] },
         { w: 3.4, floors: 2, wall: C.blush, front: 'shutter', sides: [1] },
     ]),
-    wallAlongX(COVERED.x0, left - 2.4, COVERED.z1),
-    wallAlongZ(COVERED.x0, COVERED.z0, COVERED.z1),
+    wallAlongX(COVERED.x0, left - 2.4, COVERED.z1, { look: 'old', turn: 2 }),
+    wallAlongZ(COVERED.x0, COVERED.z0, COVERED.z1, { look: 'old' }),
     { piece: 'tarp', at: [left - 2.8, -9] },
     wallAlongX(CAFE.x0, COVERED.x0, COVERED.z0),
     {
@@ -181,8 +205,37 @@ export const alleyMap: readonly Placed[] = [
         options: { text: '24', w: 0.4, y: 2.2 },
     },
 
-    // Between the bookshop and the flowers, six squares to jump on
+    // On the way: something to stop at every five seconds
+    {
+        piece: 'menu',
+        at: [left + 1.05, -1.8],
+        turn: 0.25,
+        options: { text: 'bánh mì 20k' },
+    },
+    { piece: 'scooter', at: [right - 0.38, -1.8], turn: 1 },
+    pots(left + 0.25, -3.7, 3, 1),
+    pots(right - 0.25, -7.2, 4, 2),
+    pots(right - 0.25, -12.3, 2, 3),
+    {
+        piece: 'menu',
+        at: [right - 0.1, -17.8],
+        turn: 0.2,
+        options: { text: 'small talk' },
+    },
     { piece: 'hopscotch', at: [0, -19.4] },
+    { piece: 'lamp', at: [left, -20.4], turn: 1 },
+    pots(left + 0.25, -22.4, 3, 5),
+    pots(right - 0.25, -24.4, 3, 4),
+    // Overhead: from wall to wall, and from the pole at the bend to one outside
+    lights([left, -4.8], [right, -12.4], 3.95),
+    lights([right, -12.4], [left, -19.1], 3.95),
+    lights([left, -19.1], [right, -23.8], 3.95),
+    { piece: 'pole', at: [right, 4.4], options: { r: 0.15 } },
+    {
+        piece: 'wires',
+        at: [left + 0.3, -24],
+        options: { to: [WIDTH.first - 0.3, 28.4], h: 6.6, n: 3 },
+    },
 
     // The bend: flowers at the end of the view, then the back of the café
     {

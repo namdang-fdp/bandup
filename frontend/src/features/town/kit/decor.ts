@@ -86,7 +86,7 @@ export function lamp(): Part {
                 pos: [0, 3.25, 0.5],
             });
             glow.cyl(0.1, 0.1, 0.05, C.glassLit, 0, 3.12, 0.5);
-            createDraw(world, LOOK).shine(0, 0.02, 0.9, 1.6, 1.3);
+            createDraw(world, LOOK).shine(0, 0.03, 0.9, 1.6, 1.3);
         },
     };
 }

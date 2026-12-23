@@ -1,4 +1,4 @@
-import { Texture } from 'three';
+import { Texture, type BufferGeometry } from 'three';
 import { expect, it, vi } from 'vitest';
 import { Batch, createRandom } from '@/features/town/engine/batch';
 import { createMaterials } from '@/features/town/engine/materials';
@@ -132,6 +132,28 @@ it('puts light on the ground in front of a shop', () => {
     const { count, array } = pools.getAttribute('position');
     expect(count).toBeGreaterThan(0);
     expect(Array.from(array).every((y, i) => i % 3 !== 1 || y > 0)).toBe(true);
+});
+
+it('lays light over what is chalked on the road, or the two would flicker', () => {
+    const heights = (geometry: BufferGeometry) =>
+        Array.from(geometry.getAttribute('position').array).filter(
+            (_, i) => i % 3 === 1,
+        );
+    const [chalk] = zones({ piece: 'hopscotch', at: [0, 0] });
+    const top = Math.max(...chalk.signs.flatMap((s) => heights(s.geometry)));
+    const lit: Placed[] = [
+        { piece: 'lamp', at: [0, 0] },
+        { piece: 'house', at: [0, 0], options: { w: 4, floors: 0 } },
+        {
+            piece: 'house',
+            at: [0, 0],
+            options: { w: 4, floors: 0, shop: 'florist' },
+        },
+    ];
+    for (const piece of lit)
+        expect(
+            Math.min(...heights(zones(piece)[0].pools)) - top,
+        ).toBeGreaterThan(0.008);
 });
 
 it('puts the light out by day', () => {
