@@ -25,7 +25,7 @@ Khách mở `/` và hiểu ba điều: BandUp giúp ôn VSTEP, cách ôn là t�
   - **Ai cũng tạo tài khoản và dùng thử được.** Trang giữ nút đăng ký và cho Google tìm thấy.
   - **Điện thoại chạy 3D thật.** Đây là bản tạm: owner thử trên máy của mình rồi quyết giữ hay về ảnh tĩnh.
   - Chữ lật không đổi màu. Nút "Tạo tài khoản" trên menu màu hồng. Bỏ dòng "Câu ví dụ trên trang do BandUp soạn".
-  - Ô ngôn ngữ dạng cờ lấy nguyên từ nhánh BAND-36.
+  - Ô ngôn ngữ dạng cờ chép từ worktree BAND-36 lúc 11:59 ngày 23/12. Nhánh đó vẫn đang sửa, nên khi rebase thì lấy bản của BAND-36.
 
 ## Các phương án
 
@@ -260,7 +260,7 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 | Bố cục đã xem | Cả hai ngôn ngữ ở 360, 375, 1100, 1366 và 1440. Tiếng Việt ở 390, 820, 1920 và điện thoại xoay ngang. Tiếng Anh ở cửa sổ nhỏ 900x600 và cửa sổ dọc 1000x1200 |
 | Bàn phím | 15 điểm dừng, điểm nào cũng thấy được, có viền, không rơi vào nút ẩn |
 | Giảm chuyển động, tắt JavaScript, cửa sổ thấp | Trang cuộn thường, đủ chữ và ảnh |
-| Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 170/170, `test:smoke` 8/8 |
+| Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 171/171, `test:smoke` 8/8 |
 
 Khác với thiết kế ban đầu:
 
