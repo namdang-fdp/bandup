@@ -145,7 +145,7 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
                 ref={sun}
                 castShadow
                 shadow-mapSize={[4096, 4096]}
-                shadow-bias={-0.0004}
+                shadow-bias={-0.0001}
                 shadow-normalBias={0.03}
                 shadow-camera-left={-SHADOW}
                 shadow-camera-right={SHADOW}
