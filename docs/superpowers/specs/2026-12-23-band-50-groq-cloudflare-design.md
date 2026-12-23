@@ -1,6 +1,6 @@
 # BAND-50 — Thêm Groq và Cloudflare cho ai-service
 
-Trạng thái: **chờ owner duyệt** · 2026-12-23 · Task: BAND-50 · Phụ thuộc: BAND-39 (xong) · Nên xong trước khi phòng nói dùng AI thật
+Trạng thái: **owner đã duyệt** (2026-12-23) · 2026-12-23 · Task: BAND-50 · Phụ thuộc: BAND-39 (xong) · Nên xong trước khi phòng nói dùng AI thật
 
 ## Mục đích
 
@@ -106,7 +106,7 @@ Giá trị `AI_PROVIDER=azure` đổi thành **`real`**, vì nó giờ gửi d�
 
 Migration `003_groq_cloudflare.sql`, không sửa file cũ. Tên model ghi đúng tên của từng bên để không cần bảng ánh xạ.
 
-| Target | Miễn phí (đề xuất) | Trả tiền: vào / cache / ra, USD mỗi 1 triệu token |
+| Target | Miễn phí (đã chọn) | Trả tiền: vào / cache / ra, USD mỗi 1 triệu token |
 |---|---|---|
 | `groq:openai/gpt-oss-120b` | 0 | 0,33 / 0,17 / 0,71 |
 | `cloudflare:@cf/openai/gpt-oss-120b` | 0 | 0,35 / — / 0,75 |
@@ -129,10 +129,10 @@ Chữ của người học đi thêm qua hai công ty. Giọng nói vẫn chỉ 
 
 | | Theo tài liệu |
 |---|---|
-| Groq | Mặc định không lưu, trừ khi điều tra lỗi hoặc lạm dụng: tối đa 30 ngày, ở Mỹ. Tắt được bằng **Zero Data Retention** |
+| Groq | Mặc định không lưu, trừ khi điều tra lỗi hoặc lạm dụng: tối đa 30 ngày, ở Mỹ. Owner đã bật **Zero Data Retention** nên không lưu |
 | Cloudflare | Không lưu nội dung, không dùng để huấn luyện, trừ nghĩa vụ pháp lý và an toàn. Không bật log của AI Gateway |
 
-Frontend chưa có trang chính sách riêng tư. Đoạn đề xuất cho trang đó, dùng sau khi đã tắt lưu ở Groq:
+Frontend chưa có trang chính sách riêng tư. Đoạn đề xuất cho trang đó:
 
 > Khi bạn luyện nói với giám khảo AI hoặc dùng gợi ý từ vựng, phần chữ được gửi tới Groq, Cloudflare hoặc Microsoft Azure để tạo câu trả lời. Bản ghi âm chỉ gửi tới Microsoft Azure.
 
@@ -157,15 +157,14 @@ Lệnh kiểm tra thật tốn dưới 0,02 USD và dùng khoảng 8 trong 100 l
 - Chưa rõ Groq có tính tiền lỗi 400 `json_validate_failed` không. Sổ tính phí trần.
 - Tài liệu Groq không nói rõ có dùng dữ liệu để huấn luyện hay không ở trang đã đọc.
 
-## Cần owner quyết
+## Owner đã quyết (2026-12-23)
 
-- **Q1. Groq miễn phí hay trả tiền?** Đề xuất: **miễn phí lúc này**, ghi giá 0. Lên gói Developer khi phòng nói mở cho người học thật: thêm dòng giá trước, đổi gói sau, và đặt trần chi tiêu trên Groq.
-- **Q2. Tài khoản Cloudflare đang ở gói Workers Free hay Paid?** Xem ở dashboard. Đề xuất: **Free**, ghi giá 0. Hết 10.000 neuron thì Cloudflare từ chối và chuyển sang Foundry. Nếu là Paid thì ghi giá thật, sổ sẽ báo dư tối đa 0,11 USD/ngày vì không trừ phần miễn phí.
-- **Q3. Thiếu khoá thì sao?** Đề xuất: **từ chối chạy** ở chế độ `real`, giống BAND-39, để không âm thầm mất một bên. Khoá sai hoặc hết hạn thì service vẫn chạy và chuyển bên. Phương án khác: bỏ qua bên thiếu khoá, tiện hơn nhưng dễ không nhận ra.
-- **Q4. Đồng ý luật lỗi mới?** Đề xuất: **đồng ý**. Nó đổi bảng lỗi đã duyệt ở BAND-39, chỉ cho Groq và Cloudflare.
-- **Q5. Bật Zero Data Retention trên Groq.** Chỉ owner bật được, ở [Data Controls](https://console.groq.com/settings/data-controls). Đề xuất: **bật trước khi có bài của người học thật**.
-
-Q3 và Q4 cần trước khi code. Q1 và Q2 chỉ đổi dòng giá, cần trước khi merge.
+- **Q1. Groq:** gói miễn phí, ghi giá 0. Trước khi lên gói Developer phải thêm dòng giá, và đặt trần chi tiêu trên Groq.
+- **Q2. Cloudflare:** gói Workers Free, ghi giá 0. Hết 10.000 neuron thì Cloudflare từ chối và chuyển sang Foundry.
+- **Q3. Thiếu khoá:** từ chối chạy ở chế độ `real`. Khoá sai hoặc hết hạn thì service vẫn chạy và chuyển bên.
+- **Q4. Lỗi:** luôn chuyển sang bên kế, theo dây chuyền A → B → C. Chỉ bên cuối (Foundry) được kết luận yêu cầu sai.
+- **Q5. Zero Data Retention trên Groq:** owner đã bật.
+- `AI_PROVIDER=azure` đổi thành `real`.
 
 ## Nguồn
 

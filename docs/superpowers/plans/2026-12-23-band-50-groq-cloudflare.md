@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **Gate:** do not start before the owner approves the spec. Q3 and Q4 shape the code. Q1 and Q2 only change the amounts in Task 3. The plan assumes the proposed answers.
+> **Gate:** the owner approved the spec (2026-12-23). Inline execution.
 
 **Goal:** Features can call `gpt-oss-120b` on Groq and Cloudflare through the existing ledger, in a shared fallback order that ends at Foundry.
 
