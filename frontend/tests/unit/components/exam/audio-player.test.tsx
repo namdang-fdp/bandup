@@ -112,7 +112,13 @@ it('gets a new link when the old one stops working and plays on', async () => {
     await click(`${(1.25).toLocaleString('vi')}×`);
     await click(t.play);
     await playTo(72);
+    // Chrome stops the recording itself when its link is refused.
+    Object.defineProperty(players()[0], 'error', {
+        configurable: true,
+        value: { code: 2 },
+    });
     await fire('error');
+    await fire('pause');
     expect(renew).toHaveBeenCalledTimes(1);
     await render(player({ url: '/2.mp3' }));
     await load();

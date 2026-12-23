@@ -41,6 +41,7 @@ export function SubmitDialog({
     const t = useTranslations('practice.attempt');
     const start = useTranslations('practice.start');
     const picked = useRef<string>(undefined);
+    const opener = useRef<HTMLElement>(null);
     const all = sections.flatMap(questionsOf);
     const blank = all.filter(({ id }) => looks.get(id) === 'blank');
     const marked = all.filter(({ id }) => flagged.has(id));
@@ -63,9 +64,13 @@ export function SubmitDialog({
         >
             <AlertDialogContent
                 className="flex max-h-[85dvh] flex-col"
+                // Radix only knows the way back to a trigger, and this has none.
+                onOpenAutoFocus={() => {
+                    opener.current = document.activeElement as HTMLElement;
+                }}
                 onCloseAutoFocus={(event) => {
-                    if (!picked.current) return;
                     event.preventDefault();
+                    if (!picked.current) return opener.current?.focus();
                     onOpen(picked.current);
                     picked.current = undefined;
                 }}

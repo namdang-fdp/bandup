@@ -88,7 +88,10 @@ export function AudioPlayer({
                     playing = currentTarget;
                     setWanted(true);
                 }}
-                onPause={() => setWanted(false)}
+                onPause={({ currentTarget }) => {
+                    // Not the learner's doing: the link failed, and playing goes on with the next.
+                    if (!currentTarget.error) setWanted(false);
+                }}
                 onError={onError}
             />
             <Button

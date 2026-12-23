@@ -6,7 +6,7 @@ import { Attempt } from '@/features/practice/components/attempt';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { router } from '../../navigation';
-import { click, settle, setup, text, write } from '../../render';
+import { button, click, settle, setup, text, write } from '../../render';
 import { attempt, group, paper, question, saved, section } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
@@ -173,6 +173,15 @@ it('asks before it submits, and points to what is missing', async () => {
     expect(document.querySelector('#q-l-2, #q-r-2')).toBe(
         document.activeElement,
     );
+});
+
+it('gives the keyboard back to the button when submitting is called off', async () => {
+    await open();
+    button(t.submit)!.focus();
+    await click(t.submit);
+    await click(t.stay);
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(button(t.submit));
 });
 
 const confirm = async () => {
