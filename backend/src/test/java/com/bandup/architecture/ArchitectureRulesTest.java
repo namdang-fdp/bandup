@@ -38,7 +38,7 @@ class ArchitectureRulesTest {
                     3);
     private static final Map<String, Set<String>> SLICES =
             Map.of(
-                    "practice", Set.of("attempt", "scoring", "speaking", "mockexam"),
+                    "practice", Set.of("attempt", "scoring", "speaking", "mockexam", "dictation"),
                     "content", Set.of("catalog", "review", "importing", "generation", "topic"));
     static final Map<String, String> SUFFIX =
             Map.ofEntries(

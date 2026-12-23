@@ -17,7 +17,9 @@ public record SaveAnswersRequest(
     /** Postgres stores neither NUL nor half a surrogate pair. */
     private static final String TEXT = "[^\\x00\\p{Cs}]*";
 
-    @Schema(description = "Without choices and text the saved answer is cleared")
+    @Schema(
+            name = "AnswerItemRequest",
+            description = "Without choices and text the saved answer is cleared")
     public record AnswerItem(
             @NotNull UUID questionId,
             @Size(max = 12) @Schema(description = "Option keys of a picked answer")

@@ -17,6 +17,9 @@
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
   }, {
+    "description" : "Write down the listening audio of a published test. Never part of a score.",
+    "name" : "Dictation"
+  }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
   }, {
@@ -1562,6 +1565,238 @@
         "tags" : [ "Identity" ]
       }
     },
+    "/api/v1/dictations/{testId}" : {
+      "get" : {
+        "description" : "Listening audio that has a transcript, with my progress.",
+        "operationId" : "clips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "The clips; empty when nothing has a transcript"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "Unknown or unpublished test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          }
+        },
+        "summary" : "List the clips of a test",
+        "tags" : [ "Dictation" ]
+      }
+    },
+    "/api/v1/dictations/{testId}/clips/{clipId}" : {
+      "get" : {
+        "description" : "Audio and sentence lengths. A sentence shows its text once it was tried.",
+        "operationId" : "clip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "The clip"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "Unknown test or clip"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          }
+        },
+        "summary" : "Read a clip",
+        "tags" : [ "Dictation" ]
+      }
+    },
+    "/api/v1/dictations/{testId}/clips/{clipId}/sentences/{index}" : {
+      "post" : {
+        "description" : "Compares word by word, ignoring case and punctuation, and keeps the last try. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "check",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "First is 0",
+          "in" : "path",
+          "name" : "index",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DictationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "The sentence and the comparison"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Invalid body"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, clip or sentence"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          }
+        },
+        "summary" : "Check a sentence",
+        "tags" : [ "Dictation" ]
+      }
+    },
     "/api/v1/my/tests" : {
       "get" : {
         "description" : "Any status, newest first. meta holds page, size, total.",
@@ -2669,7 +2904,7 @@
   },
   "components" : {
     "schemas" : {
-      "AnswerItem" : {
+      "AnswerItemRequest" : {
         "type" : "object",
         "description" : "Without choices and text the saved answer is cleared",
         "properties" : {
@@ -2700,7 +2935,7 @@
             "pattern" : "[^\\x00\\p{Cs}]*"
           }
         },
-        "required" : [ "choices", "markedForReview", "questionId", "text" ]
+        "required" : [ "questionId" ]
       },
       "ApiError" : {
         "type" : "object",
@@ -2759,6 +2994,36 @@
           }
         }
       },
+      "ApiResponseDictationCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/DictationCheckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseDictationDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/DictationDetailResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseImportTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -2781,6 +3046,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AttemptSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListDictationClipResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DictationClipResponse"
             }
           },
           "error" : {
@@ -3267,6 +3550,142 @@
         },
         "required" : [ "contentType", "kind" ]
       },
+      "DictationCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "correctWords" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "index" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First is 0"
+          },
+          "sentence" : {
+            "type" : "string",
+            "description" : "What was said"
+          },
+          "totalWords" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typed" : {
+            "type" : "string"
+          },
+          "words" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DictationWord"
+            }
+          }
+        },
+        "required" : [ "correctWords", "index", "sentence", "totalWords", "typed", "words" ]
+      },
+      "DictationClipResponse" : {
+        "type" : "object",
+        "properties" : {
+          "correctWords" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Right words in the last try of those sentences"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "sentenceCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "totalWords" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "All words of those sentences"
+          },
+          "triedCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Sentences the learner tried"
+          }
+        },
+        "required" : [ "correctWords", "id", "partCode", "sentenceCount", "title", "totalWords", "triedCount" ]
+      },
+      "DictationDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "audioUrls" : {
+            "type" : "array",
+            "description" : "The whole clip. Signed; works for one hour",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "tried" : {
+            "type" : "array",
+            "description" : "The last try of each sentence tried; the others stay hidden",
+            "items" : {
+              "$ref" : "#/components/schemas/DictationCheckResponse"
+            }
+          },
+          "wordCounts" : {
+            "type" : "array",
+            "description" : "Words of every sentence, in order",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "audioUrls", "id", "partCode", "title", "tried", "wordCounts" ]
+      },
+      "DictationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "description" : "What the learner heard; empty to give up and see it",
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "DictationWord" : {
+        "type" : "object",
+        "properties" : {
+          "expected" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for an extra word"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CORRECT", "WRONG", "MISSING", "EXTRA" ]
+          },
+          "typed" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for a missing word"
+          }
+        },
+        "required" : [ "expected", "status", "typed" ]
+      },
       "ImportTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -3420,7 +3839,7 @@
           "answers" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/AnswerItem"
+              "$ref" : "#/components/schemas/AnswerItemRequest"
             },
             "maxItems" : 100,
             "minItems" : 0

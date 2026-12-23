@@ -19,21 +19,21 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 63 bảng
+## Tổng quan: 9 module, 64 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 6 | app_user, learner_profile, role, permission, role_permission, user_role |
 | billing | 6 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage |
 | content | 15 | test, section, question_group, question, media_asset, test_review, question_flag, import_job, import_file, generation_job, topic, topic_prompt, topic_idea, topic_expression, sentence_frame |
-| practice | 7 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session |
+| practice | 8 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, dictation_sentence |
 | vocabulary | 7 | deck, vocab_item, review_state, review_log, vocab_import, idea_exercise, missing_term |
 | analytics | 5 | attempt_event, question_signal, user_baseline, skill_progress, question_stat |
 | engagement | 5 | goal_setting, daily_activity, streak, reminder, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 6 | post, tag, post_tag, post_reaction, comment, friendship |
 
-Không tính trong 63 bảng:
+Không tính trong 64 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.

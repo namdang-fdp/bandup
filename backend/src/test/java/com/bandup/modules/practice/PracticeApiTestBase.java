@@ -22,8 +22,13 @@ public abstract class PracticeApiTestBase extends CatalogApiTestBase {
 
     @BeforeEach
     void clearPractice() {
-        for (String table : List.of("score_result", "answer", "attempt_section", "attempt"))
-            jdbc.update("DELETE FROM practice." + table);
+        for (String table :
+                List.of(
+                        "dictation_sentence",
+                        "score_result",
+                        "answer",
+                        "attempt_section",
+                        "attempt")) jdbc.update("DELETE FROM practice." + table);
     }
 
     protected static ObjectNode vstep(TestKind kind, Skill skill) {

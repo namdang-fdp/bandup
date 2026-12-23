@@ -372,6 +372,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dictations/{testId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the clips of a test
+         * @description Listening audio that has a transcript, with my progress.
+         */
+        get: operations["clips"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dictations/{testId}/clips/{clipId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a clip
+         * @description Audio and sentence lengths. A sentence shows its text once it was tried.
+         */
+        get: operations["clip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dictations/{testId}/clips/{clipId}/sentences/{index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a sentence
+         * @description Compares word by word, ignoring case and punctuation, and keeps the last try. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my/tests": {
         parameters: {
             query?: never;
@@ -613,14 +673,14 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /** @description Without choices and text the saved answer is cleared */
-        AnswerItem: {
+        AnswerItemRequest: {
             /** @description Option keys of a picked answer */
-            choices: string[];
-            markedForReview: boolean;
+            choices?: string[];
+            markedForReview?: boolean;
             /** Format: uuid */
             questionId: string;
             /** @description A typed or written answer */
-            text: string;
+            text?: string;
         };
         ApiError: {
             code?: string;
@@ -645,6 +705,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseDictationCheckResponse: {
+            data?: components["schemas"]["DictationCheckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseDictationDetailResponse: {
+            data?: components["schemas"]["DictationDetailResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseImportTestResponse: {
             data?: components["schemas"]["ImportTestResponse"];
             error?: components["schemas"]["ApiError"];
@@ -653,6 +725,12 @@ export interface components {
         };
         ApiResponseListAttemptSummaryResponse: {
             data?: components["schemas"]["AttemptSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListDictationClipResponse: {
+            data?: components["schemas"]["DictationClipResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -840,6 +918,68 @@ export interface components {
             /** @enum {string} */
             kind: "AUDIO" | "IMAGE";
         };
+        DictationCheckResponse: {
+            /** Format: int32 */
+            correctWords: number;
+            /**
+             * Format: int32
+             * @description First is 0
+             */
+            index: number;
+            /** @description What was said */
+            sentence: string;
+            /** Format: int32 */
+            totalWords: number;
+            typed: string;
+            words: components["schemas"]["DictationWord"][];
+        };
+        DictationClipResponse: {
+            /**
+             * Format: int32
+             * @description Right words in the last try of those sentences
+             */
+            correctWords: number;
+            /** Format: uuid */
+            id: string;
+            partCode: string;
+            /** Format: int32 */
+            sentenceCount: number;
+            title: string | null;
+            /**
+             * Format: int32
+             * @description All words of those sentences
+             */
+            totalWords: number;
+            /**
+             * Format: int32
+             * @description Sentences the learner tried
+             */
+            triedCount: number;
+        };
+        DictationDetailResponse: {
+            /** @description The whole clip. Signed; works for one hour */
+            audioUrls: string[];
+            /** Format: uuid */
+            id: string;
+            partCode: string;
+            title: string | null;
+            /** @description The last try of each sentence tried; the others stay hidden */
+            tried: components["schemas"]["DictationCheckResponse"][];
+            /** @description Words of every sentence, in order */
+            wordCounts: number[];
+        };
+        DictationRequest: {
+            /** @description What the learner heard; empty to give up and see it */
+            text: string;
+        };
+        DictationWord: {
+            /** @description Null for an extra word */
+            expected: string | null;
+            /** @enum {string} */
+            status: "CORRECT" | "WRONG" | "MISSING" | "EXTRA";
+            /** @description Null for a missing word */
+            typed: string | null;
+        };
         ImportTestResponse: {
             /** @description False when you imported the same content before */
             created: boolean;
@@ -901,7 +1041,7 @@ export interface components {
             note: string;
         };
         SaveAnswersRequest: {
-            answers: components["schemas"]["AnswerItem"][];
+            answers: components["schemas"]["AnswerItemRequest"][];
         };
         SaveTestRequest: {
             description?: string;
@@ -2480,6 +2620,179 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePrincipal"];
+                };
+            };
+        };
+    };
+    clips: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The clips; empty when nothing has a transcript */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
+                };
+            };
+            /** @description Unknown or unpublished test */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
+                };
+            };
+            /** @description TEST_NOT_OPEN: withdrawn or replaced */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
+                };
+            };
+        };
+    };
+    clip: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+                clipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The clip */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
+                };
+            };
+            /** @description Unknown test or clip */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
+                };
+            };
+            /** @description TEST_NOT_OPEN: withdrawn or replaced */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+                clipId: string;
+                /** @description First is 0 */
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DictationRequest"];
+            };
+        };
+        responses: {
+            /** @description The sentence and the comparison */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
+                };
+            };
+            /** @description Unknown test, clip or sentence */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
+                };
+            };
+            /** @description TEST_NOT_OPEN: withdrawn or replaced */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
                 };
             };
         };
