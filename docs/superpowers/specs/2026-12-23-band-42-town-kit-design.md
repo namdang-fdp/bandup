@@ -172,6 +172,8 @@ Ngày 2026-12-23 owner đi hết hẻm và chốt kích thước như bảng ở
 - **Đang chạy dọc đoạn 1 lúc chiều tà:** 4,0–4,2 ms khi đi vào, 5,2–5,5 ms khi đi ra, 60 fps. Đi tới đi lui sáu lượt không nặng dần.
 - **Khi máy bận** (một bản build khác chiếm 6 nhân CPU): lên 6,9–9,2 ms, 56–59 fps.
 - **Ra vào 18 lần:** bộ lắng nghe 157 trước và 157 sau, 18 âm thanh đều `closed`, 18 bộ vẽ đều `lost`.
+- **Mặt đất lem mực khi hạ camera sát đất:** owner thấy khi xem lần hai, có từ BAND-41. Bộ vẽ nét so độ sâu ở hai điểm không cách đều điểm giữa, nên đất phẳng trong 28 hàng điểm ảnh sát chân trời bị coi là có mép. Đã sửa. Shader không có test tự động, chỉ so ảnh trước và sau. Trang chủ (BAND-46) dùng chung bộ vẽ nét, đã xem lại và không thấy khác.
+- **Sau khi sửa camera và nét mực, gộp với main:** bản build thật vẫn 60 fps ở đầu hẻm, sau ngã ba và sân giếng (cửa sổ 1437x793, buổi trưa). Không đo lại thời gian GPU.
 - **Chưa kiểm được:** máy yếu, Firefox, Safari.
 
 ## Không làm ở đây
@@ -183,4 +185,3 @@ Trang trí (43). Trong quán, chuyển cảnh, bốn chỗ đứng sau quầy (4
 - Kéo dài một đoạn hẻm thì vùng bóng phải rộng theo và bóng thô thêm. Đoạn 1 dài thêm nửa mét đã cần phủ hơn 28 m.
 - Hẻm khối trơn nhẹ hơn hẻm đã trang trí, nên fps đo ở đây là mức tốt nhất, BAND-43 chỉ làm nặng thêm. BAND-41 đo cả hẻm của spike ở 7,1 ms mỗi khung, trần là 16,7 ms.
 - Merge xong, `/alley` trên VPS sẽ hiện hẻm chưa trang trí. Trang vẫn không có link và chặn công cụ tìm kiếm, như owner đã duyệt ở BAND-41.
-- BAND-36 và BAND-46 cũng có thể sửa `messages/`. Task merge sau phải gộp tay.
