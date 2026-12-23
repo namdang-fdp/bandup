@@ -69,7 +69,7 @@ flowchart TD
 
 | Azure trả | Attempt | Chi phí | Tiếp theo |
 |---|---|---|---|
-| Không kết nối được, 401, 403, 404, 429 | `FAILED` | 0 | Model kế |
+| Không kết nối được (LLM, đọc), 401, 403, 404, 429 | `FAILED` | 0 | Model kế |
 | 408, 5xx, mất kết nối, trả lời không đọc được | `UNKNOWN` | Phí trần | Model kế |
 | Quá thời gian | `UNKNOWN` | Phí trần | Model kế |
 | 400 vì bộ lọc nội dung, và 400/415 khác | `UNKNOWN` | Phí trần | Dừng, operation `FAILED` (`REJECTED`) |
@@ -146,13 +146,18 @@ Speech SDK 1.53.2 trên image `python:3.14-slim` mà Dockerfile đang dùng, v�
 - Với 429, 500, 503, **SDK tự nối lại, tổng 5 lần** trong khoảng 1 giây. Đây là bước bắt tay, chưa gửi audio, nên sổ vẫn tính một lần gọi.
 - Server treo thì lệnh dừng SDK mất **10 giây**. Adapter phải dừng ở luồng nền để không giữ request.
 
+Khi làm (2026-12-23) đã kiểm thêm:
+
+- Image thật kết nối TLS được tới Azure Speech vùng `southeastasia`, cả nghe và đọc. Dùng khoá giả nên Azure trả 401, không tốn phí.
+- **SDK tự giới hạn tốc độ gửi audio.** Với server giả ở máy: 20 giây audio mất 7 giây, 60 giây mất khoảng 40 giây. SDK có thuộc tính tắt giới hạn này nhưng không có tài liệu, nên không dùng. BAND-24 cần gửi audio ngay trong lúc nói nếu muốn trả lời nhanh.
+- Nếu đối tượng nhận giọng của SDK còn sống lúc Python thoát, process **không bao giờ tắt**. Adapter luôn huỷ nó ở luồng nền ngay sau mỗi lần gọi.
+
 ## Chưa kiểm được
 
 - Lỗi 400 có bị tính tiền không: bản trang hiện tại không còn đoạn đó.
-- Chưa gọi Azure thật lần nào. Kết nối TLS từ image, JSON schema với gpt-5.4 mini trên Azure và hình dạng usage chỉ kiểm được khi có khoá.
+- Chưa gọi Azure thật lần nào. JSON schema với gpt-5.4 mini trên Azure và hình dạng usage chỉ kiểm được khi có khoá.
 - Server WebSocket giả nói theo giao thức nội bộ của SDK, nên phải ghim đúng 1.53.2. Nâng SDK có thể phải sửa server giả.
 - Nếu đứt mạng giữa chừng, SDK có thể tự gửi lại một phần audio. Chưa rõ Azure có tính thêm không.
-- **Tốc độ nhận audio gửi trọn một lần.** Theo trí nhớ của tôi, SDK chỉ gửi nhanh khoảng gấp đôi thời gian thực. Tôi chưa tìm được tài liệu xác nhận. Nếu đúng, câu trả lời 3 phút phải chờ khoảng 1,5 phút, và BAND-24 sẽ cần gửi audio ngay trong lúc nói. Lệnh kiểm tra thật sẽ đo.
 - Hành vi khi hết hạn mức F0, và việc BandUp có tạo được thêm tài nguyên F0 cạnh RoleCue không.
 
 ## Rủi ro
