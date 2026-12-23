@@ -72,3 +72,5 @@ export function createWorld(seed: number, family: string) {
         }),
     };
 }
+
+export type World = ReturnType<typeof createWorld>;

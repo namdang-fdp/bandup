@@ -68,5 +68,7 @@ export const yardPlace: Place = {
         [1.3, 3.1, -1.05, -0.15, 0.8],
     ],
     circles: [[-8, 1, 0.22]],
+    floors: [],
+    uses: [],
     groundAt: (_, z) => (z < -3 ? 0.13 : 0),
 };

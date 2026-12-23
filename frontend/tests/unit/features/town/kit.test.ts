@@ -1,0 +1,169 @@
+import { Texture } from 'three';
+import { expect, it, vi } from 'vitest';
+import type { Placed } from '@/features/town/kit';
+import { toPlace, toZones } from '@/features/town/kit/assemble';
+
+// Node has no canvas to write on.
+vi.mock('@/features/town/engine/sign', () => ({
+    signTexture: () => new Texture(),
+}));
+
+const spawn = { x: 0, z: 0, face: 0, yaw: 0 };
+const place = (...list: Placed[]) => toPlace(list, spawn);
+const zones = (...list: Placed[]) => toZones(list, 'Sign');
+const points = (...list: Placed[]) =>
+    Array.from(zones(...list)[0].inked.getAttribute('position').array);
+
+/** x0, x1, z0, z1 around everything. */
+function around(xs: number[], zs: number[]) {
+    return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+}
+function drawn(piece: Placed) {
+    const all = points(piece);
+    return around(
+        all.filter((_, i) => i % 3 === 0),
+        all.filter((_, i) => i % 3 === 2),
+    );
+}
+function blocked(piece: Placed) {
+    const { boxes } = place(piece);
+    return around(
+        boxes.flatMap(([x0, x1]) => [x0, x1]),
+        boxes.flatMap(([, , z0, z1]) => [z0, z1]),
+    );
+}
+
+const at = [7, -9] as const;
+const solid: Placed[] = [
+    { piece: 'house', at, options: { w: 4, d: 2.6, floors: 0 } },
+    { piece: 'house', at, options: { w: 4, d: 2.6, floors: 2 } },
+    { piece: 'wall', at, options: { w: 5 } },
+    { piece: 'low', at, options: { w: 3, look: 'rope' } },
+    { piece: 'low', at, options: { w: 3, look: 'hedge' } },
+    { piece: 'gate', at, options: { w: 2.6 } },
+    { piece: 'tarp', at },
+    { piece: 'bench', at },
+];
+it.each(
+    solid.flatMap((piece) =>
+        [0, 1, 2, 3].map((turn) => ({ ...piece, turn }) as Placed),
+    ),
+)('blocks $piece where it is drawn, turned $turn times', (piece) => {
+    const shape = drawn(piece);
+    blocked(piece).forEach((side, i) =>
+        // Everything drawn leans a little.
+        expect(Math.abs(side - shape[i])).toBeLessThan(0.15),
+    );
+});
+
+it('turns a house around the middle of its front', () => {
+    const { boxes } = place({
+        piece: 'house',
+        at: [10, 0],
+        turn: 1,
+        options: { w: 4, d: 2.6, floors: 0 },
+    });
+    expect(boxes).toHaveLength(1);
+    [7.4, 10, -2, 2].forEach((side, i) =>
+        expect(boxes[0][i]).toBeCloseTo(side),
+    );
+});
+
+it('turns seats together with what they belong to', () => {
+    const [flat, turned] = [0, 1].map(
+        (turn) => place({ piece: 'bench', at: [0, 0], turn }).uses,
+    );
+    expect(flat).toHaveLength(2);
+    flat.forEach(({ x, z, face }, i) => {
+        expect(turned[i].x).toBeCloseTo(z);
+        expect(turned[i].z).toBeCloseTo(-x);
+        expect(turned[i].face).toBeCloseTo(face + Math.PI / 2);
+    });
+});
+
+it('sits people around a table looking at it', () => {
+    const { uses, circles } = place({
+        piece: 'table',
+        at: [3, 3],
+        turn: 0.3,
+        options: { seats: 3 },
+    });
+    expect(uses).toHaveLength(3);
+    expect(circles).toHaveLength(4);
+    for (const { x, z, face } of uses) {
+        const away = Math.hypot(3 - x, 3 - z);
+        expect(away).toBeCloseTo(0.75);
+        expect(x + Math.sin(face) * away).toBeCloseTo(3);
+        expect(z + Math.cos(face) * away).toBeCloseTo(3);
+    }
+});
+
+it('keeps every other piece the same when one is added', () => {
+    const street: Placed[] = [
+        { piece: 'house', at: [1, 1], options: { w: 4, floors: 1 } },
+        { piece: 'tree', at: [5, 5], seed: 3, options: { r: 0.3 } },
+    ];
+    const before = points(...street);
+    const bike: Placed = { piece: 'bike', at: [8, 8] };
+    const after = points(bike, ...street);
+    expect(after.length).toBeGreaterThan(before.length);
+    expect(after.slice(-before.length)).toEqual(before);
+});
+
+it('stands you on the higher floor where two meet', () => {
+    const { groundAt } = place(
+        { piece: 'floor', at: [0, 0], options: { w: 4, d: 4 } },
+        { piece: 'floor', at: [1, 0], options: { w: 2, d: 2, h: 0.13 } },
+    );
+    expect(groundAt(-1, 0)).toBe(0);
+    expect(groundAt(1, 0)).toBe(0.13);
+    expect(groundAt(9, 9)).toBe(0);
+});
+
+it('has no ground on scenery', () => {
+    const road = { w: 9, d: 3, walkable: false };
+    const { floors } = place(
+        { piece: 'floor', at: [0, 0], options: road },
+        { piece: 'floor', at: [0, 3], options: { w: 2, d: 3 } },
+    );
+    expect(floors).toHaveLength(1);
+});
+
+it('leaves room between the ground and the edge, so a missing wall shows', () => {
+    const { edge } = place({
+        piece: 'floor',
+        at: [0, 0],
+        options: { w: 4, d: 6 },
+    });
+    expect(edge).toEqual({ x0: -4, x1: 4, z0: -5, z1: 5 });
+});
+
+it('groups pieces by squares of twelve metres', () => {
+    const tree = (x: number): Placed => ({
+        piece: 'tree',
+        at: [x, 0],
+        options: { r: 0.3 },
+    });
+    expect(zones(tree(0), tree(11))).toHaveLength(1);
+    expect(zones(tree(0), tree(11), tree(13))).toHaveLength(2);
+});
+
+it('joins floors of one height without a line of ink between them', () => {
+    const [zone] = zones(
+        { piece: 'floor', at: [1, 1], options: { w: 2, d: 2 } },
+        { piece: 'floor', at: [3, 1], options: { w: 2, d: 2 } },
+        { piece: 'floor', at: [5, 1], options: { w: 2, d: 2, h: 0.13 } },
+    );
+    const ids = new Set(zone.inked.getAttribute('partId').array);
+    expect(ids.size).toBe(2);
+});
+
+it('names shops on a board and gives the café its door', () => {
+    const cafe: Placed = {
+        piece: 'house',
+        at: [1, 1],
+        options: { w: 8, floors: 1, shop: 'cafe' },
+    };
+    expect(zones(cafe)[0].signs).toHaveLength(1);
+    expect(place(cafe).uses).toMatchObject([{ kind: 'door', to: 'cafe' }]);
+});

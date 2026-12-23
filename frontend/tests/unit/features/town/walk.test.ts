@@ -1,7 +1,12 @@
 import { Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { createRandom } from '@/features/town/engine/batch';
-import { BODY, clearDistance, collide } from '@/features/town/engine/walk';
+import {
+    BODY,
+    clearDistance,
+    collide,
+    type Place,
+} from '@/features/town/engine/walk';
 import { yardPlace } from '@/features/town/maps/yard';
 
 const { spawn, edge, boxes, circles } = yardPlace;
@@ -54,4 +59,31 @@ it('stops the camera at the tall wall but not at the low one', () => {
     expect(clearDistance(yardPlace, atTall, back, 5.4)).toBeLessThan(2.8);
     const atLow = new Vector3(7, 1.05, 3);
     expect(clearDistance(yardPlace, atLow, back, 5.4)).toBe(5.4);
+});
+
+const outdoors = (boxes: Place['boxes']): Place => ({
+    ...yardPlace,
+    edge: { x0: -50, x1: 50, z0: -50, z1: 50 },
+    boxes,
+    circles: [],
+});
+const lean = (pitch: number) =>
+    new Vector3(0, Math.sin(pitch), Math.cos(pitch));
+/** Hangs three metres up, over the way from x -2 to 2. */
+const balcony = outdoors([[-2, 2, -1, 0, 3.85, 3]]);
+
+it('lets walkers under a balcony', () => {
+    expect(collide(balcony, 0, -0.5)).toEqual([0, -0.5]);
+});
+
+it('keeps the camera out of a balcony but lets it pass below', () => {
+    const eyes = new Vector3(0, 1.05, -2.5);
+    expect(clearDistance(balcony, eyes, lean(1), 5.4)).toBeLessThan(3);
+    expect(clearDistance(balcony, eyes, lean(0.3), 5.4)).toBe(5.4);
+});
+
+it('keeps the camera back along a wall the walker brushes past', () => {
+    const wall = outdoors([[1, 2, -20, 20, 5]]);
+    const eyes = new Vector3(1 - BODY, 1.05, 0);
+    expect(clearDistance(wall, eyes, lean(0.3), 5.4)).toBe(5.4);
 });
