@@ -33,7 +33,17 @@ Mỗi bên dưới 20 lần gọi. Đo từ máy của owner, `reasoning_effort=
 - Khoá Groq đang ở **gói miễn phí**: header trả về 100 lần gọi/ngày và 8.000 token/phút.
 - Cloudflare tính 7,47 neuron cho lần gọi mẫu, khớp công thức giá trong tài liệu. Không đọc được tài khoản đang ở gói Workers nào, vì token không có quyền xem.
 - Cloudflare **không liệt kê** `gpt-oss-120b` trong danh sách model hỗ trợ JSON Mode, dù chạy thử đều đúng. Vì vậy kết quả luôn được kiểm lại bằng hàm `parse` của use case, sai thì sang bên kế.
-- Mẫu nhỏ: Cloudflare không nhanh hơn Foundry. Nó đứng trước Foundry vì miễn phí, không phải vì nhanh.
+- Trong mẫu này Cloudflare ngang Foundry về tốc độ. Lý do chính để nó đứng trước là miễn phí.
+
+**Đo lại bằng mã của task** (`tests/live_llm.py`, một câu giám khảo, 8 lần mỗi bên, chạy song song): 24/24 đúng schema và khớp sổ.
+
+| | Trung vị | Chậm nhất |
+|---|---|---|
+| Groq | 0,51 giây | 0,86 giây |
+| Cloudflare | 1,10 giây | 3,11 giây |
+| Foundry | 1,83 giây | 2,50 giây |
+
+Ở lần đo này Cloudflare nhanh hơn Foundry về trung vị nhưng dao động nhiều hơn. Foundry nhận `effort="high"`.
 
 ## Phương án đã cân nhắc
 
@@ -153,7 +163,7 @@ Lệnh kiểm tra thật tốn dưới 0,02 USD và dùng khoảng 8 trong 100 l
 - **Lọc nội dung.** Foundry có bộ lọc riêng. Chưa thấy bộ lọc tương đương mặc định cho `gpt-oss-120b` ở hai bên kia. Task viết prompt cho giám khảo cần tính tới việc này.
 - **Giọng điệu có thể khác** khi một cuộc nói chuyện chuyển từ `gpt-oss-120b` sang `gpt-5.4-mini`.
 - Nếu Groq treo lâu, mỗi lượt đều mất 3 giây chờ. Khi có người dùng thật mà gặp thường xuyên thì mới thêm tự tạm ngắt.
-- Chưa thử `effort="high"` trên Foundry. Lệnh kiểm tra thật sẽ thử.
+- Chưa đo với hội thoại dài hoặc nhiều người nói cùng lúc.
 - Chưa rõ Groq có tính tiền lỗi 400 `json_validate_failed` không. Sổ tính phí trần.
 - Tài liệu Groq không nói rõ có dùng dữ liệu để huấn luyện hay không ở trang đã đọc.
 

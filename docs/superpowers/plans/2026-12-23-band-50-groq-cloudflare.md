@@ -55,12 +55,12 @@
   - `LlmRequest(system, user, max_output_tokens, schema=None, effort: Effort | None = None)`
   - `Route(targets: Mapping[str, float], max_output_tokens: int = 0, effort: Effort | None = None)`: target to seconds, tried in order. `attempt_timeout` is gone.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - `test_each_target_has_its_own_timeout`: targets `{"fake:primary": 0.05, "fake:fallback": 5}`, script `primary: [1.0, GOOD]`, `fallback: [0.2, GOOD]`. The answer's model is `fallback`; the rows are `UNKNOWN` with `TIMEOUT`, then `SUCCEEDED`.
   - `test_effort_reaches_the_provider`: a recording provider sees `effort == "low"` from `Route({"fake:primary": 5}, 10, "low")`, and `None` when the route sets none.
-- [ ] **Step 2: Run** `uv run pytest tests/test_operations.py`. Expected: the new tests FAIL.
-- [ ] **Step 3: Implement.** `_attempt` iterates `route.targets.items()`. Convert every `Route(...)` in `routes.py`, `tests/live.py` and `tests/test_operations.py`; `UseCase.targets()` keeps returning a set of names. **Run** again. Expected: PASS.
-- [ ] **Step 4: Commit** `feat(ai): give each model its own timeout and a reasoning effort (BAND-50)`.
+- [x] **Step 2: Run** `uv run pytest tests/test_operations.py`. Expected: the new tests FAIL.
+- [x] **Step 3: Implement.** `_attempt` iterates `route.targets.items()`. Convert every `Route(...)` in `routes.py`, `tests/live.py` and `tests/test_operations.py`; `UseCase.targets()` keeps returning a set of names. **Run** again. Expected: PASS.
+- [x] **Step 4: Commit** `feat(ai): give each model its own timeout and a reasoning effort (BAND-50)`.
 
 ### Task 2: One adapter for three vendors
 
@@ -75,8 +75,8 @@
   - `chat.groq(key: str, url: str = "https://api.groq.com") -> ChatLlm`
   - `chat.cloudflare(account_id: str, token: str, url: str = "https://api.cloudflare.com") -> ChatLlm`
 
-- [ ] **Step 1: Rename**, keep the Foundry tests passing through `chat.foundry`, and commit `refactor(ai): turn the Foundry adapter into a shared chat adapter (BAND-50)`.
-- [ ] **Step 2: Write failing tests.** Parametrize over the vendors where it says "all".
+- [x] **Step 1: Rename**, keep the Foundry tests passing through `chat.foundry`, and commit `refactor(ai): turn the Foundry adapter into a shared chat adapter (BAND-50)`.
+- [x] **Step 2: Write failing tests.** Parametrize over the vendors where it says "all".
   - `test_request_shape`: paths `/openai/v1/chat/completions` (Foundry, Groq) and `/client/v4/accounts/<id>/ai/v1/chat/completions`; header `api-key` for Foundry, `Authorization: Bearer <key>` for the others; the same body for all, without a `user` field.
   - `test_effort` (all): `"low"` is sent as `reasoning_effort`; `None` sends no such field.
   - `test_groq_and_cloudflare_never_stop_the_chain`: 401, 403, 404, 413, 429 → `ProviderUnavailable`; 400, 405, 408, 410, 422, 500, 503 → `ProviderUnclear`, code `HTTP_<status>`. Include Groq's body `{"error": {"code": "json_validate_failed", "failed_generation": "SECRET ESSAY"}}` with 400.
@@ -84,9 +84,9 @@
   - `test_usage_without_cached_tokens` (Groq omits `prompt_tokens_details`): `LlmReply("hi", 184, 76, 0)`.
   - `test_a_cut_answer_without_text` (Cloudflare): `content: null`, `finish_reason: "length"` → `problem == "TRUNCATED"`.
   - `test_nothing_leaks` (all).
-- [ ] **Step 3: Run** `uv run pytest tests/test_chat.py`. Expected: the new tests FAIL.
-- [ ] **Step 4: Implement.** `http_error` stays as it is, because speech uses it. `ChatLlm` holds one flag saying whether a refusal ends the operation: true only for Foundry. Without it, 413 is `ProviderUnavailable` and a `ProviderRejected` becomes a `ProviderUnclear` with the same code. **Run** again. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(ai): add Groq and Cloudflare to the chat adapter (BAND-50)`.
+- [x] **Step 3: Run** `uv run pytest tests/test_chat.py`. Expected: the new tests FAIL.
+- [x] **Step 4: Implement.** `http_error` stays as it is, because speech uses it. `ChatLlm` holds one flag saying whether a refusal ends the operation: true only for Foundry. Without it, 413 is `ProviderUnavailable` and a `ProviderRejected` becomes a `ProviderUnclear` with the same code. **Run** again. Expected: PASS.
+- [x] **Step 5: Commit** `feat(ai): add Groq and Cloudflare to the chat adapter (BAND-50)`.
 
 ### Task 3: Prices and shared orders
 
@@ -100,10 +100,10 @@
   - `FAST: Mapping[str, float] = {GROQ: 3, CLOUDFLARE: 6, FOUNDRY: 10}`
   - `SMALL: Mapping[str, float] = {CLOUDFLARE: 12, FOUNDRY: 15}`
 
-- [ ] **Step 1: Write failing tests.** `test_real_prices` also expects `GROQ` and `CLOUDFLARE` as `("TOKEN", 0, None, 0)`. `test_shared_orders`: `list(FAST) == [GROQ, CLOUDFLARE, FOUNDRY]`, `list(SMALL) == [CLOUDFLARE, FOUNDRY]`, and `ledger.prices({*FAST, *SMALL})` succeeds. Add the file to `FILES` in `test_migrate.py`.
-- [ ] **Step 2: Run** `uv run pytest tests/test_ledger.py tests/test_migrate.py`. Expected: FAIL.
-- [ ] **Step 3: Write the migration**: ids `019b4000-0000-7000-8000-000000000008` and `…009`, effective `2026-12-01T00:00:00Z`. A comment says both are free tiers and gives the paid list prices of 2026-12-23: Groq 0.33 / 0.17 cached / 0.71, Cloudflare 0.35 / 0.75. **Run** again. Expected: PASS.
-- [ ] **Step 4: Commit** `feat(ai): add prices and shared model orders for fast and small work (BAND-50)`.
+- [x] **Step 1: Write failing tests.** `test_real_prices` also expects `GROQ` and `CLOUDFLARE` as `("TOKEN", 0, None, 0)`. `test_shared_orders`: `list(FAST) == [GROQ, CLOUDFLARE, FOUNDRY]`, `list(SMALL) == [CLOUDFLARE, FOUNDRY]`, and `ledger.prices({*FAST, *SMALL})` succeeds. Add the file to `FILES` in `test_migrate.py`.
+- [x] **Step 2: Run** `uv run pytest tests/test_ledger.py tests/test_migrate.py`. Expected: FAIL.
+- [x] **Step 3: Write the migration**: ids `019b4000-0000-7000-8000-000000000008` and `…009`, effective `2026-12-01T00:00:00Z`. A comment says both are free tiers and gives the paid list prices of 2026-12-23: Groq 0.33 / 0.17 cached / 0.71, Cloudflare 0.35 / 0.75. **Run** again. Expected: PASS.
+- [x] **Step 4: Commit** `feat(ai): add prices and shared model orders for fast and small work (BAND-50)`.
 
 ### Task 4: The whole chain against fake servers
 
@@ -113,14 +113,14 @@
 **Interfaces:**
 - Consumes: `chat.groq`, `chat.cloudflare`, `chat.foundry`, `FAST`, `fake_azure.http_server`, `OperationRunner`.
 
-- [ ] **Step 1: Write the tests**: three real adapters, three local servers, the real ledger, and a step that asks for a schema.
+- [x] **Step 1: Write the tests**: three real adapters, three local servers, the real ledger, and a step that asks for a schema.
   - `test_falls_back_in_order`, parametrized over Groq answering 429, 413, 400 `json_validate_failed`, 503, and hanging: with Cloudflare healthy, the answer's provider is `cloudflare` and there are two rows. The first is `FAILED` at cost 0 for 429 and 413, otherwise `UNKNOWN`.
   - `test_reaches_foundry`: Groq 429 and Cloudflare 429 give `foundry` and three rows; the last has Foundry's real cost.
   - `test_wrong_schema_moves_on`: Groq answers 200 with JSON that `parse` refuses. The first row is `INVALID_OUTPUT` with its token counts.
   - `test_only_foundry_ends_the_operation`: Groq 400, Cloudflare 400, Foundry 400 give `AI_FAILED` with `REJECTED`.
   - For the hanging case use `dict(FAST) | {GROQ: 0.1}`, so the test takes no 3 seconds.
-- [ ] **Step 2: Run** `uv run pytest tests/test_fallback.py`. Expected: PASS, since Tasks 1 to 3 hold the behaviour. Prove that the tests can fail: treat Groq as final once, see the 400 case FAIL, and restore it.
-- [ ] **Step 3: Commit** `test(ai): prove the fallback order from Groq to Foundry (BAND-50)`.
+- [x] **Step 2: Run** `uv run pytest tests/test_fallback.py`. Expected: PASS, since Tasks 1 to 3 hold the behaviour. Prove that the tests can fail: treat Groq as final once, see the 400 case FAIL, and restore it.
+- [x] **Step 3: Commit** `test(ai): prove the fallback order from Groq to Foundry (BAND-50)`.
 
 ### Task 5: Configuration and wiring
 
@@ -131,11 +131,11 @@
 **Interfaces:**
 - Produces: `Settings.provider: Literal["fake", "real"]`; `Settings.real: RealSettings | None` (was `azure: AzureSettings`), with three new fields: `groq_key: SecretStr`, `cloudflare_account_id: str` matching `^[0-9a-f]{32}$`, `cloudflare_token: SecretStr`.
 
-- [ ] **Step 1: Write failing tests.** The `AZURE` dictionary in `test_config.py` becomes `REAL`, with the three variables. Each one missing or empty is refused by name in `real` and ignored in `fake`. `CLOUDFLARE_ACCOUNT_ID` of `"a" * 31` or `"../" + "a" * 29` is refused. `AI_PROVIDER=azure` is refused. No key appears in `repr` or an error. `test_shared_orders_run_on_the_fake`: in `fake` mode with no keys, a use case with `Route(FAST, 50)` answers through `app.state.runner` with provider `groq`, and one with `Route(SMALL, 50)` with `cloudflare`.
-- [ ] **Step 2: Run** `uv run pytest tests/test_config.py tests/test_endpoints.py`. Expected: FAIL.
-- [ ] **Step 3: Implement.** In `real` mode the providers are `foundry`, `groq` and `cloudflare`, each closed at shutdown. In `fake` mode one `FakeLlm` serves `fake` and those three names, and one `FakeSpeech` serves `fake` and `azure-speech`. Pass the three variables in `compose.yml` with empty defaults and list them in `.env.example`, whose comment now says `AI_PROVIDER=real` and nine values.
-- [ ] **Step 4: Run** the same tests, then `sh tests/smoke.sh`. Expected: PASS and `AI service smoke test passed`.
-- [ ] **Step 5: Commit** `feat(ai)!: rename the azure mode to real and add Groq and Cloudflare keys (BAND-50)`.
+- [x] **Step 1: Write failing tests.** The `AZURE` dictionary in `test_config.py` becomes `REAL`, with the three variables. Each one missing or empty is refused by name in `real` and ignored in `fake`. `CLOUDFLARE_ACCOUNT_ID` of `"a" * 31` or `"../" + "a" * 29` is refused. `AI_PROVIDER=azure` is refused. No key appears in `repr` or an error. `test_shared_orders_run_on_the_fake`: in `fake` mode with no keys, a use case with `Route(FAST, 50)` answers through `app.state.runner` with provider `groq`, and one with `Route(SMALL, 50)` with `cloudflare`.
+- [x] **Step 2: Run** `uv run pytest tests/test_config.py tests/test_endpoints.py`. Expected: FAIL.
+- [x] **Step 3: Implement.** In `real` mode the providers are `foundry`, `groq` and `cloudflare`, each closed at shutdown. In `fake` mode one `FakeLlm` serves `fake` and those three names, and one `FakeSpeech` serves `fake` and `azure-speech`. Pass the three variables in `compose.yml` with empty defaults and list them in `.env.example`, whose comment now says `AI_PROVIDER=real` and nine values.
+- [x] **Step 4: Run** the same tests, then `sh tests/smoke.sh`. Expected: PASS and `AI service smoke test passed`.
+- [x] **Step 5: Commit** `feat(ai)!: rename the azure mode to real and add Groq and Cloudflare keys (BAND-50)`.
 
 ### Task 6: Real check and documentation
 
@@ -143,7 +143,7 @@
 - Create: `tests/live_llm.py`
 - Modify: `ai-service/README.md`, `docs/adr/005-ai.md`, `docs/architecture/target.md`
 
-- [ ] **Step 1: Write `live_llm.py`**, reusing `Watched` from `live.py`. Through `OperationRunner`, call each of `GROQ`, `CLOUDFLARE` and `FOUNDRY` alone, 8 times, with one examiner prompt, a strict schema with an enum, `effort="low"` and 300 output tokens; run the three vendors in parallel. Then call Foundry once with `effort="high"` and 2,000 output tokens. Print each vendor's median and slowest time, and each ledger row beside the adapter's usage. Exit 1 if a row differs from its usage or an answer breaks the schema. Eight Groq calls stay below its 10 per minute.
-- [ ] **Step 2: Update the documents.** README: `real` mode, the new variables, `FAST` and `SMALL`, effort, this check, and "add the price row before upgrading Groq or Cloudflare". ADR-005: the three kinds of work, the vendor list, and that only Foundry may end an operation. `target.md`: the `Spring → ai-service` line names Groq and Cloudflare.
-- [ ] **Step 3: Run** the full check, `sh tests/smoke.sh`, `gitleaks git --log-opts="origin/main..HEAD"`, and `live_llm.py` once against a migrated local database. Expected: all pass. Remove the containers and volumes made for it.
-- [ ] **Step 4: Commit** `docs(ai): document Groq, Cloudflare and the live model check (BAND-50)`. Put the output of `live_llm.py` in the PR body.
+- [x] **Step 1: Write `live_llm.py`**, reusing `Watched` from `live.py`. Through `OperationRunner`, call each of `GROQ`, `CLOUDFLARE` and `FOUNDRY` alone, 8 times, with one examiner prompt, a strict schema with an enum, `effort="low"` and 300 output tokens; run the three vendors in parallel. Then call Foundry once with `effort="high"` and 2,000 output tokens. Print each vendor's median and slowest time, and each ledger row beside the adapter's usage. Exit 1 if a row differs from its usage or an answer breaks the schema. Eight Groq calls stay below its 10 per minute.
+- [x] **Step 2: Update the documents.** README: `real` mode, the new variables, `FAST` and `SMALL`, effort, this check, and "add the price row before upgrading Groq or Cloudflare". ADR-005: the three kinds of work, the vendor list, and that only Foundry may end an operation. `target.md`: the `Spring → ai-service` line names Groq and Cloudflare.
+- [x] **Step 3: Run** the full check, `sh tests/smoke.sh`, `gitleaks git --log-opts="origin/main..HEAD"`, and `live_llm.py` once against a migrated local database. Expected: all pass. Remove the containers and volumes made for it.
+- [x] **Step 4: Commit** `docs(ai): document Groq, Cloudflare and the live model check (BAND-50)`. Put the output of `live_llm.py` in the PR body.
