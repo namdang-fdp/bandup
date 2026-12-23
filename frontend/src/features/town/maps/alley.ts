@@ -100,7 +100,8 @@ export const alleyMap: readonly Placed[] = [
     ground(CAFE.x0, left, CAFE.front, COVERED.z0, { h: 0.13, color: C.pave }),
     ground(lastWest, left, bendNorth, bendSouth),
     ground(lastWest, lastEast, YARD.z1, bendNorth),
-    ground(YARD.x0, YARD.x1, YARD.z0, YARD.z1, { color: C.pave }),
+    // A hair above the road, so steps sound like stone
+    ground(YARD.x0, YARD.x1, YARD.z0, YARD.z1, { h: 0.01, color: C.pave }),
     ground(YARD.x1, 1, nookNorth, nookSouth),
     ground(1, 4, NOOK - 1.9, NOOK + 1.9),
     // Under it all: the street outside, and no sky through the joints. Any lower and a joint

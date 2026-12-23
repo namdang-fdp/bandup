@@ -80,7 +80,8 @@ export function tarp(): Part {
 export function laundry({ w }: { w: number }): Part {
     return {
         draw({ inked }) {
-            const y = 2.2;
+            // The camera looks over it, and the washing ends above your head.
+            const y = 1.95;
             inked.tube(
                 [
                     [-w / 2, y, 0],
@@ -91,7 +92,7 @@ export function laundry({ w }: { w: number }): Part {
                 C.ink,
             );
             [C.paper, C.blush, C.sun].forEach((color, i) =>
-                inked.box(0.45, 0.6, 0.03, color, (i - 1) * 0.55, y - 0.66, 0),
+                inked.box(0.45, 0.45, 0.03, color, (i - 1) * 0.55, y - 0.5, 0),
             );
         },
     };
@@ -139,13 +140,20 @@ export function well({ r }: { r: number }): Part {
     };
 }
 
+/** Its leaves start above the camera. */
 export function tree({ r }: { r: number }): Part {
     return {
         draw({ inked }) {
-            inked.cyl(r * 0.6, r, 2.4, C.wood, 0, 0, 0, { sides: 9 });
-            inked.blob(1.3, C.leaf, 0, 3.2, 0);
-            inked.blob(0.85, C.leafDark, 0.8, 2.7, 0.4);
-            inked.blob(0.75, C.leaf, -0.8, 2.8, -0.3);
+            inked.cyl(r * 0.6, r, 3.4, C.wood, 0, 0, 0, { sides: 9 });
+            for (const [x, y, z, size, color] of [
+                [0, 4.6, 0, 1.4, C.leaf],
+                [1.1, 4.1, 0.5, 0.95, C.leafDark],
+                [-1, 4.2, -0.2, 0.9, C.leaf],
+                [0.2, 4, 1.1, 0.8, C.leafDark],
+                [0.4, 5.6, -0.3, 0.9, C.leaf],
+                [-0.7, 5.2, 0.5, 0.7, C.leafDark],
+            ] as const)
+                inked.blob(size, color, x, y, z);
         },
         circles: [[0, 0, r]],
     };

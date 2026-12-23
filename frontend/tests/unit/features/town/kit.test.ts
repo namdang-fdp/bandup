@@ -148,6 +148,17 @@ it('groups pieces by squares of twelve metres', () => {
     expect(zones(tree(0), tree(11), tree(13))).toHaveLength(2);
 });
 
+it('gives scenery a zone of its own, or it would keep its neighbours from being skipped', () => {
+    const tree: Placed = { piece: 'tree', at: [1, 1], options: { r: 0.3 } };
+    const slab = (walkable: boolean): Placed => ({
+        piece: 'floor',
+        at: [2, 2],
+        options: { w: 40, d: 40, walkable },
+    });
+    expect(zones(tree, slab(true))).toHaveLength(1);
+    expect(zones(tree, slab(false))).toHaveLength(2);
+});
+
 it('joins floors of one height without a line of ink between them', () => {
     const [zone] = zones(
         { piece: 'floor', at: [1, 1], options: { w: 2, d: 2 } },
