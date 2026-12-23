@@ -20,7 +20,12 @@ export function makeQueryClient(): QueryClient {
     };
     const client = new QueryClient({
         queryCache: new QueryCache({ onError }),
-        mutationCache: new MutationCache({ onError }),
+        mutationCache: new MutationCache({
+            onError: (error, _variables, _result, mutation) => {
+                // The auth service also answers 401 for a wrong password or code.
+                if (!mutation.meta?.keepsSession) onError(error);
+            },
+        }),
         defaultOptions: {
             queries: {
                 retry: (failures, error) =>

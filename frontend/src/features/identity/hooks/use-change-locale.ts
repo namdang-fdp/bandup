@@ -1,15 +1,14 @@
 import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { writeLocaleCookie, type Locale } from '@/i18n/locale';
 import { ApiError } from '@/lib/api/errors';
-import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { useUpdateUiLocale } from './use-identity';
+import { useToast } from './use-toast';
 
 export function useChangeLocale(signedIn: boolean) {
     const router = useRouter();
-    const errorMessage = useErrorMessage();
+    const toast = useToast();
     const { mutate, isPending } = useUpdateUiLocale();
     const locale = useLocale();
     const [chosen, setChosen] = useState<Locale | null>(null);
@@ -34,7 +33,7 @@ export function useChangeLocale(signedIn: boolean) {
                         changeHere(next);
                     } else {
                         setChosen(null);
-                        toast.error(errorMessage(error));
+                        toast.error(error);
                     }
                 },
             });
