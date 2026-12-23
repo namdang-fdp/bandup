@@ -12,6 +12,7 @@ type Entry = {
   /** Proof held by the browser that asked for a verification email. */
   browser?: string;
   ip?: string;
+  agent?: string;
 };
 export const audit = new AsyncLocalStorage<Entry>();
 export function actor(id: string) {
@@ -49,7 +50,8 @@ export async function record(
 }
 export async function notice(send: Send, msg: Parameters<Send>[0]) {
   try {
-    await send({ ...msg, locale: audit.getStore()?.locale });
+    const entry = audit.getStore();
+    await send({ ...msg, locale: entry?.locale, agent: entry?.agent });
   } catch {
     console.error("Account notice delivery failed");
   }

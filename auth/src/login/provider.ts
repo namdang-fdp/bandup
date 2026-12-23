@@ -9,6 +9,7 @@ import { parseState } from "better-auth/oauth2";
 import type { Pool } from "pg";
 import { z } from "zod";
 import type { Config, Send } from "../auth";
+import { audit } from "../audit";
 import { transaction, digest } from "../db";
 import { token, deny, challenge, consume } from "../security/challenge";
 import { login } from "./session";
@@ -80,6 +81,7 @@ export const providerCallback = (pool: Pool, c: Config, send: Send) =>
         await send({
           email: info.email,
           event: "verify",
+          locale: audit.getStore()?.locale,
           url: c.origin + "/api/auth/verify-provider?proof=" + proof,
         });
         return ctx.json({ emailVerificationRequired: true });

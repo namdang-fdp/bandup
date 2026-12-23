@@ -14,11 +14,9 @@ const HillScene = dynamic(
     { ssr: false },
 );
 
-/** Where landing.css pins the climb: a wide window, or a phone or tablet held upright. */
-const ROOM = [
-    '(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 600px)',
-    '(prefers-reduced-motion: no-preference) and (max-width: 899px) and (orientation: portrait) and (min-height: 540px)',
-].join();
+/** The wide window landing.css pins the climb in. Phones keep the pictures: live 3D stutters on them. */
+const ROOM =
+    '(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 600px)';
 
 /**
  * The stair hill in live 3D, filling its parent. It draws nothing where 3D would not run well,

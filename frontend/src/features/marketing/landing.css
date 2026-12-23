@@ -408,7 +408,7 @@
         .climb-stop:first-child .climb-words {
             padding-top: 132px;
         }
-        /* Without 3D the picture itself moves in as the visitor climbs. The same crops as cropAt in town/hill/path.ts. */
+        /* No 3D here: the picture itself moves in as the visitor climbs. */
         .climb-stop .still img {
             transform-origin: 50% 80%;
             /* A shorter phone keeps the walker, and below the first words only sky. */
@@ -417,7 +417,6 @@
         }
         .climb-stop:first-child .still img {
             object-position: top;
-            /* At rest exactly what the live hill shows when it takes over. */
             scale: calc(1 + 0.15 * var(--p, 0));
         }
         @media (min-width: 600px) {

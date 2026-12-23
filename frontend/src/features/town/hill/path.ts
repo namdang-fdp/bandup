@@ -73,16 +73,6 @@ const tall: Frame[] = [
     })),
 ];
 
-/** Phones and tablets held upright show the part of the tall picture that landing.css shows, so 3D can take its place unseen. */
-export const PHONE = 899;
-export const TALL = 390 / 844;
-/** How far down the picture that part sits: the street, then the levels. */
-export const cropAt = (p: number, width: number) => {
-    const { from, to, k } = between(p);
-    const crop = (stop: number) => (stop ? 0.62 : width < 600 ? 0 : 0.5);
-    return mix(crop(from), crop(to), k);
-};
-
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 export function frameAt(p: number, aspect: number): Frame {

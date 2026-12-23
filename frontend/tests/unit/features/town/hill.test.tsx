@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
     between,
-    cropAt,
     flats,
     frameAt,
     groundAt,
@@ -34,9 +32,7 @@ const answers = (query: string) =>
         choice.split(' and ').every((part) => {
             const size = Number(part.match(/\d+/)?.[0]);
             if (part.includes('min-width')) return device.width >= size;
-            if (part.includes('max-width')) return device.width <= size;
             if (part.includes('min-height')) return device.height >= size;
-            if (part.includes('portrait')) return device.width <= device.height;
             if (part.includes('reduced-motion')) return !device.calm;
             throw new Error(`Unknown query: ${part}`);
         }),
@@ -113,22 +109,7 @@ it('starts at the street, stops at each level and ends at C1', () => {
         }
 });
 
-it('shows a phone the same part of the picture as landing.css', () => {
-    expect(cropAt(0, 390)).toBe(0);
-    expect(cropAt(0, 820)).toBe(0.5);
-    for (const width of [390, 820])
-        for (const stop of [1 / 3, 2 / 3, 1])
-            expect(cropAt(stop, width)).toBeCloseTo(0.62);
-    const css = readFileSync('src/features/marketing/landing.css', 'utf8');
-    expect(css).toContain('object-position: 50% 62%');
-});
-
-it.each([
-    ['a computer', {}],
-    ['a phone held upright', { width: 390, height: 664 }],
-    ['a tablet held upright', { width: 820, height: 1180 }],
-])('runs live on %s', async (_, change) => {
-    device = { ...computer, ...change };
+it('runs live on a computer', async () => {
     await open();
     expect(container.textContent).toBe('the hill');
 });
@@ -136,6 +117,8 @@ it.each([
 it.each([
     ['is a small window', { width: 899, height: 700 }],
     ['is low', { height: 599 }],
+    ['is a phone held upright', { width: 390, height: 664 }],
+    ['is a tablet held upright', { width: 820, height: 1180 }],
     ['is a phone on its side', { width: 844, height: 390 }],
     ['asks for less motion', { calm: true }],
 ])('leaves the still picture when the device %s', async (_, change) => {

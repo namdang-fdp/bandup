@@ -5,8 +5,9 @@ import { template } from "./render";
 export function mailer(origin: string): Send {
   const local = origin.startsWith("http:");
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM || (local ? "auth@bandup.test" : "");
-  if (!local && (!key || !from)) throw Error("Missing Resend configuration");
+  const address = process.env.EMAIL_FROM || (local ? "auth@bandup.test" : "");
+  if (!local && (!key || !address)) throw Error("Missing Resend configuration");
+  const from = address.includes("<") ? address : `BandUp <${address}>`;
   const smtp = local
     ? createTransport({
         host: process.env.MAILPIT_HOST || "localhost",
@@ -14,13 +15,13 @@ export function mailer(origin: string): Send {
         connectionTimeout: 5000,
       })
     : null;
-  return async ({ event, email, url, locale }) => {
-    if (url && new URL(url).origin !== origin)
+  return async ({ email, ...content }) => {
+    if (content.url && new URL(content.url).origin !== origin)
       throw Error("Invalid email link");
     const message = {
       from,
       to: email,
-      ...(await template(event, url, locale)),
+      ...(await template(content, origin)),
     };
     if (smtp) {
       await smtp.sendMail(message);

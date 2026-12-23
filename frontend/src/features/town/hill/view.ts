@@ -1,16 +1,6 @@
 import * as THREE from 'three';
 import { buildHill } from './shapes';
-import {
-    between,
-    cropAt,
-    eveningFrame,
-    frameAt,
-    groundAt,
-    mix,
-    PHONE,
-    STOPS,
-    TALL,
-} from './path';
+import { between, eveningFrame, frameAt, groundAt, mix, STOPS } from './path';
 import { buildBody, HIP, SHOULDER } from '../engine/body';
 import { createInk } from '../engine/ink';
 import { createMaterials } from '../engine/materials';
@@ -123,7 +113,6 @@ export async function createHill(
 
     const focus = new THREE.Vector3();
     let aspect = 1;
-    let width = 0;
     let time = 0;
     let stride = 0;
     let face = 0.35;
@@ -143,18 +132,7 @@ export async function createHill(
             Math.cos(turn) * Math.cos(up) * frame.far,
         );
         camera.lookAt(focus);
-        // The whole picture, and the part of it on screen. Only a phone shows less than the whole.
-        const full = width <= PHONE && aspect < 0.9 ? TALL : aspect;
-        const w = Math.min(full, aspect);
-        const h = Math.min(1, full / aspect);
-        camera.setViewOffset(
-            full,
-            1,
-            frame.dx * full + (full - w) / 2,
-            frame.dy + (1 - h) * cropAt(shot.p, width),
-            w,
-            h,
-        );
+        camera.setViewOffset(aspect, 1, frame.dx * aspect, frame.dy, aspect, 1);
     }
 
     function light(evening: boolean) {
@@ -219,7 +197,6 @@ export async function createHill(
 
     return {
         resize(w: number, h: number, dpr: number) {
-            width = w;
             aspect = w / h;
             gl.setPixelRatio(dpr);
             gl.setSize(w, h, false);
