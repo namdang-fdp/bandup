@@ -1,0 +1,51 @@
+package com.bandup.modules.practice.attempt.mapper;
+
+import com.bandup.modules.content.api.dto.TestKey;
+import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
+import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
+import com.bandup.modules.practice.attempt.entity.Answer;
+import com.bandup.modules.practice.attempt.entity.Attempt;
+import com.bandup.modules.practice.attempt.entity.AttemptSection;
+import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface AttemptMapper {
+    AttemptResponse toResponse(Attempt attempt);
+
+    @Mapping(target = "choices", source = "answer")
+    @Mapping(target = "text", source = "response.text")
+    AttemptResponse.Answer toResponse(Answer answer);
+
+    @Mapping(target = "partCodes", source = "attempt.sections")
+    AttemptSummaryResponse toSummary(Attempt attempt, String testTitle, List<ScoreResponse> scores);
+
+    default String partCode(AttemptSection section) {
+        return section.getPartCode();
+    }
+
+    @Mapping(target = "attemptId", source = "attempt.id")
+    @Mapping(target = "sections", source = "graded")
+    AttemptResultResponse toResult(
+            Attempt attempt,
+            List<ScoreResponse> scores,
+            List<Skill> ungradedSkills,
+            List<AttemptResultResponse.Section> graded);
+
+    @Mapping(target = "questionId", source = "key.id")
+    @Mapping(target = "choices", source = "answer")
+    @Mapping(target = "text", source = "answer.response.text")
+    @Mapping(target = "points", source = "answer.pointsAwarded")
+    @Mapping(target = "maxPoints", source = "key.points")
+    AttemptResultResponse.Question toResult(TestKey.Question key, Answer answer);
+
+    default List<String> choices(Answer answer) {
+        return answer.getResponse() == null ? List.of() : answer.getResponse().choices();
+    }
+}

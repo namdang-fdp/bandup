@@ -1,0 +1,15 @@
+meta {
+  name: Read attempt result
+  type: http
+  seq: 46
+}
+
+get {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/result
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and a submitted attempt of yours. Scores are estimates.
+}

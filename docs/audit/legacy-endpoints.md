@@ -11,36 +11,36 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/answers/ielts/test/{attemptId}` | `submitIeltsAnswerForTest` | |
-| DELETE | `/api/answers/{attemptSectionId}/{questionId}` | `deleteAnswer` | |
-| GET | `/api/answers/attempts/{attemptId}/answers` | `getAttemptAnswers` | |
-| POST | `/api/answers/writing/{attemptSectionId}/{questionId}/save` | `saveWritingAnswer` | |
-| POST | `/api/answers/speaking/{attemptSectionId}/upload-url` | `generateSpeakingUploadUrl` | |
-| POST | `/api/answers/speaking/{attemptSectionId}/save` | `saveSpeakingAnswer` | |
+| POST | `/api/answers/ielts/test/{attemptId}` | `submitIeltsAnswerForTest` | Lưu bằng `PUT /api/v1/attempts/{id}/answers` rồi `POST /api/v1/attempts/{id}/submit`. Giữ quy tắc so chữ và bảng Nghe, Đọc có bảng riêng (BAND-22) |
+| DELETE | `/api/answers/{attemptSectionId}/{questionId}` | `deleteAnswer` | `PUT /api/v1/attempts/{id}/answers`, gửi rỗng là xoá (BAND-22) |
+| GET | `/api/answers/attempts/{attemptId}/answers` | `getAttemptAnswers` | `GET /api/v1/attempts/{id}/result`, chỉ sau khi nộp (BAND-22) |
+| POST | `/api/answers/writing/{attemptSectionId}/{questionId}/save` | `saveWritingAnswer` | `PUT /api/v1/attempts/{id}/answers` (BAND-22). Chấm ở BAND-24 |
+| POST | `/api/answers/speaking/{attemptSectionId}/upload-url` | `generateSpeakingUploadUrl` | Loại (BAND-22). BAND-24 làm phiên nói trực tiếp |
+| POST | `/api/answers/speaking/{attemptSectionId}/save` | `saveSpeakingAnswer` | Loại (BAND-22). BAND-24 làm phiên nói trực tiếp |
 
 ## AttemptController
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/attempts/{testId}` | `createAttempt` | |
-| GET | `/api/attempts/by-user/{userId}` | `getAllAttemptsByUserId` | |
-| GET | `/api/attempts/by-user/{userId}/by-test/{testId}` | `getAllAttemptsByUserIdAndTestId` | |
-| GET | `/api/attempts/{id}` | `getAttemptById` | |
-| GET | `/api/attempts/by-user/{userId}/by-status` | `getAttemptsByUserIdAndStatus` | |
-| PUT | `/api/attempts/{id}` | `updateAttempt` | |
-| DELETE | `/api/attempts/{id}` | `deleteAttempt` | |
-| GET | `/api/attempts/{attemptId}/detail` | `getAttemptDetail` | |
+| POST | `/api/attempts/{testId}` | `createAttempt` | `POST /api/v1/attempts`, chọn phần ngay khi bắt đầu (BAND-22) |
+| GET | `/api/attempts/by-user/{userId}` | `getAllAttemptsByUserId` | `GET /api/v1/attempts`, chỉ bài của mình (BAND-22) |
+| GET | `/api/attempts/by-user/{userId}/by-test/{testId}` | `getAllAttemptsByUserIdAndTestId` | `GET /api/v1/attempts?testId=` (BAND-22) |
+| GET | `/api/attempts/{id}` | `getAttemptById` | `GET /api/v1/attempts/{id}` (BAND-22) |
+| GET | `/api/attempts/by-user/{userId}/by-status` | `getAttemptsByUserIdAndStatus` | `GET /api/v1/attempts?status=` (BAND-22) |
+| PUT | `/api/attempts/{id}` | `updateAttempt` | Loại (BAND-22): client sửa được trạng thái và điểm |
+| DELETE | `/api/attempts/{id}` | `deleteAttempt` | `POST /api/v1/attempts/{id}/abandon`, không xoá dữ liệu (BAND-22) |
+| GET | `/api/attempts/{attemptId}/detail` | `getAttemptDetail` | `GET /api/v1/attempts/{id}/result` (BAND-22) |
 
 ## AttemptSectionController
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/attempt-sections/{attemptId}/section/{sectionId}` | `createAttemptSection` | |
-| GET | `/api/attempt-sections/by-attempt/{attemptId}` | `getAllAttemptSectionsByAttemptId` | |
-| GET | `/api/attempt-sections/by-attempt/{attemptId}/by-status` | `getAttemptSectionsByAttemptIdAndStatus` | |
-| PATCH | `/api/attempt-sections/{id}/status` | `updateAttemptSectionStatus` | |
-| GET | `/api/attempt-sections/by-attempt/{attemptId}/by-section/{sectionId}` | `getAttemptSectionByAttemptIdAndSectionId` | |
-| DELETE | `/api/attempt-sections/{id}` | `deleteAttemptSection` | |
+| POST | `/api/attempt-sections/{attemptId}/section/{sectionId}` | `createAttemptSection` | Gộp vào `POST /api/v1/attempts` (BAND-22) |
+| GET | `/api/attempt-sections/by-attempt/{attemptId}` | `getAllAttemptSectionsByAttemptId` | Gộp vào `GET /api/v1/attempts/{id}` (BAND-22) |
+| GET | `/api/attempt-sections/by-attempt/{attemptId}/by-status` | `getAttemptSectionsByAttemptIdAndStatus` | Gộp vào `GET /api/v1/attempts/{id}` (BAND-22) |
+| PATCH | `/api/attempt-sections/{id}/status` | `updateAttemptSectionStatus` | Loại (BAND-22): server tự đổi trạng thái khi nộp |
+| GET | `/api/attempt-sections/by-attempt/{attemptId}/by-section/{sectionId}` | `getAttemptSectionByAttemptIdAndSectionId` | Gộp vào `GET /api/v1/attempts/{id}` (BAND-22) |
+| DELETE | `/api/attempt-sections/{id}` | `deleteAttemptSection` | Loại (BAND-22): bỏ cả bài bằng `abandon` |
 
 ## AuthenticationController
 

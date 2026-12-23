@@ -11,8 +11,14 @@
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
   }, {
+    "description" : "Take a published test. Learners see their own only.",
+    "name" : "Attempts"
+  }, {
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
+  }, {
+    "description" : "Write down the listening audio of a published test. Never part of a score.",
+    "name" : "Dictation"
   }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
@@ -33,7 +39,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -133,7 +139,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_3",
+        "operationId" : "read_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -617,7 +623,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -949,6 +955,566 @@
         "tags" : [ "Admin users" ]
       }
     },
+    "/api/v1/attempts" : {
+      "get" : {
+        "description" : "Newest first, open ones included. meta holds page, size, total.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "testId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Attempts with at least one part of this skill",
+          "in" : "query",
+          "name" : "skill",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page of attempts"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          }
+        },
+        "summary" : "List my attempts",
+        "tags" : [ "Attempts" ]
+      },
+      "post" : {
+        "description" : "Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "start",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartAttemptRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "The new attempt, with an empty answer for every question"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or a part of another test"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Unknown or unpublished test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN or SPEAKING_NOT_AVAILABLE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Started too many attempts"
+          }
+        },
+        "summary" : "Start an attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}" : {
+      "get" : {
+        "description" : "State, deadline and saved answers, to carry on where the learner left.",
+        "operationId" : "read_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "The attempt"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          }
+        },
+        "summary" : "Read my attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/abandon" : {
+      "post" : {
+        "description" : "It stays in the history, without a score. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "abandon",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Abandoned; data is null"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "ATTEMPT_CLOSED: already submitted or abandoned"
+          }
+        },
+        "summary" : "Give up an attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/answers" : {
+      "put" : {
+        "description" : "Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "save",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveAnswersRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "The attempt with everything saved so far"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or a question outside this attempt"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_CLOSED or ATTEMPT_EXPIRED"
+          }
+        },
+        "summary" : "Save answers",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/paper" : {
+      "get" : {
+        "description" : "The chosen parts without answers. Media URLs work for one hour; call again for new ones.",
+        "operationId" : "paper",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptPaperResponse"
+                }
+              }
+            },
+            "description" : "The questions"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptPaperResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptPaperResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          }
+        },
+        "summary" : "Read the questions of my attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/result" : {
+      "get" : {
+        "description" : "Scores are estimates. A new version of the test never changes them.",
+        "operationId" : "result",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Scores, answers, explanations and transcripts"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_NOT_SUBMITTED"
+          }
+        },
+        "summary" : "Read the result of my attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/submit" : {
+      "post" : {
+        "description" : "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing stays ungraded. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "submit_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Scores, answers, explanations and transcripts"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_CLOSED: it was abandoned"
+          }
+        },
+        "summary" : "Submit an attempt",
+        "tags" : [ "Attempts" ]
+      }
+    },
     "/api/v1/auth/me" : {
       "get" : {
         "description" : "Requires a valid Better Auth session cookie. Returns the application identity, the permissions usable in this session and whether ADMIN is usable.",
@@ -997,6 +1563,238 @@
         },
         "summary" : "Read current identity",
         "tags" : [ "Identity" ]
+      }
+    },
+    "/api/v1/dictations/{testId}" : {
+      "get" : {
+        "description" : "Listening audio that has a transcript, with my progress.",
+        "operationId" : "clips",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "The clips; empty when nothing has a transcript"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "Unknown or unpublished test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          }
+        },
+        "summary" : "List the clips of a test",
+        "tags" : [ "Dictation" ]
+      }
+    },
+    "/api/v1/dictations/{testId}/clips/{clipId}" : {
+      "get" : {
+        "description" : "Audio and sentence lengths. A sentence shows its text once it was tried.",
+        "operationId" : "clip",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "The clip"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "Unknown test or clip"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          }
+        },
+        "summary" : "Read a clip",
+        "tags" : [ "Dictation" ]
+      }
+    },
+    "/api/v1/dictations/{testId}/clips/{clipId}/sentences/{index}" : {
+      "post" : {
+        "description" : "Compares word by word, ignoring case and punctuation, and keeps the last try. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "check",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "First is 0",
+          "in" : "path",
+          "name" : "index",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DictationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "The sentence and the comparison"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Invalid body"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, clip or sentence"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          }
+        },
+        "summary" : "Check a sentence",
+        "tags" : [ "Dictation" ]
       }
     },
     "/api/v1/my/tests" : {
@@ -1958,7 +2756,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -2106,6 +2904,39 @@
   },
   "components" : {
     "schemas" : {
+      "AnswerItemRequest" : {
+        "type" : "object",
+        "description" : "Without choices and text the saved answer is cleared",
+        "properties" : {
+          "choices" : {
+            "type" : "array",
+            "description" : "Option keys of a picked answer",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 1000,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "markedForReview" : {
+            "type" : "boolean"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "A typed or written answer",
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "questionId" ]
+      },
       "ApiError" : {
         "type" : "object",
         "properties" : {
@@ -2118,11 +2949,122 @@
           }
         }
       },
+      "ApiResponseAttemptPaperResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptPaperResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseAttemptResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseAttemptResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptResultResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseDictationCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/DictationCheckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseDictationDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/DictationDetailResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseImportTestResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/ImportTestResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListAttemptSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListDictationClipResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DictationClipResponse"
+            }
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -2323,6 +3265,274 @@
           }
         }
       },
+      "AttemptPaperResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paper" : {
+            "$ref" : "#/components/schemas/TestPaper"
+          }
+        },
+        "required" : [ "attemptId", "paper" ]
+      },
+      "AttemptResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deadlineAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null without a time limit"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "PRACTICE", "MOCK_EXAM" ]
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptSection"
+            }
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+          },
+          "submittedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "deadlineAt", "examCode", "id", "mode", "sections", "startedAt", "status", "submittedAt", "testId" ]
+      },
+      "AttemptResultGroup" : {
+        "type" : "object",
+        "properties" : {
+          "groupId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptResultQuestion"
+            }
+          },
+          "transcript" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "groupId", "questions", "transcript" ]
+      },
+      "AttemptResultQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "description" : "Option keys, or every accepted spelling",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "correct" : {
+            "type" : [ "boolean", "null" ],
+            "description" : "Null when it is not graded"
+          },
+          "explanationEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "explanationVi" : {
+            "type" : [ "string", "null" ]
+          },
+          "maxPoints" : {
+            "type" : "number"
+          },
+          "points" : {
+            "type" : [ "number", "null" ]
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "answers", "choices", "correct", "explanationEn", "explanationVi", "maxPoints", "points", "questionId", "text" ]
+      },
+      "AttemptResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "scores" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ScoreResponse"
+            }
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptResultSection"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ungradedSkills" : {
+            "type" : "array",
+            "description" : "Skills nobody graded yet",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+            }
+          }
+        },
+        "required" : [ "attemptId", "examCode", "scores", "sections", "status", "submittedAt", "testId", "ungradedSkills" ]
+      },
+      "AttemptResultSection" : {
+        "type" : "object",
+        "properties" : {
+          "groups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptResultGroup"
+            }
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "transcript" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "groups", "partCode", "sectionId", "skill", "transcript" ]
+      },
+      "AttemptSection" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SavedAnswer"
+            }
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        },
+        "required" : [ "answers", "partCode", "sectionId", "skill" ]
+      },
+      "AttemptSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deadlineAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "PRACTICE", "MOCK_EXAM" ]
+          },
+          "partCodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "scores" : {
+            "type" : "array",
+            "description" : "One per graded skill; empty before submitting",
+            "items" : {
+              "$ref" : "#/components/schemas/ScoreResponse"
+            }
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+          },
+          "submittedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
+      },
       "CreateUploadRequest" : {
         "type" : "object",
         "properties" : {
@@ -2339,6 +3549,142 @@
           }
         },
         "required" : [ "contentType", "kind" ]
+      },
+      "DictationCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "correctWords" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "index" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First is 0"
+          },
+          "sentence" : {
+            "type" : "string",
+            "description" : "What was said"
+          },
+          "totalWords" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "typed" : {
+            "type" : "string"
+          },
+          "words" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DictationWord"
+            }
+          }
+        },
+        "required" : [ "correctWords", "index", "sentence", "totalWords", "typed", "words" ]
+      },
+      "DictationClipResponse" : {
+        "type" : "object",
+        "properties" : {
+          "correctWords" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Right words in the last try of those sentences"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "sentenceCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "totalWords" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "All words of those sentences"
+          },
+          "triedCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Sentences the learner tried"
+          }
+        },
+        "required" : [ "correctWords", "id", "partCode", "sentenceCount", "title", "totalWords", "triedCount" ]
+      },
+      "DictationDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "audioUrls" : {
+            "type" : "array",
+            "description" : "The whole clip. Signed; works for one hour",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "tried" : {
+            "type" : "array",
+            "description" : "The last try of each sentence tried; the others stay hidden",
+            "items" : {
+              "$ref" : "#/components/schemas/DictationCheckResponse"
+            }
+          },
+          "wordCounts" : {
+            "type" : "array",
+            "description" : "Words of every sentence, in order",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        },
+        "required" : [ "audioUrls", "id", "partCode", "title", "tried", "wordCounts" ]
+      },
+      "DictationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "description" : "What the learner heard; empty to give up and see it",
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "DictationWord" : {
+        "type" : "object",
+        "properties" : {
+          "expected" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for an extra word"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CORRECT", "WRONG", "MISSING", "EXTRA" ]
+          },
+          "typed" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for a missing word"
+          }
+        },
+        "required" : [ "expected", "status", "typed" ]
       },
       "ImportTestResponse" : {
         "type" : "object",
@@ -2487,6 +3833,20 @@
         },
         "required" : [ "note" ]
       },
+      "SaveAnswersRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AnswerItemRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "answers" ]
+      },
       "SaveTestRequest" : {
         "type" : "object",
         "properties" : {
@@ -2537,6 +3897,71 @@
         },
         "required" : [ "examCode", "kind", "sourceType", "title" ]
       },
+      "SavedAnswer" : {
+        "type" : "object",
+        "properties" : {
+          "answeredAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null when not answered"
+          },
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "markedForReview" : {
+            "type" : "boolean"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "answeredAt", "choices", "markedForReview", "questionId", "text" ]
+      },
+      "ScoreResponse" : {
+        "type" : "object",
+        "properties" : {
+          "estimate" : {
+            "type" : "boolean",
+            "description" : "True when no official formula exists"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "rawScore" : {
+            "type" : "number"
+          },
+          "scale" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "IELTS_BAND_9", "VSTEP_10" ]
+          },
+          "scaledScore" : {
+            "type" : [ "number", "null" ],
+            "description" : "Null unless every part of the skill was taken"
+          },
+          "scoringPolicy" : {
+            "type" : "string",
+            "description" : "Version of the formula",
+            "example" : "VSTEP_V1"
+          },
+          "sectionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The part, or null for the whole skill"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        },
+        "required" : [ "estimate", "maxScore", "rawScore", "scale", "scaledScore", "scoringPolicy", "sectionId", "skill" ]
+      },
       "SecurityActionRequest" : {
         "type" : "object",
         "properties" : {
@@ -2564,6 +3989,33 @@
           }
         },
         "required" : [ "action", "code", "reason" ]
+      },
+      "StartAttemptRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sectionIds" : {
+            "type" : "array",
+            "description" : "Parts of the test to take, in any order",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "timeLimitSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Leave out to practise without a clock",
+            "maximum" : 86400,
+            "minimum" : 60
+          }
+        },
+        "required" : [ "sectionIds", "testId" ]
       },
       "TestDraftExplanation" : {
         "type" : "object",
@@ -3012,6 +4464,185 @@
           }
         },
         "required" : [ "durationSeconds", "id", "partCode", "questionCount", "skill", "title" ]
+      },
+      "TestPaper" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FULL", "SKILL", "PART" ]
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperSection"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "description", "durationSeconds", "examCode", "id", "kind", "sections", "title" ]
+      },
+      "TestPaperGroup" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "instructions" : {
+            "type" : [ "string", "null" ]
+          },
+          "media" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperMedia"
+            }
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperOption"
+            }
+          },
+          "questionType" : {
+            "type" : "string",
+            "enum" : [ "MCQ_SINGLE", "MULTI_RESPONSE", "TRUE_FALSE_NOT_GIVEN", "YES_NO_NOT_GIVEN", "MATCHING_HEADINGS", "MATCHING_INFORMATION", "MATCHING_FEATURES", "MATCHING_SENTENCE_ENDINGS", "SENTENCE_COMPLETION", "COMPLETION", "SHORT_ANSWER", "DIAGRAM_LABELING", "WRITING_TASK1_ACADEMIC", "WRITING_TASK1_GENERAL", "WRITING_TASK2", "SPEAKING_PART1", "SPEAKING_PART2", "SPEAKING_PART3", "WRITING_LETTER", "WRITING_ESSAY", "SPEAKING_INTERACTION", "SPEAKING_SOLUTION", "SPEAKING_TOPIC" ]
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperQuestion"
+            }
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "instructions", "media", "options", "questionType", "questions", "text" ]
+      },
+      "TestPaperMedia" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "AUDIO", "IMAGE" ]
+          },
+          "mimeType" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "Signed; works for one hour"
+          }
+        },
+        "required" : [ "id", "kind", "mimeType", "url" ]
+      },
+      "TestPaperOption" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "key", "text" ]
+      },
+      "TestPaperQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "media" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperMedia"
+            }
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperOption"
+            }
+          },
+          "points" : {
+            "type" : "number"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "id", "media", "number", "options", "points", "text" ]
+      },
+      "TestPaperSection" : {
+        "type" : "object",
+        "properties" : {
+          "durationSeconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "groups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperGroup"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "instructions" : {
+            "type" : [ "string", "null" ]
+          },
+          "media" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestPaperMedia"
+            }
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "passage" : {
+            "type" : [ "string", "null" ]
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "durationSeconds", "groups", "id", "instructions", "media", "partCode", "passage", "skill", "title" ]
       },
       "TestPromptRequest" : {
         "type" : "object",

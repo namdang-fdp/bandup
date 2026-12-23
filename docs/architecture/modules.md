@@ -80,7 +80,7 @@ Chỉ `practice` và `content`. Mỗi mảng con dùng lại đúng bộ thư m�
 
 | Module | Mảng con |
 |---|---|
-| `practice` | `attempt` (làm bài, lưu đáp án, nộp) · `scoring` (chấm Nghe/Đọc, policy IELTS/VSTEP, job chấm AI Viết/Nói) · `speaking` (phiên giám khảo live) · `mockexam` (phòng thi thử full) |
+| `practice` | `attempt` (làm bài, lưu đáp án, nộp) · `scoring` (chấm Nghe/Đọc, policy IELTS/VSTEP, job chấm AI Viết/Nói) · `speaking` (phiên giám khảo live) · `mockexam` (phòng thi thử full) · `dictation` (nghe chép trên audio đề Nghe, tách điểm thi, BAND-22) |
 | `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Chờ duyệt → Xuất bản, lịch sử duyệt, cờ lỗi) · `importing` (nhập đề từ JSON, sau này ảnh/PDF) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) |
 
 - Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity và dùng `dto`, `enumType` của mảng kia (để `importing` nhận đúng `SaveTestRequest` của `catalog`, không chép lại); **không** dùng `repository` của mảng khác.
