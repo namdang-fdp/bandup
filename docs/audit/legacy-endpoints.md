@@ -74,10 +74,10 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/quizlet/deck/{deckId}/card/create` | `createCard` | |
-| POST | `/api/quizlet/deck/{deckId}/card` | `getCards` | |
-| DELETE | `/api/quizlet/deck/card/{cardId}` | `deleteCard` | |
-| PUT | `/api/quizlet/deck/card/{cardId}/update` | `updateCard` | |
+| POST | `/api/quizlet/deck/{deckId}/card/create` | `createCard` | `POST /api/v1/decks/{id}/items`. Bản cũ không kiểm chủ bộ, bản mới có (BAND-25) |
+| POST | `/api/quizlet/deck/{deckId}/card` | `getCards` | Gộp vào `GET /api/v1/decks/{id}` (BAND-25) |
+| DELETE | `/api/quizlet/deck/card/{cardId}` | `deleteCard` | `DELETE /api/v1/decks/{id}/items/{itemId}` (BAND-25) |
+| PUT | `/api/quizlet/deck/card/{cardId}/update` | `updateCard` | `PUT /api/v1/decks/{id}/items/{itemId}` (BAND-25) |
 
 ## CommentController
 
@@ -106,21 +106,21 @@ Danh sách này **sinh một lần bằng script** từ annotation trong `backen
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/quizlet/deck/create` | `createDeck` | |
-| POST | `/api/quizlet/deck/{deckId}` | `getDeck` | |
-| GET | `/api/quizlet/deck` | `getDecks` | |
-| DELETE | `/api/quizlet/deck/{deckId}/delete` | `deleteDeck` | |
-| PUT | `/api/quizlet/deck/{deckId}/update` | `updateDeck` | |
-| GET | `/api/quizlet/stats` | `getStats` | |
-| GET | `/api/quizlet/stats/completion-rate` | `getCompletionRate` | |
-| POST | `/api/quizlet/deck/{deckId}/add-learner` | `addLearner` | |
+| POST | `/api/quizlet/deck/create` | `createDeck` | `POST /api/v1/decks`. Bỏ công khai và mật khẩu (BAND-25) |
+| POST | `/api/quizlet/deck/{deckId}` | `getDeck` | `GET /api/v1/decks/{id}`, chỉ bộ của mình (BAND-25) |
+| GET | `/api/quizlet/deck` | `getDecks` | `GET /api/v1/decks`, chỉ bộ của mình, tìm theo tên (BAND-25) |
+| DELETE | `/api/quizlet/deck/{deckId}/delete` | `deleteDeck` | `DELETE /api/v1/decks/{id}` (BAND-25) |
+| PUT | `/api/quizlet/deck/{deckId}/update` | `updateDeck` | `PUT /api/v1/decks/{id}` cho tên và mô tả. Thẻ sửa bằng route riêng để giữ lịch sử ôn (BAND-25) |
+| GET | `/api/quizlet/stats` | `getStats` | Loại (BAND-25): thống kê toàn hệ thống, không còn bảng |
+| GET | `/api/quizlet/stats/completion-rate` | `getCompletionRate` | Loại (BAND-25): thống kê toàn hệ thống, không còn bảng |
+| POST | `/api/quizlet/deck/{deckId}/add-learner` | `addLearner` | Thay bằng `POST /api/v1/decks/{id}/reviews`, lưu từng lần trả lời (BAND-25) |
 
 ## FlashCardController
 
 | Method | Đường dẫn | Hàm | Hành vi cần giữ / API mới |
 |---|---|---|---|
-| POST | `/api/v1/flashcards/Document-upload-url` | `generateUploadUrl` | |
-| POST | `/api/v1/flashcards/FlashCard-generate` | `generateFlashCards` | |
+| POST | `/api/v1/flashcards/Document-upload-url` | `generateUploadUrl` | Hoãn sang E1 (BAND-25) |
+| POST | `/api/v1/flashcards/FlashCard-generate` | `generateFlashCards` | Hoãn sang E1 (BAND-25) |
 
 ## MediaController
 

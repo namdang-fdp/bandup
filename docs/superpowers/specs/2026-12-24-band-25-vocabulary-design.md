@@ -166,7 +166,7 @@ Chữ được cắt khoảng trắng hai đầu. Nội dung là chữ thường
 
 Còn hai khoá ngoại chặn xoá là `vocab_import → deck` và `missing_term → vocab_item`. Chưa có gì ghi vào hai bảng đó, nên E1 quyết khi dùng tới.
 
-Số bảng vẫn là 64. Mọi thẻ tạo ở đây có `source = MANUAL` và luôn thuộc một bộ. Mọi bộ có `visibility = PRIVATE`. `audio_key`, `topic_id`, `source_ref` để trống cho E1. `review_log.is_correct` cũng vậy: `rating` đã cho biết đúng hay sai.
+Số bảng vẫn là 67 (BAND-23 thêm ba bảng của billing). Mọi thẻ tạo ở đây có `source = MANUAL` và luôn thuộc một bộ. Mọi bộ có `visibility = PRIVATE`. `audio_key`, `topic_id`, `source_ref` để trống cho E1. `review_log.is_correct` cũng vậy: `rating` đã cho biết đúng hay sai.
 
 ## Đối chiếu API cũ (ADR-012)
 
@@ -208,7 +208,7 @@ Số bảng vẫn là 64. Mọi thẻ tạo ở đây có `source = MANUAL` và 
 | Hồi quy xoá từ | Xoá được thẻ **đã ôn** và bộ **đã ôn**, không còn dòng mồ côi. Thẻ và bộ khác còn nguyên |
 | Không đọc được deck người khác | Người học khác, người duyệt và admin gọi cả bảy route theo ID đều nhận 404 giống hệt ID lạ, dữ liệu không đổi. Danh sách không có bộ người khác. Ẩn danh nhận 401 |
 | Kiểm API | OpenAPI, kiểu frontend và Bruno khớp. Mã lỗi mới có câu tiếng Việt và tiếng Anh |
-| Kiểm migration | Chạy từ database rỗng và chạy lại. Mọi khoá ngoại có index, đủ 64 bảng |
+| Kiểm migration | Chạy từ database rỗng và chạy lại. Mọi khoá ngoại có index, đủ 67 bảng |
 | Dùng cùng lúc | Nhiều request thêm thẻ gần mức 500 không vượt 500. 8 request ôn cùng một từ đều thành công và đều được tính, đủ 8 dòng lịch sử |
 
 ## Rủi ro
