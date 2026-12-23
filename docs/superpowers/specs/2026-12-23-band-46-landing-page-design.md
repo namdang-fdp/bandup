@@ -88,6 +88,8 @@ Khách vừa thấy chữ "túi vải" được điền ở bậc B1. Phần nà
 └─────────┘└─────────┘└─────────┘└─────────┘
 ```
 
+Cách làm theo [thiết kế v2](2026-12-19-bandup-v2-vstep-design.md): viết trộn tiếng Việt, AI điền chỗ trống, người học bấm lưu vào kho, rồi ôn lặp lại ngắt quãng theo từng chiều. **"Ngày mai" và "tuần sau" chỉ là minh hoạ,** vì v2 chưa chọn thuật toán ôn. Khi chọn rồi thì đối chiếu lại hai mốc này.
+
 Khách chỉ đọc, không phải điền gì. Vàng là từ vừa được điền, xanh là từ khách tự viết đúng. Trên điện thoại bốn mảnh xếp dọc.
 
 ### 3. Mỗi ngày một bậc nhỏ
@@ -136,7 +138,7 @@ Bản nháp để owner sửa. Tiêu đề không quá hai dòng ở mọi cỡ 
 | C1 | Nói tự nhiên như đang nghĩ | Say it the way you think it |
 | Phần 2 | **Bí từ nào, nhớ từ đó.** Từ bạn phải viết bằng tiếng Việt sẽ quay lại đúng lúc sắp quên. | **Miss a word once, then keep it.** The words you had to write in Vietnamese come back just before you forget them. |
 | Hôm nay | Bí từ thì cứ viết tiếng Việt. | Missing a word? Write it in Vietnamese. |
-| Nộp xong | Chỗ trống được điền, cụm từ vào kho của bạn. | The gap is filled and the phrase joins your word bank. |
+| Nộp xong | Chỗ trống được điền, bạn lưu cụm từ vào kho. | The gap is filled. Save the phrase to your word bank. |
 | Ngày mai | Gặp lại, lần này bạn tự gõ. | It comes back, and this time you type it. |
 | Tuần sau | Câu mới, và bạn không bí nữa. | A new sentence, and nothing is missing. |
 | Phần 3 | Mỗi ngày một bậc nhỏ | One small step a day |
@@ -250,12 +252,12 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 
 | Việc | Kết quả |
 |---|---|
-| Lighthouse di động, ba lần | Performance 100, Accessibility 100, Best Practices 100, SEO 100. LCP 0,9 giây, CLS 0, TBT 20 đến 30 ms |
+| Lighthouse di động, ba lần | Performance 100, Accessibility 100, SEO 100. LCP 0,9 giây, CLS 0, TBT 20 đến 30 ms |
 | 3D khi cuộn ở 1920x1080 | 60 khung/giây. Ba lần đo: GPU mỗi khung p50 4,3 tới 4,7 ms, p95 9,9 tới 11,3 ms, sát mức 12 ms đặt ra |
 | 3D ngoài màn hình | Ngừng vẽ hẳn, cuộn lại thì vẽ tiếp |
 | Mất GPU giữa chừng | Bỏ canvas, ảnh tĩnh hiện đúng chỗ |
 | Điện thoại 360, 375, 390, máy tính bảng 820 và điện thoại xoay ngang | Không tải gói 3D, không tràn ngang |
-| Bố cục đã xem | Tiếng Việt và tiếng Anh ở 360, 375, 390, 820, 1366, 1440. Cửa sổ nhỏ 900x600 tới 1100x640, cửa sổ dọc 1000x1200, và 1920x1080 |
+| Bố cục đã xem | Cả hai ngôn ngữ ở 360, 375, 1100, 1366 và 1440. Tiếng Việt ở 390, 820, 1920 và điện thoại xoay ngang. Tiếng Anh ở cửa sổ nhỏ 900x600 và cửa sổ dọc 1000x1200 |
 | Bàn phím | 15 điểm dừng, điểm nào cũng thấy được, có viền, không rơi vào nút ẩn |
 | Giảm chuyển động, tắt JavaScript, cửa sổ thấp | Trang cuộn thường, đủ chữ và ảnh |
 | Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 166/166, `test:smoke` 8/8 |
@@ -264,9 +266,7 @@ Khác với thiết kế ban đầu:
 
 - **Điện thoại không xếp chồng năm tấm.** Tấm cao thấp khác nhau nên thò ra dưới nhau, mà trang cũng không ngắn đi.
 - **Điện thoại dọc ghim cảnh từ 540 thay vì 600.** Thanh địa chỉ co giãn làm chiều cao đổi giữa lúc cuộn, ngưỡng 600 có thể làm trang nhảy.
-- **Link "Xem cách học" ẩn trên cửa sổ nhỏ** (hẹp hơn 1100, hoặc vừa hẹp hơn 1366 vừa thấp hơn 720), vì nó đè lên mái nhà và cột đèn.
-
-Còn lại: tiếng Anh ở cỡ 1366x680, chữ cuối của link đó chạm nhẹ vào cột đèn, vẫn đọc được.
+- **Link "Xem cách học" ẩn trên cửa sổ nhỏ** (hẹp hơn 1100, hoặc vừa hẹp hơn 1440 vừa thấp hơn 720), vì nó đè lên mái nhà và cột đèn.
 
 Chưa làm được: so độ nặng của `/auth/login`, vì trang đó thuộc BAND-36.
 

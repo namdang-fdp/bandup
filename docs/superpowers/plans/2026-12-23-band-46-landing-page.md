@@ -4,6 +4,8 @@
 >
 > **Gate:** owner bảo bắt đầu làm (2026-12-23), làm thẳng trong một phiên. Q1 và Q3 của spec chưa có câu trả lời riêng, tạm theo đề xuất. Q2 trả lời khi owner xem trang chạy thật, sau Task 5.
 
+> **Đã đổi sau góp ý lần 2 của owner (2026-12-23):** không còn nhãn "Sắp có", `features.ts` và phần "Tới lượt bạn" (`try-it.tsx`). Chỗ nào dưới đây khác với spec thì theo [spec](../specs/2026-12-23-band-46-landing-page-design.md). Task 6 vẫn giữ nguyên.
+
 **Goal:** Khách mở `/` thấy đủ năm phần của trang "Leo hẻm", bằng tiếng Việt và tiếng Anh, trên máy tính và điện thoại.
 
 **Architecture:** `features/town/` giữ mọi thứ 3D và chỉ mở ra `components/hill.tsx`. Cảnh con dốc là Three.js thuần (`createHill`), để cùng một mã vừa chạy trên trang vừa chụp ảnh tĩnh. `features/marketing/` giữ chữ, ảnh và cuộn. Phần nào không cần bấm hay cuộn thì là server component.
