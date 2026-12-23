@@ -160,6 +160,7 @@
         "TEST_NOT_EDITABLE": "This test is no longer in a state that allows that change.",
         "TEST_OUTDATED": "The original test was already replaced by another version.",
         "TOO_MANY_DRAFTS": "You already have 10 drafts or tests in review. Finish or delete one, then try again.",
+        "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before publishing.",
         "OWN_TEST": "Someone else must review and publish your test.",
         "TEST_TOO_LARGE": "The files of one test cannot exceed 200 MB.",
         "TEST_INVALID": "This test does not match its exam's structure, so it cannot be published yet.",

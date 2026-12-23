@@ -1,10 +1,12 @@
 package com.bandup.modules.content.review.service.impl;
 
+import com.bandup.common.exception.ApiException;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
 import com.bandup.modules.content.review.dto.response.TestReviewResponse;
 import com.bandup.modules.content.review.entity.TestReview;
 import com.bandup.modules.content.review.enumType.ReviewAction;
+import com.bandup.modules.content.review.exception.ReviewError;
 import com.bandup.modules.content.review.mapper.TestReviewMapper;
 import com.bandup.modules.content.review.repository.TestReviewRepository;
 import com.bandup.modules.content.review.service.TestReviewService;
@@ -44,8 +46,13 @@ public class TestReviewServiceImpl implements TestReviewService {
 
     @Override
     @Transactional
-    public TestReviewResponse publish(UUID actorId, UUID testId) {
+    public TestReviewResponse publish(UUID actorId, UUID testId, UUID submissionId) {
         publishing.publish(actorId, testId);
+        // The test is locked now, so no newer submission can appear; throwing undoes the step
+        // above.
+        reviews.findFirstByTestIdAndActionOrderByIdDesc(testId, ReviewAction.SUBMIT)
+                .filter(last -> last.getId().equals(submissionId))
+                .orElseThrow(() -> new ApiException(ReviewError.SUBMISSION_OUTDATED, null));
         return record(testId, ReviewAction.PUBLISH, actorId, null);
     }
 

@@ -44,7 +44,24 @@ class TestReviewTest extends CatalogApiTestBase {
     }
 
     private Reply publish(String id, String user) {
-        return review(id, "publish", user, null);
+        return review(id, "publish", user, approving(submission(id)));
+    }
+
+    /** The id of the newest submission, which the reviewer is supposed to have read. */
+    private String submission(String id) {
+        return jdbc
+                .queryForList(
+                        "SELECT id::text FROM content.test_review"
+                                + " WHERE test_id = ?::uuid AND action = 'SUBMIT' ORDER BY id DESC",
+                        String.class,
+                        id)
+                .stream()
+                .findFirst()
+                .orElse(unknownId());
+    }
+
+    private static String approving(String submissionId) {
+        return "{\"submissionId\":\"" + submissionId + "\"}";
     }
 
     private String status(String id) {
@@ -103,13 +120,35 @@ class TestReviewTest extends CatalogApiTestBase {
     }
 
     @Test
+    void publishApprovesOnlyWhatWasRead() {
+        String id = submitted("learner");
+        String read = submission(id);
+        assertThat(review(id, "request-changes", "reviewer2", NOTE).status()).isEqualTo(200);
+        String changed = reading().put("title", "Not what you read").toString();
+        assertThat(api.send("PUT", TESTS + "/" + id, "learner", changed).status()).isEqualTo(200);
+        assertThat(submit(id, "learner").status()).isEqualTo(200);
+
+        var stale = review(id, "publish", "reviewer", approving(read));
+        assertThat(stale.status()).isEqualTo(409);
+        assertThat(stale.error()).isEqualTo("SUBMISSION_OUTDATED");
+        String elsewhere = submission(submitted("learner2"));
+        assertThat(review(id, "publish", "reviewer", approving(elsewhere)).error())
+                .isEqualTo("SUBMISSION_OUTDATED");
+        for (String missing : new String[] {null, "{}", approving("x")})
+            assertThat(review(id, "publish", "reviewer", missing).status()).isEqualTo(400);
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
+        assertThat(actions()).doesNotContain("PUBLISH");
+        assertThat(publish(id, "reviewer").status()).isEqualTo(200);
+    }
+
+    @Test
     void onlyReviewersPass() {
         String id = submitted("learner");
         String path = ADMIN_TESTS + "/" + id;
         for (String[] call :
                 new String[][] {
                     {"POST", "/request-changes", NOTE},
-                    {"POST", "/publish", null},
+                    {"POST", "/publish", approving(unknownId())},
                     {"POST", "/archive", NOTE},
                     {"GET", "/reviews", null}
                 }) {
@@ -146,7 +185,17 @@ class TestReviewTest extends CatalogApiTestBase {
             String own = submitted("reader");
             String id = submitted("learner");
             for (String step : List.of("publish", "archive"))
-                assertThat(review(id, step, "reader", NOTE).status()).as(step).isEqualTo(403);
+                assertThat(
+                                review(
+                                                id,
+                                                step,
+                                                "reader",
+                                                step.equals("publish")
+                                                        ? approving(submission(id))
+                                                        : NOTE)
+                                        .status())
+                        .as(step)
+                        .isEqualTo(403);
             assertThat(status(id)).isEqualTo("IN_REVIEW");
             assertThat(status(own)).isEqualTo("IN_REVIEW");
             assertThat(review(id, "request-changes", "reader", NOTE).status()).isEqualTo(200);

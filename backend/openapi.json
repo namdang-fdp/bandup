@@ -301,6 +301,16 @@
             "format" : "uuid"
           }
         } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishTestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "200" : {
             "content" : {
@@ -311,6 +321,16 @@
               }
             },
             "description" : "The recorded step"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing submissionId"
           },
           "401" : {
             "content" : {
@@ -350,7 +370,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. TEST_OUTDATED: the original was replaced or archived"
+            "description" : "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"
           },
           "422" : {
             "content" : {
@@ -2334,6 +2354,17 @@
           }
         },
         "required" : [ "displayName", "examDate", "explanationLocale", "targetExam", "targetLevel", "timezone", "uiLocale" ]
+      },
+      "PublishTestRequest" : {
+        "type" : "object",
+        "properties" : {
+          "submissionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Id of the last SUBMIT step in the history. Read the history before the test, so it never names a version you have not seen."
+          }
+        },
+        "required" : [ "submissionId" ]
       },
       "ReviewNoteRequest" : {
         "type" : "object",

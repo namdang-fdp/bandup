@@ -3,6 +3,7 @@ package com.bandup.modules.content.review.controller;
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.content.review.dto.request.PublishTestRequest;
 import com.bandup.modules.content.review.dto.request.ReviewNoteRequest;
 import com.bandup.modules.content.review.dto.response.TestReviewResponse;
 import com.bandup.modules.content.review.service.TestReviewService;
@@ -84,6 +85,9 @@ public class TestReviewController {
                 responseCode = "200",
                 description = "The recorded step"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Missing submissionId"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
@@ -95,15 +99,16 @@ public class TestReviewController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
                 description =
-                        "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. TEST_OUTDATED: the original was replaced or archived"),
+                        "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "422",
                 description = "TEST_INVALID with details.problems")
     })
     public ApiResponse<TestReviewResponse> publish(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
-            @PathVariable UUID testId) {
-        return ApiResponse.ok(reviews.publish(actor.id(), testId));
+            @PathVariable UUID testId,
+            @Valid @RequestBody PublishTestRequest request) {
+        return ApiResponse.ok(reviews.publish(actor.id(), testId, request.submissionId()));
     }
 
     @PostMapping("/{testId}/archive")

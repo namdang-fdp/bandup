@@ -82,7 +82,7 @@ Mọi route cần đăng nhập, ghi dữ liệu cần `Origin` và `X-XSRF-TOKE
 | `GET /{id}/reviews` | `content:review` | Lịch sử duyệt |
 | `POST /{id}/request-changes` | `content:review` | Chờ duyệt → nháp. Bắt buộc `note` |
 | `POST /{id}/revisions` | `content:review` | Bản nháp mới từ đề đã xuất bản, người gọi là người đăng |
-| `POST /{id}/publish` | `content:publish` | Chờ duyệt → xuất bản. Kiểm luật lần nữa |
+| `POST /{id}/publish` | `content:publish` | Chờ duyệt → xuất bản. Kiểm luật lần nữa. Bắt buộc `submissionId`: ID dòng `SUBMIT` mới nhất mà người duyệt đã đọc |
 | `POST /{id}/archive` | `content:publish` | Gỡ đề đã xuất bản. Bắt buộc `note` |
 
 Chuyển đường dẫn lúc này không ảnh hưởng ai, vì chưa màn hình nào gọi các route của BAND-20.
@@ -92,6 +92,7 @@ Bốn thao tác đổi trạng thái trả về dòng lịch sử vừa ghi: `id
 | Mã lỗi mới | HTTP | Khi nào |
 |---|---|---|
 | `OWN_TEST` | 409 | Tự xuất bản đề mình đăng |
+| `SUBMISSION_OUTDATED` | 409 | Người đăng đã gửi bản mới hơn bản người duyệt đọc |
 | `TOO_MANY_DRAFTS` | 409 | Đã có 10 đề chưa xuất bản |
 | `TEST_TOO_LARGE` | 422 | Media của một đề quá 200 MB |
 

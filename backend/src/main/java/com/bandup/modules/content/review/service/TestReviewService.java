@@ -15,7 +15,11 @@ public interface TestReviewService {
 
     TestReviewResponse requestChanges(UUID actorId, UUID testId, String note);
 
-    TestReviewResponse publish(UUID actorId, UUID testId);
+    /**
+     * @param submissionId the SUBMIT step the reviewer read; a newer one answers
+     *     SUBMISSION_OUTDATED, so nobody approves text they have not seen
+     */
+    TestReviewResponse publish(UUID actorId, UUID testId, UUID submissionId);
 
     TestReviewResponse archive(UUID actorId, UUID testId, String note);
 

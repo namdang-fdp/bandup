@@ -590,6 +590,13 @@ export interface components {
             /** @description Null until the user picks one; keep the browser's locale. */
             uiLocale: string | null;
         };
+        PublishTestRequest: {
+            /**
+             * Format: uuid
+             * @description Id of the last SUBMIT step in the history. Read the history before the test, so it never names a version you have not seen.
+             */
+            submissionId: string;
+        };
         ReviewNoteRequest: {
             note: string;
         };
@@ -1052,10 +1059,23 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishTestRequest"];
+            };
+        };
         responses: {
             /** @description The recorded step */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Missing submissionId */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1090,7 +1110,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. TEST_OUTDATED: the original was replaced or archived */
+            /** @description TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived */
             409: {
                 headers: {
                     [name: string]: unknown;
