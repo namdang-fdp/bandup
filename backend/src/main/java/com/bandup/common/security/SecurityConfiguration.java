@@ -1,5 +1,6 @@
 package com.bandup.common.security;
 
+import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.exception.CommonError;
 import com.bandup.common.response.ApiResponse;
 
@@ -46,29 +47,8 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.GET, "/actuator/health")
                                 .permitAll()
-                                .requestMatchers(
-                                        HttpMethod.GET, "/api/v1/auth/me", "/api/v1/profile")
-                                .authenticated()
-                                .requestMatchers(
-                                        HttpMethod.PUT,
-                                        "/api/v1/profile",
-                                        "/api/v1/profile/ui-locale")
-                                .authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/v1/admin/users")
-                                .authenticated()
-                                .requestMatchers("/api/v1/admin/users/*/roles/*")
-                                .authenticated()
-                                .requestMatchers(
-                                        HttpMethod.POST,
-                                        "/api/v1/admin/tests",
-                                        "/api/v1/admin/tests/uploads",
-                                        "/api/v1/admin/tests/*/revisions")
-                                .authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/v1/tests", "/api/v1/tests/*")
-                                .authenticated()
-                                .requestMatchers(HttpMethod.GET, "/api/v1/admin/tests/*")
-                                .authenticated()
-                                .requestMatchers(HttpMethod.PUT, "/api/v1/admin/tests/*")
+                                // @PreAuthorize on each route decides the rest.
+                                .requestMatchers(ApiConfiguration.V1 + "/**")
                                 .authenticated()
                                 .anyRequest()
                                 .denyAll())

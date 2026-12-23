@@ -70,7 +70,7 @@ class TestCatalogTest extends CatalogApiTestBase {
         }
         // Learners get the questions only by starting an attempt (BAND-22).
         assertThat(api.send("GET", "/tests/" + id + "/paper", "learner", null).status())
-                .isEqualTo(403);
+                .isEqualTo(404);
     }
 
     @Test
