@@ -1,7 +1,7 @@
 import asyncio
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 
 @dataclass(frozen=True)
@@ -9,6 +9,7 @@ class LlmRequest:
     system: str
     user: str
     max_output_tokens: int
+    schema: Mapping[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -16,6 +17,9 @@ class LlmReply:
     text: str
     input_tokens: int | None
     output_tokens: int | None
+    cached_tokens: int = 0
+    # A short code when the text must not be used, although it was paid for.
+    problem: str | None = None
 
 
 class LlmProvider(Protocol):
@@ -41,7 +45,7 @@ class ProviderUnclear(ProviderError):
 
 
 class ProviderRejected(ProviderError):
-    """Not charged, and repeating the same request cannot work."""
+    """Maybe charged, and repeating the same request cannot work."""
 
 
 class FakeLlm:

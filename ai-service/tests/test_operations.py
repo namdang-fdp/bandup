@@ -88,7 +88,46 @@ async def status(engine: AsyncEngine) -> str:
 
 async def test_worst_case_counts_bytes(ledger: Ledger) -> None:
     price = (await ledger.prices(["fake:primary"]))["fake:primary"]
-    assert worst_case(price, LlmRequest("", "tiếng Việt", 10)) == Decimal("0.000034")
+    assert worst_case(price, LlmRequest("", "tiếng Việt", 10)) == Decimal("0.000534")
+
+
+async def test_worst_case_counts_the_schema(ledger: Ledger) -> None:
+    price = (await ledger.prices(["fake:primary"]))["fake:primary"]
+    # {"type":"object"} is 17 bytes.
+    request = LlmRequest("", "x", 10, {"type": "object"})
+    assert worst_case(price, request) == Decimal("0.000538")
+
+
+async def test_cached_tokens_cost_less(ledger: Ledger) -> None:
+    reply = LlmReply("7", 1000, 100, cached_tokens=800)
+    prices = await ledger.prices(["foundry:gpt-5.4-mini", "fake:primary"])
+    assert actual(prices["foundry:gpt-5.4-mini"], reply) == Decimal("0.00066")
+    # No cached price: cached input costs the same.
+    assert actual(prices["fake:primary"], reply) == Decimal("0.0012")
+
+
+async def test_cached_tokens_are_recorded(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, _ = await build(ledger, {"primary": [LlmReply("7", 1000, 100, cached_tokens=800)]})
+    await run(runner, uuid4())
+    async with engine.connect() as db:
+        assert await db.scalar(text("SELECT cached_input_quantity FROM ai_cost.attempt")) == 800
+
+
+async def test_a_problem_is_never_a_result(ledger: Ledger, engine: AsyncEngine) -> None:
+    cut = LlmReply("7", 100, 20, problem="TRUNCATED")
+    runner, _ = await build(ledger, {"primary": [cut], "fallback": [GOOD]})
+    assert (await run(runner, uuid4()))["model"] == "fallback"
+    assert (await rows(engine))[0] == ("INVALID_OUTPUT", Decimal("0.00014"))
+    async with engine.connect() as db:
+        code = await db.scalar(text("SELECT error_code FROM ai_cost.attempt ORDER BY started_at"))
+    assert code == "TRUNCATED"
+
+
+async def test_rejection_is_charged_at_the_ceiling(ledger: Ledger, engine: AsyncEngine) -> None:
+    runner, _ = await build(ledger, {"primary": [ProviderRejected("CONTENT_FILTER")]})
+    await failure(runner, uuid4())
+    assert await rows(engine) == [("UNKNOWN", None)]
+    assert await status(engine) == "FAILED"
 
 
 async def test_actual_cost_uses_both_prices(ledger: Ledger) -> None:
@@ -116,8 +155,8 @@ async def test_timeout_is_charged_at_the_maximum(ledger: Ledger, engine: AsyncEn
     assert await rows(engine) == [("UNKNOWN", None), ("SUCCEEDED", Decimal("0.00038"))]
     now = datetime.now(UTC)
     totals = await ledger.totals(now - timedelta(days=1), now + timedelta(days=1))
-    # 12 bytes in at 1, 10 tokens out at 2.
-    assert {row.model: row.unconfirmed_cost for row in totals}["primary"] == Decimal("0.000032")
+    # 500 tokens of framing and 12 bytes in at 1, 10 tokens out at 2.
+    assert {row.model: row.unconfirmed_cost for row in totals}["primary"] == Decimal("0.000532")
 
 
 async def test_replay_does_not_call_again(ledger: Ledger) -> None:
@@ -213,7 +252,7 @@ async def test_ledger_down_after_the_call(engine: AsyncEngine) -> None:
     assert await rows(engine) == [("STARTED", None)]
     now = datetime.now(UTC)
     [total] = await ledger.totals(now - timedelta(days=1), now + timedelta(days=1))
-    assert total.cost == Decimal("0.000032")
+    assert total.cost == Decimal("0.000532")
 
 
 async def test_expired_result(ledger: Ledger) -> None:

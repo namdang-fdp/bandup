@@ -45,6 +45,8 @@ LEDGER_DOWN = (*LEDGER_LOST, LedgerTimeout)
 LEASE_MARGIN = 30.0
 WRITE_PAUSES = (0.2, 0.6)
 RETRY_AFTER = 30
+# Tokens the provider adds around the messages and the schema.
+FRAMING_TOKENS = 500
 
 
 @dataclass(frozen=True)
@@ -69,21 +71,50 @@ class NoAnswer(Exception):
     pass
 
 
-def _cost(price: Price, input_quantity: int, output_quantity: int) -> Decimal:
+class Unusable(Exception):
+    """A paid reply that must not become a result. Carries only a short code."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+@dataclass(frozen=True)
+class Bill:
+    cost: Decimal | None = None
+    input_quantity: int | None = None
+    output_quantity: int | None = None
+    cached_input_quantity: int | None = None
+
+
+FREE = Bill(Decimal(0))
+UNKNOWN = Bill()
+
+
+def _cost(
+    price: Price, input_quantity: int, output_quantity: int, discount: Decimal = Decimal(0)
+) -> Decimal:
     total = price.input_per_million * input_quantity + price.output_per_million * output_quantity
+    total -= discount
     return (total / 1_000_000).quantize(Decimal("1e-8"), ROUND_UP)
 
 
 def worst_case(price: Price, request: LlmRequest) -> Decimal:
     # A text token covers at least one byte, so bytes are never fewer than tokens.
-    size = len((request.system + request.user).encode())
+    schema = json.dumps(request.schema, separators=(",", ":")) if request.schema else ""
+    size = len((request.system + request.user + schema).encode()) + FRAMING_TOKENS
     return _cost(price, size, request.max_output_tokens)
 
 
 def actual(price: Price, reply: LlmReply) -> Decimal | None:
     if reply.input_tokens is None or reply.output_tokens is None:
         return None
-    return _cost(price, reply.input_tokens, reply.output_tokens)
+    cached_price = price.cached_input_per_million
+    if cached_price is None:
+        cached_price = price.input_per_million
+    # Written as a discount, so the total is rounded once.
+    discount = (price.input_per_million - cached_price) * reply.cached_tokens
+    return _cost(price, reply.input_tokens, reply.output_tokens, discount)
 
 
 async def _write(action: Callable[[], Awaitable[None]]) -> None:
@@ -115,24 +146,58 @@ class Steps:
         self._started = 0.0
         self.last_target = ""
 
-    async def llm[T](self, step: str, system: str, user: str, parse: Callable[[str], T]) -> T:
+    async def llm[T](
+        self,
+        step: str,
+        system: str,
+        user: str,
+        parse: Callable[[str], T],
+        schema: Mapping[str, Any] | None = None,
+    ) -> T:
+        request = LlmRequest(system, user, self._routes[step].max_output_tokens, schema)
+
+        def accept(reply: LlmReply) -> T:
+            if reply.problem is not None:
+                raise Unusable(reply.problem)
+            # jsonb cannot hold NUL, and a result that cannot be stored cannot be replayed.
+            if "\x00" in reply.text or "\\u0000" in reply.text:
+                raise Unusable("NUL")
+            return parse(reply.text)
+
+        return await self._attempt(
+            step,
+            lambda price: worst_case(price, request),
+            lambda price: self._providers[price.provider].complete(price.model, request),
+            lambda price, reply: Bill(
+                actual(price, reply), reply.input_tokens, reply.output_tokens, reply.cached_tokens
+            ),
+            accept,
+        )
+
+    async def _attempt[R, T](
+        self,
+        step: str,
+        ceiling: Callable[[Price], Decimal],
+        call: Callable[[Price], Awaitable[R]],
+        bill: Callable[[Price, R], Bill],
+        accept: Callable[[R], T],
+    ) -> T:
+        """Record, call and price each target in turn until one gives an acceptable reply."""
         route = self._routes[step]
-        request = LlmRequest(system, user, route.max_output_tokens)
         for target in route.targets:
             price = self.prices[target]
-            number = await self._ledger.start_attempt(
-                self._claim, step, price, worst_case(price, request)
-            )
+            number = await self._ledger.start_attempt(self._claim, step, price, ceiling(price))
             self._open = (step, number)
             self._started = time.monotonic()
             try:
                 async with asyncio.timeout(route.attempt_timeout):
-                    reply = await self._providers[price.provider].complete(price.model, request)
+                    reply = await call(price)
             except ProviderRejected as error:
-                await self._close("FAILED", target, cost=Decimal(0), error_code=error.code)
+                # Azure charges for a prompt its content filter refuses, without saying how much.
+                await self._close("UNKNOWN", target, error_code=error.code)
                 raise
             except ProviderUnavailable as error:
-                await self._close("FAILED", target, cost=Decimal(0), error_code=error.code)
+                await self._close("FAILED", target, FREE, error_code=error.code)
                 continue
             except TimeoutError:
                 await self._close("UNKNOWN", target, error_code="TIMEOUT")
@@ -144,15 +209,14 @@ class Steps:
                 await self._close("UNKNOWN", target, error_code=type(error).__name__)
                 continue
 
+            charged = bill(price, reply)
             try:
-                # jsonb cannot hold NUL, and a result that cannot be stored cannot be replayed.
-                if "\x00" in reply.text or "\\u0000" in reply.text:
-                    raise ValueError("NUL")
-                output = parse(reply.text)
-            except Exception:  # Whatever parse trips over, this output is unusable.
-                await self._close("INVALID_OUTPUT", target, reply=reply, cost=actual(price, reply))
+                output = accept(reply)
+            except Exception as error:  # Whatever accept trips over, this output is unusable.
+                code = error.code if isinstance(error, Unusable) else None
+                await self._close("INVALID_OUTPUT", target, charged, error_code=code)
                 continue
-            await self._close("SUCCEEDED", target, reply=reply, cost=actual(price, reply))
+            await self._close("SUCCEEDED", target, charged)
             self.last_target = target
             return output
         raise NoAnswer
@@ -166,9 +230,8 @@ class Steps:
         self,
         status: str,
         target: str,
+        bill: Bill = UNKNOWN,
         *,
-        cost: Decimal | None = None,
-        reply: LlmReply | None = None,
         error_code: str | None = None,
     ) -> None:
         assert self._open is not None  # noqa: S101
@@ -189,9 +252,10 @@ class Steps:
                 step,
                 number,
                 status,
-                cost=cost,
-                input_quantity=reply.input_tokens if reply else None,
-                output_quantity=reply.output_tokens if reply else None,
+                cost=bill.cost,
+                input_quantity=bill.input_quantity,
+                output_quantity=bill.output_quantity,
+                cached_input_quantity=bill.cached_input_quantity,
                 error_code=error_code,
             )
         )
