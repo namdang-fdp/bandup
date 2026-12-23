@@ -39,7 +39,7 @@ async function unhurried<T>(build: Generator<void, T>) {
     }
 }
 
-/** The stair hill on a canvas. The page runs it live, `scripts/hill-stills.ts` takes the pictures with it. */
+/** The stair hill on a canvas. The page runs it live, `scripts/hill-stills` takes the pictures with it. */
 export async function createHill(
     canvas: HTMLCanvasElement,
     family: string,

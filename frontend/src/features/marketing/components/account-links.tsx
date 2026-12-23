@@ -1,22 +1,20 @@
 import { ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import type { ComponentProps } from 'react';
+import { Button } from '@/components/ui/button';
 
-/** An account, or the way back to it. */
+const target = (signedIn: boolean) =>
+    signedIn ? '/account' : '/auth/register';
+
+/** An account, or for someone who has one, the way back in. */
 export function AccountLink({
     signedIn,
-    className = '',
-}: {
-    signedIn: boolean;
-    className?: string;
-}) {
+    ...props
+}: { signedIn: boolean } & Omit<ComponentProps<typeof Link>, 'href'>) {
     const t = useTranslations('landing.nav');
     return (
-        <Link
-            href={signedIn ? '/account' : '/auth/register'}
-            prefetch={false}
-            className={className}
-        >
+        <Link href={target(signedIn)} prefetch={false} {...props}>
             {t(signedIn ? 'account' : 'signUp')}
         </Link>
     );
@@ -26,14 +24,15 @@ export function AccountLink({
 export function StartButton({ signedIn }: { signedIn: boolean }) {
     const t = useTranslations('landing.nav');
     return (
-        <Link
-            href={signedIn ? '/account' : '/auth/register'}
-            prefetch={false}
-            className="btn start"
+        <Button
+            asChild
+            className="start h-15 gap-3.5 pr-2.5 pl-7 text-[1.1875rem]"
         >
-            {t(signedIn ? 'account' : 'start')}
-            <ArrowUpRight aria-hidden="true" />
-        </Link>
+            <Link href={target(signedIn)} prefetch={false}>
+                {t(signedIn ? 'account' : 'start')}
+                <ArrowUpRight aria-hidden="true" />
+            </Link>
+        </Button>
     );
 }
 

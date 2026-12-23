@@ -7,9 +7,6 @@ import { stepAt } from '@/features/marketing/hooks/use-scroll-step';
 import en from '../../../../messages/en.json';
 import viMessages from '../../../../messages/vi.json';
 
-vi.mock('@/features/marketing/fonts', () => ({ fontVariables: '' }));
-// PostCSS is set up the way Next wants it, which Vite cannot read.
-vi.mock('@/features/marketing/landing.css', () => ({}));
 vi.mock('@/features/town/fonts', () => ({ signFamily: 'Sign' }));
 
 const languages = { vi: viMessages, en };

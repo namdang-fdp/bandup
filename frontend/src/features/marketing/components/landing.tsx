@@ -1,7 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { CSSProperties, ReactNode } from 'react';
 import { draft, levels } from '../examples';
-import { fontVariables } from '../fonts';
 import '../landing.css';
 import { SignInLink, StartButton } from './account-links';
 import { Climb } from './climb';
@@ -25,7 +24,7 @@ export function Landing({
 }) {
     const c = useTranslations('landing.climb');
     return (
-        <div className={`landing ${fontVariables}`}>
+        <div className="landing">
             <Header signedIn={signedIn} language={language} />
             <main>
                 <Climb
