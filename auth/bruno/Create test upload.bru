@@ -1,0 +1,25 @@
+meta {
+  name: Create test upload
+  type: http
+  seq: 12
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/tests/uploads
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"kind":"AUDIO","contentType":"audio/mpeg"}
+}
+
+docs {
+  Needs CONTENT_REVIEWER or ADMIN. Post the returned fields and then the file to url. Save the test with the returned key as uploadKey.
+}

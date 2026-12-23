@@ -1,0 +1,158 @@
+package com.bandup.modules.content.catalog;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+import com.bandup.ApiClient;
+import com.bandup.ApiClient.Reply;
+import com.bandup.database.PostgresTestBase;
+import com.bandup.infrastructure.auth.BetterAuthAdapter;
+import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.infrastructure.storage.ObjectStorageTest;
+import com.bandup.infrastructure.storage.StorageStack;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * The running application with real Postgres and MinIO, shared by the catalog tests. The cookie is
+ * the user's name; "reviewer" and "reviewer2" may review content.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+abstract class CatalogApiTestBase {
+    static final JsonMapper JSON = JsonMapper.shared();
+    static final String TESTS = "/admin/tests";
+
+    @Value("${local.server.port}")
+    int port;
+
+    @MockitoBean BetterAuthAdapter auth;
+    @Autowired JdbcTemplate jdbc;
+    ApiClient api;
+
+    @DynamicPropertySource
+    static void stack(DynamicPropertyRegistry registry) throws Exception {
+        PostgresTestBase.registerFresh(registry, "exam_catalog");
+        registry.add("STORAGE_ENDPOINT", StorageStack::endpoint);
+        registry.add("STORAGE_PUBLIC_URL", StorageStack::publicUrl);
+        registry.add("STORAGE_BUCKET", () -> StorageStack.BUCKET);
+        registry.add("STORAGE_ACCESS_KEY", () -> StorageStack.ACCESS_KEY);
+        registry.add("STORAGE_SECRET_KEY", () -> StorageStack.SECRET_KEY);
+    }
+
+    @BeforeEach
+    void signIn() {
+        for (String table : List.of("media_asset", "question", "question_group", "section"))
+            jdbc.update("DELETE FROM content." + table);
+        jdbc.update("UPDATE content.test SET derived_from_test_id = NULL");
+        jdbc.update("DELETE FROM content.test");
+        jdbc.update("DELETE FROM identity.user_role");
+        jdbc.update("DELETE FROM identity.app_user");
+        api = new ApiClient(port);
+        when(auth.verify(anyString()))
+                .thenAnswer(call -> {
+                    String id = call.getArgument(0);
+                    return new BetterAuthAdapter.Result(
+                            id, id, id + "@example.test", Instant.now(), true, null);
+                });
+        for (String reviewer : List.of("reviewer", "reviewer2"))
+            jdbc.update(
+                    "INSERT INTO identity.user_role (user_id, role_id, granted_at)"
+                            + " SELECT ?::uuid, id, now() FROM identity.role WHERE code = 'CONTENT_REVIEWER'",
+                    userId(reviewer));
+    }
+
+    String userId(String user) {
+        return api.send("GET", "/auth/me", user, null).data().path("id").asString();
+    }
+
+    static ObjectNode json(Object request) {
+        return JSON.valueToTree(request);
+    }
+
+    /** Saves a new draft and returns the response data. */
+    JsonNode draft(JsonNode request) {
+        var reply = api.send("POST", TESTS, "reviewer", request.toString());
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(201);
+        return reply.data();
+    }
+
+    Reply put(String id, JsonNode request) {
+        return api.send("PUT", TESTS + "/" + id, "reviewer", request.toString());
+    }
+
+    JsonNode read(String id) {
+        return api.send("GET", TESTS + "/" + id, "reviewer", null).data();
+    }
+
+    /** Gets a signed form as {@code user}, sends the file and returns its upload key. */
+    String upload(String user, String kind, String type, String text) throws IOException {
+        var reply =
+                api.send(
+                        "POST",
+                        TESTS + "/uploads",
+                        user,
+                        "{\"kind\":\"" + kind + "\",\"contentType\":\"" + type + "\"}");
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
+        var form = reply.data();
+        Map<String, String> fields = new HashMap<>();
+        form.path("fields")
+                .properties()
+                .forEach(f -> fields.put(f.getKey(), f.getValue().asString()));
+        var upload =
+                new ObjectStorage.Upload(
+                        form.path("key").asString(),
+                        form.path("url").asString(),
+                        fields,
+                        Instant.parse(form.path("expiresAt").asString()));
+        assertThat(ObjectStorageTest.post(upload, text.getBytes()).status()).isEqualTo(204);
+        return upload.key();
+    }
+
+    /** Uploads every file a complete test needs and attaches it. */
+    ObjectNode withMedia(ObjectNode request) throws IOException {
+        for (var section : request.path("sections")) {
+            if (section.path("partCode").asString().startsWith("LISTENING"))
+                attach(section, "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "sound"));
+            for (var group : section.path("groups"))
+                if (group.path("questionType").asString().equals("DIAGRAM_LABELING"))
+                    attach(group, "IMAGE", upload("reviewer", "IMAGE", "image/png", "pixels"));
+        }
+        return request;
+    }
+
+    static void attach(JsonNode owner, String kind, String uploadKey) {
+        media(owner).addObject().put("kind", kind).put("uploadKey", uploadKey);
+    }
+
+    static ArrayNode media(JsonNode owner) {
+        return (ArrayNode) owner.path("media");
+    }
+
+    int count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM content." + table, Integer.class);
+    }
+
+    static String unknownId() {
+        return UUID.randomUUID().toString();
+    }
+}

@@ -1,5 +1,6 @@
 package com.bandup.modules.content.catalog;
 
+import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.entity.AnswerKey;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.Explanation;
@@ -205,5 +206,66 @@ public final class TestFixtures {
     public static MediaAsset image() {
         return new MediaAsset(
                 MediaKind.IMAGE, "media/content-image/" + UUID.randomUUID(), "image/png", 9L);
+    }
+
+    /** The same test as a reviewer sends it, without media. */
+    public static SaveTestRequest toRequest(ExamTest test) {
+        return new SaveTestRequest(
+                test.getExamCode(),
+                test.getKind(),
+                test.getTitle(),
+                test.getDescription(),
+                test.getDurationSeconds(),
+                test.getSourceType(),
+                test.getSourceRef(),
+                test.getSections().stream().map(TestFixtures::toRequest).toList());
+    }
+
+    private static SaveTestRequest.Section toRequest(TestSection section) {
+        var content = section.getContent();
+        return new SaveTestRequest.Section(
+                section.getPartCode(),
+                section.getTitle(),
+                section.getInstructions(),
+                section.getDurationSeconds(),
+                content == null
+                        ? null
+                        : new SaveTestRequest.SectionContent(
+                                content.passage(), content.transcript()),
+                List.of(),
+                section.getGroups().stream().map(TestFixtures::toRequest).toList());
+    }
+
+    private static SaveTestRequest.Group toRequest(QuestionGroup group) {
+        var content = group.getContent();
+        return new SaveTestRequest.Group(
+                group.getQuestionType(),
+                group.getInstructions(),
+                new SaveTestRequest.GroupContent(
+                        content.text(), toRequest(content.options()), content.transcript()),
+                List.of(),
+                group.getQuestions().stream().map(TestFixtures::toRequest).toList());
+    }
+
+    private static SaveTestRequest.Question toRequest(Question question) {
+        var key = question.getAnswerKey();
+        var explanation = question.getExplanation();
+        return new SaveTestRequest.Question(
+                question.getNumber(),
+                new SaveTestRequest.Prompt(
+                        question.getPrompt().text(), toRequest(question.getPrompt().options())),
+                key == null ? List.of() : key.answers(),
+                explanation == null
+                        ? null
+                        : new SaveTestRequest.Explanation(explanation.vi(), explanation.en()),
+                List.of());
+    }
+
+    private static List<SaveTestRequest.Option> toRequest(List<Option> options) {
+        return options == null
+                ? null
+                : options.stream()
+                        .map(option -> new SaveTestRequest.Option(option.key(), option.text()))
+                        .toList();
     }
 }

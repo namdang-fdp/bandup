@@ -1,0 +1,77 @@
+meta {
+  name: Replace test draft
+  type: http
+  seq: 15
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/tests/{{testId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "examCode": "VSTEP",
+    "kind": "PART",
+    "title": "Short reading practice, revised",
+    "durationSeconds": 300,
+    "sourceType": "COMMUNITY",
+    "sections": [
+      {
+        "partCode": "READING_PASSAGE_1",
+        "content": {
+          "passage": "The library opens at **eight** and closes at noon."
+        },
+        "groups": [
+          {
+            "questionType": "MCQ_SINGLE",
+            "questions": [
+              {
+                "number": 1,
+                "prompt": {
+                  "text": "When does the library close?",
+                  "options": [
+                    {
+                      "key": "A",
+                      "text": "At eight"
+                    },
+                    {
+                      "key": "B",
+                      "text": "At noon"
+                    },
+                    {
+                      "key": "C",
+                      "text": "At six"
+                    },
+                    {
+                      "key": "D",
+                      "text": "It never closes"
+                    }
+                  ]
+                },
+                "answers": [
+                  "B"
+                ],
+                "explanation": {
+                  "vi": "Thư viện đóng cửa lúc 12 giờ trưa.",
+                  "en": "It closes at noon."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
+
+docs {
+  Needs CONTENT_REVIEWER or ADMIN. Replaces the whole draft.
+}

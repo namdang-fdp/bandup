@@ -58,6 +58,15 @@ public class SecurityConfiguration {
                                 .authenticated()
                                 .requestMatchers("/api/v1/admin/users/*/roles/*")
                                 .authenticated()
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/admin/tests",
+                                        "/api/v1/admin/tests/uploads")
+                                .authenticated()
+                                .requestMatchers(HttpMethod.GET, "/api/v1/admin/tests/*")
+                                .authenticated()
+                                .requestMatchers(HttpMethod.PUT, "/api/v1/admin/tests/*")
+                                .authenticated()
                                 .anyRequest()
                                 .denyAll())
                 .build();

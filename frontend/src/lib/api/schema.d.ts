@@ -4,6 +4,70 @@
  */
 
 export interface paths {
+    "/api/v1/admin/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a draft
+         * @description Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tests/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare a media upload
+         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. At most 20 a minute and 100 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["createUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tests/{testId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a test as a reviewer
+         * @description Any status, with answers, transcripts and problems.
+         */
+        get: operations["read_1"];
+        /**
+         * Replace a draft
+         * @description Replaces everything, so ids inside the test change. The last save wins. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -139,11 +203,32 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseTestDraftResponse: {
+            data?: components["schemas"]["TestDraftResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseUploadResponse: {
+            data?: components["schemas"]["UploadResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseUserResponse: {
             data?: components["schemas"]["UserResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
+        };
+        CreateUploadRequest: {
+            /**
+             * @description AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE: image/png, image/jpeg or image/webp, up to 5 MB.
+             * @example audio/mpeg
+             */
+            contentType: string;
+            /** @enum {string} */
+            kind: "AUDIO" | "IMAGE";
         };
         Principal: {
             /** @enum {string} */
@@ -152,6 +237,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             permissions: string[];
+        };
+        Problem: {
+            code: string;
+            path: string;
         };
         ProfileResponse: {
             displayName: string;
@@ -164,6 +253,168 @@ export interface components {
             timezone: string;
             /** @description Null until the user picks one; keep the browser's locale. */
             uiLocale: string | null;
+        };
+        SaveTestRequest: {
+            description?: string;
+            /** Format: int32 */
+            durationSeconds?: number;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** @enum {string} */
+            kind: "FULL" | "SKILL" | "PART";
+            sections?: components["schemas"]["TestSectionRequest"][];
+            sourceRef?: string;
+            /** @enum {string} */
+            sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            title: string;
+        };
+        TestDraftExplanation: {
+            en: string | null;
+            vi: string | null;
+        };
+        TestDraftGroup: {
+            content: components["schemas"]["TestDraftGroupContent"];
+            /** Format: uuid */
+            id: string;
+            instructions: string | null;
+            media: components["schemas"]["TestDraftMedia"][];
+            /** @enum {string} */
+            questionType: "MCQ_SINGLE" | "MULTI_RESPONSE" | "TRUE_FALSE_NOT_GIVEN" | "YES_NO_NOT_GIVEN" | "MATCHING_HEADINGS" | "MATCHING_INFORMATION" | "MATCHING_FEATURES" | "MATCHING_SENTENCE_ENDINGS" | "SENTENCE_COMPLETION" | "COMPLETION" | "SHORT_ANSWER" | "DIAGRAM_LABELING" | "WRITING_TASK1_ACADEMIC" | "WRITING_TASK1_GENERAL" | "WRITING_TASK2" | "SPEAKING_PART1" | "SPEAKING_PART2" | "SPEAKING_PART3" | "WRITING_LETTER" | "WRITING_ESSAY" | "SPEAKING_INTERACTION" | "SPEAKING_SOLUTION" | "SPEAKING_TOPIC";
+            questions: components["schemas"]["TestDraftQuestion"][];
+        };
+        TestDraftGroupContent: {
+            options: components["schemas"]["TestDraftOption"][];
+            text: string | null;
+            transcript: string | null;
+        };
+        TestDraftMedia: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "AUDIO" | "IMAGE";
+            mimeType: string;
+            /** @description Signed; works for one hour */
+            url: string;
+        };
+        TestDraftOption: {
+            key: string;
+            text: string | null;
+        };
+        TestDraftPrompt: {
+            options: components["schemas"]["TestDraftOption"][];
+            text: string | null;
+        };
+        TestDraftQuestion: {
+            answers: string[];
+            explanation: components["schemas"]["TestDraftExplanation"];
+            /** Format: uuid */
+            id: string;
+            media: components["schemas"]["TestDraftMedia"][];
+            /** Format: int32 */
+            number: number;
+            points: number;
+            prompt: components["schemas"]["TestDraftPrompt"];
+        };
+        TestDraftResponse: {
+            /** Format: uuid */
+            derivedFromTestId: string | null;
+            description: string | null;
+            /** Format: int32 */
+            durationSeconds: number | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "FULL" | "SKILL" | "PART";
+            /** @description What still blocks publishing */
+            problems: components["schemas"]["Problem"][];
+            /** Format: date-time */
+            publishedAt: string | null;
+            sections: components["schemas"]["TestDraftSection"][];
+            sourceRef: string | null;
+            /** @enum {string} */
+            sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            /** @enum {string} */
+            status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            title: string;
+        };
+        TestDraftSection: {
+            content: components["schemas"]["TestDraftSectionContent"];
+            /** Format: int32 */
+            durationSeconds: number | null;
+            groups: components["schemas"]["TestDraftGroup"][];
+            /** Format: uuid */
+            id: string;
+            instructions: string | null;
+            media: components["schemas"]["TestDraftMedia"][];
+            partCode: string;
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+            title: string | null;
+        };
+        TestDraftSectionContent: {
+            passage: string | null;
+            transcript: string | null;
+        };
+        TestExplanationRequest: {
+            en?: string;
+            vi?: string;
+        };
+        /** @description Options shared by the group */
+        TestGroupContentRequest: {
+            options?: components["schemas"]["TestOptionRequest"][];
+            text?: string;
+            transcript?: string;
+        };
+        TestGroupRequest: {
+            content?: components["schemas"]["TestGroupContentRequest"];
+            instructions?: string;
+            media?: components["schemas"]["TestMediaRequest"][];
+            /** @enum {string} */
+            questionType: "MCQ_SINGLE" | "MULTI_RESPONSE" | "TRUE_FALSE_NOT_GIVEN" | "YES_NO_NOT_GIVEN" | "MATCHING_HEADINGS" | "MATCHING_INFORMATION" | "MATCHING_FEATURES" | "MATCHING_SENTENCE_ENDINGS" | "SENTENCE_COMPLETION" | "COMPLETION" | "SHORT_ANSWER" | "DIAGRAM_LABELING" | "WRITING_TASK1_ACADEMIC" | "WRITING_TASK1_GENERAL" | "WRITING_TASK2" | "SPEAKING_PART1" | "SPEAKING_PART2" | "SPEAKING_PART3" | "WRITING_LETTER" | "WRITING_ESSAY" | "SPEAKING_INTERACTION" | "SPEAKING_SOLUTION" | "SPEAKING_TOPIC";
+            questions?: components["schemas"]["TestQuestionRequest"][];
+        };
+        /** @description Either the id of a file already in this test, or the key of an upload */
+        TestMediaRequest: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            kind: "AUDIO" | "IMAGE";
+            uploadKey?: string;
+        };
+        TestOptionRequest: {
+            key: string;
+            text?: string;
+        };
+        TestPromptRequest: {
+            options?: components["schemas"]["TestOptionRequest"][];
+            text?: string;
+        };
+        TestQuestionRequest: {
+            /** @description Option keys, or every accepted spelling */
+            answers?: string[];
+            explanation?: components["schemas"]["TestExplanationRequest"];
+            media?: components["schemas"]["TestMediaRequest"][];
+            /** Format: int32 */
+            number: number;
+            prompt: components["schemas"]["TestPromptRequest"];
+        };
+        /** @description Markdown */
+        TestSectionContentRequest: {
+            passage?: string;
+            transcript?: string;
+        };
+        TestSectionRequest: {
+            content?: components["schemas"]["TestSectionContentRequest"];
+            /** Format: int32 */
+            durationSeconds?: number;
+            groups?: components["schemas"]["TestGroupRequest"][];
+            instructions?: string;
+            media?: components["schemas"]["TestMediaRequest"][];
+            /** @example LISTENING_PART_1 */
+            partCode: string;
+            title?: string;
         };
         UpdateProfileRequest: {
             displayName: string;
@@ -186,6 +437,16 @@ export interface components {
         UpdateUiLocaleRequest: {
             uiLocale: string;
         };
+        UploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Send it back as uploadKey when saving the test */
+            key: string;
+            url: string;
+        };
         UserResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -205,6 +466,282 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved draft */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid field or media reference */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description The upload does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    createUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Unsupported kind or content type */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+        };
+    };
+    read_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The test */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Unknown test */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
+    replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved draft */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid field or media reference */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description Unknown test or upload */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: {
