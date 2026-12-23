@@ -15,7 +15,9 @@ import messages from '../../../../messages/vi.json';
 const refresh = vi.hoisted(() => vi.fn());
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('sonner', () => ({ toast: { error: toastError } }));
+vi.mock('@/components/ui/goey-toaster', () => ({
+    gooeyToast: { error: toastError },
+}));
 const router = { refresh };
 
 /** What Spring holds, and how it answers the next writes. */
@@ -64,12 +66,22 @@ async function open(signedIn: boolean) {
     await settle();
 }
 
+const trigger = () => container.querySelector('button')!;
+const shown = () => trigger().getAttribute('aria-label');
+
 async function choose(...values: string[]) {
-    const select = container.querySelector('select')!;
     for (const value of values) {
         await act(async () => {
-            select.value = value;
-            select.dispatchEvent(new Event('change', { bubbles: true }));
+            trigger().dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+            );
+        });
+        await act(async () => {
+            document
+                .querySelector<HTMLElement>(
+                    `[role=menuitemradio][lang=${value}]`,
+                )!
+                .click();
         });
     }
     await settle();
@@ -77,6 +89,16 @@ async function choose(...values: string[]) {
 
 beforeEach(() => {
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    // Radix measures its menus.
+    vi.stubGlobal(
+        'ResizeObserver',
+        class {
+            observe() {}
+            unobserve() {}
+            disconnect() {}
+        },
+    );
+    Element.prototype.scrollIntoView ??= () => {};
     document.cookie = 'XSRF-TOKEN=t; path=/';
     writeLocaleCookie(null);
     refresh.mockReset();
@@ -122,7 +144,7 @@ it.each([true, false])(
         await open(signedIn);
         await choose('en');
         expect(refresh).toHaveBeenCalled();
-        expect(container.querySelector('select')!.value).toBe('en');
+        expect(shown()).toContain('English');
     },
 );
 
@@ -134,9 +156,10 @@ it('keeps the language and says why when saving fails', async () => {
     expect(readLocaleCookie()).toBeNull();
     expect(refresh).not.toHaveBeenCalled();
     expect(toastError).toHaveBeenCalledWith(
+        messages.status.errorTitle,
         messages.errors.SERVICE_UNAVAILABLE,
     );
-    expect(container.querySelector('select')!.value).toBe('vi');
+    expect(shown()).toContain('Tiếng Việt');
 });
 
 it('treats an expired session as a guest', async () => {

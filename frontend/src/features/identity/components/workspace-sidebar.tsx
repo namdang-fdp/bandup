@@ -1,0 +1,242 @@
+'use client';
+
+import { Peek } from '@doan-labs/peek';
+import {
+    ChevronsUpDown,
+    LogOut,
+    PanelLeftClose,
+    PanelLeftOpen,
+} from 'lucide-react';
+import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
+import { Logo } from '@/components/logo';
+import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ShieldCheckIcon } from '@/components/ui/shield-check';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarFooter,
+    SidebarHeader,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    useSidebar,
+} from '@/components/ui/sidebar';
+import { UserIcon, type UserIconHandle } from '@/components/ui/user';
+import { UsersIcon } from '@/components/ui/users';
+import { cn } from '@/lib/utils';
+import { useAccount } from '../hooks/use-account';
+import { useChangeLocale } from '../hooks/use-change-locale';
+import { useSignOut } from '../hooks/use-sign-out';
+import { LocaleItems } from './locale-switcher';
+
+/** Fades with the width instead of wrapping while the sidebar folds. */
+const label =
+    'min-w-0 flex-1 truncate text-left transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none';
+
+export function WorkspaceSidebar() {
+    const t = useTranslations('identity');
+    const { session } = useAccount();
+    const path = usePathname();
+    const items = [
+        { href: '/account', text: t('profile'), icon: UserIcon },
+        {
+            href: '/account/security',
+            text: t('security'),
+            icon: ShieldCheckIcon,
+        },
+        ...(session.permissions.includes('user:manage')
+            ? [{ href: '/admin/users', text: t('users'), icon: UsersIcon }]
+            : []),
+    ];
+    const current = items.findIndex(({ href }) => href === path);
+    return (
+        <Sidebar variant="floating" collapsible="icon" label={t('account')}>
+            <SidebarHeader className="p-3 pb-0">
+                <Brand />
+            </SidebarHeader>
+            <SidebarContent className="[scrollbar-width:none]">
+                <nav aria-label={t('account')} className="py-5 pl-3">
+                    <div className="relative isolate">
+                        {current >= 0 && <Bridge to={current} />}
+                        <SidebarMenu className="gap-2 pr-3">
+                            {items.map((item, index) => (
+                                <NavigationItem
+                                    key={item.href}
+                                    {...item}
+                                    selected={index === current}
+                                />
+                            ))}
+                        </SidebarMenu>
+                    </div>
+                </nav>
+            </SidebarContent>
+            <SidebarFooter className="p-3">
+                <AccountMenu />
+            </SidebarFooter>
+        </Sidebar>
+    );
+}
+
+function Brand() {
+    const t = useTranslations('identity');
+    const { state, isMobile, toggleSidebar } = useSidebar();
+    if (state === 'collapsed' && !isMobile)
+        return (
+            <Button
+                variant="ghost"
+                className="group/brand hover:bg-sidebar-accent relative size-12 p-0"
+                aria-label={t('expandSidebar')}
+                aria-expanded={false}
+                onClick={toggleSidebar}
+            >
+                <Image
+                    src="/bandup-symbol-color.svg"
+                    width={36}
+                    height={36}
+                    alt=""
+                    className="transition-opacity group-hover/brand:opacity-0 group-focus-visible/brand:opacity-0"
+                />
+                <PanelLeftOpen className="absolute size-5 opacity-0 transition-opacity group-hover/brand:opacity-100 group-focus-visible/brand:opacity-100" />
+            </Button>
+        );
+    return (
+        <div className="flex h-12 items-center justify-between overflow-hidden pl-2">
+            <Logo />
+            {!isMobile && (
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="hover:bg-sidebar-accent"
+                    aria-label={t('collapseSidebar')}
+                    aria-expanded
+                    onClick={toggleSidebar}
+                >
+                    <PanelLeftClose className="size-5" />
+                </Button>
+            )}
+        </div>
+    );
+}
+
+function NavigationItem({
+    href,
+    text,
+    icon: Icon,
+    selected,
+}: {
+    href: string;
+    text: string;
+    icon: typeof UserIcon;
+    selected: boolean;
+}) {
+    const { setOpenMobile } = useSidebar();
+    const icon = useRef<UserIconHandle>(null);
+    const play = () => icon.current?.startAnimation();
+    const rest = () => icon.current?.stopAnimation();
+    return (
+        <SidebarMenuItem>
+            <SidebarMenuButton
+                asChild
+                isActive={selected}
+                tooltip={text}
+                className="hover:bg-sidebar-accent data-[active=true]:text-sidebar-primary-foreground h-12 gap-3 rounded-full text-[0.9375rem] font-bold transition-[background-color,color,scale] duration-150 group-data-[collapsible=icon]:size-12! active:scale-[0.98] data-[active=true]:bg-transparent data-[active=true]:font-extrabold motion-reduce:active:scale-100"
+            >
+                <Link
+                    href={href}
+                    aria-current={selected ? 'page' : undefined}
+                    onClick={() => setOpenMobile(false)}
+                    onMouseEnter={play}
+                    onMouseLeave={rest}
+                    onFocus={play}
+                    onBlur={rest}
+                >
+                    <span
+                        className={cn(
+                            'grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-250',
+                            selected && 'bg-primary text-primary-foreground',
+                        )}
+                    >
+                        <Icon ref={icon} size={20} aria-hidden />
+                    </span>
+                    <span className={label}>{text}</span>
+                </Link>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
+    );
+}
+
+/**
+ * Joins the current item to the page: the page colour runs through the sidebar's edge, and the two
+ * curves above and below round the corners where they meet. It slides when the page changes.
+ * shortcut: counts equal rows of 48px with 8px between, measure the item once the menu has groups.
+ */
+const Bridge = ({ to }: { to: number }) => (
+    <motion.span
+        aria-hidden
+        initial={false}
+        animate={{ y: to * 56 }}
+        transition={{ type: 'spring', stiffness: 460, damping: 38, mass: 0.85 }}
+        className="bg-background pointer-events-none absolute inset-x-0 top-0 -z-10 h-12 rounded-l-full before:absolute before:right-0 before:bottom-full before:size-5 before:bg-[radial-gradient(circle_at_0_0,transparent_19.5px,var(--background)_20px)] after:absolute after:top-full after:right-0 after:size-5 after:bg-[radial-gradient(circle_at_0_100%,transparent_19.5px,var(--background)_20px)]"
+    />
+);
+
+function AccountMenu() {
+    const t = useTranslations('identity');
+    const { session, profile } = useAccount();
+    const { state, isMobile } = useSidebar();
+    const signOut = useSignOut();
+    const language = useChangeLocale(true);
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <SidebarMenuButton
+                    size="lg"
+                    aria-label={`${profile.displayName}. ${t('accountMenu')}`}
+                    className="hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent h-14 gap-3 rounded-full p-1 pr-4 group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:p-1!"
+                >
+                    <Peek
+                        name={session.id}
+                        size={40}
+                        title={false}
+                        square={false}
+                        className="size-10! shrink-0"
+                    />
+                    <span className={cn(label, 'text-[0.9375rem] font-bold')}>
+                        {profile.displayName}
+                    </span>
+                    <ChevronsUpDown className="text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                </SidebarMenuButton>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+                side={state === 'collapsed' && !isMobile ? 'right' : 'top'}
+                align="start"
+                sideOffset={12}
+                className="min-w-52"
+            >
+                <DropdownMenuLabel className="max-w-64 truncate">
+                    {profile.displayName}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <LocaleItems {...language} />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void signOut()}>
+                    <LogOut />
+                    {t('signOut')}
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
+    );
+}
