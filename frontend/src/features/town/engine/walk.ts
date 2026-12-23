@@ -71,6 +71,7 @@ export function collide(
 ): [x: number, z: number] {
     // Leaving one thing can push into the next, so go round a few times.
     for (let pass = 0; pass < 6; pass++) {
+        const [startX, startZ] = [x, z];
         for (const [x0, x1, z0, z1, , bottom] of boxes) {
             if (bottom) continue;
             const left = x - x0 + BODY;
@@ -94,6 +95,8 @@ export function collide(
         }
         x = Math.min(edge.x1, Math.max(edge.x0, x));
         z = Math.min(edge.z1, Math.max(edge.z0, z));
+        // Nothing pushed, so nothing will: most steps are in the open.
+        if (x === startX && z === startZ) break;
     }
     return [x, z];
 }
