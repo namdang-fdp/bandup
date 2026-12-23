@@ -1,4 +1,4 @@
-package com.bandup.modules.content.catalog.dto.response;
+package com.bandup.modules.content.api.dto;
 
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
@@ -16,7 +16,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * The questions as a learner may see them. It is a separate type on purpose: answers, explanations,
  * transcripts and sources must have no field here.
  */
-public record TestPaperResponse(
+public record TestPaper(
         UUID id,
         ExamCode examCode,
         TestKind kind,

@@ -7,7 +7,6 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
-import com.bandup.modules.content.catalog.service.TestCatalogService;
 
 import jakarta.persistence.EntityManagerFactory;
 
@@ -23,29 +22,13 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 class TestCatalogTest extends CatalogApiTestBase {
-    @Autowired TestCatalogService catalog;
     @Autowired EntityManagerFactory factory;
-
-    /** Stores a test in any state; publishing itself is tested in TestPublishingTest. */
-    private String stored(ObjectNode request, String status) {
-        String id = draft(request).path("id").asString();
-        jdbc.update(
-                "UPDATE content.test SET status = ?, published_at = clock_timestamp() WHERE id = ?::uuid",
-                status,
-                id);
-        return id;
-    }
 
     private static ObjectNode vstep(TestKind kind, Skill skill, String title) {
         return json(TestFixtures.toRequest(TestFixtures.vstep(kind, skill))).put("title", title);
-    }
-
-    private JsonNode paper(String id) {
-        return JSON.valueToTree(catalog.paper(UUID.fromString(id)));
     }
 
     private List<String> titles(Map<String, String> query) {

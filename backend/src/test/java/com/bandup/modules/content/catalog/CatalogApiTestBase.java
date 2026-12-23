@@ -11,6 +11,7 @@ import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
 import com.bandup.infrastructure.storage.StorageStack;
+import com.bandup.modules.content.api.ContentApi;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,7 @@ import tools.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -48,6 +50,7 @@ public abstract class CatalogApiTestBase {
 
     @MockitoBean BetterAuthAdapter auth;
     @Autowired protected JdbcTemplate jdbc;
+    @Autowired protected ContentApi content;
     protected ApiClient api;
 
     @DynamicPropertySource
@@ -105,6 +108,24 @@ public abstract class CatalogApiTestBase {
         var reply = api.send("POST", TESTS, "reviewer", request.toString());
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(201);
         return reply.data();
+    }
+
+    /** Stores a test in any state; publishing itself is tested in TestPublishingTest. */
+    protected String stored(JsonNode request, String status) {
+        String id = draft(request).path("id").asString();
+        jdbc.update(
+                "UPDATE content.test SET status = ?, published_at = clock_timestamp() WHERE id = ?::uuid",
+                status,
+                id);
+        return id;
+    }
+
+    /** Every part of a test, as learners get it. */
+    protected JsonNode paper(String id) {
+        var sections =
+                jdbc.queryForList(
+                        "SELECT id FROM content.section WHERE test_id = ?::uuid", UUID.class, id);
+        return JSON.valueToTree(content.paper(UUID.fromString(id), new HashSet<>(sections)));
     }
 
     protected Reply put(String id, JsonNode request) {
