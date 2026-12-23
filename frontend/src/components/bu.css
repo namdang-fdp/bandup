@@ -1,0 +1,102 @@
+.bu {
+    overflow: visible;
+}
+.bu g {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+.bu .bu-body,
+.bu .bu-ear {
+    transform-origin: 50% 100%;
+}
+.bu .bu-eye {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Bu shuts both eyes while a password is typed, and peeks when it is shown. */
+[data-auth-shell]:has([data-secret='hidden']:focus) .bu .bu-eye,
+[data-auth-shell]:has([data-secret='shown']:focus) .bu .bu-eye:nth-of-type(3) {
+    animation: none;
+    transform: scaleY(0.12);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bu .bu-body {
+        animation: bu-breathe 3.6s ease-in-out infinite;
+    }
+    .bu .bu-ear {
+        animation: bu-ear 5s ease-in-out infinite;
+    }
+    .bu .bu-ear + .bu-ear {
+        animation-delay: 160ms;
+    }
+    .bu .bu-eye {
+        animation: bu-blink 4.4s linear infinite;
+    }
+    .bu .bu-paw {
+        transform-origin: 20% 100%;
+        animation: bu-paw 3.6s ease-in-out infinite;
+    }
+    .bu .bu-wave {
+        animation: bu-wave 3.6s ease-in-out infinite;
+    }
+}
+
+@keyframes bu-breathe {
+    50% {
+        transform: scale(1.015, 0.985);
+    }
+}
+@keyframes bu-ear {
+    0%,
+    70%,
+    100% {
+        transform: rotate(0);
+    }
+    76% {
+        transform: rotate(-5deg);
+    }
+    84% {
+        transform: rotate(4deg);
+    }
+    92% {
+        transform: rotate(-2deg);
+    }
+}
+@keyframes bu-blink {
+    0%,
+    95%,
+    100% {
+        transform: scaleY(1);
+    }
+    97.5% {
+        transform: scaleY(0.1);
+    }
+}
+@keyframes bu-paw {
+    0%,
+    45%,
+    100% {
+        transform: rotate(0);
+    }
+    8%,
+    24%,
+    38% {
+        transform: rotate(16deg);
+    }
+    16%,
+    31% {
+        transform: rotate(-10deg);
+    }
+}
+@keyframes bu-wave {
+    0%,
+    45%,
+    100% {
+        opacity: 0.25;
+    }
+    8%,
+    38% {
+        opacity: 1;
+    }
+}
