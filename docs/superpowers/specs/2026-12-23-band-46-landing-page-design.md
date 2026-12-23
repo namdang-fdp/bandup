@@ -27,7 +27,7 @@ Khách mở `/` và hiểu ba điều: BandUp giúp ôn VSTEP, cách ôn là t�
   - Chữ lật không đổi màu. Nút "Tạo tài khoản" trên menu màu hồng. Bỏ dòng "Câu ví dụ trên trang do BandUp soạn".
   - Ô ngôn ngữ dạng cờ của BAND-36.
 - Góp ý lần 4, sau khi BAND-36 merge (2026-12-23):
-  - **Đã đăng nhập thì góc phải là "Open Workspace"**, không bắt đăng nhập lại. Điện thoại cũng có nút này. Chữ giữ tiếng Anh ở cả hai ngôn ngữ, đúng như owner viết.
+  - **Đã đăng nhập thì góc phải là "Open Workspace"**, không bắt đăng nhập lại. Bản tiếng Việt là "Vào học". Điện thoại cũng có nút này.
 
 ## Các phương án
 
@@ -197,7 +197,7 @@ Trang không khoá hay sửa tốc độ cuộn của trình duyệt.
 | Trình đọc màn hình | Đọc được cả bốn chặng dù chưa cuộn tới. Hình được bỏ qua vì chữ đã nói đủ |
 | Chỉ dùng bàn phím | Tab không rơi vào nút đang ẩn. Viền chọn luôn thấy rõ |
 | Cuộn qua đoạn leo hoặc ẩn tab | Ngừng vẽ 3D |
-| Đã đăng nhập | Vẫn thấy trang này. Các nút đăng nhập và tạo tài khoản thành "Open Workspace" và dẫn tới `/account`, dải tin dẫn tới trang đặt mục tiêu. Trang chỉ xem có cookie phiên hay không, nên phiên đã hết mà cookie còn thì nút vẫn hiện, bấm vào mới tới trang đăng nhập. Chưa chuyển thẳng vì chưa có trang học |
+| Đã đăng nhập | Vẫn thấy trang này. Các nút đăng nhập và tạo tài khoản thành "Vào học" (tiếng Anh: "Open Workspace") và dẫn tới `/account`, dải tin dẫn tới trang đặt mục tiêu. Trang chỉ xem có cookie phiên hay không, nên phiên đã hết mà cookie còn thì nút vẫn hiện, bấm vào mới tới trang đăng nhập. Chưa chuyển thẳng vì chưa có trang học |
 | Đổi ngôn ngữ | Bấm lá cờ trong menu rồi chọn. Trang đổi tại chỗ, 3D vẫn chạy |
 
 ## Cách dựng
@@ -254,7 +254,7 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 | Lighthouse di động, trình duyệt không có GPU nên dùng ảnh tĩnh, ba lần | Performance 100, Accessibility 100, SEO 100. LCP 1,4 giây, CLS 0, TBT 20 đến 40 ms. Trang nặng 860 KiB |
 | Lighthouse di động, có GPU nên chạy 3D, ba lần | **Performance 78, 79, 79, dưới mức 85.** Accessibility 100, LCP 1,4 giây, CLS 0, TBT 0,95 giây. Trang nặng 1.059 KiB |
 | Độ nặng của `/auth/login` so với main | JavaScript thêm 32 byte, CSS thêm 282 byte, đã nén |
-| Đăng nhập thật qua proxy | Tạo tài khoản, xác thực email, về `/` thấy "Open Workspace", bấm vào thẳng `/account`. Đăng xuất thì về lại "Tạo tài khoản" |
+| Đăng nhập thật qua proxy | Tạo tài khoản, xác thực email, về `/` thấy nút vào học, bấm vào thẳng `/account`. Đăng xuất thì về lại "Tạo tài khoản" |
 | 3D khi cuộn ở 1920x1080 | Lúc máy rảnh: 60 khung/giây, GPU mỗi khung p95 9,9 tới 11,3 ms, sát mức 12 ms. Lúc máy bận cùng ngày: 28 đến 50 khung/giây, p95 20 tới 34 ms. Đo xen kẽ ba lượt lúc đó, bản trước và sau khi thêm điện thoại nặng như nhau |
 | 3D cỡ điện thoại 390x844, trên GPU máy tính | p95 6 ms lúc rảnh, 16 ms lúc bận. Chưa nói được gì về điện thoại thật |
 | 3D ngoài màn hình | Ngừng vẽ hẳn, cuộn lại thì vẽ tiếp |
@@ -272,7 +272,7 @@ Khác với thiết kế ban đầu:
 - **Điện thoại dọc ghim cảnh từ 540 thay vì 600.** Thanh địa chỉ co giãn làm chiều cao đổi giữa lúc cuộn, ngưỡng 600 có thể làm trang nhảy.
 - **Link "Xem cách học" ẩn trên cửa sổ nhỏ** (hẹp hơn 1100, hoặc vừa hẹp hơn 1440 vừa thấp hơn 720), vì nó đè lên mái nhà và cột đèn.
 
-**Còn lệch một quy ước, chờ owner quyết:** README frontend yêu cầu dùng component shadcn và token thay vì thêm file CSS. Trang này đã dùng chung màu, font, nút, logo và ô ngôn ngữ, nhưng vẫn giữ `landing.css` cho đoạn ghim, chuyển động theo cuộn và các hình vẽ. Viết lại bằng class Tailwind thì đúng quy ước hơn, đổi lại phải duyệt lại giao diện.
+**Owner chốt giữ `landing.css`** (2026-12-23) cho đoạn ghim, chuyển động theo cuộn và các hình vẽ, dù README frontend yêu cầu không thêm file CSS. Màu, font, nút, logo và ô ngôn ngữ đã dùng chung.
 
 ## Thứ tự
 

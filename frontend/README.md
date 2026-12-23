@@ -47,7 +47,6 @@ Create a folder when it gets its first file.
 | `src/providers/`         | App-wide React context, and the query client with its retry and 401 rules                  |
 | `src/config/`            | Site constants and routes                                                                  |
 | `tests/unit/`            | Vitest, mirrors `src/`                                                                     |
-| `scripts/`               | Tools a developer runs by hand. The app and CI never do                                    |
 
 - Shared code never imports from `features/`. A feature does not import another
   feature's internals.
@@ -79,9 +78,6 @@ The words are ordinary HTML in `src/features/marketing/`; the hill is in
 - Browsers with a GPU get the live hill, small screens only when held upright.
   Everyone else gets pictures of it from `public/landing/`. After changing the hill, take them again
   with `bun scripts/hill-stills` (needs Chrome) and commit them.
-- `landing.css` is an exception to the rule against new CSS files. It holds the pinned climb,
-  the moves tied to scrolling and the drawings. Colours, fonts, buttons and the logo are the shared ones.
-- With a session cookie every way in reads "Open Workspace" and leads to `/account`.
 - The page makes no promises. The bar at the top announces only something that already
   works: when it ships, change `newest` in `components/news.tsx` and the `landing.news`
   messages. Set `newest` to `null` to hide the bar.
