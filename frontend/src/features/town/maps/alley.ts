@@ -95,13 +95,13 @@ const wallAlongZ = (
     options: { w: z1 - z0, ...look },
 });
 
-/** A row of plants against a wall: to the left or right, or across with `turn` 0. */
+/** A row of plants, its flowers on the side away from the wall. */
 const pots = (
     x: number,
     z: number,
     n: number,
     seed: number,
-    turn = 1,
+    turn: number,
 ): Placed => ({
     piece: 'pots',
     at: [x, z],
@@ -220,9 +220,9 @@ export const alleyMap: readonly Placed[] = [
         options: { text: 'bánh mì 20k' },
     },
     { piece: 'scooter', at: [right - 0.38, -1.8], turn: 1 },
-    pots(left + 0.25, -3.7, 3, 1),
-    pots(right - 0.25, -7.2, 4, 2),
-    pots(right - 0.25, -12.3, 2, 3),
+    pots(left + 0.25, -3.7, 3, 1, 1),
+    pots(right - 0.25, -7.2, 4, 2, 3),
+    pots(right - 0.25, -12.3, 2, 3, 3),
     {
         piece: 'menu',
         at: [right - 0.1, -17.8],
@@ -231,8 +231,8 @@ export const alleyMap: readonly Placed[] = [
     },
     { piece: 'hopscotch', at: [0, -19.4] },
     { piece: 'lamp', at: [left, -20.4], turn: 1 },
-    pots(left + 0.25, -22.4, 3, 5),
-    pots(right - 0.25, -24.4, 3, 4),
+    pots(left + 0.25, -22.4, 3, 5, 1),
+    pots(right - 0.25, -24.4, 3, 4, 3),
     // Overhead: from wall to wall, and from the pole at the bend to one outside
     lights([left, -4.8], [right, -12.4], 3.95),
     lights([right, -12.4], [left, -19.1], 3.95),
@@ -312,7 +312,7 @@ export const alleyMap: readonly Placed[] = [
         { w: 3.5, floors: 2, wall: C.blush, front: 'grille' },
         { w: 3.6, floors: 1, wall: C.paper, front: 'doors', sides: [-1] },
     ]),
-    pots(lastEast - 0.25, -38.65, 3, 7),
+    pots(lastEast - 0.25, -38.65, 3, 7, 3),
 
     // The well, and the locked way up
     wallAlongX(YARD.x0, lastWest - 0.3, YARD.z1, { look: 'old', turn: 2 }),
@@ -360,8 +360,8 @@ export const alleyMap: readonly Placed[] = [
     { piece: 'well', at: [LAST - 2.3, -46.2], options: { r: 0.75 } },
     { piece: 'tree', at: [LAST + 3, -50], options: { r: 0.3 } },
     { piece: 'bench', at: [LAST + 2, -51.1] },
-    pots(YARD.x0 + 0.25, -45.2, 5, 8),
-    pots(YARD.x1 - 0.25, -46.5, 2, 9),
+    pots(YARD.x0 + 0.25, -45.2, 5, 8, 1),
+    pots(YARD.x1 - 0.25, -46.5, 2, 9, 3),
     lights([YARD.x0, -47], [YARD.x1, -42.3], 3.95, true),
     lights([YARD.x0, -47], [YARD.x1, -49.4], 3.95, true),
 
@@ -392,7 +392,7 @@ export const alleyMap: readonly Placed[] = [
     })),
     { piece: 'bench', at: [3.4, NOOK], turn: 3 },
     { piece: 'basket', at: [3.6, NOOK + 1.25] },
-    pots(2.2, NOOK + 1.6, 3, 10, 0),
+    pots(2.2, NOOK + 1.6, 3, 10, 2),
 ];
 
 export const alley = toPlace(alleyMap, {
