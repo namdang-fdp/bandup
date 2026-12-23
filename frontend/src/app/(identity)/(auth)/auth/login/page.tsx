@@ -1,5 +1,20 @@
-import { Login } from '@/features/identity/components/credentials';
+import { getTranslations } from 'next-intl/server';
+import { getProviders } from '@/features/identity/api/server';
+import { LoginForm } from '@/features/identity/components/login-form';
 
-export default function Page() {
-    return <Login />;
+// Set by auth/src/http/navigation.ts.
+const problems = ['oauth', 'limited', 'unavailable'] as const;
+
+export async function generateMetadata() {
+    return { title: (await getTranslations('identity'))('signIn') };
+}
+
+export default async function Page({
+    searchParams,
+}: {
+    searchParams: Promise<{ error?: string | string[] }>;
+}) {
+    const { error } = await searchParams;
+    const problem = problems.find((code) => code === error);
+    return <LoginForm providers={await getProviders()} problem={problem} />;
 }

@@ -1,6 +1,4 @@
-import { fontVariables } from '@/features/identity/fonts';
-import { IdentityShell } from '@/features/identity/components/session';
-import './identity.css';
+import { LegacyCleanup } from '@/features/identity/components/legacy-cleanup';
 
 export default function IdentityLayout({
     children,
@@ -8,8 +6,9 @@ export default function IdentityLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className={fontVariables}>
-            <IdentityShell>{children}</IdentityShell>
-        </div>
+        <>
+            <LegacyCleanup />
+            {children}
+        </>
     );
 }
