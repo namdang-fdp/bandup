@@ -1137,6 +1137,16 @@
               }
             },
             "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListAttemptSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "List my attempts",
@@ -1274,6 +1284,16 @@
               }
             },
             "description" : "Unknown attempt, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Read my attempt",
@@ -1343,6 +1363,16 @@
               }
             },
             "description" : "ATTEMPT_CLOSED: already submitted or abandoned"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Give up an attempt",
@@ -1432,6 +1462,16 @@
               }
             },
             "description" : "ATTEMPT_CLOSED or ATTEMPT_EXPIRED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Save answers",
@@ -1481,6 +1521,16 @@
               }
             },
             "description" : "Unknown attempt, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptPaperResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Read the questions of my attempt",
@@ -1540,6 +1590,16 @@
               }
             },
             "description" : "ATTEMPT_NOT_SUBMITTED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Read the result of my attempt",
@@ -1609,6 +1669,16 @@
               }
             },
             "description" : "ATTEMPT_CLOSED: it was abandoned"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResultResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Submit an attempt",
@@ -1728,6 +1798,16 @@
               }
             },
             "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "List the clips of a test",
@@ -1795,6 +1875,16 @@
               }
             },
             "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Read a clip",
@@ -1901,6 +1991,16 @@
               }
             },
             "description" : "TEST_NOT_OPEN: withdrawn or replaced"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
         "summary" : "Check a sentence",
