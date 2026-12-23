@@ -25,7 +25,9 @@ Khách mở `/` và hiểu ba điều: BandUp giúp ôn VSTEP, cách ôn là t�
   - **Ai cũng tạo tài khoản và dùng thử được.** Trang giữ nút đăng ký và cho Google tìm thấy.
   - **Điện thoại chạy 3D thật.** Đây là bản tạm: owner thử trên máy của mình rồi quyết giữ hay về ảnh tĩnh.
   - Chữ lật không đổi màu. Nút "Tạo tài khoản" trên menu màu hồng. Bỏ dòng "Câu ví dụ trên trang do BandUp soạn".
-  - Ô ngôn ngữ dạng cờ chép từ worktree BAND-36 lúc 11:59 ngày 23/12. Nhánh đó vẫn đang sửa, nên khi rebase thì lấy bản của BAND-36.
+  - Ô ngôn ngữ dạng cờ của BAND-36.
+- Góp ý lần 4, sau khi BAND-36 merge (2026-12-23):
+  - **Đã đăng nhập thì góc phải là "Open Workspace"**, không bắt đăng nhập lại. Điện thoại cũng có nút này. Chữ giữ tiếng Anh ở cả hai ngôn ngữ, đúng như owner viết.
 
 ## Các phương án
 
@@ -195,7 +197,7 @@ Trang không khoá hay sửa tốc độ cuộn của trình duyệt.
 | Trình đọc màn hình | Đọc được cả bốn chặng dù chưa cuộn tới. Hình được bỏ qua vì chữ đã nói đủ |
 | Chỉ dùng bàn phím | Tab không rơi vào nút đang ẩn. Viền chọn luôn thấy rõ |
 | Cuộn qua đoạn leo hoặc ẩn tab | Ngừng vẽ 3D |
-| Đã đăng nhập | Vẫn thấy trang này. Các nút đăng nhập và tạo tài khoản thành "Vào tài khoản", dải tin dẫn tới trang đặt mục tiêu. Chưa chuyển thẳng vì chưa có trang học |
+| Đã đăng nhập | Vẫn thấy trang này. Các nút đăng nhập và tạo tài khoản thành "Open Workspace" và dẫn tới `/account`, dải tin dẫn tới trang đặt mục tiêu. Trang chỉ xem có cookie phiên hay không, nên phiên đã hết mà cookie còn thì nút vẫn hiện, bấm vào mới tới trang đăng nhập. Chưa chuyển thẳng vì chưa có trang học |
 | Đổi ngôn ngữ | Bấm lá cờ trong menu rồi chọn. Trang đổi tại chỗ, 3D vẫn chạy |
 
 ## Cách dựng
@@ -245,12 +247,14 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 
 ## Kết quả
 
-Đo ngày 2026-12-23 trên bản build sau góp ý lần 2, máy owner, qua localhost.
+Đo ngày 2026-12-23 trên máy owner, qua localhost. Lighthouse, độ nặng, đăng nhập, bàn phím và các tình huống đo lại sau khi rebase lên BAND-36. Số khung hình đo trước đó, phần vẽ không đổi từ lúc ấy.
 
 | Việc | Kết quả |
 |---|---|
-| Lighthouse di động, trình duyệt không có GPU nên dùng ảnh tĩnh | Performance 100, Accessibility 100, SEO 100. LCP 1,1 giây, CLS 0, TBT 40 ms |
-| Lighthouse di động, có GPU nên chạy 3D | **Performance 68 đến 80, dưới mức 85.** Accessibility 100, LCP 1,1 giây, CLS 0. TBT từ 0,9 giây trở lên, dao động mạnh vì máy đo đang bận |
+| Lighthouse di động, trình duyệt không có GPU nên dùng ảnh tĩnh, ba lần | Performance 100, Accessibility 100, SEO 100. LCP 1,4 giây, CLS 0, TBT 20 đến 40 ms. Trang nặng 860 KiB |
+| Lighthouse di động, có GPU nên chạy 3D, ba lần | **Performance 78, 79, 79, dưới mức 85.** Accessibility 100, LCP 1,4 giây, CLS 0, TBT 0,95 giây. Trang nặng 1.059 KiB |
+| Độ nặng của `/auth/login` so với main | JavaScript thêm 32 byte, CSS thêm 282 byte, đã nén |
+| Đăng nhập thật qua proxy | Tạo tài khoản, xác thực email, về `/` thấy "Open Workspace", bấm vào thẳng `/account`. Đăng xuất thì về lại "Tạo tài khoản" |
 | 3D khi cuộn ở 1920x1080 | Lúc máy rảnh: 60 khung/giây, GPU mỗi khung p95 9,9 tới 11,3 ms, sát mức 12 ms. Lúc máy bận cùng ngày: 28 đến 50 khung/giây, p95 20 tới 34 ms. Đo xen kẽ ba lượt lúc đó, bản trước và sau khi thêm điện thoại nặng như nhau |
 | 3D cỡ điện thoại 390x844, trên GPU máy tính | p95 6 ms lúc rảnh, 16 ms lúc bận. Chưa nói được gì về điện thoại thật |
 | 3D ngoài màn hình | Ngừng vẽ hẳn, cuộn lại thì vẽ tiếp |
@@ -258,9 +262,9 @@ Thêm unit test cho phần dễ sai: vị trí cuộn ra chặng nào, cô bé �
 | Điện thoại 360, 375, 390 và máy tính bảng 820 cầm dọc | 3D chạy, khớp khung hình ảnh tĩnh, không tràn ngang |
 | Điện thoại xoay ngang, giảm chuyển động | Không tải gói 3D |
 | Bố cục đã xem | Cả hai ngôn ngữ ở 360, 375, 1100, 1366 và 1440. Tiếng Việt ở 390, 820, 1920 và điện thoại xoay ngang. Tiếng Anh ở cửa sổ nhỏ 900x600 và cửa sổ dọc 1000x1200 |
-| Bàn phím | 15 điểm dừng, điểm nào cũng thấy được, có viền, không rơi vào nút ẩn |
+| Bàn phím | 16 điểm dừng, điểm nào cũng thấy được, có viền, không rơi vào nút ẩn |
 | Giảm chuyển động, tắt JavaScript, cửa sổ thấp | Trang cuộn thường, đủ chữ và ảnh |
-| Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 171/171, `test:smoke` 8/8 |
+| Kiểm tra | `lint`, `check-types`, `build` sạch, `test` 197/197, `test:smoke` 20/20 |
 
 Khác với thiết kế ban đầu:
 
@@ -268,7 +272,7 @@ Khác với thiết kế ban đầu:
 - **Điện thoại dọc ghim cảnh từ 540 thay vì 600.** Thanh địa chỉ co giãn làm chiều cao đổi giữa lúc cuộn, ngưỡng 600 có thể làm trang nhảy.
 - **Link "Xem cách học" ẩn trên cửa sổ nhỏ** (hẹp hơn 1100, hoặc vừa hẹp hơn 1440 vừa thấp hơn 720), vì nó đè lên mái nhà và cột đèn.
 
-Chưa làm được: so độ nặng của `/auth/login`, vì trang đó thuộc BAND-36.
+**Còn lệch một quy ước, chờ owner quyết:** README frontend yêu cầu dùng component shadcn và token thay vì thêm file CSS. Trang này đã dùng chung màu, font, nút, logo và ô ngôn ngữ, nhưng vẫn giữ `landing.css` cho đoạn ghim, chuyển động theo cuộn và các hình vẽ. Viết lại bằng class Tailwind thì đúng quy ước hơn, đổi lại phải duyệt lại giao diện.
 
 ## Thứ tự
 
@@ -277,19 +281,19 @@ Chưa làm được: so độ nặng của `/auth/login`, vì trang đó thuộc
 3. BAND-36 merge xong thì rebase, gắn link thật `/auth/register`, `/auth/login`, `/account`, và dùng chung màu, font.
 4. Đo, mở một PR tiếng Anh. Owner merge.
 
-PR phải chờ BAND-36, vì trước đó các nút dẫn tới trang không tồn tại.
+Bước 3 xong ngày 2026-12-23. Bước 4 đã đo, chưa mở PR.
 
 ## Tôi tự quyết, owner kiểm khi duyệt
 
 - Các chữ lật trong tiêu đề, chữ trên hai nút, và nội dung mới của phần 2.
 - Màu và hình theo hệ hồng của BandUp. Danh sách tham khảo của owner chỉ dùng để học cách trình bày và chuyển động: Stripe cho nhịp trang, Apple cho cuộn, Pentagram cho chữ lớn, Framer cho nút, Muji và Aesop cho độ tiết chế.
-- Dải tin đang báo "Đặt bậc mục tiêu và ngày thi", vì đó là thứ mới nhất khách dùng được khi BAND-36 xong.
+- Dải tin đang báo "Đặt bậc mục tiêu và ngày thi", vì đó là thứ mới nhất khách dùng được từ BAND-36.
 - Bu xuất hiện một lần duy nhất, ở chân trang, bằng tư thế có sẵn.
 - Người đã đăng nhập vẫn xem trang này.
 
 ## Rủi ro và giới hạn
 
-- **Chưa thử** điện thoại thật, Safari, Firefox và máy yếu.
+- **Chưa thử** điện thoại thật, Safari và máy yếu. Firefox mới thử qua Zen chạy ẩn ở 1440x900: 3D chạy, không lỗi.
 - **Trang đọc như cả năm tính năng đã có.** Bỏ nhãn "Sắp có" thì chưa nên chia sẻ rộng trước khi chúng chạy thật.
 - **3D làm điện thoại nặng hơn.** Tải thêm khoảng 200 KB và cần 1 đến 2 giây dựng cảnh trên máy tầm trung. Đã chia nhỏ việc dựng để trang không đứng: cú dài nhất giảm từ khoảng 700 ms còn 100 đến 200 ms khi CPU chậm 4 lần. Nếu máy thật vẫn giật thì chuyển việc vẽ sang luồng riêng, hoặc về ảnh tĩnh.
 - **Mở đăng ký thì phải giấu đề có bản quyền.** Thiết kế v2 ghi đề từ sách và đề cộng đồng chỉ dùng riêng. Phần đề thi phải ẩn chúng với người ngoài trước khi trang lên mạng.
