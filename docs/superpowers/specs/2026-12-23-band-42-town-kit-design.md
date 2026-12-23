@@ -1,6 +1,6 @@
 # BAND-42: Bộ lắp ghép và con hẻm khối trơn
 
-**Owner đã duyệt Q1–Q5 theo đề xuất (2026-12-23)** · 2026-12-23 · [Kaneo BAND-42](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/jt8ypib9otgij3fb6ip1hmds) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Nền 3D BAND-41](2026-12-22-band-41-town-engine-design.md) · [Kế hoạch triển khai](../plans/2026-12-23-band-42-town-kit.md)
+**Owner đã duyệt Q1–Q5 theo đề xuất, đi thử và chốt kích thước (2026-12-23)** · 2026-12-23 · [Kaneo BAND-42](https://kaneo.dorriss.com/dashboard/workspace/L2xwoDH5loB5xcW8pEwbZ3zmA3uZALpN/project/qiwtlv5jjfkwisvajnkvunxy/task/jt8ypib9otgij3fb6ip1hmds) · [Thiết kế chặng 1](2026-12-22-band-40-town-stage-1-design.md) · [Nền 3D BAND-41](2026-12-22-band-41-town-engine-design.md) · [Kế hoạch triển khai](../plans/2026-12-23-band-42-town-kit.md)
 
 ## Task này làm gì
 
@@ -12,7 +12,7 @@ Làm khối trơn trước vì lúc này đổi bề rộng một đoạn hẻm 
 
 ## Bản đồ
 
-![Bản đồ nháp con hẻm](2026-12-23-band-42-alley-map.svg)
+![Bản đồ con hẻm](2026-12-23-band-42-alley-map.svg)
 
 | Đoạn | Dài | Rộng | Có gì |
 |---|---|---|---|
@@ -153,12 +153,32 @@ BAND-43 cần nhớ: mái hiên và biển thấp hơn 3 m nhô ra bao nhiêu th
 
 **Cần owner tự thử:** cảm giác hẹp hay rộng với chuột khoá thật.
 
+## Kết quả
+
+Ngày 2026-12-23 owner đi hết hẻm và chốt kích thước như bảng ở trên, không đổi số nào. Owner thấy chi tiết còn sơ sài: đó là việc của BAND-43.
+
+![Đầu hẻm, ngã ba, sân giếng lúc trưa](2026-12-23-band-42-alley.jpg)
+
+Đo cùng ngày trên máy owner, bản build thật, cửa sổ 1918x1012 (vẽ ở 2397x1265), nhìn theo hướng đi tới, ba lượt xen kẽ trưa và chiều tà:
+
+| Chỗ đứng | GPU mỗi khung lúc trưa | Lúc chiều tà | fps (trần 60) |
+|---|---|---|---|
+| Đầu hẻm | 5,1 / 5,1 / 6,2 ms | 5,3 / 4,2 / 5,2 ms | 60 |
+| Ngã ba | 5,1 / 4,3 / 4,0 ms | 5,5 / 4,1 / 4,1 ms | 60 |
+| Sân giếng | 5,2 / 5,2 / 5,2 ms | 5,2 / 5,2 / 5,2 ms | 60 |
+
+- **Đang chạy dọc đoạn 1 lúc chiều tà:** 4,0–4,2 ms khi đi vào, 5,2–5,5 ms khi đi ra, 60 fps. Đi tới đi lui sáu lượt không nặng dần.
+- **Khi máy bận** (một bản build khác chiếm 6 nhân CPU): lên 6,9–9,2 ms, 56–59 fps.
+- **Ra vào 18 lần:** bộ lắng nghe 157 trước và 157 sau, 18 âm thanh đều `closed`, 18 bộ vẽ đều `lost`.
+- **Chưa kiểm được:** máy yếu, Firefox, Safari.
+
 ## Không làm ở đây
 
 Trang trí (43). Trong quán, chuyển cảnh, bốn chỗ đứng sau quầy (44). Maggie, mèo, radio, ô lò cò kêu, tự giảm độ phân giải (43 và 45). Công cụ sửa bản đồ và đọc bản đồ từ server (chặng 5).
 
 ## Rủi ro và giới hạn
 
+- Kéo dài một đoạn hẻm thì vùng bóng phải rộng theo và bóng thô thêm. Đoạn 1 dài thêm nửa mét đã cần phủ hơn 28 m.
 - Hẻm khối trơn nhẹ hơn hẻm đã trang trí, nên fps đo ở đây là mức tốt nhất, BAND-43 chỉ làm nặng thêm. BAND-41 đo cả hẻm của spike ở 7,1 ms mỗi khung, trần là 16,7 ms.
 - Merge xong, `/alley` trên VPS sẽ hiện hẻm chưa trang trí. Trang vẫn không có link và chặn công cụ tìm kiếm, như owner đã duyệt ở BAND-41.
 - BAND-36 và BAND-46 cũng có thể sửa `messages/`. Task merge sau phải gộp tay.
