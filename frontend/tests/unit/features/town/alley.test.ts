@@ -294,12 +294,17 @@ function squeezes(place: Place, { cells, rim }: Known) {
                 a.r -
                 b.r;
             if (wide < 0.25 || wide >= BODY * 2) return [];
-            return [
-                {
-                    x: (Math.max(ax0, bx0) + Math.min(ax1, bx1)) / 2,
-                    z: (Math.max(az0, bz0) + Math.min(az1, bz1)) / 2,
-                },
+            // All of the ground between the two, however long.
+            const x = [Math.max(ax0, bx0), Math.min(ax1, bx1)];
+            const z = [Math.max(az0, bz0), Math.min(az1, bz1)];
+            const box: Box = [
+                Math.min(...x),
+                Math.max(...x),
+                Math.min(...z),
+                Math.max(...z),
+                0,
             ];
+            return [{ box, r: 0 }];
         }),
     );
     const known = (x: number, z: number) => {
@@ -312,7 +317,7 @@ function squeezes(place: Place, { cells, rim }: Known) {
     };
     return rim.flatMap(([i, j]) => {
         const from: Spot = [place.spawn.x + i * STEP, place.spawn.z + j * STEP];
-        if (!gaps.some((gap) => away(gap, from) < 1)) return [];
+        if (!gaps.some((gap) => outside(gap, ...from) < 1)) return [];
         return [0, 1, 2, 3, 4, 5, 6, 7].flatMap((eighth) => {
             const way = (eighth * Math.PI) / 4;
             let [x, z] = from;
@@ -332,42 +337,69 @@ it('lets nobody squeeze through a gap narrower than they are', () => {
     expect(squeezes(alley, all)).toEqual([]);
 });
 
-it('would notice such a gap', () => {
-    const narrow = toPlace(
+it.each([
+    [
+        'short',
         [
-            ...alleyMap,
             { piece: 'wall', at: [-1.1, -23], options: { w: 1.4 } },
             { piece: 'wall', at: [1.11, -23], options: { w: 2.3 } },
         ],
-        alley.spawn,
-    );
+    ],
+    [
+        'long',
+        [
+            { piece: 'wall', at: [-0.32, -10], turn: 1, options: { w: 4 } },
+            { piece: 'wall', at: [0.32, -10], turn: 1, options: { w: 4 } },
+        ],
+    ],
+] satisfies [string, Placed[]][])('would notice such a gap, %s', (_, walls) => {
+    const narrow = toPlace([...alleyMap, ...walls], alley.spawn);
     expect(squeezes(narrow, explore(narrow))).not.toEqual([]);
 });
 
 /** How far things may stick out of what stops you, before you walk or look through them: 0.25, and what the bend adds. */
 const LOOSE = 0.3;
 
+/** Points along every edge of what is drawn. A trunk has corners at its ends only. */
+function* outline(placed: Placed) {
+    const { position } = toZones([placed], 'Sign')[0].inked.attributes;
+    const [a, b] = [new Vector3(), new Vector3()];
+    for (let i = 0; i < (position?.count ?? 0); i++) {
+        a.fromBufferAttribute(position, i);
+        b.fromBufferAttribute(position, i % 3 === 2 ? i - 2 : i + 1);
+        const steps = Math.ceil(a.distanceTo(b) / 0.2);
+        for (let step = 0; step < steps; step++)
+            yield a
+                .clone()
+                .lerp(b, step / steps)
+                .toArray();
+    }
+}
+
 /** Whatever is drawn where a walker's body or the camera goes, although nothing says it is there. */
 function sticksOut(list: readonly Placed[]) {
     const solids = solidsOf(alley);
     const tall = alley.boxes.filter(([, , , , top]) => top > 2);
     return list.flatMap((placed) => {
-        const points = toZones([placed], 'Sign')[0].inked.attributes.position;
         let worst = 0;
-        for (let i = 0; i < (points?.count ?? 0); i++) {
-            const [x, y, z] = [points.getX(i), points.getY(i), points.getZ(i)];
+        for (const [x, y, z] of outline(placed)) {
             const body = y > 0.3 && y < 1.4;
-            const lens = y > 2.05 && y < 2.95;
+            // Awnings meet their wall just above 2 m, well under the camera.
+            const lens = y > 2.1 && y < 2.95;
             if (!body && !lens) continue;
             const near = body
                 ? solids
-                : tall
-                      // A balcony overhead says nothing about what hangs under it.
-                      .filter(
-                          ([, , , , top, bottom = 0]) =>
-                              y > bottom - 0.15 && y < top + 0.15,
-                      )
-                      .map((box) => ({ box, r: 0 }));
+                : [
+                      ...tall
+                          // A balcony overhead says nothing about what hangs under it.
+                          .filter(
+                              ([, , , , top, bottom = 0]) =>
+                                  y > bottom - 0.15 && y < top + 0.15,
+                          )
+                          .map((box) => ({ box, r: 0 })),
+                      // The camera may pass through trunks and posts: they are thin.
+                      ...solids.filter(({ r }) => r),
+                  ];
             const far = Math.min(...near.map((solid) => outside(solid, x, z)));
             if (far <= Math.max(worst, LOOSE)) continue;
             // Behind the gate or outside the rope it bothers nobody.
@@ -391,6 +423,13 @@ it('would notice something hanging under a balcony', () => {
         options: { text: 'x', w: 2, y: 2.2 },
     };
     expect(sticksOut([loose])).toHaveLength(1);
+});
+
+it('would notice a trunk you can walk through', () => {
+    // No corner of it is at the height of a body: it only passes there.
+    expect(
+        sticksOut([{ piece: 'tree', at: [0, -10], options: { r: 0.3 } }]),
+    ).toHaveLength(1);
 });
 
 it('stays light enough to draw', () => {
