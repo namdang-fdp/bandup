@@ -5,9 +5,11 @@ Only the SDK scores pronunciation in answers longer than 30 seconds.
 
 import asyncio
 import json
+import threading
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor, wait
 from contextlib import suppress
-from typing import Any
+from typing import Any, NamedTuple
 from xml.sax.saxutils import escape, quoteattr
 
 import azure.cognitiveservices.speech as sdk
@@ -28,18 +30,25 @@ from bandup_ai.providers import (
 FORMATS = {"mp3": "audio-24khz-96kbitrate-mono-mp3", "pcm": "raw-16khz-16bit-mono-pcm"}
 
 
+class Recognition(NamedTuple):
+    recognizer: sdk.SpeechRecognizer
+    # Must stay alive to report that it connected.
+    connection: sdk.Connection
+
+
 class AzureSpeech:
     def __init__(
         self, region: str, key: str, *, tts_url: str | None = None, stt_url: str | None = None
     ) -> None:
-        self._recognition = (
+        self._config = (
             sdk.SpeechConfig(endpoint=stt_url, subscription=key)
             if stt_url
             else sdk.SpeechConfig(region=region, subscription=key)
         )
-        self._recognition.speech_recognition_language = "en-US"
-        self._recognition.request_word_level_timestamps()
-        self._releasing: set[asyncio.Task[None]] = set()
+        self._config.speech_recognition_language = "en-US"
+        self._config.request_word_level_timestamps()
+        # Not the default pool: calls that hang would hold up its host name lookups.
+        self._threads = ThreadPoolExecutor(32, "speech")
         self._tts_url = tts_url or f"https://{region}.tts.speech.microsoft.com"
         self._client = httpx2.AsyncClient(
             headers={"Ocp-Apim-Subscription-Key": key},
@@ -48,8 +57,8 @@ class AzureSpeech:
         )
 
     async def close(self) -> None:
-        await asyncio.gather(*self._releasing)
         await self._client.aclose()
+        await asyncio.to_thread(self._threads.shutdown)
 
     async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
         error, phrases = await self._recognize(pcm)
@@ -71,39 +80,47 @@ class AzureSpeech:
 
         # The SDK calls these from its own thread, perhaps after the loop has closed.
         def heard(event: Any) -> None:
-            if event.result.reason == sdk.ResultReason.RecognizedSpeech:
+            # Silence can also be a recognized phrase without text.
+            if event.result.reason == sdk.ResultReason.RecognizedSpeech and event.result.text:
                 phrases.append(event.result.json)
 
         def stopped(event: Any) -> None:
+            try:
+                error = _failure(event)
+            except Exception as unexpected:
+                error = ProviderUnclear(type(unexpected).__name__)
+            if connected.is_set() and isinstance(error, ProviderUnavailable):
+                # Refused while reconnecting: audio sent before that may be charged.
+                error = ProviderUnclear(error.code)
             with suppress(RuntimeError):
-                loop.call_soon_threadsafe(end, _failure(event))
+                loop.call_soon_threadsafe(end, error)
 
+        connected = threading.Event()
         audio = sdk.audio.PushAudioInputStream(sdk.audio.AudioStreamFormat(16000, 16, 1))
         # The only reference, so that a traceback cannot keep the recognizer alive. Destroying it
         # on the event loop blocks every request, and while Python exits it blocks forever.
-        held = [self._recognizer(audio, heard, stopped)]
+        held = [self._recognition(audio, heard, stopped, connected.set)]
 
         def start() -> None:
-            held[0].start_continuous_recognition_async().get()
+            held[0].recognizer.start_continuous_recognition_async().get()
             audio.write(pcm)
             audio.close()
 
-        starting = asyncio.create_task(asyncio.to_thread(start))
+        starting = self._threads.submit(start)
         try:
-            await asyncio.shield(starting)
+            await asyncio.wrap_future(starting)
             return await ended, phrases
         finally:
-            releasing = asyncio.create_task(_release(held, starting))
-            self._releasing.add(releasing)
-            releasing.add_done_callback(self._releasing.discard)
+            self._threads.submit(_destroy, held, starting)
 
-    def _recognizer(
+    def _recognition(
         self,
         audio: sdk.audio.PushAudioInputStream,
         heard: Callable[[Any], None],
         stopped: Callable[[Any], None],
-    ) -> sdk.SpeechRecognizer:
-        recognizer = sdk.SpeechRecognizer(self._recognition, sdk.audio.AudioConfig(stream=audio))
+        connected: Callable[[], None],
+    ) -> Recognition:
+        recognizer = sdk.SpeechRecognizer(self._config, sdk.audio.AudioConfig(stream=audio))
         sdk.PronunciationAssessmentConfig(
             grading_system=sdk.PronunciationAssessmentGradingSystem.HundredMark,
             granularity=sdk.PronunciationAssessmentGranularity.Word,
@@ -111,7 +128,9 @@ class AzureSpeech:
         recognizer.recognized.connect(heard)
         recognizer.canceled.connect(stopped)
         recognizer.session_stopped.connect(stopped)
-        return recognizer
+        connection = sdk.Connection.from_recognizer(recognizer)
+        connection.connected.connect(lambda _: connected())
+        return Recognition(recognizer, connection)
 
     async def synthesize(self, speech: SpeechText) -> bytes:
         ssml = (
@@ -134,21 +153,24 @@ class AzureSpeech:
         return response.content
 
 
-async def _release(held: list[sdk.SpeechRecognizer], starting: asyncio.Task[None]) -> None:
-    """Destroy the recognizer in a worker thread: with a service that hangs it takes 10 seconds.
+def _destroy(held: list[Recognition], starting: Future[None]) -> None:
+    """Runs in a worker thread: with a service that hangs it takes 10 seconds.
 
-    Destroying it also stops it. Stopping it first would take another 10 seconds.
+    Destroying a recognizer also stops it. Stopping it first would take another 10 seconds.
     """
-    with suppress(Exception):
-        await starting
-
-    def destroy() -> None:
+    wait([starting])
+    try:
+        recognizer, connection = held[0]
         # Waits for a callback that is still running, which also holds the recognizer.
-        for signal in (held[0].recognized, held[0].canceled, held[0].session_stopped):
+        for signal in (
+            connection.connected,
+            recognizer.recognized,
+            recognizer.canceled,
+            recognizer.session_stopped,
+        ):
             signal.disconnect_all()
+    finally:
         held.clear()
-
-    await asyncio.to_thread(destroy)
 
 
 def _failure(event: Any) -> ProviderError | None:

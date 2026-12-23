@@ -2,6 +2,7 @@ import asyncio
 import gc
 import time
 from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, suppress
 from typing import Any
 
@@ -71,7 +72,11 @@ async def connected(url: str) -> AsyncIterator[AzureSpeech]:
 async def hear(
     mode: int | str | list[dict[str, Any]], pcm: bytes = SECOND
 ) -> tuple[tuple[Segment, ...], SpeechServer]:
-    async with speech_server(mode) as server, connected(server.url) as azure:
+    async with (
+        asyncio.timeout(20),
+        speech_server(mode) as server,
+        connected(server.url) as azure,
+    ):
         return await azure.transcribe(pcm), server
 
 
@@ -104,6 +109,21 @@ async def test_asks_for_unscripted_pronunciation_by_word() -> None:
 @pytest.mark.parametrize("status", ["InitialSilenceTimeout", "NoMatch"])
 async def test_silence(status: str) -> None:
     assert (await hear([silence(status)]))[0] == ()
+
+
+async def test_a_phrase_without_words_is_silence() -> None:
+    empty = phrase("", 0) | {"DisplayText": "", "NBest": []}
+    segments, _ = await hear([empty, phrase("hello", 1000)])
+    assert [segment.text for segment in segments] == ["hello."]
+
+
+async def test_an_unreadable_cancellation_is_not_a_result(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(_: Any) -> None:
+        raise AttributeError("changed SDK")
+
+    monkeypatch.setattr("bandup_ai.azure_speech._failure", broken)
+    with pytest.raises(ProviderUnclear):
+        await hear([phrase("hello", 0)])
 
 
 async def test_two_answers_at_once_do_not_mix() -> None:
@@ -145,6 +165,12 @@ async def test_a_dropped_connection_may_be_charged() -> None:
         await hear("drop")
 
 
+@pytest.mark.parametrize("mode", ["drop-429", "drop-401"])
+async def test_a_refused_reconnection_may_be_charged(mode: str) -> None:
+    with pytest.raises(ProviderUnclear):
+        await hear(mode)
+
+
 async def test_a_refused_connection_counts_as_unclear() -> None:
     async with connected("ws://127.0.0.1:1/speech") as azure:
         with pytest.raises(ProviderUnclear, match="ConnectionFailure"):
@@ -152,12 +178,16 @@ async def test_a_refused_connection_counts_as_unclear() -> None:
 
 
 async def test_a_hanging_service_does_not_hold_the_caller() -> None:
+    # Database and model calls look up host names in the default thread pool.
+    asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(1))
     async with speech_server("hang") as server:
         azure = AzureSpeech("southeastasia", KEY, stt_url=server.url)
         started = time.monotonic()
         with pytest.raises(TimeoutError):
             async with asyncio.timeout(0.5):
                 await azure.transcribe(SECOND)
+        await asyncio.sleep(0.1)
+        await asyncio.to_thread(int)
         assert time.monotonic() - started < 1.5
     await azure.close()
 

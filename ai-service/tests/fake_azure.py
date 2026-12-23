@@ -66,8 +66,15 @@ class SpeechServer:
     def admit(self, _: ServerConnection, request: Request) -> Response | None:
         self.upgrades += 1
         self.keys.add(request.headers.get("Ocp-Apim-Subscription-Key"))
-        if isinstance(self.mode, int):
-            return Response(self.mode, "SECRET", Headers({"Content-Length": "0"}), b"")
+        # "drop-429" loses the first connection, then refuses the SDK's own reconnection.
+        dropped = isinstance(self.mode, str) and self.mode.startswith("drop-") and self.upgrades > 1
+        if isinstance(self.mode, int) or dropped:
+            return Response(
+                int(str(self.mode).removeprefix("drop-")),
+                "SECRET",
+                Headers({"Content-Length": "0"}),
+                b"",
+            )
         return None
 
     def release(self) -> None:
@@ -88,7 +95,7 @@ class SpeechServer:
                 size = int.from_bytes(message[:2], "big") + 2
                 audio = message[size:]
                 self.audio_bytes += len(audio)
-                if self.mode == "drop":
+                if str(self.mode).startswith("drop"):
                     socket.transport.abort()
                     return
                 if audio or self.mode == "hang":
