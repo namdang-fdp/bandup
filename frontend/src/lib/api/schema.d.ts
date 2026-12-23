@@ -188,6 +188,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/security-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock, unlock, sign out or reset the two-factor of another account
+         * @description Each call needs a fresh code from the administrator. Every action ends all of the user's sessions and emails them. Five calls a minute, 50 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/me": {
         parameters: {
             query?: never;
@@ -613,6 +633,19 @@ export interface components {
             /** @enum {string} */
             sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
             title: string;
+        };
+        SecurityActionRequest: {
+            /** @enum {string} */
+            action: "LOCK" | "UNLOCK" | "REVOKE_SESSIONS" | "RESET_TWO_FACTOR";
+            /** @description The administrator's own TOTP code or one backup code. Works once. */
+            code: string;
+            /** @description The user's address. Required for RESET_TWO_FACTOR. */
+            email?: string | null;
+            /**
+             * @description Kept in the audit log
+             * @enum {string}
+             */
+            reason: "SECURITY" | "LOST_FACTOR" | "POLICY" | "OWNER_REQUEST";
         };
         TestDraftExplanation: {
             en: string | null;
@@ -1479,6 +1512,95 @@ export interface operations {
             };
             /** @description OWN_ROLE_CHANGE */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+        };
+    };
+    apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecurityActionRequest"];
+            };
+        };
+        responses: {
+            /** @description User with the current status */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description FORBIDDEN, or INVALID_CODE for a wrong, old or used code */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description Unknown or deleted user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description OWN_ACCOUNT, TARGET_IS_ADMIN, EMAIL_MISMATCH or NO_TWO_FACTOR */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+            /** @description AUTH_UNAVAILABLE. The action may have happened; repeating it is safe */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

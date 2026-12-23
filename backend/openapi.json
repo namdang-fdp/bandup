@@ -840,6 +840,115 @@
         "tags" : [ "Admin users" ]
       }
     },
+    "/api/v1/admin/users/{userId}/security-actions" : {
+      "post" : {
+        "description" : "Each call needs a fresh code from the administrator. Every action ends all of the user's sessions and emails them. Five calls a minute, 50 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "apply",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SecurityActionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "User with the current status"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "FORBIDDEN, or INVALID_CODE for a wrong, old or used code"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "Unknown or deleted user"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "OWN_ACCOUNT, TARGET_IS_ADMIN, EMAIL_MISMATCH or NO_TWO_FACTOR"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            },
+            "description" : "AUTH_UNAVAILABLE. The action may have happened; repeating it is safe"
+          }
+        },
+        "summary" : "Lock, unlock, sign out or reset the two-factor of another account",
+        "tags" : [ "Admin users" ]
+      }
+    },
     "/api/v1/auth/me" : {
       "get" : {
         "description" : "Requires a valid Better Auth session cookie. Returns the application identity, the permissions usable in this session and whether ADMIN is usable.",
@@ -2427,6 +2536,33 @@
           }
         },
         "required" : [ "examCode", "kind", "sourceType", "title" ]
+      },
+      "SecurityActionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string",
+            "enum" : [ "LOCK", "UNLOCK", "REVOKE_SESSIONS", "RESET_TWO_FACTOR" ]
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "The administrator's own TOTP code or one backup code. Works once.",
+            "maxLength" : 64,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : [ "string", "null" ],
+            "description" : "The user's address. Required for RESET_TWO_FACTOR.",
+            "maxLength" : 320,
+            "minLength" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "description" : "Kept in the audit log",
+            "enum" : [ "SECURITY", "LOST_FACTOR", "POLICY", "OWNER_REQUEST" ]
+          }
+        },
+        "required" : [ "action", "code", "reason" ]
       },
       "TestDraftExplanation" : {
         "type" : "object",

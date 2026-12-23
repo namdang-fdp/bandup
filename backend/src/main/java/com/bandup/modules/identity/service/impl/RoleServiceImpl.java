@@ -70,6 +70,12 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public UserResponse get(UUID userId) {
+        return current(users.findById(userId).orElseThrow(RoleServiceImpl::notFound));
+    }
+
+    @Override
     @Transactional
     public UserResponse grant(UUID actorId, UUID userId, String role) {
         var change = authorize(actorId, userId, role);

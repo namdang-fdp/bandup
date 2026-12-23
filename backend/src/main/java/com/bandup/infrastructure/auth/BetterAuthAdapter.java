@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -16,6 +17,8 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 @Component
 @RequiredArgsConstructor
@@ -32,6 +35,25 @@ public class BetterAuthAdapter {
         static Result rejected(String cookie) {
             return new Result(null, null, null, null, false, cookie);
         }
+    }
+
+    /** What an administrator does to another account. Ids are Better Auth's, not ours. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record AdminCommand(
+            String action,
+            String actor,
+            String subject,
+            String reason,
+            String code,
+            String email,
+            String locale) {}
+
+    public enum AdminOutcome {
+        DONE,
+        INVALID_CODE,
+        EMAIL_MISMATCH,
+        NO_TWO_FACTOR,
+        NOT_FOUND
     }
 
     RestClient betterAuthClient;
@@ -76,6 +98,26 @@ public class BetterAuthAdapter {
                             signedInAt,
                             json.path("mfa").asBoolean(),
                             cookie);
+                });
+    }
+
+    /** Throws when the answer is missing or unknown; the action may have happened then. */
+    public AdminOutcome administer(AdminCommand command) {
+        String key = properties.serviceKey();
+        if (key.isBlank()) throw new IllegalStateException();
+        return betterAuthClient
+                .post()
+                .uri("/internal/admin")
+                .header("X-Auth-Service", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(command)
+                .exchange((req, res) -> {
+                    if (res.getStatusCode().value() == 200) return AdminOutcome.DONE;
+                    var refused =
+                            AdminOutcome.valueOf(
+                                    mapper.readTree(res.getBody()).path("error").asString(""));
+                    if (refused == AdminOutcome.DONE) throw new IllegalStateException();
+                    return refused;
                 });
     }
 
