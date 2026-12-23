@@ -46,7 +46,7 @@ jobs:
             case "$file" in
               frontend/*) frontend=true ;;
               auth/Caddyfile) auth=true; backend=true ;; # The storage tests run behind it.
-              auth/bruno/*) auth=true; backend=true ;; # ApiContractTest reads them
+              bruno/*) backend=true ;; # ApiContractTest reads them
               auth/provision.sql|compose.yml) auth=true; ai=true ;; # The AI tests and smoke run use both.
               auth/*) auth=true ;;
               ai-service/*) ai=true ;;

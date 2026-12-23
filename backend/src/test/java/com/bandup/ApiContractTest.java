@@ -155,7 +155,7 @@ class ApiContractTest {
                     .isTrue();
     }
 
-    /** The session requests live in auth/bruno: they need the sign-in requests next to them. */
+    /** One collection with a folder per module, so every request shares the sign-in cookies. */
     @Test
     void brunoMatchesOpenApi() throws Exception {
         var request =
@@ -163,7 +163,7 @@ class ApiContractTest {
                         "^(get|post|put|delete) \\{\\s+url: http://localhost:3000(/api/v1/[^\\s?]+)",
                         Pattern.MULTILINE);
         var bruno = new TreeSet<String>();
-        try (var files = Files.list(Path.of("../auth/bruno"))) {
+        try (var files = Files.walk(Path.of("../bruno"))) {
             for (var file : files.filter(f -> f.toString().endsWith(".bru")).toList()) {
                 var match = request.matcher(Files.readString(file));
                 if (match.find())
