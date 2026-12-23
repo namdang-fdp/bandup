@@ -5,7 +5,7 @@ import { NewTest } from '@/features/content/components/new-test';
 import { skeleton } from '@/lib/exam/exam-structure';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
-import { button, click, setup, text, write } from './render';
+import { button, click, setup, text, write } from '../../render';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));

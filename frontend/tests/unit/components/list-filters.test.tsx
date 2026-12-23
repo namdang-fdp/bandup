@@ -3,7 +3,7 @@ import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Pager, SearchBar, useListFilters } from '@/components/list-filters';
 import messages from '../../../messages/vi.json';
-import { click, setup, write } from '../features/content/render';
+import { click, setup, write } from '../render';
 
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('next/navigation', async () => {

@@ -4,7 +4,7 @@ import * as api from '@/features/content/api/tests';
 import { ImportTestDialog } from '@/features/content/components/import-test-dialog';
 import { skeleton } from '@/lib/exam/exam-structure';
 import messages from '../../../../messages/vi.json';
-import { attach, click, setup, text } from './render';
+import { attach, click, setup, text } from '../../render';
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));

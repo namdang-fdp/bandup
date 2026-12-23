@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import type { TestDraft } from '@/features/content/api/tests';
 import { TestView } from '@/features/content/components/test-view';
 import { draft } from './fixtures';
-import { click, setup, text } from './render';
+import { click, setup, text } from '../../render';
 
 const screen = setup();
 type Group = TestDraft['sections'][number]['groups'][number];
