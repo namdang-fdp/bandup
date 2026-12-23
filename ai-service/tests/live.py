@@ -22,6 +22,7 @@ from bandup_ai.foundry import FoundryLlm
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import (
+    PCM_BYTES_PER_SECOND,
     LlmReply,
     LlmRequest,
     Segment,
@@ -47,7 +48,7 @@ SCHEMA = {
     "required": ["summary"],
     "additionalProperties": False,
 }
-Row = tuple[str, int | None, int | None, int | None]
+Row = tuple[int | None, int | None, int | None]
 
 
 class Input(BaseModel):
@@ -61,6 +62,7 @@ class Summary(BaseModel):
 class Heard(BaseModel):
     summary: str
     transcript: str
+    phrases_in_silence: int
     words: int
     scored_words: int
 
@@ -71,7 +73,7 @@ class Watched:
     def __init__(self, llm: FoundryLlm, speech: AzureSpeech) -> None:
         self._llm = llm
         self._speech = speech
-        self.usage: dict[str, Row] = {}
+        self.usage: list[Row] = []
 
     async def _timed[T](self, name: str, call: Awaitable[T]) -> T:
         started = time.monotonic()
@@ -82,23 +84,18 @@ class Watched:
 
     async def complete(self, model: str, request: LlmRequest) -> LlmReply:
         reply = await self._timed("think", self._llm.complete(model, request))
-        self.usage["think"] = (
-            "think",
-            reply.input_tokens,
-            reply.cached_tokens,
-            reply.output_tokens,
-        )
+        self.usage.append((reply.input_tokens, reply.cached_tokens, reply.output_tokens))
         return reply
 
     async def synthesize(self, speech: SpeechText) -> bytes:
         audio = await self._timed("speak", self._speech.synthesize(speech))
-        self.usage["speak"] = ("speak", billable_characters(speech.text), None, None)
+        self.usage.append((billable_characters(speech.text), None, None))
         return audio
 
     async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
         print(f"listen: {audio_seconds(pcm)}s of audio")
         segments = await self._timed("listen", self._speech.transcribe(pcm))
-        self.usage["listen"] = ("listen", audio_seconds(pcm), None, None)
+        self.usage.append((audio_seconds(pcm), None, None))
         return segments
 
 
@@ -112,10 +109,12 @@ async def converse(steps: Steps, payload: Input) -> Heard:
     )
     audio = await steps.synthesize("speak", SpeechText(payload.text, "en-US-JennyNeural", "pcm"))
     segments = await steps.transcribe("listen", audio)
+    silence = await steps.transcribe("silence", bytes(3 * PCM_BYTES_PER_SECOND))
     words = [word for segment in segments for word in segment.words]
     return Heard(
         summary=answer.summary,
         transcript=" ".join(segment.text for segment in segments),
+        phrases_in_silence=len(silence),
         words=len(words),
         scored_words=sum(word.accuracy is not None for word in words),
     )
@@ -128,6 +127,7 @@ LIVE = UseCase(
         "think": Route(("foundry:gpt-5.4-mini",), 60, 500),
         "speak": Route(("azure-speech:tts-neural",), 60),
         "listen": Route(("azure-speech:stt",), 120),
+        "silence": Route(("azure-speech:stt",), 30),
     },
     run=converse,
 )
@@ -165,15 +165,14 @@ async def main() -> int:
         await engine.dispose()
 
     result = answer["result"]
-    print("adapter", *watched.usage.values(), sep="\n  ")
+    print("adapter", *watched.usage, sep="\n  ")
     print("result", result)
-    recorded = [
-        (r.step, r.input_quantity, r.cached_input_quantity, r.output_quantity) for r in rows
-    ]
+    recorded = [(r.input_quantity, r.cached_input_quantity, r.output_quantity) for r in rows]
     checks = {
-        "every call is in the ledger with its usage": recorded == list(watched.usage.values()),
+        "every call is in the ledger with its usage": recorded == watched.usage,
         "no call costs more than its ceiling": all(r.cost <= r.max_cost for r in rows),
         "most of the passage was heard": len(result["transcript"]) > len(PASSAGE) / 2,
+        "silence is an empty transcript": result["phrases_in_silence"] == 0,
         "every word has a score": 0 < result["words"] == result["scored_words"],
     }
     for name, passed in checks.items():

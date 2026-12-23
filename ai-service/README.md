@@ -46,9 +46,10 @@ The Foundry deployment must be of type Global Standard and be named exactly `gpt
 uv run python tests/live.py
 ```
 
-With the variables above and a migrated database, it makes one call of each kind, compares each ledger
-row with the usage, and exits 1 on a difference. It costs up to about 0.05 USD. Azure reports usage only
-for language models: compare the printed seconds and characters with the metrics in the Azure portal.
+With the variables above and a migrated database, it makes one model call, one speech call and two
+transcriptions, one of them silent. It compares each ledger row with the usage, and exits 1 on a
+difference. It costs up to about 0.05 USD. Azure reports usage only for language models: compare the
+printed seconds and characters with the metrics in the Azure portal.
 
 ## Develop
 

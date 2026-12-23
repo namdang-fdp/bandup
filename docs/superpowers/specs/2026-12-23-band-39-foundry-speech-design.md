@@ -75,7 +75,7 @@ flowchart TD
 | 400 vì bộ lọc nội dung, và 400/415 khác | `UNKNOWN` | Phí trần | Dừng, operation `FAILED` (`REJECTED`) |
 | 200 nhưng câu trả lời bị lọc hoặc bị cắt vì hết token | `INVALID_OUTPUT` | Theo usage | Model kế |
 
-Riêng phần nghe, SDK không cho biết đã gửi audio hay chưa khi mất kết nối, nên mọi lỗi kết nối đều tính phí trần.
+Riêng phần nghe, SDK không cho biết đã gửi audio hay chưa khi mất kết nối, nên mọi lỗi kết nối đều tính phí trần. Cũng vậy khi SDK đã nối được một lần rồi bị từ chối (429, 401) lúc nối lại: audio gửi trước đó có thể đã bị tính tiền.
 
 **Sửa một giả định của BAND-16.** BAND-16 ghi phí 0 khi nhà cung cấp từ chối nội dung. Theo trang chi phí của Azure (tôi chỉ đọc được qua kết quả tìm kiếm), 400 do bộ lọc hoặc quá giới hạn input vẫn bị tính tiền, 401 và 429 thì không. Azure không trả usage trong lỗi 400, nên sổ tính phí trần. Nếu thông tin này sai thì sổ chỉ báo dư, không báo thiếu (Q6).
 
@@ -116,7 +116,7 @@ Migration `002_azure.sql`, không sửa file 001:
 
 ### Cảnh báo tháng
 
-Mỗi giờ, và khi khởi động, service cộng chi phí từ đầu tháng UTC, tính cả phí trần chưa rõ. Khi tổng **bằng hoặc vượt** ngưỡng, nó gửi một tin rồi ghi `budget_alert`. Mỗi tháng và mỗi mức ngưỡng báo một lần, kể cả sau khi khởi động lại. Gửi lỗi thì không ghi, giờ sau gửi lại. Tin chỉ có tháng, tổng tiền và ngưỡng. Cảnh báo không chặn cuộc gọi.
+Mỗi giờ, và khi khởi động, service cộng chi phí từ đầu tháng UTC, tính cả phí trần chưa rõ. Trong ngày đầu tháng nó kiểm tra cả tháng trước, để không bỏ sót giờ cuối cùng. Khi tổng **bằng hoặc vượt** ngưỡng, nó gửi một tin rồi ghi `budget_alert`. Mỗi tháng và mỗi mức ngưỡng báo một lần, kể cả sau khi khởi động lại. Gửi lỗi thì không ghi, giờ sau gửi lại. Tin chỉ có tháng, tổng tiền và ngưỡng. Cảnh báo không chặn cuộc gọi.
 
 ### Cấu hình
 
