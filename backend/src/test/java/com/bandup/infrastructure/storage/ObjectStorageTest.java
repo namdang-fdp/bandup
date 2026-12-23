@@ -29,7 +29,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 
-class ObjectStorageTest {
+public class ObjectStorageTest {
     private static final String UUID_PATTERN = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
     private static final UploadPolicy AUDIO =
             new UploadPolicy("test-audio", Set.of("audio/webm"), 10);
@@ -282,10 +282,10 @@ class ObjectStorageTest {
         return new ObjectStorage.Upload(upload.key(), upload.url(), fields, upload.expiresAt());
     }
 
-    record Reply(int status, String text) {}
+    public record Reply(int status, String text) {}
 
     /** Sends the form as a browser does: signed fields first, then the file with its own type. */
-    static Reply post(ObjectStorage.Upload upload, byte[] content) throws IOException {
+    public static Reply post(ObjectStorage.Upload upload, byte[] content) throws IOException {
         var form = new MultipartBody.Builder().setType(MultipartBody.FORM);
         for (Map.Entry<String, String> field : upload.fields().entrySet())
             form.addFormDataPart(field.getKey(), field.getValue());
@@ -296,7 +296,7 @@ class ObjectStorageTest {
         return send(new Request.Builder().url(upload.url()).post(form.build()).build());
     }
 
-    static Reply get(String url) throws IOException {
+    public static Reply get(String url) throws IOException {
         return send(new Request.Builder().url(url).build());
     }
 

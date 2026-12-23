@@ -1,4 +1,4 @@
-package com.bandup.modules.identity;
+package com.bandup;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -9,26 +9,27 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 /** Calls the running application like the browser does: session cookie, Origin and CSRF pair. */
-record ApiClient(int port) {
-    static final String ORIGIN = "http://localhost:3000";
+public record ApiClient(int port) {
+    public static final String ORIGIN = "http://localhost:3000";
     private static final HttpClient HTTP = HttpClient.newHttpClient();
     private static final JsonMapper JSON = JsonMapper.shared();
 
-    record Reply(int status, JsonNode body) {
-        JsonNode data() {
+    public record Reply(int status, JsonNode body) {
+        public JsonNode data() {
             return body.path("data");
         }
 
-        String error() {
+        public String error() {
             return body.at("/error/code").asString("");
         }
     }
 
-    Reply send(String method, String path, String cookie, String json) {
+    public Reply send(String method, String path, String cookie, String json) {
         return send(method, path, cookie, json, ORIGIN, "fixture");
     }
 
-    Reply send(String method, String path, String cookie, String json, String origin, String csrf) {
+    public Reply send(
+            String method, String path, String cookie, String json, String origin, String csrf) {
         var request =
                 HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1" + path))
                         .method(
