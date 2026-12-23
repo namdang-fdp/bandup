@@ -5,6 +5,7 @@ import type {
     PaperGroup,
     PaperQuestion,
     PaperSection,
+    Score,
 } from '@/features/practice/api/attempts';
 
 const options = (texts: Record<string, string>) =>
@@ -149,5 +150,17 @@ export const summary = (
     startedAt: '2026-12-24T01:00:00Z',
     deadlineAt: null,
     submittedAt: null,
+    ...changes,
+});
+
+export const score = (changes: Partial<Score> = {}): Score => ({
+    skill: 'READING',
+    sectionId: null,
+    rawScore: 7,
+    maxScore: 10,
+    scaledScore: null,
+    scale: null,
+    scoringPolicy: 'VSTEP_V1',
+    estimate: true,
     ...changes,
 });

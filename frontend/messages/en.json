@@ -962,6 +962,32 @@
             "emptyText": "Every test shows up here as soon as it is approved.",
             "noExam": "No {exam} tests yet.",
             "allExams": "Show every exam"
+        },
+        "marks": "{marks} correct",
+        "estimate": "estimate",
+        "notGraded": "Saved, not graded",
+        "start": {
+            "all": "Select all",
+            "none": "Clear",
+            "allOf": "Select all {skill} parts",
+            "noneOf": "Clear {skill} parts",
+            "questions": "{count, plural, one {# question} other {# questions}}",
+            "tasks": "{count, plural, one {# writing task} other {# writing tasks}}",
+            "words": "at least {count} words",
+            "timer": "Use a timer",
+            "timerText": "{minutes} minutes, then it is submitted for you",
+            "start": "Start",
+            "starting": "Opening the test",
+            "choose": "Choose at least one part to start.",
+            "nothing": "No part chosen",
+            "scaled": "You take every part of {skills}, so you also get an estimated score.",
+            "raw": "The result is the number of correct answers. Take every part of a skill to get an estimated score.",
+            "onlyRaw": "The result is the number of correct answers.",
+            "writing": "Your writing is saved but not graded.",
+            "onlySpeaking": "This test only has Speaking, which cannot be practised on BandUp yet.",
+            "others": "See other tests",
+            "open": "You have this test open",
+            "before": "Earlier attempts"
         }
     }
 }

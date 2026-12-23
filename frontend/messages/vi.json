@@ -962,6 +962,32 @@
             "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
             "noExam": "Chưa có đề {exam} nào.",
             "allExams": "Xem mọi kỳ thi"
+        },
+        "marks": "{marks} câu",
+        "estimate": "ước tính",
+        "notGraded": "Đã lưu, chưa chấm",
+        "start": {
+            "all": "Chọn cả",
+            "none": "Bỏ chọn",
+            "allOf": "Chọn cả phần {skill}",
+            "noneOf": "Bỏ chọn phần {skill}",
+            "questions": "{count} câu",
+            "tasks": "{count} bài viết",
+            "words": "từ {count} từ",
+            "timer": "Tính giờ",
+            "timerText": "{minutes} phút, hết giờ thì tự nộp",
+            "start": "Bắt đầu",
+            "starting": "Đang mở đề",
+            "choose": "Chọn ít nhất một phần để bắt đầu.",
+            "nothing": "Chưa chọn phần nào",
+            "scaled": "Làm đủ phần {skills} nên có thêm điểm quy đổi ước tính.",
+            "raw": "Kết quả là số câu đúng. Muốn có điểm quy đổi thì làm đủ phần của một kỹ năng.",
+            "onlyRaw": "Kết quả là số câu đúng.",
+            "writing": "Bài Viết được lưu lại, chưa chấm điểm.",
+            "onlySpeaking": "Đề này chỉ có phần Nói, mà BandUp chưa luyện được phần Nói.",
+            "others": "Xem đề khác",
+            "open": "Bạn đang làm dở đề này",
+            "before": "Các lần làm trước"
         }
     }
 }

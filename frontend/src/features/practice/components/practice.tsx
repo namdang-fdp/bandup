@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils';
 import type { TestSummary } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts, useTests } from '../hooks/use-attempts';
-import { AbandonButton } from './abandon-button';
+import { OpenAttempt } from './open-attempt';
 
 const pageSize = 20;
 /** Speaking cannot be practised. */
@@ -36,46 +36,25 @@ export function Practice() {
     const t = useTranslations('practice');
     return (
         <Workspace title={t('title')}>
-            <OpenAttempt />
+            <Unfinished />
             <Tests />
         </Workspace>
     );
 }
 
 /** Nothing while it loads or fails: the tests below matter more. */
-function OpenAttempt() {
+function Unfinished() {
     const t = useTranslations('practice');
-    const text = useAttemptText();
     const { data } = useAttempts({ status: 'IN_PROGRESS', size: 1 });
     const attempt = data?.data[0];
     if (!attempt) return null;
     const more = data.meta.total - 1;
     return (
-        <section className="grid gap-2">
-            <div className="bg-brand flex flex-col gap-4 rounded-3xl p-5 md:flex-row md:items-center">
-                <div className="min-w-0 flex-1">
-                    <h2 className="font-sans text-lg leading-snug font-extrabold break-words">
-                        {t('resumeTitle', { title: attempt.testTitle })}
-                    </h2>
-                    <p className="text-sm font-semibold">
-                        {[
-                            attempt.examCode,
-                            text.parts(attempt),
-                            t('startedAt', {
-                                when: text.when(attempt.startedAt),
-                            }),
-                        ].join(' · ')}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2 md:flex-row-reverse">
-                    <Button asChild className="flex-1 md:flex-none">
-                        <Link href={`/attempts/${attempt.id}`}>
-                            {t('resume')}
-                        </Link>
-                    </Button>
-                    <AbandonButton attempt={attempt} />
-                </div>
-            </div>
+        <div className="grid gap-2">
+            <OpenAttempt
+                attempt={attempt}
+                title={t('resumeTitle', { title: attempt.testTitle })}
+            />
             {more > 0 && (
                 <Button
                     variant="link"
@@ -87,7 +66,7 @@ function OpenAttempt() {
                     </Link>
                 </Button>
             )}
-        </section>
+        </div>
     );
 }
 
