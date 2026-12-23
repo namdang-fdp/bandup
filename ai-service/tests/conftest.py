@@ -1,6 +1,8 @@
 import secrets
 from collections.abc import AsyncIterator, Iterator
+from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import text
@@ -58,3 +60,28 @@ async def engine(database_url: str) -> AsyncIterator[AsyncEngine]:
 @pytest.fixture
 def ledger(engine: AsyncEngine) -> Ledger:
     return Ledger(engine)
+
+
+async def spend(engine: AsyncEngine, cost: str | None, when: datetime) -> None:
+    """One recorded call. Without a cost it counts at its maximum, 5 USD."""
+    async with engine.begin() as db:
+        ids = {"r": uuid4(), "t": when, "cost": cost}
+        await db.execute(
+            text(
+                "INSERT INTO ai_cost.operation"
+                " (request_id, user_id, feature, fingerprint, status, created_at)"
+                " VALUES (:r, :r, 'test', 'f', 'RETRYABLE', :t)"
+            ),
+            ids,
+        )
+        await db.execute(
+            text(
+                "INSERT INTO ai_cost.attempt"
+                " (request_id, step, attempt, price_id, status, max_cost, cost,"
+                " started_at, finished_at)"
+                " VALUES (:r, 's', 1, '019b4000-0000-7000-8000-000000000001',"
+                " CASE WHEN CAST(:cost AS numeric) IS NULL THEN 'UNKNOWN' ELSE 'SUCCEEDED' END,"
+                " 5, CAST(:cost AS numeric), :t, :t)"
+            ),
+            ids,
+        )
