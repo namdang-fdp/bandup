@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { OpenPage } from '@/components/open-page';
 import { Card } from '@/components/ui/card';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Workspace } from '@/components/workspace';
@@ -11,7 +12,6 @@ import { getReviews, getTest, reviseTest } from '../api/tests';
 import { lastSave } from '../hooks/use-autosave';
 import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
-import { OpenTest } from './open-test';
 import { ReviewHistory } from './review-history';
 import { TestEditor } from './test-editor';
 import { StatusBadge, useTestText } from './test-labels';
@@ -42,7 +42,7 @@ export function MyTest({ id }: { id: string }) {
     });
     const revise = useTestAction(() => reviseTest('my', id));
     return (
-        <OpenTest query={test} back={back}>
+        <OpenPage query={test} back={back}>
             {(data) =>
                 data.status === 'DRAFT' ? (
                     <TestEditor key={data.id} test={data} />
@@ -95,6 +95,6 @@ export function MyTest({ id }: { id: string }) {
                     </Workspace>
                 )
             }
-        </OpenTest>
+        </OpenPage>
     );
 }

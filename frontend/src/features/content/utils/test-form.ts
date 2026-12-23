@@ -1,12 +1,13 @@
-import type { MediaKind, SaveTest, TestDraft } from '../api/tests';
 import {
     blankQuestion,
-    fixedKeys,
     letters,
     optionsOf,
     shapeOf,
+    slotsOf,
+    type OptionText,
     type QuestionType,
-} from './exam-structure';
+} from '@/lib/exam/exam-structure';
+import type { MediaKind, SaveTest, TestDraft } from '../api/tests';
 
 /** A test as the editor holds it: the tree of SaveTest, with every field present. */
 export type TestForm = {
@@ -31,18 +32,17 @@ export type SectionForm = {
 export type GroupForm = {
     questionType: QuestionType;
     instructions: string;
-    content: { text: string; options: OptionForm[]; transcript: string };
+    content: { text: string; options: OptionText[]; transcript: string };
     media: MediaForm[];
     questions: QuestionForm[];
 };
 export type QuestionForm = {
     number: number;
-    prompt: { text: string; options: OptionForm[] };
+    prompt: { text: string; options: OptionText[] };
     answers: string[];
     explanation: { vi: string; en: string };
     media: MediaForm[];
 };
-export type OptionForm = { key: string; text: string };
 /** `id` names a file the server has, `uploadKey` one that was just sent. */
 export type MediaForm = {
     localId: string;
@@ -154,10 +154,8 @@ export const toRequest = (form: TestForm): SaveTest => ({
 });
 
 /** How many numbers a question takes. */
-export const slots = (
-    type: QuestionType,
-    { answers }: { answers: string[] },
-) => (shapeOf(type) === 'MANY' ? Math.max(1, answers.length) : 1);
+export const slots = (type: QuestionType, { answers }: { answers: string[] }) =>
+    slotsOf(type, answers.length);
 
 /**
  * Numbers restart at 1 with every skill, and a question with several answers takes several. Part
@@ -286,17 +284,6 @@ export function rebaseMedia(form: TestForm, latest: TestDraft) {
     return { form: rebased, dropped };
 }
 
-/** The options a question is answered with: its own, else those of its group. */
-export function choicesOf(
-    type: QuestionType,
-    own: OptionForm[],
-    shared: OptionForm[],
-) {
-    const fixed = fixedKeys(type);
-    if (fixed.length) return fixed.map((key) => ({ key, text: '' }));
-    return own.length ? own : shared;
-}
-
 /** Another kind of question: keeps the texts, and the answers and options that still fit. */
 export function retype(group: GroupForm, type: QuestionType): GroupForm {
     const sharedBefore = optionsOf(group.questionType) === 'group';
@@ -338,7 +325,7 @@ export function retype(group: GroupForm, type: QuestionType): GroupForm {
  * Takes one option away. Lettered options close the gap, and `rename` moves answers along; it
  * gives null for the option that is gone.
  */
-export function removeOption(options: OptionForm[], index: number) {
+export function removeOption(options: OptionText[], index: number) {
     const lettered = options.every(({ key }, i) => key === letters[i]);
     const left = options.filter((_, i) => i !== index);
     const kept = left.map((option, i) =>
@@ -352,7 +339,7 @@ export function removeOption(options: OptionForm[], index: number) {
 }
 
 /** With the first letter no option uses yet. */
-export function addOption(options: OptionForm[]): OptionForm[] {
+export function addOption(options: OptionText[]): OptionText[] {
     const key = [...letters].find((l) => !options.some((o) => o.key === l));
     return key ? [...options, { key, text: '' }] : options;
 }

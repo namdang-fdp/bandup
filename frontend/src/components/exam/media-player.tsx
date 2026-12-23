@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useRef } from 'react';
-import type { MediaKind } from '../api/tests';
+import type { components } from '@/lib/api/schema';
 
 /** Plays or shows one file. Its link stops working after an hour, then `renew` gets another. */
 export function MediaPlayer({
@@ -10,7 +10,7 @@ export function MediaPlayer({
     label,
     renew,
 }: {
-    kind: MediaKind;
+    kind: components['schemas']['CreateUploadRequest']['kind'];
     url: string;
     label?: string;
     renew: () => void;

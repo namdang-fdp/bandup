@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { skeleton } from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import { importTest } from '../api/tests';
@@ -26,7 +27,6 @@ import {
     toImportIssues,
     type ImportIssue,
 } from '../schemas/test';
-import { skeleton } from '../utils/exam-structure';
 
 const maxSize = 5 * 2 ** 20;
 const shownIssues = 5;

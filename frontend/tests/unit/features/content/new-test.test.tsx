@@ -2,7 +2,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/content/api/tests';
 import { NewTest } from '@/features/content/components/new-test';
-import { skeleton } from '@/features/content/utils/exam-structure';
+import { skeleton } from '@/lib/exam/exam-structure';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { button, click, setup, text, write } from './render';

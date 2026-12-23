@@ -11,8 +11,8 @@ import { Workspace } from '@/components/workspace';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 
-/** A page about one test: waits for it, or says why it cannot be shown. */
-export function OpenTest<Data>({
+/** A page about one thing: waits for it, or says why it cannot be shown. */
+export function OpenPage<Data>({
     query,
     back,
     children,
