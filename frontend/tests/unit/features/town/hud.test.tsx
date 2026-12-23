@@ -53,10 +53,13 @@ it('names the key next to what it does', () => {
     expect(offered('sit', 'en').textContent).toBe('E sit down');
 });
 
-it('says the café is closed without a key to press', () => {
-    const closed = offered('closed');
-    expect(closed.textContent).toBe('Quán Mây chưa mở cửa');
-    expect(closed.querySelector('b')).toBeNull();
+it('names the key for the café door', () => {
+    const enter = offered('enter');
+    expect(enter.querySelector('b')!.textContent).toBe('E');
+    expect(enter.textContent).toBe('E vào quán Mây');
+    expect(offered('leave').textContent).toBe('E ra hẻm');
+    expect(offered('enter', 'en').textContent).toBe('E enter Mây café');
+    expect(offered('leave', 'en').textContent).toBe('E back to the alley');
 });
 
 it('stays there, empty, with nothing to offer', () => {

@@ -56,7 +56,7 @@ function Alley({ materials }: Look) {
 }
 
 export function Scene() {
-    const [town] = useState(() => createTown(alley));
+    const [town] = useState(() => createTown({ alley, cafe: alley }));
     const [mood, setMood] = useMood();
     const [muted, setMuted] = useState(false);
     const [offer, setOffer] = useState<Offer>();
@@ -85,7 +85,7 @@ export function Scene() {
             >
                 <Sky mood={mood} town={town} />
                 <Alley materials={town.materials} />
-                <Player town={town} place={alley} onOffer={setOffer} />
+                <Player town={town} onOffer={setOffer} />
                 <Ink ink={town.ink} />
             </Canvas>
             <Hud

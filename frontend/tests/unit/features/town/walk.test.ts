@@ -5,11 +5,12 @@ import {
     BODY,
     clearDistance,
     collide,
+    hiddenSides,
     nearby,
     type Place,
     type Use,
 } from '@/features/town/engine/walk';
-import { yardPlace } from './fixtures';
+import { roomPlace, yardPlace } from './fixtures';
 
 const { spawn, edge, boxes, circles } = yardPlace;
 
@@ -88,6 +89,39 @@ it('keeps the camera back along a wall the walker brushes past', () => {
     const wall = outdoors([[1, 2, -20, 20, 5]]);
     const eyes = new Vector3(1 - BODY, 1.05, 0);
     expect(clearDistance(wall, eyes, lean(0.3), 5.4)).toBe(5.4);
+});
+
+it('lets the camera step 1.5 m out of a room, whatever stands in it', () => {
+    const shelves = { ...roomPlace, boxes: [[-1, 1, 1, 2, 3]] as const };
+    const eyes = new Vector3(0, 1, 0);
+    const clear = clearDistance(shelves, eyes, new Vector3(0, 0, 1), 20);
+    expect(clear).toBeCloseTo(4 + 1.5);
+});
+
+it('keeps the camera under the ceiling', () => {
+    const eyes = new Vector3(0, 1, 0);
+    const clear = clearDistance(roomPlace, eyes, new Vector3(0, 1, 0), 20);
+    expect(clear).toBeCloseTo(3 - 0.15 - 1);
+});
+
+it.each([
+    [0, 0, []],
+    [0, 3.7, []],
+    [0, 3.85, ['front']],
+    // Deep things stand along the back wall, so it goes sooner.
+    [0, -3.2, []],
+    [0, -3.3, ['back']],
+    [4.85, 0, ['right']],
+    [-4.85, 0, ['left']],
+    [6, 5, ['front', 'right']],
+])('from %d, %d hides the walls in between: %j', (x, z, walls) => {
+    const hidden = hiddenSides(roomPlace.room!, { x, z });
+    expect(
+        Object.entries(hidden)
+            .filter(([, hides]) => hides)
+            .map(([side]) => side)
+            .sort(),
+    ).toEqual(walls);
 });
 
 const seat = (x: number, z = 0): Use => ({

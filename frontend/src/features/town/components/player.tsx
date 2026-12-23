@@ -5,21 +5,17 @@ import { buildBody, HIP, SHOULDER } from '../engine/body';
 import { SHADE, stepPlayer, type Offer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
-import type { Place } from '../engine/walk';
 
 type PlayerProps = {
     town: TownState;
-    place: Place;
     /** Called when there is something else to do here, or nothing any more. */
     onOffer: (offer?: Offer) => void;
 };
 
-export function Player({ town, place, onOffer }: PlayerProps) {
+export function Player({ town, onOffer }: PlayerProps) {
     const canvas = useThree(({ gl }) => gl.domElement);
     const [body] = useState(buildBody);
-    const [view] = useState(() =>
-        createView(town.player, town.controls.look.zoom),
-    );
+    const [view] = useState(createView);
     const root = useRef<Group>(null);
     const rig = useRef<Group>(null);
     const shadow = useRef<Mesh>(null);
@@ -29,7 +25,7 @@ export function Player({ town, place, onOffer }: PlayerProps) {
 
     useFrame(({ camera, clock }, elapsed) => {
         if (!root.current || !rig.current || !shadow.current) return;
-        const me = town.player;
+        const { player: me, place } = town;
         const { look, read } = town.controls;
         const input = read();
         const { stepped, landed, offer, tile } = stepPlayer(

@@ -171,13 +171,7 @@ it('keeps the camera back all along the lane, however close to a wall', () => {
             const yaw = along + (degrees * Math.PI) / 180;
             const view = { yaw, pitch: 0.3, zoom: 5.4 };
             // Long enough to settle
-            const distance = createView(me, 5.4).follow(
-                camera,
-                me,
-                view,
-                9,
-                alley,
-            );
+            const distance = createView().follow(camera, me, view, 9, alley);
             if (distance < least)
                 short.push(`${x},${z} ${along} ${degrees}: ${distance}`);
         }

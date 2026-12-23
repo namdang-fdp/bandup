@@ -1,24 +1,37 @@
 import { createControls } from './controls';
 import { createInk } from './ink';
 import { createMaterials } from './materials';
-import { createPlayer } from './player';
+import { arrive, createPlayer } from './player';
 import { createSound } from './sound';
-import type { Place } from './walk';
+import type { Place, PlaceName } from './walk';
 
 /**
  * Everything with state for one visit to the page. `dispose` leaves it usable,
  * because React runs effects twice in development.
  */
-export function createTown(place: Place) {
+export function createTown(places: Record<PlaceName, Place>) {
+    let place = places.alley;
     const materials = createMaterials();
     const ink = createInk();
     const sound = createSound();
+    const controls = createControls(place.spawn.yaw);
+    const player = createPlayer(place);
     return {
         materials,
         ink,
         sound,
-        controls: createControls(place.spawn.yaw),
-        player: createPlayer(place),
+        controls,
+        player,
+        /** Where the player is now. */
+        get place() {
+            return place;
+        },
+        /** Goes through a door. */
+        enter(to: PlaceName) {
+            place = places[to];
+            arrive(player, place);
+            controls.look.yaw = (place.arrive ?? place.spawn).yaw;
+        },
         dispose() {
             sound.stop();
             materials.dispose();

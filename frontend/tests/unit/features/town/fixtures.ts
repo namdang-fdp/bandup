@@ -14,3 +14,15 @@ export const yardPlace: Place = {
     uses: [],
     groundAt: (_, z) => (z < -3 ? 0.13 : 0),
 };
+
+/** Ten metres by eight, empty, with a ceiling at three. */
+export const roomPlace: Place = {
+    spawn: { x: 0, z: 0, face: Math.PI, yaw: 0 },
+    edge: { x0: -5, x1: 5, z0: -4, z1: 4 },
+    boxes: [],
+    circles: [],
+    floors: [],
+    uses: [],
+    room: { x0: -5, x1: 5, z0: -4, z1: 4, top: 3 },
+    groundAt: () => 0,
+};
