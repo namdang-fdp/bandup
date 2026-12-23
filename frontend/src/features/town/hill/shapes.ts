@@ -211,7 +211,7 @@ export function buildHill(family: string, clouds: boolean) {
     for (const [x, y, z, size] of clouds
         ? [
               [45, 15, -22, 1.5],
-              [40, 21.5, -30, 1.7],
+              [35, 17.2, -30, 1.7],
           ]
         : [])
         b.at(x, y, z, 0, () => {
