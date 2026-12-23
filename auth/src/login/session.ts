@@ -142,5 +142,9 @@ export async function login(
     });
   if (!result.firstDevice && known !== result.user.id)
     await notice(send, { email: result.user.email, event: "device" });
-  return ctx.json({ success: true });
+  // After an administrator reset, this session can do nothing but set up a new factor.
+  return ctx.json({
+    success: true,
+    ...(result.user.reset_factor && { twoFactorSetupRequired: true }),
+  });
 }

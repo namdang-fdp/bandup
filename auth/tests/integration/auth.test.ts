@@ -756,6 +756,86 @@ it("answers before the notice is delivered", async () => {
   );
   expect(res.status).toBe(200);
 });
+it("resets a second factor and only lets that user set it up again", async () => {
+  const admin = await withFactor();
+  const user = await withFactor();
+  const reset = (code: number, email = user.email, subject = user.id) =>
+    command({
+      action: "recovery",
+      actor: admin.id,
+      subject,
+      reason: "lost_factor",
+      code: admin.codes[code],
+      email,
+    });
+  const plain = await signup();
+  const { id } = await person(plain.email);
+  mail.length = 0;
+  for (const [res, error] of [
+    [await reset(0, "other@example.test"), "EMAIL_MISMATCH"],
+    [await reset(0, plain.email, id), "NO_TWO_FACTOR"],
+  ] as const) {
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error });
+  }
+  // Neither mistake used up the code. Addresses compare without case.
+  expect((await reset(0, " " + user.email.toUpperCase())).status).toBe(200);
+  expect((await reset(1)).status).toBe(200);
+  expect(sentTo(user.email)).toEqual(["recovery"]);
+  expect(await person(user.email)).toMatchObject({
+    factor: null,
+    backups: null,
+    reset_factor: true,
+  });
+  expect(await live(user.cookie)).toBe(false);
+
+  const { email, password } = user;
+  const signIn = await request("sign-in/email", { email, password });
+  expect(await signIn.json()).toEqual({
+    success: true,
+    twoFactorSetupRequired: true,
+  });
+  const cookie = cookies(signIn);
+  expect(await live(cookie)).toBe(false);
+  for (const [path, body] of [
+    ["list", {}],
+    ["password", { password, newPassword: randomUUID() }],
+    ["email", { password, email: "new@example.test" }],
+  ] as const)
+    expect((await request("manage/" + path, body, cookie)).ok).toBe(false);
+
+  const age = (interval: string) =>
+    db.query(
+      `update session set "createdAt"="createdAt"-$2::interval where "userId"=$1`,
+      [user.id, interval],
+    );
+  await age("6 minutes");
+  expect((await request("manage/enroll", {}, cookie)).ok).toBe(false);
+  await age("-6 minutes");
+  const enrollment = await request("manage/enroll", {}, cookie);
+  expect(enrollment.status).toBe(200);
+  const { uri } = (await enrollment.json()) as { uri: string };
+  const { base32 } = await import("@better-auth/utils/base32");
+  const code = await createOTP(
+    base32.decode(new URL(uri).searchParams.get("secret")!),
+  ).totp();
+  expect((await request("manage/enable", { code }, cookie)).ok).toBe(true);
+  expect(await live(cookie)).toBe(true);
+  expect(
+    await (await request("sign-in/email", { email, password })).json(),
+  ).toEqual({ twoFactorRequired: true });
+
+  // Everyone else still confirms the password, however recent the session.
+  expect((await request("manage/enroll", {}, plain.cookie)).ok).toBe(false);
+});
+it("sends a provider sign-in to the setup after a reset", async () => {
+  const email = randomUUID() + "@example.test";
+  await google(email);
+  await db.query('update "user" set reset_factor=true where email=$1', [email]);
+  const cookie = await google(email);
+  expect(await live(cookie)).toBe(false);
+  expect((await request("manage/enroll", {}, cookie)).status).toBe(200);
+});
 it("requires service credentials for the Spring session endpoint", async () => {
   expect((await request("get-session?disableCookieCache=true")).status).toBe(
     403,
