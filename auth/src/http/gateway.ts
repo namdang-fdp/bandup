@@ -182,7 +182,10 @@ export function gateway(
       return failure(404);
     return audit.run(
       {
-        locale: req.headers.get("accept-language")?.startsWith("en")
+        // The language chosen on the site, not the browser's: the site itself defaults to Vietnamese.
+        locale: /(?:^|; )NEXT_LOCALE=en(?:;|$)/.test(
+          req.headers.get("cookie") ?? "",
+        )
           ? "en"
           : "vi",
         ip: req.headers.get("x-bandup-client-ip") || undefined,
