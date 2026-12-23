@@ -115,10 +115,20 @@ export function wires({ to: [x, z], h, n = 4 }: Span & { n?: number }): Part {
     };
 }
 
-export function lights({ to: [x, z], h }: Span): Part {
+export function lights({
+    to: [x, z],
+    h,
+    pool,
+}: Span & {
+    /** Light on the ground under the middle. */
+    pool?: boolean;
+}): Part {
     return {
-        draw: (world) =>
-            createDraw(world, LOOK).bulbs([0, h, 0], [x, h, z], 14, 0.6),
+        draw(world) {
+            const { bulbs, shine } = createDraw(world, LOOK);
+            bulbs([0, h, 0], [x, h, z], 14, 0.6);
+            if (pool) shine(x / 2, 0.03, z / 2, 2.6, 1.4);
+        },
     };
 }
 

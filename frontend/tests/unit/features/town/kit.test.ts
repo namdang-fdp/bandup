@@ -1,4 +1,4 @@
-import { Texture, type BufferGeometry } from 'three';
+import { Texture, Vector3, type BufferGeometry } from 'three';
 import { expect, it, vi } from 'vitest';
 import { Batch, createRandom } from '@/features/town/engine/batch';
 import { createMaterials } from '@/features/town/engine/materials';
@@ -154,6 +154,22 @@ it('lays light over what is chalked on the road, or the two would flicker', () =
         expect(
             Math.min(...heights(zones(piece)[0].pools)) - top,
         ).toBeGreaterThan(0.008);
+});
+
+it('lights the ground under the middle of a string, where asked', () => {
+    const under = (pool?: boolean) =>
+        zones({
+            piece: 'lights',
+            at: [2, 0],
+            options: { to: [10, -4], h: 4, pool },
+        })[0].pools;
+    expect(under().getAttribute('position')?.count ?? 0).toBe(0);
+    const pools = under(true);
+    pools.computeBoundingBox();
+    const middle = pools.boundingBox!.getCenter(new Vector3());
+    // Everything drawn is bent a little.
+    expect(middle.x).toBeCloseTo(7, 0);
+    expect(middle.z).toBeCloseTo(-2, 0);
 });
 
 it('puts the light out by day', () => {

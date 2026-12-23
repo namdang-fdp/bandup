@@ -115,10 +115,11 @@ const lights = (
     [x0, z0]: readonly [number, number],
     [x1, z1]: readonly [number, number],
     h: number,
+    pool = false,
 ): Placed => ({
     piece: 'lights',
     at: [x0, z0],
-    options: { to: [x1 - x0, z1 - z0], h },
+    options: { to: [x1 - x0, z1 - z0], h, pool },
 });
 
 export const alleyMap: readonly Placed[] = [
@@ -358,11 +359,11 @@ export const alleyMap: readonly Placed[] = [
     ]),
     { piece: 'well', at: [LAST - 2.3, -46.2], options: { r: 0.75 } },
     { piece: 'tree', at: [LAST + 3, -50], options: { r: 0.3 } },
-    { piece: 'bench', at: [LAST + 3, -51.1] },
+    { piece: 'bench', at: [LAST + 2, -51.1] },
     pots(YARD.x0 + 0.25, -45.2, 5, 8),
     pots(YARD.x1 - 0.25, -46.5, 2, 9),
-    lights([YARD.x0, -47], [YARD.x1, -42.3], 3.95),
-    lights([YARD.x0, -47], [YARD.x1, -49.4], 3.95),
+    lights([YARD.x0, -47], [YARD.x1, -42.3], 3.95, true),
+    lights([YARD.x0, -47], [YARD.x1, -49.4], 3.95, true),
 
     // The nook, where the washing hangs and a cat will sleep
     wallAlongX(YARD.x1 + 2.5, 1.1, nookSouth + 0.15, {
