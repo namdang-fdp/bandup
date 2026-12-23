@@ -151,6 +151,37 @@ Giàn hoa giấy trên khung gỗ. Hai bức tường sân thành tường cũ c
 3. Trang trí trong quán, rồi sân trước. **Vòng 2: owner xem bốn buổi.**
 4. Đo, tài liệu, PR.
 
+## Kết quả
+
+Ngày 2026-12-23 owner đi hai vòng. Vòng 1 (phòng khối trơn): đổi phòng sang 14 x 10. Vòng 2 (đã trang trí): không sửa gì, mái sọc che ghế dưới giàn thì để nguyên.
+
+![Trong quán và sân trước, trưa, chiều tà và tối](2026-12-23-band-44-cafe.jpg)
+
+Đo cùng ngày trên máy owner, bản build thật, Chrome, cửa sổ 1918x1012 (vẽ ở 2397x1265), ba lượt lúc máy rảnh, xen kẽ với `main`. Mỗi ô là thời gian GPU mỗi khung, tính bằng ms:
+
+| Chỗ đứng | Trưa, bản mới | Trưa, `main` | Chiều tà, bản mới | Chiều tà, `main` |
+|---|---|---|---|---|
+| Sân trước | 5,2 / 5,4 / 5,1 | 5,3 / 5,5 / 4,9 | 5,5 / 5,4 / 5,5 | 5,3 / 6,0 / 5,0 |
+| Ngã ba | 5,2 / 5,0 / 5,0 | 5,6 / 5,8 / 5,1 | 5,2 / 5,4 / 4,9 | 5,1 / 6,2 / 5,4 |
+| Sau quầy | 7,5 / 6,4 / 6,7 | | 6,5 / 6,9 / 6,0 | |
+| Ghế cạnh cửa sổ | 6,0 / 6,4 / 8,1 | | 6,6 / 6,3 / 5,6 | |
+
+- **60 fps ở mọi lượt trong bảng.** Trần 60 fps là 16,7 ms. Sân và ngã ba không chậm hơn `main`.
+- **Bốn lượt khác bị bỏ** vì agent khác đang chạy test và trình duyệt cùng lúc. Lúc đó cả hai bản đều tụt, thấp nhất 26 fps ở bản mới và 46 fps ở `main`. Máy đang bận thì hẻm vẫn có thể giật.
+- **Vào quán lần đầu không khựng:** khung chậm nhất 33 ms, đo ba lần mở trang. Không cần chuẩn bị trước chất liệu.
+- **Lúc vào trang**, trình duyệt bận khoảng 0,46 giây, `main` khoảng 0,4 giây.
+- **Số tam giác:** hẻm 145.056 trên trần 150.000, trong quán 20.288 trên trần 40.000.
+- **Ra vào trang 18 lần, rồi qua cửa 10 lần và rời trang lúc màn hình đang tối:** bộ lắng nghe trở về như trước khi vào, 19 âm thanh đều `closed`, 19 bộ vẽ của hẻm đều `lost`.
+- **Chưa kiểm được:** chuột có còn khoá khi qua cửa không (trình duyệt tự động không khoá được chuột), Firefox, Safari, máy yếu.
+
+Khác với thiết kế ở trên:
+
+| Thiết kế | Bản thật | Vì sao |
+|---|---|---|
+| Đèn thả thành một hàng trên quầy | Hai cặp ở hai đầu quầy | Đèn giữa che nhân vật ngồi ở bàn cạnh cửa sổ |
+| Khối chắn của giàn hoa giữ nguyên | Rộng thêm 0,2 m mỗi bên, cao tới 3,5 | Hoa rủ ngoài mép che đầu ở vài góc nhìn từ trên xuống |
+| Chậu cây ở góc phải gần cửa | Dọc tường phải và ở góc trái | Lá chắn trước camera khi vừa vào cửa |
+
 ## Không làm ở đây
 
 - Tiếng trong quán. "Âm thanh theo chỗ" thuộc BAND-45, nên tới lúc đó trong quán vẫn nghe chim và gió to như ngoài hẻm.
@@ -161,6 +192,7 @@ Giàn hoa giấy trên khung gỗ. Hai bức tường sân thành tường cũ c
 ## Rủi ro và giới hạn
 
 - **Đứng ngoài sân nhìn vào chỉ thấy kính sáng đèn**, không thấy bên trong. Trong quán rộng hơn mặt ngoài nên không vẽ thật được.
+- **Buổi tối nhìn ra cửa sổ, trời tối nhưng tường sân vẫn sáng.** Cả cảnh dùng chung một bộ đèn, và khi ở trong thì đó là đèn trong quán.
 - **Cửa sổ nhìn từ hai phía không khớp hẳn.** Bên trong là 4,8 x 1,6, ngoài hẻm là 4 x 1,15. Ngồi trong nhìn ra cũng không thấy mái sọc của quán, vì mặt tiền thuộc phần bị giấu.
 - **Quầy hoặc đèn vẫn che đầu ở dưới 3,6% góc nhìn mặc định**.
 - **Ngồi dưới giàn hoa, quay mặt vào quán thì mái sọc che nhân vật** ở 32 trên 864 góc. Có từ trước task này. Sửa thì phải đổi luật camera ngoài hẻm.
