@@ -1,6 +1,6 @@
 # BAND-24 — Nối backend với ai-service và chấm bài Viết
 
-**Chờ owner duyệt** · 24/12/2026 · Kaneo BAND-24 · Phụ thuộc: BAND-14, 16, 22, 23, 39 (đã merge)
+**Đã duyệt · 24/12/2026** · Kaneo BAND-24 · Phụ thuộc: BAND-14, 16, 22, 23, 39 (đã merge) · [Kế hoạch triển khai](../plans/2026-12-24-band-24-ai-writing-grading.md)
 
 ## Task này làm gì
 
@@ -12,9 +12,9 @@ Hiện bài Viết nộp xong thì nằm ở "chưa chấm", vì backend chưa g
 
 Task này chỉ có API, chưa có màn hình.
 
-## Cần owner duyệt: rubric
+## Rubric (owner đã duyệt)
 
-Kaneo yêu cầu không mở rubric chưa duyệt. Đây là phần cần bạn xem kỹ nhất.
+Kaneo yêu cầu không mở rubric chưa duyệt. Owner duyệt R1–R4 ngày 24/12/2026.
 
 | # | Đề xuất | Nguồn |
 |---|---|---|
