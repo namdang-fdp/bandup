@@ -43,10 +43,12 @@ vi.mock('@/features/town/engine/sign', () => ({
 
 // jsdom cannot draw: keep what `Scene` puts in its canvas, and draw it on a stage.
 let canvas: ReactNode;
+let pixels: unknown;
 vi.mock('@react-three/fiber', async (original) => ({
     ...(await original<object>()),
-    Canvas: ({ children }: { children: ReactNode }) => {
+    Canvas: ({ children, dpr }: { children: ReactNode; dpr: unknown }) => {
         canvas = children;
+        pixels = dpr;
         return null;
     },
 }));
@@ -457,6 +459,34 @@ it('changes what you hear with the place', async () => {
     expect(loud()).toEqual({ radio: false, well: false });
     expect(indoors).toHaveBeenLastCalledWith(false);
     await show.close();
+});
+
+it('draws fewer pixels on a slow computer, and keeps it when a prompt appears', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () =>
+        root.render(
+            <NextIntlClientProvider locale="vi" messages={messages}>
+                <Page />
+            </NextIntlClientProvider>,
+        ),
+    );
+    const { frame, close } = await stage(canvas);
+    expect(pixels).toEqual([1.25, 1.5]);
+    act(() => {
+        for (let i = 0; i < 6 * 40; i++) frame(1 / 40);
+    });
+    // A plain screen: 1.25, and 0.8 of that
+    expect(pixels).toBe(1);
+
+    const before = container.textContent;
+    const seat = alley.uses.find(({ kind }) => kind === 'seat')!;
+    Object.assign(page.player, { x: seat.x, z: seat.z });
+    act(() => frame());
+    expect(container.textContent).not.toBe(before);
+    expect(pixels).toBe(1);
+    await close();
+    act(() => root.unmount());
 });
 
 it('takes you through the door and back with E, and hides walls in the very frame you turn', async () => {

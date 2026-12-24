@@ -2,6 +2,7 @@ import { createControls } from './controls';
 import { createInk } from './ink';
 import { createMaterials } from './materials';
 import { arrive, createPlayer } from './player';
+import { createQuality } from './quality';
 import { createSound } from './sound';
 import type { Place, PlaceName } from './walk';
 
@@ -27,6 +28,7 @@ export function createTown(
         sound,
         controls,
         player,
+        quality: createQuality(),
         /** Where the player is now. */
         get place() {
             return place;

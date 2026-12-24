@@ -2,7 +2,7 @@
 
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
-import { PCFShadowMap, type PerspectiveCamera } from 'three';
+import { MathUtils, PCFShadowMap, type PerspectiveCamera } from 'three';
 import type { Offer } from '../engine/player';
 import { createTown, type TownState } from '../engine/town';
 import { useDoor } from '../hooks/use-door';
@@ -15,13 +15,23 @@ import { Alley, Cafe } from './places';
 import { Player } from './player';
 import { Sky } from './sky';
 
-function Ink({ ink }: { ink: TownState['ink'] }) {
+/** Pixels drawn for each one of the page. */
+const SHARP: [number, number] = [1.25, 1.5];
+
+type InkProps = {
+    town: TownState;
+    /** How much of the full resolution is drawn. */
+    share: number;
+    onShare: (share: number) => void;
+};
+
+function Ink({ town, share, onShare }: InkProps) {
     // A priority above zero hands the drawing over to us.
-    useFrame(
-        ({ gl, scene, camera }) =>
-            ink.render(gl, scene, camera as PerspectiveCamera),
-        1,
-    );
+    useFrame(({ gl, scene, camera }, dt) => {
+        town.ink.render(gl, scene, camera as PerspectiveCamera);
+        const next = town.quality.next(dt);
+        if (next !== share) onShare(next);
+    }, 1);
     return null;
 }
 
@@ -29,6 +39,7 @@ export function Scene() {
     const [town] = useState(() => createTown({ alley, cafe }));
     const [mood, setMood] = useMood();
     const [muted, setMuted] = useState(false);
+    const [share, setShare] = useState(1);
     const [offer, setOffer] = useState<Offer>();
     const { leaving, go } = useDoor(town);
 
@@ -50,7 +61,12 @@ export function Scene() {
                 flat
                 // The sky asks for new shadows when the sun moves.
                 shadows={{ type: PCFShadowMap, autoUpdate: false }}
-                dpr={[1.25, 1.5]}
+                // Kept here, because the canvas sets it again whenever the page renders.
+                dpr={
+                    share === 1
+                        ? SHARP
+                        : MathUtils.clamp(devicePixelRatio, ...SHARP) * share
+                }
                 gl={{ antialias: false }}
                 camera={{ fov: 42, near: 0.1, far: 90 }}
             >
@@ -61,7 +77,7 @@ export function Scene() {
                 <Cafe town={town} />
                 <Maggie town={town} />
                 <Cat town={town} mood={mood} />
-                <Ink ink={town.ink} />
+                <Ink town={town} share={share} onShare={setShare} />
             </Canvas>
             {/* A little faster than the door, so it is dark by then. */}
             <div
