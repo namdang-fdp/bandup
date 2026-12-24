@@ -98,19 +98,21 @@ export function inSight(camera: Camera, place: Place, at: Vector3) {
     const way = at.clone().sub(camera.position);
     if (way.length() > SHARP) return false;
 
-    // What stops the camera is wider than what is drawn, and you see below awnings.
+    // Houses are drawn thinner than what stops the camera, and you see below awnings.
     const boxes = place.boxes
         .filter(([, , , , , bottom]) => !bottom)
         .map(([x0, x1, z0, z1, top]): Box => [
-            x0 + LENS,
-            x1 - LENS,
-            z0 + LENS,
-            z1 - LENS,
+            x0 + 2 * LENS,
+            x1 - 2 * LENS,
+            z0 + 2 * LENS,
+            z1 - 2 * LENS,
             top,
         ]);
-    const right = new Vector3(-way.z, 0, way.x).normalize();
-    return [0, SIZE, -SIZE].some((side) => {
-        const to = way.clone().addScaledVector(right, side);
+    const side = new Vector3(-way.z, 0, way.x).setLength(SIZE);
+    const up = new Vector3(0, SIZE, 0);
+    // Its middle, both ends, and its back, which you see over a wall.
+    return [new Vector3(), side, side.clone().negate(), up].some((part) => {
+        const to = way.clone().add(part);
         const far = to.length();
         const clear = clearDistance(
             { ...place, boxes },

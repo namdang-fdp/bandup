@@ -428,11 +428,11 @@ describe('the cat', () => {
     function seen(
         [x, z]: Spot,
         yaw: number,
-        { pitch = 0.3, place = alley as Place } = {},
+        { pitch = 0.3, zoom = 5.4, place = alley as Place } = {},
     ): Mood[] {
         const camera = new PerspectiveCamera(42, 16 / 9, 0.1, 90);
         const me = { ...createPlayer(place), x, z, y: place.groundAt(x, z) };
-        const look = { yaw, pitch, zoom: 5.4 };
+        const look = { yaw, pitch, zoom };
         createView().follow(camera, me, look, 9, place);
         return naps
             .filter((nap) =>
@@ -480,6 +480,22 @@ describe('the cat', () => {
         expect(seen([0.1, 0], Math.PI / 6, { pitch: 0.1 })).toContain(
             'morning',
         );
+    });
+
+    it('is seen past a corner and over a wall, from far behind you', () => {
+        const over: [Spot, number, number, number, Mood][] = [
+            [[-2.2, -16.2], 3.44, 0.22, 12.6, 'dusk'],
+            [[-2.6, -8.4], 0.24, 0.97, 12.3, 'dusk'],
+            [[1.9, -48.2], -1.11, 0.77, 8.2, 'night'],
+            [[-0.9, -14.4], 5.1, 0.42, 13.3, 'dusk'],
+            [[1.1, -11.3], 4.9, 0.38, 14, 'dusk'],
+        ];
+        expect(
+            over.filter(
+                ([spot, yaw, pitch, zoom, mood]) =>
+                    !seen(spot, yaw, { pitch, zoom }).includes(mood),
+            ),
+        ).toEqual([]);
     });
 
     it('is seen through the window of the café', () => {
