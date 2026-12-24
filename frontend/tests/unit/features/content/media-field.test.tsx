@@ -11,7 +11,7 @@ import { toForm, type TestForm } from '@/features/content/utils/test-form';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { draft } from './fixtures';
-import { attach, click, settle, setup, text } from './render';
+import { attach, click, settle, setup, text } from '../../render';
 
 vi.mock('@/features/content/api/tests');
 vi.mock('axios', { spy: true });

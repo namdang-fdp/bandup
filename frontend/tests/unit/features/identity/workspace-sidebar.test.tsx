@@ -105,3 +105,11 @@ it('marks only the closest item below its page', async () => {
     await open('/account/security', ['content:write']);
     expect(current()).toEqual(['/account/security']);
 });
+
+it('starts with practising, for everyone', async () => {
+    await open('/practice/some-test', []);
+    expect(links().slice(0, 2)).toEqual(['/practice', '/attempts']);
+    expect(current()).toEqual(['/practice']);
+    await open('/attempts/some-attempt/result', []);
+    expect(current()).toEqual(['/attempts']);
+});

@@ -8,7 +8,7 @@ import { TestReview } from '@/features/content/components/test-review';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { draft } from './fixtures';
-import { button, click, settle, setup, text, write } from './render';
+import { button, click, settle, setup, text, write } from '../../render';
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));

@@ -5,7 +5,7 @@ import * as api from '@/features/content/api/tests';
 import { MyTests } from '@/features/content/components/my-tests';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
-import { button, click, settle, setup, text, write } from './render';
+import { button, click, settle, setup, text, write } from '../../render';
 
 const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));

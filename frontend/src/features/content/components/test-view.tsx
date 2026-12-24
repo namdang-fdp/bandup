@@ -1,14 +1,14 @@
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { MediaPlayer } from '@/components/exam/media-player';
 import { Markdown } from '@/components/markdown';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { choicesOf, fixedKeys, shapeOf } from '@/lib/exam/exam-structure';
 import { cn } from '@/lib/utils';
 import type { TestDraft } from '../api/tests';
-import { fixedKeys, shapeOf } from '../utils/exam-structure';
-import { choicesOf, slots } from '../utils/test-form';
-import { MediaPlayer } from './media-player';
+import { slots } from '../utils/test-form';
 import { useTestText } from './test-labels';
 
 type Section = TestDraft['sections'][number];

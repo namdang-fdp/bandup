@@ -23,7 +23,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { BookTextIcon } from '@/components/ui/book-text';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
+import { HistoryIcon } from '@/components/ui/history';
 import { ShieldCheckIcon } from '@/components/ui/shield-check';
 import {
     Sidebar,
@@ -53,6 +55,8 @@ export function WorkspaceSidebar() {
     const { session } = useAccount();
     const path = usePathname();
     const items = [
+        { href: '/practice', text: t('practice'), icon: BookTextIcon },
+        { href: '/attempts', text: t('history'), icon: HistoryIcon },
         { href: '/account', text: t('profile'), icon: UserIcon },
         {
             href: '/account/security',

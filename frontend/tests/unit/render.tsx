@@ -6,9 +6,9 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AccountContext } from '@/lib/auth/use-account';
 import { makeQueryClient } from '@/providers/query-client';
-import messages from '../../../../messages/vi.json';
+import messages from '../../messages/vi.json';
 
-/** Mounts screens of this feature in jsdom, with everything the workspace gives them. */
+/** Mounts screens in jsdom, with everything the workspace gives them. */
 export function setup() {
     let root: Root;
     let container: HTMLElement;
@@ -45,13 +45,14 @@ export function setup() {
             {
                 id = 'author-1',
                 permissions = ['content:write'],
-            }: { id?: string; permissions?: string[] } = {},
+                profile = {},
+            }: { id?: string; permissions?: string[]; profile?: object } = {},
         ) {
             const client = makeQueryClient();
             client.setDefaultOptions({ queries: { retry: false } });
             const account = {
                 session: { id, permissions },
-                profile: { displayName: 'An' },
+                profile: { displayName: 'An', ...profile },
             } as unknown as React.ContextType<typeof AccountContext>;
             await act(async () =>
                 root.render(

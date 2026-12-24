@@ -1,9 +1,13 @@
-import type { ExamCode, SaveTest, TestDraft } from '../api/tests';
+import type { components } from '@/lib/api/schema';
+
+type SaveTest = components['schemas']['SaveTestRequest'];
+type TestDraft = components['schemas']['TestDraftResponse'];
 
 /**
  * What a new test looks like, and which kinds of questions a part takes. The rules themselves stay
  * in ExamPolicy (Java): exam-skeletons.json is tested on both sides, so the two cannot drift apart.
  */
+export type ExamCode = TestDraft['examCode'];
 export type QuestionType =
     TestDraft['sections'][number]['groups'][number]['questionType'];
 export type Skill = TestDraft['sections'][number]['skill'];
@@ -148,12 +152,31 @@ export const partsOf = (examCode: ExamCode) => exams[examCode];
 export const typesOf = (examCode: ExamCode, partCode: string) =>
     exams[examCode].find(({ code }) => code === partCode)?.types ?? [];
 
+/** 0 for a part the exam does not have. */
+export const minutesOf = (examCode: ExamCode, partCode: string) =>
+    exams[examCode].find(({ code }) => code === partCode)?.minutes ?? 0;
+
+const words: Partial<Record<QuestionType, number>> = {
+    WRITING_LETTER: 120,
+    WRITING_ESSAY: 250,
+    WRITING_TASK1_ACADEMIC: 150,
+    WRITING_TASK1_GENERAL: 150,
+    WRITING_TASK2: 250,
+};
+
+/** The least number of words the exam asks for. */
+export const minWords = (type: QuestionType) => words[type] ?? null;
+
 /** ONE and MANY pick options, TEXT is typed, OPEN is graded elsewhere. */
 export function shapeOf(type: QuestionType): 'ONE' | 'MANY' | 'TEXT' | 'OPEN' {
     if (type === 'MULTI_RESPONSE') return 'MANY';
     if (/^(WRITING|SPEAKING)_/.test(type)) return 'OPEN';
     return /COMPLETION$|^SHORT_ANSWER$|^DIAGRAM/.test(type) ? 'TEXT' : 'ONE';
 }
+
+/** How many numbers a question takes: "Questions 9-10" is one that asks for two answers. */
+export const slotsOf = (type: QuestionType, points: number) =>
+    shapeOf(type) === 'MANY' ? Math.max(1, points) : 1;
 
 /** Where the options of a question live. */
 export function optionsOf(
@@ -170,6 +193,19 @@ export function fixedKeys(type: QuestionType) {
     if (type === 'TRUE_FALSE_NOT_GIVEN') return ['TRUE', 'FALSE', 'NOT_GIVEN'];
     if (type === 'YES_NO_NOT_GIVEN') return ['YES', 'NO', 'NOT_GIVEN'];
     return [];
+}
+
+export type OptionText = { key: string; text: string };
+
+/** The options a question is answered with: its own, else those of its group. */
+export function choicesOf(
+    type: QuestionType,
+    own: OptionText[],
+    shared: OptionText[],
+): OptionText[] {
+    const fixed = fixedKeys(type);
+    if (fixed.length) return fixed.map((key) => ({ key, text: '' }));
+    return own.length ? own : shared;
 }
 
 /** Where an author may say a test comes from. */

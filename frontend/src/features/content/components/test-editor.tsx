@@ -23,6 +23,7 @@ import {
     useFormContext,
     useWatch,
 } from 'react-hook-form';
+import { chip } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import {
     AlertDialog,
@@ -61,6 +62,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Workspace } from '@/components/workspace';
 import { ApiError } from '@/lib/api/errors';
+import {
+    blankGroup,
+    blankQuestion,
+    blankSection,
+    choicesOf,
+    fixedKeys,
+    optionsOf,
+    partsOf,
+    shapeOf,
+    sources,
+    typesOf,
+    type OptionText,
+    type QuestionType,
+} from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { useIsMobile } from '@/lib/hooks/use-mobile';
 import { cn } from '@/lib/utils';
@@ -75,22 +90,9 @@ import { EditorContext, useEditor, useValue } from '../hooks/use-editor';
 import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
 import { titleSchema } from '../schemas/test';
-import {
-    blankGroup,
-    blankQuestion,
-    blankSection,
-    fixedKeys,
-    optionsOf,
-    partsOf,
-    shapeOf,
-    sources,
-    typesOf,
-    type QuestionType,
-} from '../utils/exam-structure';
 import { locate } from '../utils/problems';
 import {
     addOption,
-    choicesOf,
     removeOption,
     renumber,
     retype,
@@ -99,13 +101,12 @@ import {
     toGroup,
     toQuestion,
     toSection,
-    type OptionForm,
     type QuestionForm,
     type TestForm,
 } from '../utils/test-form';
 import { MarkdownField } from './markdown-field';
 import { MediaField } from './media-field';
-import { chip, useTestText } from './test-labels';
+import { useTestText } from './test-labels';
 
 const info = 'info';
 type SectionPath = `sections.${number}`;
@@ -1230,7 +1231,7 @@ function QuestionEditor({
 }: {
     path: QuestionPath;
     type: QuestionType;
-    shared: OptionForm[];
+    shared: OptionText[];
     onRemove: () => void;
 }) {
     const t = useTranslations('content');
@@ -1446,8 +1447,8 @@ function OptionTexts({
 }: {
     label: string;
     hint?: string;
-    options: OptionForm[];
-    onChange: (options: OptionForm[]) => void;
+    options: OptionText[];
+    onChange: (options: OptionText[]) => void;
     answers?: string[];
     many?: boolean;
     onAnswer?: (answers: string[]) => void;

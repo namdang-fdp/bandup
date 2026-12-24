@@ -75,6 +75,35 @@ it('offers another try when the session cannot be read', async () => {
     await vi.waitFor(() => expect(container.textContent).toBe('inside'));
 });
 
+it('keeps the page when a later check of the session or the profile fails', async () => {
+    let down = false;
+    apiClient.defaults.adapter = async (config) => {
+        const response = {
+            config,
+            data: down
+                ? {}
+                : { data: { id: 'user-1', permissions: [], displayName: 'A' } },
+            status: down ? 500 : 200,
+            statusText: '',
+            headers: {},
+        };
+        if (down)
+            throw Object.assign(new Error(), { isAxiosError: true, response });
+        return response as never;
+    };
+    const client = makeQueryClient();
+    await render(<SessionGate>inside</SessionGate>, client);
+    await vi.waitFor(() => expect(container.textContent).toBe('inside'));
+    down = true;
+    await act(async () => {
+        await client.refetchQueries();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(client.getQueryState(['session'])!.status).toBe('error');
+    expect(client.getQueryState(['profile'])!.status).toBe('error');
+    expect(container.textContent).toBe('inside');
+});
+
 it('drops what the crashed page had loaded before trying again', async () => {
     const client = makeQueryClient();
     client.setQueryData(['crashed'], 'bad data');

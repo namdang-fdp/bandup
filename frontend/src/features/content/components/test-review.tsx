@@ -10,6 +10,7 @@ import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { FormError } from '@/components/form-error';
+import { OpenPage } from '@/components/open-page';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -39,7 +40,6 @@ import {
 } from '../api/tests';
 import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
-import { OpenTest } from './open-test';
 import { ReviewHistory } from './review-history';
 import { StatusBadge, useTestText } from './test-labels';
 import { TestView } from './test-view';
@@ -123,7 +123,7 @@ export function TestReview({ id }: { id: string }) {
         });
 
     return (
-        <OpenTest query={query} back={back}>
+        <OpenPage query={query} back={back}>
             {({ test, reviews, submissionId }) => {
                 const waiting = test.status === 'IN_REVIEW';
                 const own = test.createdBy === session.id;
@@ -259,7 +259,7 @@ export function TestReview({ id }: { id: string }) {
                     </Workspace>
                 );
             }}
-        </OpenTest>
+        </OpenPage>
     );
 }
 

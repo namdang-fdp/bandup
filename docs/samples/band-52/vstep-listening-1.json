@@ -1,0 +1,251 @@
+{
+  "examCode": "VSTEP",
+  "kind": "PART",
+  "title": "VSTEP Nghe Phần 1: Thông báo và tin nhắn",
+  "description": "Tám thông báo và tin nhắn ngắn. Đề tự viết, giọng đọc tổng hợp.",
+  "durationSeconds": 480,
+  "sourceType": "AI_GENERATED",
+  "sourceRef": "Written for BandUp (BAND-52)",
+  "sections": [
+    {
+      "partCode": "LISTENING_PART_1",
+      "title": "Announcements and messages",
+      "instructions": "You will hear eight short announcements or messages. There is one question for each. Choose the best answer A, B, C or D.",
+      "durationSeconds": 480,
+      "content": {
+        "transcript": "**Question 1.** Attention, passengers for the nine fifteen coach to Hai Phong. Because of roadworks outside the station, your coach will leave from bay twelve, not bay four. The departure time has not changed. Please have your ticket ready before you board.\n\n**Question 2.** Hi Linh, it's Mark from the library. The book you asked for came in this morning. We can hold it for you until Friday, but after that it goes to the next person on the list. We're open until seven every day this week.\n\n**Question 3.** Good evening. Tomorrow will start with thick fog along the coast, so take care if you are driving early. The fog should clear by ten, and the afternoon will be sunny and warm. There is a small chance of rain after midnight.\n\n**Question 4.** Welcome to the Green Lane swimming pool. The large pool is closed this week while we repair the heating. The small pool is open as usual, and everyone who swims today will get a free ticket for next month.\n\n**Question 5.** Before we finish, a word about your essays. I know I said Monday, but several of you have an exam that day, so please bring them on Wednesday instead. Printed copies only, please. I can't accept them by email.\n\n**Question 6.** Thank you for calling Sunrise Dental. If you need to change an appointment, press one. If you are in pain and need to see someone today, press two. For our address and opening hours, press three. To hear this message again, please stay on the line.\n\n**Question 7.** I used to drive to the office, and it took me nearly an hour because of the traffic. Then my neighbour told me about the new bus lane. Now I leave home at the same time, I read on the way, and I'm at my desk twenty minutes earlier.\n\n**Question 8.** This is a message for Mr Hai. The jacket you ordered in blue is out of stock until next month. We do have the same jacket in grey, and we could send it today at a lower price. Please call us back and tell us what you would like to do."
+      },
+      "groups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "What has changed about the coach?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Its departure time"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Its departure bay"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Its destination"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Its ticket price"
+                  }
+                ]
+              },
+              "answers": ["B"],
+              "explanation": {
+                "vi": "Người nói báo xe rời bến số 12 thay vì số 4, còn giờ chạy \"has not changed\"."
+              }
+            },
+            {
+              "number": 2,
+              "prompt": {
+                "text": "What does Linh need to do by Friday?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Return a book"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Join a waiting list"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Pay a fine"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Collect a book"
+                  }
+                ]
+              },
+              "answers": ["D"],
+              "explanation": {
+                "vi": "Thư viện giữ sách tới thứ Sáu, nên Linh phải tới lấy trước lúc đó. Danh sách chờ là của người tiếp theo."
+              }
+            },
+            {
+              "number": 3,
+              "prompt": {
+                "text": "What will the weather be like tomorrow afternoon?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Sunny"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Foggy"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Rainy"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Windy"
+                  }
+                ]
+              },
+              "answers": ["A"],
+              "explanation": {
+                "vi": "Buổi chiều \"sunny and warm\". Sương mù chỉ có vào sáng sớm, mưa có thể tới sau nửa đêm."
+              }
+            },
+            {
+              "number": 4,
+              "prompt": {
+                "text": "Why is the large pool closed?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It is being cleaned."
+                  },
+                  {
+                    "key": "B",
+                    "text": "There is a competition."
+                  },
+                  {
+                    "key": "C",
+                    "text": "The heating is being repaired."
+                  },
+                  {
+                    "key": "D",
+                    "text": "There are not enough staff."
+                  }
+                ]
+              },
+              "answers": ["C"],
+              "explanation": {
+                "vi": "Bể lớn đóng cửa \"while we repair the heating\", tức là đang sửa hệ thống làm nóng nước."
+              }
+            },
+            {
+              "number": 5,
+              "prompt": {
+                "text": "How should students hand in their essays?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "By email on Monday"
+                  },
+                  {
+                    "key": "B",
+                    "text": "On paper on Wednesday"
+                  },
+                  {
+                    "key": "C",
+                    "text": "By email on Wednesday"
+                  },
+                  {
+                    "key": "D",
+                    "text": "On paper on Monday"
+                  }
+                ]
+              },
+              "answers": ["B"],
+              "explanation": {
+                "vi": "Hạn đổi từ thứ Hai sang thứ Tư, và giáo viên chỉ nhận bản in (\"Printed copies only\")."
+              }
+            },
+            {
+              "number": 6,
+              "prompt": {
+                "text": "Which number should a caller with a bad toothache press?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "One"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Three"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Four"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Two"
+                  }
+                ]
+              },
+              "answers": ["D"],
+              "explanation": {
+                "vi": "Người đang đau và cần khám trong ngày thì bấm số hai (\"in pain and need to see someone today\")."
+              }
+            },
+            {
+              "number": 7,
+              "prompt": {
+                "text": "How does the speaker travel to work now?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "By bus"
+                  },
+                  {
+                    "key": "B",
+                    "text": "By car"
+                  },
+                  {
+                    "key": "C",
+                    "text": "By bicycle"
+                  },
+                  {
+                    "key": "D",
+                    "text": "On foot"
+                  }
+                ]
+              },
+              "answers": ["A"],
+              "explanation": {
+                "vi": "Trước đây người nói lái xe. Giờ họ đi xe buýt nhờ làn đường riêng mới, và đọc sách trên đường."
+              }
+            },
+            {
+              "number": 8,
+              "prompt": {
+                "text": "What does the shop offer Mr Hai?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "A full refund"
+                  },
+                  {
+                    "key": "B",
+                    "text": "A blue jacket today"
+                  },
+                  {
+                    "key": "C",
+                    "text": "A grey jacket for less money"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Free delivery next month"
+                  }
+                ]
+              },
+              "answers": ["C"],
+              "explanation": {
+                "vi": "Cửa hàng có áo cùng mẫu màu xám và gửi được ngay \"at a lower price\". Áo xanh thì tháng sau mới có."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

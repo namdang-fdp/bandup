@@ -1,0 +1,425 @@
+import { ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AudioPlayer } from '@/components/exam/audio-player';
+import { MediaPlayer } from '@/components/exam/media-player';
+import { Markdown } from '@/components/markdown';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
+import type {
+    PaperGroup,
+    PaperSection as Section,
+    PaperQuestion,
+} from '../api/attempts';
+import { questionsOf, type Item } from '../utils/questions';
+
+const titleId = (id: string) => `title-${id}`;
+/** One column that scrolls by itself. */
+const pane = 'min-h-0 min-w-0 overflow-y-auto overscroll-contain';
+const room = 'px-4 py-5 md:px-8 md:py-6';
+
+/**
+ * One part of a test: what is read or heard, and its questions. While it is taken and while it
+ * is reviewed, only the questions differ.
+ */
+export function PaperSection({
+    section,
+    renew,
+    renderQuestion,
+    header,
+    progress,
+    target,
+    after,
+    afterGroup,
+    empty,
+}: {
+    section: Section;
+    /** Asks for new links to the files. */
+    renew: () => unknown;
+    renderQuestion: (item: Item) => ReactNode;
+    /** Above the text, such as the tabs of the parts. Phones have no room for it. */
+    header?: ReactNode;
+    /** "3/10", beside the name of the questions on a phone. */
+    progress?: string;
+    /** The question to go to. A new object goes there again. */
+    target?: { id: string };
+    /** Under the recording or the text, such as its transcript. */
+    after?: ReactNode;
+    /** The same for what only one group heard. */
+    afterGroup?: (group: PaperGroup) => ReactNode;
+    /** Instead of the questions, when there are none to show. */
+    empty?: ReactNode;
+}) {
+    const t = useTranslations('practice.attempt');
+    const [view, setView] = useState(target ? 'questions' : 'text');
+    const [gone, setGone] = useState(target);
+    if (target !== gone) {
+        setGone(target);
+        if (target) setView('questions');
+    }
+    // A player leaves with its part, and starts here when the part comes back.
+    const [places, setPlaces] = useState<Record<string, number>>({});
+    const box = useRef<HTMLDivElement>(null);
+    const shown = useRef(section.id);
+    useEffect(() => {
+        const moved = shown.current !== section.id;
+        shown.current = section.id;
+        // The tabs of the parts are drawn again with every part, which drops the focus on them.
+        if (moved && !target && document.activeElement === document.body)
+            box.current
+                ?.querySelector<HTMLElement>('[role=tab][data-state=active]')
+                ?.focus({ preventScroll: true });
+        const element =
+            target &&
+            box.current?.querySelector<HTMLElement>(`#q-${target.id}`);
+        if (!element) return;
+        element.focus({ preventScroll: true });
+        element.scrollIntoView({ block: 'start' });
+    }, [target, section.id]);
+
+    const files = (media: Section['media']) =>
+        media.map(({ id, kind, url }) =>
+            kind === 'AUDIO' ? (
+                <AudioPlayer
+                    key={id}
+                    url={url}
+                    label={t('audio')}
+                    renew={renew}
+                    startAt={places[id]}
+                    onLeave={(seconds) =>
+                        setPlaces((all) => ({ ...all, [id]: seconds }))
+                    }
+                />
+            ) : (
+                <MediaPlayer key={id} kind={kind} url={url} renew={renew} />
+            ),
+        );
+    const items = questionsOf(section);
+    const sounds = section.media.filter(({ kind }) => kind === 'AUDIO');
+    const pictures = section.media.filter(({ kind }) => kind !== 'AUDIO');
+    const top = (
+        <>
+            {header && <div className="max-lg:hidden">{header}</div>}
+            {section.title && (
+                <h2 className="text-2xl text-balance">{section.title}</h2>
+            )}
+            {section.instructions && (
+                <Markdown className="font-semibold">
+                    {section.instructions}
+                </Markdown>
+            )}
+        </>
+    );
+    const groups = section.groups.map((group) => {
+        const own = items.filter((item) => item.group === group);
+        return (
+            <GroupIntro
+                key={group.id}
+                group={group}
+                files={files}
+                range={
+                    section.groups.length > 1 && own.length
+                        ? `${own[0].numbers[0]}–${own.at(-1)!.numbers.at(-1)}`
+                        : undefined
+                }
+            >
+                {afterGroup?.(group)}
+                {own.map(renderQuestion)}
+            </GroupIntro>
+        );
+    });
+
+    if (section.skill === 'WRITING')
+        return (
+            <div
+                ref={box}
+                key={section.id}
+                className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-2 lg:overflow-hidden"
+            >
+                <Task top={top}>
+                    {files(section.media)}
+                    {section.groups.map((group) => (
+                        <GroupIntro key={group.id} group={group} files={files}>
+                            {group.questions.map((question) => (
+                                <Prompt
+                                    key={question.id}
+                                    question={question}
+                                    files={files}
+                                />
+                            ))}
+                        </GroupIntro>
+                    ))}
+                    {after}
+                </Task>
+                <div
+                    className={cn(
+                        'bg-card flex flex-1 scroll-pt-6 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
+                        room,
+                    )}
+                >
+                    {items.length ? items.map(renderQuestion) : empty}
+                </div>
+            </div>
+        );
+
+    if (section.skill === 'LISTENING')
+        return (
+            <div
+                ref={box}
+                key={section.id}
+                className={cn(pane, 'flex-1 scroll-pt-40 sm:scroll-pt-28')}
+            >
+                <div className={cn('mx-auto grid max-w-3xl gap-5', room)}>
+                    {top}
+                    {sounds.length > 0 && (
+                        <div className="bg-background sticky top-0 z-10 -my-2 grid gap-2 py-2">
+                            {files(sounds)}
+                        </div>
+                    )}
+                    {files(pictures)}
+                    {after}
+                    <div className="bg-card grid gap-8 rounded-3xl border px-4 py-5 shadow-xs md:px-7 md:py-6">
+                        {groups.length ? groups : empty}
+                    </div>
+                </div>
+            </div>
+        );
+
+    return (
+        <Tabs
+            value={view}
+            onValueChange={setView}
+            className="flex min-h-0 flex-1 flex-col gap-0"
+        >
+            <TabsList className="mx-4 mt-3 grid w-auto grid-cols-2 lg:hidden">
+                <TabsTrigger value="text" className="h-10">
+                    {t('passage')}
+                </TabsTrigger>
+                <TabsTrigger value="questions" className="h-10">
+                    {t('questions')}
+                    {progress && ` · ${progress}`}
+                </TabsTrigger>
+            </TabsList>
+            {/* Both stay in place on a phone, so neither forgets how far it was read. */}
+            <div
+                ref={box}
+                key={section.id}
+                className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-2"
+            >
+                <section
+                    aria-label={t('passage')}
+                    tabIndex={0}
+                    className={cn(
+                        pane,
+                        'focus-visible:ring-ring/50 col-start-1 row-start-1 outline-none focus-visible:ring-[3px] focus-visible:ring-inset',
+                        view !== 'text' && 'max-lg:invisible',
+                    )}
+                >
+                    <div
+                        className={cn('mx-auto grid max-w-[44rem] gap-5', room)}
+                    >
+                        {top}
+                        {files(section.media)}
+                        {section.passage && (
+                            <Markdown className="gap-4 text-[1.0625rem] leading-[1.75]">
+                                {section.passage}
+                            </Markdown>
+                        )}
+                        {after}
+                    </div>
+                </section>
+                <section
+                    aria-label={t('questions')}
+                    className={cn(
+                        pane,
+                        'bg-card col-start-1 row-start-1 scroll-pt-4 lg:col-start-2 lg:border-l',
+                        view !== 'questions' && 'max-lg:invisible',
+                    )}
+                >
+                    <div
+                        className={cn('mx-auto grid max-w-[44rem] gap-8', room)}
+                    >
+                        {groups.length ? groups : empty}
+                    </div>
+                </section>
+            </div>
+        </Tabs>
+    );
+}
+
+type Files = (media: Section['media']) => ReactNode;
+
+/** What the questions of a group share. */
+function GroupIntro({
+    group,
+    files,
+    range,
+    children,
+}: {
+    group: PaperGroup;
+    files: Files;
+    range?: string;
+    children: ReactNode;
+}) {
+    const t = useTranslations('practice.attempt');
+    const { instructions, text, options, media } = group;
+    // Bare letters stand for the paragraphs of the passage.
+    const box = options.filter((option) => option.text);
+    return (
+        <div
+            data-group
+            className="grid min-w-0 gap-6 [[data-group]+&]:border-t [[data-group]+&]:pt-8"
+        >
+            {(range ||
+                instructions ||
+                text ||
+                media.length > 0 ||
+                box.length > 0) && (
+                <div className="grid min-w-0 gap-3">
+                    {range && (
+                        <h3 className="font-heading text-lg font-extrabold">
+                            {t('range', { range })}
+                        </h3>
+                    )}
+                    {instructions && (
+                        <Markdown className="font-semibold">
+                            {instructions}
+                        </Markdown>
+                    )}
+                    {files(media)}
+                    {text && <Markdown>{text}</Markdown>}
+                    {box.length > 0 && (
+                        <ul className="bg-muted grid gap-1.5 rounded-2xl px-4 py-3">
+                            {box.map(({ key, text }, i) => (
+                                <li key={i} className="flex min-w-0 gap-2">
+                                    <strong className="font-extrabold">
+                                        {key}
+                                    </strong>
+                                    <Markdown>{text!}</Markdown>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            )}
+            {children}
+        </div>
+    );
+}
+
+/** The task of a letter or an essay. Phones can fold it away while writing. */
+function Task({ top, children }: { top: ReactNode; children: ReactNode }) {
+    const t = useTranslations('practice.attempt');
+    const [shown, show] = useState(true);
+    return (
+        <section
+            aria-label={t('task')}
+            className={cn(
+                'max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
+                room,
+                'max-lg:py-2',
+            )}
+        >
+            <Button
+                variant="ghost"
+                aria-expanded={shown}
+                onClick={() => show(!shown)}
+                className="text-brand-text -ml-3 px-3 lg:hidden"
+            >
+                {t(shown ? 'hide' : 'show')}
+                <ChevronDown
+                    aria-hidden="true"
+                    className={cn(
+                        'transition-transform motion-reduce:transition-none',
+                        shown && 'rotate-180',
+                    )}
+                />
+            </Button>
+            <div
+                className={cn(
+                    'mx-auto grid max-w-[44rem] gap-5 max-lg:pb-3',
+                    !shown && 'max-lg:hidden',
+                )}
+            >
+                {top}
+                {children}
+            </div>
+        </section>
+    );
+}
+
+function Prompt({
+    question: { id, text, media },
+    files,
+}: {
+    question: PaperQuestion;
+    files: Files;
+}) {
+    return (
+        <div id={titleId(id)} className="grid gap-4">
+            {text && (
+                <Markdown className="gap-4 text-[1.0625rem] leading-[1.75]">
+                    {text}
+                </Markdown>
+            )}
+            {files(media)}
+        </div>
+    );
+}
+
+/** One question with room for its answer, which can say what it is about with `labelledBy`. */
+export function QuestionBlock({
+    item: { id, label, group, question },
+    renew,
+    action,
+    children,
+}: {
+    item: Item;
+    renew: () => unknown;
+    action?: ReactNode;
+    children: (labelledBy: string) => ReactNode;
+}) {
+    const t = useTranslations('practice.attempt');
+    // The task of a letter stands beside it.
+    const written = group.questionType.startsWith('WRITING_');
+    return (
+        <section
+            id={`q-${id}`}
+            tabIndex={-1}
+            aria-label={t('question', { label })}
+            className={cn(
+                'focus-visible:ring-ring/50 grid min-w-0 gap-3 rounded-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-offset-8',
+                written && 'flex flex-1 flex-col',
+            )}
+        >
+            <div className="flex min-w-0 items-start justify-between gap-3">
+                {written ? (
+                    <h3 className="font-heading py-2 text-lg font-extrabold">
+                        {t('write')}
+                    </h3>
+                ) : (
+                    <div
+                        id={titleId(id)}
+                        className="flex min-w-0 gap-2 py-2 text-[1.0625rem] leading-snug font-bold"
+                    >
+                        <span className="shrink-0 font-extrabold tabular-nums">
+                            {label}.
+                        </span>
+                        {question.text && (
+                            <Markdown className="leading-snug">
+                                {question.text}
+                            </Markdown>
+                        )}
+                    </div>
+                )}
+                {action}
+            </div>
+            {!written &&
+                question.media.map(({ id, kind, url }) => (
+                    <MediaPlayer key={id} kind={kind} url={url} renew={renew} />
+                ))}
+            {children(titleId(id))}
+        </section>
+    );
+}

@@ -2,6 +2,7 @@ import { FileAudio, ImagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useEffectEvent, useId, useState } from 'react';
 import { useFormContext, type FieldPathByValue } from 'react-hook-form';
+import { MediaPlayer } from '@/components/exam/media-player';
 import { FormError } from '@/components/form-error';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +15,6 @@ import { getTest, type MediaKind } from '../api/tests';
 import { useEditor, useValue } from '../hooks/use-editor';
 import { useUpload } from '../hooks/use-upload';
 import { freshUrl, type MediaForm, type TestForm } from '../utils/test-form';
-import { MediaPlayer } from './media-player';
 
 const accept: Record<MediaKind, string> = {
     AUDIO: '.mp3,.m4a',

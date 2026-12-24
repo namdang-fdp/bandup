@@ -11,14 +11,17 @@ import { Workspace } from '@/components/workspace';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 
-/** A page about one test: waits for it, or says why it cannot be shown. */
-export function OpenTest<Data>({
+/** A page about one thing: waits for it, or says why it cannot be shown. */
+export function OpenPage<Data>({
     query,
     back,
+    bare = false,
     children,
 }: {
     query: UseQueryResult<Data>;
     back: { href: string; text: string };
+    /** Outside WorkspaceShell, where there is no sidebar to open. */
+    bare?: boolean;
     children: (data: Data) => ReactNode;
 }) {
     const t = useTranslations('content');
@@ -29,7 +32,7 @@ export function OpenTest<Data>({
     if (error instanceof ApiError && [400, 404].includes(error.status!))
         return (
             <StatusScreen
-                embedded
+                embedded={!bare}
                 mood="wow"
                 code="404"
                 title={status('notFoundTitle')}
@@ -41,25 +44,27 @@ export function OpenTest<Data>({
             </StatusScreen>
         );
     if (query.data) return children(query.data);
-    return (
+    const waiting = error ? (
+        <div className="grid justify-items-start gap-3">
+            <FormError>{message(error)}</FormError>
+            <Button variant="outline" onClick={() => void query.refetch()}>
+                {t('retry')}
+            </Button>
+        </div>
+    ) : (
+        <Card aria-busy className="gap-5 px-6">
+            <Skeleton className="h-8 w-1/2 rounded-xl" />
+            <Skeleton className="h-40 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+        </Card>
+    );
+    return bare ? (
+        <main className="mx-auto w-full max-w-5xl px-4 py-8 md:px-8">
+            {waiting}
+        </main>
+    ) : (
         <Workspace title={back.text} back={back}>
-            {error ? (
-                <div className="grid justify-items-start gap-3">
-                    <FormError>{message(error)}</FormError>
-                    <Button
-                        variant="outline"
-                        onClick={() => void query.refetch()}
-                    >
-                        {t('retry')}
-                    </Button>
-                </div>
-            ) : (
-                <Card aria-busy className="gap-5 px-6">
-                    <Skeleton className="h-8 w-1/2 rounded-xl" />
-                    <Skeleton className="h-40 rounded-2xl" />
-                    <Skeleton className="h-24 rounded-2xl" />
-                </Card>
-            )}
+            {waiting}
         </Workspace>
     );
 }

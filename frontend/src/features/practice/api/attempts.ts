@@ -1,0 +1,89 @@
+import type { AxiosResponse } from 'axios';
+import { apiClient } from '@/lib/api/client';
+import type { components, paths } from '@/lib/api/schema';
+
+type Schemas = components['schemas'];
+export type Attempt = Schemas['AttemptResponse'];
+export type AttemptSummary = Schemas['AttemptSummaryResponse'];
+export type AttemptStatus = Attempt['status'];
+export type Paper = Schemas['TestPaper'];
+export type PaperSection = Schemas['TestPaperSection'];
+export type PaperGroup = Schemas['TestPaperGroup'];
+export type PaperQuestion = Schemas['TestPaperQuestion'];
+export type AttemptResult = Schemas['AttemptResultResponse'];
+export type ResultQuestion = Schemas['AttemptResultQuestion'];
+export type Score = Schemas['ScoreResponse'];
+export type TestSummary = Schemas['TestSummaryResponse'];
+export type TestOverview = Schemas['TestOverviewResponse'];
+export type AnswerItem = Schemas['AnswerItemRequest'];
+
+export type TestFilter = NonNullable<
+    paths['/api/v1/tests']['get']['parameters']['query']
+>;
+export type AttemptFilter = NonNullable<
+    paths['/api/v1/attempts']['get']['parameters']['query']
+>;
+type Page<Item> = { data: Item[]; meta: { total: number } };
+
+const unwrap = <T>({ data }: AxiosResponse<{ data: T }>) => data.data;
+const at = (id: string) => `/attempts/${encodeURIComponent(id)}`;
+
+let ahead = 0;
+
+/** The time on the server, which decides when an attempt is over. */
+export const serverNow = () => Date.now() + ahead;
+
+function withClock(response: AxiosResponse<{ data: Attempt }>) {
+    // Without the header the clock of this machine has to do.
+    ahead = Date.parse(response.headers.date) - Date.now() || 0;
+    return unwrap(response);
+}
+
+/** Published tests, newest first. */
+export const listTests = (params: TestFilter) =>
+    apiClient
+        .get<Page<TestSummary>>('/tests', { params })
+        .then(({ data }) => data);
+
+export const getTest = (id: string) =>
+    apiClient
+        .get<{ data: TestOverview }>(`/tests/${encodeURIComponent(id)}`)
+        .then(unwrap);
+
+export const startAttempt = (body: Schemas['StartAttemptRequest']) =>
+    apiClient.post<{ data: Attempt }>('/attempts', body).then(withClock);
+
+export const listAttempts = (params: AttemptFilter) =>
+    apiClient
+        .get<Page<AttemptSummary>>('/attempts', { params })
+        .then(({ data }) => data);
+
+export const getAttempt = (id: string) =>
+    apiClient.get<{ data: Attempt }>(at(id)).then(withClock);
+
+/** The questions, without their answers. Media links work for one hour. */
+export const getPaper = (id: string) =>
+    apiClient
+        .get<{ data: Schemas['AttemptPaperResponse'] }>(`${at(id)}/paper`)
+        .then(unwrap)
+        .then(({ paper }) => paper);
+
+/** Replaces these answers and keeps the others. At most 100 at a time. */
+export const saveAnswers = (id: string, answers: AnswerItem[]) =>
+    apiClient
+        .put<{ data: Attempt }>(
+            `${at(id)}/answers`,
+            { answers },
+            { timeout: 30_000 },
+        )
+        .then(unwrap);
+
+export const submitAttempt = (id: string) =>
+    apiClient.post<{ data: AttemptResult }>(`${at(id)}/submit`).then(unwrap);
+
+/** Holds the right answers. Fails with ATTEMPT_NOT_SUBMITTED before that. */
+export const getResult = (id: string) =>
+    apiClient.get<{ data: AttemptResult }>(`${at(id)}/result`).then(unwrap);
+
+export const abandonAttempt = (id: string) =>
+    apiClient.post(`${at(id)}/abandon`);

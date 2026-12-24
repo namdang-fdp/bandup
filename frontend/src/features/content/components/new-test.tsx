@@ -6,6 +6,13 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import {
+    chip,
+    IconTile,
+    kindLooks,
+    skillLooks,
+    useExamText,
+} from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,24 +28,17 @@ import { MorphButton } from '@/components/ui/morph-button';
 import { Progress } from '@/components/ui/progress';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Workspace } from '@/components/workspace';
-import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { createTest, type ExamCode } from '../api/tests';
-import { useTestAction } from '../hooks/use-tests';
-import { titleSchema } from '../schemas/test';
 import {
     partsOf,
     skeleton,
     sources,
     type Skill,
     type TestKind,
-} from '../utils/exam-structure';
-import {
-    chip,
-    IconTile,
-    kindLooks,
-    skillLooks,
-    useTestText,
-} from './test-labels';
+} from '@/lib/exam/exam-structure';
+import { useErrorMessage } from '@/lib/hooks/use-error-message';
+import { createTest, type ExamCode } from '../api/tests';
+import { useTestAction } from '../hooks/use-tests';
+import { titleSchema } from '../schemas/test';
 
 const card =
     'h-auto justify-start gap-4 rounded-3xl border-2 border-border bg-card p-4 text-left whitespace-normal transition-[color,background-color,border-color,transform] duration-150 first:rounded-3xl last:rounded-3xl hover:border-ring hover:bg-accent hover:text-foreground active:scale-[0.99] data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-foreground';
@@ -53,7 +53,7 @@ const schema = z.object({
 /** One question a step: which exam, which parts, what it is called. */
 export function NewTest() {
     const t = useTranslations('content');
-    const text = useTestText();
+    const text = useExamText();
     const router = useRouter();
     const message = useErrorMessage();
     const create = useTestAction(createTest);

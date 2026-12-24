@@ -7,7 +7,7 @@ import { useAutosave } from '@/features/content/hooks/use-autosave';
 import { toForm, type TestForm } from '@/features/content/utils/test-form';
 import { ApiError } from '@/lib/api/errors';
 import { draft, media } from './fixtures';
-import { setup } from './render';
+import { setup } from '../../render';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
