@@ -591,6 +591,13 @@
         "practice": "Practice",
         "history": "Practice history",
         "decks": "Decks",
+        "menu": {
+            "label": "Main navigation",
+            "learn": "Learn",
+            "write": "Write tests",
+            "manage": "Manage",
+            "account": "Account"
+        },
         "privacyLink": "Privacy policy"
     },
     "content": {

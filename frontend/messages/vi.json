@@ -591,6 +591,13 @@
         "practice": "Luyện đề",
         "history": "Lịch sử làm bài",
         "decks": "Bộ thẻ",
+        "menu": {
+            "label": "Điều hướng chính",
+            "learn": "Học tập",
+            "write": "Soạn đề",
+            "manage": "Quản trị",
+            "account": "Tài khoản"
+        },
         "privacyLink": "Chính sách riêng tư"
     },
     "content": {

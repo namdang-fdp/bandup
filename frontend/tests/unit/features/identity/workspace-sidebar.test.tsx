@@ -119,3 +119,24 @@ it('offers decks to everyone and marks them on every page of a deck', async () =
     expect(links()[2]).toBe('/decks');
     expect(current()).toEqual(['/decks']);
 });
+
+it('groups the menu and leaves out groups with nothing in them', async () => {
+    const groups = () =>
+        [...container.querySelectorAll('nav ul')].map((list) => [
+            document.getElementById(list.getAttribute('aria-labelledby')!)!
+                .textContent,
+            list.querySelectorAll('a').length,
+        ]);
+    await open('/practice', []);
+    expect(groups()).toEqual([
+        ['Học tập', 3],
+        ['Tài khoản', 2],
+    ]);
+    await open('/practice', ['content:write', 'content:review', 'user:manage']);
+    expect(groups()).toEqual([
+        ['Học tập', 3],
+        ['Soạn đề', 1],
+        ['Quản trị', 2],
+        ['Tài khoản', 2],
+    ]);
+});

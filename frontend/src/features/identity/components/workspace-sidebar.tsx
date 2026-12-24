@@ -32,6 +32,8 @@ import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
+    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -55,55 +57,114 @@ export function WorkspaceSidebar() {
     const t = useTranslations('identity');
     const { session } = useAccount();
     const path = usePathname();
-    const items = [
-        { href: '/practice', text: t('practice'), icon: BookTextIcon },
-        { href: '/attempts', text: t('history'), icon: HistoryIcon },
-        { href: '/decks', text: t('decks'), icon: LayersIcon },
-        { href: '/account', text: t('profile'), icon: UserIcon },
+    const may = (permission: string) =>
+        session.permissions.includes(permission);
+    const groups = [
         {
-            href: '/account/security',
-            text: t('security'),
-            icon: ShieldCheckIcon,
+            key: 'learn' as const,
+            items: [
+                { href: '/practice', text: t('practice'), icon: BookTextIcon },
+                { href: '/attempts', text: t('history'), icon: HistoryIcon },
+                { href: '/decks', text: t('decks'), icon: LayersIcon },
+            ],
         },
-        ...(session.permissions.includes('content:write')
-            ? [{ href: '/my/tests', text: t('myTests'), icon: SquarePenIcon }]
-            : []),
-        ...(session.permissions.includes('content:review')
-            ? [
-                  {
-                      href: '/admin/tests',
-                      text: t('reviewTests'),
-                      icon: ClipboardCheckIcon,
-                  },
-              ]
-            : []),
-        ...(session.permissions.includes('user:manage')
-            ? [{ href: '/admin/users', text: t('users'), icon: UsersIcon }]
-            : []),
-    ];
+        {
+            key: 'write' as const,
+            items: may('content:write')
+                ? [
+                      {
+                          href: '/my/tests',
+                          text: t('myTests'),
+                          icon: SquarePenIcon,
+                      },
+                  ]
+                : [],
+        },
+        {
+            key: 'manage' as const,
+            items: [
+                ...(may('content:review')
+                    ? [
+                          {
+                              href: '/admin/tests',
+                              text: t('reviewTests'),
+                              icon: ClipboardCheckIcon,
+                          },
+                      ]
+                    : []),
+                ...(may('user:manage')
+                    ? [
+                          {
+                              href: '/admin/users',
+                              text: t('users'),
+                              icon: UsersIcon,
+                          },
+                      ]
+                    : []),
+            ],
+        },
+        {
+            key: 'account' as const,
+            items: [
+                { href: '/account', text: t('profile'), icon: UserIcon },
+                {
+                    href: '/account/security',
+                    text: t('security'),
+                    icon: ShieldCheckIcon,
+                },
+            ],
+        },
+    ].filter(({ items }) => items.length);
+    const items = groups.flatMap((group) => group.items);
     // The longest match, or Security would also mark Profile above it.
     const open = items
         .filter(({ href }) => path === href || path.startsWith(`${href}/`))
         .sort((a, b) => b.href.length - a.href.length)[0];
-    const current = open ? items.indexOf(open) : -1;
+    const group = groups.findIndex(({ items }) =>
+        items.some((item) => item === open),
+    );
     return (
-        <Sidebar variant="floating" collapsible="icon" label={t('account')}>
+        <Sidebar variant="floating" collapsible="icon" label={t('menu.label')}>
             <SidebarHeader className="p-3 pb-0">
                 <Brand />
             </SidebarHeader>
             <SidebarContent className="[scrollbar-width:none]">
-                <nav aria-label={t('account')} className="py-5 pl-3">
+                <nav aria-label={t('menu.label')} className="pt-2 pb-5 pl-3">
                     <div className="relative isolate">
-                        {current >= 0 && <Bridge to={current} />}
-                        <SidebarMenu className="gap-2 pr-3">
-                            {items.map((item, index) => (
-                                <NavigationItem
-                                    key={item.href}
-                                    {...item}
-                                    selected={index === current}
-                                />
-                            ))}
-                        </SidebarMenu>
+                        {open && (
+                            <Bridge row={items.indexOf(open)} group={group} />
+                        )}
+                        {groups.map(({ key, items: own }, index) => (
+                            <SidebarGroup key={key} className="p-0">
+                                {/* Folded, a line takes the place of the name. The height stays: Bridge counts on it. */}
+                                <SidebarGroupLabel
+                                    id={`menu-${key}`}
+                                    className="text-muted-foreground relative h-9 px-3 text-sm font-bold group-data-[collapsible=icon]:mt-0 group-data-[collapsible=icon]:opacity-100"
+                                >
+                                    <span className={label}>
+                                        {t(`menu.${key}`)}
+                                    </span>
+                                    {index > 0 && (
+                                        <span
+                                            aria-hidden
+                                            className="bg-sidebar-border absolute left-3 h-0.5 w-6 rounded-full opacity-0 transition-opacity group-data-[collapsible=icon]:opacity-100"
+                                        />
+                                    )}
+                                </SidebarGroupLabel>
+                                <SidebarMenu
+                                    aria-labelledby={`menu-${key}`}
+                                    className="gap-2 pr-3 pb-2"
+                                >
+                                    {own.map((item) => (
+                                        <NavigationItem
+                                            key={item.href}
+                                            {...item}
+                                            selected={item === open}
+                                        />
+                                    ))}
+                                </SidebarMenu>
+                            </SidebarGroup>
+                        ))}
                     </div>
                 </nav>
             </SidebarContent>
@@ -207,13 +268,13 @@ function NavigationItem({
  * curves above and below round the corners where they meet. It slides when the page changes.
  * The curves are the solid shadows of two rounded boxes, which also cover the seams between pixels.
  * In rem like the rows, so it still fits when the browser's font size is not 16px.
- * shortcut: counts equal rows of 3rem with 0.5rem between, measure the item once the menu has groups.
+ * shortcut: counts rows of 3rem with 0.5rem below and group names of 2.25rem, measure the item once those differ.
  */
-const Bridge = ({ to }: { to: number }) => (
+const Bridge = ({ row, group }: { row: number; group: number }) => (
     <motion.span
         aria-hidden
         initial={false}
-        animate={{ y: `${to * 3.5}rem` }}
+        animate={{ y: `${row * 3.5 + (group + 1) * 2.25}rem` }}
         transition={{ type: 'spring', stiffness: 460, damping: 38, mass: 0.85 }}
         className="bg-background pointer-events-none absolute inset-x-0 top-0 -z-10 h-12 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
     />
