@@ -2,10 +2,13 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import type { Group, Mesh } from 'three';
 import { buildBody, HIP, SHOULDER } from '../engine/body';
+import { createGlasses } from '../engine/glass';
 import { hear, REACH, SILENT } from '../engine/hearing';
 import { SHADE, stepPlayer, type Offer } from '../engine/player';
+import { RECIPES } from '../engine/story';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
+import type { Talk } from '../engine/visit';
 import type { PlaceName } from '../engine/walk';
 import { Disc } from './disc';
 
@@ -13,23 +16,30 @@ type PlayerProps = {
     town: TownState;
     /** Called when there is something else to do here, or nothing any more. */
     onOffer: (offer?: Offer) => void;
+    /** Called when there is something new between you and a guest. */
+    onTalk?: (talk: Talk) => void;
     onDoor: (to: PlaceName) => void;
 };
 
-export function Player({ town, onOffer, onDoor }: PlayerProps) {
+export function Player({ town, onOffer, onTalk, onDoor }: PlayerProps) {
     const canvas = useThree(({ gl }) => gl.domElement);
     const [body] = useState(buildBody);
     const [view] = useState(createView);
+    const [glasses] = useState(createGlasses);
     const root = useRef<Group>(null);
     const rig = useRef<Group>(null);
     const shadow = useRef<Mesh>(null);
+    const glass = useRef<Mesh>(null);
     const offered = useRef<Offer>(undefined);
+    const told = useRef<Talk>(undefined);
 
     useEffect(() => town.controls.connect(canvas), [town, canvas]);
 
     useFrame(({ camera, clock }, elapsed) => {
         if (!root.current || !rig.current || !shadow.current) return;
+        if (!glass.current) return;
         const me = town.player;
+        const { visit } = town;
         const { look, read } = town.controls;
         const input = read();
         const { stepped, landed, offer, tile, door } = stepPlayer(
@@ -37,7 +47,7 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
             input,
             look.yaw,
             elapsed,
-            town.place,
+            visit?.around(town.place) ?? town.place,
         );
         if (door) onDoor(door);
         // The door may already have led somewhere else.
@@ -62,6 +72,12 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
             onOffer(offer);
         }
         const { x, z, y, air, face, stride, pace, seat } = me;
+        const you = place.room && { x, z, seated: !!seat };
+        visit?.step(elapsed, you, input.use);
+        if (visit && visit.talk !== told.current) {
+            told.current = visit.talk;
+            onTalk?.(visit.talk);
+        }
 
         const time = clock.elapsedTime;
         /** How much of standing around there is to see. */
@@ -83,6 +99,13 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
         rightLeg.rotation.x = limbs[1];
         leftArm.rotation.set(limbs[2], 0, -0.16 - air);
         rightArm.rotation.set(limbs[3], 0, 0.16 + air);
+        const carried = visit?.carried;
+        glass.current.visible = !!carried;
+        if (carried) {
+            rightArm.rotation.set(-1.1, 0, -0.1);
+            glass.current.geometry = glasses(carried);
+            glass.current.quaternion.copy(rightArm.quaternion).invert();
+        }
         head.rotation.set(
             0,
             Math.sin(time * 0.5) * 0.25 * idle,
@@ -125,7 +148,17 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
                             material={toon}
                             position={[side * 0.19, SHOULDER, 0]}
                             receiveShadow
-                        />
+                        >
+                            {side > 0 && (
+                                <mesh
+                                    ref={glass}
+                                    geometry={glasses(RECIPES.tea)}
+                                    material={toon}
+                                    position={[0, -0.36, 0.04]}
+                                    visible={false}
+                                />
+                            )}
+                        </mesh>
                     ))}
                 </group>
             </group>

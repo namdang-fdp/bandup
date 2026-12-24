@@ -177,9 +177,10 @@ export const cafe: Place = {
     bar: {
         door: [DOOR, room.z1 + 0.35],
         entry: [DOOR, room.z1 - 0.9],
-        till: [ORDER, COUNTER + 0.75],
-        aisle: [SERVE + 0.2, COUNTER + 2],
-        pickup: [SERVE, COUNTER + 0.75],
+        // A little to the side, or your own head would hide them.
+        till: [ORDER + 0.4, COUNTER + 0.75],
+        aisle: [SERVE, COUNTER + 2],
+        pickup: [SERVE - 0.4, COUNTER + 0.75],
         brew: [BREW, PASS],
         serve: [SERVE, PASS],
         menu: [-8.5, room.z0],

@@ -14,6 +14,7 @@ import { Cat, Maggie } from './neighbours';
 import { Alley, Cafe } from './places';
 import { Player } from './player';
 import { Sky } from './sky';
+import { Tom } from './tom';
 
 /** Pixels drawn for each one of the page. */
 const SHARP: [number, number] = [1.25, 1.5];
@@ -80,6 +81,7 @@ export function Scene() {
                 <Sky mood={mood} town={town} />
                 <Alley town={town} />
                 <Cafe town={town} />
+                <Tom town={town} />
                 <Maggie town={town} />
                 <Cat town={town} mood={mood} />
                 <Ink town={town} share={share} onShare={setShare} />

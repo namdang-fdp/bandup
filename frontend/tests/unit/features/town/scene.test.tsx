@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import {
     Color,
     Mesh,
+    Quaternion,
     Raycaster,
     Texture,
     Vector2,
@@ -21,10 +22,13 @@ import { Alley, Cafe } from '@/features/town/components/places';
 import { Scene as Page } from '@/features/town/components/scene';
 import { Player } from '@/features/town/components/player';
 import { Sky } from '@/features/town/components/sky';
+import { Tom } from '@/features/town/components/tom';
 import { SILENT } from '@/features/town/engine/hearing';
 import { moodNames, MOODS, type Mood } from '@/features/town/engine/sky';
+import { PARTS } from '@/features/town/engine/story';
 import { createTown, type TownState } from '@/features/town/engine/town';
 import { createView } from '@/features/town/engine/view';
+import { SIP } from '@/features/town/engine/visit';
 import { hiddenSides } from '@/features/town/engine/walk';
 import { useDoor } from '@/features/town/hooks/use-door';
 import { toZones } from '@/features/town/kit/assemble';
@@ -257,6 +261,156 @@ describe('Maggie', () => {
         frame();
         expect(maggie.visible).toBe(false);
         await close();
+    });
+});
+
+describe('Tom', () => {
+    const { brew, serve } = cafe.bar!;
+    /** You behind the counter, on his first visit. */
+    async function open() {
+        const town = createTown({ alley, cafe }, calm, 1);
+        const visit = town.visit!;
+        const show = await stage(
+            <>
+                <group name="you">
+                    <Player town={town} onOffer={() => {}} onDoor={() => {}} />
+                </group>
+                <group name="tom">
+                    <Tom town={town} />
+                </group>
+            </>,
+        );
+        const part = (name: string) => show.scene.getObjectByName(name)!;
+        const [tom] = part('tom').children;
+        const go = ([x, z]: readonly [number, number]) =>
+            Object.assign(town.player, { x, z });
+        const wait = (seconds: number) => {
+            for (let i = 0; i < seconds * 60; i++) show.frame();
+        };
+        const until = (done: () => unknown) => {
+            for (let i = 0; i < 60 * 60 && !done(); i++) show.frame();
+            expect(done()).toBeTruthy();
+        };
+        const use = () => {
+            for (const type of ['keydown', 'keyup'])
+                window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyE' }));
+            show.frame();
+        };
+        const answer = () => {
+            until(() => visit.talk.replies);
+            wait(0.5);
+            visit.choose(0);
+            show.frame();
+        };
+        town.enter('cafe');
+        go([-4.2, brew[1]]);
+        return {
+            ...show,
+            town,
+            visit,
+            part,
+            tom,
+            go,
+            wait,
+            until,
+            use,
+            answer,
+        };
+    }
+
+    it('waves, drinks what you made, and takes the glass with him', async () => {
+        const { visit, part, tom, frame, close, ...you } = await open();
+        const [, , , free, busy] = tom.children;
+        const his = busy.children[1];
+        let yours!: Object3D;
+        // The only thing that hangs on an arm
+        part('you').traverse((thing) => {
+            if (thing instanceof Mesh && thing.parent instanceof Mesh)
+                yours = thing;
+        });
+        const above = (arm: Object3D) =>
+            arm.localToWorld(new Vector3(0, -0.4, 0)).y -
+            arm.getWorldPosition(new Vector3()).y;
+        frame();
+        expect(tom.visible).toBe(false);
+        you.until(() => visit.tom?.gesture === 'wave');
+        you.wait(0.5);
+        expect(tom.visible).toBe(true);
+        expect(above(free)).toBeGreaterThan(0);
+        expect(above(busy)).toBeLessThan(0);
+
+        while (!visit.order) you.answer();
+        you.until(() => visit.talk.offer === 'toBrew');
+        you.go(brew);
+        frame();
+        you.use();
+        for (const name of ['base', 'milk', 'ice'] as const) {
+            const options: readonly unknown[] = PARTS[name];
+            visit.choose(options.indexOf(visit.order![name]));
+            frame();
+        }
+        expect([yours.visible, his.visible]).toEqual([true, false]);
+        you.go(serve);
+        you.until(() => visit.talk.offer === 'serve');
+        you.use();
+        you.wait(SIP / 2);
+        expect([yours.visible, his.visible]).toEqual([false, true]);
+        const mouth = tom.localToWorld(new Vector3(0, 0.95, 0.35));
+        const glass = his.getWorldPosition(new Vector3());
+        expect(glass.distanceTo(mouth)).toBeLessThan(0.35);
+
+        you.answer();
+        you.until(() => visit.tom!.pace > 0.9);
+        you.wait(0.5);
+        const up = new Vector3(0, 1, 0).applyQuaternion(
+            his.getWorldQuaternion(new Quaternion()),
+        );
+        expect(up.y).toBeGreaterThan(0.99);
+        expect(his.visible).toBe(true);
+        you.until(() => !visit.tom);
+        frame();
+        expect(tom.visible).toBe(false);
+        await close();
+    });
+
+    it('is not seen in the alley, and still there when you come back', async () => {
+        const { town, tom, visit, until, wait, close } = await open();
+        until(() => visit.talk.replies);
+        expect(tom.visible).toBe(true);
+        town.enter('alley');
+        wait(1);
+        expect(visit.tom).toBeDefined();
+        expect(tom.visible).toBe(false);
+        town.enter('cafe');
+        wait(0.1);
+        expect(tom.visible).toBe(true);
+        await close();
+    });
+
+    it('stands still when motion is reduced', async () => {
+        const moved = async () => {
+            const { tom, visit, until, wait, close } = await open();
+            until(() => visit.talk.replies);
+            wait(2.5);
+            const places = () => {
+                const list: number[][] = [];
+                tom.updateWorldMatrix(true, true);
+                tom.traverse(({ matrixWorld }) =>
+                    list.push(matrixWorld.toArray()),
+                );
+                return list;
+            };
+            const first = places();
+            wait(0.7);
+            const second = places();
+            await close();
+            return first.filter((matrix, i) =>
+                matrix.some((value, j) => value !== second[i][j]),
+            ).length;
+        };
+        expect(await moved()).toBeGreaterThan(5);
+        calm = true;
+        expect(await moved()).toBe(0);
     });
 });
 

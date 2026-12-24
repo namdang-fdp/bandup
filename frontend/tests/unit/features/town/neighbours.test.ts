@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { buildBody, MAGGIE } from '@/features/town/engine/body';
+import { buildGlass } from '@/features/town/engine/glass';
 import {
     createCat,
     createMaggie,
@@ -8,6 +9,7 @@ import {
     type Point,
 } from '@/features/town/engine/neighbours';
 import { moodNames } from '@/features/town/engine/sky';
+import { PARTS, type Drink } from '@/features/town/engine/story';
 
 const size = ({ attributes }: BufferGeometry) => attributes.position.count / 3;
 
@@ -20,6 +22,25 @@ it('builds Maggie from the same joints, much lighter', () => {
     const { torso, head, leg, arm, book } = buildBody(MAGGIE);
     const all = [torso, head, leg, leg, arm, arm, book];
     expect(all.reduce((sum, part) => sum + size(part), 0)).toBeLessThan(3_800);
+});
+
+describe('Tom', () => {
+    const drinks = PARTS.base.flatMap((base) =>
+        PARTS.milk.flatMap((milk) =>
+            PARTS.ice.map((ice): Drink => ({ base, milk, ice })),
+        ),
+    );
+
+    it('gets a glass that shows what is in it', () => {
+        const looks = drinks.map((drink) => {
+            const { attributes } = buildGlass(drink);
+            return Object.values(attributes)
+                .map(({ array }) => array.join())
+                .join();
+        });
+        expect(looks).toHaveLength(12);
+        expect(new Set(looks).size).toBe(12);
+    });
 });
 
 describe('Maggie', () => {
