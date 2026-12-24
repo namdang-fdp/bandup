@@ -206,6 +206,7 @@ it('says why a refused answer is not saved, and tries again', async () => {
     backend = server(deck([card('a', 'b')]));
     vi.mocked(api.sendAnswers)
         .mockImplementation((id, batch) => backend.send(id, batch))
+        .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN'))
         .mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN'));
     await open(<FlipRound id="d-1" />);
     await press(' ');

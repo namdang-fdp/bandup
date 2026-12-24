@@ -186,15 +186,29 @@ it('keeps the answers when the session has ended', async () => {
     expect(kept()).toBe(1);
 });
 
-it.each([400, 403])('stops after a %i until asked again', async (status) => {
-    send.mockRejectedValueOnce(new ApiError(status, 'INVALID_REQUEST'));
+it.each([
+    [400, 1],
+    [403, 2],
+])('stops after a %i until asked again', async (status, tries) => {
+    for (let i = 0; i < tries; i++)
+        send.mockRejectedValueOnce(new ApiError(status, 'INVALID_REQUEST'));
     await open();
     await add(answer());
     await wait(120_000);
-    expect(send).toHaveBeenCalledOnce();
+    expect(send).toHaveBeenCalledTimes(tries);
     expect(queue.state).toBe('refused');
     expect(kept()).toBe(1);
     await act(async () => queue.retry());
+    expect(backend.answers).toHaveLength(1);
+    expect(queue.state).toBe('saved');
+});
+
+it('sends again at once when only the token was old', async () => {
+    send.mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN'));
+    await open();
+    await add(answer());
+    await wait(10_000);
+    expect(send).toHaveBeenCalledTimes(2);
     expect(backend.answers).toHaveLength(1);
     expect(queue.state).toBe('saved');
 });
