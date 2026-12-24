@@ -58,7 +58,7 @@ export function Workspace({
                         </Link>
                     </Button>
                 )}
-                <div className="min-w-0 flex-1 basis-48">
+                <div className="min-w-0 flex-1 basis-40">
                     <h1
                         className={cn(
                             'break-words',

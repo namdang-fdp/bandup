@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import java.text.Normalizer;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -38,8 +39,22 @@ public record VocabItemRequest(
                         : collocations.stream().map(VocabItemRequest::strip).toList();
     }
 
-    /** Null when nothing is left. */
+    /**
+     * Zero-width characters, which copied text often carries. The joiner stays inside an emoji,
+     * where it holds the parts together.
+     */
+    private static final String INVISIBLE =
+            "[\\u200B\\u200C\\u200E\\u200F\\u2060\\uFEFF]"
+                    + "|\\u200D(?!\\p{IsExtended_Pictographic})";
+
+    /**
+     * The form in which text is stored and searched, so that two texts that look the same are the
+     * same. Null when nothing is left.
+     */
     static String strip(String text) {
-        return text == null || text.isBlank() ? null : text.strip();
+        if (text == null) return null;
+        var clean =
+                Normalizer.normalize(text, Normalizer.Form.NFC).replaceAll(INVISIBLE, "").strip();
+        return clean.isEmpty() ? null : clean;
     }
 }

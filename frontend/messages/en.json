@@ -188,6 +188,7 @@
         "GRADING_UNAVAILABLE": "Grading is turned off for now. No use was taken.",
         "TOO_MANY_DECKS": "You already have 100 decks. Delete one, then try again.",
         "DECK_FULL": "A deck holds up to 500 cards. Create another deck for the rest.",
+        "CARDS_GONE": "Some cards were just deleted from this deck.",
         "TEST_INVALID": "This test does not match its exam's structure, so it cannot be published yet.",
         "STORAGE_UNAVAILABLE": "File storage is temporarily unavailable. Please try again later.",
         "INTERNAL_ERROR": "The system ran into a problem. Please try again later.",
@@ -589,6 +590,7 @@
         },
         "practice": "Practice",
         "history": "Practice history",
+        "decks": "Decks",
         "privacyLink": "Privacy policy"
     },
     "content": {
@@ -1184,7 +1186,7 @@
                         ],
                         [
                             "Vocabulary decks and review history: what you typed, right or wrong, when",
-                            "To schedule reviews"
+                            "To show you which words you know and which you keep forgetting"
                         ],
                         [
                             "The browser and device type of each sign-in session",
@@ -1226,7 +1228,7 @@
                     ]
                 },
                 "after": [
-                    "Your browser also remembers a few display choices. While you take a test, answers not yet sent to the server stay in your browser and are removed once sent."
+                    "Your browser also remembers a few display choices. While you take a test or study words, answers not yet sent to the server stay in your browser and are removed once sent."
                 ]
             },
             {
@@ -1308,5 +1310,208 @@
                 ]
             }
         ]
+    },
+    "vocabulary": {
+        "title": "Decks",
+        "counts": "{count, plural, one {# card} other {# cards}} · {known} known",
+        "known": "{known} of {count} cards known",
+        "back": "Back to the deck",
+        "direction": {
+            "label": "Direction",
+            "EN_VI": "English → Vietnamese",
+            "VI_EN": "Vietnamese → English"
+        },
+        "status": {
+            "new": "Not studied",
+            "known": "Known",
+            "forgotten": "Forgotten"
+        },
+        "list": {
+            "create": "New deck",
+            "search": "Search by name",
+            "noMatch": "No deck matches this search.",
+            "clear": "Clear search",
+            "emptyTitle": "No decks yet",
+            "emptyText": "Gather the words you keep forgetting in a deck, then study them by flipping cards, picking answers or typing.",
+            "actions": "Actions for {title}",
+            "edit": "Edit name and description",
+            "delete": "Delete deck"
+        },
+        "deckForm": {
+            "newTitle": "New deck",
+            "newText": "Name it first, then add cards.",
+            "editTitle": "Edit name and description",
+            "editText": "The cards and their history stay as they are.",
+            "title": "Name",
+            "titleExample": "For example: Common words in Reading",
+            "description": "Description (optional)",
+            "create": "Create and add cards",
+            "creating": "Creating…",
+            "save": "Save",
+            "saving": "Saving…"
+        },
+        "errors": {
+            "required": "Fill this in.",
+            "long": "This is too long.",
+            "collocations": "Up to 20 phrases of at most 200 characters each."
+        },
+        "delete": {
+            "deckTitle": "Delete this deck?",
+            "deckText": "\"{title}\" has {count, plural, one {# card} other {# cards}}. The cards and their study history will be gone for good.",
+            "cardTitle": "Delete this card?",
+            "cardText": "\"{term}\" and its study history will be gone for good.",
+            "confirm": "Delete",
+            "busy": "Deleting…"
+        },
+        "deck": {
+            "study": "Study {count, plural, one {# card} other {# cards}}",
+            "preview": "Browse the cards",
+            "previous": "Previous card",
+            "next": "Next card",
+            "flip": "Press to flip",
+            "cards": "Cards in this deck",
+            "add": "Add cards",
+            "cardActions": "Actions for {term}",
+            "edit": "Edit card",
+            "delete": "Delete card",
+            "emptyTitle": "This deck has no cards",
+            "emptyText": "Add a few words and you can start studying."
+        },
+        "modes": {
+            "flip": {
+                "name": "Flip cards",
+                "text": "Look, recall, grade yourself"
+            },
+            "choice": {
+                "name": "Multiple choice",
+                "text": "Mistakes come back"
+            },
+            "type": {
+                "name": "Type the word",
+                "text": "See the meaning, type in English"
+            },
+            "test": {
+                "name": "Test",
+                "text": "Submit to see your score"
+            },
+            "locked": "Needs at least 4 cards with different words and meanings"
+        },
+        "card": {
+            "title": "Edit card",
+            "text": "Its study history stays.",
+            "term": "English word or phrase",
+            "meaningVi": "Meaning",
+            "partOfSpeech": "Part of speech",
+            "ipa": "Pronunciation (IPA)",
+            "exampleEn": "Example",
+            "exampleVi": "Example in Vietnamese",
+            "collocations": "Phrases it is often part of, one per line",
+            "goesWith": "Often in: {list}"
+        },
+        "add": {
+            "title": "Add cards",
+            "room": "{title} · room for {count, plural, one {# more card} other {# more cards}}",
+            "termOf": "Word, row {row}",
+            "meaningOf": "Meaning, row {row}",
+            "details": "Details of row {row}",
+            "remove": "Remove row {row}",
+            "more": "Add a row",
+            "paste": "Have a list in Excel or Google Sheets? Copy two columns and paste them into the first box.",
+            "pasteTooLong": "You pasted {count} rows. Paste up to 500 at a time.",
+            "tooMany": "{count, plural, one {# card} other {# cards}} too many. A deck holds up to 500.",
+            "save": "Save cards",
+            "saveCount": "Save {count, plural, one {# card} other {# cards}}",
+            "saving": "Saving…",
+            "cancel": "Cancel",
+            "leaveTitle": "Leave without saving?",
+            "leaveText": "The cards you just typed will be lost.",
+            "leave": "Leave",
+            "stay": "Stay"
+        },
+        "study": {
+            "exit": "Leave to the deck",
+            "progress": "Progress of this round",
+            "next": "Next",
+            "saved": "Saved",
+            "waiting": "Not saved yet",
+            "saving": "Saving",
+            "offline": "You are offline. {count, plural, one {# answer is} other {# answers are}} kept on this device, so keep going.",
+            "failed": "The server is having trouble. {count, plural, one {# answer is} other {# answers are}} kept on this device and will be sent again.",
+            "refused": "{count, plural, one {# answer} other {# answers}} could not be saved. {reason}",
+            "notDurable": "This browser keeps nothing for later, so do not close the page before you see \"Saved\".",
+            "retry": "Try again",
+            "right": "Correct",
+            "comesBack": "This word comes back at the end of the round.",
+            "emptyTitle": "This deck cannot be studied yet",
+            "emptyText": "It has no cards."
+        },
+        "flip": {
+            "question": "How well did you remember it?",
+            "AGAIN": "Forgot",
+            "HARD": "Barely",
+            "GOOD": "Knew it",
+            "keys": "Space to flip · 1, 2, 3 to grade"
+        },
+        "choice": {
+            "EN_VI": "Pick the meaning",
+            "VI_EN": "Pick the English word",
+            "rightAnswer": "Right answer",
+            "yours": "Your pick",
+            "answer": "<b>{prompt}</b> is <b>{answer}</b>.",
+            "keys": "Press 1 to 4 to pick"
+        },
+        "type": {
+            "label": "Type the English word",
+            "check": "Check",
+            "giveUp": "I forgot",
+            "other": "That word means the same, but this card asks for another one. Try again.",
+            "answer": "Answer: <b>{term}</b>"
+        },
+        "test": {
+            "title": "Test: {title}",
+            "answered": "{direction} · {done}/{total} answered",
+            "submit": "Submit",
+            "blankTitle": "{count, plural, one {# question is} other {# questions are}} still blank",
+            "blankText": "A blank counts as not right in this test, but does not change the progress of its card.",
+            "keepGoing": "Keep going",
+            "leaveTitle": "Give this test up?",
+            "leaveText": "You have not submitted it, so your answers will not be saved.",
+            "leave": "Give up",
+            "score": "{right}/{total} right",
+            "blank": "You left this blank",
+            "again": "Take another test"
+        },
+        "done": {
+            "title": "{count, plural, one {# card} other {# cards}} done",
+            "text": "{right} right the first time. You know {known} of {count} in this deck.",
+            "again": "{count, plural, one {# card} other {# cards}} you had to answer again",
+            "next": "Study {count} more"
+        },
+        "toast": {
+            "deckDeleted": {
+                "title": "Deck deleted",
+                "text": "It is gone from your list."
+            },
+            "cardDeleted": {
+                "title": "Card deleted",
+                "text": "The other cards stay as they are."
+            },
+            "cardSaved": {
+                "title": "Card saved",
+                "text": "You will see the new text next time."
+            },
+            "deckSaved": {
+                "title": "Name and description saved",
+                "text": "The cards stay as they are."
+            },
+            "cardsAdded": {
+                "title": "Cards added",
+                "text": "Pick a way to study and start."
+            },
+            "deckGone": {
+                "title": "This deck was deleted",
+                "text": "A few unsaved answers for it were dropped too."
+            }
+        }
     }
 }

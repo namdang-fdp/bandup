@@ -113,3 +113,9 @@ it('starts with practising, for everyone', async () => {
     await open('/attempts/some-attempt/result', []);
     expect(current()).toEqual(['/attempts']);
 });
+
+it('offers decks to everyone and marks them on every page of a deck', async () => {
+    await open('/decks/some-deck/add', []);
+    expect(links()[2]).toBe('/decks');
+    expect(current()).toEqual(['/decks']);
+});

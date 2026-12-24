@@ -1,5 +1,6 @@
 package com.bandup.modules.vocabulary;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
@@ -8,6 +9,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.net.URLEncoder;
+import java.text.Normalizer;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
@@ -151,6 +154,42 @@ class DeckTest extends DeckApiTestBase {
         assertThat(titles("learner", "?query=100%25")).containsExactly("Đúng 100%");
         assertThat(titles("learner", "?query=a_b")).containsExactly("a_b");
         assertThat(titles("learner", "?query=%5C")).isEmpty();
+    }
+
+    @Test
+    void showsTheFirstWord() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại", "take up", "bắt đầu"));
+        created("learner", deck("Empty"));
+        var list = call("GET", "learner", DECKS, null).data();
+        assertThat(list.at("/0/coverTerm").isNull()).isTrue();
+        assertThat(list.at("/1/coverTerm").asString()).isEqualTo("commute");
+        String first = DECKS + "/" + id(deck) + "/items/" + id(deck.at("/items/0"));
+        assertThat(call("DELETE", "learner", first, null).status()).isEqualTo(200);
+        assertThat(call("GET", "learner", DECKS, null).data().at("/1/coverTerm").asString())
+                .isEqualTo("take up");
+    }
+
+    /**
+     * Text copied from elsewhere may hold marks apart from their letters, or characters nobody
+     * sees.
+     */
+    @Test
+    void storesTextInOneForm() {
+        String apart = Normalizer.normalize("Môi trường", Normalizer.Form.NFD);
+        String family = "👩🏽\u200D💻 ❤️\u200D🔥";
+        var request =
+                deck("\uFEFF" + apart + "\u200B", "com\u200Bmute\u200D", apart, family, "gia đình");
+        var deck = opened("learner", id(created("learner", request)));
+        assertThat(deck.path("title").asString()).isEqualTo("Môi trường");
+        assertThat(terms(deck)).containsExactly("commute", family);
+        assertThat(deck.at("/items/0/meaningVi").asString()).isEqualTo("Môi trường");
+        for (String query : List.of("môi trường", apart, "\u200Bmôi"))
+            assertThat(titles("learner", "?query=" + URLEncoder.encode(query, UTF_8)))
+                    .as(query)
+                    .containsExactly("Môi trường");
+        for (String nothing : List.of("\u200B", " \uFEFF ", "\u200D"))
+            assertThat(call("POST", "learner", DECKS, deck("Mine", nothing, "x")).status())
+                    .isEqualTo(400);
     }
 
     @Test

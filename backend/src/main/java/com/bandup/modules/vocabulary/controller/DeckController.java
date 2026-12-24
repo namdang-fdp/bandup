@@ -278,14 +278,14 @@ public class DeckController {
     @Operation(
             summary = "Record answers",
             description =
-                    "Up to 100 answers in the order they were given. Records all of them or none; send them in batches. Needs Origin and X-XSRF-TOKEN.")
+                    "Up to 100 answers in the order they were given. Records all of them or none; send them in batches. An answerId that was already recorded is skipped, so a batch without a reply can be sent again. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
                 description = "The answered cards with their new progress, in deck order"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "400",
-                description = "Invalid body, or a card outside this deck; nothing was recorded"),
+                description = "Invalid body; nothing was recorded"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
@@ -295,6 +295,10 @@ public class DeckController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "Unknown deck, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description =
+                        "CARDS_GONE; details.itemIds are the cards that are not in this deck. Nothing was recorded"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "429",
                 description = "Wrote too fast")

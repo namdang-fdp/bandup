@@ -1,0 +1,153 @@
+import { expect, it } from 'vitest';
+import type { VocabCard } from '@/features/vocabulary/api/decks';
+import {
+    answerOf,
+    askable,
+    optionsFor,
+} from '@/features/vocabulary/utils/choices';
+import { parseTable } from '@/features/vocabulary/utils/paste';
+import {
+    isKnown,
+    pickRound,
+    statusOf,
+    withPending,
+} from '@/features/vocabulary/utils/progress';
+import { clean, judge, plain } from '@/features/vocabulary/utils/text';
+import { card, seen, words } from './fixtures';
+
+const terms = (cards: VocabCard[]) => cards.map(({ term }) => term);
+
+it.each([
+    ['Commute', 'right'],
+    ['  commute. ', 'right'],
+    ['com\u200Bmute', 'right'],
+    ['comute', 'wrong'],
+    ['a commute', 'wrong'],
+])('judges %j as %s', (typed, verdict) => {
+    expect(judge(typed, words()[0], words())).toBe(verdict);
+});
+
+it('ignores how quotes, spaces and accents are written', () => {
+    const cards = [card("don't  look “back”", 'đừng ngoái lại')];
+    expect(judge('Don’t look "back"', cards[0], cards)).toBe('right');
+    expect(judge('cafe\u0301', card('café', 'quán'), [])).toBe('right');
+    expect(judge('cafe', card('café', 'quán'), [])).toBe('wrong');
+});
+
+it('tells a word that means the same from a mistake', () => {
+    const [begin, start, end] = [
+        card('begin', 'Bắt đầu'),
+        card('start', 'bắt đầu.'),
+        card('end', 'kết thúc'),
+    ];
+    expect(judge('start', begin, [begin, start, end])).toBe('other');
+    expect(judge('end', begin, [begin, start, end])).toBe('wrong');
+});
+
+it('cleans text like the server', () => {
+    expect(clean(' \uFEFFMo\u0302i\u200B ')).toBe('Môi');
+    expect(clean('👩🏽\u200D💻x\u200D')).toBe('👩🏽\u200D💻x');
+    expect(plain('etc.')).toBe('etc');
+});
+
+it('offers four answers that all read differently', () => {
+    const cards = [
+        ...words(),
+        card('bank', 'ngân hàng'),
+        card('bank', 'bờ sông', { id: 'c-bank-2' }),
+        card('reduce', 'Cắt giảm.'),
+    ];
+    for (const item of cards)
+        for (const direction of ['EN_VI', 'VI_EN'] as const)
+            for (let i = 0; i < 20; i++) {
+                const options = optionsFor(item, cards, direction)!;
+                expect(options).toContain(item);
+                expect(
+                    new Set(options.map((o) => plain(answerOf(o, direction))))
+                        .size,
+                ).toBe(4);
+                if (item.term === 'bank' && direction === 'EN_VI')
+                    expect(
+                        options.filter(({ term }) => term === 'bank'),
+                    ).toEqual([item]);
+                if (item.term === 'reduce' && direction === 'VI_EN')
+                    expect(terms(options)).not.toContain('cut down on');
+            }
+});
+
+it('asks only cards with three other answers', () => {
+    const three = words().slice(0, 3);
+    expect(askable(three, 'EN_VI')).toEqual([]);
+    expect(optionsFor(three[0], three, 'EN_VI')).toBeNull();
+    expect(askable(words(), 'EN_VI')).toHaveLength(4);
+    // The fourth says the same as the first, so there are only three answers.
+    const same = [...three, card('travel', 'đi lại hằng ngày')];
+    expect(askable(same, 'EN_VI')).toEqual([]);
+    expect(terms(askable(same, 'VI_EN'))).toEqual(['landfill', 'cut down on']);
+});
+
+it('asks forgotten cards first, then new ones, then those known for longest', () => {
+    const cards = [
+        seen('known lately', 'REVIEW', '2026-12-23T00:00:00Z'),
+        card('new 1', 'x'),
+        seen('known long ago', 'REVIEW', '2026-12-01T00:00:00Z'),
+        seen('forgotten', 'RELEARNING', '2026-12-24T00:00:00Z'),
+        card('new 2', 'y'),
+    ];
+    expect(terms(pickRound(cards, 'EN_VI'))).toEqual([
+        'forgotten',
+        'new 1',
+        'new 2',
+        'known long ago',
+        'known lately',
+    ]);
+    expect(pickRound(cards, 'EN_VI', 2)).toHaveLength(2);
+});
+
+it('shows the last answer that still waits over what the server said', () => {
+    const [item] = [card('a', 'b', {}, ['REVIEW', 'NEW'])];
+    const pending = (['AGAIN', 'HARD', 'AGAIN'] as const).map(
+        (rating, order) => ({
+            key: `${order}`,
+            deckId: 'd-1',
+            order,
+            answer: {
+                answerId: `${order}`,
+                itemId: item.id,
+                direction: order < 2 ? ('EN_VI' as const) : ('VI_EN' as const),
+                activity: 'FLASHCARD' as const,
+                rating,
+            },
+        }),
+    );
+    expect(isKnown(item)).toBe(true);
+    const [now] = withPending([item], pending);
+    expect(statusOf(now, 'EN_VI')).toBe('known');
+    expect(statusOf(now, 'VI_EN')).toBe('forgotten');
+    expect(isKnown(now)).toBe(false);
+    expect(isKnown(card('new', 'x'))).toBe(false);
+});
+
+it.each([
+    ['commute', null],
+    ['two words\n', null],
+    ['', null],
+    [
+        'commute\tđi lại\r\nlandfill\tbãi rác\r\n',
+        [
+            ['commute', 'đi lại'],
+            ['landfill', 'bãi rác'],
+        ],
+    ],
+    [
+        'a\t"một\nhai ""ba"""\n\nb\t\tthừa',
+        [
+            ['a', 'một hai "ba"'],
+            ['b', '', 'thừa'],
+        ],
+    ],
+    ['one\ntwo', [['one'], ['two']]],
+    ['"hello" she said\tx', [['"hello" she said', 'x']]],
+])('reads the table %j', (text, rows) => {
+    expect(parseTable(text)).toEqual(rows);
+});

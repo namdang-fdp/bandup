@@ -15,7 +15,7 @@ import java.util.List;
 public interface DeckMapper {
     DeckResponse toResponse(Deck deck, List<VocabItem> items);
 
-    DeckSummaryResponse toSummary(Deck deck, long itemCount, long knownCount);
+    DeckSummaryResponse toSummary(Deck deck, long itemCount, long knownCount, String coverTerm);
 
     @Mapping(target = "reviews", source = "states")
     VocabItemResponse toResponse(VocabItem item);

@@ -54,7 +54,7 @@ Create a folder when it gets its first file.
   feature's internals.
 - TanStack Query owns server data, React Hook Form and Zod own forms, Zustand
   holds only client state. Do not copy server data into a store.
-- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,eye,eye-off,history,mail-check,shield-check,square-pen,user,users}.tsx`
+- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,eye,eye-off,history,layers,mail-check,shield-check,square-pen,user,users}.tsx`
   are the animated versions from [lucide-animated](https://lucide-animated.com).
 - Colours, fonts and shadows are tokens in `src/app/globals.css`, with the values of
   [design/system](../design/README.md). Use the shadcn components and those tokens
@@ -195,6 +195,25 @@ the review have no sidebar, so they live outside `(menu)`.
 - A scaled score is always shown as an estimate, and only when a whole skill was taken. Writing is
   kept but not graded.
 - Tests to try it with are in [docs/samples/band-52](../docs/samples/band-52/README.md).
+
+## Studying words
+
+`features/vocabulary/` has the decks (`/decks`), a deck and its cards (`/decks/[id]`), adding many cards
+at once (`/decks/[id]/add`) and four ways to study: `flip`, `choice`, `type` and `test`
+([design](../docs/superpowers/specs/2026-12-24-band-64-vocabulary-screens-design.md)). Studying has no
+sidebar, so those four live outside `(menu)`.
+
+- `hooks/use-answer-queue.ts` keeps every answer in `localStorage` until Spring has it, and sends them
+  every ten seconds, at the end of a round and when the page is left. Every page about decks uses it
+  once, so opening any of them also sends what an earlier visit left behind.
+- Each answer gets its `answerId` in the browser. Sending it again is safe: Spring counts it once.
+  Never make a new id for a resend.
+- `utils/answer-store.ts` is the only place that touches those keys. They hold the user id and the
+  answer id, so nobody sends the answers of someone else and two tabs never write over each other.
+- Progress on screen is the server's copy with the waiting answers on top (`utils/progress.ts`).
+- Choices need three other cards that differ in both word and meaning (`utils/choices.ts`). A card
+  without them is left out, and a deck without any such card has `choice` and `test` closed.
+- `utils/text.ts` cleans text the way Spring does (`VocabItemRequest`). Change both together.
 
 ## Calling the API
 

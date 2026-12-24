@@ -188,6 +188,7 @@
         "GRADING_UNAVAILABLE": "Tính năng chấm bài đang tạm tắt. Bạn không bị trừ lượt.",
         "TOO_MANY_DECKS": "Bạn đã có 100 bộ thẻ. Xoá bớt một bộ rồi thử lại.",
         "DECK_FULL": "Một bộ có tối đa 500 thẻ. Hãy tạo thêm bộ mới.",
+        "CARDS_GONE": "Vài thẻ vừa bị xoá khỏi bộ này.",
         "TEST_INVALID": "Đề chưa đúng cấu trúc kỳ thi nên chưa thể xuất bản.",
         "STORAGE_UNAVAILABLE": "Kho lưu trữ tệp đang gián đoạn. Vui lòng thử lại sau.",
         "INTERNAL_ERROR": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",
@@ -589,6 +590,7 @@
         },
         "practice": "Luyện đề",
         "history": "Lịch sử làm bài",
+        "decks": "Bộ thẻ",
         "privacyLink": "Chính sách riêng tư"
     },
     "content": {
@@ -1184,7 +1186,7 @@
                         ],
                         [
                             "Bộ thẻ từ vựng và lịch sử ôn: câu bạn gõ, đúng hay sai, thời gian",
-                            "Lên lịch ôn lại"
+                            "Cho bạn thấy từ nào đã thuộc, từ nào hay quên"
                         ],
                         [
                             "Loại trình duyệt và thiết bị của mỗi phiên đăng nhập",
@@ -1226,7 +1228,7 @@
                     ]
                 },
                 "after": [
-                    "Trình duyệt của bạn cũng tự nhớ vài tuỳ chọn hiển thị. Khi làm bài, câu trả lời chưa gửi được lên máy chủ nằm tạm trong trình duyệt, gửi xong thì xoá."
+                    "Trình duyệt của bạn cũng tự nhớ vài tuỳ chọn hiển thị. Khi làm bài hoặc ôn từ, câu trả lời chưa gửi được lên máy chủ nằm tạm trong trình duyệt, gửi xong thì xoá."
                 ]
             },
             {
@@ -1306,5 +1308,208 @@
                 ]
             }
         ]
+    },
+    "vocabulary": {
+        "title": "Bộ thẻ",
+        "counts": "{count} thẻ · đã thuộc {known}",
+        "known": "Đã thuộc {known} trên {count} thẻ",
+        "back": "Về bộ thẻ",
+        "direction": {
+            "label": "Chiều ôn",
+            "EN_VI": "Anh → Việt",
+            "VI_EN": "Việt → Anh"
+        },
+        "status": {
+            "new": "Chưa ôn",
+            "known": "Nhớ",
+            "forgotten": "Quên"
+        },
+        "list": {
+            "create": "Tạo bộ",
+            "search": "Tìm theo tên bộ",
+            "noMatch": "Không có bộ nào khớp với từ khoá này.",
+            "clear": "Bỏ tìm kiếm",
+            "emptyTitle": "Chưa có bộ thẻ nào",
+            "emptyText": "Gom những từ bạn hay quên vào một bộ, rồi ôn bằng cách lật thẻ, trắc nghiệm hoặc gõ từ.",
+            "actions": "Thao tác với bộ {title}",
+            "edit": "Sửa tên và mô tả",
+            "delete": "Xoá bộ"
+        },
+        "deckForm": {
+            "newTitle": "Tạo bộ thẻ",
+            "newText": "Đặt tên trước, bước sau thêm thẻ.",
+            "editTitle": "Sửa tên và mô tả",
+            "editText": "Thẻ và lịch sử ôn giữ nguyên.",
+            "title": "Tên bộ",
+            "titleExample": "Ví dụ: Từ hay gặp trong bài Đọc",
+            "description": "Mô tả (không bắt buộc)",
+            "create": "Tạo và thêm thẻ",
+            "creating": "Đang tạo…",
+            "save": "Lưu",
+            "saving": "Đang lưu…"
+        },
+        "errors": {
+            "required": "Hãy điền ô này.",
+            "long": "Dài quá giới hạn của ô này.",
+            "collocations": "Tối đa 20 cụm, mỗi cụm không quá 200 ký tự."
+        },
+        "delete": {
+            "deckTitle": "Xoá bộ thẻ này?",
+            "deckText": "Bộ \"{title}\" có {count} thẻ. Thẻ và lịch sử ôn sẽ mất hẳn, không khôi phục được.",
+            "cardTitle": "Xoá thẻ này?",
+            "cardText": "Thẻ \"{term}\" và lịch sử ôn của nó sẽ mất hẳn, không khôi phục được.",
+            "confirm": "Xoá",
+            "busy": "Đang xoá…"
+        },
+        "deck": {
+            "study": "Học {count} thẻ",
+            "preview": "Xem lướt thẻ",
+            "previous": "Thẻ trước",
+            "next": "Thẻ sau",
+            "flip": "Bấm để lật",
+            "cards": "Thẻ trong bộ",
+            "add": "Thêm thẻ",
+            "cardActions": "Thao tác với thẻ {term}",
+            "edit": "Sửa thẻ",
+            "delete": "Xoá thẻ",
+            "emptyTitle": "Bộ này chưa có thẻ",
+            "emptyText": "Thêm vài từ là học được ngay."
+        },
+        "modes": {
+            "flip": {
+                "name": "Lật thẻ",
+                "text": "Xem, nhớ lại, tự chấm"
+            },
+            "choice": {
+                "name": "Trắc nghiệm",
+                "text": "Sai thì gặp lại"
+            },
+            "type": {
+                "name": "Gõ từ",
+                "text": "Nhìn nghĩa, gõ tiếng Anh"
+            },
+            "test": {
+                "name": "Kiểm tra",
+                "text": "Nộp rồi mới xem điểm"
+            },
+            "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
+        },
+        "card": {
+            "title": "Sửa thẻ",
+            "text": "Lịch sử ôn của thẻ vẫn giữ nguyên.",
+            "term": "Từ hoặc cụm tiếng Anh",
+            "meaningVi": "Nghĩa",
+            "partOfSpeech": "Từ loại",
+            "ipa": "Phiên âm",
+            "exampleEn": "Câu ví dụ",
+            "exampleVi": "Dịch câu ví dụ",
+            "collocations": "Cụm hay đi kèm, mỗi dòng một cụm",
+            "goesWith": "Hay đi với: {list}"
+        },
+        "add": {
+            "title": "Thêm thẻ",
+            "room": "{title} · còn chỗ cho {count} thẻ",
+            "termOf": "Từ, dòng {row}",
+            "meaningOf": "Nghĩa, dòng {row}",
+            "details": "Chi tiết của dòng {row}",
+            "remove": "Bỏ dòng {row}",
+            "more": "Thêm dòng",
+            "paste": "Có danh sách sẵn trong Excel hay Google Sheets? Chép hai cột rồi dán vào ô đầu tiên.",
+            "pasteTooLong": "Bạn vừa dán {count} dòng. Mỗi lần dán tối đa 500 dòng.",
+            "tooMany": "Thừa {count} thẻ. Một bộ có tối đa 500 thẻ.",
+            "save": "Lưu thẻ",
+            "saveCount": "Lưu {count} thẻ",
+            "saving": "Đang lưu…",
+            "cancel": "Huỷ",
+            "leaveTitle": "Rời trang khi chưa lưu?",
+            "leaveText": "Những thẻ bạn vừa nhập sẽ mất.",
+            "leave": "Rời trang",
+            "stay": "Ở lại"
+        },
+        "study": {
+            "exit": "Thoát về bộ thẻ",
+            "progress": "Tiến độ lượt này",
+            "next": "Câu tiếp",
+            "saved": "Đã lưu",
+            "waiting": "Chờ lưu",
+            "saving": "Đang lưu",
+            "offline": "Đang mất mạng. {count} câu trả lời được giữ trên máy này, bạn cứ học tiếp.",
+            "failed": "Máy chủ đang gián đoạn. {count} câu trả lời được giữ trên máy này và sẽ tự gửi lại.",
+            "refused": "Chưa lưu được {count} câu trả lời. {reason}",
+            "notDurable": "Trình duyệt này không cho lưu tạm, nên đừng đóng trang khi chưa thấy \"Đã lưu\".",
+            "retry": "Thử lại",
+            "right": "Đúng rồi",
+            "comesBack": "Từ này sẽ quay lại ở cuối lượt.",
+            "emptyTitle": "Chưa học được bộ này",
+            "emptyText": "Bộ này chưa có thẻ nào."
+        },
+        "flip": {
+            "question": "Bạn nhớ từ này thế nào?",
+            "AGAIN": "Quên rồi",
+            "HARD": "Hơi nhớ",
+            "GOOD": "Nhớ rõ",
+            "keys": "Phím cách để lật · 1, 2, 3 để chấm"
+        },
+        "choice": {
+            "EN_VI": "Chọn nghĩa đúng",
+            "VI_EN": "Chọn từ tiếng Anh đúng",
+            "rightAnswer": "Đáp án đúng",
+            "yours": "Bạn chọn",
+            "answer": "<b>{prompt}</b> là <b>{answer}</b>.",
+            "keys": "Phím 1 đến 4 để chọn"
+        },
+        "type": {
+            "label": "Gõ từ tiếng Anh",
+            "check": "Kiểm tra",
+            "giveUp": "Không nhớ",
+            "other": "Từ này cũng đúng nghĩa, nhưng thẻ đang hỏi từ khác. Thử lại nhé.",
+            "answer": "Đáp án: <b>{term}</b>"
+        },
+        "test": {
+            "title": "Kiểm tra: {title}",
+            "answered": "{direction} · đã trả lời {done}/{total}",
+            "submit": "Nộp bài",
+            "blankTitle": "Còn {count} câu chưa trả lời",
+            "blankText": "Câu bỏ trống tính là chưa đúng trong bài này, nhưng không ảnh hưởng tới kết quả ôn của thẻ.",
+            "keepGoing": "Làm tiếp",
+            "leaveTitle": "Bỏ bài kiểm tra?",
+            "leaveText": "Bạn chưa nộp nên các câu đã chọn sẽ không được lưu.",
+            "leave": "Bỏ bài",
+            "score": "Đúng {right}/{total} câu",
+            "blank": "Bạn bỏ trống câu này",
+            "again": "Làm bài khác"
+        },
+        "done": {
+            "title": "Xong {count} thẻ",
+            "text": "{right} thẻ đúng ngay lần đầu. Cả bộ đã thuộc {known}/{count}.",
+            "again": "{count} thẻ phải trả lời lại",
+            "next": "Học {count} thẻ tiếp"
+        },
+        "toast": {
+            "deckDeleted": {
+                "title": "Đã xoá bộ thẻ",
+                "text": "Bộ này không còn trong danh sách nữa."
+            },
+            "cardDeleted": {
+                "title": "Đã xoá thẻ",
+                "text": "Những thẻ còn lại không đổi."
+            },
+            "cardSaved": {
+                "title": "Đã lưu thẻ",
+                "text": "Lần ôn tới bạn sẽ thấy nội dung mới."
+            },
+            "deckSaved": {
+                "title": "Đã lưu tên và mô tả",
+                "text": "Thẻ trong bộ không đổi."
+            },
+            "cardsAdded": {
+                "title": "Đã thêm thẻ",
+                "text": "Chọn một cách học để bắt đầu nhé."
+            },
+            "deckGone": {
+                "title": "Bộ thẻ này đã bị xoá",
+                "text": "Vài câu trả lời chưa lưu của bộ đó cũng được bỏ đi."
+            }
+        }
     }
 }

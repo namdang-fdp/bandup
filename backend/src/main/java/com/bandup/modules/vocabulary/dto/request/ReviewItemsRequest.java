@@ -21,6 +21,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record ReviewItemsRequest(@NotEmpty @Size(max = 100) List<@NotNull @Valid Review> reviews) {
     @Schema(name = "ReviewRequest")
     public record Review(
+            @NotNull
+                    @Schema(
+                            description =
+                                    "Made by the client, new for every answer. Sending an answer again with the same id does not count it again")
+                    UUID answerId,
             @NotNull UUID itemId,
             @NotNull ReviewDirection direction,
             @NotNull ReviewActivity activity,

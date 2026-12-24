@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils';
 import type { TestSummary } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts, useTests } from '../hooks/use-attempts';
-import { ListState } from './list-state';
+import { ListState } from '@/components/list-state';
 import { OpenAttempt } from './open-attempt';
 
 const pageSize = 20;

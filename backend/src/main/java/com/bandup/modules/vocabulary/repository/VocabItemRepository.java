@@ -1,6 +1,7 @@
 package com.bandup.modules.vocabulary.repository;
 
 import com.bandup.modules.vocabulary.entity.DeckCount;
+import com.bandup.modules.vocabulary.entity.DeckCover;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -42,4 +43,16 @@ public interface VocabItemRepository extends JpaRepository<VocabItem, UUID> {
             GROUP BY i.deck.id
             """)
     List<DeckCount> countByDeck(Collection<UUID> deckIds);
+
+    /** The first card of each deck. Leaves empty decks out. */
+    @Query(
+            """
+            SELECT i.deck.id, i.term
+            FROM VocabItem i
+            WHERE i.id IN (SELECT MIN(first.id)
+                           FROM VocabItem first
+                           WHERE first.deck.id IN :deckIds
+                           GROUP BY first.deck.id)
+            """)
+    List<DeckCover> findCovers(Collection<UUID> deckIds);
 }

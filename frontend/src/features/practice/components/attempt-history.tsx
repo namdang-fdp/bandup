@@ -18,7 +18,7 @@ import { periodOf } from '../utils/periods';
 import { scopeOf } from '../utils/scope';
 import { AbandonButton } from './abandon-button';
 import { AttemptScores } from './attempt-scores';
-import { ListState } from './list-state';
+import { ListState } from '@/components/list-state';
 
 const pageSize = 20;
 /** The API takes one at a time. Writing keeps an attempt at SUBMITTED. */
