@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import { createTown } from '@/features/town/engine/town';
+import { alley } from '@/features/town/maps/alley';
+import { cafe } from '@/features/town/maps/cafe';
 import { roomPlace, yardPlace } from './fixtures';
 
 it('moves the player and the camera into another place', () => {
@@ -23,4 +25,15 @@ it('comes back out where the door is, not where the visit began', () => {
     expect(town.player).toMatchObject({ x: 1, z: 2 });
     expect(town.controls.look.yaw).toBe(1.5);
     town.dispose();
+});
+
+it('has a guest only where there is a bar', () => {
+    const { bar } = cafe;
+    const town = createTown({ alley: yardPlace, cafe: roomPlace });
+    expect(town.visit).toBeUndefined();
+    town.dispose();
+    const open = createTown({ alley, cafe }, false, 1);
+    expect(bar).toBeDefined();
+    expect(open.visit).toBeDefined();
+    open.dispose();
 });

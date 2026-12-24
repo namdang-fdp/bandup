@@ -4,6 +4,7 @@ import { createMaterials } from './materials';
 import { arrive, createPlayer } from './player';
 import { createQuality } from './quality';
 import { createSound } from './sound';
+import { createVisit } from './visit';
 import type { Place, PlaceName } from './walk';
 
 /**
@@ -14,8 +15,11 @@ export function createTown(
     places: Record<PlaceName, Place>,
     /** The system asks for less motion. */
     calm = false,
+    /** Decides what the first guest is like. */
+    seed = Math.floor(Math.random() * 1e6),
 ) {
     let place = places.alley;
+    const { bar } = places.cafe;
     const materials = createMaterials();
     const ink = createInk();
     const sound = createSound();
@@ -29,6 +33,7 @@ export function createTown(
         controls,
         player,
         quality: createQuality(),
+        visit: bar && createVisit(bar, seed, calm),
         /** Where the player is now. */
         get place() {
             return place;
