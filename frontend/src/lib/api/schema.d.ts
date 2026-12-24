@@ -707,7 +707,7 @@ export interface paths {
         put?: never;
         /**
          * Record answers
-         * @description Up to 100 answers in the order they were given. Records all of them or none; send them in batches. Needs Origin and X-XSRF-TOKEN.
+         * @description Up to 100 answers in the order they were given. Records all of them or none; send them in batches. An answerId that was already recorded is skipped, so a batch without a reply can be sent again. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["review"];
         delete?: never;
@@ -1697,6 +1697,11 @@ export interface components {
         ReviewRequest: {
             /** @enum {string} */
             activity: "FLASHCARD" | "CHOICE" | "TYPING";
+            /**
+             * Format: uuid
+             * @description Made by the client, new for every answer. Sending an answer again with the same id does not count it again
+             */
+            answerId: string;
             /**
              * Format: date-time
              * @description When the answer was given; now if missing. Moved between the creation of the card and now, so a wrong clock never loses an answer
@@ -4771,7 +4776,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
                 };
             };
-            /** @description Invalid body, or a card outside this deck; nothing was recorded */
+            /** @description Invalid body; nothing was recorded */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -4800,6 +4805,15 @@ export interface operations {
             };
             /** @description Unknown deck, or not yours */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description CARDS_GONE; details.itemIds are the cards that are not in this deck. Nothing was recorded */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

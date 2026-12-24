@@ -15,9 +15,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 class ReviewTest extends DeckApiTestBase {
     private static final String LOG =
@@ -28,9 +30,10 @@ class ReviewTest extends DeckApiTestBase {
         return id(deck.path("items").get(index));
     }
 
-    /** A flashcard answer. */
+    /** A flashcard answer, with an id of its own. */
     private static ObjectNode answer(String item, String direction, String rating) {
         return JSON.createObjectNode()
+                .put("answerId", UUID.randomUUID().toString())
                 .put("itemId", item)
                 .put("direction", direction)
                 .put("activity", "FLASHCARD")
@@ -260,6 +263,38 @@ class ReviewTest extends DeckApiTestBase {
         assertThat(rows("review_log")).isEqualTo(8);
     }
 
+    /** A browser that lost the reply cannot know whether the answers arrived. */
+    @Test
+    void countsAnAnswerOnce() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại", "take up", "bắt đầu"));
+        var wrong = answer(item(deck, 0), "EN_VI", "AGAIN");
+        var right = answer(item(deck, 0), "EN_VI", "GOOD");
+        var first = reviewed(deck, wrong, right);
+        assertThat(progress(first.get(0)).getFirst()).isEqualTo("EN_VI REVIEW 2 0");
+        assertThat(reviewed(deck, wrong, right)).isEqualTo(first);
+        assertThat(reviewed(deck, wrong)).isEqualTo(first);
+
+        var later = answer(item(deck, 1), "EN_VI", "GOOD");
+        var mixed = reviewed(deck, right, later, later);
+        assertThat(progress(mixed.get(0)).getFirst()).isEqualTo("EN_VI REVIEW 2 0");
+        assertThat(progress(mixed.get(1)).getFirst()).isEqualTo("EN_VI REVIEW 1 0");
+        assertThat(rows("review_log")).isEqualTo(3);
+    }
+
+    @Test
+    void parallelResendsCountOnce() throws Exception {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        var answer = answer(item(deck, 0), "EN_VI", "GOOD");
+        Callable<Reply> call = () -> review("learner", deck, answer);
+        try (var pool = Executors.newFixedThreadPool(8)) {
+            for (var future : pool.invokeAll(Collections.nCopies(8, call)))
+                assertThat(future.get().status()).isEqualTo(200);
+        }
+        assertThat(progress(opened("learner", id(deck)).at("/items/0")).getFirst())
+                .isEqualTo("EN_VI REVIEW 1 0");
+        assertThat(rows("review_log")).isEqualTo(1);
+    }
+
     private static ObjectNode with(ObjectNode answer, Consumer<ObjectNode> change) {
         change.accept(answer);
         return answer;
@@ -268,20 +303,17 @@ class ReviewTest extends DeckApiTestBase {
     @Test
     void refusesABadBatch() {
         var deck = created("learner", deck("Mine", "a", "1", "b", "2"));
-        var mine = created("learner", deck("Other", "c", "3"));
-        var theirs = created("stranger", deck("Theirs", "d", "4"));
         String item = item(deck, 0);
         String other = item(deck, 1);
         var good = answer(item, "EN_VI", "GOOD");
         var bad =
                 List.of(
-                        answer(item(mine, 0), "EN_VI", "GOOD"),
-                        answer(item(theirs, 0), "EN_VI", "GOOD"),
-                        answer(unknownId(), "EN_VI", "GOOD"),
                         answer("not-an-id", "EN_VI", "GOOD"),
                         answer(item, "SIDEWAYS", "GOOD"),
                         answer(item, "EN_VI", "PERFECT"),
                         with(good.deepCopy(), a -> a.put("activity", "GUESSING")),
+                        with(good.deepCopy(), a -> a.remove("answerId")),
+                        with(good.deepCopy(), a -> a.put("answerId", "1")),
                         with(good.deepCopy(), a -> a.remove("itemId")),
                         with(good.deepCopy(), a -> a.remove("direction")),
                         with(good.deepCopy(), a -> a.remove("activity")),
@@ -292,10 +324,7 @@ class ReviewTest extends DeckApiTestBase {
                         with(typed(item), a -> a.put("typedAnswer", "nul\u0000")),
                         with(typed(item), a -> a.put("confusedItemId", other)),
                         with(chosen(item, other), a -> a.put("rating", "GOOD")),
-                        chosen(item, item),
-                        chosen(item, item(mine, 0)),
-                        chosen(item, item(theirs, 0)),
-                        chosen(item, unknownId()));
+                        chosen(item, item));
         for (var answer : bad) {
             var reply = review("learner", deck, good, answer);
             assertThat(reply.status()).as(answer.toString()).isEqualTo(400);
@@ -303,11 +332,45 @@ class ReviewTest extends DeckApiTestBase {
         }
         assertThat(review("learner", deck).status()).isEqualTo(400);
         assertThat(review("learner", deck, good, null).status()).isEqualTo(400);
-        var many = Collections.nCopies(101, good).toArray(JsonNode[]::new);
+        var many =
+                Stream.generate(() -> answer(item, "EN_VI", "GOOD"))
+                        .limit(101)
+                        .toArray(JsonNode[]::new);
         assertThat(review("learner", deck, many).status()).isEqualTo(400);
         assertThat(rows("review_log")).isZero();
         assertThat(opened("learner", id(deck))).isEqualTo(deck);
         reviewed(deck, Arrays.copyOf(many, 100));
+    }
+
+    /** A card may be deleted on another device while its answers wait to be sent. */
+    @Test
+    void namesTheCardsThatAreGone() {
+        var deck = created("learner", deck("Mine", "a", "1", "b", "2", "c", "3"));
+        var other = created("learner", deck("Other", "d", "4"));
+        var theirs = created("stranger", deck("Theirs", "e", "5"));
+        String gone = item(deck, 1);
+        String mistaken = item(deck, 2);
+        for (String item : List.of(gone, mistaken))
+            call("DELETE", "learner", DECKS + "/" + id(deck) + "/items/" + item, null);
+        var before = opened("learner", id(deck));
+
+        var reply =
+                review(
+                        "learner",
+                        deck,
+                        answer(item(deck, 0), "EN_VI", "GOOD"),
+                        answer(gone, "EN_VI", "GOOD"),
+                        answer(gone, "VI_EN", "GOOD"),
+                        chosen(item(deck, 0), mistaken),
+                        answer(item(other, 0), "EN_VI", "GOOD"),
+                        answer(item(theirs, 0), "EN_VI", "GOOD"));
+
+        assertThat(reply.status()).isEqualTo(409);
+        assertThat(reply.error()).isEqualTo("CARDS_GONE");
+        assertThat(reply.body().at("/error/details/itemIds").valueStream().map(JsonNode::asString))
+                .containsExactlyInAnyOrder(gone, mistaken, item(other, 0), item(theirs, 0));
+        assertThat(rows("review_log")).isZero();
+        assertThat(opened("learner", id(deck))).isEqualTo(before);
     }
 
     private static ObjectNode typed(String item) {

@@ -39,6 +39,9 @@ public class ReviewLog {
     @JoinColumn(name = "review_state_id")
     private ReviewState reviewState;
 
+    /** Made by the client, so an answer that is sent again counts once. */
+    private UUID answerId;
+
     @Enumerated(EnumType.STRING)
     private ReviewActivity activity;
 

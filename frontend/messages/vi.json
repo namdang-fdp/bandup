@@ -188,6 +188,7 @@
         "GRADING_UNAVAILABLE": "Tính năng chấm bài đang tạm tắt. Bạn không bị trừ lượt.",
         "TOO_MANY_DECKS": "Bạn đã có 100 bộ thẻ. Xoá bớt một bộ rồi thử lại.",
         "DECK_FULL": "Một bộ có tối đa 500 thẻ. Hãy tạo thêm bộ mới.",
+        "CARDS_GONE": "Vài thẻ vừa bị xoá khỏi bộ này.",
         "TEST_INVALID": "Đề chưa đúng cấu trúc kỳ thi nên chưa thể xuất bản.",
         "STORAGE_UNAVAILABLE": "Kho lưu trữ tệp đang gián đoạn. Vui lòng thử lại sau.",
         "INTERNAL_ERROR": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",

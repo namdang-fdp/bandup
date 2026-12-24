@@ -40,6 +40,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -143,6 +144,8 @@ public class DeckServiceImpl implements DeckService {
     public List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request) {
         locked(actorId, deckId);
         limiter.check(WRITE_LIMIT, actorId);
+        if (!request.reviews().stream().allMatch(DeckServiceImpl::makesSense))
+            throw new ApiException(CommonError.INVALID_REQUEST, null);
         var answered =
                 request.reviews().stream()
                         .map(ReviewItemsRequest.Review::itemId)
@@ -151,19 +154,33 @@ public class DeckServiceImpl implements DeckService {
         for (var review : request.reviews())
             if (review.confusedItemId() != null) wanted.add(review.confusedItemId());
         var found = items.findByDeckIdAndIdInOrderById(deckId, wanted);
-        if (found.size() != wanted.size()
-                || !request.reviews().stream().allMatch(DeckServiceImpl::makesSense))
-            throw new ApiException(CommonError.INVALID_REQUEST, null);
+        if (found.size() != wanted.size()) {
+            found.forEach(item -> wanted.remove(item.getId()));
+            throw new ApiException(VocabularyError.CARDS_GONE, Map.of("itemIds", wanted));
+        }
 
+        // The deck is locked, so no other request can be counting the same answers now.
+        var counted =
+                logs
+                        .findByReviewStateInAndAnswerIdIn(
+                                found.stream().flatMap(item -> item.getStates().stream()).toList(),
+                                request.reviews().stream()
+                                        .map(ReviewItemsRequest.Review::answerId)
+                                        .toList())
+                        .stream()
+                        .map(log -> new Answer(log.getReviewState().getId(), log.getAnswerId()))
+                        .collect(Collectors.toSet());
         var byId = found.stream().collect(Collectors.toMap(VocabItem::getId, Function.identity()));
         var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         for (var review : request.reviews()) {
             var item = byId.get(review.itemId());
             var state = item.state(review.direction());
+            if (!counted.add(new Answer(state.getId(), review.answerId()))) continue;
             var answeredAt = answeredAt(review, item, now);
             state.moveTo(ReviewPolicy.next(state.getState(), review.rating()), answeredAt);
             var log = new ReviewLog();
             log.setReviewState(state);
+            log.setAnswerId(review.answerId());
             log.setActivity(review.activity());
             log.setRating(review.rating());
             log.setTypedAnswer(review.typedAnswer());
@@ -177,6 +194,9 @@ public class DeckServiceImpl implements DeckService {
                 .map(mapper::toResponse)
                 .toList();
     }
+
+    /** An answer that was counted, in one direction of one card. */
+    private record Answer(UUID stateId, UUID answerId) {}
 
     /** The details fit the way the answer was given, so the history can be trusted later. */
     private static boolean makesSense(ReviewItemsRequest.Review review) {

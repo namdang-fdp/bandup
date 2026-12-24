@@ -3285,7 +3285,7 @@
     },
     "/api/v1/decks/{deckId}/reviews" : {
       "post" : {
-        "description" : "Up to 100 answers in the order they were given. Records all of them or none; send them in batches. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Up to 100 answers in the order they were given. Records all of them or none; send them in batches. An answerId that was already recorded is skipped, so a batch without a reply can be sent again. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "review",
         "parameters" : [ {
           "in" : "path",
@@ -3325,7 +3325,7 @@
                 }
               }
             },
-            "description" : "Invalid body, or a card outside this deck; nothing was recorded"
+            "description" : "Invalid body; nothing was recorded"
           },
           "401" : {
             "content" : {
@@ -3356,6 +3356,16 @@
               }
             },
             "description" : "Unknown deck, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListVocabItemResponse"
+                }
+              }
+            },
+            "description" : "CARDS_GONE; details.itemIds are the cards that are not in this deck. Nothing was recorded"
           },
           "429" : {
             "content" : {
@@ -6539,6 +6549,11 @@
             "type" : "string",
             "enum" : [ "FLASHCARD", "CHOICE", "TYPING" ]
           },
+          "answerId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Made by the client, new for every answer. Sending an answer again with the same id does not count it again"
+          },
           "answeredAt" : {
             "type" : "string",
             "format" : "date-time",
@@ -6576,7 +6591,7 @@
             "pattern" : "[^\\x00\\p{Cs}]*"
           }
         },
-        "required" : [ "activity", "direction", "itemId", "rating" ]
+        "required" : [ "activity", "answerId", "direction", "itemId", "rating" ]
       },
       "SaveAnswersRequest" : {
         "type" : "object",
