@@ -52,14 +52,11 @@ function buildClouds() {
     });
 }
 
-function Clouds({ materials }: { materials: TownState['materials'] }) {
+function Clouds({ town }: { town: TownState }) {
     const group = useRef<Group>(null);
     const [clouds] = useState(buildClouds);
-    const [still] = useState(
-        () => matchMedia('(prefers-reduced-motion: reduce)').matches,
-    );
     useFrame(({ clock }) => {
-        if (still) return;
+        if (town.calm) return;
         group.current?.children.forEach((cloud, i) => {
             const drift = Math.sin(clock.elapsedTime * 0.06 + i * 2) * 1.6;
             cloud.position.x = clouds[i].x + drift;
@@ -71,7 +68,7 @@ function Clouds({ materials }: { materials: TownState['materials'] }) {
                 <mesh
                     key={geometry.id}
                     geometry={geometry}
-                    material={materials.toon}
+                    material={town.materials.toon}
                     position={[x, y, z]}
                     scale={scale}
                 />
@@ -102,7 +99,7 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
         if (!ambient.current || !sun.current) return;
         if (left.current <= 0 && !arrived) return;
         here.current = place;
-        left.current -= dt;
+        left.current -= town.calm ? FADE : dt;
         const to = MOODS[mood];
         // Where you arrive, the light is simply there. The last step lands exactly.
         const k = arrived || left.current <= 0 ? 1 : 1 - Math.exp(-3 * dt);
@@ -172,7 +169,7 @@ export function Sky({ mood, town }: { mood: Mood; town: TownState }) {
                         />
                     </bufferGeometry>
                 </points>
-                <Clouds materials={town.materials} />
+                <Clouds town={town} />
             </group>
         </>
     );

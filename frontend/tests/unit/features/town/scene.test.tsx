@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { NextIntlClientProvider } from 'next-intl';
-import { act, type ReactNode } from 'react';
+import { act, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
     Color,
@@ -8,6 +8,7 @@ import {
     Raycaster,
     Texture,
     Vector2,
+    Vector3,
     type AmbientLight,
     type DirectionalLight,
     type Object3D,
@@ -82,7 +83,10 @@ describe('a door', () => {
     let button: HTMLButtonElement;
 
     function Door() {
-        const { leaving, go } = useDoor({ enter } as unknown as TownState);
+        const { leaving, go } = useDoor({
+            enter,
+            calm,
+        } as unknown as TownState);
         return <button onClick={() => go('cafe')}>{String(leaving)}</button>;
     }
     beforeEach(() => {
@@ -127,6 +131,7 @@ describe('a door', () => {
 
     it('opens at once with reduced motion', () => {
         calm = true;
+        act(() => root.render(<Door />));
         press();
         expect(enter).toHaveBeenCalledOnce();
         expect(button.textContent).toBe('false');
@@ -135,7 +140,7 @@ describe('a door', () => {
     });
 });
 
-const newTown = () => createTown({ alley, cafe });
+const newTown = () => createTown({ alley, cafe }, calm);
 const only = <T extends Object3D>(scene: Scene, type: string) =>
     scene.getObjectsByProperty('type', type)[0] as T;
 
@@ -255,6 +260,88 @@ describe('the cat', () => {
         show.frame();
         expect(hear).toHaveBeenLastCalledWith('cat', SILENT);
         await show.close();
+    });
+});
+
+describe('less motion', () => {
+    /** Beside Maggie and the cat at noon. Tells whether anything moves in the second second. */
+    async function moves() {
+        const town = newTown();
+        const show = await stage(
+            <>
+                <Player town={town} onOffer={() => {}} onDoor={() => {}} />
+                <Sky mood="noon" town={town} />
+                <Maggie town={town} />
+                <Cat town={town} mood="noon" />
+            </>,
+        );
+        Object.assign(town.player, { x: 0.6, z: -16 });
+        const places = () => {
+            for (let i = 0; i < 60; i++) show.frame();
+            const list: number[][] = [];
+            show.scene.updateMatrixWorld();
+            show.scene.traverse((thing) =>
+                list.push(thing.matrixWorld.toArray()),
+            );
+            return list;
+        };
+        const first = places();
+        const second = places();
+        await show.close();
+        expect(first.length).toBeGreaterThan(30);
+        return first.filter((matrix, i) =>
+            matrix.some((value, j) => value !== second[i][j]),
+        ).length;
+    }
+
+    it('holds everything still when motion is reduced', async () => {
+        expect(await moves()).toBeGreaterThan(10);
+        calm = true;
+        expect(await moves()).toBe(0);
+    });
+
+    it('changes the sky at once when motion is reduced', async () => {
+        const skyAfterOneFrame = async () => {
+            const town = newTown();
+            let change!: (mood: Mood) => void;
+            function Day() {
+                const [mood, setMood] = useState<Mood>('noon');
+                change = setMood;
+                return <Sky mood={mood} town={town} />;
+            }
+            const show = await stage(<Day />);
+            for (let i = 0; i < 5; i++) show.frame(1);
+            await act(async () => change('dusk'));
+            show.frame();
+            const sun = only<DirectionalLight>(show.scene, 'DirectionalLight');
+            const way = sun.position.clone().sub(sun.target.position);
+            const sky = (show.scene.background as Color).getHexString();
+            await show.close();
+            const off = way.angleTo(new Vector3(...MOODS.dusk.sunAt));
+            return { sky, off };
+        };
+        const dusk = new Color(MOODS.dusk.sky).getHexString();
+        const slow = await skyAfterOneFrame();
+        expect(slow.sky).not.toBe(dusk);
+        expect(slow.off).toBeGreaterThan(0.1);
+        calm = true;
+        const { sky, off } = await skyAfterOneFrame();
+        expect(sky).toBe(dusk);
+        expect(off).toBeCloseTo(0);
+    });
+
+    it('is asked of the computer when the page opens', async () => {
+        calm = true;
+        const root = createRoot(document.createElement('div'));
+        await act(async () =>
+            root.render(
+                <NextIntlClientProvider locale="vi" messages={messages}>
+                    <Page />
+                </NextIntlClientProvider>,
+            ),
+        );
+        expect(page.calm).toBe(true);
+        act(() => root.unmount());
     });
 });
 

@@ -21,7 +21,7 @@ export function useDoor(town: TownState) {
     const go = useCallback(
         (to: PlaceName) => {
             if (timer.current) return;
-            if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            if (town.calm) {
                 town.enter(to);
                 return;
             }

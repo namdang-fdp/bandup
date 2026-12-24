@@ -36,7 +36,12 @@ function Ink({ town, share, onShare }: InkProps) {
 }
 
 export function Scene() {
-    const [town] = useState(() => createTown({ alley, cafe }));
+    const [town] = useState(() =>
+        createTown(
+            { alley, cafe },
+            matchMedia('(prefers-reduced-motion: reduce)').matches,
+        ),
+    );
     const [mood, setMood] = useMood();
     const [muted, setMuted] = useState(false);
     const [share, setShare] = useState(1);

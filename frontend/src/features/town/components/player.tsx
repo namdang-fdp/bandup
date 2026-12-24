@@ -64,6 +64,8 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
         const { x, z, y, air, face, stride, pace, seat } = me;
 
         const time = clock.elapsedTime;
+        /** How much of standing around there is to see. */
+        const idle = town.calm ? 0 : 1 - pace;
         const swing = Math.sin(stride) * pace * (input.run ? 0.95 : 0.62);
         root.current.position.set(x, y + air, z);
         root.current.rotation.y = face;
@@ -71,7 +73,7 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
             rig.current.children;
         rig.current.position.y = Math.abs(Math.cos(stride)) * 0.045 * pace;
         rig.current.rotation.x = pace * (input.run ? 0.16 : 0.05);
-        rig.current.scale.y = 1 + Math.sin(time * 2.2) * 0.012 * (1 - pace);
+        rig.current.scale.y = 1 + Math.sin(time * 2.2) * 0.012 * idle;
         const limbs = seat
             ? [-1.35, -1.35, -0.75, -0.75]
             : air
@@ -83,7 +85,7 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
         rightArm.rotation.set(limbs[3], 0, 0.16 + air);
         head.rotation.set(
             0,
-            Math.sin(time * 0.5) * 0.25 * (1 - pace),
+            Math.sin(time * 0.5) * 0.25 * idle,
             Math.sin(stride) * 0.04 * pace,
         );
         shadow.current.visible = !seat;
