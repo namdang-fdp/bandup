@@ -33,13 +33,9 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 `bandup-ai` runs the real providers and has no public route. Only containers on the shared network reach it, and `/internal/*` needs `AI_SERVICE_KEY`.
 
-**Switch it on.** The two `profiles: [ai]` lines keep it off. Before removing them in a pull request:
+**Before its first start on a new server,** create the schema once as the database administrator: `CREATE SCHEMA ai_cost AUTHORIZATION bandup_app; REVOKE ALL ON SCHEMA ai_cost FROM public;`
 
-1. Create the schema once, as the database administrator: `CREATE SCHEMA ai_cost AUTHORIZATION bandup_app; REVOKE ALL ON SCHEMA ai_cost FROM public;`
-2. Merge a release pull request that pins a real `bandup-ai` digest.
-3. Set the GHCR package `bandup-ai` to public.
-
-**Switch it off.** Set `scale: 0` on `bandup-ai`. Putting the profile back leaves the container running.
+**Switch it off.** Set `scale: 0` on `bandup-ai`. Hiding it behind a Compose profile leaves the container running.
 
 **After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
 
