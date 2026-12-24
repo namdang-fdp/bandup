@@ -54,8 +54,8 @@ Create a folder when it gets its first file.
   feature's internals.
 - TanStack Query owns server data, React Hook Form and Zod own forms, Zustand
   holds only client state. Do not copy server data into a store.
-- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,eye,eye-off,history,layers,mail-check,shield-check,square-pen,user,users}.tsx`
-  are the animated versions from [lucide-animated](https://lucide-animated.com).
+- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,ear,eye,eye-off,history,layers,mail-check,shield-check,square-pen,user,users}.tsx`
+  are the animated versions from [lucide-animated](https://lucide-animated.com). It has no `ear`; ours has the same interface.
 - Colours, fonts and shadows are tokens in `src/app/globals.css`, with the values of
   [design/system](../design/README.md). Use the shadcn components and those tokens
   instead of new CSS files.
@@ -195,6 +195,18 @@ the review have no sidebar, so they live outside `(menu)`.
 - A scaled score is always shown as an estimate, and only when a whole skill was taken. Writing is
   kept but not graded.
 - Tests to try it with are in [docs/samples/band-52](../docs/samples/band-52/README.md).
+
+## Dictation
+
+`features/practice/` also has the listening tests to write down (`/dictation`) and a clip, sentence by
+sentence (`/dictation/[testId]/[clipId]`, without the sidebar).
+
+- Spring keeps the last try of every sentence and sends the text of a sentence only once it was tried.
+  Blank text means giving up, so the page never sends it without asking, and does not offer it for a
+  sentence that has a result: it would replace that with zero words.
+- `useClip` asks for a clip once per visit. Every call gives new audio links, and a new link stops what
+  is playing. Checks made since then stay in the page and win over a clip asked for again.
+- What is typed is not kept in the browser: it survives a lost connection, not a reload.
 
 ## Studying words
 

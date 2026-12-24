@@ -66,3 +66,12 @@ BAND-51 · 2026-12-24 · Design không có màn chính sách, trang dựng theo 
 |---|---|
 | Chính sách riêng tư | [1440 px](evidence/band-51/privacy.png), [360 px](evidence/band-51/privacy-phone.png) |
 | Link ở đăng ký | [register.png](evidence/band-51/register.png) |
+
+## Màn hình BAND-77
+
+BAND-77 · 2026-12-24 · Chỗ lệch với design và lý do nằm trong mục "Nghe chép" của [spec BAND-52](../docs/superpowers/specs/2026-12-24-band-52-exam-screens-design.md).
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Danh sách nghe chép | [1440 px](evidence/band-77/list.png), [360 px](evidence/band-77/list-phone.png) |
+| Chép từng câu | [1440 px](evidence/band-77/dictation.png), [360 px, mất mạng](evidence/band-77/offline-phone.png) |
