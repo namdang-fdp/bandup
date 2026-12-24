@@ -138,8 +138,8 @@ http://localhost:3000/alley.
   gives him other words replaces the script and leaves the story alone. A visit is settled by its
   seed, so a test can play the same one again.
 - A place has guests when its map has a `bar`: where they come in, order, wait and pick up. While
-  you are behind the counter or have an answer to pick, the number keys belong to that and
-  not to the sky.
+  Tom is there and you stand behind the counter, and whenever there is an answer to pick, the
+  number keys belong to that and not to the sky.
 - Every sound is synthesised in `engine/noises.ts`; `engine/sound.ts` says when each is
   heard. A piece that makes a sound says so with a `sound` use, so the sound moves with
   it. One on the street goes through `outdoors`, or walls would not muffle it.
