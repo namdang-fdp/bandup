@@ -11,6 +11,7 @@ from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from bandup_ai.api import ApiError
+from bandup_ai.content import DATA_RULE, Untrusted
 from bandup_ai.ledger import Claim, Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase, actual, worst_case
 from bandup_ai.providers import (
@@ -44,7 +45,7 @@ def parse(reply: str) -> Mark:
 
 
 async def grade(steps: Steps, essay: Essay) -> Mark:
-    return await steps.llm("grade", "", essay.text, parse)
+    return await steps.llm("grade", "", {"essay": Untrusted(essay.text)}, parse)
 
 
 def use_case(attempt_timeout: float = 5, deadline: float = 10) -> UseCase[Essay, Mark]:
@@ -54,6 +55,8 @@ def use_case(attempt_timeout: float = 5, deadline: float = 10) -> UseCase[Essay,
 
 
 GOOD = LlmReply("7", 100, 20)
+# 500 tokens of framing, the shared rule and the essay's bytes in at 1, 10 tokens out at 2.
+MOST = Decimal(500 + len(DATA_RULE) + len('{"essay": "SECRET ESSAY"}') + 20) / 1_000_000
 BAD = LlmReply("no idea", 100, 20)
 
 
@@ -161,8 +164,7 @@ async def test_timeout_is_charged_at_the_maximum(ledger: Ledger, engine: AsyncEn
     assert await rows(engine) == [("UNKNOWN", None), ("SUCCEEDED", Decimal("0.00038"))]
     now = datetime.now(UTC)
     totals = await ledger.totals(now - timedelta(days=1), now + timedelta(days=1))
-    # 500 tokens of framing and 12 bytes in at 1, 10 tokens out at 2.
-    assert {row.model: row.unconfirmed_cost for row in totals}["primary"] == Decimal("0.000532")
+    assert {row.model: row.unconfirmed_cost for row in totals}["primary"] == MOST
 
 
 async def test_replay_does_not_call_again(ledger: Ledger) -> None:
@@ -258,7 +260,7 @@ async def test_ledger_down_after_the_call(engine: AsyncEngine) -> None:
     assert await rows(engine) == [("STARTED", None)]
     now = datetime.now(UTC)
     [total] = await ledger.totals(now - timedelta(days=1), now + timedelta(days=1))
-    assert total.cost == Decimal("0.000532")
+    assert total.cost == MOST
 
 
 async def test_expired_result(ledger: Ledger) -> None:
@@ -373,7 +375,7 @@ async def test_a_number_postgres_cannot_store_is_invalid(
     ledger: Ledger, engine: AsyncEngine
 ) -> None:
     async def measure(steps: Steps, essay: Essay) -> Ratio:
-        return await steps.llm("grade", "", "x", lambda reply: Ratio(value=float(reply)))
+        return await steps.llm("grade", "", {}, lambda reply: Ratio(value=float(reply)))
 
     runner, _ = await build(ledger, {"primary": [LlmReply("nan", 1, 1)], "fallback": [GOOD]})
     case = UseCase("ratio", 5, {"grade": Route(dict.fromkeys(TARGETS, 5), 10)}, measure)
@@ -385,7 +387,7 @@ async def test_a_number_postgres_cannot_store_is_invalid(
 async def test_output_of_the_wrong_shape_falls_back(ledger: Ledger, engine: AsyncEngine) -> None:
     async def pick(steps: Steps, essay: Essay) -> Mark:
         return await steps.llm(
-            "grade", "", "x", lambda reply: Mark(score_total=json.loads(reply)["score"])
+            "grade", "", {}, lambda reply: Mark(score_total=json.loads(reply)["score"])
         )
 
     runner, _ = await build(
@@ -435,7 +437,7 @@ async def test_the_lease_outlives_the_deadline(ledger: Ledger, engine: AsyncEngi
             )
         assert left is not None
         assert left > 7 + 25
-        return await steps.llm("grade", "", "x", parse)
+        return await steps.llm("grade", "", {}, parse)
 
     runner, _ = await build(ledger, {"primary": [GOOD]})
     await run(
