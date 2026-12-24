@@ -140,6 +140,9 @@ services:
       STORAGE_PUBLIC_URL: http://media.localhost:${PROXY_PORT:-3000}
       STORAGE_ACCESS_KEY: bandup
       STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+      PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
     depends_on:
       provision:
         condition: service_completed_successfully

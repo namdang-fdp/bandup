@@ -131,6 +131,14 @@ class ConstraintsTest {
     }
 
     @Test
+    void plansWithoutAPriceCanNeverBeOnSale() {
+        assertThat(run(plan("p_gift", "LIFETIME", 0))).isEqualTo(CHECK);
+        for (String code : new String[] {"FREE", "PRO_LIFETIME"})
+            assertThat(run("UPDATE billing.plan SET is_active = true WHERE code = '" + code + "'"))
+                    .isEqualTo(CHECK);
+    }
+
+    @Test
     void crossColumnCheckRejectsASubscriptionThatEndsBeforeItStarts() {
         assertThat(run(subscription(U1, "EXPIRED", "'2026-02-01'", "'2026-01-01'")))
                 .isEqualTo(CHECK);

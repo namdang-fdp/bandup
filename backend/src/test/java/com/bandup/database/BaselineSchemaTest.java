@@ -24,7 +24,7 @@ class BaselineSchemaTest {
                     "identity",
                     6,
                     "billing",
-                    6,
+                    9,
                     "content",
                     15,
                     "practice",
@@ -51,7 +51,7 @@ class BaselineSchemaTest {
     }
 
     @Test
-    void cleanDatabaseHasExactly64BusinessTablesSplitBySchema() {
+    void cleanDatabaseHasExactly67BusinessTablesSplitBySchema() {
         var perSchema =
                 jdbc
                         .queryForList(
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(64);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(67);
     }
 
     @Test
@@ -106,7 +106,9 @@ class BaselineSchemaTest {
                     .as(module)
                     .isEqualTo(
                             switch (module) {
-                                case "identity", "content", "practice" -> List.of("1", "2", "3");
+                                case "identity" -> List.of("1", "2", "3", "4");
+                                case "content", "practice" -> List.of("1", "2", "3");
+                                case "billing" -> List.of("1", "2");
                                 default -> List.of("1");
                             });
         }
@@ -123,7 +125,7 @@ class BaselineSchemaTest {
                                         + " GROUP BY r.code ORDER BY r.code",
                                 String.class))
                 .containsExactly(
-                        "ADMIN:content:publish,content:review,user:manage",
+                        "ADMIN:billing:manage,content:publish,content:review,user:manage",
                         "CONTENT_REVIEWER:content:publish,content:review",
                         "USER:content:write");
     }

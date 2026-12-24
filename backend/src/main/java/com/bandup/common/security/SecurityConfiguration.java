@@ -24,6 +24,8 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import tools.jackson.databind.ObjectMapper;
 
@@ -35,6 +37,14 @@ import java.io.IOException;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SecurityConfiguration {
+    /**
+     * Called by payOS without session, Origin or CSRF token; the signature in the body proves the
+     * sender. Exactly this method and path, nothing below it.
+     */
+    static final RequestMatcher PAYMENT_WEBHOOK =
+            PathPatternRequestMatcher.withDefaults()
+                    .matcher(HttpMethod.POST, ApiConfiguration.V1 + "/billing/payos/webhook");
+
     ObjectMapper mapper;
 
     @Bean
@@ -47,7 +57,7 @@ public class SecurityConfiguration {
             throws Exception {
         return errors(http)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.spa())
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(PAYMENT_WEBHOOK))
                 .addFilterBefore(
                         new SessionFilter(
                                 authenticator,
@@ -59,6 +69,8 @@ public class SecurityConfiguration {
                         AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.GET, "/actuator/health")
+                                .permitAll()
+                                .requestMatchers(PAYMENT_WEBHOOK)
                                 .permitAll()
                                 // @PreAuthorize on each route decides the rest.
                                 .requestMatchers(ApiConfiguration.V1 + "/**")

@@ -1,0 +1,19 @@
+meta {
+  name: payOS webhook
+  type: http
+  seq: 57
+}
+
+post {
+  url: http://localhost:3000/api/v1/billing/payos/webhook
+  body: json
+  auth: none
+}
+
+body:json {
+  {"code":"00","desc":"success","success":true,"data":{"orderCode":123,"amount":3000,"description":"BANDUP","reference":"TF1","currency":"VND","paymentLinkId":"link","code":"00","desc":"success"},"signature":"{{signature}}"}
+}
+
+docs {
+  Only payOS calls this, without a session. Answers 400 unless signature is the HMAC of data made with the checksum key.
+}

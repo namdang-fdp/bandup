@@ -123,6 +123,7 @@ class ArchitectureRulesTest {
                                 "software.amazon.awssdk.services.s3.",
                                 "com.amazonaws.services.s3.",
                                 "io.minio.",
+                                "vn.payos.",
                                 "com.resend.",
                                 "com.sendgrid.",
                                 "software.amazon.awssdk.services.ses",

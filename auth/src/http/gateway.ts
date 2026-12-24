@@ -163,10 +163,13 @@ export function gateway(
     if (path.startsWith("callback/") && res.status >= 300) return failure(400);
     return res;
   }
-  // Only Spring calls this. Proxies never forward /internal, and the key stops anyone else.
-  async function internalAdmin(req: Request) {
+  // Only Spring calls /internal. Proxies never forward it, and the key stops anyone else.
+  const fromSpring = (req: Request) => {
     const key = req.headers.get("x-auth-service");
-    if (!key || !constantTimeEqual(key, c.serviceKey)) return failure(403);
+    return !!key && constantTimeEqual(key, c.serviceKey);
+  };
+  async function internalAdmin(req: Request) {
+    if (!fromSpring(req)) return failure(403);
     try {
       const refused = await administer(pool, send, c.secret, await req.json());
       return refused
@@ -178,8 +181,33 @@ export function gateway(
       );
     }
   }
-  return async (req: Request) => {
+  // Billing gives one free AI allowance per Google account, so it only needs to recognise one.
+  async function internalGoogle(req: Request) {
+    if (!fromSpring(req)) return failure(403);
+    const res = await route(
+      new Request(c.origin + "/api/auth/get-session?disableCookieCache=true", {
+        headers: req.headers,
+      }),
+    );
+    if (!res.ok) return failure(503);
+    const session = (await res.json()) as { user: { id: string } } | null;
+    if (!session) return failure(401);
+    try {
+      const { rows } = await pool.query(
+        'select "accountId" from account where "userId"=$1 and "providerId"=\'google\'',
+        [session.user.id],
+      );
+      return Response.json({
+        account: rows[0] ? digest("google:" + rows[0].accountId) : null,
+      });
+    } catch {
+      return failure(503);
+    }
+  }
+  const route = async (req: Request): Promise<Response> => {
     const url = new URL(req.url);
+    if (url.pathname === "/internal/google-account" && req.method === "GET")
+      return internalGoogle(req);
     if (url.pathname === "/internal/admin" && req.method === "POST")
       return internalAdmin(req);
     const path = url.pathname.slice("/api/auth/".length);
@@ -228,4 +256,5 @@ export function gateway(
       },
     );
   };
+  return route;
 }

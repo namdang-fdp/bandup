@@ -271,6 +271,27 @@ try {
   assert.equal(await adminState(phone), "NONE 403");
   console.log("Passed: UI locale across devices, learner kept out of admin");
 
+  const claim = () => write("POST", "/api/v1/billing/free-ai", {}, phone);
+  const noGoogle = await claim();
+  assert.equal(noGoogle.status, 409, "free AI needs Google");
+  assert.equal(
+    ((await noGoogle.json()) as { error: { code: string } }).error.code,
+    "GOOGLE_REQUIRED",
+  );
+  await db.query(
+    `insert into auth.account (id, "accountId", "providerId", "userId", "createdAt", "updatedAt")
+     select $1, $1, 'google', id, now(), now() from auth."user" where email=$2`,
+    [randomUUID(), learner],
+  );
+  assert.equal((await claim()).status, 200, "free AI with Google");
+  const payos = await fetch(origin + "/api/v1/billing/payos/webhook", {
+    method: "POST",
+    body: "{}",
+    headers: { "Content-Type": "application/json" },
+  });
+  assert.equal(payos.status, 400, "webhook needs a signature, not a login");
+  console.log("Passed: free AI needs a Google account, webhook needs no login");
+
   await signUp(adminEmail);
   const owner = await signIn(adminEmail);
   assert.equal(await adminState(owner), "MFA_REQUIRED 403");

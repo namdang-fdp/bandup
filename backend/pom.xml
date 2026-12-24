@@ -145,6 +145,18 @@
 			<version>5.5.1</version>
 		</dependency>
 		<dependency>
+			<groupId>vn.payos</groupId>
+			<artifactId>payos-java</artifactId>
+			<version>2.0.2</version>
+			<exclusions>
+				<!-- okhttp 4 would put the same classes on the classpath as okhttp-jvm above. -->
+				<exclusion>
+					<groupId>com.squareup.okhttp3</groupId>
+					<artifactId>okhttp</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-testcontainers</artifactId>
 			<scope>test</scope>

@@ -101,6 +101,25 @@ public class BetterAuthAdapter {
                 });
     }
 
+    /** A hash of the Google account linked to the session's user, or null. */
+    public String googleAccount(String session) {
+        String key = properties.serviceKey();
+        if (key.isBlank()) throw new IllegalStateException();
+        return betterAuthClient
+                .get()
+                .uri("/internal/google-account")
+                .header("X-Auth-Service", key)
+                .header(HttpHeaders.COOKIE, cookieName() + "=" + session)
+                .exchange((req, res) -> {
+                    if (res.getStatusCode().value() != 200) throw new IllegalStateException();
+                    var account = mapper.readTree(res.getBody()).path("account");
+                    if (account.isNull()) return null;
+                    if (!account.asString("").matches("[0-9a-f]{64}"))
+                        throw new IllegalStateException();
+                    return account.asString();
+                });
+    }
+
     /** Throws when the answer is missing or unknown; the action may have happened then. */
     public AdminOutcome administer(AdminCommand command) {
         String key = properties.serviceKey();

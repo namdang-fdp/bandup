@@ -21,7 +21,7 @@ Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service r
 
 1. **Đăng nhập** — Better Auth đặt cookie. BAND-13 xác minh từng request, tạo app_user tối thiểu trong identity, kiểm trạng thái và trả GET /api/v1/auth/me. BAND-19 bổ sung hồ sơ, role và permission. Next đồng bộ ngôn ngữ hồ sơ. [ADR-002](../adr/002-session.md) và [ADR-007](../adr/007-locale.md).
 2. **Làm bài** — Practice lấy đề bất biến từ ContentApi, ghi bài và đáp án trong schema riêng. Khi nộp, kiểm chủ bài và trạng thái, lấy khoá chấm nội bộ rồi ghi kết quả và phát event. Analytics nhận lô hành vi riêng. Engagement và analytics cập nhật sau commit, không giữ người học chờ. [ADR-004](../adr/004-exams.md) và [ADR-008](../adr/008-events.md).
-3. **Chấm bất đồng bộ** — Practice kiểm quyền và giữ lượt ở billing bằng khoá yêu cầu trước khi ghi việc chờ. Nếu ghi thất bại, giải phóng lượt bằng thao tác bù có thể lặp và đối soát lượt treo. Listener tạo job gọi AI ngoài transaction. AI ghi chi phí từng lần thử. Practice lưu kết quả, phát event để billing chốt hoặc hoàn lượt theo chính sách. [ADR-003](../adr/003-jobs.md) và [ADR-005](../adr/005-ai.md).
+3. **Chấm bất đồng bộ** — Practice kiểm quyền và giữ lượt ở billing bằng khoá yêu cầu trước khi ghi việc chờ. Nếu ghi thất bại, giải phóng lượt bằng thao tác bù có thể lặp và đối soát lượt treo. Listener tạo job gọi AI ngoài transaction. AI ghi chi phí từng lần thử. Practice lưu kết quả, phát event trong cùng transaction. Listener của practice nghe event đó và gọi billing chốt hoặc trả lượt, vì billing ở tầng dưới, không biết practice. [ADR-003](../adr/003-jobs.md) và [ADR-005](../adr/005-ai.md).
 4. **Nói live** — Spring cấp vé theo phòng. AI đổi vé, kiểm quyền định kỳ và lưu audio bằng quyền giới hạn. Practice nhận kết quả theo ID phiên qua API nội bộ có chống trùng. [ADR-006](../adr/006-storage.md).
 
 ## Dữ liệu và migration
@@ -29,7 +29,7 @@ Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service r
 Giữ [ranh giới module](modules.md) và [thiết kế 63 bảng](database.md). DDL trong [db/](db/) là đầu vào thiết kế, chưa chạy thẳng trên production.
 
 - Khởi tạo DB sạch. Tạo role và schema trước khi chạy migration. Mỗi module có location Flyway riêng, default schema tương ứng, history riêng và V1 riêng. Chạy đủ chín bộ trước khi Hibernate validate. Lỗi ở bất kỳ schema nào thì dừng khởi động, kiểm tra history từng schema trước khi tiếp tục.
-- Hoàn thiện CHECK, UNIQUE phục vụ idempotency và index FK nội bộ. Không thêm FK xuyên module. Seed dev qua location riêng. Better Auth tự migrate auth, loại auth.sql khỏi Flyway. AI quản lý ai_cost. Tách bảng kỹ thuật của Modulith và JobRunr khỏi 64 bảng và kiểm phiên bản khi nâng thư viện.
+- Hoàn thiện CHECK, UNIQUE phục vụ idempotency và index FK nội bộ. Không thêm FK xuyên module. Seed dev qua location riêng. Better Auth tự migrate auth, loại auth.sql khỏi Flyway. AI quản lý ai_cost. Tách bảng kỹ thuật của Modulith và JobRunr khỏi 67 bảng và kiểm phiên bản khi nâng thư viện.
 - CI chạy từ DB rỗng, chạy lại, kiểm checksum, số bảng và ràng buộc. Sau V1 chỉ thêm migration mới. Thay đổi phá tương thích phải qua bước thêm cột, chuyển dữ liệu và đổi ứng dụng trước khi bỏ cột. Sao lưu và thử restore trước thay đổi không đảo được. Không nhập DB AWS cũ hoặc seed crawl.
 - Đối chiếu [audit backend](../audit/backend.md), [frontend](../audit/frontend.md) và [AI/hạ tầng](../audit/ai-and-infra.md) bằng fixture hợp lệ. Không coi hành vi lộ đáp án, truy cập chéo hoặc HTML chưa lọc là chức năng phải giữ.
 

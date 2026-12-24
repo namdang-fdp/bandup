@@ -1,0 +1,15 @@
+meta {
+  name: Read my order
+  type: http
+  seq: 56
+}
+
+get {
+  url: http://localhost:3000/api/v1/billing/orders/{{orderId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Ask again until status is no longer PENDING.
+}

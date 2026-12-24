@@ -26,7 +26,7 @@ Run ApplicationModules.of(...).verify() and assert discovery of all nine modules
 3. Entities stay internal and out of api, event and DTO signatures.
 4. Only service.impl and job within the same module and slice access its repositories.
 5. Place listeners in event.listener, jobs in job and mappers in mapper.
-6. Route RedisTemplate, RestTemplate/RestClient, S3/MinIO and email SDK access through infrastructure.
+6. Route RedisTemplate, RestTemplate/RestClient, S3/MinIO, payOS and email SDK access through infrastructure.
 7. Enforce suffixes Controller, Service, ServiceImpl, Repository, Mapper, Request, Response, Event, Listener, Job and Policy for their respective roles.
 8. Neither common nor infrastructure imports modules.
 9. Every route has @PreAuthorize, on the method or its controller.
@@ -34,7 +34,7 @@ Run ApplicationModules.of(...).verify() and assert discovery of all nine modules
 ## API and storage
 
 - Configure Spring API versioning centrally for /api/v1. Use camelCase JSON, `{success:true,data,meta?}` or `{success:false,error:{code,message,details?}}`. Map module ErrorCode enums through ApiException and GlobalExceptionHandler. Use appropriate HTTP statuses and stable codes for translation. Never leak stack traces or answer keys.
-- Deny by default. `SecurityConfiguration` asks for a session on all of /api/v1 and denies everything else, so do not list new routes there; only a public route needs its own line. Enforce RBAC with @PreAuthorize and resource ownership. Test anonymous, forbidden and allowed requests. Document module tags, summaries, descriptions, parameters, bodies and errors in springdoc. Commit a Bruno example for every route in `../bruno/<module>/`.
+- Deny by default. `SecurityConfiguration` asks for a session on all of /api/v1 and denies everything else, so do not list new routes there; only a public route needs its own line. The one public write is the payOS webhook: its exact path also skips the Origin and CSRF checks because the body is signed. Enforce RBAC with @PreAuthorize and resource ownership. Test anonymous, forbidden and allowed requests. Document module tags, summaries, descriptions, parameters, bodies and errors in springdoc. Commit a Bruno example for every route in `../bruno/<module>/`.
 - `SessionFilter` limits every /api/v1 request per user, and per client address when there is no session (`bandup.rate-limit` in application.yml). For a costly action declare one more `RateLimit` in the service and call `RateLimiter.check` after the permission checks.
 - The frontend generates its types from [openapi.json](openapi.json). After changing an endpoint or DTO run `sh mvnw test -Dtest=OpenApiSpecTest -Dopenapi.write=true`, then `bun run api:types` in `frontend/`. Mark a response field that can be null with `@Schema(types = {"string", "null"})`.
 - Store files through `ObjectStorage` ([ADR-006](../docs/adr/006-storage.md)). Declare one `UploadPolicy` per purpose in the module. Check access before every `presignRead`, since the adapter cannot. Call `promote` outside a database transaction, then save the returned `media/` key, and `delete` that object if the save fails. Delete replaced files only after commit. Never store or log `tmp/` keys, signed URLs or form fields.

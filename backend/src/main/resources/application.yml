@@ -53,6 +53,16 @@ bandup:
     user:
       per-minute: 600
       per-day: 50000
+  payos: # Without all three keys the app boots, checkout answers 503 and webhooks are rejected.
+    client-id: ${PAYOS_CLIENT_ID:}
+    api-key: ${PAYOS_API_KEY:}
+    checksum-key: ${PAYOS_CHECKSUM_KEY:}
+    base-url: https://api-merchant.payos.vn # payOS has no test environment.
+    app-url: ${APP_URL:http://localhost:3000}
+  billing:
+    free-ai: # Per day for all free users together, so extra accounts cannot raise the bill.
+      writing-per-day: 20
+      speaking-per-day: 3
   admin:
     initial-email: ${INITIAL_ADMIN_EMAIL:} # Receives ADMIN once, at its first verified request.
     mfa-required: ${ADMIN_MFA_REQUIRED:true} # false only works on a local http origin.

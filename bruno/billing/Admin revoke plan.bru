@@ -1,0 +1,20 @@
+meta {
+  name: Admin revoke plan
+  type: http
+  seq: 62
+}
+
+delete {
+  url: http://localhost:3000/api/v1/admin/billing/users/{{userId}}/plan
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs billing:manage. Back to FREE at once.
+}
