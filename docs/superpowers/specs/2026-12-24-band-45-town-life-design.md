@@ -57,7 +57,7 @@ Xuống 75% thì GPU nhẹ đi một nửa. Dừng ở đó, vì 50% phá nét m
 
 **5. Luật tự hạ mức chạy đúng trên các máy giả:** máy mạnh, máy yếu, máy yếu một lúc rồi khoẻ lại, máy bị khoá 30 fps, máy khựng từng khung.
 
-**6. Phép kiểm "đang nhìn thấy mèo" phải viết riêng.** Mượn luật tường của camera thì sót 4–43% góc thật sự thấy mèo, vì mái hiên và ban công chắn camera rộng hơn hình vẽ. Luật mới không sót góc nào trong tầm 15 m, so với hình vẽ thật ở khoảng 330 chỗ đứng, 12 hướng, 3 độ cao.
+**6. Phép kiểm "đang nhìn thấy mèo" phải viết riêng.** Mượn luật tường của camera thì sót 4–43% góc thật sự thấy mèo, vì mái hiên và ban công chắn camera rộng hơn hình vẽ. Luật mới không sót góc nào trong tầm 15 m, so với hình vẽ thật ở khoảng 330 chỗ đứng, 12 hướng, 3 độ cao, ở mức zoom mặc định. Lượt review cuối kéo camera ra xa hơn thì thấy vẫn sót, xem phần Kết quả.
 
 **7. Chưa thử:** nghe bằng tai, máy yếu thật, Firefox, Safari.
 
@@ -137,6 +137,7 @@ stateDiagram-v2
 | Trung bình 2 giây dưới 50 fps | Xuống một mức |
 | Mượt (trên 55 fps) suốt 20 giây | Thử lên một mức. Không giữ nổi thì xuống lại, lần sau chờ lâu gấp đôi |
 | Xuống tới 75% mà không nhanh hơn được 10% | Trả về mức cao nhất: nghẽn không nằm ở độ phân giải, hoặc trình duyệt đang khoá 30 fps để tiết kiệm pin. Chờ rồi mới thử lại |
+| Đã giảm mà không lúc nào mượt suốt một phút | Vẽ lại đầy đủ và đo lại từ đầu, lần sau chờ lâu gấp đôi |
 | Khựng một khung, vừa mở trang, vừa quay lại tab | Không tính |
 | Màn hình nét cao | Đang vẽ 150% thì ba mức là 150%, 120%, 90% |
 
@@ -210,7 +211,7 @@ Ngày 2026-12-24. **Owner chưa nghe và chưa duyệt vòng nào.** Mọi số 
 | Trong quán | 4,1 / 4,1 / 4,1 | 4,1 / 4,1 / 4,4 | 4,0 / 4,0 / 4,1 | 4,1 / 4,0 / 4,3 |
 
 - **60 fps ở mọi lượt.** Thêm người, mèo và tiếng không làm chậm hơn `main`.
-- **Giả card yếu, vẽ gấp 8:** trong 3 giây hình xuống còn 60%, chạy 53–60 fps ở bốn điểm. Hết nặng thì nét lại sau 34 giây. Vẽ gấp 3 thì máy này đứng quanh mốc 50 fps: có lượt giữ nguyên ở 54 fps, có lượt xuống 80% rồi đạt 60.
+- **Giả card yếu, vẽ gấp 8:** trong 3 giây hình xuống còn 60%, chạy 53–60 fps ở bốn điểm. Hết nặng thì nét lại sau 34–39 giây. Vẽ gấp 3 thì máy này đứng quanh mốc 50 fps: có lượt giữ nguyên ở 54 fps, có lượt xuống 80% rồi đạt 60.
 - **Giả CPU chậm 6 và 20 lần:** vẫn 60 fps, hình giữ nguyên độ nét. Nhánh "giảm điểm ảnh không giúp gì" vì thế chỉ được kiểm bằng test.
 - **Số tam giác:** 149.822 gồm cả Maggie và mèo, trên trần 150.000.
 - **Giảm chuyển động:** hai ảnh cách nhau 1,5 giây giống hệt nhau. Trời đổi ngay.
@@ -225,6 +226,8 @@ Khác với thiết kế ở trên:
 |---|---|---|
 | Mèo xa quá 15 m thì coi như không thấy | Chỉ áp dụng ngoài trời | Từ cửa sổ quán nhìn ra tấm bạt là hơn 16 m |
 | Mức tiếng của mèo là 1 | 2 | Đứng cách 1 m, tiếng gừ chìm dưới tiếng gió |
+| Khi xét có thấy mèo không, nhà thu vào 15 cm mỗi phía, nhìn vào giữa và hai đầu con mèo | Thu vào 30 cm, nhìn thêm vào lưng | Thấy tai và lưng mèo qua đầu tường mà luật bảo không, hầu hết khi kéo camera ra xa hơn mặc định: 110 trong 2.844 góc thử ngẫu nhiên. Sau khi sửa còn 1 trong 2.551 (nhìn qua nóc mái, camera cách 19 m). Ở mức mặc định trở vào: 0 trong 240 |
+| Mức vẽ khi đủ nét chỉ đo một lần | Đo lại khi lâu không mượt | Năm giây đầu chậm bất thường, sau đó trình duyệt khoá 30 fps, thì hình mờ cả buổi |
 | Maggie nhìn theo trong 6 m | Bắt đầu ở 6 m, thôi ở 8 m | Cùng một mốc với lúc quên bạn, đầu không giật ở mép |
 
 **Thấy thêm, không sửa ở đây:** ngọn đồi 3D ở trang chủ không trả hẳn bộ vẽ khi rời trang, chờ trình duyệt tự thu hồi. Có từ trước task này.

@@ -97,7 +97,6 @@ const wallAlongZ = (
     options: { w: z1 - z0, ...look },
 });
 
-/** A row of plants, its flowers on the side away from the wall. */
 const nap = (
     mood: Mood,
     at: Placed['at'],
@@ -105,6 +104,7 @@ const nap = (
     turn = 0,
 ): Placed => ({ piece: 'nap', at, turn, options: { mood, height } });
 
+/** A row of plants, its flowers on the side away from the wall. */
 const pots = (
     x: number,
     z: number,
