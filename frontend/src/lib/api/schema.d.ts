@@ -1379,6 +1379,8 @@ export interface components {
             title: string;
         };
         DeckSummaryResponse: {
+            /** @description The first card's term; null for an empty deck */
+            coverTerm: string | null;
             /** Format: date-time */
             createdAt: string;
             description: string | null;

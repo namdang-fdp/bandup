@@ -12,4 +12,8 @@ public record DeckSummaryResponse(
         Instant createdAt,
         long itemCount,
         @Schema(description = "Cards answered right the last time, in every direction reviewed")
-                long knownCount) {}
+                long knownCount,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The first card's term; null for an empty deck")
+                String coverTerm) {}

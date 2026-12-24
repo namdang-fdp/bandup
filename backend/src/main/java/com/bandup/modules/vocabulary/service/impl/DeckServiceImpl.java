@@ -15,6 +15,7 @@ import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckCount;
+import com.bandup.modules.vocabulary.entity.DeckCover;
 import com.bandup.modules.vocabulary.entity.ReviewLog;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 import com.bandup.modules.vocabulary.enumType.ReviewActivity;
@@ -65,12 +66,16 @@ public class DeckServiceImpl implements DeckService {
         var found =
                 decks.findByOwnerIdAndTitleContainingIgnoreCaseOrderByIdDesc(
                         actorId, request.query(), PageRequest.of(request.page(), request.size()));
+        var ids = found.map(Deck::getId).toList();
         var counts =
-                items.countByDeck(found.map(Deck::getId).toList()).stream()
+                items.countByDeck(ids).stream()
                         .collect(Collectors.toMap(DeckCount::deckId, Function.identity()));
+        var covers =
+                items.findCovers(ids).stream()
+                        .collect(Collectors.toMap(DeckCover::deckId, DeckCover::term));
         return found.map(deck -> {
             var count = counts.getOrDefault(deck.getId(), new DeckCount(deck.getId(), 0, 0));
-            return mapper.toSummary(deck, count.items(), count.known());
+            return mapper.toSummary(deck, count.items(), count.known(), covers.get(deck.getId()));
         });
     }
 

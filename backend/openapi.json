@@ -5858,6 +5858,10 @@
       "DeckSummaryResponse" : {
         "type" : "object",
         "properties" : {
+          "coverTerm" : {
+            "type" : [ "string", "null" ],
+            "description" : "The first card's term; null for an empty deck"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -5882,7 +5886,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "description", "id", "itemCount", "knownCount", "title" ]
+        "required" : [ "coverTerm", "createdAt", "description", "id", "itemCount", "knownCount", "title" ]
       },
       "DictationCheckResponse" : {
         "type" : "object",
