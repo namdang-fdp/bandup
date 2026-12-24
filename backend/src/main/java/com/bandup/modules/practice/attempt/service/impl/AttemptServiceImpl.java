@@ -33,6 +33,7 @@ import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.entity.AnswerMark;
 import com.bandup.modules.practice.scoring.entity.WritingGrade;
+import com.bandup.modules.practice.scoring.enumType.GradingRefusal;
 import com.bandup.modules.practice.scoring.service.GradingService;
 import com.bandup.modules.practice.scoring.service.ScoringService;
 
@@ -231,6 +232,7 @@ public class AttemptServiceImpl implements AttemptService {
                         .map(ScoreResponse::skill)
                         .collect(Collectors.toSet());
         var essays = gradings.latest(attempt);
+        var refusals = gradings.refusals(attempt);
         var ungraded =
                 attempt.getSections().stream()
                         .map(AttemptSection::getSkill)
@@ -239,13 +241,21 @@ public class AttemptServiceImpl implements AttemptService {
                         .toList();
         var sections =
                 attempt.getSections().stream()
-                        .map(section -> toResult(section, keys.get(section.getSectionId()), essays))
+                        .map(section ->
+                                toResult(
+                                        section,
+                                        keys.get(section.getSectionId()),
+                                        essays,
+                                        refusals))
                         .toList();
         return mapper.toResult(attempt, scores, ungraded, sections);
     }
 
     private AttemptResultResponse.Section toResult(
-            AttemptSection section, TestKey.Section key, Map<UUID, GradingResponse> essays) {
+            AttemptSection section,
+            TestKey.Section key,
+            Map<UUID, GradingResponse> essays,
+            Map<UUID, GradingRefusal> refusals) {
         var answers =
                 section.getAnswers().stream()
                         .collect(Collectors.toMap(Answer::getQuestionId, Function.identity()));
@@ -260,7 +270,8 @@ public class AttemptServiceImpl implements AttemptService {
                                                         mapper.toResult(
                                                                 question,
                                                                 answers.get(question.id()),
-                                                                essays.get(question.id())))
+                                                                essays.get(question.id()),
+                                                                refusals.get(question.id())))
                                                 .toList()))
                         .toList();
         return new AttemptResultResponse.Section(

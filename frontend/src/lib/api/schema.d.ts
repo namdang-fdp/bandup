@@ -1289,6 +1289,11 @@ export interface components {
             explanationVi: string | null;
             /** @description Null unless AI was asked to grade this essay */
             grading: components["schemas"]["GradingResponse"] | null;
+            /**
+             * @description Why AI cannot grade this essay. Null when it can, and for other skills
+             * @enum {string|null}
+             */
+            gradingRefusal: "GRADING_UNAVAILABLE" | "GRADING_NOT_SUPPORTED" | "WRITING_EMPTY" | null;
             maxPoints: number;
             points: number | null;
             /** Format: uuid */

@@ -10,6 +10,7 @@ import com.bandup.modules.practice.attempt.entity.AttemptSection;
 import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
+import com.bandup.modules.practice.scoring.enumType.GradingRefusal;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -45,8 +46,9 @@ public interface AttemptMapper {
     @Mapping(target = "points", source = "answer.pointsAwarded")
     @Mapping(target = "maxPoints", source = "key.points")
     @Mapping(target = "grading", source = "grading")
+    @Mapping(target = "gradingRefusal", source = "refusal")
     AttemptResultResponse.Question toResult(
-            TestKey.Question key, Answer answer, GradingResponse grading);
+            TestKey.Question key, Answer answer, GradingResponse grading, GradingRefusal refusal);
 
     default List<String> choices(Answer answer) {
         return answer.getResponse() == null ? List.of() : answer.getResponse().choices();
