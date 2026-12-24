@@ -50,6 +50,9 @@ services:
       STORAGE_PUBLIC_URL: "${STORAGE_PUBLIC_URL:?Required}"
       STORAGE_ACCESS_KEY: "${STORAGE_ACCESS_KEY:?Required}"
       STORAGE_SECRET_KEY: "${STORAGE_SECRET_KEY:?Required}"
+      PAYOS_CLIENT_ID: "${PAYOS_CLIENT_ID:?Required}"
+      PAYOS_API_KEY: "${PAYOS_API_KEY:?Required}"
+      PAYOS_CHECKSUM_KEY: "${PAYOS_CHECKSUM_KEY:?Required}"
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
     networks: [infrastructure]
     # MinIO rejects a Host header with an underscore, so core_minio needs an alias.
