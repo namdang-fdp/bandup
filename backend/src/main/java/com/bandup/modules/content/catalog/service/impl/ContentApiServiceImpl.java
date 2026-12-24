@@ -8,8 +8,10 @@ import com.bandup.modules.content.api.dto.AudioClip;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.content.api.dto.TestPaper;
+import com.bandup.modules.content.api.dto.WritingTask;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.MediaAsset;
+import com.bandup.modules.content.catalog.entity.Question;
 import com.bandup.modules.content.catalog.entity.QuestionGroup;
 import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
@@ -65,6 +67,36 @@ public class ContentApiServiceImpl implements ContentApi {
     @Transactional(readOnly = true)
     public TestKey key(UUID testId) {
         return mapper.toKey(visible(testId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public WritingTask writingTask(UUID testId, UUID questionId) {
+        for (var section : visible(testId).getSections())
+            for (var group : section.getGroups())
+                for (var question : group.getQuestions())
+                    if (question.getId().equals(questionId))
+                        return writingTask(section, group, question);
+        throw new ApiException(CommonError.NOT_FOUND, null);
+    }
+
+    private static WritingTask writingTask(
+            TestSection section, QuestionGroup group, Question question) {
+        var content = group.getContent();
+        String prompt =
+                Stream.of(
+                                section.getInstructions(),
+                                group.getInstructions(),
+                                content == null ? null : content.text(),
+                                question.getPrompt().text())
+                        .filter(text -> text != null && !text.isBlank())
+                        .distinct()
+                        .collect(Collectors.joining("\n\n"));
+        boolean image =
+                Stream.of(section.getMedia(), group.getMedia(), question.getMedia())
+                        .flatMap(List::stream)
+                        .anyMatch(asset -> asset.getKind() == MediaKind.IMAGE);
+        return new WritingTask(group.getQuestionType().name(), prompt, image);
     }
 
     @Override

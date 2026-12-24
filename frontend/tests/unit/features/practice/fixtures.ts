@@ -180,6 +180,7 @@ export const graded = (
     maxPoints: 1,
     explanationVi: null,
     explanationEn: null,
+    grading: null,
     ...changes,
 });
 export const wrong = { choices: ['B'], correct: false, points: 0 };

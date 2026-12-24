@@ -10,8 +10,57 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 class ScoringPolicyTest {
+    private static List<BigDecimal> criteria(String scores) {
+        return Arrays.stream(scores.split(" ")).map(BigDecimal::new).toList();
+    }
+
+    /** Task 1, task 2, then the mean and the score on the scale. */
+    @ParameterizedTest
+    @CsvSource({
+        "VSTEP, 6 6 6 6, 6 6 6 6, 6.00, 6.0",
+        // (5.5 + 2 x 6.5) / 3 = 6.166...
+        "VSTEP, 5.5 5.5 5.5 5.5, 6.5 6.5 6.5 6.5, 6.17, 6.0",
+        // Exactly 6.25: a quarter goes up.
+        "VSTEP, 6 6 6 6, 6 6 6.5 7, 6.25, 6.5",
+        // 6.2499 would show as 6.25, but it is below the quarter.
+        "VSTEP, 6 6 6 6.5, 6 6 6.5 6.5, 6.21, 6.0",
+        "VSTEP, 10 10 10 10, 10 10 10 10, 10.00, 10.0",
+        "IELTS, 5 5 5 5, 6 6 7 7, 6.00, 6.0",
+        "IELTS, 7 7 7 7, 6 6 6 6, 6.33, 6.5",
+        "IELTS, 0 0 0 0, 9 9 9 9, 6.00, 6.0",
+    })
+    void taskTwoCountsTwice(String exam, String one, String two, String mean, String scaled) {
+        var policy = exam.equals("IELTS") ? ielts : vstep;
+        var parts = Map.of("WRITING_TASK_1", criteria(one), "WRITING_TASK_2", criteria(two));
+        assertThat(policy.writing(parts)).isEqualByComparingTo(mean);
+        assertThat(policy.scaledWriting(parts)).isEqualByComparingTo(scaled);
+    }
+
+    @Test
+    void aBlankEssayEarnsZeroAndOneEssayItsOwnMean() {
+        var one = Map.of("WRITING_TASK_2", criteria("6 6.5 7 7"));
+        assertThat(vstep.writing(one)).isEqualByComparingTo("6.63");
+        var half = Map.of("WRITING_TASK_1", criteria("6 6 6 6"), "WRITING_TASK_2", criteria("0"));
+        assertThat(vstep.writing(half)).isEqualByComparingTo("2.00");
+        assertThat(vstep.writing(Map.of("WRITING_TASK_1", List.of()))).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void criteriaFollowTheScaleOfTheExam() {
+        for (String good : new String[] {"0", "0.5", "7.50", "10"})
+            assertThat(vstep.allowsWriting(new BigDecimal(good))).as(good).isTrue();
+        for (String bad : new String[] {"-0.5", "0.25", "10.5"})
+            assertThat(vstep.allowsWriting(new BigDecimal(bad))).as(bad).isFalse();
+        assertThat(ielts.allowsWriting(new BigDecimal("9.0"))).isTrue();
+        assertThat(ielts.allowsWriting(new BigDecimal("6.5"))).isFalse();
+        assertThat(ielts.allowsWriting(BigDecimal.TEN)).isFalse();
+        assertThat(ielts.allowsWriting(null)).isFalse();
+    }
+
     private final ScoringPolicy ielts = new IeltsScoringPolicy();
     private final ScoringPolicy vstep = new VstepScoringPolicy();
 

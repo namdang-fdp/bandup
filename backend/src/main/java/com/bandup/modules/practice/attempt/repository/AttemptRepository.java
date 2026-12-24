@@ -15,7 +15,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Always asks for the owner, so another learner's attempt looks like an unknown id. */
+/** Learners' requests always name the owner, so another's attempt looks like an unknown id. */
 public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     Optional<Attempt> findByIdAndUserId(UUID id, UUID userId);
 
@@ -36,4 +36,8 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);
+
+    /** For jobs, which act for nobody. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Attempt> findLockedById(UUID id);
 }

@@ -12,6 +12,7 @@ import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
 import com.bandup.modules.practice.attempt.service.AttemptService;
+import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 
 import jakarta.validation.Valid;
 
@@ -188,7 +189,7 @@ public class AttemptController {
     @Operation(
             summary = "Submit an attempt",
             description =
-                    "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing stays ungraded. Needs Origin and X-XSRF-TOKEN.")
+                    "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -234,6 +235,41 @@ public class AttemptController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID attemptId) {
         return ApiResponse.ok(attempts.result(actor.id(), attemptId));
+    }
+
+    @PostMapping("/{attemptId}/answers/{questionId}/grading")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(
+            summary = "Ask AI to grade one essay",
+            description =
+                    "Takes one AI_WRITING_GRADING use and answers at once; read the result every few seconds until the status is no longer QUEUED. Asking again returns the same grading, except after FAILED, which gave the use back. At most 10 per minute and 100 per day. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "202",
+                description = "The grading, usually QUEUED"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description =
+                        "FEATURE_LOCKED or FREE_AI_NOT_CLAIMED, or a wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown attempt or question, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description =
+                        "ATTEMPT_NOT_SUBMITTED, WRITING_EMPTY, GRADING_NOT_SUPPORTED, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "GRADING_UNAVAILABLE")
+    })
+    public ApiResponse<GradingResponse> grade(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID attemptId,
+            @PathVariable UUID questionId) {
+        return ApiResponse.ok(attempts.requestGrading(actor.id(), attemptId, questionId));
     }
 
     @PostMapping("/{attemptId}/abandon")

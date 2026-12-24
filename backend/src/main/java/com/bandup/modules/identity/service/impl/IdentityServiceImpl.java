@@ -6,6 +6,7 @@ import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.identity.entity.AppUser;
+import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.entity.Permission;
 import com.bandup.modules.identity.entity.Role;
 import com.bandup.modules.identity.entity.UserRole;
@@ -14,6 +15,7 @@ import com.bandup.modules.identity.enumType.AccountStatus;
 import com.bandup.modules.identity.mapper.AppUserMapper;
 import com.bandup.modules.identity.policy.AdminAccessPolicy;
 import com.bandup.modules.identity.repository.AppUserRepository;
+import com.bandup.modules.identity.repository.LearnerProfileRepository;
 import com.bandup.modules.identity.repository.RoleRepository;
 import com.bandup.modules.identity.repository.UserRoleRepository;
 import com.bandup.modules.identity.service.RoleService;
@@ -42,6 +44,7 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     AppUserRepository users;
     RoleRepository roles;
     UserRoleRepository userRoles;
+    LearnerProfileRepository profiles;
     RoleService roleService;
     AdminAccessPolicy adminPolicy;
     TransactionTemplate transaction;
@@ -73,6 +76,11 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     public Map<UUID, String> displayNames(Collection<UUID> userIds) {
         return users.findAllById(userIds).stream()
                 .collect(Collectors.toMap(AppUser::getId, AppUser::getDisplayName));
+    }
+
+    @Override
+    public String explanationLocale(UUID userId) {
+        return profiles.findById(userId).map(LearnerProfile::getExplanationLocale).orElse("vi");
     }
 
     private Principal principal(AppUser user, BetterAuthAdapter.Result session) {

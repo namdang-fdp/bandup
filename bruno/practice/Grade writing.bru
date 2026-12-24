@@ -1,0 +1,21 @@
+meta {
+  name: Grade writing
+  type: http
+  seq: 51
+}
+
+post {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/answers/{{questionId}}/grading
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session, a submitted attempt of yours and one AI_WRITING_GRADING use. The question is a writing question of the attempt.
+  Read the result until the grading is no longer QUEUED. Asking again returns the same grading; after FAILED it starts a new one.
+}

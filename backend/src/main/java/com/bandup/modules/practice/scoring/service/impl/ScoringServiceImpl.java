@@ -74,6 +74,28 @@ public class ScoringServiceImpl implements ScoringService {
     }
 
     @Override
+    @Transactional
+    public void gradeWritingPart(Attempt attempt, AttemptSection part, List<BigDecimal> criteria) {
+        var policy = ScoringPolicy.of(policies, attempt.getExamCode());
+        var raw = policy.writing(Map.of(part.getPartCode(), criteria));
+        scores.save(score(attempt, part, Skill.WRITING, policy, raw, policy.getWritingMax()));
+    }
+
+    @Override
+    @Transactional
+    public void gradeWriting(
+            Attempt attempt, TestOutline outline, Map<String, List<BigDecimal>> criteria) {
+        var policy = ScoringPolicy.of(policies, attempt.getExamCode());
+        var raw = policy.writing(criteria);
+        var whole = score(attempt, null, Skill.WRITING, policy, raw, policy.getWritingMax());
+        if (complete(outline, Skill.WRITING, criteria.size())) {
+            whole.setScaledScore(policy.scaledWriting(criteria).setScale(2));
+            whole.setScale(policy.getScale());
+        }
+        scores.save(whole);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<ScoreResponse> scores(UUID attemptId) {
         return mapper.toResponses(scores.findByAttemptIdOrderById(attemptId));

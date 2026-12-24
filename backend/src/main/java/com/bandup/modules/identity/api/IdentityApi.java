@@ -7,4 +7,7 @@ import java.util.UUID;
 public interface IdentityApi {
     /** Names by user id. Unknown ids are left out. */
     Map<UUID, String> displayNames(Collection<UUID> userIds);
+
+    /** The language this user wants explanations in: vi, the default, or en. */
+    String explanationLocale(UUID userId);
 }

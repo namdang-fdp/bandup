@@ -32,9 +32,14 @@ class SmokeText(ApiModel):
     text: Annotated[str, Field(min_length=1, max_length=1000)]
 
 
-class SmokeRequest(ApiModel):
+class UserRequest(ApiModel):
+    """Every use case adds its own input."""
+
     request_id: UUID
     user_id: UUID
+
+
+class SmokeRequest(UserRequest):
     input: SmokeText
 
 

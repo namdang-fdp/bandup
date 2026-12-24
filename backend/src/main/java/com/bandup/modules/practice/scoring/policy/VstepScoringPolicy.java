@@ -19,7 +19,13 @@ public class VstepScoringPolicy extends ScoringPolicy {
     private static final BigDecimal C1 = new BigDecimal("8.5");
 
     VstepScoringPolicy() {
-        super(ExamCode.VSTEP, "VSTEP_V1", ScoreScale.VSTEP_10);
+        super(
+                ExamCode.VSTEP,
+                "VSTEP_V1",
+                ScoreScale.VSTEP_10,
+                "VSTEP_WRITING_V1",
+                BigDecimal.TEN,
+                new BigDecimal("0.5"));
     }
 
     @Override
