@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { site } from '@/config/site';
 import { AccountLink, SignInLink, StartButton } from './account-links';
@@ -48,7 +49,14 @@ export function Footer({ signedIn }: { signedIn: boolean }) {
                     {!signedIn && <SignInLink />}
                 </nav>
                 <p className="footer-note">
-                    © {new Date().getFullYear()} {site.name}
+                    © {new Date().getFullYear()} {site.name} ·{' '}
+                    <Link
+                        href="/privacy"
+                        prefetch={false}
+                        className="underline underline-offset-4"
+                    >
+                        {t('privacy')}
+                    </Link>
                 </p>
             </div>
             <div className="footer-stair">

@@ -152,6 +152,14 @@ http://localhost:3000/alley.
   `townProbe.turn(degrees)`. `townProbe.slow(8)` draws everything eight times, to pretend the
   graphics card is weak. Measure the production build, on an idle computer.
 
+## The privacy policy
+
+`/privacy` is the `privacy` messages, drawn by `features/legal/`
+([design](../docs/superpowers/specs/2026-12-24-band-51-privacy-page-design.md)). It says only what
+runs today. A change to what is collected, who receives it or how long it is kept updates both
+languages and the date in the same pull request. The design lists the text waiting for AI and
+payments.
+
 ## Writing and reviewing tests
 
 `features/content/` has the author's pages (`/my/tests`) and the reviewers' (`/admin/tests`).

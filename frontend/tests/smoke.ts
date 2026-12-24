@@ -88,6 +88,28 @@ const checks: Check[] = [
         contains: [vi.landing.nav.account],
         excludes: ['href="/auth/'],
     },
+    ...(['vi', 'en'] as const).map((locale) => {
+        const { privacy } = locale === 'vi' ? vi : en;
+        return {
+            path: '/privacy',
+            status: 200,
+            locale,
+            contains: [
+                `<html lang="${locale}"`,
+                `<title>${privacy.title} | ${site.name}</title>`,
+                `<meta name="description" content="${privacy.description}"/>`,
+                'id="delete-data"',
+                `href="mailto:${site.email}"`,
+            ],
+            excludes: ['noindex'],
+        };
+    }),
+    // Google, Facebook and visitors reach the policy from these pages.
+    ...['/', '/auth/login', '/auth/register'].map((path) => ({
+        path,
+        status: 200,
+        contains: ['href="/privacy"'],
+    })),
     {
         path: '/alley',
         status: 200,
