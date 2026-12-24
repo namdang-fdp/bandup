@@ -59,6 +59,9 @@ bandup:
     checksum-key: ${PAYOS_CHECKSUM_KEY:}
     base-url: https://api-merchant.payos.vn # payOS has no test environment.
     app-url: ${APP_URL:http://localhost:3000}
+  ai: # Without both values the app boots and grading answers 503.
+    url: ${AI_SERVICE_URL:}
+    service-key: ${AI_SERVICE_KEY:}
   billing:
     free-ai: # Per day for all free users together, so extra accounts cannot raise the bill.
       writing-per-day: 20
