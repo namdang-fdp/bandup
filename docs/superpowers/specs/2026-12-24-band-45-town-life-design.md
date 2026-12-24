@@ -188,8 +188,43 @@ Khi hệ điều hành bật "giảm chuyển động":
 ## Rủi ro và giới hạn
 
 - **Âm thanh tổng hợp có thể nghe giả**, nhất là gà gáy và tắc kè. Tôi chỉ đo được độ to, nên trang nghe thử có từ bây giờ để loại sớm.
-- **Trần tam giác còn khoảng 250.** Chặng 2 thêm người thì phải giảm mặt của nhà trước (nhà chiếm 74.000).
+- **Trần tam giác còn chưa tới 200.** Chặng 2 thêm người thì phải giảm mặt của nhà trước (nhà chiếm 74.000).
 - Máy nghẽn ở CPU thì hạ độ phân giải không giúp được. Hẻm vẫn chạy nhưng giật.
 - Bật "giảm chuyển động" giữa chừng thì phải vào lại trang mới có tác dụng.
 - Firefox thử được bằng bản tải tạm. Safari không có máy để thử.
 - Merge xong, lần phát hành kế tiếp đưa bản này lên VPS. Trang vẫn không có link và chặn công cụ tìm kiếm.
+
+## Kết quả
+
+Ngày 2026-12-24. **Owner chưa nghe và chưa duyệt vòng nào.** Mọi số dưới đây do máy đo.
+
+![Maggie vẫy và đứng cạnh mèo (trưa), mèo trên xe máy (sáng), trên bạt (chiều tà), trong giỏ (tối), nhà có radio (chiều tà)](2026-12-24-band-45-town-life.jpg)
+
+Đo trên máy owner, bản build thật, Chrome, cửa sổ 1918x1012 (vẽ ở 2397x1265), ba lượt xen kẽ với `main`. Mỗi ô là thời gian GPU mỗi khung, tính bằng ms:
+
+| Chỗ đứng | Trưa, bản mới | Trưa, `main` | Chiều tà, bản mới | Chiều tà, `main` |
+|---|---|---|---|---|
+| Đầu hẻm | 4,6 / 4,5 / 4,6 | 4,5 / 4,6 / 4,6 | 4,6 / 4,5 / 4,5 | 4,6 / 4,5 / 4,7 |
+| Ngã ba | 4,7 / 4,8 / 5,3 | 4,7 / 4,7 / 4,8 | 4,8 / 4,7 / 4,8 | 4,8 / 4,8 / 5,0 |
+| Sân giếng | 5,5 / 5,6 / 5,4 | 5,6 / 5,5 / 5,5 | 5,3 / 5,5 / 5,5 | 5,5 / 5,3 / 5,5 |
+| Trong quán | 4,1 / 4,1 / 4,1 | 4,1 / 4,1 / 4,4 | 4,0 / 4,0 / 4,1 | 4,1 / 4,0 / 4,3 |
+
+- **60 fps ở mọi lượt.** Thêm người, mèo và tiếng không làm chậm hơn `main`.
+- **Giả card yếu, vẽ gấp 8:** trong 3 giây hình xuống còn 60%, chạy 53–60 fps ở bốn điểm. Hết nặng thì nét lại sau 34 giây. Vẽ gấp 3 thì máy này đứng quanh mốc 50 fps: có lượt giữ nguyên ở 54 fps, có lượt xuống 80% rồi đạt 60.
+- **Giả CPU chậm 6 và 20 lần:** vẫn 60 fps, hình giữ nguyên độ nét. Nhánh "giảm điểm ảnh không giúp gì" vì thế chỉ được kiểm bằng test.
+- **Số tam giác:** 149.822 gồm cả Maggie và mèo, trên trần 150.000.
+- **Giảm chuyển động:** hai ảnh cách nhau 1,5 giây giống hệt nhau. Trời đổi ngay.
+- **Ra vào trang 18 lần, qua cửa 10 lần rồi rời trang:** 19 âm thanh đều `closed`, 19 bộ vẽ của hẻm đều `lost`, ba lượt ra vào nữa thì bộ lắng nghe trở về y như trước.
+- **Tiếng, đo ở đầu ra loa:** radio nổi hơn gió 3–10 dB tuỳ chỗ, lệch đúng phía. Tiếng gừ nổi hơn gió khoảng 4 dB ở dải trầm. Tắt tiếng là im hẳn.
+- **Firefox 162** (chạy không màn hình): đi, đổi bốn buổi, vào quán rồi ra, rời trang đều chạy, 60 fps, không có lỗi.
+- **Chưa kiểm được:** nghe bằng tai, khoá chuột thật, Safari, máy yếu thật.
+
+Khác với thiết kế ở trên:
+
+| Thiết kế | Bản thật | Vì sao |
+|---|---|---|
+| Mèo xa quá 15 m thì coi như không thấy | Chỉ áp dụng ngoài trời | Từ cửa sổ quán nhìn ra tấm bạt là hơn 16 m |
+| Mức tiếng của mèo là 1 | 2 | Đứng cách 1 m, tiếng gừ chìm dưới tiếng gió |
+| Maggie nhìn theo trong 6 m | Bắt đầu ở 6 m, thôi ở 8 m | Cùng một mốc với lúc quên bạn, đầu không giật ở mép |
+
+**Thấy thêm, không sửa ở đây:** ngọn đồi 3D ở trang chủ không trả hẳn bộ vẽ khi rời trang, chờ trình duyệt tự thu hồi. Có từ trước task này.
