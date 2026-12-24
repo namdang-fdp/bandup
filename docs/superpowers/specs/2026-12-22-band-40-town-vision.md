@@ -22,7 +22,7 @@ Ngày 2026-12-22, task BAND-40. Owner đã chốt vision. Đây chưa phải thi
 
 ## Các chặng
 
-Chặng 1 đã xong ([thiết kế](2026-12-22-band-40-town-stage-1-design.md)). Chặng 2 chờ duyệt ([thiết kế](2026-12-24-band-70-town-talk-design.md)). Các chặng sau là thứ tự dự kiến, mỗi chặng có thiết kế riêng.
+Chặng 1 đã xong ([thiết kế](2026-12-22-band-40-town-stage-1-design.md)). Chặng 2 đã duyệt phần chơi, phần AI chờ owner chơi thử ([thiết kế](2026-12-24-band-70-town-talk-design.md)). Các chặng sau là thứ tự dự kiến, mỗi chặng có thiết kế riêng.
 
 1. Hẻm và quán. 2. Khách biết nói, dùng mic. 3. Một tối ở quán. 4. Rủ bạn vào. 5. Hẻm của riêng mình, cá nhân hoá.
 

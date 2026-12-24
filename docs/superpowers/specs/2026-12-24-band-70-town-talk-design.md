@@ -1,6 +1,6 @@
 # Chặng 2: khách biết nói
 
-Ngày 2026-12-24, task BAND-70. Chờ owner duyệt. Nền chung ở [vision](2026-12-22-band-40-town-vision.md), quán ở [BAND-44](2026-12-23-band-44-may-cafe-design.md).
+Ngày 2026-12-24, task BAND-70. Owner đã duyệt phần chơi. Bản đầu là BAND-71 với thoại sẵn, owner chơi thử rồi mới quyết phần AI, giọng nói và hạn mức (Q1 đến Q3). Nền chung ở [vision](2026-12-22-band-40-town-vision.md), quán ở [BAND-44](2026-12-23-band-44-may-cafe-design.md).
 
 ## 1. Vì sao làm
 
@@ -208,9 +208,9 @@ Bản thoại sẵn là **cùng một cốt truyện** với lời viết trư�
 | **BAND-73** | Mic, gõ chữ, xin phép, phụ đề, tiếng Tom, chuyển sang thoại sẵn | Nói chuyện thật với Tom |
 | **BAND-74** | Tom nhớ bạn, sổ tay | Quay lại hôm sau. Có spec riêng |
 
-BAND-71 làm được ngay. BAND-72 chờ BAND-24. BAND-71 và 72 chạy song song được vì một bên chỉ ở frontend, một bên chỉ ở backend và ai-service.
+BAND-71 làm được ngay. BAND-72, 73 và 74 chờ owner chơi thử BAND-71 và trả lời Q1 đến Q3. BAND-72 còn chờ BAND-24.
 
-Mở cho người dùng thật cần thêm BAND-51 và BAND-75. Trước đó phần AI tắt trên production, và màn hình không nhắc tới nó.
+Mở phần AI cho người dùng thật cần thêm BAND-75 và cập nhật trang riêng tư (BAND-51 đã xong). Trước đó phần AI tắt trên production, và màn hình không nhắc tới nó.
 
 ## 13. Kiểm tra
 
