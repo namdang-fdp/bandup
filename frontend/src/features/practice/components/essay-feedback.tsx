@@ -154,7 +154,8 @@ export function EssayFeedback({
     const marked = new Set(pieces.map(({ correction }) => correction));
     const found = pieces.some(({ upgraded }) => upgraded);
     return (
-        <div className="grid min-w-0 gap-7 font-medium break-words">
+        // Positioned, or the text for screen readers in it makes the whole page scroll.
+        <div className="relative grid min-w-0 gap-7 font-medium break-words">
             <div className="grid gap-3">
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <Grade value={formatGrade(grading)} className="text-5xl" />
@@ -281,7 +282,9 @@ export function EssayFeedback({
                                 <ArrowUp aria-hidden="true" />
                             </Jump>
                         )}
-                        <h3 className="text-xl">{t('upgrade')}</h3>
+                        <h3 className="font-heading text-xl font-extrabold">
+                            {t('upgrade')}
+                        </h3>
                     </div>
                     <p
                         lang="en"
@@ -317,7 +320,7 @@ export function EssayFeedback({
 function Part({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="grid gap-3">
-            <h3 className="text-xl">{title}</h3>
+            <h3 className="font-heading text-xl font-extrabold">{title}</h3>
             {children}
         </section>
     );
