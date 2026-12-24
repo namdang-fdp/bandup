@@ -1,0 +1,195 @@
+'use client';
+
+import { ArrowRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import type { VocabCard } from '../api/decks';
+import type { NewAnswer } from '../hooks/use-answer-queue';
+import { useAnswerTime } from '../hooks/use-answer-time';
+import { useKeys } from '../hooks/use-keys';
+import { useRound } from '../hooks/use-round';
+import { judge, plain } from '../utils/text';
+import { maxLength } from '../schemas/deck';
+import { Example, wordSize } from './flip-card';
+import { RoundDone } from './round-done';
+import { StudyFrame } from './study-frame';
+import { StudyPage, type Study } from './study-page';
+import { Verdict } from './verdict';
+
+/** Typing the English word for a meaning. */
+export function TypeRound({ id }: { id: string }) {
+    return (
+        <StudyPage id={id} direction="VI_EN">
+            {(study) => <Typing study={study} />}
+        </StudyPage>
+    );
+}
+
+function Typing({ study }: { study: Study }) {
+    const { deck, cards, direction, queue } = study;
+    const round = useRound(cards, direction);
+    const { card, step } = round;
+    if (!card) return <RoundDone study={study} round={round} />;
+    return (
+        <StudyFrame study={study} progress={round}>
+            <Question
+                key={`${step}.${card.id}`}
+                card={card}
+                cards={deck.items}
+                onAnswer={(answer) => queue.add(deck.id, [answer])}
+                onNext={round.next}
+            />
+        </StudyFrame>
+    );
+}
+
+function Question({
+    card,
+    cards,
+    onAnswer,
+    onNext,
+}: {
+    card: VocabCard;
+    cards: VocabCard[];
+    onAnswer: (answer: NewAnswer) => void;
+    onNext: (right: boolean) => void;
+}) {
+    const t = useTranslations('vocabulary');
+    const [typed, type] = useState('');
+    const [right, setRight] = useState<boolean>();
+    /** Another word with the same meaning was typed: not a mistake, so nothing is recorded. */
+    const [other, setOther] = useState(false);
+    const time = useAnswerTime();
+    const answered = right !== undefined;
+
+    function answer(correct: boolean, typedAnswer?: string) {
+        setOther(false);
+        setRight(correct);
+        onAnswer({
+            itemId: card.id,
+            direction: 'VI_EN',
+            activity: 'TYPING',
+            rating: correct ? 'GOOD' : 'AGAIN',
+            typedAnswer,
+            durationMs: time(),
+        });
+    }
+    function check() {
+        if (answered || !plain(typed)) return;
+        const verdict = judge(typed, card, cards);
+        if (verdict === 'other') setOther(true);
+        else answer(verdict === 'right', typed);
+    }
+    useKeys((key) => {
+        if (key !== 'Enter' || !answered) return false;
+        onNext(right);
+        return true;
+    });
+    return (
+        <form
+            noValidate
+            className="grid gap-5"
+            onSubmit={(event) => {
+                event.preventDefault();
+                check();
+            }}
+        >
+            <Card className="animate-in fade-in slide-in-from-right-3 gap-5 px-5 py-6 duration-200 motion-reduce:animate-none md:px-8 md:py-8">
+                <h2
+                    lang="vi"
+                    className={cn(
+                        'text-center break-words whitespace-pre-line',
+                        wordSize(card.meaningVi),
+                    )}
+                >
+                    {card.meaningVi}
+                </h2>
+                <label className="grid gap-2">
+                    <span className="text-muted-foreground text-sm font-semibold">
+                        {t('type.label')}
+                    </span>
+                    <Input
+                        autoFocus
+                        lang="en"
+                        value={typed}
+                        readOnly={answered}
+                        maxLength={maxLength.term}
+                        // Help from the keyboard would give the word away.
+                        autoComplete="off"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        enterKeyHint="done"
+                        aria-invalid={right === false}
+                        className={cn(
+                            'h-14 text-lg',
+                            right && 'border-success bg-success-soft',
+                        )}
+                        onChange={({ target }) => {
+                            type(target.value);
+                            setOther(false);
+                        }}
+                    />
+                </label>
+                <p
+                    role="status"
+                    className="text-warning font-semibold empty:hidden"
+                >
+                    {other && t('type.other')}
+                </p>
+                <Verdict right={right}>
+                    <p>
+                        {right && `${t('study.right')}. `}
+                        {t.rich('type.answer', {
+                            b: (text) => <b lang="en">{text}</b>,
+                            term: card.term,
+                        })}
+                        {card.ipa && ` ${card.ipa}`}
+                    </p>
+                    <Example card={card} />
+                    {!right && (
+                        <p className="text-sm">{t('study.comesBack')}</p>
+                    )}
+                </Verdict>
+            </Card>
+            {answered ? (
+                <Button
+                    // Another button than the ones before, so it takes the focus.
+                    key="next"
+                    type="button"
+                    autoFocus
+                    size="lg"
+                    className="justify-self-end max-sm:w-full"
+                    onClick={() => onNext(right)}
+                >
+                    {t('study.next')}
+                    <ArrowRight />
+                </Button>
+            ) : (
+                <div className="flex flex-wrap justify-end gap-3">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="lg"
+                        className="max-sm:flex-1"
+                        onClick={() => answer(false)}
+                    >
+                        {t('type.giveUp')}
+                    </Button>
+                    <Button
+                        type="submit"
+                        size="lg"
+                        className="max-sm:flex-1"
+                        disabled={!plain(typed)}
+                    >
+                        {t('type.check')}
+                    </Button>
+                </div>
+            )}
+        </form>
+    );
+}
