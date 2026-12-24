@@ -1,0 +1,81 @@
+package com.bandup.modules.practice.scoring.service.impl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.modules.billing.api.BillingApi;
+import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.content.api.dto.WritingTask;
+import com.bandup.modules.practice.attempt.entity.Answer;
+import com.bandup.modules.practice.attempt.entity.AnswerContent;
+import com.bandup.modules.practice.attempt.entity.Attempt;
+import com.bandup.modules.practice.attempt.entity.AttemptSection;
+import com.bandup.modules.practice.enumType.ExamCode;
+import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.scoring.exception.GradingError;
+import com.bandup.modules.practice.scoring.policy.VstepScoringPolicy;
+import com.bandup.modules.practice.scoring.repository.AiGradingRepository;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.BeanUtils;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** What the running application cannot show without a second context. */
+class GradingOffTest {
+    private final AiGradingRepository gradings = mock();
+    private final ContentApi content = mock();
+    private final BillingApi billing = mock();
+
+    /** A mock says that it is not configured. */
+    private final AiServiceAdapter ai = mock();
+
+    private final GradingServiceImpl service =
+            new GradingServiceImpl(
+                    gradings,
+                    null,
+                    List.of(BeanUtils.instantiateClass(VstepScoringPolicy.class)),
+                    content,
+                    null,
+                    billing,
+                    ai,
+                    null,
+                    null,
+                    null,
+                    null);
+
+    private GradingError refusal(WritingTask task) {
+        var answer = new Answer(UUID.randomUUID());
+        answer.setResponse(new AnswerContent(List.of(), "Dear Lan"));
+        var part = new AttemptSection();
+        part.setSkill(Skill.WRITING);
+        part.addAnswer(answer);
+        var attempt = new Attempt();
+        attempt.setExamCode(ExamCode.VSTEP);
+        attempt.addSection(part);
+        when(gradings.findByAnswerIdAndStatusNot(any(), any())).thenReturn(Optional.empty());
+        when(content.writingTask(any(), any())).thenReturn(task);
+        var error = new GradingError[1];
+        assertThatThrownBy(() -> service.request(attempt, answer.getQuestionId()))
+                .isInstanceOfSatisfying(
+                        ApiException.class, e -> error[0] = (GradingError) e.code());
+        verifyNoInteractions(billing);
+        return error[0];
+    }
+
+    @Test
+    void takesNoUseWhenAiIsOffOrNeedsToSeeAPicture() {
+        assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", false)))
+                .isEqualTo(GradingError.GRADING_UNAVAILABLE);
+        assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", true)))
+                .isEqualTo(GradingError.GRADING_NOT_SUPPORTED);
+    }
+}

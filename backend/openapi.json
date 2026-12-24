@@ -1852,6 +1852,103 @@
         "tags" : [ "Attempts" ]
       }
     },
+    "/api/v1/attempts/{attemptId}/answers/{questionId}/grading" : {
+      "post" : {
+        "description" : "Takes one AI_WRITING_GRADING use and answers at once; read the result every few seconds until the status is no longer QUEUED. Asking again returns the same grading, except after FAILED, which gave the use back. At most 10 per minute and 100 per day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "grade",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGradingResponse"
+                }
+              }
+            },
+            "description" : "The grading, usually QUEUED"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGradingResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGradingResponse"
+                }
+              }
+            },
+            "description" : "FEATURE_LOCKED or FREE_AI_NOT_CLAIMED, or a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGradingResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt or question, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGradingResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_NOT_SUBMITTED, WRITING_EMPTY, GRADING_NOT_SUPPORTED, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGradingResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseGradingResponse"
+                }
+              }
+            },
+            "description" : "GRADING_UNAVAILABLE"
+          }
+        },
+        "summary" : "Ask AI to grade one essay",
+        "tags" : [ "Attempts" ]
+      }
+    },
     "/api/v1/attempts/{attemptId}/paper" : {
       "get" : {
         "description" : "The chosen parts without answers. Media URLs work for one hour; call again for new ones.",
@@ -1982,7 +2079,7 @@
     },
     "/api/v1/attempts/{attemptId}/submit" : {
       "post" : {
-        "description" : "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing stays ungraded. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "submit_1",
         "parameters" : [ {
           "in" : "path",
@@ -5000,6 +5097,21 @@
           }
         }
       },
+      "ApiResponseGradingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/GradingResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseImportTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -5479,6 +5591,14 @@
           "explanationVi" : {
             "type" : [ "string", "null" ]
           },
+          "grading" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/GradingResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null unless AI was asked to grade this essay"
+          },
           "maxPoints" : {
             "type" : "number"
           },
@@ -5493,7 +5613,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "answers", "choices", "correct", "explanationEn", "explanationVi", "maxPoints", "points", "questionId", "text" ]
+        "required" : [ "answers", "choices", "correct", "explanationEn", "explanationVi", "grading", "maxPoints", "points", "questionId", "text" ]
       },
       "AttemptResultResponse" : {
         "type" : "object",
@@ -5918,6 +6038,146 @@
           }
         },
         "required" : [ "feature", "quota", "resetsAt", "status", "used" ]
+      },
+      "GradingCorrection" : {
+        "type" : "object",
+        "properties" : {
+          "explanation" : {
+            "type" : "string"
+          },
+          "quote" : {
+            "type" : "string",
+            "description" : "An exact piece of the essay"
+          },
+          "replacement" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "explanation", "quote", "replacement" ]
+      },
+      "GradingCriterion" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "TASK", "ORGANISATION", "VOCABULARY", "GRAMMAR" ]
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "score" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "code", "comment", "score" ]
+      },
+      "GradingFeedback" : {
+        "type" : "object",
+        "description" : "In the explanation language of the learner",
+        "properties" : {
+          "corrections" : {
+            "type" : "array",
+            "description" : "In the order of the essay",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingCorrection"
+            }
+          },
+          "phrases" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingPhrase"
+            }
+          },
+          "strengths" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "summary" : {
+            "type" : "string"
+          },
+          "upgrade" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/GradingUpgrade"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "corrections", "phrases", "strengths", "summary", "upgrade" ]
+      },
+      "GradingPhrase" : {
+        "type" : "object",
+        "properties" : {
+          "meaning" : {
+            "type" : "string",
+            "description" : "Always in Vietnamese"
+          },
+          "phrase" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "meaning", "phrase" ]
+      },
+      "GradingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "criteria" : {
+            "type" : "array",
+            "description" : "Empty until SUCCEEDED",
+            "items" : {
+              "$ref" : "#/components/schemas/GradingCriterion"
+            }
+          },
+          "feedback" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/GradingFeedback"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until SUCCEEDED"
+          },
+          "maxScore" : {
+            "type" : "number",
+            "description" : "10 for VSTEP, 9 for IELTS"
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "score" : {
+            "type" : [ "number", "null" ],
+            "description" : "The mean of the criteria, null until SUCCEEDED"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "FAILED gave the use back; ask again to retry",
+            "enum" : [ "QUEUED", "SUCCEEDED", "FAILED" ]
+          }
+        },
+        "required" : [ "completedAt", "criteria", "feedback", "maxScore", "requestedAt", "score", "status" ]
+      },
+      "GradingUpgrade" : {
+        "type" : "object",
+        "description" : "One passage, written about one level better",
+        "properties" : {
+          "explanation" : {
+            "type" : "string"
+          },
+          "quote" : {
+            "type" : "string",
+            "description" : "An exact piece of the essay"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "explanation", "quote", "text" ]
       },
       "GrantPlanRequest" : {
         "type" : "object",

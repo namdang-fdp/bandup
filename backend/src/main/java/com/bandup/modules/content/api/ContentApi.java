@@ -4,6 +4,7 @@ import com.bandup.modules.content.api.dto.AudioClip;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.content.api.dto.TestPaper;
+import com.bandup.modules.content.api.dto.WritingTask;
 
 import java.util.Collection;
 import java.util.List;
@@ -26,6 +27,9 @@ public interface ContentApi {
 
     /** Answers, explanations and transcripts. Learners may see them only after submitting. */
     TestKey key(UUID testId);
+
+    /** One question of the test, to have the answer graded. */
+    WritingTask writingTask(UUID testId, UUID questionId);
 
     /** Unknown ids are absent from the result. */
     Map<UUID, String> titles(Collection<UUID> testIds);

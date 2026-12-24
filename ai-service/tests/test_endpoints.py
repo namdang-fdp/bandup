@@ -149,7 +149,11 @@ async def test_every_internal_route_needs_the_key(database_url: str) -> None:
                     response = await client.request(method, path)
                     assert response.status_code == 401, path
                     checked.append(path)
-    assert sorted(checked) == ["/internal/v1/costs", SMOKE]
+    assert sorted(checked) == [
+        "/internal/v1/costs",
+        SMOKE,
+        "/internal/v1/writing-gradings",
+    ]
 
 
 async def test_costs(database_url: str) -> None:
