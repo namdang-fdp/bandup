@@ -197,7 +197,7 @@ Khi hệ điều hành bật "giảm chuyển động":
 
 ## Kết quả
 
-Ngày 2026-12-24. **Owner chưa nghe và chưa duyệt vòng nào.** Mọi số dưới đây do máy đo.
+Ngày 2026-12-24. **Owner đã đi thử bản build thật và duyệt cả hai vòng, không yêu cầu sửa gì.** Mọi số dưới đây do máy đo.
 
 ![Maggie vẫy và đứng cạnh mèo (trưa), mèo trên xe máy (sáng), trên bạt (chiều tà), trong giỏ (tối), nhà có radio (chiều tà)](2026-12-24-band-45-town-life.jpg)
 
@@ -218,7 +218,7 @@ Ngày 2026-12-24. **Owner chưa nghe và chưa duyệt vòng nào.** Mọi số 
 - **Ra vào trang 18 lần, qua cửa 10 lần rồi rời trang:** 19 âm thanh đều `closed`, 19 bộ vẽ của hẻm đều `lost`, ba lượt ra vào nữa thì bộ lắng nghe trở về y như trước.
 - **Tiếng, đo ở đầu ra loa:** radio nổi hơn gió 3–10 dB tuỳ chỗ, lệch đúng phía. Tiếng gừ nổi hơn gió khoảng 4 dB ở dải trầm. Tắt tiếng là im hẳn.
 - **Firefox 162** (chạy không màn hình): đi, đổi bốn buổi, vào quán rồi ra, rời trang đều chạy, 60 fps, không có lỗi.
-- **Chưa kiểm được:** nghe bằng tai, khoá chuột thật, Safari, máy yếu thật.
+- **Máy không kiểm được:** nghe bằng tai và khoá chuột thật, hai việc này nằm trong danh sách owner đi thử. **Chưa ai thử:** Safari, máy yếu thật.
 
 Khác với thiết kế ở trên:
 
