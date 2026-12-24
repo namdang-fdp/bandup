@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import com.bandup.ApiClient;
 import com.bandup.ApiClient.Reply;
 import com.bandup.database.PostgresTestBase;
+import com.bandup.infrastructure.ai.AiServer;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
@@ -45,6 +46,9 @@ public abstract class CatalogApiTestBase {
     protected static final String TESTS = "/my/tests";
     protected static final String ADMIN_TESTS = "/admin/tests";
 
+    /** Lives here because a second context would drop this one's database. */
+    protected static final AiServer AI = new AiServer();
+
     @Value("${local.server.port}")
     int port;
 
@@ -61,6 +65,12 @@ public abstract class CatalogApiTestBase {
         registry.add("STORAGE_BUCKET", () -> StorageStack.BUCKET);
         registry.add("STORAGE_ACCESS_KEY", () -> StorageStack.ACCESS_KEY);
         registry.add("STORAGE_SECRET_KEY", () -> StorageStack.SECRET_KEY);
+        registry.add("bandup.ai.url", AI::url);
+        registry.add("bandup.ai.service-key", () -> AiServer.KEY);
+        // Tests end hanging gradings themselves.
+        registry.add("bandup.grading.timeout-interval", () -> "P1D");
+        registry.add("jobrunr.background-job-server.poll-interval-in-seconds", () -> "5");
+        registry.add("jobrunr.jobs.retry-back-off-time-seed", () -> "1");
     }
 
     @BeforeEach

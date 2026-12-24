@@ -33,7 +33,13 @@ public class IeltsScoringPolicy extends ScoringPolicy {
                     table(39, 37, 35, 33, 30, 27, 23, 19, 15, 13, 10, 8, 6, 4, 1, 0));
 
     IeltsScoringPolicy() {
-        super(ExamCode.IELTS, "IELTS_V1", ScoreScale.IELTS_BAND_9);
+        super(
+                ExamCode.IELTS,
+                "IELTS_V1",
+                ScoreScale.IELTS_BAND_9,
+                "IELTS_WRITING_V1",
+                BigDecimal.valueOf(9),
+                BigDecimal.ONE);
     }
 
     @Override

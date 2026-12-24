@@ -376,6 +376,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attempts/{attemptId}/answers/{questionId}/grading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask AI to grade one essay
+         * @description Takes one AI_WRITING_GRADING use and answers at once; read the result every few seconds until the status is no longer QUEUED. Asking again returns the same grading, except after FAILED, which gave the use back. At most 10 per minute and 100 per day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["grade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/attempts/{attemptId}/paper": {
         parameters: {
             query?: never;
@@ -427,7 +447,7 @@ export interface paths {
         put?: never;
         /**
          * Submit an attempt
-         * @description Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing stays ungraded. Needs Origin and X-XSRF-TOKEN.
+         * @description Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["submit_1"];
         delete?: never;
@@ -1082,6 +1102,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseGradingResponse: {
+            data?: components["schemas"]["GradingResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseImportTestResponse: {
             data?: components["schemas"]["ImportTestResponse"];
             error?: components["schemas"]["ApiError"];
@@ -1261,6 +1287,8 @@ export interface components {
             correct: boolean | null;
             explanationEn: string | null;
             explanationVi: string | null;
+            /** @description Null unless AI was asked to grade this essay */
+            grading: components["schemas"]["GradingResponse"] | null;
             maxPoints: number;
             points: number | null;
             /** Format: uuid */
@@ -1447,6 +1475,58 @@ export interface components {
              * @description Includes uses held by running requests
              */
             used: number;
+        };
+        GradingCorrection: {
+            explanation: string;
+            /** @description An exact piece of the essay */
+            quote: string;
+            replacement: string;
+        };
+        GradingCriterion: {
+            /** @enum {string} */
+            code: "TASK" | "ORGANISATION" | "VOCABULARY" | "GRAMMAR";
+            comment: string;
+            score: number;
+        };
+        /** @description In the explanation language of the learner */
+        GradingFeedback: {
+            /** @description In the order of the essay */
+            corrections: components["schemas"]["GradingCorrection"][];
+            phrases: components["schemas"]["GradingPhrase"][];
+            strengths: string[];
+            summary: string;
+            upgrade: components["schemas"]["GradingUpgrade"] | null;
+        };
+        GradingPhrase: {
+            /** @description Always in Vietnamese */
+            meaning: string;
+            phrase: string;
+        };
+        GradingResponse: {
+            /** Format: date-time */
+            completedAt: string | null;
+            /** @description Empty until SUCCEEDED */
+            criteria: components["schemas"]["GradingCriterion"][];
+            /** @description Null until SUCCEEDED */
+            feedback: components["schemas"]["GradingFeedback"] | null;
+            /** @description 10 for VSTEP, 9 for IELTS */
+            maxScore: number;
+            /** Format: date-time */
+            requestedAt: string;
+            /** @description The mean of the criteria, null until SUCCEEDED */
+            score: number | null;
+            /**
+             * @description FAILED gave the use back; ask again to retry
+             * @enum {string}
+             */
+            status: "QUEUED" | "SUCCEEDED" | "FAILED";
+        };
+        /** @description One passage, written about one level better */
+        GradingUpgrade: {
+            explanation: string;
+            /** @description An exact piece of the essay */
+            quote: string;
+            text: string;
         };
         GrantPlanRequest: {
             /**
@@ -3483,6 +3563,83 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAttemptResponse"];
+                };
+            };
+        };
+    };
+    grade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+                questionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The grading, usually QUEUED */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGradingResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGradingResponse"];
+                };
+            };
+            /** @description FEATURE_LOCKED or FREE_AI_NOT_CLAIMED, or a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGradingResponse"];
+                };
+            };
+            /** @description Unknown attempt or question, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGradingResponse"];
+                };
+            };
+            /** @description ATTEMPT_NOT_SUBMITTED, WRITING_EMPTY, GRADING_NOT_SUPPORTED, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGradingResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGradingResponse"];
+                };
+            };
+            /** @description GRADING_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseGradingResponse"];
                 };
             };
         };

@@ -26,6 +26,7 @@ public abstract class PracticeApiTestBase extends CatalogApiTestBase {
                 List.of(
                         "dictation_sentence",
                         "score_result",
+                        "ai_grading",
                         "answer",
                         "attempt_section",
                         "attempt")) jdbc.update("DELETE FROM practice." + table);

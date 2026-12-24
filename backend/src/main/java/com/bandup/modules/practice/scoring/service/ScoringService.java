@@ -3,9 +3,11 @@ package com.bandup.modules.practice.scoring.service;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.practice.attempt.entity.Attempt;
+import com.bandup.modules.practice.attempt.entity.AttemptSection;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.entity.AnswerMark;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +19,16 @@ public interface ScoringService {
      * Call it once, in the transaction that closes the attempt. Writing is left out.
      */
     List<AnswerMark> grade(Attempt attempt, TestOutline outline, TestKey key);
+
+    /** Stores the score of one essay. No criteria means a blank essay, which earns zero. */
+    void gradeWritingPart(Attempt attempt, AttemptSection part, List<BigDecimal> criteria);
+
+    /**
+     * Stores the writing score of an attempt whose essays are all graded or blank. Call it once.
+     *
+     * @param criteria the scores of every writing part that was taken, by part code
+     */
+    void gradeWriting(Attempt attempt, TestOutline outline, Map<String, List<BigDecimal>> criteria);
 
     /** Parts in the order of the paper, then the skills. */
     List<ScoreResponse> scores(UUID attemptId);

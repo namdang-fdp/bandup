@@ -7,6 +7,8 @@ import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
+import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
+import com.bandup.modules.practice.scoring.entity.WritingGrade;
 
 import org.springframework.data.domain.Page;
 
@@ -26,6 +28,12 @@ public interface AttemptService {
     AttemptResultResponse submit(UUID actorId, UUID attemptId);
 
     AttemptResultResponse result(UUID actorId, UUID attemptId);
+
+    /** Asks AI to grade one essay of a submitted attempt. {@link #result} shows the outcome. */
+    GradingResponse requestGrading(UUID actorId, UUID attemptId, UUID questionId);
+
+    /** For the grading job. Does nothing when the grading already ended. */
+    void finishGrading(UUID attemptId, UUID gradingId, String model, WritingGrade grade);
 
     /** Newest first. */
     Page<AttemptSummaryResponse> list(UUID actorId, ListAttemptsRequest request);

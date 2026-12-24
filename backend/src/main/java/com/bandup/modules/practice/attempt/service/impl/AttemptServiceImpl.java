@@ -29,8 +29,11 @@ import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.event.AttemptSubmittedEvent;
 import com.bandup.modules.practice.exception.PracticeError;
+import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.entity.AnswerMark;
+import com.bandup.modules.practice.scoring.entity.WritingGrade;
+import com.bandup.modules.practice.scoring.service.GradingService;
 import com.bandup.modules.practice.scoring.service.ScoringService;
 
 import lombok.AccessLevel;
@@ -47,6 +50,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -62,6 +66,7 @@ public class AttemptServiceImpl implements AttemptService {
 
     AttemptRepository attempts;
     ScoringService scoring;
+    GradingService gradings;
     ContentApi content;
     AttemptMapper mapper;
     RateLimiter limiter;
@@ -195,12 +200,37 @@ public class AttemptServiceImpl implements AttemptService {
         return toResult(attempt, content.key(attempt.getTestId()));
     }
 
+    @Override
+    @Transactional
+    public GradingResponse requestGrading(UUID actorId, UUID attemptId, UUID questionId) {
+        var attempt = locked(actorId, attemptId);
+        if (attempt.getSubmittedAt() == null)
+            throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
+        return gradings.request(attempt, questionId);
+    }
+
+    @Override
+    @Transactional
+    public void finishGrading(UUID attemptId, UUID gradingId, String model, WritingGrade grade) {
+        // Two essays may finish together: only one of them can be the last.
+        var attempt = attempts.findLockedById(attemptId).orElseThrow();
+        if (!gradings.succeed(attempt, gradingId, model, grade)) return;
+        attempt.setStatus(AttemptStatus.GRADED);
+        attempt.setGradedAt(now());
+    }
+
     private AttemptResultResponse toResult(Attempt attempt, TestKey key) {
         var keys =
                 key.sections().stream()
                         .collect(Collectors.toMap(TestKey.Section::id, Function.identity()));
         var scores = scoring.scores(attempt.getId());
-        var graded = scores.stream().map(ScoreResponse::skill).collect(Collectors.toSet());
+        // The score of a part alone does not finish its skill.
+        var graded =
+                scores.stream()
+                        .filter(score -> score.sectionId() == null)
+                        .map(ScoreResponse::skill)
+                        .collect(Collectors.toSet());
+        var essays = gradings.latest(attempt);
         var ungraded =
                 attempt.getSections().stream()
                         .map(AttemptSection::getSkill)
@@ -209,12 +239,13 @@ public class AttemptServiceImpl implements AttemptService {
                         .toList();
         var sections =
                 attempt.getSections().stream()
-                        .map(section -> toResult(section, keys.get(section.getSectionId())))
+                        .map(section -> toResult(section, keys.get(section.getSectionId()), essays))
                         .toList();
         return mapper.toResult(attempt, scores, ungraded, sections);
     }
 
-    private AttemptResultResponse.Section toResult(AttemptSection section, TestKey.Section key) {
+    private AttemptResultResponse.Section toResult(
+            AttemptSection section, TestKey.Section key, Map<UUID, GradingResponse> essays) {
         var answers =
                 section.getAnswers().stream()
                         .collect(Collectors.toMap(Answer::getQuestionId, Function.identity()));
@@ -228,7 +259,8 @@ public class AttemptServiceImpl implements AttemptService {
                                                 .map(question ->
                                                         mapper.toResult(
                                                                 question,
-                                                                answers.get(question.id())))
+                                                                answers.get(question.id()),
+                                                                essays.get(question.id())))
                                                 .toList()))
                         .toList();
         return new AttemptResultResponse.Section(

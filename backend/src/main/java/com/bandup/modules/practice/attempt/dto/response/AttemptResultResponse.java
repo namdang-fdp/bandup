@@ -3,6 +3,7 @@ package com.bandup.modules.practice.attempt.dto.response;
 import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
 import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 
 import java.math.BigDecimal;
@@ -50,5 +51,9 @@ public record AttemptResultResponse(
             BigDecimal maxPoints,
             @Schema(description = "Option keys, or every accepted spelling") List<String> answers,
             @Schema(types = {"string", "null"}) String explanationVi,
-            @Schema(types = {"string", "null"}) String explanationEn) {}
+            @Schema(types = {"string", "null"}) String explanationEn,
+            @Schema(
+                            types = {"object", "null"},
+                            description = "Null unless AI was asked to grade this essay")
+                    GradingResponse grading) {}
 }
