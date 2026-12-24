@@ -11,9 +11,9 @@
         },
         "nav": {
             "label": "Main navigation",
-            "words": "Your words",
-            "daily": "How it works",
-            "exam": "The exam",
+            "words": "Vocabulary",
+            "daily": "Practise 4 skills",
+            "exam": "VSTEP test format",
             "signIn": "Sign in",
             "signUp": "Create an account",
             "start": "Start climbing",
