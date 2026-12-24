@@ -27,22 +27,22 @@ Lý do chờ BAND-51 không còn, vì trang riêng tư đã merge. Có hai công
 |---|---|---|
 | **A. Thật, chưa nối backend (đề xuất)** | Kiểm được khoá, một lượt gọi thật và dòng chi phí. Production không bao giờ có điểm giả | Phải có đủ khoá ngay |
 | B. Giả, chưa nối backend | Chưa cần khoá | Không kiểm được lượt gọi thật. Sau này phải đổi thêm một lần. BAND-24 cấm nối production với bản giả |
-| C. Thật và nối backend luôn | Xong một lần | BAND-24 chưa merge, chưa có màn hình chấm |
+| C. Thật và nối backend luôn | Xong một lần | Chưa có màn hình chấm, và `/privacy` phải đổi cùng lúc |
 
 Với A, `/privacy` **chưa đổi trong task này**: chưa có dữ liệu người học nào đi tới AI, và bạn đã chốt trang chỉ nói về thứ đang chạy. PR nối backend phải làm ba việc cùng lúc:
 
-1. Thêm vào `bandup-backend`: `AI_SERVICE_URL: http://bandup-ai:8000` và `AI_SERVICE_KEY`. Tên biến này lấy từ nhánh BAND-24.
+1. Thêm vào `bandup-backend`: `AI_SERVICE_URL: http://bandup-ai:8000` và `AI_SERVICE_KEY`. Tên biến này lấy từ BAND-24.
 2. Cập nhật `/privacy` (vi, en, ngày) bằng chữ ở phụ lục spec BAND-51.
 3. Kiểm lại Zero Data Retention của Groq.
 
-Việc đó nên là một task nhỏ sau BAND-24 và màn hình chấm. Bản phát hành chứa code `/privacy` phải lên trước hoặc cùng lúc với công tắc.
+BAND-24 đã merge (PR #60). Việc nối nên là một task nhỏ, đi cùng màn hình chấm. Bản phát hành chứa code `/privacy` phải lên trước hoặc cùng lúc với công tắc.
 
 ## Đã kiểm tra
 
 Trên VPS tôi chỉ đọc, không đổi gì.
 
 - **DB production chưa có schema `ai_cost`**, và `bandup_app` không có quyền tạo schema. Migrate sẽ lỗi nếu chưa làm bước 1.
-- **Đủ RAM:** còn khoảng 4,7 GB. Backend dùng 424 MiB, frontend 88, auth 35. ai-service rảnh dùng khoảng 87 MiB (BAND-39, đo với bản giả).
+- **Đủ RAM:** còn khoảng 4,7 GB. Backend dùng 424 MiB, frontend 88, auth 35. ai-service rảnh dùng 132 MiB (đo trên máy ở chế độ thật).
 - **Đủ kết nối DB:** đang dùng 20/100, ai-service mở tối đa 15.
 - **Từ internet:** `/internal/costs` và `/readyz` trên tên miền BandUp hiện trả 404. nginx chặn `/internal`, và không có route nào tới ai-service.
 
@@ -88,7 +88,7 @@ Thêm vào `secrets.prod.enc.env` trong PR này, vì thiếu biến thì cả st
 
 ### File sửa
 
-`ci.yml`, `deploy/` (`compose.prod.yaml`, `secrets.prod.enc.env`, `propose-release.sh`, `check.sh`, hai file test, README), `ai-service/README.md`, `target.md`, ADR-009, ADR-010. Thư mục là `ai-service` còn image là `bandup-ai`, nên matrix của CI cần tách hai tên.
+`ci.yml`, `deploy/` (`compose.prod.yaml`, `secrets.prod.enc.env`, `propose-release.sh`, `check.sh`, hai file test, README), `ai-service/README.md`, ADR-009, ADR-010. Thư mục là `ai-service` còn image là `bandup-ai`, nên matrix của CI cần tách hai tên.
 
 ## Các bước lên production
 
@@ -119,7 +119,7 @@ Kaneo ghi một PR, nhưng cần thêm PR bật ở bước 5 vì digest chưa t
 | healthz, readyz đạt | Gọi từ trong container | Bước 6 |
 | Internet không tới được | Gọi `/internal`, `/healthz`, `/readyz` qua tên miền công khai | Bước 6 |
 | Service khác không khởi động lại | So giờ khởi động của ba app trước và sau bước 5 | Bước 6 |
-| Một lượt gọi thật và dòng chi phí | Chạy `tests/live_llm.py` trong container, dưới 0,02 USD và 8 lượt Groq. Script tự so token với sổ | Bước 6, nếu chọn A |
+| Một lượt gọi thật và dòng chi phí | Đưa `tests/live_llm.py` qua stdin của `docker exec -i bandup-ai python -`, vì image không chứa thư mục test. Dưới 0,02 USD và 8 lượt Groq. Script tự so token với sổ | Bước 6, nếu chọn A |
 | RSS | Đo lúc rảnh và sau lượt gọi thật, chỉnh giới hạn nếu cần | Bước 6 |
 | Rollback | Bản phát hành có ai-service kế tiếp: revert rồi áp lại. Web gián đoạn ngắn hai lần, nên hỏi bạn trước | Sau bước 6 |
 
