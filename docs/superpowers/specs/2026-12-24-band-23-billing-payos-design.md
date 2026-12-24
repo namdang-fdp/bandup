@@ -126,7 +126,9 @@ Người học bấm nhận lượt một lần. Backend hỏi auth qua một en
 - Phần Nói thử tính một lần, không làm mới.
 - Lượt không dùng thì không cộng sang tháng sau.
 
-**Cái giá của việc đầy lượt ngay:** mỗi lần mua mở một hạn mức mới, và những ngày cộng thêm có hạn mức riêng của chúng. Nếu người mua dùng cạn mọi lượt thì mua liền ba gói trong một ngày tốn khoảng 361.000đ trên 307.000đ đã thu, và mua `PRO_MAX` hai lần liền tốn khoảng 264.000đ trên 258.000đ. Đổi lại, người vừa trả tiền luôn thấy đầy lượt. Owner đã xem con số của ba gói, còn con số `PRO_MAX` chờ owner xác nhận khi review. Xem lại khi BAND-24 có chi phí thật.
+**Cái giá của việc đầy lượt ngay:** mỗi lần mua mở một hạn mức mới, và những ngày cộng thêm có hạn mức riêng của chúng. Nếu người mua dùng cạn mọi lượt thì mua liền ba gói trong một ngày tốn khoảng 361.000đ trên 307.000đ đã thu, và mua `PRO_MAX` hai lần liền tốn khoảng 264.000đ trên 258.000đ. Đổi lại, người vừa trả tiền luôn thấy đầy lượt. Owner xác nhận ngày 24/12/2026 rằng mua lại cùng gói cũng đầy lượt ngay. Xem lại khi BAND-24 có chi phí thật.
+
+**Màn hình phải cảnh báo trước khi trả tiền** (owner chốt ngày 24/12/2026): người còn lượt của gói cũ mà mua gói mới thì mất số lượt đó, vì lượt không cộng dồn. Màn hình nêu rõ còn bao nhiêu lượt sẽ mất và bao nhiêu ngày được giữ, rồi người mua mới xác nhận. Áp dụng cho cả lên gói lẫn mua lại cùng gói. Chỉ ghi trong trang chính sách là không đủ, vì ít người đọc trước khi gặp chuyện. Số lượt còn lại đã có trong `GET /api/v1/billing/me`.
 
 **Hoàn tiền** chỉ trừ thời gian, không trả lại số lượt đã dùng trước lúc mua. Người mua lại rồi được hoàn tiền vì thế vẫn giữ hạn mức mới trong những ngày còn lại. Admin thấy có người lợi dụng thì thu gói.
 
