@@ -12,7 +12,7 @@ Workflow cũ có thể đẩy latest và SSH deploy từ PR. Đặt compose prod
 
 **D6** — PR chạy gitleaks lịch sử/diff, build, lint và test theo thành phần. Trivy chặn secret và misconfiguration, báo cáo HIGH/CRITICAL ban đầu. Sau khi phân loại tồn đọng, chặn phát hiện HIGH/CRITICAL mới với ngoại lệ có hạn. Job có tên ổn định, quyền tối thiểu. Owner duyệt required checks.
 
-**D2** — Sau merge main xanh, Actions build ba image và push GHCR (public). Compose prod, secret SOPS và digest nằm trong [deploy/](../../deploy/README.md) của repo này, không tạo repo deploy riêng. Chỉ `.doco-cd.yaml` nằm ở gốc. Bot phát hành mở PR cập nhật digest, owner merge. `GITHUB_TOKEN` của CI không có quyền ghi code, khoá của bot chỉ job chạy từ main đọc được. doco-cd trên VPS lấy cấu hình và giải mã tại đích. Khoá giải mã không vào Git hay CI. Chi tiết trong [thiết kế BAND-31](../superpowers/specs/2026-12-22-band-31-ghcr-gitops-design.md).
+**D2** — Sau merge main xanh, Actions build bốn image và push GHCR (public). ai-service vào cùng bản phát hành từ BAND-75, lỗi của nó không chặn ba app kia. Compose prod, secret SOPS và digest nằm trong [deploy/](../../deploy/README.md) của repo này, không tạo repo deploy riêng. Chỉ `.doco-cd.yaml` nằm ở gốc. Bot phát hành mở PR cập nhật digest, owner merge. `GITHUB_TOKEN` của CI không có quyền ghi code, khoá của bot chỉ job chạy từ main đọc được. doco-cd trên VPS lấy cấu hình và giải mã tại đích. Khoá giải mã không vào Git hay CI. Chi tiết trong [thiết kế BAND-31](../superpowers/specs/2026-12-22-band-31-ghcr-gitops-design.md).
 
 ## Hệ quả và kiểm chứng
 

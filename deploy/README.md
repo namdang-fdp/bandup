@@ -5,9 +5,9 @@ Merging a release pull request is the only way to deploy. doco-cd on the server 
 ## Release
 
 1. Merge a code pull request into `main`.
-2. CI runs its checks, builds the three images and pushes them to GHCR with the tag `sha-<commit>`.
+2. CI runs its checks, builds the four images and pushes them to GHCR with the tag `sha-<commit>`.
 3. The release bot opens or updates one pull request from `automation/release`. It changes only the digests in `compose.prod.yaml`.
-4. Review it and merge it. doco-cd picks it up at its next poll and starts migrate, auth, backend and frontend in that order.
+4. Review it and merge it. doco-cd picks it up at its next poll and starts migrate, auth, backend and frontend in that order. The AI service starts on its own and blocks nothing.
 
 Changes to docs or to this directory build no images. The bot rewrites its branch on every release, so do not commit to it.
 
@@ -16,6 +16,8 @@ Changes to docs or to this directory build no images. The bot rewrites its branc
 Revert the release pull request and merge the revert. doco-cd deploys the previous digests.
 
 **A release with an auth migration cannot be rolled back this way.** The older auth image refuses to start on a database with a migration it does not know. Fix forward, or restore the database. The release pull request says when this applies, so back up the database before merging it.
+
+After a revert across an AI migration, `bandup-ai-migrate` fails and the previous AI service runs on the newer `ai_cost` schema. The other services are not affected.
 
 ## Change a setting or secret
 
@@ -27,13 +29,29 @@ bash check.sh
 
 This needs an age private key that matches `.sops.yaml`. Commit the file and open a pull request. Merging it redeploys the stack. The repository is public: encrypted values stay in its history forever, so if a private key leaks, replace every secret encrypted with it.
 
+## AI service
+
+`bandup-ai` runs the real providers and has no public route. Only containers on the shared network reach it, and `/internal/*` needs `AI_SERVICE_KEY`.
+
+**Switch it on.** The two `profiles: [ai]` lines keep it off. Before removing them in a pull request:
+
+1. Create the schema once, as the database administrator: `CREATE SCHEMA ai_cost AUTHORIZATION bandup_app; REVOKE ALL ON SCHEMA ai_cost FROM public;`
+2. Merge a release pull request that pins a real `bandup-ai` digest.
+3. Set the GHCR package `bandup-ai` to public.
+
+**Switch it off.** Set `scale: 0` on `bandup-ai`. Putting the profile back leaves the container running.
+
+**After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
+
+**Let learners use it.** The backend does not call it until `bandup-backend` has `AI_SERVICE_URL: http://bandup-ai:8000` and `AI_SERVICE_KEY`. Do that only together with the AI text on `/privacy`, and check that Zero Data Retention is still on at Groq.
+
 ## Set up the release bot
 
 1. Create the GitHub environment `release` and allow only the branch `main`. Do this first: GitHub creates a missing environment without any branch rule.
 2. Create a GitHub App with write access to contents and pull requests, no webhook, and install it on this repository only.
 3. Store `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` as secrets of that environment, not of the repository.
 
-Until then CI still publishes images, but opens no release pull request. After the first publication, set the three GHCR packages to public.
+Until then CI still publishes images, but opens no release pull request. After the first publication, set the GHCR packages to public.
 
 ## Files
 

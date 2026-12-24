@@ -75,6 +75,48 @@ services:
     mem_limit: 256m
     restart: unless-stopped
 
+  # Off until the owner merges the pull request that removes both `profiles` lines. To turn it
+  # off again use `scale: 0`: Compose leaves the containers of a disabled profile running.
+  bandup-ai-migrate:
+    profiles: [ai]
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    command: ["python", "-m", "bandup_ai.migrate"]
+    environment:
+      AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
+    networks: [infrastructure]
+    healthcheck:
+      disable: true
+    mem_limit: 256m
+    restart: "no"
+
+  # Internal only: no ports and no proxy route. No other service may depend on it.
+  bandup-ai:
+    profiles: [ai]
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    environment:
+      AI_PROVIDER: real
+      AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
+      AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      AZURE_FOUNDRY_ENDPOINT: "${AZURE_FOUNDRY_ENDPOINT:?Required}"
+      AZURE_FOUNDRY_API_KEY: "${AZURE_FOUNDRY_API_KEY:?Required}"
+      AZURE_SPEECH_REGION: "${AZURE_SPEECH_REGION:?Required}"
+      AZURE_SPEECH_KEY: "${AZURE_SPEECH_KEY:?Required}"
+      GROQ_API_KEY: "${GROQ_API_KEY:?Required}"
+      CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:?Required}"
+      CLOUDFLARE_AI_API_TOKEN: "${CLOUDFLARE_AI_API_TOKEN:?Required}"
+      AI_MONTHLY_ALERT_USD: "${AI_MONTHLY_ALERT_USD:?Required}"
+      AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
+    networks: [infrastructure]
+    depends_on:
+      bandup-ai-migrate:
+        condition: service_completed_successfully
+        # Without this, a failed AI migration stops the whole site from starting.
+        required: false
+    mem_limit: 256m
+    # 25 seconds for requests, then up to 10 for a speech call that hangs.
+    stop_grace_period: 40s
+    restart: unless-stopped
+
 networks:
   infrastructure:
     external: true

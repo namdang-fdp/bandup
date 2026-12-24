@@ -13,7 +13,7 @@ set -euo pipefail
 file=deploy/compose.prod.yaml
 branch=automation/release
 image=ghcr.io/namdang-fdp/bandup
-components=(auth backend frontend)
+components=(auth backend frontend ai)
 
 die() {
   echo "::error::$*"
@@ -92,7 +92,7 @@ fi
 
 migrations=""
 if [[ -n "$released_sha" ]]; then
-  migrations="$(git diff --name-only "$released_sha" "$SOURCE_SHA" -- auth/migrations backend/src/main/resources/db/migration)"
+  migrations="$(git diff --name-only "$released_sha" "$SOURCE_SHA" -- auth/migrations backend/src/main/resources/db/migration ai-service/migrations)"
 fi
 
 {
@@ -111,6 +111,10 @@ fi
   fi
   if grep -q '^auth/' <<<"$migrations"; then
     echo "**This release cannot be rolled back by reverting:** the previous auth image refuses to start on a newer schema."
+    echo
+  fi
+  if grep -q '^ai-service/' <<<"$migrations"; then
+    echo "**After a revert the previous AI service runs on the newer \`ai_cost\` schema:** \`bandup-ai-migrate\` fails, the other services still start. Check \`bandup-ai\` before relying on it."
     echo
   fi
   echo "The \`$branch\` branch is rewritten on every release. Do not commit to it."
