@@ -1176,6 +1176,8 @@
                 "title": "Feedback",
                 "score": "{part} score",
                 "estimate": "estimated by AI",
+                "ignoredTitle": "Not graded by AI",
+                "ignoredText": "It reads like a note to the grader, so it does not count towards the words graded.",
                 "strengths": "What works",
                 "criteria": "Four criteria",
                 "TASK": "Task fulfilment",

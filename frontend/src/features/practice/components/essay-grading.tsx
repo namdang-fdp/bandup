@@ -254,7 +254,7 @@ const tones = {
     quiet: { icon: Info, className: 'bg-muted' },
 };
 
-function Note({
+export function Note({
     tone = 'info',
     title,
     children,

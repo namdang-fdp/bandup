@@ -1176,6 +1176,8 @@
                 "title": "Nhận xét",
                 "score": "điểm {part}",
                 "estimate": "AI ước tính",
+                "ignoredTitle": "Đoạn AI không chấm",
+                "ignoredText": "Nội dung giống lời nhắn cho người chấm nên không tính vào số từ khi chấm.",
                 "strengths": "Điểm mạnh",
                 "criteria": "Bốn tiêu chí",
                 "TASK": "Hoàn thành yêu cầu",

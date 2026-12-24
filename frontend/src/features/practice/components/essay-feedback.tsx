@@ -8,10 +8,15 @@ import type { Grading } from '../api/attempts';
 import { markEssay } from '../utils/essay-marks';
 import { formatGrade } from '../utils/gradings';
 import { countWords } from '../utils/questions';
-import { Grade } from './essay-grading';
+import { Grade, Note } from './essay-grading';
 
 /** The grading of an essay, once it succeeded. */
-export type Graded = Grading & { feedback: NonNullable<Grading['feedback']> };
+export type Graded = Grading & {
+    feedback: NonNullable<Grading['feedback']> & {
+        /** What spoke to the grader and was left out. Comes with BAND-81. */
+        ignored?: string[];
+    };
+};
 
 // Only one essay is open at a time, so its marks and their explanations find each other by id.
 const ids = {
@@ -149,7 +154,14 @@ export function EssayFeedback({
 }) {
     const t = useTranslations('practice.grading.result');
     const { criteria, feedback, maxScore } = grading;
-    const { corrections, phrases, strengths, summary, upgrade } = feedback;
+    const {
+        corrections,
+        ignored = [],
+        phrases,
+        strengths,
+        summary,
+        upgrade,
+    } = feedback;
     const pieces = markEssay(text, feedback);
     const marked = new Set(pieces.map(({ correction }) => correction));
     const found = pieces.some(({ upgraded }) => upgraded);
@@ -165,6 +177,21 @@ export function EssayFeedback({
                     </p>
                 </div>
                 <p>{summary}</p>
+                {ignored.length > 0 && (
+                    <Note title={t('ignoredTitle')}>
+                        <ul lang="en" className="grid gap-1">
+                            {ignored.map((passage, i) => (
+                                <li
+                                    key={i}
+                                    className="min-w-0 [overflow-wrap:anywhere] whitespace-pre-wrap"
+                                >
+                                    “{passage}”
+                                </li>
+                            ))}
+                        </ul>
+                        <p>{t('ignoredText')}</p>
+                    </Note>
+                )}
             </div>
 
             {strengths.length > 0 && (

@@ -97,7 +97,9 @@ Từ khi có điểm Viết, các chỗ đếm "số câu đúng" sẽ nói sai:
 
 Số lượt lấy từ `GET /billing/me` đã có. Lời gọi này đặt ở `src/lib/billing/` để BAND-62 dùng chung, vì README cấm feature này lấy ruột feature khác.
 
-**Với BAND-81.** Đã đọc task và comment lúc viết spec: BAND-81 chưa chốt cảnh báo hay từ chối, và chưa có thay đổi API nào. Nếu cảnh báo, BAND-81 thêm một trường cho phép trống. Nếu từ chối, nên dùng `FAILED` kèm lý do. Trang này gặp trạng thái lạ thì báo chưa hiện được kết quả, không trắng trang và không mời chấm lại.
+**Cập nhật 25/12 từ BAND-81.** Owner đã chốt: đoạn nói với người chấm bị bỏ, bài vẫn được chấm, không thêm trạng thái. `feedback.ignored` liệt kê các đoạn đó. Trang xem lại hiện một ghi chú trung tính dưới phần tóm tắt. Chưa có trường này thì không hiện gì.
+
+**Với BAND-81 lúc viết spec.** Đã đọc task và comment lúc viết spec: BAND-81 chưa chốt cảnh báo hay từ chối, và chưa có thay đổi API nào. Nếu cảnh báo, BAND-81 thêm một trường cho phép trống. Nếu từ chối, nên dùng `FAILED` kèm lý do. Trang này gặp trạng thái lạ thì báo chưa hiện được kết quả, không trắng trang và không mời chấm lại.
 
 ## Hướng làm
 
