@@ -2,6 +2,7 @@ import type {
     Attempt,
     AttemptResult,
     AttemptSummary,
+    Grading,
     Paper,
     PaperGroup,
     PaperQuestion,
@@ -181,6 +182,7 @@ export const graded = (
     explanationVi: null,
     explanationEn: null,
     grading: null,
+    gradingRefusal: null,
     ...changes,
 });
 export const wrong = { choices: ['B'], correct: false, points: 0 };
@@ -228,3 +230,50 @@ export const result = (
     })),
     ...changes,
 });
+
+export const grading = (changes: Partial<Grading> = {}): Grading => ({
+    status: 'QUEUED',
+    maxScore: 10,
+    score: null,
+    criteria: [],
+    feedback: null,
+    requestedAt: new Date().toISOString(),
+    completedAt: null,
+    ...changes,
+});
+
+export const feedback = (
+    changes: Partial<NonNullable<Grading['feedback']>> = {},
+): NonNullable<Grading['feedback']> => ({
+    summary: 'Thư rõ ý.',
+    strengths: ['Mở thư đúng cách'],
+    corrections: [],
+    upgrade: null,
+    phrases: [],
+    ...changes,
+});
+
+export const succeeded = (changes: Partial<Grading> = {}) =>
+    grading({
+        status: 'SUCCEEDED',
+        score: 6,
+        criteria: (
+            ['TASK', 'ORGANISATION', 'VOCABULARY', 'GRAMMAR'] as const
+        ).map((code) => ({ code, score: 6, comment: `Nhận xét ${code}` })),
+        feedback: feedback(),
+        ...changes,
+    });
+
+/** One or two writing parts and nothing else. */
+export const writing = (parts = 1): Paper =>
+    paper({
+        sections: [1, 2]
+            .slice(0, parts)
+            .map((number) =>
+                section(`WRITING_TASK_${number}`, [
+                    group(number === 1 ? 'WRITING_LETTER' : 'WRITING_ESSAY', [
+                        question(1, { id: `w-${number}`, options: [] }),
+                    ]),
+                ]),
+            ),
+    });

@@ -12,6 +12,7 @@ export type PaperGroup = Schemas['TestPaperGroup'];
 export type PaperQuestion = Schemas['TestPaperQuestion'];
 export type AttemptResult = Schemas['AttemptResultResponse'];
 export type ResultQuestion = Schemas['AttemptResultQuestion'];
+export type Grading = Schemas['GradingResponse'];
 export type Score = Schemas['ScoreResponse'];
 export type TestSummary = Schemas['TestSummaryResponse'];
 export type TestOverview = Schemas['TestOverviewResponse'];
@@ -33,7 +34,7 @@ let ahead = 0;
 /** The time on the server, which decides when an attempt is over. */
 export const serverNow = () => Date.now() + ahead;
 
-function withClock(response: AxiosResponse<{ data: Attempt }>) {
+function withClock<T>(response: AxiosResponse<{ data: T }>) {
     // Without the header the clock of this machine has to do.
     ahead = Date.parse(response.headers.date) - Date.now() || 0;
     return unwrap(response);
@@ -83,7 +84,17 @@ export const submitAttempt = (id: string) =>
 
 /** Holds the right answers. Fails with ATTEMPT_NOT_SUBMITTED before that. */
 export const getResult = (id: string) =>
-    apiClient.get<{ data: AttemptResult }>(`${at(id)}/result`).then(unwrap);
+    apiClient.get<{ data: AttemptResult }>(`${at(id)}/result`).then(withClock);
+
+/** Takes one use of the plan. The grade appears in the result some seconds later. */
+export const requestGrading = (id: string, questionId: string) =>
+    apiClient
+        .post<{ data: Grading }>(
+            `${at(id)}/answers/${encodeURIComponent(questionId)}/grading`,
+            undefined,
+            { timeout: 30_000 },
+        )
+        .then(unwrap);
 
 export const abandonAttempt = (id: string) =>
     apiClient.post(`${at(id)}/abandon`);

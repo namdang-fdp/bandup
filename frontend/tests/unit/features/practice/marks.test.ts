@@ -3,8 +3,10 @@ import {
     formatScore,
     marksOf,
     rawScore,
+    totalOf,
+    writingScore,
 } from '@/features/practice/utils/marks';
-import { result, score, skipped, ungraded, wrong } from './fixtures';
+import { result, score, skipped, succeeded, ungraded, wrong } from './fixtures';
 
 it('writes a scaled score the way the exam does', () => {
     expect(formatScore(score({ scaledScore: 7, scale: 'VSTEP_10' }))).toBe(
@@ -59,4 +61,23 @@ it('counts a typed answer as an answer, but not spaces', () => {
     );
     expect(marks.get('l-1')).toBe('wrong');
     expect(marks.get('l-2')).toBe('blank');
+});
+
+it('never counts a grade of writing as questions', () => {
+    const essay = score({ skill: 'WRITING', rawScore: 6, maxScore: 10 });
+    expect(totalOf(result({ scores: [essay] }))).toEqual({
+        right: '0',
+        total: '0',
+        missed: 0,
+    });
+    expect(totalOf(result({ scores: [score(), essay] }))).toEqual({
+        right: '7',
+        total: '10',
+        missed: 3,
+    });
+    expect(writingScore(essay)).toBe('6.0/10');
+    const marks = marksOf(
+        result({}, { 'w-1': { ...ungraded, grading: succeeded() } }),
+    );
+    expect(marks.get('w-1')).toBe('graded');
 });

@@ -26,6 +26,8 @@ export function AnswerReview({
     result,
     locale,
     onLocale,
+    feedback,
+    children,
 }: {
     group: PaperGroup;
     question: PaperQuestion;
@@ -33,6 +35,10 @@ export function AnswerReview({
     /** The language to explain in, when there are two. */
     locale: Locale;
     onLocale: (locale: Locale) => void;
+    /** On an essay that is shown elsewhere. */
+    feedback?: ReactNode;
+    /** Under the answer. */
+    children?: ReactNode;
 }) {
     const t = useTranslations('practice.review');
     const answered = isAnswered({
@@ -42,16 +48,18 @@ export function AnswerReview({
     const written = shapeOf(group.questionType) === 'OPEN';
     return (
         <div className="grid min-w-0 gap-3">
-            {!answered && (
+            {/* The note about its grade says so too. */}
+            {!answered && result.gradingRefusal !== 'WRITING_EMPTY' && (
                 <p className="text-muted-foreground font-semibold">
                     {t('skipped')}
                 </p>
             )}
             {written ? (
-                answered && <Written text={result.text!} />
+                feedback || (answered && <Written text={result.text!} />)
             ) : (
                 <Answers group={group} question={question} result={result} />
             )}
+            {children}
             <Explanation {...{ result, locale, onLocale }} />
         </div>
     );

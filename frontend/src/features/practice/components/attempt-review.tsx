@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -8,11 +8,6 @@ import { useState } from 'react';
 import { Markdown } from '@/components/markdown';
 import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/components/ui/collapsible';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAccount } from '@/lib/auth/use-account';
 import { cn } from '@/lib/utils';
@@ -24,10 +19,13 @@ import type {
 } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { setAddress, usePlace } from '../hooks/use-place';
+import { essaysOf, stateOf } from '../utils/gradings';
 import { marksOf, plain, totalOf, type Mark } from '../utils/marks';
 import { questionsOf } from '../utils/questions';
 import { AnswerReview, type Locale } from './answer-review';
-import { PaperSection, QuestionBlock } from './paper-section';
+import { EssayFeedback, MarkedEssay, type Graded } from './essay-feedback';
+import { EssayGrading, GradingNews, GradingUses } from './essay-grading';
+import { Folded, PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar } from './question-bar';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
@@ -36,8 +34,8 @@ import { Submitted } from './submitted';
 export function AttemptReview({ id }: { id: string }) {
     return (
         <Submitted bare id={id}>
-            {(result, paper, renew) => (
-                <Reviewing {...{ result, paper, renew }} />
+            {(result, paper, renew, offline) => (
+                <Reviewing {...{ result, paper, renew, offline }} />
             )}
         </Submitted>
     );
@@ -47,14 +45,17 @@ function Reviewing({
     result,
     paper,
     renew,
+    offline,
 }: {
     result: AttemptResult;
     paper: Paper;
     renew: () => unknown;
+    offline: boolean;
 }) {
     const t = useTranslations('practice.review');
     const attempt = useTranslations('practice.attempt');
     const practice = useTranslations('practice');
+    const grading = useTranslations('practice.grading.result');
     const text = useAttemptText();
     const { profile } = useAccount();
     const [locale, setLocale] = useState<Locale>(
@@ -66,7 +67,7 @@ function Reviewing({
     const { sections } = paper;
     const marks = marksOf(result);
     const missed = (id: string) =>
-        !['right', 'ungraded'].includes(marks.get(id)!);
+        !['right', 'ungraded', 'graded'].includes(marks.get(id)!);
     const place = usePlace(
         sections,
         onlyMissed
@@ -83,6 +84,13 @@ function Reviewing({
             .map((question) => [question.questionId, question]),
     );
     const own = result.sections.find((part) => part.sectionId === section.id);
+
+    const essay = essaysOf(result).find(
+        (one) =>
+            stateOf(one) === 'graded' &&
+            questionsOf(section).some(({ id }) => id === one.questionId),
+    );
+    const part = text.part(section.partCode, false);
 
     function filter(missedOnly: boolean) {
         setOnlyMissed(missedOnly);
@@ -153,6 +161,7 @@ function Reviewing({
                     />
                 </div>
             </header>
+            <GradingNews result={result} />
             <main
                 className="flex min-h-0 flex-1 flex-col"
                 onFocus={({ target }) => {
@@ -180,6 +189,14 @@ function Reviewing({
                             </Tabs>
                         )
                     }
+                    essay={
+                        essay && (
+                            <MarkedEssay
+                                text={essay.text ?? ''}
+                                grading={essay.grading as Graded}
+                            />
+                        )
+                    }
                     after={<Transcript text={own?.transcript} />}
                     afterGroup={({ id }) => (
                         <Transcript
@@ -202,11 +219,17 @@ function Reviewing({
                     }
                     renderQuestion={(item) => {
                         const answer = answers.get(item.id)!;
+                        const written = section.skill === 'WRITING';
                         return (
                             <QuestionBlock
                                 key={item.id}
                                 item={item}
                                 renew={renew}
+                                title={
+                                    answer === essay
+                                        ? grading('title')
+                                        : undefined
+                                }
                                 action={
                                     <MarkBadge
                                         mark={marks.get(item.id)!}
@@ -221,7 +244,30 @@ function Reviewing({
                                         result={answer}
                                         locale={locale}
                                         onLocale={setLocale}
-                                    />
+                                        feedback={
+                                            answer === essay && (
+                                                <EssayFeedback
+                                                    text={answer.text ?? ''}
+                                                    grading={
+                                                        answer.grading as Graded
+                                                    }
+                                                    part={part}
+                                                />
+                                            )
+                                        }
+                                    >
+                                        {written && answer !== essay && (
+                                            <div className="grid gap-3">
+                                                <EssayGrading
+                                                    key={item.id}
+                                                    result={result}
+                                                    question={answer}
+                                                    offline={offline}
+                                                />
+                                                <GradingUses result={result} />
+                                            </div>
+                                        )}
+                                    </AnswerReview>
                                 )}
                             </QuestionBlock>
                         );
@@ -253,7 +299,7 @@ const keep = (section: Section, wanted: (id: string) => boolean): Section => ({
         .filter(({ questions }) => questions.length > 0),
 });
 
-const badges: Record<Exclude<Mark, 'ungraded'>, string> = {
+const badges: Record<Exclude<Mark, 'ungraded' | 'graded'>, string> = {
     right: 'bg-success-soft text-success',
     partly: 'bg-warning-soft text-warning',
     wrong: 'bg-destructive-soft text-foreground',
@@ -268,7 +314,7 @@ function MarkBadge({
     answer: ResultQuestion;
 }) {
     const t = useTranslations('practice');
-    if (mark === 'ungraded') return null;
+    if (mark === 'ungraded' || mark === 'graded') return null;
     return (
         <span
             className={cn(
@@ -290,17 +336,8 @@ function Transcript({ text }: { text?: string | null }) {
     const t = useTranslations('practice.review');
     if (!text?.trim()) return null;
     return (
-        <Collapsible className="bg-muted rounded-2xl">
-            <CollapsibleTrigger className="group focus-visible:ring-ring/50 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-4 font-extrabold outline-none focus-visible:ring-[3px]">
-                {t('transcript')}
-                <ChevronDown
-                    aria-hidden="true"
-                    className="size-5 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
-                />
-            </CollapsibleTrigger>
-            <CollapsibleContent className="px-4 pb-4">
-                <Markdown>{text}</Markdown>
-            </CollapsibleContent>
-        </Collapsible>
+        <Folded label={t('transcript')}>
+            <Markdown>{text}</Markdown>
+        </Folded>
     );
 }

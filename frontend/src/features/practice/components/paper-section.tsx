@@ -5,6 +5,11 @@ import { AudioPlayer } from '@/components/exam/audio-player';
 import { MediaPlayer } from '@/components/exam/media-player';
 import { Markdown } from '@/components/markdown';
 import { Button } from '@/components/ui/button';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import type {
@@ -33,6 +38,7 @@ export function PaperSection({
     after,
     afterGroup,
     empty,
+    essay,
 }: {
     section: Section;
     /** Asks for new links to the files. */
@@ -50,6 +56,8 @@ export function PaperSection({
     afterGroup?: (group: PaperGroup) => ReactNode;
     /** Instead of the questions, when there are none to show. */
     empty?: ReactNode;
+    /** Beside the feedback on it. Folds the task of a letter or an essay away. */
+    essay?: ReactNode;
 }) {
     const t = useTranslations('practice.attempt');
     const [view, setView] = useState(target ? 'questions' : 'text');
@@ -98,9 +106,9 @@ export function PaperSection({
     const items = questionsOf(section);
     const sounds = section.media.filter(({ kind }) => kind === 'AUDIO');
     const pictures = section.media.filter(({ kind }) => kind !== 'AUDIO');
-    const top = (
+    const tabs = header && <div className="max-lg:hidden">{header}</div>;
+    const about = (
         <>
-            {header && <div className="max-lg:hidden">{header}</div>}
             {section.title && (
                 <h2 className="text-2xl text-balance">{section.title}</h2>
             )}
@@ -109,6 +117,12 @@ export function PaperSection({
                     {section.instructions}
                 </Markdown>
             )}
+        </>
+    );
+    const top = (
+        <>
+            {tabs}
+            {about}
         </>
     );
     const groups = section.groups.map((group) => {
@@ -130,28 +144,50 @@ export function PaperSection({
         );
     });
 
-    if (section.skill === 'WRITING')
+    if (section.skill === 'WRITING') {
+        const task = (
+            <>
+                {files(section.media)}
+                {section.groups.map((group) => (
+                    <GroupIntro key={group.id} group={group} files={files}>
+                        {group.questions.map((question) => (
+                            <Prompt
+                                key={question.id}
+                                question={question}
+                                files={files}
+                            />
+                        ))}
+                    </GroupIntro>
+                ))}
+                {after}
+            </>
+        );
         return (
             <div
                 ref={box}
                 key={section.id}
                 className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-2 lg:overflow-hidden"
             >
-                <Task top={top}>
-                    {files(section.media)}
-                    {section.groups.map((group) => (
-                        <GroupIntro key={group.id} group={group} files={files}>
-                            {group.questions.map((question) => (
-                                <Prompt
-                                    key={question.id}
-                                    question={question}
-                                    files={files}
-                                />
-                            ))}
-                        </GroupIntro>
-                    ))}
-                    {after}
-                </Task>
+                {essay ? (
+                    <section
+                        aria-label={t('write')}
+                        className={cn(
+                            'max-lg:border-b lg:min-h-0 lg:overflow-y-auto',
+                            room,
+                        )}
+                    >
+                        <div className="mx-auto grid max-w-[44rem] gap-5">
+                            {tabs}
+                            <Folded label={t('task')}>
+                                {about}
+                                {task}
+                            </Folded>
+                            {essay}
+                        </div>
+                    </section>
+                ) : (
+                    <Task top={top}>{task}</Task>
+                )}
                 <div
                     className={cn(
                         'bg-card flex flex-1 scroll-pt-6 flex-col gap-6 lg:min-h-0 lg:overflow-y-auto lg:border-l',
@@ -162,6 +198,7 @@ export function PaperSection({
                 </div>
             </div>
         );
+    }
 
     if (section.skill === 'LISTENING')
         return (
@@ -308,6 +345,30 @@ function GroupIntro({
     );
 }
 
+/** A box that opens to show more. */
+export function Folded({
+    label,
+    children,
+}: {
+    label: string;
+    children: ReactNode;
+}) {
+    return (
+        <Collapsible className="bg-muted rounded-2xl">
+            <CollapsibleTrigger className="group focus-visible:ring-ring/50 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-4 font-extrabold outline-none focus-visible:ring-[3px]">
+                {label}
+                <ChevronDown
+                    aria-hidden="true"
+                    className="size-5 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+                />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="grid gap-4 px-4 pb-4">
+                {children}
+            </CollapsibleContent>
+        </Collapsible>
+    );
+}
+
 /** The task of a letter or an essay. Phones can fold it away while writing. */
 function Task({ top, children }: { top: ReactNode; children: ReactNode }) {
     const t = useTranslations('practice.attempt');
@@ -373,11 +434,14 @@ export function QuestionBlock({
     item: { id, label, group, question },
     renew,
     action,
+    title,
     children,
 }: {
     item: Item;
     renew: () => unknown;
     action?: ReactNode;
+    /** Above an essay, instead of whose it is. */
+    title?: string;
     children: (labelledBy: string) => ReactNode;
 }) {
     const t = useTranslations('practice.attempt');
@@ -396,7 +460,7 @@ export function QuestionBlock({
             <div className="flex min-w-0 items-start justify-between gap-3">
                 {written ? (
                     <h3 className="font-heading py-2 text-lg font-extrabold">
-                        {t('write')}
+                        {title ?? t('write')}
                     </h3>
                 ) : (
                     <div

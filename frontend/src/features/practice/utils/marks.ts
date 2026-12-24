@@ -1,7 +1,9 @@
 import type { AttemptResult, Score } from '../api/attempts';
+import { stateOf } from './gradings';
 import { isAnswered } from './questions';
 
-export type Mark = 'right' | 'wrong' | 'partly' | 'blank' | 'ungraded';
+export type Mark =
+    'right' | 'wrong' | 'partly' | 'blank' | 'ungraded' | 'graded';
 
 /** How each question went, by question id. */
 export const marksOf = (result: AttemptResult) =>
@@ -9,10 +11,12 @@ export const marksOf = (result: AttemptResult) =>
         result.sections
             .flatMap(({ groups }) => groups)
             .flatMap(({ questions }) => questions)
-            .map(({ questionId, choices, text, correct, points }) => [
+            .map(({ questionId, choices, text, correct, points, ...essay }) => [
                 questionId,
                 correct === null
-                    ? 'ungraded'
+                    ? stateOf(essay) === 'graded'
+                        ? 'graded'
+                        : 'ungraded'
                     : correct
                       ? 'right'
                       : points
@@ -38,12 +42,21 @@ export const formatScore = ({ scaledScore, scale }: Score) =>
         ? null
         : scaledScore.toFixed(1) + (scale === 'VSTEP_10' ? '/10' : '');
 
-/** The marks of all skills together. What is missing is what was not right. */
+/**
+ * The marks of all skills together. What is missing is what was not right. Writing is left out: its
+ * points are a grade, not a number of questions.
+ */
 export function totalOf({ scores }: AttemptResult) {
-    const whole = scores.filter(({ sectionId }) => !sectionId);
+    const whole = scores.filter(
+        ({ sectionId, skill }) => !sectionId && skill !== 'WRITING',
+    );
     const sum = (key: 'rawScore' | 'maxScore') =>
         whole.reduce((all, score) => all + score[key], 0);
     const right = sum('rawScore');
     const total = sum('maxScore');
     return { right: plain(right), total: plain(total), missed: total - right };
 }
+
+/** A grade of writing: on the scale of the exam, or the plain points when only a part was taken. */
+export const writingScore = (score: Score) =>
+    formatScore(score) ?? `${score.rawScore.toFixed(1)}/${score.maxScore}`;

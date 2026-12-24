@@ -18,25 +18,30 @@ export function Submitted({
         result: AttemptResult,
         paper: Paper,
         renew: () => unknown,
+        /** The last try to read the result again got no answer. */
+        offline: boolean,
     ) => ReactNode;
 }) {
     const t = useTranslations('identity');
     const router = useRouter();
-    const result = useResult(id);
+    const query = useResult(id);
     const paper = usePaper(id);
     const frame = { bare, back: { href: '/attempts', text: t('history') } };
     const open =
-        result.error instanceof ApiError &&
-        result.error.code === 'ATTEMPT_NOT_SUBMITTED';
+        query.error instanceof ApiError &&
+        query.error.code === 'ATTEMPT_NOT_SUBMITTED';
     useEffect(() => {
         if (open) router.replace(`/attempts/${id}`);
     }, [open, router, id]);
     if (open) return null;
+    const offline = query.isPaused || query.isError;
     return (
-        <OpenPage {...frame} query={result}>
+        <OpenPage {...frame} query={query}>
             {(result) => (
                 <OpenPage {...frame} query={paper}>
-                    {(data) => children(result, data, () => paper.refetch())}
+                    {(data) =>
+                        children(result, data, () => paper.refetch(), offline)
+                    }
                 </OpenPage>
             )}
         </OpenPage>
