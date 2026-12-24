@@ -109,9 +109,9 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
             <QueueNotice queue={queue} />
             {count ? (
                 <>
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+                    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
                         <Preview cards={items} direction={direction} />
-                        <section className="grid content-start gap-3">
+                        <section className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <h2 className="font-sans text-lg font-extrabold">
                                     {t('deck.study', {
@@ -119,6 +119,7 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
                                     })}
                                 </h2>
                                 <Segments
+                                    className="max-sm:[&>button]:px-1.5 max-sm:[&>button]:text-[0.8125rem]"
                                     label={t('direction.label')}
                                     value={direction}
                                     items={directions.map((value) => ({
@@ -176,7 +177,7 @@ function Preview({
     return (
         <section
             aria-label={t('preview')}
-            className="grid grid-rows-[1fr_auto] gap-3"
+            className="grid min-w-0 grid-rows-[1fr_auto] gap-3"
         >
             <Turning
                 key={`${cards[index].id}.${direction}`}
@@ -315,10 +316,10 @@ const Row = memo(function Row({
         <li
             className={cn(
                 columns,
-                'relative py-3 pr-12 [contain-intrinsic-size:auto_4.5rem] [content-visibility:auto] md:pr-0',
+                'relative py-3 [contain-intrinsic-size:auto_4.5rem] [content-visibility:auto]',
             )}
         >
-            <div className="min-w-0">
+            <div className="min-w-0 pr-12 md:pr-0">
                 <p className="break-words">
                     <span lang="en" className="font-extrabold">
                         {card.term}

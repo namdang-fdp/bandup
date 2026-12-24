@@ -209,7 +209,7 @@ function Table({ deck }: { deck: Deck }) {
                     </ol>
                     <Button
                         variant="ghost"
-                        className="justify-self-start"
+                        className="self-start"
                         onClick={(event) => {
                             event.preventDefault();
                             append(blankCard, {

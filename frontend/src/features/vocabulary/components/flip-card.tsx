@@ -30,14 +30,14 @@ export function FlipCard({
             autoFocus={focused}
             onClick={onFlip}
             className={cn(
-                'focus-visible:ring-ring/50 block w-full rounded-3xl outline-none perspective-distant focus-visible:ring-[3px]',
+                'focus-visible:ring-ring/50 grid w-full rounded-3xl outline-none perspective-distant focus-visible:ring-[3px]',
                 className,
             )}
         >
             <span
                 aria-live="polite"
                 className={cn(
-                    'ease-smooth-out grid h-full transition-transform duration-250 transform-3d motion-reduce:transition-none',
+                    'ease-smooth-out grid min-w-0 transition-transform duration-250 transform-3d motion-reduce:transition-none',
                     flipped && 'rotate-x-180',
                 )}
             >
