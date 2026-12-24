@@ -66,3 +66,13 @@ BAND-51 · 2026-12-24 · Design không có màn chính sách, trang dựng theo 
 |---|---|
 | Chính sách riêng tư | [1440 px](evidence/band-51/privacy.png), [360 px](evidence/band-51/privacy-phone.png) |
 | Link ở đăng ký | [register.png](evidence/band-51/register.png) |
+
+## Màn hình BAND-80
+
+BAND-80 · 2026-12-25 · Chỗ lệch với design và lý do nằm trong [spec BAND-80](../docs/superpowers/specs/2026-12-24-band-80-writing-grading-screens-design.md). Ảnh chụp với AI giả. Nhận xét của Bài 1 do Claude viết tay vào database ở máy để thấy đủ các phần, không phải kết quả AI.
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Đang chấm | [waiting.png](evidence/band-80/waiting.png) |
+| Kết quả khi chấm xong | [1440 px](evidence/band-80/result.png), [360 px, tiếng Anh](evidence/band-80/result-phone.png) |
+| Nhận xét cạnh bài viết | [1440 px](evidence/band-80/review.png), [360 px](evidence/band-80/review-phone.png), [thang xám](evidence/band-80/review-grey.png) |
