@@ -111,7 +111,7 @@ export function createVisit(bar: Bar, seed: number, calm?: boolean): {
 };
 ```
 
-Số đo: tới sau 10 giây, đi 1,5 m/s, dừng khi bạn cách dưới 0,6 m phía trước, về sau 3 phút vắng, im 20 giây thì về. `dt` tối đa 0,1. Đường đi (mét, theo phòng): cửa `[-3.56, z1 + 0.35]` → `[-3.56, z1 - 0.9]` → nhận món `[-4.2, z0 + 2.8]` → `[-9.2, z0 + 4.05]` → đưa món `[-9.4, z0 + 2.8]` → thẳng ra cửa.
+Số đo: tới sau 10 giây, đi 1,5 m/s, dừng khi bạn cách dưới 0,7 m phía trước, về sau 3 phút vắng, im 20 giây thì về. `dt` tối đa 0,1. Đường đi (mét, theo phòng): cửa `[-3.56, z1 + 0.35]` → `[-3.56, z1 - 0.9]` → nhận món `[-3.8, z0 + 2.8]` → `[-9.4, z0 + 4.05]` → đưa món `[-9.8, z0 + 2.8]` → thẳng ra cửa. Tom đứng lệch chỗ của bạn 0,4 m, nếu không thì đầu bạn che mất Tom.
 
 - [ ] Test đỏ trên bản đồ thật: 60 seed đi trọn lượt; mọi khung sau cửa, `collide` không đẩy Tom; chắn ở từng điểm trên đường thì dừng rồi đi tiếp; 3 phút vắng thì về, quay lại sớm thì còn; đứng trước quầy thì Tom không tới; và năm dòng Review Focus.
 - [ ] Viết, test xanh, commit `feat(town): Tom walks in, waits for his drink and leaves (BAND-71)`
