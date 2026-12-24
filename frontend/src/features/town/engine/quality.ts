@@ -21,10 +21,19 @@ export function createQuality() {
     let smooth = 0;
     let patience = 20;
     let trying = false;
-    /** Seconds to leave it alone when fewer pixels did not help. */
+    /** Seconds before looking again when fewer pixels did not help. */
     let rest = 60;
+    /** Seconds it has drawn fewer pixels without being smooth. */
+    let stuck = 0;
 
     function judge(mean: number) {
+        stuck = level > 0 && mean >= SMOOTH ? stuck + WINDOW : 0;
+        // `full` may be from a bad moment: draw everything once and measure again.
+        if (stuck >= rest) {
+            level = 0;
+            rest *= 2;
+            return;
+        }
         if (mean > SLOW) {
             smooth = 0;
             if (level === 0) full = mean;
@@ -50,7 +59,7 @@ export function createQuality() {
     return {
         /** Call every frame, with the seconds since the last one. */
         next(dt: number): number {
-            if (dt > 1) [skip, time, frames] = [SETTLE, 0, 0];
+            if (dt > 1) [skip, time, frames] = [Math.max(skip, SETTLE), 0, 0];
             else if (skip > 0) skip -= dt;
             else {
                 time += Math.min(dt, 0.1);

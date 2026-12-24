@@ -51,6 +51,29 @@ it('gives up when fewer pixels do not help', () => {
     for (let time = 10; time < 70; time++) expect(at(time)).toBe(1);
 });
 
+it('does not stay blurred because the first seconds were the slowest', () => {
+    // A browser that saves power, and a screen of 50 Hz that is never smooth by our rule
+    for (const steady of [30, 50]) {
+        const { at } = run((_, t) => 1 / (t < 5 ? 25 : steady), 600);
+        const blurred = Array.from({ length: 600 }, (_, t) => at(t) < 1);
+        expect(blurred).toContain(true);
+        expect(blurred.filter(Boolean).length).toBeLessThan(90);
+        expect(at(599)).toBe(1);
+    }
+});
+
+it('stays low on a weak card that is never smooth', () => {
+    const fps = { 1: 20, 0.8: 30, 0.6: 45 };
+    const { at } = run((share) => 1 / fps[share as 1 | 0.8 | 0.6], 600);
+    const low = Array.from({ length: 600 }, (_, t) => at(t) === 0.6);
+    expect(low.filter(Boolean).length).toBeGreaterThan(560);
+});
+
+it('keeps leaving it alone after a hidden tab', () => {
+    const { at } = run((_, t) => (t > 20 && t < 20.04 ? 600 : 1 / 30), 665);
+    for (let time = 10; time < 665; time++) expect(at(time)).toBe(1);
+});
+
 it('ignores a hitch, the opening and a hidden tab', () => {
     const hitch = run((_, t) => (t > 10 && t < 10.02 ? 0.8 : 1 / 60), 30);
     expect(hitch.changes).toHaveLength(1);
