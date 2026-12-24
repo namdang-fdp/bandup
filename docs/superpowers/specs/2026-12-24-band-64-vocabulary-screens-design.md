@@ -1,6 +1,6 @@
 # BAND-64 — Màn hình bộ thẻ từ vựng
 
-**Chờ owner duyệt · 24/12/2026** · Kaneo BAND-64
+**Owner đã duyệt cả Q1 đến Q10 theo đề xuất · 24/12/2026** · Kaneo BAND-64 · [Kế hoạch](../plans/2026-12-24-band-64-vocabulary-screens.md)
 
 Task này đang chặn BAND-65 (lịch ôn), 66 (trò chơi), 67 (phát âm), 68 (AI điền thẻ) và 69 (bộ công khai).
 
@@ -18,9 +18,9 @@ BAND-25 đã có API lưu bộ thẻ và kết quả ôn, nhưng người học 
 
 Ảnh là bản dựng tĩnh từ token trong `design/system` để duyệt bố cục, chưa phải code. Từ trong ảnh do tôi tự viết.
 
-## Cần owner quyết
+## Owner đã chốt
 
-| # | Câu hỏi | Đề xuất | Nếu chọn khác |
+| # | Câu hỏi | Đã chốt | Phương án không chọn |
 |---|---|---|---|
 | Q1 | Gửi lại câu trả lời thế nào để không tính hai lần? | **Sửa nhỏ ở backend:** mỗi câu có một mã riêng, server đã ghi mã đó rồi thì bỏ qua. [So sánh ở dưới](#q1--gửi-lại-mà-không-tính-hai-lần) | Chỉ sửa màn hình: không đụng database, nhưng vẫn có lúc tính hai lần |
 | Q2 | Tên trên thanh bên? | **"Bộ thẻ"**, nằm ngay sau "Lịch sử làm bài". Tên "Từ vựng" để dành cho kho từ có lịch ôn (BAND-65) | "Từ vựng" ngay bây giờ: quen tai hơn, nhưng BAND-65 phải đổi tên hoặc gộp hai mục |
@@ -241,7 +241,7 @@ Làm hết mọi việc bằng bàn phím được. Đúng hay sai được trì
 
 ## Ngoài phạm vi
 
-Lịch ôn (BAND-65), trò chơi (66), ảnh trên từng thẻ, phát âm (67), AI (68), bộ công khai (69), nhập file CSV/XLSX, sắp xếp hay chuyển thẻ giữa các bộ, làm tiếp lượt đang dở, học khi mở trang lúc không có mạng.
+Lịch ôn (BAND-65), trò chơi (66), ảnh trên từng thẻ, phát âm (67), AI (68), bộ công khai (69), "Biến ý thành câu" mà landing đang mô tả (BAND-82), nhập file CSV/XLSX, sắp xếp hay chuyển thẻ giữa các bộ, làm tiếp lượt đang dở, học khi mở trang lúc không có mạng.
 
 ## Nghiệm thu
 
