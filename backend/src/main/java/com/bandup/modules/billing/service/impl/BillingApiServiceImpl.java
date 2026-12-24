@@ -74,7 +74,7 @@ public class BillingApiServiceImpl implements BillingApi {
             if (!alreadyHeld(requestId, userId, featureCode)) throw new IllegalStateException();
             return;
         }
-        usages.insertIfAbsent(userId, featureCode, period.start(), 0, now);
+        usages.insertIfAbsent(userId, featureCode, period.start(), now);
         if (usages.take(userId, featureCode, period.start(), feature.getQuota(), now) == 0)
             throw new ApiException(
                     BillingError.QUOTA_EXCEEDED,

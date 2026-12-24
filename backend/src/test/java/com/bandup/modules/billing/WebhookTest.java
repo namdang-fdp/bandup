@@ -81,13 +81,16 @@ class WebhookTest extends BillingTestBase {
     void twoOrdersPaidAtOnceBothCount() throws Exception {
         for (int round = 0; round < 5; round++) {
             jdbc.update("DELETE FROM billing.subscription");
+            // Every other round the buyer already has a month of the plan.
+            int had = round % 2;
+            if (had == 1) subscribe(buyer, "PRO", "now()", "now() + interval '1 month'");
             var first = order(buyer, "PRO", "PENDING");
             // The reconcile job would never look at a closed order again.
             var second = order(buyer, "PRO", "EXPIRED");
             var codes = new long[] {code(first), code(second)};
             assertThat(together(2, i -> notify(PayOsServer.transfer(codes[i], 99_000))))
                     .containsOnly(200);
-            assertThat(months(buyer)).isEqualTo(2);
+            assertThat(months(buyer)).isEqualTo(2 + had);
             assertThat(status(first) + status(second)).isEqualTo("PAIDPAID");
         }
     }

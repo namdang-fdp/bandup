@@ -33,7 +33,7 @@ Sau BAND-23:
 | Q6 | Cho thử bằng tiền thật không? | **Owner tự thử khi test.** payOS không có môi trường thử |
 | Q7 | Tài khoản thường có cần một dòng `subscription` không? | **Không**, nhưng owner từng chọn cách rõ ràng ở BAND-19 (mỗi tài khoản có một dòng role `USER`), nên cần owner quyết. Đề xuất: `FREE` là dòng thật trong bảng `plan`, API luôn trả `FREE`, còn `subscription` chỉ có khi được cấp hoặc đã mua. Nếu muốn mỗi người một dòng: tạo ở lần gọi billing đầu tiên, thêm nguồn `DEFAULT`, và mỗi lần mua hoặc hết hạn phải thay dòng |
 | Q8 | Practice báo billing chốt lượt bằng cách nào? | **Practice nghe event của chính nó rồi gọi billing.** Billing không nghe event của practice được, vì practice đã gọi billing để giữ lượt, thêm chiều ngược lại là phụ thuộc vòng tròn. Chi tiết ở [phần giữ lượt](#giữ-chốt-và-trả-lượt) |
-| Q9 | Đổi gói giữa chừng? | **Lên gói có hiệu lực ngay**, ngày còn lại quy đổi theo giá. **Không xuống gói** khi gói cao hơn còn hạn |
+| Q9 | Đổi gói giữa chừng? | **Mua lại hay lên gói đều đầy lượt ngay**, ngày còn lại không mất (lên gói thì quy đổi theo giá). **Không xuống gói** khi gói cao hơn còn hạn. Owner đổi ngày 24/12/2026, bỏ luật mang lượt đã dùng sang gói mới |
 
 ## Hướng làm
 
@@ -111,9 +111,9 @@ Người học bấm nhận lượt một lần. Backend hỏi auth qua một en
 
 - **Hết hạn tính lúc đọc.** Gói có `ends_at` đã qua thì coi như `FREE` ngay, không chờ job.
 - **payOS chỉ thu một lần.** Không tự gia hạn, không trừ tiền định kỳ.
-- **Mua lại cùng gói khi còn hạn thì cộng dồn.** Thêm một tháng vào `ends_at` cũ. Dòng gói trỏ tới đơn mới nhất, lịch sử nằm ở các đơn.
+- **Mua lại cùng gói khi còn hạn** thì đầy lượt ngay: dòng cũ thành `CANCELLED`, dòng mới dài một tháng cộng số ngày còn lại. Người hết lượt trả tiền là dùng tiếp được, không phải chờ.
 - **Mua khi đã hết hạn** thì dòng cũ thành `EXPIRED` và có dòng mới.
-- **Lên gói** thì có hiệu lực ngay: dòng cũ thành `CANCELLED`, dòng mới dài một tháng cộng phần còn lại đã quy đổi. Ví dụ còn 20 ngày gói 79.000đ thành khoảng 16 ngày gói 99.000đ (20 × 79 / 99). Tháng hạn mức bắt đầu lại, và mang theo một phần lượt đã dùng (xem dưới).
+- **Lên gói** cũng vậy, nhưng ngày còn lại quy đổi theo giá. Ví dụ còn 20 ngày gói 79.000đ thành khoảng 16 ngày gói 99.000đ (20 × 79 / 99).
 - **Xuống gói** khi gói cao hơn còn hạn thì bị từ chối (`PLAN_DOWNGRADE`). Người học chờ hết hạn rồi mua.
 - **Tiền đã nhận thì luôn có giá trị.** Nếu một đơn gói thấp được trả sau khi đã lên gói cao, tiền đó đổi thành thời gian của gói cao theo cùng công thức.
 - **Đang có `PRO_LIFETIME`** thì không mua được (`PLAN_NOT_NEEDED`). Nếu lỡ có đơn trả tiền sau khi được bật trọn đời, đơn vẫn ghi `PAID`, gói trọn đời giữ nguyên, và admin hoàn tiền.
@@ -126,7 +126,9 @@ Người học bấm nhận lượt một lần. Backend hỏi auth qua một en
 - Phần Nói thử tính một lần, không làm mới.
 - Lượt không dùng thì không cộng sang tháng sau.
 
-**Lượt đã dùng khi lên gói** được mang sang theo tỉ lệ thời gian còn lại của tháng hạn mức, làm tròn lên. Người đã dùng 20 bài và lên gói ngay ngày đầu thì mang theo 20. Lên gói khi còn 3 trong 30 ngày thì mang theo 2. Không có luật này thì ai mua liền ba gói trong một ngày được ba hạn mức đầy, tốn khoảng 361.000đ trên 307.000đ đã thu. Có luật này thì cùng cách mua đó tốn nhiều nhất khoảng 264.000đ.
+**Cái giá của việc đầy lượt ngay:** mỗi lần mua mở một hạn mức mới, và những ngày cộng thêm có hạn mức riêng của chúng. Nếu người mua dùng cạn mọi lượt thì mua liền ba gói trong một ngày tốn khoảng 361.000đ trên 307.000đ đã thu, và mua `PRO_MAX` hai lần liền tốn khoảng 264.000đ trên 258.000đ. Đổi lại, người vừa trả tiền luôn thấy đầy lượt. Owner đã xem con số của ba gói, còn con số `PRO_MAX` chờ owner xác nhận khi review. Xem lại khi BAND-24 có chi phí thật.
+
+**Hoàn tiền** chỉ trừ thời gian, không trả lại số lượt đã dùng trước lúc mua. Người mua lại rồi được hoàn tiền vì thế vẫn giữ hạn mức mới trong những ngày còn lại. Admin thấy có người lợi dụng thì thu gói.
 
 ## Giữ, chốt và trả lượt
 
@@ -236,7 +238,7 @@ Tài liệu payOS không ghi chính sách gửi lại webhook, nên không thể
 - payOS báo chưa trả hoặc không biết đơn này (mã `101`), và đơn đã quá hạn hơn 5 phút: ghi `EXPIRED`. Nhờ vậy đơn bị kẹt do server sập giữa chừng không bị hỏi mãi. Tiền đến muộn vẫn được cấp gói qua webhook.
 - Còn lại, hoặc payOS lỗi, thì để lượt sau.
 
-Hai đơn khác nhau của người chưa có gói được trả cùng lúc thì một bên có thể đụng ràng buộc một gói `ACTIVE`. Đơn đó giữ `PENDING` và job này cấp ở phút sau, thời hạn cộng dồn.
+Hai đơn khác nhau của người chưa có gói được trả cùng lúc thì một bên có thể đụng ràng buộc một gói `ACTIVE`. Đơn đó được thử lại ngay một lần, thời hạn cộng dồn.
 
 Job này cũng cho phép thử ở máy dev, nơi payOS không gọi webhook tới được. Nếu webhook hỏng, người mua chờ thêm khoảng một đến hai phút.
 
@@ -324,7 +326,7 @@ Seed dev bỏ hai gói cũ, thay bằng mở bán ba gói trả tiền. Checksum
 | Kaneo: đảo thứ tự | Webhook đến sau `EXPIRED` và `CANCELLED`: vẫn cấp. Đến sau `REFUNDED`: không cấp. Webhook và đối soát chạy cùng lúc: một lần cấp |
 | Kaneo: tranh lượt cuối | Còn 1 lượt, 8 mã khác nhau cùng lúc: đúng một mã được. Chạy cả khi chưa có dòng đếm |
 | Lượt miễn phí | Chưa liên kết Google, một Google cho hai tài khoản (cả khi gọi cùng lúc), gỡ rồi gắn lại, hết trần ngày với 8 yêu cầu cùng lúc, phần Nói thử không làm mới sang tháng sau |
-| Đổi gói | Lên gói quy đổi đúng ngày và mang đúng số lượt đã dùng, mua liền ba gói trong một ngày, xuống gói bị chặn, đơn gói thấp trả muộn, hoàn tiền sau khi lên gói |
+| Đổi gói | Mua lại và lên gói đều đầy lượt ngay và giữ đúng số ngày còn lại, xuống gói bị chặn, đơn gói thấp trả muộn, hoàn tiền sau khi lên gói |
 | Trọn đời | Không có trong danh sách bán, đặt đơn bị từ chối, DB từ chối mở bán, chỉ admin bật và tắt được |
 | Giữ lượt an toàn khi chạy lại | Cùng một mã 8 lần cùng lúc: trừ một lượt. `release` hai lần trả một lượt. Lượt treo 48 giờ được trả |
 | Đúng số tiền | Thiếu, thừa, sai tiền tệ, mã khác `00`: không cấp, sự kiện còn đó |

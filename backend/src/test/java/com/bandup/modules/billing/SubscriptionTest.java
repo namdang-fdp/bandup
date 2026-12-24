@@ -57,12 +57,15 @@ class SubscriptionTest extends BillingTestBase {
     }
 
     @Test
-    void theSamePlanAddsAMonthToTheEnd() {
-        var first = pay("PRO");
-        var second = pay("PRO");
-        assertThat(second.startsAt()).isEqualTo(first.startsAt());
-        assertThat(second.endsAt()).isEqualTo(PlanPolicy.addMonth(first.endsAt()));
-        assertThat(count("subscription")).isEqualTo(1);
+    void renewingFillsTheQuotaAtOnceAndKeepsTheDaysLeft() {
+        subscribe(user, "PRO_LITE", "now() - interval '10 days'", "now() + interval '20 days'");
+        use(user, WRITING, 20);
+        var plan = pay("PRO_LITE");
+        assertThat(plan.planCode()).isEqualTo("PRO_LITE");
+        assertThat(used(plan, WRITING)).isZero();
+        near(plan.startsAt(), Instant.now());
+        near(plan.endsAt(), PlanPolicy.addMonth(plan.startsAt()).plus(Duration.ofDays(20)));
+        assertThat(count("subscription WHERE status = 'CANCELLED'")).isEqualTo(1);
     }
 
     @Test
@@ -75,27 +78,16 @@ class SubscriptionTest extends BillingTestBase {
     }
 
     @Test
-    void anUpgradeConvertsTheTimeLeftAndTakesUsageAlong() {
+    void anUpgradeFillsTheQuotaAtOnceAndConvertsTheDaysLeft() {
         subscribe(user, "PRO_LITE", "now() - interval '10 days'", "now() + interval '20 days'");
         use(user, WRITING, 20);
         var plan = pay("PRO");
         assertThat(plan.planCode()).isEqualTo("PRO");
+        assertThat(used(plan, WRITING)).isZero();
         near(
                 plan.endsAt(),
                 PlanPolicy.addMonth(plan.startsAt()).plus(Duration.ofSeconds(1_378_909)));
-        // 10 days of a month with 28 to 31 days are gone.
-        assertThat(used(plan, WRITING)).isBetween(13, 14);
         assertThat(count("subscription WHERE status = 'CANCELLED'")).isEqualTo(1);
-    }
-
-    @Test
-    void threePlansInOneDayDoNotGiveThreeQuotas() {
-        pay("PRO_LITE");
-        use(user, WRITING, 20);
-        assertThat(used(pay("PRO"), WRITING)).isEqualTo(20);
-        jdbc.update(
-                "UPDATE billing.feature_usage SET used_count = 35 WHERE used_count = 20 AND period_start = (SELECT starts_at FROM billing.subscription WHERE status = 'ACTIVE')");
-        assertThat(used(pay("PRO_MAX"), WRITING)).isEqualTo(35);
     }
 
     @Test

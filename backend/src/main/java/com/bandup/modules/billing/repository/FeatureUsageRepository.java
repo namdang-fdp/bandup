@@ -25,10 +25,10 @@ public interface FeatureUsageRepository extends JpaRepository<FeatureUsage, UUID
     @Query(
             """
             INSERT INTO FeatureUsage (userId, featureCode, periodStart, usedCount, updatedAt)
-            VALUES (:userId, :featureCode, :periodStart, :used, :now)
+            VALUES (:userId, :featureCode, :periodStart, 0, :now)
             ON CONFLICT DO NOTHING
             """)
-    int insertIfAbsent(UUID userId, String featureCode, Instant periodStart, int used, Instant now);
+    int insertIfAbsent(UUID userId, String featureCode, Instant periodStart, Instant now);
 
     /** Returns 0 when nothing is left. */
     @Modifying

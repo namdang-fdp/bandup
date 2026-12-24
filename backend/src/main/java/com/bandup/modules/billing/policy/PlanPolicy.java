@@ -47,11 +47,4 @@ public final class PlanPolicy {
     public static Duration convert(Duration time, long fromPrice, long toPrice) {
         return Duration.ofSeconds(time.toSeconds() * fromPrice / toPrice);
     }
-
-    /** Part of the used quota that an upgrade takes along: the part of the month still ahead. */
-    public static int carry(int used, Period month, Instant now) {
-        long left = Duration.between(now, month.end()).toSeconds();
-        long all = Duration.between(month.start(), month.end()).toSeconds();
-        return (int) Math.ceilDiv(used * left, all);
-    }
 }

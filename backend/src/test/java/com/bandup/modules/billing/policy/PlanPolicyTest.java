@@ -49,14 +49,4 @@ class PlanPolicyTest {
         assertThat(PlanPolicy.convert(Duration.ofDays(20), 99_000, 99_000))
                 .isEqualTo(Duration.ofDays(20));
     }
-
-    @Test
-    void usageCarriesOverByTheTimeLeftRoundedUp() {
-        var start = vn("2026-04-01T00:00");
-        var month = PlanPolicy.month(start, start);
-        assertThat(PlanPolicy.carry(20, month, start)).isEqualTo(20);
-        assertThat(PlanPolicy.carry(20, month, vn("2026-04-28T00:00"))).isEqualTo(2);
-        assertThat(PlanPolicy.carry(0, month, start)).isZero();
-        assertThat(PlanPolicy.carry(1, month, vn("2026-04-30T23:59"))).isEqualTo(1);
-    }
 }

@@ -99,37 +99,21 @@ public class SubscriptionServiceImpl implements SubscriptionService {
             start(order.getUserId(), plan, now, PlanPolicy.addMonth(now), order);
         } else if (current.getPlan().isLifetime()) {
             log.warn("Order {} was paid by a lifetime user; refund it", order.getId());
-        } else if (current.getPlan().getCode().equals(plan.getCode())) {
-            current.setEndsAt(PlanPolicy.addMonth(current.getEndsAt()));
-            current.setPaymentOrder(order);
-        } else if (plan.getPriceVnd() > current.getPlan().getPriceVnd()) {
-            upgrade(current, order, now);
+        } else if (plan.getPriceVnd() >= current.getPlan().getPriceVnd()) {
+            // A renewal or an upgrade starts over with the full quota and keeps the days left.
+            var left =
+                    PlanPolicy.convert(
+                            Duration.between(now, current.getEndsAt()),
+                            current.getPlan().getPriceVnd(),
+                            plan.getPriceVnd());
+            close(current, SubscriptionStatus.CANCELLED);
+            start(order.getUserId(), plan, now, PlanPolicy.addMonth(now).plus(left), order);
         } else {
             // Ordered before an upgrade and paid after it. Money that arrived always counts.
             var end = current.getEndsAt();
             var month = Duration.between(end, PlanPolicy.addMonth(end));
             current.setEndsAt(end.plus(worth(order, month, current.getPlan())));
             current.setPaymentOrder(order);
-        }
-    }
-
-    private void upgrade(Subscription current, PaymentOrder order, Instant now) {
-        var old = current.getPlan();
-        var plan = order.getPlan();
-        var left =
-                PlanPolicy.convert(
-                        Duration.between(now, current.getEndsAt()),
-                        old.getPriceVnd(),
-                        plan.getPriceVnd());
-        close(current, SubscriptionStatus.CANCELLED);
-        start(current.getUserId(), plan, now, PlanPolicy.addMonth(now).plus(left), order);
-        // Otherwise buying every plan on one day would give every quota in full.
-        var month = PlanPolicy.month(current.getStartsAt(), now);
-        for (var feature : old.getFeatures()) {
-            String code = feature.getFeatureCode();
-            int used = usages.findUsed(current.getUserId(), code, month.start()).orElse(0);
-            int carried = PlanPolicy.carry(used, month, now);
-            if (carried > 0) usages.insertIfAbsent(current.getUserId(), code, now, carried, now);
         }
     }
 
