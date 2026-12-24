@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { focusManager } from '@tanstack/react-query';
 import { act } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/practice/api/attempts';
@@ -164,6 +165,19 @@ it('asks less often the longer it takes, and not once the page is left', async (
     before = reads();
     await pass(600_000);
     expect(reads()).toBe(before);
+});
+
+it('rests while another tab is in front, and asks at once on the way back', async () => {
+    essays([{ grading: grading() }]);
+    await open();
+    await act(async () => focusManager.setFocused(false));
+    const before = reads();
+    await pass(300_000);
+    expect(reads()).toBe(before);
+    await act(async () => focusManager.setFocused(true));
+    await settle();
+    expect(reads()).toBe(before + 1);
+    focusManager.setFocused(undefined);
 });
 
 it('keeps the page without a network, and goes on when it is back', async () => {
