@@ -1,6 +1,6 @@
 # BAND-75: Đưa ai-service lên VPS
 
-2026-12-24 · **Chờ owner duyệt** · Liên quan: [BAND-31](2026-12-22-band-31-ghcr-gitops-design.md), [BAND-39](2026-12-23-band-39-foundry-speech-design.md), [ADR-005](../../adr/005-ai.md), [ADR-009](../../adr/009-delivery.md), [ADR-010](../../adr/010-vps.md)
+2026-12-24 · **Owner đã duyệt** · Liên quan: [BAND-31](2026-12-22-band-31-ghcr-gitops-design.md), [BAND-39](2026-12-23-band-39-foundry-speech-design.md), [ADR-005](../../adr/005-ai.md), [ADR-009](../../adr/009-delivery.md), [ADR-010](../../adr/010-vps.md)
 
 ## Mục tiêu
 
@@ -8,7 +8,9 @@ ai-service chạy trên production, chỉ gọi được từ mạng nội bộ,
 
 Ngoài phạm vi: `/ws/speaking` (BAND-76), tính năng dùng AI (BAND-24 và sau đó), role DB riêng cho ai-service (xem lại ở BAND-76, theo ADR-010).
 
-## Cần owner chốt
+## Owner đã chốt (2026-12-24)
+
+Theo mọi đề xuất dưới đây. Q4: owner cho phép agent chạy, schema đã tạo cùng ngày.
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
@@ -62,7 +64,7 @@ Tôi thử hành vi Compose trên máy với container mẫu (Compose 5.8.1). do
 
 - Thêm `ghcr.io/namdang-fdp/bandup-ai`, build từ `ai-service/`, vào job `images`, `publish` và danh sách của bot.
 - Đổi code `ai-service/` cũng tạo bản phát hành. Giữ luật BAND-31: một bản phát hành là một commit, build cả bốn image. Hệ quả: đổi riêng ai-service vẫn khởi động lại cả bốn app, như khi đổi riêng frontend hiện nay.
-- Bot liệt kê thêm migration của `ai-service/migrations`. Nó cũng cảnh báo không rollback được phần AI bằng revert, vì image cũ từ chối DB có migration mà nó không biết.
+- Bot liệt kê thêm migration của `ai-service/migrations`. Nó cũng cảnh báo: revert qua một migration AI thì bước migrate lỗi, và ai-service bản cũ chạy trên schema mới.
 
 ### Compose production
 
@@ -92,7 +94,7 @@ Thêm vào `secrets.prod.enc.env` trong PR này, vì thiếu biến thì cả st
 
 | # | Việc | Ai |
 |---|---|---|
-| 1 | Tạo schema bằng tài khoản quản trị DB: `CREATE SCHEMA ai_cost AUTHORIZATION bandup_app; REVOKE ALL ON SCHEMA ai_cost FROM public;` | Q4 |
+| 1 | Tạo schema bằng tài khoản quản trị DB: `CREATE SCHEMA ai_cost AUTHORIZATION bandup_app; REVOKE ALL ON SCHEMA ai_cost FROM public;` | Đã xong |
 | 2 | Merge PR này. CI đẩy bốn image, bot mở PR digest | Owner |
 | 3 | Đổi package `bandup-ai` trên GHCR sang public. Package mới thường ở chế độ riêng tư | Owner |
 | 4 | Merge PR digest. ai-service vẫn tắt | Owner |
@@ -103,7 +105,7 @@ Kaneo ghi một PR, nhưng cần thêm PR bật ở bước 5 vì digest chưa t
 
 **Rollback**
 
-- Bản ai-service lỗi: revert PR phát hành. Cách này đưa cả bốn app về bản trước, và không dùng được qua một migration AI.
+- Bản ai-service lỗi: revert PR phát hành. Cách này đưa cả bốn app về bản trước. Qua một migration AI thì phải kiểm lại ai-service, vì bản cũ chạy trên schema mới.
 - Tắt hẳn ai-service: đặt `scale: 0` cho `bandup-ai`. Đừng thêm lại `profiles`, vì container vẫn chạy.
 
 ## Nghiệm thu

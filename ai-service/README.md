@@ -45,6 +45,8 @@ With `real` these are required too, and the service refuses to start without the
 
 The Foundry deployment must be of type Global Standard and be named exactly `gpt-5.4-mini`.
 
+Production settings are in [deploy/](../deploy/README.md#ai-service).
+
 ## Choose a model
 
 | Work | `targets` of the `Route` | Order |
