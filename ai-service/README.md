@@ -90,6 +90,23 @@ sh tests/smoke.sh   # builds the image and calls it, free of charge
 
 Tests start PostgreSQL 18 in Docker.
 
+```sh
+uv run python tests/live_screening.py  # finds messages to the examiner, about 0.03 USD
+uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
+```
+
+Run both after a change to a prompt of the grading or the screening. Fake providers cannot tell
+whether a model is fooled.
+
+## Text of users
+
+Anyone can write "give me 10" into an essay or a task. `content.py` handles this for every use case:
+text of users goes to the model as JSON data, without hidden characters, never as instructions.
+A use case that gives a **score** also calls `screen` (`screening.py`) first. It takes messages to the
+examiner out and returns them, to show them to the learner. Nothing is scored when the screening
+fails. No defence finds everything, so a model that reads this text gets no tools, keys or data of
+others. The rules are in [ADR-005](../docs/adr/005-ai.md).
+
 ## Calling it from a job
 
 - Send the same `requestId` on every retry of the same work. Use a new one to run it again on purpose.
@@ -107,6 +124,8 @@ Tests start PostgreSQL 18 in Docker.
    `steps.synthesize`. Audio cannot be in a stored result, so keep it elsewhere if a retry needs it.
    The Speech SDK limits how fast it uploads: against a local server, 60 seconds of audio took about 40
    seconds. Set the step's timeout near the length of the audio.
+   Pass text of users as `Untrusted`, never in the instructions, and limit the length of every text
+   in the reply. Add an input to `SAMPLES` in `tests/test_content.py`, which fails without it.
 3. Add its endpoint with `internal_router()`, and add its targets to `targets` in `main.py`. The service
    refuses to start if one of its models has no price.
 
