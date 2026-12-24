@@ -28,8 +28,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
 
 /** From the button to the score, with the real job server and a stand-in for ai-service. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -52,6 +55,13 @@ class WritingGradingTest extends PracticeApiTestBase {
     @AfterEach
     void forgetProfiles() {
         jdbc.update("DELETE FROM identity.learner_profile");
+    }
+
+    private void explainIn(String locale) {
+        jdbc.update(
+                "INSERT INTO identity.learner_profile (user_id, explanation_locale, timezone, created_at, updated_at) VALUES (?::uuid, ?, 'Asia/Ho_Chi_Minh', now(), now())",
+                userId("learner"),
+                locale);
     }
 
     private void subscribe(String user) {
@@ -162,6 +172,21 @@ class WritingGradingTest extends PracticeApiTestBase {
                 .toList();
     }
 
+    /** One held during the call is there every time; those of other requests come and go. */
+    private int heldTransactions() {
+        int fewest = Integer.MAX_VALUE;
+        for (int i = 0; i < 20; i++) {
+            fewest =
+                    Math.min(
+                            fewest,
+                            jdbc.queryForObject(
+                                    "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND state LIKE 'idle in transaction%'",
+                                    Integer.class));
+            LockSupport.parkNanos(Duration.ofMillis(25).toNanos());
+        }
+        return fewest;
+    }
+
     private UUID gradingId() {
         return jdbc.queryForObject(
                 "SELECT id FROM practice.ai_grading ORDER BY id DESC LIMIT 1", UUID.class);
@@ -169,16 +194,11 @@ class WritingGradingTest extends PracticeApiTestBase {
 
     @Test
     void bothEssaysAreGradedWithOneUseEach(CapturedOutput output) {
-        jdbc.update(
-                "INSERT INTO identity.learner_profile (user_id, explanation_locale, timezone, created_at, updated_at) VALUES (?::uuid, 'en', 'Asia/Ho_Chi_Minh', now(), now())",
-                userId("learner"));
+        explainIn("en");
         List<Integer> openTransactions = new ArrayList<>();
         AI.answer =
                 call -> {
-                    openTransactions.add(
-                            jdbc.queryForObject(
-                                    "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND state LIKE 'idle in transaction%'",
-                                    Integer.class));
+                    openTransactions.add(heldTransactions());
                     return AiServer.ok(
                             call.body().at("/input/task").asString().equals("WRITING_LETTER")
                                     ? grade(5.5, 5.5, 5.5, 5.5)
@@ -230,13 +250,39 @@ class WritingGradingTest extends PracticeApiTestBase {
     }
 
     @Test
+    void twoEssaysFinishingTogetherGiveOneSkillScore() {
+        var together = new CyclicBarrier(2);
+        AI.answer =
+                call -> {
+                    try {
+                        together.await(30, TimeUnit.SECONDS);
+                    } catch (Exception e) {
+                        return AiServer.error(500, "NOT_TOGETHER");
+                    }
+                    return AiServer.ok(grade(6, 6, 6, 6));
+                };
+        var attempt = submitted(vstep(TestKind.SKILL, Skill.WRITING), "WRITING", ESSAY, ESSAY);
+        for (String question : questions(attempt)) ask("learner", id(attempt), question);
+        ended(attempt, 0, "SUCCEEDED");
+        ended(attempt, 1, "SUCCEEDED");
+        assertThat(AI.calls).hasSize(2);
+        assertThat(scores(attempt))
+                .containsExactly("part 6.0/10.0 -", "part 6.0/10.0 -", "whole 6.0/10.0 6.0");
+        assertThat(result(attempt).path("status").asString()).isEqualTo("GRADED");
+    }
+
+    @Test
     void retriesTakeOneUseAndARepeatedJobChangesNothing() {
         var calls = new AtomicInteger();
         AI.answer =
-                call ->
-                        calls.incrementAndGet() < 3
-                                ? AiServer.error(503, "AI_UNAVAILABLE")
-                                : AiServer.ok(grade(6, 6, 6, 6));
+                call -> {
+                    int count = calls.incrementAndGet();
+                    // Changed between two tries, which must not change the request.
+                    if (count == 1) explainIn("en");
+                    return count < 3
+                            ? AiServer.error(503, "AI_UNAVAILABLE")
+                            : AiServer.ok(grade(6, 6, 6, 6));
+                };
         var attempt = submitted(vstep(TestKind.PART, Skill.WRITING), "WRITING", ESSAY);
         ask("learner", id(attempt), questions(attempt).getFirst());
         ended(attempt, 0, "SUCCEEDED");
