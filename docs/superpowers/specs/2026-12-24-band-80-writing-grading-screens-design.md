@@ -1,6 +1,6 @@
 # BAND-80 — Màn hình chấm bài Viết bằng AI
 
-**Chờ owner duyệt · 24/12/2026** · Kaneo BAND-80 · Phụ thuộc: BAND-24, 52 (đã merge) · Chặn: BAND-84
+**Đã duyệt · 24/12/2026** · Kaneo BAND-80 · Phụ thuộc: BAND-24, 52 (đã merge) · Chặn: BAND-84 · [Kế hoạch triển khai](../plans/2026-12-24-band-80-writing-grading-screens.md)
 
 ## Task này làm gì
 
@@ -17,6 +17,8 @@ BAND-24 đã có API chấm bài Viết nhưng người học chưa có chỗ n�
 Ảnh là bản dựng tĩnh từ token trong `design/system`, chưa phải code. Bài viết, điểm và nhận xét trong ảnh do tôi tự viết, không phải kết quả AI.
 
 ## Cần owner quyết
+
+Owner đã chốt cả ba câu theo đề xuất.
 
 | # | Câu hỏi | Đề xuất | Nếu chọn khác |
 |---|---|---|---|
