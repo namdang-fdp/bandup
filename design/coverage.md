@@ -57,3 +57,12 @@ BAND-52 · 2026-12-24 · Chỗ lệch với design và lý do nằm trong [spec 
 | Kết quả | [result.png](evidence/band-52/result.png) |
 | Xem lại | [review.png](evidence/band-52/review.png) |
 | Lịch sử làm bài | [1440 px](evidence/band-52/history.png), [360 px](evidence/band-52/history-phone.png) |
+
+## Màn hình BAND-51
+
+BAND-51 · 2026-12-24 · Design không có màn chính sách, trang dựng theo [design system](system/README.md) ([spec BAND-51](../docs/superpowers/specs/2026-12-24-band-51-privacy-page-design.md)).
+
+| Màn hình | Ảnh chụp Chrome từ bản build |
+|---|---|
+| Chính sách riêng tư | [1440 px](evidence/band-51/privacy.png), [360 px](evidence/band-51/privacy-phone.png) |
+| Link ở đăng ký | [register.png](evidence/band-51/register.png) |

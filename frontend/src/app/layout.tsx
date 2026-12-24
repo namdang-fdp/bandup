@@ -37,8 +37,12 @@ export default async function RootLayout({
     children: React.ReactNode;
 }) {
     const signedIn = await hasSessionCookie();
-    // The home page prints its own long text on the server, so no page has to download it.
-    const messages = { ...(await getMessages()), landing: undefined };
+    // These long texts are printed on the server, so no page has to download them.
+    const messages = {
+        ...(await getMessages()),
+        landing: undefined,
+        privacy: undefined,
+    };
     return (
         <html
             lang={await getLocale()}

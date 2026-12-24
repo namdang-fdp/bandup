@@ -118,7 +118,8 @@
             "page": "Trang này",
             "account": "Tài khoản",
             "bu": "Hẹn gặp bạn ở bậc trên nhé!",
-            "line": "<step>lên</step> <step>từng</step> <step>bậc</step>"
+            "line": "<step>lên</step> <step>từng</step> <step>bậc</step>",
+            "privacy": "Chính sách riêng tư"
         }
     },
     "locale": {
@@ -584,7 +585,8 @@
             }
         },
         "practice": "Luyện đề",
-        "history": "Lịch sử làm bài"
+        "history": "Lịch sử làm bài",
+        "privacyLink": "Chính sách riêng tư"
     },
     "content": {
         "skill": {
@@ -1134,5 +1136,172 @@
             "emptyTitle": "Bạn chưa làm bài nào",
             "emptyText": "Chọn một đề, làm cả đề hay chỉ một phần đều được. Bài nào bạn làm cũng nằm ở đây."
         }
+    },
+    "privacy": {
+        "title": "Chính sách riêng tư",
+        "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
+        "updated": "Cập nhật lần cuối: 24/12/2026",
+        "summaryLabel": "Tóm tắt:",
+        "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập và học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
+        "sections": [
+            {
+                "title": "Ai chịu trách nhiệm",
+                "text": [
+                    "BandUp (bandup.dorriss.com) do Đặng Phương Nam vận hành. Liên hệ: {email}."
+                ]
+            },
+            {
+                "title": "Chúng tôi lưu gì, để làm gì",
+                "table": {
+                    "head": ["Dữ liệu", "Để làm gì"],
+                    "rows": [
+                        [
+                            "Tên, email, mật khẩu (chỉ lưu dạng đã băm, không đọc ngược được)",
+                            "Tạo tài khoản, đăng nhập, gửi thư xác minh và cảnh báo bảo mật"
+                        ],
+                        [
+                            "Nếu đăng nhập bằng Google, Facebook hoặc GitHub: tên, email, mã số tài khoản bên đó. Không lưu mật khẩu, khoá truy cập hay ảnh đại diện của bên đó",
+                            "Nhận ra bạn ở lần đăng nhập sau"
+                        ],
+                        [
+                            "Khoá xác thực hai bước và mã dự phòng (đã mã hoá), nếu bạn bật",
+                            "Bảo vệ tài khoản"
+                        ],
+                        [
+                            "Kỳ thi, trình độ mục tiêu, ngày thi, ngôn ngữ, múi giờ",
+                            "Hiển thị đúng lộ trình và ngôn ngữ"
+                        ],
+                        [
+                            "Đề bạn soạn, file âm thanh và ảnh bạn tải lên",
+                            "Duyệt và đăng đề"
+                        ],
+                        [
+                            "Bài làm: câu trả lời, điểm, thời gian làm",
+                            "Cho bạn xem kết quả và tiến bộ"
+                        ],
+                        [
+                            "Bộ thẻ từ vựng và lịch sử ôn: câu bạn gõ, đúng hay sai, thời gian",
+                            "Lên lịch ôn lại"
+                        ],
+                        [
+                            "Loại trình duyệt và thiết bị của mỗi phiên đăng nhập",
+                            "Cho bạn thấy và đăng xuất các thiết bị"
+                        ],
+                        [
+                            "Nhật ký bảo mật: việc đã làm (đăng nhập, đổi mật khẩu…), kết quả, địa chỉ IP, trình duyệt. Lần thử không gắn được với tài khoản nào thì lưu email dạng đã băm",
+                            "Phát hiện đăng nhập lạ, chống dò mật khẩu"
+                        ]
+                    ]
+                },
+                "after": [
+                    "Địa chỉ IP còn được giữ tạm trong bộ nhớ máy chủ để giới hạn số lần gọi."
+                ]
+            },
+            {
+                "title": "Cookie",
+                "text": [
+                    "Chỉ có cookie cần để trang chạy. Không có cookie quảng cáo hay theo dõi."
+                ],
+                "table": {
+                    "head": ["Việc", "Giữ bao lâu"],
+                    "rows": [
+                        ["Giữ bạn đăng nhập", "30 ngày"],
+                        [
+                            "Nhận ra trình duyệt bạn đã dùng, để báo khi có đăng nhập từ trình duyệt lạ",
+                            "1 năm"
+                        ],
+                        [
+                            "Các bước đăng ký, xác minh email, đăng nhập hai bước, đăng nhập qua bên thứ ba",
+                            "Từ vài phút đến 1 ngày"
+                        ],
+                        [
+                            "Chống yêu cầu giả mạo từ trang khác",
+                            "Đến khi đóng trình duyệt"
+                        ],
+                        ["Nhớ ngôn ngữ", "1 năm"],
+                        ["Nhớ thanh bên mở hay đóng", "7 ngày"]
+                    ]
+                },
+                "after": [
+                    "Trình duyệt của bạn cũng tự nhớ vài tuỳ chọn hiển thị. Khi làm bài, câu trả lời chưa gửi được lên máy chủ nằm tạm trong trình duyệt, gửi xong thì xoá."
+                ]
+            },
+            {
+                "title": "Ai xem được",
+                "list": [
+                    "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn.",
+                    "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
+                    "Quản trị viên xem được tên, vai trò, trạng thái và ngày tạo tài khoản. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
+                    "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
+                ]
+            },
+            {
+                "title": "Gửi cho bên nào",
+                "table": {
+                    "head": ["Bên", "Nhận gì"],
+                    "rows": [
+                        [
+                            "Cloudflare",
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare"
+                        ],
+                        [
+                            "Resend",
+                            "Địa chỉ email của bạn và nội dung thư chúng tôi gửi"
+                        ],
+                        [
+                            "VPSSIEUTOC (vpssieutoc.vn)",
+                            "Cho thuê máy chủ đặt tại Việt Nam, nơi BandUp lưu dữ liệu"
+                        ],
+                        [
+                            "Google, Facebook, GitHub",
+                            "Chỉ khi bạn chọn đăng nhập bằng họ"
+                        ]
+                    ]
+                },
+                "after": [
+                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Resend, Google, Facebook và GitHub có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo."
+                ]
+            },
+            {
+                "title": "Giữ bao lâu",
+                "list": [
+                    "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
+                    "Nhật ký bảo mật: 90 ngày.",
+                    "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
+                    "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
+                    "File âm thanh và ảnh chưa được sao lưu. Bạn nên giữ bản gốc."
+                ]
+            },
+            {
+                "title": "Quyền của bạn",
+                "text": [
+                    "Bạn có quyền được biết, đồng ý hoặc rút lại đồng ý, xem, sửa, yêu cầu cung cấp, xoá, hạn chế, phản đối việc xử lý dữ liệu của mình, và khiếu nại theo pháp luật Việt Nam.",
+                    "Ngay trong phần tài khoản, bạn tự đổi được tên, email, mật khẩu, gỡ cách đăng nhập và đăng xuất thiết bị. Việc khác, gửi email cho {email}."
+                ]
+            },
+            {
+                "title": "Xoá tài khoản và dữ liệu",
+                "id": "delete-data",
+                "text": ["Hiện chưa có nút xoá tài khoản. Cách làm:"],
+                "steps": [
+                    "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
+                    "Chúng tôi trả lời trong 2 ngày làm việc.",
+                    "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
+                ],
+                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
+            },
+            {
+                "title": "Người dưới 16 tuổi",
+                "text": [
+                    "Nếu bạn dưới 16 tuổi, hãy hỏi cha mẹ hoặc người giám hộ trước khi tạo tài khoản. Cha mẹ hoặc người giám hộ có thể thay bạn yêu cầu xem hoặc xoá dữ liệu."
+                ]
+            },
+            {
+                "title": "Khi chính sách thay đổi",
+                "text": [
+                    "Trang này ghi ngày cập nhật. Thay đổi lớn, ví dụ gửi dữ liệu cho một bên mới, chúng tôi cập nhật trang trước khi áp dụng."
+                ]
+            }
+        ]
     }
 }

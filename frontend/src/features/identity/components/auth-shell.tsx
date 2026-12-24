@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { useSyncExternalStore, type ReactNode } from 'react';
@@ -21,6 +22,7 @@ const never = () => () => {};
 /** The pink welcome panel stays put while the form beside it changes. */
 export function AuthShell({ children }: { children: ReactNode }) {
     const t = useTranslations('identity.greeting');
+    const identity = useTranslations('identity');
     const path = usePathname();
     const greeting = greetings[path as keyof typeof greetings] ?? 'login';
     // Typing or submitting before React is ready would lose the input.
@@ -57,7 +59,18 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 inert={!ready}
                 className="flex justify-center px-5 py-10 lg:items-center lg:py-12"
             >
-                <div className="w-full max-w-md">{children}</div>
+                <div className="grid w-full max-w-md gap-6">
+                    {children}
+                    {/* A new tab keeps what was typed in the form. */}
+                    <Link
+                        href="/privacy"
+                        target="_blank"
+                        prefetch={false}
+                        className="text-muted-foreground justify-self-center text-sm underline underline-offset-4"
+                    >
+                        {identity('privacyLink')}
+                    </Link>
+                </div>
             </main>
         </div>
     );
