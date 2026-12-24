@@ -1,0 +1,25 @@
+meta {
+  name: Add deck items
+  type: http
+  seq: 68
+}
+
+post {
+  url: http://localhost:3000/api/v1/decks/{{deckId}}/items
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"items":[{"term":"take up","meaningVi":"bắt đầu (một sở thích)","exampleEn":"I took up yoga last year."}]}
+}
+
+docs {
+  Needs a session. Saves all cards or none. A deck holds up to 500.
+}

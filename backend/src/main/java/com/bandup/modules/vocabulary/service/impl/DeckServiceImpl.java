@@ -1,0 +1,228 @@
+package com.bandup.modules.vocabulary.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ratelimit.RateLimit;
+import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
+import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
+import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
+import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
+import com.bandup.modules.vocabulary.dto.response.DeckResponse;
+import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
+import com.bandup.modules.vocabulary.entity.Deck;
+import com.bandup.modules.vocabulary.entity.DeckCount;
+import com.bandup.modules.vocabulary.entity.ReviewLog;
+import com.bandup.modules.vocabulary.entity.VocabItem;
+import com.bandup.modules.vocabulary.enumType.ReviewActivity;
+import com.bandup.modules.vocabulary.enumType.ReviewRating;
+import com.bandup.modules.vocabulary.exception.VocabularyError;
+import com.bandup.modules.vocabulary.mapper.DeckMapper;
+import com.bandup.modules.vocabulary.policy.ReviewPolicy;
+import com.bandup.modules.vocabulary.repository.DeckRepository;
+import com.bandup.modules.vocabulary.repository.ReviewLogRepository;
+import com.bandup.modules.vocabulary.repository.VocabItemRepository;
+import com.bandup.modules.vocabulary.service.DeckService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class DeckServiceImpl implements DeckService {
+    private static final RateLimit WRITE_LIMIT = new RateLimit("vocabulary-write", 60, 2000);
+    private static final int MAX_DECKS = 100;
+    private static final int MAX_ITEMS = 500;
+
+    DeckRepository decks;
+    VocabItemRepository items;
+    ReviewLogRepository logs;
+    DeckMapper mapper;
+    RateLimiter limiter;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<DeckSummaryResponse> list(UUID actorId, ListDecksRequest request) {
+        var found =
+                decks.findByOwnerIdAndTitleContainingIgnoreCaseOrderByIdDesc(
+                        actorId, request.query(), PageRequest.of(request.page(), request.size()));
+        var counts =
+                items.countByDeck(found.map(Deck::getId).toList()).stream()
+                        .collect(Collectors.toMap(DeckCount::deckId, Function.identity()));
+        return found.map(deck -> {
+            var count = counts.getOrDefault(deck.getId(), new DeckCount(deck.getId(), 0, 0));
+            return mapper.toSummary(deck, count.items(), count.known());
+        });
+    }
+
+    @Override
+    @Transactional
+    public DeckResponse create(UUID actorId, CreateDeckRequest request) {
+        limiter.check(WRITE_LIMIT, actorId);
+        // shortcut: requests at the same moment can pass this together and end a few decks over the
+        // limit, lock the owner once that matters.
+        if (decks.countByOwnerId(actorId) >= MAX_DECKS)
+            throw new ApiException(VocabularyError.TOO_MANY_DECKS, null);
+        var deck = new Deck();
+        deck.setOwnerId(actorId);
+        deck.setTitle(request.title());
+        deck.setDescription(request.description());
+        // Flushed, so the reply has its creation time.
+        decks.saveAndFlush(deck);
+        return mapper.toResponse(deck, add(deck, request.items()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public DeckResponse get(UUID actorId, UUID deckId) {
+        var deck =
+                decks.findByIdAndOwnerId(deckId, actorId)
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        return mapper.toResponse(deck, items.findByDeckIdOrderById(deckId));
+    }
+
+    @Override
+    @Transactional
+    public DeckResponse update(UUID actorId, UUID deckId, UpdateDeckRequest request) {
+        var deck = locked(actorId, deckId);
+        deck.setTitle(request.title());
+        deck.setDescription(request.description());
+        return mapper.toResponse(deck, items.findByDeckIdOrderById(deckId));
+    }
+
+    @Override
+    @Transactional
+    public void delete(UUID actorId, UUID deckId) {
+        decks.delete(locked(actorId, deckId));
+    }
+
+    @Override
+    @Transactional
+    public List<VocabItemResponse> addItems(
+            UUID actorId, UUID deckId, AddVocabItemsRequest request) {
+        var deck = locked(actorId, deckId);
+        limiter.check(WRITE_LIMIT, actorId);
+        if (items.countByDeckId(deckId) + request.items().size() > MAX_ITEMS)
+            throw new ApiException(VocabularyError.DECK_FULL, null);
+        return add(deck, request.items()).stream().map(mapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional
+    public VocabItemResponse updateItem(
+            UUID actorId, UUID deckId, UUID itemId, VocabItemRequest request) {
+        return mapper.toResponse(fill(item(actorId, deckId, itemId), request));
+    }
+
+    @Override
+    @Transactional
+    public void deleteItem(UUID actorId, UUID deckId, UUID itemId) {
+        items.delete(item(actorId, deckId, itemId));
+    }
+
+    @Override
+    @Transactional
+    public List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request) {
+        locked(actorId, deckId);
+        limiter.check(WRITE_LIMIT, actorId);
+        var answered =
+                request.reviews().stream()
+                        .map(ReviewItemsRequest.Review::itemId)
+                        .collect(Collectors.toSet());
+        var wanted = new HashSet<>(answered);
+        for (var review : request.reviews())
+            if (review.confusedItemId() != null) wanted.add(review.confusedItemId());
+        var found = items.findByDeckIdAndIdInOrderById(deckId, wanted);
+        if (found.size() != wanted.size()
+                || !request.reviews().stream().allMatch(DeckServiceImpl::makesSense))
+            throw new ApiException(CommonError.INVALID_REQUEST, null);
+
+        var byId = found.stream().collect(Collectors.toMap(VocabItem::getId, Function.identity()));
+        var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        for (var review : request.reviews()) {
+            var item = byId.get(review.itemId());
+            var state = item.state(review.direction());
+            var answeredAt = answeredAt(review, item, now);
+            state.moveTo(ReviewPolicy.next(state.getState(), review.rating()), answeredAt);
+            var log = new ReviewLog();
+            log.setReviewState(state);
+            log.setActivity(review.activity());
+            log.setRating(review.rating());
+            log.setTypedAnswer(review.typedAnswer());
+            log.setConfusedItemId(review.confusedItemId());
+            log.setDurationMs(review.durationMs());
+            log.setReviewedAt(answeredAt);
+            logs.save(log);
+        }
+        return found.stream()
+                .filter(item -> answered.contains(item.getId()))
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    /** The details fit the way the answer was given, so the history can be trusted later. */
+    private static boolean makesSense(ReviewItemsRequest.Review review) {
+        if (review.typedAnswer() != null && review.activity() != ReviewActivity.TYPING)
+            return false;
+        return review.confusedItemId() == null
+                || review.activity() == ReviewActivity.CHOICE
+                        && review.rating() == ReviewRating.AGAIN
+                        && !review.confusedItemId().equals(review.itemId());
+    }
+
+    /** The learner's clock may be wrong: an answer lies between adding the card and now. */
+    private static Instant answeredAt(
+            ReviewItemsRequest.Review review, VocabItem item, Instant now) {
+        var at = review.answeredAt();
+        if (at == null || at.isAfter(now)) return now;
+        return at.isBefore(item.getCreatedAt())
+                ? item.getCreatedAt()
+                : at.truncatedTo(ChronoUnit.MICROS);
+    }
+
+    private VocabItem item(UUID actorId, UUID deckId, UUID itemId) {
+        locked(actorId, deckId);
+        return items.findByIdAndDeckId(itemId, deckId)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    private List<VocabItem> add(Deck deck, List<VocabItemRequest> requests) {
+        return items.saveAll(
+                requests.stream().map(request -> fill(new VocabItem(deck), request)).toList());
+    }
+
+    private static VocabItem fill(VocabItem item, VocabItemRequest request) {
+        item.setTerm(request.term());
+        item.setMeaningVi(request.meaningVi());
+        item.setPartOfSpeech(request.partOfSpeech());
+        item.setIpa(request.ipa());
+        item.setExampleEn(request.exampleEn());
+        item.setExampleVi(request.exampleVi());
+        item.setCollocations(request.collocations());
+        return item;
+    }
+
+    /** Every write to a deck starts here: the row lock makes them take turns. */
+    private Deck locked(UUID actorId, UUID deckId) {
+        return decks.findLockedByIdAndOwnerId(deckId, actorId)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+}

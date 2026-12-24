@@ -99,7 +99,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -119,7 +119,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_5"];
+        get: operations["read_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -239,7 +239,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -303,7 +303,7 @@ export interface paths {
          * List my attempts
          * @description Newest first, open ones included. meta holds page, size, total.
          */
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         /**
          * Start an attempt
@@ -327,7 +327,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_4"];
+        get: operations["read_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -507,13 +507,13 @@ export interface paths {
          * List my orders
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         /**
          * Buy one month of a plan
          * @description Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_1"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -531,7 +531,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_3"];
+        get: operations["read_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -574,6 +574,122 @@ export interface paths {
         get: operations["plans"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my decks
+         * @description Newest first. meta holds page, size, total.
+         */
+        get: operations["list_1"];
+        put?: never;
+        /**
+         * Create a deck
+         * @description Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deckId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my deck
+         * @description With all its cards.
+         */
+        get: operations["read_2"];
+        /**
+         * Rename my deck
+         * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["update_1"];
+        post?: never;
+        /**
+         * Delete my deck
+         * @description Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deckId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add cards to my deck
+         * @description Saves all of them or none. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["addItems"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deckId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Edit a card
+         * @description Replaces the whole card; fields left out become empty. Its review history stays. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["updateItem"];
+        post?: never;
+        /**
+         * Delete a card
+         * @description Takes its review history along, for good. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["deleteItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deckId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record answers
+         * @description Up to 100 answers in the order they were given. Records all of them or none; send them in batches. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["review"];
         delete?: never;
         options?: never;
         head?: never;
@@ -847,7 +963,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -867,7 +983,7 @@ export interface paths {
          * Describe a test
          * @description Parts, times and question counts, never the questions. Replaced versions stay readable.
          */
-        get: operations["read_2"];
+        get: operations["read_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -880,6 +996,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddVocabItemsRequest: {
+            items: components["schemas"]["VocabItemRequest"][];
+        };
         AdminOrderResponse: {
             /**
              * Format: int64
@@ -945,6 +1064,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseDeckResponse: {
+            data?: components["schemas"]["DeckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseDictationCheckResponse: {
             data?: components["schemas"]["DictationCheckResponse"];
             error?: components["schemas"]["ApiError"];
@@ -971,6 +1096,12 @@ export interface components {
         };
         ApiResponseListAttemptSummaryResponse: {
             data?: components["schemas"]["AttemptSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListDeckSummaryResponse: {
+            data?: components["schemas"]["DeckSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1013,6 +1144,12 @@ export interface components {
         };
         ApiResponseListUserResponse: {
             data?: components["schemas"]["UserResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListVocabItemResponse: {
+            data?: components["schemas"]["VocabItemResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1067,6 +1204,12 @@ export interface components {
         };
         ApiResponseUserResponse: {
             data?: components["schemas"]["UserResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseVocabItemResponse: {
+            data?: components["schemas"]["VocabItemResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1179,6 +1322,11 @@ export interface components {
             testId: string;
             testTitle: string;
         };
+        CreateDeckRequest: {
+            description?: string;
+            items?: components["schemas"]["VocabItemRequest"][];
+            title: string;
+        };
         CreateOrderRequest: {
             /** @example PRO */
             planCode: string;
@@ -1191,6 +1339,31 @@ export interface components {
             contentType: string;
             /** @enum {string} */
             kind: "AUDIO" | "IMAGE";
+        };
+        DeckResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description In the order they were added */
+            items: components["schemas"]["VocabItemResponse"][];
+            title: string;
+        };
+        DeckSummaryResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            itemCount: number;
+            /**
+             * Format: int64
+             * @description Cards answered right the last time, in every direction reviewed
+             */
+            knownCount: number;
+            title: string;
         };
         DictationCheckResponse: {
             /** Format: int32 */
@@ -1414,8 +1587,62 @@ export interface components {
              */
             submissionId: string;
         };
+        ReviewItemsRequest: {
+            reviews: components["schemas"]["ReviewRequest"][];
+        };
         ReviewNoteRequest: {
             note: string;
+        };
+        ReviewProgress: {
+            /** @enum {string} */
+            direction: "EN_VI" | "VI_EN";
+            /**
+             * Format: int32
+             * @description How often a known word was forgotten
+             */
+            lapses: number;
+            /** Format: date-time */
+            lastReviewedAt: string | null;
+            /**
+             * Format: int32
+             * @description Answers so far
+             */
+            reps: number;
+            /**
+             * @description NEW until the first answer; REVIEW when the last one was right
+             * @enum {string}
+             */
+            state: "NEW" | "LEARNING" | "REVIEW" | "RELEARNING";
+        };
+        ReviewRequest: {
+            /** @enum {string} */
+            activity: "FLASHCARD" | "CHOICE" | "TYPING";
+            /**
+             * Format: date-time
+             * @description When the answer was given; now if missing. Moved between the creation of the card and now, so a wrong clock never loses an answer
+             */
+            answeredAt?: string;
+            /**
+             * Format: uuid
+             * @description The card of this deck that was picked instead; only for a wrong CHOICE
+             */
+            confusedItemId?: string;
+            /** @enum {string} */
+            direction: "EN_VI" | "VI_EN";
+            /**
+             * Format: int32
+             * @description Time the answer took
+             */
+            durationMs?: number;
+            /** Format: uuid */
+            itemId: string;
+            /**
+             * @description AGAIN is a wrong answer, the others are right ones
+             * @enum {string}
+             */
+            rating: "AGAIN" | "HARD" | "GOOD" | "EASY";
+            /** @description What was typed, right or wrong; only for TYPING */
+            typedAnswer?: string;
         };
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
@@ -1761,6 +1988,10 @@ export interface components {
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             title: string;
         };
+        UpdateDeckRequest: {
+            description?: string;
+            title: string;
+        };
         UpdateProfileRequest: {
             displayName: string;
             /** Format: date */
@@ -1801,6 +2032,30 @@ export interface components {
             roles: string[];
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "DELETED";
+        };
+        VocabItemRequest: {
+            /** @description Phrases the word is often part of */
+            collocations?: string[];
+            exampleEn?: string;
+            exampleVi?: string;
+            ipa?: string;
+            meaningVi: string;
+            partOfSpeech?: string;
+            /** @description The English word or phrase */
+            term: string;
+        };
+        VocabItemResponse: {
+            collocations: string[];
+            exampleEn: string | null;
+            exampleVi: string | null;
+            /** Format: uuid */
+            id: string;
+            ipa: string | null;
+            meaningVi: string;
+            partOfSpeech: string | null;
+            /** @description EN_VI, then VI_EN */
+            reviews: components["schemas"]["ReviewProgress"][];
+            term: string;
         };
     };
     responses: never;
@@ -2100,7 +2355,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -2165,7 +2420,7 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    read_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2615,7 +2870,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -2902,7 +3157,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 status?: "IN_PROGRESS" | "SUBMITTED" | "GRADING" | "GRADED" | "ABANDONED";
@@ -3036,7 +3291,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -3565,7 +3820,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -3616,7 +3871,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -3694,7 +3949,7 @@ export interface operations {
             };
         };
     };
-    read_3: {
+    read_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3819,6 +4074,589 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                /** @description Part of the title, in any case */
+                query?: string;
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of decks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckSummaryResponse"];
+                };
+            };
+            /** @description Invalid query, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckSummaryResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckSummaryResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDeckSummaryResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description The new deck */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid body; nothing was saved */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description TOO_MANY_DECKS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+        };
+    };
+    read_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDeckRequest"];
+            };
+        };
+        responses: {
+            /** @description The deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted; there is no data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    addItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddVocabItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description The new cards, in the order sent */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Invalid body; nothing was saved */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description DECK_FULL */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+        };
+    };
+    updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VocabItemRequest"];
+            };
+        };
+        responses: {
+            /** @description The card */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVocabItemResponse"];
+                };
+            };
+            /** @description Invalid body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVocabItemResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVocabItemResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVocabItemResponse"];
+                };
+            };
+            /** @description Unknown deck or card, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVocabItemResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVocabItemResponse"];
+                };
+            };
+        };
+    };
+    deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted; there is no data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown deck or card, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description The answered cards with their new progress, in deck order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Invalid body, or a card outside this deck; nothing was recorded */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListVocabItemResponse"];
                 };
             };
         };
@@ -4924,7 +5762,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";
@@ -4982,7 +5820,7 @@ export interface operations {
             };
         };
     };
-    read_2: {
+    read_3: {
         parameters: {
             query?: never;
             header?: never;

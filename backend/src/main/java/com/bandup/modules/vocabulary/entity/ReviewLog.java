@@ -1,0 +1,56 @@
+package com.bandup.modules.vocabulary.entity;
+
+import com.bandup.modules.vocabulary.enumType.ReviewActivity;
+import com.bandup.modules.vocabulary.enumType.ReviewRating;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import org.hibernate.annotations.UuidGenerator;
+
+import java.time.Instant;
+import java.util.UUID;
+
+/**
+ * One answer and how it was given. Never changed. The id keeps the order in which answers were
+ * counted; {@code reviewedAt} is when the learner gave them.
+ */
+@Entity
+@Table(schema = "vocabulary", name = "review_log")
+@Getter
+@Setter
+public class ReviewLog {
+    @Id
+    @GeneratedValue
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "review_state_id")
+    private ReviewState reviewState;
+
+    @Enumerated(EnumType.STRING)
+    private ReviewActivity activity;
+
+    @Enumerated(EnumType.STRING)
+    private ReviewRating rating;
+
+    /** Right or wrong, exactly as typed. */
+    private String typedAnswer;
+
+    /** The card that was picked instead of the right one. */
+    private UUID confusedItemId;
+
+    private Integer durationMs;
+    private Instant reviewedAt;
+}

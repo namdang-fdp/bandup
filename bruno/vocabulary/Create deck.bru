@@ -1,0 +1,25 @@
+meta {
+  name: Create deck
+  type: http
+  seq: 64
+}
+
+post {
+  url: http://localhost:3000/api/v1/decks
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"title":"Môi trường","description":"Từ hay gặp ở Nói phần 3","items":[{"term":"cut down on","meaningVi":"cắt giảm","partOfSpeech":"cụm động từ","ipa":"/kʌt daʊn ɒn/","exampleEn":"I usually bring a cloth bag to cut down on plastic.","exampleVi":"Em thường mang túi vải để hạn chế đồ nhựa.","collocations":["cut down on waste","cut down on sugar"]},{"term":"commute","meaningVi":"đi lại"}]}
+}
+
+docs {
+  Needs a session. items is optional and holds up to 500 cards; only term and meaningVi are required.
+}

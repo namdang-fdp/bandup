@@ -1,0 +1,25 @@
+meta {
+  name: Update deck item
+  type: http
+  seq: 69
+}
+
+put {
+  url: http://localhost:3000/api/v1/decks/{{deckId}}/items/{{itemId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"term":"take up","meaningVi":"bắt đầu tập","partOfSpeech":"cụm động từ"}
+}
+
+docs {
+  Needs a session. Replaces the whole card, so send every field you want to keep. The review history stays.
+}
