@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { MathUtils, PCFShadowMap, type PerspectiveCamera } from 'three';
 import type { Offer } from '../engine/player';
 import { createTown, type TownState } from '../engine/town';
+import type { Talk } from '../engine/visit';
 import { useDoor } from '../hooks/use-door';
 import { useMood } from '../hooks/use-mood';
 import { alley } from '../maps/alley';
@@ -47,6 +48,7 @@ export function Scene() {
     const [muted, setMuted] = useState(false);
     const [share, setShare] = useState(1);
     const [offer, setOffer] = useState<Offer>();
+    const [talk, setTalk] = useState<Talk>();
     const { leaving, go } = useDoor(town);
 
     useEffect(() => {
@@ -77,7 +79,12 @@ export function Scene() {
                 camera={{ fov: 42, near: 0.1, far: 90 }}
             >
                 {/* The rest looks at where the player and the camera are now. */}
-                <Player town={town} onOffer={setOffer} onDoor={go} />
+                <Player
+                    town={town}
+                    onOffer={setOffer}
+                    onTalk={setTalk}
+                    onDoor={go}
+                />
                 <Sky mood={mood} town={town} />
                 <Alley town={town} />
                 <Cafe town={town} />
@@ -97,6 +104,8 @@ export function Scene() {
                 onMute={() => setMuted(town.sound.toggleMute())}
                 onEnter={town.controls.lock}
                 offer={leaving ? undefined : offer}
+                talk={leaving ? undefined : talk}
+                onChoose={town.visit?.choose}
             />
         </>
     );

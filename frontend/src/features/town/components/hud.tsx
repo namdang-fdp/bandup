@@ -4,6 +4,8 @@ import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { C } from '../engine/palette';
 import type { Offer } from '../engine/player';
 import { MOODS, moodNames, type Mood } from '../engine/sky';
+import type { Talk as Shown } from '../engine/visit';
+import { Talk } from './talk';
 
 const plate =
     'border-2 border-[#351d2d] rounded-[9px_7px_10px_6px/7px_10px_6px_9px] font-bold leading-none';
@@ -16,6 +18,10 @@ type HudProps = {
     onMute: () => void;
     onEnter: () => void;
     offer?: Offer;
+    /** What is going on between you and a guest. */
+    talk?: Shown;
+    /** Picks an answer, or what goes into the glass, counted from 0. */
+    onChoose?: (index: number) => void;
 };
 
 const k = (key: ReactNode) => <b className="ml-2.5 first:ml-0">{key}</b>;
@@ -26,7 +32,9 @@ function onLockChange(onChange: () => void) {
 }
 
 export function Hud(props: HudProps) {
-    const { mood, onMood, muted, onMute, onEnter, offer } = props;
+    const { mood, onMood, muted, onMute, onEnter, talk, onChoose } = props;
+    const busy = !!talk?.busy;
+    const offer = props.offer ?? (talk?.brewing ? 'drop' : talk?.offer);
     const t = useTranslations('town');
     const locked = useSyncExternalStore(
         onLockChange,
@@ -36,13 +44,17 @@ export function Hud(props: HudProps) {
     useEffect(() => {
         const press = (event: KeyboardEvent) => {
             if (event.ctrlKey || event.altKey || event.metaKey) return;
-            const name = moodNames[Number(event.code.replace('Digit', '')) - 1];
-            if (name) onMood(name);
-            if (event.code === 'KeyM' && !event.repeat) onMute();
+            // A key held down is one press, or it would choose twice.
+            if (event.repeat) return;
+            const index = Number(event.code.replace('Digit', '')) - 1;
+            if (busy) {
+                if (index >= 0) onChoose?.(index);
+            } else if (moodNames[index]) onMood(moodNames[index]);
+            if (event.code === 'KeyM') onMute();
         };
         window.addEventListener('keydown', press);
         return () => window.removeEventListener('keydown', press);
-    }, [onMood, onMute]);
+    }, [busy, onChoose, onMood, onMute]);
 
     return (
         <div
@@ -83,6 +95,11 @@ export function Hud(props: HudProps) {
                     {t(muted ? 'unmute' : 'mute')}
                 </button>
             </nav>
+            <div
+                className={`pointer-events-none! absolute left-1/2 w-[min(38rem,calc(100%-2.25rem))] -translate-x-1/2 ${locked && !offer ? 'bottom-21' : 'bottom-54'}`}
+            >
+                {talk && onChoose && <Talk talk={talk} onChoose={onChoose} />}
+            </div>
             {/* Always there, so screen readers notice what appears in it. */}
             <output className="pointer-events-none! absolute bottom-38 left-1/2 -translate-x-1/2">
                 {offer && (
@@ -105,7 +122,7 @@ export function Hud(props: HudProps) {
             <p
                 className={`${plate} pointer-events-none! absolute bottom-4.5 left-4.5 max-w-[calc(100%-2.25rem)] bg-[#fff4e6] px-3.5 pt-2.5 pb-2 text-[15px] leading-normal font-medium`}
             >
-                {t.rich('keys', { k })}
+                {t.rich(busy ? 'keysAtWork' : 'keys', { k })}
             </p>
         </div>
     );
