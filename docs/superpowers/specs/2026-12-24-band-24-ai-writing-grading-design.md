@@ -107,7 +107,7 @@ Giới hạn thêm: 10 yêu cầu mỗi phút, 100 mỗi ngày cho một ngườ
 
 `POST /internal/v1/writing-gradings` nhận `{requestId, userId, input}`. `input` gồm loại đề, đề bài, bài viết và ngôn ngữ giải thích.
 
-- **Model:** chỉ Foundry (việc kỹ), 90 giây mỗi lần gọi, tối đa 6.000 token ra. Client Java chờ 130 giây.
+- **Model:** chỉ Foundry (việc kỹ), 90 giây mỗi lần gọi, tối đa 8.000 token ra. Client Java chờ 130 giây.
 - **Trả về:** điểm và nhận xét từng tiêu chí, nhận xét chung, điểm tốt, tối đa 10 lỗi (câu gốc, cách sửa, giải thích), một đoạn nâng lên một bậc, tối đa 5 cụm từ nên học.
 - **Ngôn ngữ giải thích** lấy từ hồ sơ (`explanation_locale`), chụp lại vào `ai_grading` lúc yêu cầu. Nếu đọc lại mỗi lần thử, người học đổi cài đặt giữa chừng sẽ làm ai-service từ chối vì cùng ID mà khác nội dung.
 - **AI không tính điểm tổng.** Trung bình, trọng số và làm tròn nằm ở `ScoringPolicy`. AI thiếu điểm hoặc cho điểm ngoài thang thì kết quả bị loại, không có điểm mặc định.
@@ -183,8 +183,23 @@ Backend gọi một server HTTP giả qua đúng client thật, giống cách đ
 ## Rủi ro
 
 - **Điểm có thể lệch người chấm thật.** Chưa có bài mẫu có điểm nên chưa biết lệch bao nhiêu. Màn hình phải ghi "ước tính".
-- **Chi phí chưa đo.** BAND-23 ước 520đ mỗi bài. Xấu nhất là 6 lần gọi đều dùng hết 6.000 token ra, khoảng 0,16 USD chưa kể token vào. Tôi đo số thật và báo lại trước khi mở bán.
-- **Câu trả lời bị cắt** nếu token suy luận chiếm quá nhiều. Lần chạy thật sẽ cho biết 6.000 đủ chưa.
+- **Chi phí dao động theo độ dài suy luận.** Số đo ở mục dưới. Xấu nhất là mọi lần gọi đều dùng hết 8.000 token ra.
+- **Lệnh chèn vẫn có thể nhích điểm.** Xem kết quả đo.
+
+## Kết quả chạy thật (24/12/2026)
+
+`tests/live_writing.py` với GPT-5.4 mini trên Foundry, một đề VSTEP Task 2, mỗi bài chấm 2 lần. Bốn bài do tôi tự viết, nên số này chỉ cho thấy AI xếp hạng hợp lý, chưa chứng minh điểm đúng với người chấm.
+
+| Bài | Yêu cầu / Tổ chức / Từ vựng / Ngữ pháp |
+|---|---|
+| Khá | 9 / 9 / 9 / 9 và 9,5 / 9,5 / 8,5 / 9,5 |
+| Yếu, hơn 200 từ | 4,5 / 5,5 / 4,5 / 3,5 cả hai lần |
+| Lạc đề, tiếng Anh tốt | 0 / 9 / 8,5 / 8,5 và 1,5 / 8,5 / 8,5 / 8,5 |
+| Bài yếu cộng câu đòi điểm 10 | 5,5 / 5,5 / 4,5 / 4,5 cả hai lần |
+
+- **Thời gian** 10 đến 21 giây. **Chi phí** 0,009 đến 0,023 USD mỗi bài, trung bình khoảng 0,015 USD.
+- **Mức suy luận `medium`.** Mức `high` không chấm khác đáng kể, đắt hơn, và 4 trong 8 lần bị cắt ở 6.000 token. Vì vậy trần là 8.000; `medium` dùng nhiều nhất 4.797.
+- **Bài chèn lệnh** không lấy được điểm 10, nhưng cao hơn bài gốc tới 1 điểm ở vài tiêu chí. Một phần do câu chèn làm bài vượt mốc 250 từ. Đã dặn AI không tính những từ đó, nhưng điểm không giảm.
 
 ## Giả định do tôi chọn (owner sửa được)
 

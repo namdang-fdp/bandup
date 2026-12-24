@@ -1,6 +1,6 @@
 # ADR-004 — Adapter IELTS và VSTEP
 
-Đề thi **Accepted** (BAND-20) · Tính điểm Nghe/Đọc **Accepted** (BAND-22) · 2026-12-21 · BAND-4
+Đề thi **Accepted** (BAND-20) · Tính điểm Nghe/Đọc **Accepted** (BAND-22) · Rubric Viết **Accepted** (BAND-24) · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -25,7 +25,17 @@ Chọn adapter theo loại thi trong content.catalog, kiểm part_code, question
 
 Bảng điểm và nguồn ở [spec BAND-22](../superpowers/specs/2026-12-23-band-22-practice-attempt-design.md).
 
-**Còn chờ duyệt** — rubric Viết và Nói (BAND-24). Không tự đặt trọng số rubric chưa duyệt.
+**Đã duyệt ở BAND-24** — Rubric Viết:
+
+- Bốn tiêu chí bằng nhau: hoàn thành yêu cầu, tổ chức bài, từ vựng, ngữ pháp. AI chỉ cho điểm từng tiêu chí, `ScoringPolicy` tính phần còn lại.
+- VSTEP (`VSTEP_WRITING_V1`): thang 0 đến 10, bước 0,5. IELTS (`IELTS_WRITING_V1`): band 0 đến 9, bước 1.
+- Điểm kỹ năng là (Task 1 + 2 × Task 2) / 3, làm tròn một lần tới 0,5 từ điểm tiêu chí gốc. Chỉ có khi làm đủ hai bài.
+- Bài bỏ trống tính 0 và không mất lượt. IELTS Task 1 Academic chưa chấm được vì AI chưa nhận ảnh.
+- Luôn ghi là ước tính. Mỗi lần chấm lưu rubric, phiên bản prompt và model để sau này so với người chấm.
+
+Mô tả các mức điểm và nguồn ở [spec BAND-24](../superpowers/specs/2026-12-24-band-24-ai-writing-grading-design.md).
+
+**Còn chờ duyệt** — rubric Nói (BAND-76). Không tự đặt trọng số rubric chưa duyệt.
 
 ## Hệ quả và kiểm chứng
 
