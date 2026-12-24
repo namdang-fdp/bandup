@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { BookTextIcon } from '@/components/ui/book-text';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
+import { EarIcon } from '@/components/ui/ear';
 import { HistoryIcon } from '@/components/ui/history';
 import { LayersIcon } from '@/components/ui/layers';
 import { ShieldCheckIcon } from '@/components/ui/shield-check';
@@ -57,6 +58,7 @@ export function WorkspaceSidebar() {
     const path = usePathname();
     const items = [
         { href: '/practice', text: t('practice'), icon: BookTextIcon },
+        { href: '/dictation', text: t('dictation'), icon: EarIcon },
         { href: '/attempts', text: t('history'), icon: HistoryIcon },
         { href: '/decks', text: t('decks'), icon: LayersIcon },
         { href: '/account', text: t('profile'), icon: UserIcon },

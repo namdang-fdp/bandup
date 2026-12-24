@@ -9,6 +9,7 @@ import type {
     ResultQuestion,
     Score,
 } from '@/features/practice/api/attempts';
+import type { DictationClip } from '@/features/practice/api/dictations';
 
 const options = (texts: Record<string, string>) =>
     Object.entries(texts).map(([key, text]) => ({ key, text }));
@@ -226,5 +227,19 @@ export const result = (
             ),
         })),
     })),
+    ...changes,
+});
+
+export const clip = (
+    id: string,
+    changes: Partial<DictationClip> = {},
+): DictationClip => ({
+    id,
+    partCode: 'LISTENING_PART_1',
+    title: null,
+    sentenceCount: 3,
+    triedCount: 0,
+    correctWords: 0,
+    totalWords: 0,
     ...changes,
 });

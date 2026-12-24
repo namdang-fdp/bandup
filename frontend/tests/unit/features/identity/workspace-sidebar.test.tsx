@@ -108,14 +108,21 @@ it('marks only the closest item below its page', async () => {
 
 it('starts with practising, for everyone', async () => {
     await open('/practice/some-test', []);
-    expect(links().slice(0, 2)).toEqual(['/practice', '/attempts']);
+    expect(links().slice(0, 4)).toEqual([
+        '/practice',
+        '/dictation',
+        '/attempts',
+        '/decks',
+    ]);
     expect(current()).toEqual(['/practice']);
+    await open('/dictation', []);
+    expect(current()).toEqual(['/dictation']);
     await open('/attempts/some-attempt/result', []);
     expect(current()).toEqual(['/attempts']);
 });
 
 it('offers decks to everyone and marks them on every page of a deck', async () => {
     await open('/decks/some-deck/add', []);
-    expect(links()[2]).toBe('/decks');
+    expect(links()).toContain('/decks');
     expect(current()).toEqual(['/decks']);
 });
