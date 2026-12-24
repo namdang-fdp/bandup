@@ -149,7 +149,8 @@ export function buildBody(look: Look = YOU) {
         book: part((b) => {
             if (!look.book) return;
             b.box(0.2, 0.05, 0.26, '#d6455d', 0, -0.34, 0.08);
-            b.box(0.18, 0.03, 0.24, C.paper, 0.01, -0.325, 0.085);
+            // Sticks out a little: level with the cover the two would flicker.
+            b.box(0.18, 0.03, 0.24, C.paper, 0.015, -0.325, 0.085);
         }),
     };
 }
