@@ -57,10 +57,9 @@ jobs:
             esac
           done < "$RUNNER_TEMP/paths"
           echo "auth=$auth" >> "$GITHUB_OUTPUT"
-          # A release is one commit, so any application change builds all three images.
-          # The AI service is not deployed yet, so it does not start a release.
+          # A release is one commit, so any application change builds all four images.
           app=false
-          if [[ "$frontend$auth$backend" == *true* ]]; then app=true; fi
+          if [[ "$frontend$auth$backend$ai" == *true* ]]; then app=true; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
           printf 'frontend=%s\nbackend=%s\nai=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$workflow" >> "$GITHUB_OUTPUT"
 
@@ -328,7 +327,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        component: [auth, backend, frontend]
+        component: [auth, backend, frontend, ai]
     steps:
       - *checkout
       - &buildx
@@ -336,7 +335,7 @@ jobs:
       - name: Build without publishing
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: ${{ matrix.component }}
+          context: ${{ matrix.component == 'ai' && 'ai-service' || matrix.component }}
           platforms: linux/amd64
           push: false
           build-args: MVNW_REPOURL=${{ matrix.component == 'backend' && env.MVNW_REPOURL || '' }}
@@ -389,7 +388,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        component: [auth, backend, frontend]
+        component: [auth, backend, frontend, ai]
     env:
       IMAGE: ghcr.io/namdang-fdp/bandup-${{ matrix.component }}
     steps:
@@ -406,7 +405,7 @@ jobs:
         id: build
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: ${{ matrix.component }}
+          context: ${{ matrix.component == 'ai' && 'ai-service' || matrix.component }}
           platforms: linux/amd64
           push: true
           tags: ${{ env.IMAGE }}:sha-${{ github.sha }}

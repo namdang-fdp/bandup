@@ -78,7 +78,7 @@ setup() {
   git init -q --bare -b main "$bare"
   git init -q -b main "$repo"
   git -C "$repo" remote add origin "$bare"
-  mkdir -p "$repo/deploy" "$repo/auth/migrations"
+  mkdir -p "$repo/deploy" "$repo/auth/migrations" "$repo/ai-service/migrations"
   cat >"$repo/$file" <<YAML
 # release: run-0 sha-${zeros:0:40}
 services:
@@ -90,6 +90,10 @@ services:
     image: $image-backend@sha256:$zeros
   bandup-frontend:
     image: $image-frontend@sha256:$zeros
+  bandup-ai-migrate:
+    image: $image-ai@sha256:$zeros
+  bandup-ai:
+    image: $image-ai@sha256:$zeros
 YAML
   echo one >"$repo/auth/migrations/001_core.sql"
   commit c1; c1="$sha"
@@ -101,6 +105,7 @@ digests() { # release number
   digest 1 "$1" >"$FAKE/digest-auth"
   digest 2 "$1" >"$FAKE/digest-backend"
   digest 3 "$1" >"$FAKE/digest-frontend"
+  digest 4 "$1" >"$FAKE/digest-ai"
 }
 
 release() { # source sha, run number -> sets $status and $out
@@ -140,6 +145,7 @@ check "succeeds" succeeded
 check "pins auth twice" test "$(proposed | grep -cF "$image-auth@$(digest 1 11)")" = 2
 check "pins the backend" has "$(proposed)" "$image-backend@$(digest 2 11)"
 check "pins the frontend" has "$(proposed)" "$image-frontend@$(digest 3 11)"
+check "pins the AI service twice" test "$(proposed | grep -cF "$image-ai@$(digest 4 11)")" = 2
 check "leaves no placeholder" lacks "$(proposed)" "$zeros"
 check "records the release" has "$(proposed)" "# release: run-11 sha-$c1"
 check "changes one file" test "$(remote diff --name-only main "$branch" 2>/dev/null)" = "$file"
@@ -196,6 +202,17 @@ release "$sha" 16
 check "succeeds" succeeded
 check "warns" has "$(body)" "cannot be rolled back"
 check "names the file" has "$(body)" "auth/migrations/004_x.sql"
+
+echo "release with an AI migration"
+merge_proposal
+echo one >"$repo/ai-service/migrations/004_x.sql"
+commit ai-migration
+digests 17
+release "$sha" 17
+check "succeeds" succeeded
+check "names the file" has "$(body)" "ai-service/migrations/004_x.sql"
+check "warns about the AI service" has "$(body)" "bandup-ai-migrate"
+check "does not block a rollback" lacks "$(body)" "cannot be rolled back"
 
 echo "missing image"
 setup
