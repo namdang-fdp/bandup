@@ -47,6 +47,14 @@ sed -i 's/@sha256.*/:latest/' "$dir/compose.prod.yaml"
 expect "rejects an image without a digest" 1 "digest"
 
 setup
+cat >>"$dir/compose.prod.yaml" <<'YAML'
+  hidden:
+    image: ghcr.io/example/hidden:latest
+    profiles: [ai]
+YAML
+expect "checks services behind a profile" 1 "hidden: image has no digest"
+
+setup
 echo '    build: .' >>"$dir/compose.prod.yaml"
 expect "rejects build" 1 "build"
 

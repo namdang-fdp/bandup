@@ -35,7 +35,8 @@ while IFS= read -r name; do
   echo "$name=x" >>"$env"
 done < <(grep -vE '^[[:space:]]*#' "$compose" | grep -oE '\$\{[A-Z_][A-Z0-9_]*' | cut -c3- | sort -u)
 
-project="$(docker compose --project-name check --env-file "$env" -f "$compose" config --format json)"
+# Without a profile, Compose leaves the services behind one out of the output.
+project="$(docker compose --project-name check --profile '*' --env-file "$env" -f "$compose" config --format json)"
 while IFS= read -r problem; do
   error "$problem"
 done < <(jq -r '.services | to_entries[] | .key as $name | .value |
