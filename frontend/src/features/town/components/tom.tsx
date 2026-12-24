@@ -21,10 +21,13 @@ const arm = (x: number, z: number) =>
     new Quaternion().setFromEuler(new Euler(x, 0, z));
 
 /** The free arm: it swings, waves, or points at the board. */
-function freeArm({ x, z, face, gesture, since }: Guest, swing: number) {
-    if (gesture === 'wave')
+function freeArm(tom: Guest, swing: number, calm: boolean) {
+    const { x, z, face, gesture, since } = tom;
+    if (gesture === 'wave') {
         // Whole swings, so the hand is in the middle when it goes down.
-        return arm(0, 2.4 + Math.sin((since / WAVE) * Math.PI * 7) * 0.35);
+        const way = calm ? 0 : Math.sin((since / WAVE) * Math.PI * 7);
+        return arm(0, 2.4 + way * 0.35);
+    }
     if (gesture === 'point') {
         const way = MENU.clone().sub(new Vector3(x, SHOULDER * SCALE, z));
         way.applyAxisAngle(new Vector3(0, 1, 0), -face).normalize();
@@ -34,9 +37,10 @@ function freeArm({ x, z, face, gesture, since }: Guest, swing: number) {
 }
 
 /** The other one holds the glass, or his chin while he thinks. */
-function busyArm({ gesture, glass, since }: Guest, swing: number) {
+function busyArm(tom: Guest, swing: number, calm: boolean) {
+    const { gesture, glass, since } = tom;
     if (gesture === 'sip') {
-        const up = Math.sin(Math.min(1, since / SIP) * Math.PI);
+        const up = calm ? 1 : Math.sin(Math.min(1, since / SIP) * Math.PI);
         return arm(-1.1 - up * 0.75, 0.1 + up * 0.45);
     }
     if (glass) return arm(-1.1, 0.1);
@@ -96,8 +100,8 @@ export function Tom({ town }: { town: TownState }) {
         const [left, right] = legs.current.children;
         left.rotation.x = swing;
         right.rotation.x = -swing;
-        free.current.quaternion.slerp(freeArm(tom, -swing), k);
-        busy.current.quaternion.slerp(busyArm(tom, swing), k);
+        free.current.quaternion.slerp(freeArm(tom, -swing, calm), k);
+        busy.current.quaternion.slerp(busyArm(tom, swing, calm), k);
 
         glass.current.visible = !!tom.glass;
         if (tom.glass) glass.current.geometry = glasses(tom.glass);

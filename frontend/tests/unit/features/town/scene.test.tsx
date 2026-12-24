@@ -291,7 +291,7 @@ describe('Tom', () => {
             for (let i = 0; i < 60 * 60 && !done(); i++) show.frame();
             expect(done()).toBeTruthy();
         };
-        const use = () => {
+        const press = () => {
             for (const type of ['keydown', 'keyup'])
                 window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyE' }));
             show.frame();
@@ -302,6 +302,24 @@ describe('Tom', () => {
             visit.choose(0);
             show.frame();
         };
+        /** From his first word to a glass in your hand, as he likes it. */
+        const make = () => {
+            while (!visit.order) answer();
+            until(() => visit.talk.offer === 'toBrew');
+            go(brew);
+            show.frame();
+            press();
+            for (const name of ['base', 'milk', 'ice'] as const) {
+                const options: readonly unknown[] = PARTS[name];
+                visit.choose(options.indexOf(visit.order![name]));
+                show.frame();
+            }
+        };
+        const handOver = () => {
+            go(serve);
+            until(() => visit.talk.offer === 'serve');
+            press();
+        };
         town.enter('cafe');
         go([-4.2, brew[1]]);
         return {
@@ -310,11 +328,11 @@ describe('Tom', () => {
             visit,
             part,
             tom,
-            go,
             wait,
             until,
-            use,
             answer,
+            make,
+            handOver,
         };
     }
 
@@ -339,20 +357,9 @@ describe('Tom', () => {
         expect(above(free)).toBeGreaterThan(0);
         expect(above(busy)).toBeLessThan(0);
 
-        while (!visit.order) you.answer();
-        you.until(() => visit.talk.offer === 'toBrew');
-        you.go(brew);
-        frame();
-        you.use();
-        for (const name of ['base', 'milk', 'ice'] as const) {
-            const options: readonly unknown[] = PARTS[name];
-            visit.choose(options.indexOf(visit.order![name]));
-            frame();
-        }
+        you.make();
         expect([yours.visible, his.visible]).toEqual([true, false]);
-        you.go(serve);
-        you.until(() => visit.talk.offer === 'serve');
-        you.use();
+        you.handOver();
         you.wait(SIP / 2);
         expect([yours.visible, his.visible]).toEqual([false, true]);
         const mouth = tom.localToWorld(new Vector3(0, 0.95, 0.35));
@@ -387,11 +394,9 @@ describe('Tom', () => {
         await close();
     });
 
-    it('stands still when motion is reduced', async () => {
+    it('stands still when motion is reduced, also while he waves or drinks', async () => {
         const moved = async () => {
-            const { tom, visit, until, wait, close } = await open();
-            until(() => visit.talk.replies);
-            wait(2.5);
+            const { tom, visit, frame, close, ...you } = await open();
             const places = () => {
                 const list: number[][] = [];
                 tom.updateWorldMatrix(true, true);
@@ -400,17 +405,35 @@ describe('Tom', () => {
                 );
                 return list;
             };
-            const first = places();
-            wait(0.7);
-            const second = places();
+            /** How many parts are somewhere else in any of the next frames. */
+            const parts = () => {
+                const first = places();
+                const found = new Set<number>();
+                for (let i = 0; i < 60; i++) {
+                    frame();
+                    places().forEach((matrix, part) => {
+                        if (matrix.some((it, j) => it !== first[part][j]))
+                            found.add(part);
+                    });
+                }
+                return found.size;
+            };
+            you.until(() => visit.tom?.gesture === 'wave');
+            frame();
+            const waving = parts();
+            you.make();
+            you.handOver();
+            expect(visit.tom?.gesture).toBe('sip');
+            frame();
+            const drinking = parts();
             await close();
-            return first.filter((matrix, i) =>
-                matrix.some((value, j) => value !== second[i][j]),
-            ).length;
+            return [waving, drinking];
         };
-        expect(await moved()).toBeGreaterThan(5);
+        const [waving, drinking] = await moved();
+        expect(waving).toBeGreaterThan(0);
+        expect(drinking).toBeGreaterThan(0);
         calm = true;
-        expect(await moved()).toBe(0);
+        expect(await moved()).toEqual([0, 0]);
     });
 });
 

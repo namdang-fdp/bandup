@@ -175,8 +175,9 @@ const RIGHT = [
     'Oh, perfect. Just the way I ordered it.',
     'Wow. This is just what I wanted.',
 ];
-const TASTE: Record<'tea' | Drink['milk'], string> = {
+const TASTE: Record<'tea' | 'milkTea' | Drink['milk'], string> = {
     tea: 'So light and fresh.',
+    milkTea: 'Tea with milk, like at home!',
     none: "Now I'm really awake!",
     little: 'Strong and sweet at the same time.',
     lots: "It's like dessert in a glass.",
@@ -283,8 +284,8 @@ function review(story: Story) {
     const wrong = differences(order, glass);
     if (!wrong.length) {
         const { base, milk } = glass;
-        const taste = TASTE[base === 'tea' && milk === 'none' ? 'tea' : milk];
-        return `${turn(RIGHT, story)} ${taste}`;
+        const tea = milk === 'none' ? 'tea' : 'milkTea';
+        return `${turn(RIGHT, story)} ${TASTE[base === 'tea' ? tea : milk]}`;
     }
     const about: Record<keyof Drink, string> = {
         base: `This is ${glass.base}, and I asked for ${order.base}.`,
