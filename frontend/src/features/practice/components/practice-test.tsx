@@ -11,6 +11,7 @@ import { OpenPage } from '@/components/open-page';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Switch } from '@/components/ui/switch';
 import { Workspace } from '@/components/workspace';
@@ -176,9 +177,9 @@ function Parts({ test }: { test: TestOverview }) {
                                 {own.map((section) => {
                                     const words = wordsOf(section.partCode);
                                     return (
-                                        <label
+                                        <Label
                                             key={section.id}
-                                            className="hover:bg-accent -mx-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl px-3 py-2 transition-colors"
+                                            className="hover:bg-accent -mx-3 min-h-12 cursor-pointer gap-3 rounded-2xl px-3 py-2 text-base leading-normal font-medium transition-colors select-auto"
                                         >
                                             <Checkbox
                                                 checked={chosen.has(section.id)}
@@ -211,7 +212,7 @@ function Parts({ test }: { test: TestOverview }) {
                                                       })}
                                                 {` · ${minutes(section)}`}
                                             </span>
-                                        </label>
+                                        </Label>
                                     );
                                 })}
                             </section>
@@ -249,7 +250,7 @@ function Parts({ test }: { test: TestOverview }) {
                                         : t('start.choose')}
                                 </p>
                             </div>
-                            <label className="flex min-h-11 cursor-pointer items-center gap-4 border-t pt-4">
+                            <Label className="min-h-11 cursor-pointer gap-4 border-t pt-4 text-base leading-normal font-medium select-auto">
                                 <span className="flex-1">
                                     <span className="block font-extrabold">
                                         {t('start.timer')}
@@ -265,7 +266,7 @@ function Parts({ test }: { test: TestOverview }) {
                                     onCheckedChange={setTimed}
                                     aria-label={t('start.timer')}
                                 />
-                            </label>
+                            </Label>
                             <div className="max-lg:hidden">{action}</div>
                             {taken.length > 0 && (
                                 <div className="text-muted-foreground grid gap-1 text-sm text-pretty">

@@ -5,6 +5,7 @@ import { Markdown } from '@/components/markdown';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
     Select,
@@ -155,9 +156,9 @@ export function AnswerField({
 
     const line = (key: string, text: string, i: number, control: ReactNode) => (
         <div key={i} className="relative">
-            <label
+            <Label
                 className={cn(
-                    'bg-card has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-brand-soft has-[:focus-visible]:border-ring has-[:focus-visible]:ring-ring/50 flex min-h-12 items-center gap-3 rounded-2xl border-2 px-3 py-2 transition-colors has-[:focus-visible]:ring-[3px]',
+                    'bg-card has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-brand-soft has-[:focus-visible]:border-ring has-[:focus-visible]:ring-ring/50 min-h-12 gap-3 rounded-2xl border-2 px-3 py-2 text-base leading-normal font-medium transition-colors select-auto has-[:focus-visible]:ring-[3px]',
                     'has-[:enabled]:hover:border-ring has-[:disabled]:not-has-[[data-state=checked]]:opacity-55 has-[:enabled]:cursor-pointer',
                     // Room for the button that takes the choice back.
                     shape === 'ONE' && 'pr-13',
@@ -178,7 +179,7 @@ export function AnswerField({
                         </Markdown>
                     )
                 )}
-            </label>
+            </Label>
             {shape === 'ONE' && choices.includes(key) && (
                 <span className="absolute inset-y-0 right-1 flex items-center">
                     {clear}

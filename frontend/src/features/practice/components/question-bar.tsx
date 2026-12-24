@@ -56,6 +56,9 @@ export function Numbers({
                 const look = marks.get(id) ?? 'blank';
                 const marked = flagged?.has(id);
                 const props = {
+                    // The look says what the number means, so no variant.
+                    variant: null,
+                    size: null,
                     'aria-current': id === current || undefined,
                     'aria-label': [
                         t('question', { label }),
@@ -65,30 +68,30 @@ export function Numbers({
                         .filter(Boolean)
                         .join(', '),
                     className: cn(
-                        'hover:border-ring focus-visible:ring-ring/50 relative grid h-11 min-w-11 place-items-center rounded-md border-2 px-1.5 text-sm font-extrabold tabular-nums transition-colors outline-none focus-visible:ring-[3px] lg:h-9 lg:min-w-9 lg:pointer-coarse:h-11 lg:pointer-coarse:min-w-11',
+                        'hover:border-ring relative h-11 min-w-11 rounded-md border-2 px-1.5 text-sm tabular-nums lg:h-9 lg:min-w-9 lg:pointer-coarse:h-11 lg:pointer-coarse:min-w-11',
                         lookStyles[look],
                         id === current &&
                             'border-primary ring-primary/25 border-solid ring-2',
                     ),
-                    children: (
-                        <>
-                            {label}
-                            {marked && (
-                                <span className="bg-warning ring-card absolute -top-1.5 -right-1.5 size-3.5 rounded-full ring-2" />
-                            )}
-                        </>
-                    ),
                 };
+                const children = (
+                    <>
+                        {label}
+                        {marked && (
+                            <span className="bg-warning ring-card absolute -top-1.5 -right-1.5 size-3.5 rounded-full ring-2" />
+                        )}
+                    </>
+                );
                 return (
                     <li key={id}>
                         {hrefOf ? (
-                            <Link href={hrefOf(id)} {...props} />
+                            <Button asChild {...props}>
+                                <Link href={hrefOf(id)}>{children}</Link>
+                            </Button>
                         ) : (
-                            <button
-                                type="button"
-                                onClick={() => onPick?.(id)}
-                                {...props}
-                            />
+                            <Button onClick={() => onPick?.(id)} {...props}>
+                                {children}
+                            </Button>
                         )}
                     </li>
                 );
