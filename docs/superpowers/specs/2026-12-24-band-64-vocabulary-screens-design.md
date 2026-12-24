@@ -30,7 +30,8 @@ BAND-25 đã có API lưu bộ thẻ và kết quả ôn, nhưng người học 
 | Q6 | "Kiểm tra" khác "Trắc nghiệm" chỗ nào? | **Kiểm tra: trả lời hết rồi nộp mới biết đúng sai,** như bản cũ. Trắc nghiệm báo ngay từng câu, sai thì gặp lại | Báo ngay từng câu như design FlashcardTest: khi đó hai cách học gần như trùng nhau |
 | Q7 | Mỗi lượt bao nhiêu thẻ? | **20 thẻ.** Thẻ đang quên trước, rồi thẻ chưa ôn, cuối cùng là thẻ đã nhớ lâu chưa gặp. Đây chỉ là thứ tự, chưa phải lịch ôn | Cả bộ như bản cũ: bộ 500 thẻ khó học hết một lần |
 | Q8 | Có cho dán hai cột từ Excel hay Google Sheets vào form thêm thẻ không? | **Có.** Chỉ tách theo tab và xuống dòng, không đọc file, nên không phải nhập CSV/XLSX | Không: gõ tay từng thẻ |
-| Q9 | Bố cục trong ảnh ổn chưa? | Dùng như ảnh | Ghi chỗ cần đổi, tôi dựng lại trước khi code |
+| Q9 | Bố cục trong ảnh ổn chưa? | Dùng như ảnh. Bản 2 theo góp ý của owner ngày 24/12: theo cách của Quizlet, có ảnh bìa | Ghi chỗ cần đổi, tôi dựng lại trước khi code |
+| Q10 | Ảnh bìa của bộ lấy từ đâu? | **Tự vẽ từ từ đầu tiên trong bộ**, trên ba màu nền. Người học không phải làm gì thêm. [So sánh ở dưới](#q10--ảnh-bìa) | Người học tải ảnh lên: đẹp hơn khi có ảnh, nhưng tốn thêm phần tải và lưu file |
 
 ### Q1 — gửi lại mà không tính hai lần
 
@@ -41,6 +42,16 @@ Khi mạng đứt lúc đang gửi, trình duyệt không biết server đã ghi
 | **A. Mỗi câu có mã do trình duyệt tạo** (đề xuất) | Gửi lại bao nhiêu lần cũng chỉ tính một. Hai tab, đóng tab, mất phản hồi đều dùng chung một cách xử lý. Cần một migration thêm cột, một trường trong API |
 | B. Chỉ sửa màn hình: tải lại bộ, so số lần ôn rồi mới gửi lại | Không đụng backend. Sai khi máy khác cũng đang ôn bộ đó, hoặc khi server ghi xong ngay sau lúc trang đọc |
 | C. Không chắc thì bỏ, không gửi lại | Không bao giờ tính thừa, nhưng mất câu trả lời. Trái yêu cầu của Kaneo |
+
+### Q10 — ảnh bìa
+
+| Phương án | Đánh giá |
+|---|---|
+| **A. Xấp thẻ có từ đầu tiên của bộ** (đề xuất) | Nhìn là nhớ bộ nào, bộ nào cũng có ngay. Không có chuyện bản quyền. API danh sách thêm một trường `coverTerm` |
+| B. Hoạ tiết sinh từ mã bộ | Không sửa API, nhưng chỉ để trang trí, không giúp nhận ra bộ |
+| C. Người học tải ảnh lên | Cần thêm cột, nơi lưu và dọn file, giới hạn dung lượng. Đa số bộ sẽ vẫn trống ảnh |
+
+Ảnh trên từng thẻ như Quizlet (ảnh minh hoạ cho từ) là việc khác, có ích cho việc nhớ nhưng cần tải file và thêm cột. Đề xuất thành task riêng nếu owner muốn.
 
 ## Các màn
 
@@ -67,7 +78,7 @@ Tên các cách học trong design và bản cũ bị chéo nhau. Từ giờ ch�
 
 ### Danh sách bộ thẻ
 
-- Mỗi ô có tên, số thẻ, số đã thuộc và thanh tiến độ. Bấm vào ô là mở bộ. Menu có "Sửa tên và mô tả" và "Xoá bộ". Hộp sửa luôn gửi đủ cả hai, vì API thay cả hai: chỉ gửi tên thì mô tả bị xoá trắng.
+- Mỗi ô có ảnh bìa (Q10), tên, số thẻ, số đã thuộc và thanh tiến độ. Bìa là hình trang trí nên trình đọc màn hình bỏ qua. Từ dài thì thu nhỏ rồi cắt bằng dấu ba chấm. Bộ trống có xấp thẻ trắng. Bấm vào ô là mở bộ. Menu có "Sửa tên và mô tả" và "Xoá bộ". Hộp sửa luôn gửi đủ cả hai, vì API thay cả hai: chỉ gửi tên thì mô tả bị xoá trắng.
 - Tìm theo tên, 20 bộ mỗi trang, từ khoá và số trang nằm trên URL.
 - "Tạo bộ" mở hộp nhỏ hỏi tên và mô tả (không bắt buộc), xong thì vào thẳng trang thêm thẻ của bộ đó.
 - Chưa có bộ nào: Bu chào và một nút tạo bộ.
@@ -75,7 +86,8 @@ Tên các cách học trong design và bản cũ bị chéo nhau. Từ giờ ch�
 ### Một bộ
 
 - Tên, mô tả nếu có, số thẻ và số đã thuộc.
-- Tiếp theo là bốn cách học và nút chọn chiều. Gõ từ luôn là Việt → Anh, nên chọn Anh → Việt cũng không đổi cách này, và ô của nó ghi rõ "nhìn nghĩa, gõ tiếng Anh".
+- **Thẻ xem trước** cỡ lớn: bấm để lật, mũi tên để qua thẻ khác. Đây chỉ là xem lướt, không chấm và không gửi gì.
+- Cạnh đó là bốn cách học, mỗi cách một hình nhỏ vẽ đúng việc sẽ làm, và nút chọn chiều. Gõ từ luôn là Việt → Anh, nên chọn Anh → Việt cũng không đổi cách này, và ô của nó ghi rõ "nhìn nghĩa, gõ tiếng Anh".
 - Bên dưới là mọi thẻ, mỗi chiều một trạng thái: Nhớ, Quên, Chưa ôn. Có cả hình lẫn chữ, không chỉ màu.
 - Sửa thẻ mở hộp có đủ bảy trường và luôn gửi đủ bảy, vì API thay cả thẻ.
 - Xoá thẻ hoặc bộ luôn hỏi lại, ghi rõ lịch sử ôn mất theo và không khôi phục được. Xoá bộ còn ghi số thẻ sẽ mất.
@@ -149,13 +161,14 @@ Mỗi câu kèm giờ trả lời. Thời gian làm chỉ gửi khi tab không b
 
 ## Sửa ở backend
 
-Gồm Q1 và ba việc Kaneo ghi "nên xử lý cùng". Chưa có màn hình nào gọi API này nên đổi hợp đồng bây giờ không làm hỏng gì.
+Gồm Q1, Q10 và ba việc Kaneo ghi "nên xử lý cùng". Chưa có màn hình nào gọi API này nên đổi hợp đồng bây giờ không làm hỏng gì.
 
 | Việc | Cách làm |
 |---|---|
 | Không tính hai lần (Q1) | Mỗi câu thêm `answerId` (UUID, bắt buộc). `vocabulary/V3` thêm cột `answer_id` vào `review_log`, duy nhất trong từng `review_state`. Câu đã có thì bỏ qua, vẫn trả thẻ như thường. Khoá dòng `deck` sẵn có làm các gói xếp hàng nên không cần khoá mới |
 | Báo thẻ nào không còn | Mã lỗi mới `CARDS_GONE` (409), `details.itemIds` là các mã thẻ client đã gửi mà không còn trong bộ. Cả gói vẫn không ghi gì. Trước đây là `INVALID_REQUEST` chung |
 | Chữ có ký tự vô hình, dấu tách rời | Khi lưu thẻ, tên bộ và khi tìm: chuẩn hoá NFC, bỏ ký tự rộng bằng không (trừ ký tự nối trong emoji). Chữ người học gõ khi ôn vẫn lưu nguyên |
+| Ảnh bìa (Q10) | `GET /decks` thêm `coverTerm`: từ của thẻ đầu tiên, bộ trống thì `null`. Lấy một lần cho cả trang, không đọc hết thẻ |
 | Chữ gõ 200 ký tự, nghĩa tới 1.000 | **Không cần sửa.** Chỉ gõ chiều Việt → Anh, mà từ tiếng Anh cũng tối đa 200. Ô nhập giới hạn 200 |
 
 `answer_id` không thay khoá chính của `review_log`: BAND-65 đọc lịch sử theo khoá đó vì nó giữ thứ tự đã tính. Cột cho phép trống để không làm hỏng dòng cũ nếu có, còn API thì bắt buộc.
@@ -172,7 +185,7 @@ Cập nhật kèm: `openapi.json`, kiểu frontend, Bruno, câu báo lỗi vi v�
 | Chuỗi ngày, điểm thưởng, chủ đề | Bỏ | Chưa có |
 | "Sai chính tả nhẹ vẫn được tính gần đúng" | Bỏ | Q3 |
 | Nút Học và Kiểm tra ngay trên ô bộ thẻ | Chọn trong trang bộ | Còn phải chọn chiều, và mỗi ô chỉ có một chỗ bấm |
-| Mũi tên qua lại giữa các thẻ khi lật | Bỏ | Mỗi thẻ được chấm một lần. Muốn xem lướt thì trang bộ hiện đủ hai mặt |
+| Mũi tên qua lại giữa các thẻ khi lật | Chuyển sang thẻ xem trước ở trang bộ | Trong lượt học, mỗi thẻ phải được chấm rồi mới qua thẻ sau |
 | Kiểm tra báo đúng sai từng câu | Nộp rồi mới báo | Q6. Bố cục đó dùng cho Trắc nghiệm |
 
 ## Tổ chức code
@@ -196,17 +209,21 @@ Cập nhật kèm: `openapi.json`, kiểu frontend, Bruno, câu báo lỗi vi v�
 
 ## Tham chiếu giao diện
 
+Bộ quy tắc của owner chia theo từng mặt. Với màn này, ba mặt quyết định là **Notion** (danh sách bộ thẻ là bảng điều khiển), **Aesop** (định hướng ảnh bìa) và **Pentagram** (cách trình bày một từ). Quizlet không thuộc bộ quy tắc. Owner chỉ định thêm làm mẫu cho **luồng dùng**, không lấy màu, hình hay chữ của họ.
+
 | Mặt | Học từ | Áp dụng |
 |---|---|---|
+| Luồng của bộ thẻ | Quizlet | Trang bộ có thẻ xem trước lật được, các cách học, rồi danh sách từ. Dán danh sách để tạo nhiều thẻ |
+| Định hướng ảnh bìa | Aesop | Một kiểu bìa cho mọi bộ, ít màu, chữ là hình ảnh chính. Không ảnh mạng, không hình ngẫu nhiên |
 | Người mới | Duolingo | Tạo bộ xong vào thẳng thêm thẻ, thêm xong vào thẳng chỗ học |
 | Tìm và lọc | Airbnb | Một ô tìm, trạng thái trên URL |
-| Danh sách và form | Notion | Thêm thẻ như gõ bảng, thao tác phụ nằm trong menu |
+| Danh sách và form | Notion | Lưới bộ thẻ có bìa như Gallery view. Thêm thẻ như gõ bảng, thao tác phụ nằm trong menu |
 | Trình bày thẻ | Pentagram | Từ là chữ lớn nhất màn hình, nghĩa và ví dụ nhỏ dần |
 | Tối giản | Muji | Màn học bỏ thanh bên, mỗi lúc một câu |
 | Chuyển động | Apple | Lật thẻ và đổi câu 150 đến 250 ms, tắt khi bật giảm chuyển động |
 | Tương tác | Framer | Nút lưu dùng `MorphButton`, trạng thái lưu đổi chữ mềm |
 
-Bu chỉ có ở danh sách trống và lúc xong lượt. Aesop và Stripe không áp dụng vì đây là màn làm việc.
+Bu chỉ có ở danh sách trống và lúc xong lượt. Stripe không áp dụng vì đây không phải trang giới thiệu.
 
 ## Trạng thái phải có
 
@@ -224,7 +241,7 @@ Làm hết mọi việc bằng bàn phím được. Đúng hay sai được trì
 
 ## Ngoài phạm vi
 
-Lịch ôn (BAND-65), trò chơi (66), phát âm (67), AI (68), bộ công khai (69), nhập file CSV/XLSX, sắp xếp hay chuyển thẻ giữa các bộ, làm tiếp lượt đang dở, học khi mở trang lúc không có mạng.
+Lịch ôn (BAND-65), trò chơi (66), ảnh trên từng thẻ, phát âm (67), AI (68), bộ công khai (69), nhập file CSV/XLSX, sắp xếp hay chuyển thẻ giữa các bộ, làm tiếp lượt đang dở, học khi mở trang lúc không có mạng.
 
 ## Nghiệm thu
 
