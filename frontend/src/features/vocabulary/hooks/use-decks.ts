@@ -1,0 +1,59 @@
+import {
+    keepPreviousData,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
+import { useMemo } from 'react';
+import {
+    getDeck,
+    listDecks,
+    type Deck,
+    type DeckFilter,
+    type Direction,
+    type VocabCard,
+} from '../api/decks';
+import type { PendingAnswer } from '../utils/answer-store';
+import { askable } from '../utils/choices';
+import { withPending } from '../utils/progress';
+
+export const decksKey = ['vocabulary', 'decks'];
+export const deckKey = (id: string) => ['vocabulary', 'deck', id];
+
+export const useDecks = (filter: DeckFilter) =>
+    useQuery({
+        queryKey: [...decksKey, filter],
+        queryFn: () => listDecks(filter),
+        placeholderData: keepPreviousData,
+    });
+
+export const useDeck = (id: string) =>
+    useQuery({ queryKey: deckKey(id), queryFn: () => getDeck(id) });
+
+/** The deck with the answers that still wait in this browser. */
+export const useStudied = (deck: Deck, pending: PendingAnswer[]) =>
+    useMemo(
+        () => ({ ...deck, items: withPending(deck.items, pending) }),
+        [deck, pending],
+    );
+
+/** The ids of the cards that can be asked with four options. Answers change no text, so give it the deck as it was read. */
+export const useAskable = (cards: VocabCard[], direction: Direction) =>
+    useMemo(
+        () => new Set(askable(cards, direction).map(({ id }) => id)),
+        [cards, direction],
+    );
+
+/** A change to a deck or its cards. What `queryKey` covers is read again after it. */
+export function useDeckAction<Input, Output>(
+    action: (input: Input) => Promise<Output>,
+    queryKey = ['vocabulary'],
+) {
+    const queries = useQueryClient();
+    return useMutation({
+        mutationFn: action,
+        // Offline it has to say so, instead of waiting without a word.
+        networkMode: 'always',
+        onSuccess: () => queries.invalidateQueries({ queryKey }),
+    });
+}
