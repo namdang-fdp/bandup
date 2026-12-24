@@ -153,7 +153,7 @@ flowchart TD
 - **Lần sau quay lại:** mở bất kỳ trang bộ thẻ nào cũng gửi nốt câu còn giữ, của mọi bộ.
 - **Thẻ vừa bị xoá ở máy khác:** server nói rõ thẻ nào không còn. Trang bỏ câu của thẻ đó, gửi lại phần còn lại rồi tải lại bộ. Nếu thẻ mất chỉ là thẻ bị chọn nhầm thì câu trả lời vẫn được gửi, bỏ mỗi chi tiết chọn nhầm.
 - **Bộ đã bị xoá:** bỏ các câu đang giữ của bộ đó và báo một lần.
-- **Server từ chối vì lý do khác (400, 403):** giữ câu, ngừng gửi lặp, hiện lỗi kèm nút thử lại.
+- **Server từ chối vì lý do khác (400, 403):** giữ câu, ngừng gửi lặp, hiện lỗi kèm nút thử lại. Riêng 403 được gửi lại một lần ngay: Spring đổi token XSRF ở mỗi phản hồi, nên một yêu cầu rời máy đúng lúc đó mang token cũ và bị từ chối oan.
 - **Trình duyệt chặn lưu trữ:** vẫn học và gửi bình thường, đóng tab khi còn câu chưa gửi thì trình duyệt hỏi lại.
 - **Trạng thái trên màn hình** là kết quả của server, phủ thêm các câu chưa gửi.
 
@@ -232,7 +232,7 @@ Bu chỉ có ở danh sách trống và lúc xong lượt. Stripe không áp d�
 | Đang tải, rỗng | Khung chờ. Chưa có bộ nào khác với không có bộ khớp từ khoá |
 | Mất mạng, 5xx | Đang học: dải vàng ghi số câu đang giữ trên máy, vẫn học tiếp. Trang khác: báo lỗi và nút thử lại |
 | 401 | Về trang đăng nhập, câu chưa gửi còn nguyên |
-| 403 | Báo không có quyền, giữ câu trả lời, ngừng gửi lặp |
+| 403 | Gửi lại một lần. Vẫn 403 thì báo không có quyền, giữ câu trả lời, ngừng gửi lặp |
 | 404 | Trang không tìm thấy, không nói bộ có tồn tại hay không |
 | 409 | Đủ 100 bộ, bộ đủ 500 thẻ: báo ở form, giữ nguyên chữ đã nhập. Thẻ đã xoá: tự xử lý như trên |
 | 429 | Form: số giây phải chờ. Gửi câu: tự chờ rồi gửi tiếp |
@@ -262,5 +262,5 @@ Lịch ôn (BAND-65), trò chơi (66), ảnh trên từng thẻ, phát âm (67),
 - **Gói gửi muộn từ máy khác** được tính theo lúc server nhận, nên có thể đổi "Nhớ" thành "Quên". BAND-25 đã chấp nhận.
 - **"Đã thuộc" dễ đạt:** thẻ sai rồi đúng trong cùng một lượt đã là "Nhớ". Chấp nhận tới khi có lịch ôn.
 - **Câu chưa gửi có thể nằm lại trên máy dùng chung** cho tới khi chính người đó quay lại trang bộ thẻ. Chỉ xảy ra khi rời trang lúc mất mạng.
-- **Bộ 500 thẻ** hiện hết trên một trang vì API trả cả bộ. Tôi sẽ đo trên điện thoại trước khi quyết có cần chia trang.
+- **Bộ 500 thẻ** hiện hết trên một trang vì API trả cả bộ. Đã đo trên Chrome 360 px, CPU chậm 4 lần, bản dev: danh sách hiện sau khoảng 2,5 giây, lật và chấm dưới 50 ms, dán 500 dòng 1,5 giây. Chưa cần chia trang.
 - **Tạo bộ lúc mất phản hồi** vẫn có thể ra hai bộ trùng tên nếu bấm lại. Người học thấy và xoá được, không đáng thêm mã chống trùng.

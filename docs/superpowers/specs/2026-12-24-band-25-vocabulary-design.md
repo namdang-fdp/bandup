@@ -16,7 +16,7 @@ Sau BAND-25:
 - Danh sách bộ thẻ cho biết mỗi bộ có bao nhiêu từ và đã thuộc bao nhiêu.
 - Không ai đọc hay sửa được bộ thẻ của người khác.
 
-Task này chỉ có API, giống BAND-21 và BAND-22.
+Task này chỉ có API, giống BAND-21 và BAND-22. Màn hình, mã chống gửi trùng `answerId`, mã lỗi `CARDS_GONE` và `coverTerm` thêm ở [BAND-64](2026-12-24-band-64-vocabulary-screens-design.md).
 
 > [!IMPORTANT]
 > **Bản cũ chưa từng lưu kết quả ôn.** Cả ba cách học chạy trong trình duyệt, đóng tab là mất. Server chỉ ghi "người này đã vào học bộ này". Kaneo yêu cầu fixture "thêm, **ôn** và xoá từ", nên phải chốt "ôn" ở server nghĩa là gì. Đó là Q1.
