@@ -1,6 +1,6 @@
 import { SphereGeometry } from 'three';
 import { newId } from '../engine/batch';
-import type { Box, Use } from '../engine/walk';
+import type { Box, Circle, Use } from '../engine/walk';
 import type { World } from '../engine/world';
 import { C, createDraw, type Look } from './draw';
 import type { Part } from '.';
@@ -17,10 +17,15 @@ type Shop = 'banhMi' | 'books' | 'cafe' | 'florist';
 /** Light on the ground: how high that is, how far out its middle is, how far it reaches from there. */
 type Light = readonly [y: number, z: number, reach: number];
 
-/** What a shop this wide puts in your way, who has a spot there, and where its light falls. */
+/** What and who stands in your way at a shop this wide, and where its light falls. */
 const shops: Record<
     Shop,
-    (w: number) => { goods: Box[]; uses?: Use[]; lights: Light[] }
+    (w: number) => {
+        goods: Box[];
+        circles?: Circle[];
+        uses?: Use[];
+        lights: Light[];
+    }
 > = {
     banhMi: (w) => ({
         goods: [[w * -0.23, w * 0.43, 0, 0.91, 0.9]],
@@ -29,8 +34,10 @@ const shops: Record<
     }),
     books: (w) => ({
         goods: [[w * 0.02 - 0.39, w * 0.33 + 0.39, 0, 1.1, 0.6]],
+        // Out from under the awning, or nobody in the lane would see her wave.
+        circles: [[-w * 0.27, 1.45, 0.2]],
         uses: [
-            { kind: 'stand', name: 'maggie', x: -w * 0.27, z: 0.7, face: 0 },
+            { kind: 'stand', name: 'maggie', x: -w * 0.27, z: 1.45, face: 0 },
         ],
         // On its own step, then on over the road
         lights: [
@@ -163,7 +170,12 @@ export function house({
 }: HouseOptions): Part {
     const eaves = GROUND + floors * FLOOR;
     const ledge = w - 0.24;
-    const { goods = [], uses, lights = [] } = shop ? shops[shop](w) : {};
+    const {
+        goods = [],
+        circles,
+        uses,
+        lights = [],
+    } = shop ? shops[shop](w) : {};
     return {
         draw(world) {
             const { inked, glow } = world;
@@ -210,6 +222,18 @@ export function house({
                   ] as const)
                 : []),
         ],
-        uses,
+        circles,
+        uses:
+            !shop && front === 'radio'
+                ? [
+                      {
+                          kind: 'sound',
+                          name: 'radio',
+                          x: w * 0.18 - 0.08,
+                          z: 0.12,
+                          face: 0,
+                      },
+                  ]
+                : uses,
     };
 }

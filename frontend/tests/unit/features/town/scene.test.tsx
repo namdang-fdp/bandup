@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { NextIntlClientProvider } from 'next-intl';
-import { act, type ReactNode } from 'react';
+import { act, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
     Color,
@@ -8,6 +8,7 @@ import {
     Raycaster,
     Texture,
     Vector2,
+    Vector3,
     type AmbientLight,
     type DirectionalLight,
     type Object3D,
@@ -15,10 +16,13 @@ import {
     type Scene,
 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Cat, Maggie } from '@/features/town/components/neighbours';
 import { Alley, Cafe } from '@/features/town/components/places';
 import { Scene as Page } from '@/features/town/components/scene';
+import { Player } from '@/features/town/components/player';
 import { Sky } from '@/features/town/components/sky';
-import { MOODS, type Mood } from '@/features/town/engine/sky';
+import { SILENT } from '@/features/town/engine/hearing';
+import { moodNames, MOODS, type Mood } from '@/features/town/engine/sky';
 import { createTown, type TownState } from '@/features/town/engine/town';
 import { createView } from '@/features/town/engine/view';
 import { hiddenSides } from '@/features/town/engine/walk';
@@ -40,10 +44,12 @@ vi.mock('@/features/town/engine/sign', () => ({
 
 // jsdom cannot draw: keep what `Scene` puts in its canvas, and draw it on a stage.
 let canvas: ReactNode;
+let pixels: unknown;
 vi.mock('@react-three/fiber', async (original) => ({
     ...(await original<object>()),
-    Canvas: ({ children }: { children: ReactNode }) => {
+    Canvas: ({ children, dpr }: { children: ReactNode; dpr: unknown }) => {
         canvas = children;
+        pixels = dpr;
         return null;
     },
 }));
@@ -55,6 +61,8 @@ vi.mock('@/features/town/engine/town', async (original) => {
             page = real.createTown(...places);
             page.ink.render = () => {};
             page.sound.start = () => {};
+            vi.spyOn(page.sound, 'setMood');
+            vi.spyOn(page, 'dispose');
             return page;
         },
     };
@@ -77,7 +85,10 @@ describe('a door', () => {
     let button: HTMLButtonElement;
 
     function Door() {
-        const { leaving, go } = useDoor({ enter } as unknown as TownState);
+        const { leaving, go } = useDoor({
+            enter,
+            calm,
+        } as unknown as TownState);
         return <button onClick={() => go('cafe')}>{String(leaving)}</button>;
     }
     beforeEach(() => {
@@ -122,6 +133,7 @@ describe('a door', () => {
 
     it('opens at once with reduced motion', () => {
         calm = true;
+        act(() => root.render(<Door />));
         press();
         expect(enter).toHaveBeenCalledOnce();
         expect(button.textContent).toBe('false');
@@ -130,7 +142,7 @@ describe('a door', () => {
     });
 });
 
-const newTown = () => createTown({ alley, cafe });
+const newTown = () => createTown({ alley, cafe }, calm);
 const only = <T extends Object3D>(scene: Scene, type: string) =>
     scene.getObjectsByProperty('type', type)[0] as T;
 
@@ -180,6 +192,228 @@ describe('the light', () => {
         expect(gl.shadowMap.needsUpdate).toBe(false);
         expect(sun.target.position).toMatchObject({ x, z });
         await close();
+    });
+});
+
+describe('Maggie', () => {
+    const { x, z, face } = alley.uses.find(
+        (use) => use.kind === 'stand' && use.name === 'maggie',
+    )!;
+    async function meet() {
+        const town = newTown();
+        const show = await stage(<Maggie town={town} />);
+        const [maggie] = show.scene.children;
+        show.camera.position.set(0, 2, 5);
+        const wait = (seconds: number) => {
+            for (let i = 0; i < seconds * 60; i++) show.frame();
+        };
+        return { ...show, town, maggie, wait };
+    }
+
+    it('turns to you, and rests while you are indoors', async () => {
+        const { town, maggie, wait, close } = await meet();
+        wait(1);
+        expect(maggie.position).toMatchObject({ x, z });
+        expect(maggie.rotation.y).toBeCloseTo(face);
+        // Further down the lane, to her left
+        Object.assign(town.player, { x: 0, z: z - 3 });
+        wait(1);
+        const [left] = [maggie.rotation.y - face];
+        Object.assign(town.player, { x: 0, z: z + 3 });
+        wait(1);
+        const right = maggie.rotation.y - face;
+        expect(Math.abs(left)).toBeGreaterThan(0.3);
+        expect(Math.sign(left)).toBe(-Math.sign(right));
+        town.enter('cafe');
+        wait(2);
+        expect(maggie.rotation.y).toBeCloseTo(face);
+        await close();
+    });
+
+    it('looks at you, waves, and lowers her hand again', async () => {
+        const { town, maggie, wait, close } = await meet();
+        const [head, , arm] = maggie.children.filter(
+            ({ type }) => type === 'Group',
+        );
+        const hand = () => arm.localToWorld(new Vector3(0, -0.4, 0)).y;
+        const shoulder = arm.getWorldPosition(new Vector3()).y;
+        wait(1);
+        expect(hand()).toBeLessThan(shoulder);
+        Object.assign(town.player, { x: 0, z: z + 3 });
+        wait(1);
+        const way = head.getWorldDirection(new Vector3()).setY(0);
+        expect(way.angleTo(new Vector3(-x, 0, 3))).toBeLessThan(0.02);
+        expect(hand()).toBeGreaterThan(shoulder);
+        wait(2);
+        expect(hand()).toBeLessThan(shoulder);
+        await close();
+    });
+
+    it('is not drawn around the camera when you back into her', async () => {
+        const { camera, maggie, frame, close } = await meet();
+        frame();
+        expect(maggie.visible).toBe(true);
+        camera.position.set(x + 0.2, 1.2, z);
+        frame();
+        expect(maggie.visible).toBe(false);
+        await close();
+    });
+});
+
+describe('the cat', () => {
+    const napAt = (time: Mood) =>
+        alley.uses.find((use) => use.kind === 'nap' && use.mood === time)!;
+
+    it('wakes up and looks at you', async () => {
+        const town = newTown();
+        const show = await stage(<Cat town={town} mood="morning" />);
+        const { x, z } = napAt('morning');
+        Object.assign(town.player, { x: x - 0.5, z: z + 1 });
+        for (let i = 0; i < 120; i++) show.frame();
+        const [cat] = show.scene.children;
+        const head = cat.children.find(({ type }) => type === 'Group')!;
+        // It is built looking towards +x.
+        const nose = head.localToWorld(new Vector3(1, 0, 0));
+        const way = nose.sub(head.getWorldPosition(new Vector3())).setY(0);
+        expect(way.angleTo(new Vector3(-0.5, 0, 1))).toBeLessThan(0.2);
+        await show.close();
+    });
+
+    it('moves to its next place once you look away', async () => {
+        const town = newTown();
+        let change!: (mood: Mood) => void;
+        function Day() {
+            const [mood, setMood] = useState<Mood>('morning');
+            change = setMood;
+            return <Cat town={town} mood={mood} />;
+        }
+        const show = await stage(
+            <>
+                <Player town={town} onOffer={() => {}} onDoor={() => {}} />
+                <group name="cat">
+                    <Day />
+                </group>
+            </>,
+        );
+        const [cat] = show.scene.getObjectByName('cat')!.children;
+        const wait = () => {
+            for (let i = 0; i < 60; i++) show.frame();
+        };
+        const morning = napAt('morning');
+        wait();
+        expect(cat.position).toMatchObject({ x: morning.x, z: morning.z });
+        await act(async () => change('noon'));
+        wait();
+        expect(cat.position).toMatchObject({ x: morning.x, z: morning.z });
+        town.controls.look.yaw += Math.PI / 2;
+        wait();
+        const noon = napAt('noon');
+        expect(cat.position).toMatchObject({ x: noon.x, z: noon.z });
+        await show.close();
+    });
+
+    it('is heard only while you visit it', async () => {
+        const town = newTown();
+        const hear = vi.spyOn(town.sound, 'hear');
+        const meow = vi.spyOn(town.sound, 'meow');
+        const show = await stage(<Cat town={town} mood="morning" />);
+        const { x, z } = alley.uses.find(
+            (use) => use.kind === 'nap' && use.mood === 'morning',
+        )!;
+        show.frame();
+        expect(hear).toHaveBeenLastCalledWith('cat', SILENT);
+        Object.assign(town.player, { x: x - 1, z });
+        for (let i = 0; i < 60; i++) show.frame();
+        const [name, heard] = hear.mock.lastCall!;
+        expect(name).toBe('cat');
+        expect(heard.volume).toBeGreaterThan(0.4);
+        expect(meow).toHaveBeenCalledOnce();
+        town.enter('cafe');
+        show.frame();
+        expect(hear).toHaveBeenLastCalledWith('cat', SILENT);
+        await show.close();
+    });
+});
+
+describe('less motion', () => {
+    /** Beside Maggie and the cat at noon. Tells whether anything moves in the second second. */
+    async function moves() {
+        const town = newTown();
+        const show = await stage(
+            <>
+                <Player town={town} onOffer={() => {}} onDoor={() => {}} />
+                <Sky mood="noon" town={town} />
+                <Maggie town={town} />
+                <Cat town={town} mood="noon" />
+            </>,
+        );
+        Object.assign(town.player, { x: 0.6, z: -16 });
+        const places = () => {
+            for (let i = 0; i < 60; i++) show.frame();
+            const list: number[][] = [];
+            show.scene.updateMatrixWorld();
+            show.scene.traverse((thing) =>
+                list.push(thing.matrixWorld.toArray()),
+            );
+            return list;
+        };
+        const first = places();
+        const second = places();
+        await show.close();
+        expect(first.length).toBeGreaterThan(30);
+        return first.filter((matrix, i) =>
+            matrix.some((value, j) => value !== second[i][j]),
+        ).length;
+    }
+
+    it('holds everything still when motion is reduced', async () => {
+        expect(await moves()).toBeGreaterThan(10);
+        calm = true;
+        expect(await moves()).toBe(0);
+    });
+
+    it('changes the sky at once when motion is reduced', async () => {
+        const skyAfterOneFrame = async () => {
+            const town = newTown();
+            let change!: (mood: Mood) => void;
+            function Day() {
+                const [mood, setMood] = useState<Mood>('noon');
+                change = setMood;
+                return <Sky mood={mood} town={town} />;
+            }
+            const show = await stage(<Day />);
+            for (let i = 0; i < 5; i++) show.frame(1);
+            await act(async () => change('dusk'));
+            show.frame();
+            const sun = only<DirectionalLight>(show.scene, 'DirectionalLight');
+            const way = sun.position.clone().sub(sun.target.position);
+            const sky = (show.scene.background as Color).getHexString();
+            await show.close();
+            const off = way.angleTo(new Vector3(...MOODS.dusk.sunAt));
+            return { sky, off };
+        };
+        const dusk = new Color(MOODS.dusk.sky).getHexString();
+        const slow = await skyAfterOneFrame();
+        expect(slow.sky).not.toBe(dusk);
+        expect(slow.off).toBeGreaterThan(0.1);
+        calm = true;
+        const { sky, off } = await skyAfterOneFrame();
+        expect(sky).toBe(dusk);
+        expect(off).toBeCloseTo(0);
+    });
+
+    it('is asked of the computer when the page opens', async () => {
+        calm = true;
+        const root = createRoot(document.createElement('div'));
+        await act(async () =>
+            root.render(
+                <NextIntlClientProvider locale="vi" messages={messages}>
+                    <Page />
+                </NextIntlClientProvider>,
+            ),
+        );
+        expect(page.calm).toBe(true);
+        act(() => root.unmount());
     });
 });
 
@@ -352,6 +586,89 @@ describe('what you see', () => {
         expect(ghosts()).toEqual([]);
         await close();
     });
+});
+
+it('plays the sounds of the time of day, and stops when you leave', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () =>
+        root.render(
+            <NextIntlClientProvider locale="vi" messages={messages}>
+                <Page />
+            </NextIntlClientProvider>,
+        ),
+    );
+    for (const [i, mood] of moodNames.entries()) {
+        act(() => {
+            window.dispatchEvent(
+                new KeyboardEvent('keydown', { code: `Digit${i + 1}` }),
+            );
+        });
+        expect(page.sound.setMood).toHaveBeenLastCalledWith(mood);
+    }
+    expect(page.dispose).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    expect(page.dispose).toHaveBeenCalledOnce();
+});
+
+it('changes what you hear with the place', async () => {
+    const town = newTown();
+    const hear = vi.spyOn(town.sound, 'hear');
+    const indoors = vi.spyOn(town.sound, 'setIndoors');
+    const show = await stage(
+        <Player town={town} onOffer={() => {}} onDoor={() => {}} />,
+    );
+    const loud = () => {
+        show.frame();
+        return Object.fromEntries(
+            hear.mock.calls
+                .slice(-2)
+                .map(([name, { volume }]) => [name, volume > 0]),
+        );
+    };
+    const { player } = town;
+    // Outside Mây: too far from the one in the window
+    Object.assign(player, { x: -3.56, z: -18 });
+    expect(loud()).toEqual({ radio: false, well: false });
+    expect(indoors).toHaveBeenLastCalledWith(false);
+    // The one on the bookcase
+    town.enter('cafe');
+    Object.assign(player, { x: -11, z: -26 });
+    expect(loud()).toEqual({ radio: true, well: false });
+    expect(indoors).toHaveBeenLastCalledWith(true);
+    town.enter('alley');
+    Object.assign(player, { x: -3.56, z: -18 });
+    expect(loud()).toEqual({ radio: false, well: false });
+    expect(indoors).toHaveBeenLastCalledWith(false);
+    await show.close();
+});
+
+it('draws fewer pixels on a slow computer, and keeps it when a prompt appears', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () =>
+        root.render(
+            <NextIntlClientProvider locale="vi" messages={messages}>
+                <Page />
+            </NextIntlClientProvider>,
+        ),
+    );
+    const { frame, close } = await stage(canvas);
+    expect(pixels).toEqual([1.25, 1.5]);
+    act(() => {
+        for (let i = 0; i < 6 * 40; i++) frame(1 / 40);
+    });
+    // A plain screen: 1.25, and 0.8 of that
+    expect(pixels).toBe(1);
+
+    const before = container.textContent;
+    const seat = alley.uses.find(({ kind }) => kind === 'seat')!;
+    Object.assign(page.player, { x: seat.x, z: seat.z });
+    act(() => frame());
+    expect(container.textContent).not.toBe(before);
+    expect(pixels).toBe(1);
+    await close();
+    act(() => root.unmount());
 });
 
 it('takes you through the door and back with E, and hides walls in the very frame you turn', async () => {

@@ -16,6 +16,7 @@ import {
     collide,
     hiddenSides,
     nearby,
+    OUT,
     tooClose,
 } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
@@ -270,6 +271,21 @@ it('has nothing of the alley inside', () => {
         return false;
     });
     expect(inside).toEqual([]);
+});
+
+it('keeps the neighbours out of the dark around the room', () => {
+    // Or they hang in it when you look in through the front wall.
+    const FAR = OUT + 0.2;
+    const lost = alley.uses.filter(
+        (use) =>
+            (use.kind === 'nap' ||
+                (use.kind === 'stand' && use.name === 'maggie')) &&
+            use.x > room.x0 - FAR &&
+            use.x < room.x1 + FAR &&
+            use.z > room.z0 - FAR &&
+            use.z < room.z1 + FAR,
+    );
+    expect(lost).toEqual([]);
 });
 
 it.each([

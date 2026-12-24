@@ -2,10 +2,12 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import type { Group, Mesh } from 'three';
 import { buildBody, HIP, SHOULDER } from '../engine/body';
+import { hear, REACH, SILENT } from '../engine/hearing';
 import { SHADE, stepPlayer, type Offer } from '../engine/player';
 import type { TownState } from '../engine/town';
 import { createView } from '../engine/view';
 import type { PlaceName } from '../engine/walk';
+import { Disc } from './disc';
 
 type PlayerProps = {
     town: TownState;
@@ -45,6 +47,16 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
             town.sound.footstep(onPavement, input.run || landed);
         }
         if (tile !== undefined) town.sound.note(tile);
+        town.sound.setIndoors(!!place.room);
+        for (const name of ['radio', 'well'] as const) {
+            const source = place.uses.find(
+                (use) => use.kind === 'sound' && use.name === name,
+            );
+            town.sound.hear(
+                name,
+                source ? hear(source, REACH[name], me, look.yaw) : SILENT,
+            );
+        }
         if (offer !== offered.current) {
             offered.current = offer;
             onOffer(offer);
@@ -52,6 +64,8 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
         const { x, z, y, air, face, stride, pace, seat } = me;
 
         const time = clock.elapsedTime;
+        /** How much of standing around there is to see. */
+        const idle = town.calm ? 0 : 1 - pace;
         const swing = Math.sin(stride) * pace * (input.run ? 0.95 : 0.62);
         root.current.position.set(x, y + air, z);
         root.current.rotation.y = face;
@@ -59,7 +73,7 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
             rig.current.children;
         rig.current.position.y = Math.abs(Math.cos(stride)) * 0.045 * pace;
         rig.current.rotation.x = pace * (input.run ? 0.16 : 0.05);
-        rig.current.scale.y = 1 + Math.sin(time * 2.2) * 0.012 * (1 - pace);
+        rig.current.scale.y = 1 + Math.sin(time * 2.2) * 0.012 * idle;
         const limbs = seat
             ? [-1.35, -1.35, -0.75, -0.75]
             : air
@@ -71,7 +85,7 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
         rightArm.rotation.set(limbs[3], 0, 0.16 + air);
         head.rotation.set(
             0,
-            Math.sin(time * 0.5) * 0.25 * (1 - pace),
+            Math.sin(time * 0.5) * 0.25 * idle,
             Math.sin(stride) * 0.04 * pace,
         );
         shadow.current.visible = !seat;
@@ -115,15 +129,7 @@ export function Player({ town, onOffer, onDoor }: PlayerProps) {
                     ))}
                 </group>
             </group>
-            <mesh ref={shadow} rotation-x={-Math.PI / 2} layers={1}>
-                <circleGeometry args={[0.27, 20]} />
-                <meshBasicMaterial
-                    color="#4a3a72"
-                    transparent
-                    opacity={0.42}
-                    depthWrite={false}
-                />
-            </mesh>
+            <Disc ref={shadow} />
         </>
     );
 }

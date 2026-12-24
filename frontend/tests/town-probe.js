@@ -7,6 +7,7 @@
     const pending = [];
     let gpu = [];
     let gl, timer, timing;
+    let times = 1;
     let nextId = 0;
 
     const track = (method, change) => {
@@ -54,6 +55,12 @@
         ) {
             contexts.push(context);
             gl = context;
+            for (const name of ['drawArrays', 'drawElements']) {
+                const draw = context[name];
+                context[name] = function (...args) {
+                    for (let i = 0; i < times; i++) draw.apply(this, args);
+                };
+            }
             timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
             pending.length = 0;
         }
@@ -123,6 +130,10 @@
             ),
             locked: !!document.pointerLockElement,
         }),
+        /** Pretends the graphics card is weak: draws everything `n` times. 1 is back to normal. */
+        slow(n) {
+            times = n;
+        },
         async frames(ms = 5000) {
             gpu = [];
             let count = 0;

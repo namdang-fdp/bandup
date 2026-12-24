@@ -89,7 +89,8 @@ The words are ordinary HTML in `src/features/marketing/`; the hill is in
 `/alley` is a 3D place drawn with React Three Fiber ([engine](../docs/superpowers/specs/2026-12-22-band-41-town-engine-design.md),
 [kit and map](../docs/superpowers/specs/2026-12-23-band-42-town-kit-design.md),
 [details](../docs/superpowers/specs/2026-12-23-band-43-alley-details-design.md),
-[café](../docs/superpowers/specs/2026-12-23-band-44-may-cafe-design.md)).
+[café](../docs/superpowers/specs/2026-12-23-band-44-may-cafe-design.md),
+[Maggie, the cat and sound](../docs/superpowers/specs/2026-12-24-band-45-town-life-design.md)).
 Nothing links to it yet and search engines are told to stay away. To look at it
 without the rest of the stack, run `bun run dev` here and open
 http://localhost:3000/alley.
@@ -124,8 +125,20 @@ http://localhost:3000/alley.
   whatever hangs on them. A piece says which wall it is on with `side`. Deep things go
   on the back wall only; on the other three nothing reaches past 0.3 m, or walking along
   them would make them vanish.
-- The alley stays under 150,000 triangles, and its test stops at 145,200 to leave room
-  for the cat and Maggie. It has about 145,100. The café stays under 40,000. It has
+- Rules for whoever lives there are in `engine/neighbours.ts`, and `components/neighbours.tsx`
+  draws them. Their places are pieces of the map: Maggie's comes with the bookshop, `nap` is
+  where the cat sleeps at one time of day. It must lie on something that is already solid.
+- Every sound is synthesised in `engine/noises.ts`; `engine/sound.ts` says when each is
+  heard. A piece that makes a sound says so with a `sound` use, so the sound moves with
+  it. One on the street goes through `outdoors`, or walls would not muffle it.
+- `town.calm` is true when the system asks for less motion. It is read once, when the page
+  opens. Anything new that moves by itself must stand still then.
+- `engine/quality.ts` draws fewer pixels when two seconds go by under 50 fps, and tries more
+  again after 20 smooth ones. If you set the resolution anywhere else, the canvas sets
+  it back whenever the page renders.
+- The alley stays under 150,000 triangles, Maggie and the cat included, and fewer than
+  200 are left: the next neighbour needs simpler houses first. The map alone has about 145,100
+  and its test stops at 145,200. The café stays under 40,000. It has
   about 20,300.
 - `alley.test.ts` walks the real map: no way out, every seat in reach, the camera
   free, nothing in its way, no gap to squeeze through, shadows as far as you can see,
@@ -134,7 +147,8 @@ http://localhost:3000/alley.
 - `tests/town-probe.js` measures frame time and what is left behind after leaving,
   and walks. Load it before the page (a DevTools init script) and call
   `townProbe.frames()`, `townProbe.left()`, `townProbe.go(seconds, ...codes)` or
-  `townProbe.turn(degrees)`. Measure the production build, on an idle computer.
+  `townProbe.turn(degrees)`. `townProbe.slow(8)` draws everything eight times, to pretend the
+  graphics card is weak. Measure the production build, on an idle computer.
 
 ## Writing and reviewing tests
 

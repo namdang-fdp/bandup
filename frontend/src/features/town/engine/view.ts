@@ -1,7 +1,7 @@
-import { Vector3, type Camera } from 'three';
+import { Frustum, Matrix4, Sphere, Vector3, type Camera } from 'three';
 import type { Look } from './controls';
 import { ease, type PlayerState } from './player';
-import { clearDistance, type Place } from './walk';
+import { clearDistance, LENS, type Box, type Place } from './walk';
 
 const EYES = 1.05;
 /** How far to the side a wall matters, as a share of the zoom. */
@@ -72,4 +72,54 @@ export function createView() {
             return distance;
         },
     };
+}
+
+/** Metres. Further away the cat is a few pixels high. */
+const SHARP = 15;
+/** Half a cat, tail included. */
+const SIZE = 0.5;
+
+/**
+ * Whether you could be looking at a cat with its middle here. In doubt it says yes:
+ * a wrong no would make the cat vanish before your eyes.
+ */
+export function inSight(camera: Camera, place: Place, at: Vector3) {
+    // The camera has moved in this very frame.
+    camera.updateMatrixWorld();
+    const picture = new Frustum().setFromProjectionMatrix(
+        new Matrix4().multiplyMatrices(
+            camera.projectionMatrix,
+            camera.matrixWorldInverse,
+        ),
+    );
+    if (!picture.intersectsSphere(new Sphere(at, SIZE))) return false;
+    // From the café you see it through the window.
+    if (place.room) return true;
+    const way = at.clone().sub(camera.position);
+    if (way.length() > SHARP) return false;
+
+    // Houses are drawn thinner than what stops the camera, and you see below awnings.
+    const boxes = place.boxes
+        .filter(([, , , , , bottom]) => !bottom)
+        .map(([x0, x1, z0, z1, top]): Box => [
+            x0 + 2 * LENS,
+            x1 - 2 * LENS,
+            z0 + 2 * LENS,
+            z1 - 2 * LENS,
+            top,
+        ]);
+    const side = new Vector3(-way.z, 0, way.x).setLength(SIZE);
+    const up = new Vector3(0, SIZE, 0);
+    // Its middle, both ends, and its back, which you see over a wall.
+    return [new Vector3(), side, side.clone().negate(), up].some((part) => {
+        const to = way.clone().add(part);
+        const far = to.length();
+        const clear = clearDistance(
+            { ...place, boxes },
+            camera.position,
+            to.normalize(),
+            far,
+        );
+        return clear > far - SIZE;
+    });
 }

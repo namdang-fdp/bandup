@@ -143,11 +143,16 @@ export const trianglesOf = (list: readonly Placed[]) =>
 export function countReached(place: Place, spots: readonly Spot[]) {
     const count = { seat: 0, door: 0, stand: 0, tile: 0 };
     for (const use of place.uses) {
+        // Not for you
+        if (use.kind === 'nap' || use.kind === 'sound') continue;
         count[use.kind]++;
         const spot = spots.reduce((best, next) =>
             away(use, next) < away(use, best) ? next : best,
         );
-        expect(away(use, spot)).toBeLessThan(use.kind === 'seat' ? 0.6 : 0.3);
+        // Maggie is there herself.
+        const taken = use.kind === 'stand' && use.name === 'maggie';
+        const reach = use.kind === 'seat' || taken ? 0.6 : 0.3;
+        expect(away(use, spot)).toBeLessThan(reach);
         // Standing there, that is the one you are offered.
         expect(nearby(place, ...spot)).toBe(
             use.kind === 'seat' || use.kind === 'door' ? use : undefined,

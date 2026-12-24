@@ -1,4 +1,5 @@
 import {
+    type BufferGeometry,
     DoubleSide,
     Matrix4,
     Mesh,
@@ -8,14 +9,23 @@ import {
     Texture,
     Vector3,
 } from 'three';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { buildBody, MAGGIE } from '@/features/town/engine/body';
+import { buildCat } from '@/features/town/engine/cat';
 import { createPlayer, stepPlayer } from '@/features/town/engine/player';
-import { MOODS, SHADOW, shadowCentre } from '@/features/town/engine/sky';
-import { createView } from '@/features/town/engine/view';
-import { BODY, collide } from '@/features/town/engine/walk';
+import {
+    moodNames,
+    MOODS,
+    SHADOW,
+    shadowCentre,
+    type Mood,
+} from '@/features/town/engine/sky';
+import { createView, inSight } from '@/features/town/engine/view';
+import { BODY, collide, type Place } from '@/features/town/engine/walk';
 import type { Placed } from '@/features/town/kit';
 import { toPlace, toZones } from '@/features/town/kit/assemble';
 import { alley, alleyMap } from '@/features/town/maps/alley';
+import { cafe } from '@/features/town/maps/cafe';
 import {
     away,
     countReached,
@@ -84,6 +94,17 @@ it('reaches every seat, door and standing spot', () => {
         stand: 2,
         tile: 6,
     });
+});
+
+it('has Maggie in front of her awning, and you walk round her', () => {
+    const { x, z } = alley.uses.find(
+        (use) => use.kind === 'stand' && use.name === 'maggie',
+    )!;
+    // The awning reaches 1.1 m from the wall at 2.8.
+    expect(x).toBeLessThan(1.7);
+    expect(collide(alley, x, z)).not.toEqual([x, z]);
+    // The other side of the lane stays wide enough for two.
+    expect(collide(alley, x - 0.9, z)).toEqual([x - 0.9, z]);
 });
 
 it('takes about half a minute to walk to the well', () => {
@@ -329,6 +350,19 @@ it('stays light enough to draw', () => {
     expect(trianglesOf(alleyMap)).toBeLessThan(145_200);
 });
 
+it('stays light enough with everyone in it', () => {
+    const size = (parts: object) =>
+        (Object.values(parts) as BufferGeometry[]).reduce(
+            (sum, { attributes }) => sum + attributes.position.count / 3,
+            0,
+        );
+    const maggie = buildBody(MAGGIE);
+    const people = size(maggie) + size({ a: maggie.leg, b: maggie.arm });
+    const cat = size(buildCat());
+    expect(cat).toBeLessThan(1_100);
+    expect(trianglesOf(alleyMap) + people + cat).toBeLessThan(150_000);
+});
+
 it('keeps the flowers over the yard out of your picture, on every seat there', () => {
     const [{ inked }] = toZones(
         alleyMap.filter(({ piece }) => piece === 'trellis'),
@@ -382,4 +416,96 @@ it('lays the light of a string of bulbs on top of the ground', () => {
 it('sounds like stone in the well yard', () => {
     // Steps go by the height of the ground.
     expect(alley.groundAt(-12, -47)).toBeGreaterThan(0);
+});
+
+describe('the cat', () => {
+    const naps = alley.uses.filter((use) => use.kind === 'nap');
+    const nearest = ({ x, z }: { x: number; z: number }) =>
+        spots.reduce((best, spot) =>
+            away({ x, z }, spot) < away({ x, z }, best) ? spot : best,
+        );
+    /** The naps you see from here, looking this way. */
+    function seen(
+        [x, z]: Spot,
+        yaw: number,
+        { pitch = 0.3, zoom = 5.4, place = alley as Place } = {},
+    ): Mood[] {
+        const camera = new PerspectiveCamera(42, 16 / 9, 0.1, 90);
+        const me = { ...createPlayer(place), x, z, y: place.groundAt(x, z) };
+        const look = { yaw, pitch, zoom };
+        createView().follow(camera, me, look, 9, place);
+        return naps
+            .filter((nap) =>
+                inSight(
+                    camera,
+                    place,
+                    new Vector3(nap.x, nap.height + 0.2, nap.z),
+                ),
+            )
+            .map(({ mood }) => mood);
+    }
+
+    it('has one nap for each time of day, on top of something', () => {
+        expect(naps.map(({ mood }) => mood)).toEqual(moodNames);
+        const drawn = toZones(alleyMap, 'Sign').map(
+            ({ inked }) =>
+                new Mesh(inked, new MeshBasicMaterial({ side: DoubleSide })),
+        );
+        const down = new Vector3(0, -1, 0);
+        for (const { x, z, height } of naps) {
+            const above = new Vector3(x, height + 0.6, z);
+            const [hit] = new Raycaster(above, down).intersectObjects(drawn);
+            expect(Math.abs(hit.point.y - height)).toBeLessThan(0.08);
+        }
+    });
+
+    it('lets you walk up to it, and leaves the seats to you', () => {
+        const seats = alley.uses.filter(({ kind }) => kind === 'seat');
+        for (const nap of naps) {
+            expect(away(nap, nearest(nap))).toBeLessThan(1);
+            for (const { x, z } of seats)
+                expect(away(nap, [x, z])).toBeGreaterThan(0.6);
+        }
+    });
+
+    it('is seen by whoever walks up to it', () => {
+        for (const nap of naps) {
+            const spot = nearest(nap);
+            const yaw = Math.atan2(spot[0] - nap.x, spot[1] - nap.z);
+            expect(seen(spot, yaw)).toContain(nap.mood);
+        }
+    });
+
+    it('is seen round a corner, where the camera would not fit', () => {
+        expect(seen([0.1, 0], Math.PI / 6, { pitch: 0.1 })).toContain(
+            'morning',
+        );
+    });
+
+    it('is seen past a corner and over a wall, from far behind you', () => {
+        const over: [Spot, number, number, number, Mood][] = [
+            [[-2.2, -16.2], 3.44, 0.22, 12.6, 'dusk'],
+            [[-2.6, -8.4], 0.24, 0.97, 12.3, 'dusk'],
+            [[1.9, -48.2], -1.11, 0.77, 8.2, 'night'],
+            [[-0.9, -14.4], 5.1, 0.42, 13.3, 'dusk'],
+            [[1.1, -11.3], 4.9, 0.38, 14, 'dusk'],
+        ];
+        expect(
+            over.filter(
+                ([spot, yaw, pitch, zoom, mood]) =>
+                    !seen(spot, yaw, { pitch, zoom }).includes(mood),
+            ),
+        ).toEqual([]);
+    });
+
+    it('is seen through the window of the café', () => {
+        const from: Spot = [-9, -20];
+        const look = { pitch: 0.15, place: cafe };
+        expect(seen(from, Math.PI * 0.98, look)).toContain('dusk');
+    });
+
+    it('greets you in the morning, and is out of sight elsewhere', () => {
+        const { x, z, yaw } = alley.spawn;
+        expect(seen([x, z], yaw)).toEqual(['morning']);
+    });
 });
