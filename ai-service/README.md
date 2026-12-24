@@ -56,8 +56,9 @@ The Foundry deployment must be of type Global Standard and be named exactly `gpt
 Each target has its own time limit. Those of `FAST` and `SMALL` suit answers of about 300 tokens. Any
 failure moves to the next target. Only Foundry can say that a request is wrong and end the operation.
 
-`effort` is `low`, `medium` or `high`: low for conversation, high for grading. Reasoning counts
-against `max_output_tokens`, so a low limit cuts the answer.
+`effort` is `low`, `medium` or `high`: low for conversation, medium for grading, where
+high scored no better and was often cut off (BAND-24). Reasoning counts against `max_output_tokens`,
+so a low limit cuts the answer.
 
 The free tiers allow about 100 Groq calls and 10,000 Cloudflare neurons per day. After that the next
 target answers. In `fake` mode the same orders run on the fake, and the ledger shows the real names.

@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from bandup_ai.api import internal_router, ok
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
@@ -144,6 +144,13 @@ class WritingInput(ApiModel):
     prompt: Annotated[str, Field(min_length=1, max_length=50_000)]
     essay: Annotated[str, Field(min_length=1, max_length=20_000)]
     language: Literal["vi", "en"]
+
+    @field_validator("essay")
+    @classmethod
+    def _has_words(cls, essay: str) -> str:
+        if not essay.split():
+            raise ValueError("no words")
+        return essay
 
 
 class Criterion(ApiModel):

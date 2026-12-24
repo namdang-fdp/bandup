@@ -154,7 +154,13 @@ async def test_a_quote_may_differ_in_line_breaks(database_url: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "change", [{"essay": ""}, {"essay": "x" * 20_001}, {"task": "WRITING_TASK1_ACADEMIC"}]
+    "change",
+    [
+        {"essay": ""},
+        {"essay": " \u00a0\n"},
+        {"essay": "x" * 20_001},
+        {"task": "WRITING_TASK1_ACADEMIC"},
+    ],
 )
 async def test_refuses_what_it_cannot_grade(database_url: str, change: dict[str, str]) -> None:
     response = await send(database_url, FakeLlm(), **change)
