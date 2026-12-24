@@ -22,7 +22,7 @@ import { Scene as Page } from '@/features/town/components/scene';
 import { Player } from '@/features/town/components/player';
 import { Sky } from '@/features/town/components/sky';
 import { SILENT } from '@/features/town/engine/hearing';
-import { MOODS, type Mood } from '@/features/town/engine/sky';
+import { moodNames, MOODS, type Mood } from '@/features/town/engine/sky';
 import { createTown, type TownState } from '@/features/town/engine/town';
 import { createView } from '@/features/town/engine/view';
 import { hiddenSides } from '@/features/town/engine/walk';
@@ -61,6 +61,8 @@ vi.mock('@/features/town/engine/town', async (original) => {
             page = real.createTown(...places);
             page.ink.render = () => {};
             page.sound.start = () => {};
+            vi.spyOn(page.sound, 'setMood');
+            vi.spyOn(page, 'dispose');
             return page;
         },
     };
@@ -228,6 +230,25 @@ describe('Maggie', () => {
         await close();
     });
 
+    it('looks at you, waves, and lowers her hand again', async () => {
+        const { town, maggie, wait, close } = await meet();
+        const [head, , arm] = maggie.children.filter(
+            ({ type }) => type === 'Group',
+        );
+        const hand = () => arm.localToWorld(new Vector3(0, -0.4, 0)).y;
+        const shoulder = arm.getWorldPosition(new Vector3()).y;
+        wait(1);
+        expect(hand()).toBeLessThan(shoulder);
+        Object.assign(town.player, { x: 0, z: z + 3 });
+        wait(1);
+        const way = head.getWorldDirection(new Vector3()).setY(0);
+        expect(way.angleTo(new Vector3(-x, 0, 3))).toBeLessThan(0.02);
+        expect(hand()).toBeGreaterThan(shoulder);
+        wait(2);
+        expect(hand()).toBeLessThan(shoulder);
+        await close();
+    });
+
     it('is not drawn around the camera when you back into her', async () => {
         const { camera, maggie, frame, close } = await meet();
         frame();
@@ -240,6 +261,57 @@ describe('Maggie', () => {
 });
 
 describe('the cat', () => {
+    const napAt = (time: Mood) =>
+        alley.uses.find((use) => use.kind === 'nap' && use.mood === time)!;
+
+    it('wakes up and looks at you', async () => {
+        const town = newTown();
+        const show = await stage(<Cat town={town} mood="morning" />);
+        const { x, z } = napAt('morning');
+        Object.assign(town.player, { x: x - 0.5, z: z + 1 });
+        for (let i = 0; i < 120; i++) show.frame();
+        const [cat] = show.scene.children;
+        const head = cat.children.find(({ type }) => type === 'Group')!;
+        // It is built looking towards +x.
+        const nose = head.localToWorld(new Vector3(1, 0, 0));
+        const way = nose.sub(head.getWorldPosition(new Vector3())).setY(0);
+        expect(way.angleTo(new Vector3(-0.5, 0, 1))).toBeLessThan(0.2);
+        await show.close();
+    });
+
+    it('moves to its next place once you look away', async () => {
+        const town = newTown();
+        let change!: (mood: Mood) => void;
+        function Day() {
+            const [mood, setMood] = useState<Mood>('morning');
+            change = setMood;
+            return <Cat town={town} mood={mood} />;
+        }
+        const show = await stage(
+            <>
+                <Player town={town} onOffer={() => {}} onDoor={() => {}} />
+                <group name="cat">
+                    <Day />
+                </group>
+            </>,
+        );
+        const [cat] = show.scene.getObjectByName('cat')!.children;
+        const wait = () => {
+            for (let i = 0; i < 60; i++) show.frame();
+        };
+        const morning = napAt('morning');
+        wait();
+        expect(cat.position).toMatchObject({ x: morning.x, z: morning.z });
+        await act(async () => change('noon'));
+        wait();
+        expect(cat.position).toMatchObject({ x: morning.x, z: morning.z });
+        town.controls.look.yaw += Math.PI / 2;
+        wait();
+        const noon = napAt('noon');
+        expect(cat.position).toMatchObject({ x: noon.x, z: noon.z });
+        await show.close();
+    });
+
     it('is heard only while you visit it', async () => {
         const town = newTown();
         const hear = vi.spyOn(town.sound, 'hear');
@@ -514,6 +586,29 @@ describe('what you see', () => {
         expect(ghosts()).toEqual([]);
         await close();
     });
+});
+
+it('plays the sounds of the time of day, and stops when you leave', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () =>
+        root.render(
+            <NextIntlClientProvider locale="vi" messages={messages}>
+                <Page />
+            </NextIntlClientProvider>,
+        ),
+    );
+    for (const [i, mood] of moodNames.entries()) {
+        act(() => {
+            window.dispatchEvent(
+                new KeyboardEvent('keydown', { code: `Digit${i + 1}` }),
+            );
+        });
+        expect(page.sound.setMood).toHaveBeenLastCalledWith(mood);
+    }
+    expect(page.dispose).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    expect(page.dispose).toHaveBeenCalledOnce();
 });
 
 it('changes what you hear with the place', async () => {
