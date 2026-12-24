@@ -18,6 +18,7 @@ from bandup_ai.ledger import Ledger
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
 from bandup_ai.routes import SMOKE, costs_router, smoke_router
+from bandup_ai.writing import WRITING_GRADING, writing_router
 
 log = logging.getLogger(__name__)
 
@@ -64,12 +65,12 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         connect_args={"connect_timeout": 5, "options": "-c statement_timeout=5000"},
     )
     ledger = Ledger(engine)
-    use_cases = [SMOKE]
+    targets = SMOKE.targets() | WRITING_GRADING.targets()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
-            await ledger.prices({target for case in use_cases for target in case.targets()})
+            await ledger.prices(targets)
         except LEDGER_DOWN as error:
             # The driver's message can contain parts of the connection string.
             raise RuntimeError(f"Database unavailable: {type(error).__name__}") from None
@@ -107,6 +108,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     for failure in LEDGER_DOWN:
         app.add_exception_handler(failure, _ledger_down)
     app.include_router(costs_router())
+    app.include_router(writing_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

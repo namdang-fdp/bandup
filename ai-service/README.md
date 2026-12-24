@@ -5,8 +5,8 @@ another model when one fails, and records what each call cost in the `ai_cost` s
 
 It runs on free **fake providers** by default, or on **real** ones: GPT-5.4 mini on Microsoft
 Foundry, gpt-oss-120b on Groq and Cloudflare Workers AI, and Azure Speech for transcription with
-pronunciation scores and for speech. No feature uses them yet: grading and the speaking WebSocket
-arrive with BAND-24.
+pronunciation scores and for speech. Writing grading uses them, see `writing.py`. The speaking
+WebSocket arrives with BAND-76.
 
 Design, in Vietnamese: [service and ledger](../docs/superpowers/specs/2026-12-22-band-16-ai-service-design.md),
 [Azure](../docs/superpowers/specs/2026-12-23-band-39-foundry-speech-design.md) and
@@ -104,7 +104,7 @@ Tests start PostgreSQL 18 in Docker.
    `steps.synthesize`. Audio cannot be in a stored result, so keep it elsewhere if a retry needs it.
    The Speech SDK limits how fast it uploads: against a local server, 60 seconds of audio took about 40
    seconds. Set the step's timeout near the length of the audio.
-3. Add its endpoint with `internal_router()`, and add it to `use_cases` in `main.py`. The service
+3. Add its endpoint with `internal_router()`, and add its targets to `targets` in `main.py`. The service
    refuses to start if one of its models has no price.
 
 ## Add or change a price

@@ -165,9 +165,11 @@ class Steps:
         user: str,
         parse: Callable[[str], T],
         schema: Mapping[str, Any] | None = None,
+        example: str | None = None,
     ) -> T:
+        """Give an example with a schema: the fake provider cannot make up a valid reply."""
         route = self._routes[step]
-        request = LlmRequest(system, user, route.max_output_tokens, schema, route.effort)
+        request = LlmRequest(system, user, route.max_output_tokens, schema, route.effort, example)
 
         def accept(reply: LlmReply) -> T:
             if reply.problem is not None:

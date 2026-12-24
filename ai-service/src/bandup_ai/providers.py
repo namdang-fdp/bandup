@@ -17,6 +17,8 @@ class LlmRequest:
     schema: Mapping[str, Any] | None = None
     # None leaves it to the model. Reasoning counts against max_output_tokens.
     effort: Effort | None = None
+    # What the free provider answers instead of repeating the user's text. Never sent anywhere.
+    example: str | None = None
 
 
 @dataclass(frozen=True)
@@ -161,7 +163,7 @@ class FakeLlm:
             else:
                 return item
         words = len(request.user.split())
-        return LlmReply(request.user, words, words)
+        return LlmReply(request.example or request.user, words, words)
 
 
 class FakeSpeech:
