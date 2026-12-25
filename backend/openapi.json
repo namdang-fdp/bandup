@@ -9791,6 +9791,11 @@
             } ],
             "description" : "Null unless AI was asked to grade this essay"
           },
+          "gradingRefusal" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why AI cannot grade this essay. Null when it can, and for other skills",
+            "enum" : [ "GRADING_UNAVAILABLE", "GRADING_NOT_SUPPORTED", "WRITING_EMPTY" ]
+          },
           "maxPoints" : {
             "type" : "number"
           },
@@ -9805,7 +9810,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "answers", "choices", "correct", "explanationEn", "explanationVi", "grading", "maxPoints", "points", "questionId", "text" ]
+        "required" : [ "answers", "choices", "correct", "explanationEn", "explanationVi", "grading", "gradingRefusal", "maxPoints", "points", "questionId", "text" ]
       },
       "AttemptResultResponse" : {
         "type" : "object",

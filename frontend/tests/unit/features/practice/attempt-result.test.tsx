@@ -46,7 +46,7 @@ it('says what was right, wrong and left out for each skill', async () => {
 
 it('calls a scaled score an estimate, and shows none without one', async () => {
     await open();
-    expect(text()).not.toContain('ước tính');
+    expect(main()).not.toContain('ước tính');
     vi.mocked(api.getResult).mockResolvedValue(
         result({
             scores: [score({ scaledScore: 7, scale: 'VSTEP_10' })],
@@ -59,7 +59,7 @@ it('calls a scaled score an estimate, and shows none without one', async () => {
     expect(text()).not.toMatch(/\b(B1|B2|C1)\b/);
 });
 
-it('gives writing no marks', async () => {
+it('gives writing no marks while nothing can grade it', async () => {
     const letter = paper({
         sections: [
             section('WRITING_TASK_1', [
@@ -71,7 +71,9 @@ it('gives writing no marks', async () => {
     vi.mocked(api.getResult).mockResolvedValue(
         result(
             { status: 'SUBMITTED', scores: [] },
-            { 'w-1': ungraded },
+            {
+                'w-1': { ...ungraded, gradingRefusal: 'GRADING_UNAVAILABLE' },
+            },
             letter,
         ),
     );
@@ -79,7 +81,10 @@ it('gives writing no marks', async () => {
     expect(text()).toContain('chưa chấm điểm');
     expect(text()).toContain('2 từ');
     expect(text()).not.toMatch(/0\/|đúng 0|0 điểm/);
-    expect(button(t.review)!.getAttribute('href')).toBe('/attempts/a-1/review');
+    expect(button('Chấm')).toBeUndefined();
+    expect(button(t.read)!.getAttribute('href')).toBe(
+        '/attempts/a-1/review?part=WRITING_TASK_1#q-w-1',
+    );
 });
 
 it('leads every number to its question', async () => {

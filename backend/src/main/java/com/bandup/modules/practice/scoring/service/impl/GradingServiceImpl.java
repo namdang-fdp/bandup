@@ -21,6 +21,7 @@ import com.bandup.modules.practice.scoring.entity.AiGrading;
 import com.bandup.modules.practice.scoring.entity.GradingCriterion;
 import com.bandup.modules.practice.scoring.entity.WritingGrade;
 import com.bandup.modules.practice.scoring.entity.WritingWork;
+import com.bandup.modules.practice.scoring.enumType.GradingRefusal;
 import com.bandup.modules.practice.scoring.enumType.GradingStatus;
 import com.bandup.modules.practice.scoring.enumType.WritingCriterion;
 import com.bandup.modules.practice.scoring.exception.GradingError;
@@ -87,13 +88,10 @@ public class GradingServiceImpl implements GradingService {
         var live = gradings.findByAnswerIdAndStatusNot(answer.getId(), GradingStatus.FAILED);
         if (live.isPresent()) return mapper.toResponse(live.get(), policy.getWritingMax());
 
-        if (answer.getSection().getSkill() != Skill.WRITING)
-            throw new ApiException(GradingError.GRADING_NOT_SUPPORTED, null);
-        var task = content.writingTask(attempt.getTestId(), questionId);
-        if (!SUPPORTED.contains(task.type()) || task.hasImage())
-            throw new ApiException(GradingError.GRADING_NOT_SUPPORTED, null);
-        if (blank(answer)) throw new ApiException(GradingError.WRITING_EMPTY, null);
-        if (!ai.configured()) throw new ApiException(GradingError.GRADING_UNAVAILABLE, null);
+        refusal(attempt, answer)
+                .ifPresent(refusal -> {
+                    throw new ApiException(GradingError.valueOf(refusal.name()), null);
+                });
         limiter.check(LIMIT, attempt.getUserId());
 
         var grading = new AiGrading();
@@ -120,6 +118,30 @@ public class GradingServiceImpl implements GradingService {
                                 grading -> grading.getAnswer().getQuestionId(),
                                 grading -> mapper.toResponse(grading, max),
                                 (older, newer) -> newer));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, GradingRefusal> refusals(Attempt attempt) {
+        Map<UUID, GradingRefusal> refusals = new HashMap<>();
+        for (var part : attempt.getSections()) {
+            if (part.getSkill() != Skill.WRITING) continue;
+            for (var answer : part.getAnswers())
+                refusal(attempt, answer)
+                        .ifPresent(refusal -> refusals.put(answer.getQuestionId(), refusal));
+        }
+        return refusals;
+    }
+
+    private Optional<GradingRefusal> refusal(Attempt attempt, Answer answer) {
+        // First, so that nothing about grading shows while it is turned off.
+        if (!ai.configured()) return Optional.of(GradingRefusal.GRADING_UNAVAILABLE);
+        if (answer.getSection().getSkill() != Skill.WRITING)
+            return Optional.of(GradingRefusal.GRADING_NOT_SUPPORTED);
+        var task = content.writingTask(attempt.getTestId(), answer.getQuestionId());
+        if (!SUPPORTED.contains(task.type()) || task.hasImage())
+            return Optional.of(GradingRefusal.GRADING_NOT_SUPPORTED);
+        return blank(answer) ? Optional.of(GradingRefusal.WRITING_EMPTY) : Optional.empty();
     }
 
     @Override

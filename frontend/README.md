@@ -43,6 +43,7 @@ Create a folder when it gets its first file.
 | `src/lib/exam/`          | How each exam is built: parts, question types, choices                                     |
 | `src/lib/api/`           | The Axios clients for Spring and auth, `ApiError` and the generated types                  |
 | `src/i18n/`, `messages/` | Locale cookie and the Vietnamese and English text                                          |
+| `src/lib/billing/`       | What the plan of the learner still allows, for every feature that uses AI                  |
 | `src/lib/auth/`          | Server helper that tells whether the browser holds a session cookie                        |
 | `src/lib/stores/`        | Zustand stores shared across features                                                      |
 | `src/lib/`               | Other infrastructure: hooks, sanitizing, helpers                                           |
@@ -211,8 +212,14 @@ the review have no sidebar, so they live outside `(menu)`.
   transcripts reach the browser only after submitting.
 - Links to recordings and pictures expire after an hour. `components/exam/use-renewed-media.ts` asks for
   the paper again and the player goes on from the same second.
-- A scaled score is always shown as an estimate, and only when a whole skill was taken. Writing is
-  kept but not graded.
+- A scaled score is always shown as an estimate, and only when a whole skill was taken.
+- AI grades a letter or an essay when the learner asks for it, from the result or the review
+  ([design](../docs/superpowers/specs/2026-12-24-band-80-writing-grading-screens-design.md)). What
+  can be done with an essay comes from Spring alone: `utils/gradings.ts` reads it from the result.
+  While one is being graded, `useResult` asks for the result again, less often the longer it takes.
+  With AI off (`GRADING_UNAVAILABLE`) nothing about grading is shown.
+- A writing score is a grade, not a number of questions. Never add it to the right answers.
+- What AI says and what the learner wrote are shown as plain text, never as Markdown.
 - Tests to try it with are in [docs/samples/band-52](../docs/samples/band-52/README.md).
 - `/placement` tells learners where they start: a short test per skill (`placement.tsx` here) or scores of an
   earlier exam (`features/analytics/components/old-scores.tsx`). The short test is an attempt with mode

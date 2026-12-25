@@ -101,3 +101,13 @@ BAND-91 · 2026-12-25 · Kho bài theo hình "Kho bài" của [spec BAND-85](../
 | Thêm bài, đang tải file | [new-lesson-uploading.png](evidence/band-91/new-lesson-uploading.png) |
 | Sửa một bài | [1280 px, tiếng Anh](evidence/band-91/lesson-en.png), [360 px](evidence/band-91/lesson-phone.png) |
 | Cảnh báo trước khi đăng | [lesson-publish-long-sentence.png](evidence/band-91/lesson-publish-long-sentence.png) |
+
+## Màn hình BAND-80
+
+BAND-80 · 2026-12-25 · Chỗ lệch với design và lý do nằm trong [spec BAND-80](../docs/superpowers/specs/2026-12-24-band-80-writing-grading-screens-design.md). Ảnh chụp với AI giả. Nhận xét của Bài 1 do Claude viết tay vào database ở máy để thấy đủ các phần, không phải kết quả AI.
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Đang chấm | [waiting.png](evidence/band-80/waiting.png) |
+| Kết quả khi chấm xong | [1440 px](evidence/band-80/result.png), [360 px, tiếng Anh](evidence/band-80/result-phone.png) |
+| Nhận xét cạnh bài viết | [1440 px](evidence/band-80/review.png), [360 px](evidence/band-80/review-phone.png), [thang xám](evidence/band-80/review-grey.png) |
