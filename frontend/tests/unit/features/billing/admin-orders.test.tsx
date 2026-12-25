@@ -148,7 +148,12 @@ it('reads the filters from the address', async () => {
     await open('status=PAID&title=7409%20701180443087&page=2');
     expect(asked[0]).toEqual({
         url: '/admin/billing/orders',
-        params: { status: 'PAID', orderCode: 7409701180443087, page: 1, size: 20 },
+        params: {
+            status: 'PAID',
+            orderCode: 7409701180443087,
+            page: 1,
+            size: 20,
+        },
     });
 });
 

@@ -95,6 +95,7 @@ import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { useIsMobile, useIsRoomy } from '@/lib/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { getTestSource } from '../api/ai-imports';
+import { getGenerationCheck } from '../api/generations';
 import {
     getReviews,
     submitTest,
@@ -158,9 +159,13 @@ export function TestEditor({ test }: { test: TestDraft }) {
         queryKey: [testsKey, 'my', 'reviews', test.id],
         queryFn: () => getReviews('my', test.id),
     });
+    const generated = test.sourceType === 'AI_GENERATED';
     const source = useQuery({
         queryKey: [testsKey, 'my', 'source', test.id],
-        queryFn: () => getTestSource('my', test.id),
+        queryFn: () =>
+            generated
+                ? getGenerationCheck(test.id)
+                : getTestSource('my', test.id),
         // Every answer brings another link, and the file on screen would load again.
         staleTime: Infinity,
         refetchOnWindowFocus: false,
@@ -344,6 +349,9 @@ export function TestEditor({ test }: { test: TestDraft }) {
                         onToggle={() => compare(!comparing)}
                         reveal={reveal}
                     />
+                )}
+                {generated && source.data && (
+                    <SourceCheck source={source.data} reveal={reveal} />
                 )}
                 <div
                     className={cn(
@@ -852,30 +860,41 @@ function TestInfo({ onAddPart }: { onAddPart: (code: string) => void }) {
                         }
                     />
                 </div>
-                <div className="grid gap-2">
-                    <Label id={`${id}-source`}>{t('field.sourceType')}</Label>
-                    <ToggleGroup
-                        type="single"
-                        aria-labelledby={`${id}-source`}
-                        value={source}
-                        onValueChange={(next) =>
-                            next && setSource(next as typeof source)
-                        }
-                        className="flex-wrap gap-2"
-                    >
-                        {[...new Set([...sources, test.sourceType])].map(
-                            (code) => (
-                                <ToggleGroupItem
-                                    key={code}
-                                    value={code}
-                                    className={chip}
-                                >
-                                    {t(`source.${code}`)}
-                                </ToggleGroupItem>
-                            ),
-                        )}
-                    </ToggleGroup>
-                </div>
+                {test.sourceType === 'AI_GENERATED' ? (
+                    <div className="grid gap-1">
+                        <p className="text-sm font-bold">
+                            {t('field.sourceType')}
+                        </p>
+                        <p>{t('generate.locked')}</p>
+                    </div>
+                ) : (
+                    <div className="grid gap-2">
+                        <Label id={`${id}-source`}>
+                            {t('field.sourceType')}
+                        </Label>
+                        <ToggleGroup
+                            type="single"
+                            aria-labelledby={`${id}-source`}
+                            value={source}
+                            onValueChange={(next) =>
+                                next && setSource(next as typeof source)
+                            }
+                            className="flex-wrap gap-2"
+                        >
+                            {[...new Set([...sources, test.sourceType])].map(
+                                (code) => (
+                                    <ToggleGroupItem
+                                        key={code}
+                                        value={code}
+                                        className={chip}
+                                    >
+                                        {t(`source.${code}`)}
+                                    </ToggleGroupItem>
+                                ),
+                            )}
+                        </ToggleGroup>
+                    </div>
+                )}
                 <div className="grid gap-2">
                     <Label htmlFor={`${id}-ref`}>{t('field.sourceRef')}</Label>
                     <Input

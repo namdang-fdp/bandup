@@ -15,7 +15,7 @@ import type { SourceMark, TestSource } from '../api/ai-imports';
 import { place } from '../utils/marks';
 import type { TestForm } from '../utils/test-form';
 
-/** After an import by AI: every place a person has to look at, and the way to the original. */
+/** After AI copied or wrote a test: every place a person has to look at, and the way to the original. */
 export function SourceCheck({
     source,
     open,
@@ -24,11 +24,13 @@ export function SourceCheck({
 }: {
     source: TestSource;
     /** The original is on screen. */
-    open: boolean;
-    onToggle: () => void;
+    open?: boolean;
+    /** Without it there is no original: AI wrote the test itself. */
+    onToggle?: () => void;
     reveal: (path: string) => void;
 }) {
     const t = useTranslations('content.origin');
+    const generated = useTranslations('content.generate.review');
     const describe = useMarkText();
     const { control } = useFormContext<TestForm>();
     // Moves with the test: parts and questions come and go while somebody writes.
@@ -46,21 +48,27 @@ export function SourceCheck({
         <Card className="gap-3 px-5 py-4">
             <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1 basis-64">
-                    <h2 className="text-lg">{t('title')}</h2>
+                    <h2 className="text-lg">
+                        {onToggle ? t('title') : generated('title')}
+                    </h2>
                     <p className="text-muted-foreground text-sm font-semibold">
-                        {t(source.marks.length ? 'text' : 'clean')}
+                        {(onToggle ? t : generated)(
+                            source.marks.length ? 'text' : 'clean',
+                        )}
                         {scanned && ` ${t('scanned')}`}
                     </p>
                 </div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    aria-expanded={open}
-                    onClick={onToggle}
-                >
-                    {open ? <X /> : <FileSearch />}
-                    {t(open ? 'close' : 'open')}
-                </Button>
+                {onToggle && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        aria-expanded={open}
+                        onClick={onToggle}
+                    >
+                        {open ? <X /> : <FileSearch />}
+                        {t(open ? 'close' : 'open')}
+                    </Button>
+                )}
             </div>
             {places.length > 0 && (
                 <Collapsible defaultOpen className="grid gap-2">
