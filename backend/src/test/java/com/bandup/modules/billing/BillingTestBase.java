@@ -8,15 +8,20 @@ import com.bandup.ApiClient;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.infrastructure.payment.PayOsServer;
+import com.bandup.modules.billing.event.PlanEndingEvent;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import tools.jackson.databind.JsonNode;
 
@@ -26,13 +31,38 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntFunction;
 
 /** One application and one database for all billing tests; every test starts without customers. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(BillingTestBase.Listening.class)
 abstract class BillingTestBase {
+    /** Gets the events the way another module does: after commit. Here, so there is one context. */
+    @TestConfiguration(proxyBeanMethods = false)
+    static class Listening {
+        @Bean
+        Heard heard() {
+            return new Heard();
+        }
+    }
+
+    static class Heard {
+        final List<PlanEndingEvent> all = new CopyOnWriteArrayList<>();
+
+        // A method, as Spring hands the test a proxy.
+        List<PlanEndingEvent> all() {
+            return all;
+        }
+
+        @TransactionalEventListener
+        void on(PlanEndingEvent event) {
+            all.add(event);
+        }
+    }
+
     static final PayOsServer PAYOS = new PayOsServer();
 
     @Value("${local.server.port}")

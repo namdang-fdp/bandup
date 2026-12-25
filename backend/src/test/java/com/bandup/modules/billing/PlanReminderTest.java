@@ -19,10 +19,7 @@ import com.bandup.modules.identity.service.PlanMailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.context.annotation.Bean;
-import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.sql.Timestamp;
@@ -33,33 +30,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /** From a plan that ends soon (billing) to the mail about it (identity). */
 class PlanReminderTest extends BillingTestBase {
-    /** Gets the events the way another module does: after commit. */
-    @TestConfiguration(proxyBeanMethods = false)
-    static class Listening {
-        @Bean
-        Heard heard() {
-            return new Heard();
-        }
-    }
-
-    static class Heard {
-        final List<PlanEndingEvent> all = new CopyOnWriteArrayList<>();
-
-        // A method, as Spring hands the test a proxy.
-        List<PlanEndingEvent> all() {
-            return all;
-        }
-
-        @TransactionalEventListener
-        void on(PlanEndingEvent event) {
-            all.add(event);
-        }
-    }
-
     @Autowired Heard heard;
     @Autowired ConfigurableApplicationContext context;
     @Autowired TransactionTemplate transaction;

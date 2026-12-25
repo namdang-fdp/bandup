@@ -65,7 +65,7 @@ class BillingApiTest extends BillingTestBase {
                                             .contains(access.resetsAt().toString()));
         } finally {
             jdbc.update(
-                    "UPDATE billing.plan_feature SET quota = 35 WHERE quota = 1 AND quota_period = 'MONTH'");
+                    "UPDATE billing.plan_feature SET quota = 35 WHERE quota = 1 AND quota_period = 'MONTH' AND feature_code = 'AI_WRITING_GRADING'");
         }
     }
 
