@@ -1,0 +1,25 @@
+meta {
+  name: Update lesson
+  type: http
+  seq: 74
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/lessons/{{lessonId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"title":"A Clean Slate","topic":"IDIOM","level":"B1","sourceName":"VOA Learning English","sourceUrl":"https://learningenglish.voanews.com/z/3619","burnedInCaptions":true,"transcript":""}
+}
+
+docs {
+  Needs content:review. A published lesson must be archived first.
+}

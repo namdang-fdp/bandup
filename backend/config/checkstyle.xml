@@ -16,10 +16,10 @@
     <module name="AvoidStarImport"/>
     <!-- Import the type instead of spelling out a fully qualified name in code. -->
     <module name="RegexpSinglelineJava">
-      <!-- The swagger ApiResponse annotation clashes with com.bandup.common.response.ApiResponse,
-           and Java has no import aliases, so that one name stays qualified. -->
+      <!-- The swagger ApiResponse annotation clashes with com.bandup.common.response.ApiResponse
+           and its RequestBody with Spring's. Java has no import aliases, so these stay qualified. -->
       <property name="format"
-                value="^(?!\s*(import|package)\s).*\b(?!io\.swagger\.v3\.oas\.annotations\.responses\.ApiResponse\b)(java|javax|jakarta|org|com|io|lombok|net|tools)\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*\.[A-Z]"/>
+                value="^(?!\s*(import|package)\s).*\b(?!io\.swagger\.v3\.oas\.annotations\.(responses\.ApiResponse|parameters\.RequestBody)\b)(java|javax|jakarta|org|com|io|lombok|net|tools)\.[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*\.[A-Z]"/>
       <property name="ignoreComments" value="true"/>
       <property name="message"
                 value="Import the type instead of using its fully qualified name."/>

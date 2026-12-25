@@ -1,0 +1,20 @@
+meta {
+  name: Draft lesson transcript
+  type: http
+  seq: 75
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/lessons/{{lessonId}}/transcript-draft
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:review. Replaces the transcript. Read the lesson until transcriptStatus is no longer DRAFTING, then check the text.
+}

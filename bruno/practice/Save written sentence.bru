@@ -1,0 +1,25 @@
+meta {
+  name: Save written sentence
+  type: http
+  seq: 63
+}
+
+post {
+  url: http://localhost:3000/api/v1/listening/clips/{{clipId}}/sentences/{{index}}/dictation
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"difficulty":"HARD","words":["the","library","opens","at",""],"revealed":[4]}
+}
+
+docs {
+  Needs a session. One entry per word; empty when nothing was typed. revealed holds the positions of words you had shown.
+}
