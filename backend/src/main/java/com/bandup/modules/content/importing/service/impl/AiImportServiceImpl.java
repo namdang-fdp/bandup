@@ -68,7 +68,10 @@ public class AiImportServiceImpl implements AiImportService {
                     "test-source",
                     Set.of(
                             "application/pdf",
-                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                            "image/jpeg",
+                            "image/png",
+                            "image/webp"),
                     MAX_BYTES);
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-source-upload", 40, 100);
 

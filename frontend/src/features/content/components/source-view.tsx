@@ -141,7 +141,7 @@ export function SourceText({ file }: { file: SourceFile }) {
                                 <EyeOff aria-hidden className="size-4" />
                                 {t('hidden')}
                             </p>
-                            <p>{t('hiddenText')}</p>
+                            <p>{t(scan ? 'hiddenScan' : 'hiddenText')}</p>
                             <ul className="list-disc pl-5">
                                 {hidden.map((piece, i) => (
                                     <li key={i} className="break-words">

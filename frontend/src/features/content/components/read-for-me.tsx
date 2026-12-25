@@ -160,9 +160,10 @@ export function AiImportStatus({ className }: { className?: string }) {
 /** Copying is most of the work. */
 function percent(step: AiImport['step'], done: number, total: number) {
     const part = total ? done / total : 0;
-    if (step === 'READING') return 5 + part * 15;
-    if (step === 'OUTLINE') return 20;
-    return step === 'COPYING' ? 35 + part * 60 : 2;
+    if (step === 'READING') return 5 + part * 5;
+    if (step === 'TRANSCRIBING') return 10 + part * 25;
+    if (step === 'OUTLINE') return 35;
+    return step === 'COPYING' ? 45 + part * 50 : 2;
 }
 
 function Start({ enabled, counted }: { enabled: boolean; counted: boolean }) {
@@ -427,11 +428,16 @@ function Files({
     const t = useTranslations('content.read');
     const [refusal, refuse] = useState<'type' | 'size' | 'count'>();
     const [over, setOver] = useState(false);
+    const [opening, setOpening] = useState(false);
     const input = useRef<HTMLInputElement>(null);
+    // Photos take a moment. A change in between would be lost.
+    const locked = disabled || opening;
 
-    function add(added: FileList | null) {
-        if (disabled || !added?.length) return;
-        const next = addFiles(files, [...added]);
+    async function add(added: File[]) {
+        if (locked || !added.length) return;
+        setOpening(true);
+        const next = await addFiles(files, added);
+        setOpening(false);
         if (typeof next === 'string') return refuse(next);
         refuse(undefined);
         onChange(next);
@@ -452,7 +458,7 @@ function Files({
                 onDrop={(event) => {
                     event.preventDefault();
                     setOver(false);
-                    add(event.dataTransfer.files);
+                    void add([...event.dataTransfer.files]);
                 }}
                 className={cn(
                     'focus-within:border-ring focus-within:ring-ring/50 hover:border-ring hover:bg-accent border-input bg-card grid cursor-pointer justify-items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors focus-within:ring-[3px]',
@@ -460,7 +466,9 @@ function Files({
                 )}
             >
                 <FileUp aria-hidden className="text-brand-text size-8" />
-                <span className="font-extrabold">{t('choose')}</span>
+                <span className="font-extrabold">
+                    {t(opening ? 'opening' : 'choose')}
+                </span>
                 <span className="text-muted-foreground text-sm font-semibold">
                     {t('limit')}
                 </span>
@@ -472,7 +480,7 @@ function Files({
                     disabled={disabled}
                     className="sr-only"
                     onChange={({ target }) => {
-                        add(target.files);
+                        void add([...(target.files ?? [])]);
                         // Or choosing a removed file again would do nothing.
                         target.value = '';
                     }}
@@ -485,7 +493,7 @@ function Files({
                         <FileRow
                             key={file.id}
                             source={file}
-                            disabled={disabled}
+                            disabled={locked}
                             onChange={(next) => change(file.id, next)}
                             onRemove={() => {
                                 onChange(

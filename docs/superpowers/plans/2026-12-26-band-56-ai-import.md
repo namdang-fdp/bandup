@@ -49,7 +49,7 @@ Trần ngày cộng mọi tính năng bắt đầu bằng `test-import-` và `te
 | `pypdfium2` | 5.16.0 | BSD-3-Clause, Apache-2.0; PDFium và thư viện kèm theo BSD, MIT, Apache, FreeType, libtiff, IJG | Đọc và dựng trang PDF |
 | `pillow` | 13.0.0 | MIT-CMU | Mở ảnh lạ, xoay theo EXIF, thu nhỏ, nén JPEG |
 
-Đọc từ metadata của gói đã cài ngày 26/12/2026. Không có AGPL. GPL chỉ xuất hiện trong danh sách kèm theo ở chỗ giấy phép kép (FreeType, chọn FTL) và công cụ dựng không nằm trong bản cài.
+Đọc từ metadata của gói đã cài ngày 26/12/2026. Không có AGPL. GPL chỉ xuất hiện trong danh sách kèm theo ở chỗ giấy phép kép (FreeType, dùng theo FTL) và ở những phần của liblzma, libgcc không nằm trong bản cài.
 
 ## Số đo
 

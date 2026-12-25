@@ -8,5 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record CreateSourceUploadRequest(
         @NotBlank
                 @Size(max = 100)
-                @Schema(description = "PDF or DOCX, up to 20 MB", example = "application/pdf")
+                @Schema(
+                        description = "PDF, DOCX, JPEG, PNG or WebP, up to 20 MB",
+                        example = "application/pdf")
                 String contentType) {}

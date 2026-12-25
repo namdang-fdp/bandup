@@ -5,6 +5,7 @@ import * as api from '@/features/content/api/ai-imports';
 import * as tests from '@/features/content/api/tests';
 import { ImportTestDialog } from '@/features/content/components/import-test-dialog';
 import { MyTests } from '@/features/content/components/my-tests';
+import * as photos from '@/features/content/utils/shrink-photo';
 import { apiClient } from '@/lib/api/client';
 import { ApiError } from '@/lib/api/errors';
 import * as storage from '@/lib/api/storage';
@@ -158,6 +159,36 @@ it('refuses files it cannot read before anything is sent', async () => {
     expect(text()).toContain(t.refusal.size);
     await click(t.start);
     expect(api.createSourceUpload).not.toHaveBeenCalled();
+});
+
+it('makes photos smaller first and sorts them by name', async () => {
+    const small = vi
+        .spyOn(photos, 'shrinkPhoto')
+        .mockImplementation(async ({ name }) => {
+            if (name === 'hong.png') throw new Error();
+            return new File(['small'], name, { type: 'image/jpeg' });
+        });
+    await open();
+    const photo = (name: string) => new File(['x'.repeat(99)], name);
+    await attach(input(), photo('trang 10.png'), photo('trang 9.JPG'));
+    await attach(input(), photo('hong.png'));
+    expect(text()).toContain(t.refusal.type);
+    await click(t.start);
+    expect(small).toHaveBeenCalledTimes(3);
+    expect(vi.mocked(api.startAiImport).mock.calls[0][0].files).toMatchObject([
+        { name: 'trang 9.JPG', uploadKey: 'tmp/image/jpeg' },
+        { name: 'trang 10.png', uploadKey: 'tmp/image/jpeg' },
+    ]);
+    expect(vi.mocked(storage.sendToStorage).mock.calls[0][1].size).toBe(5);
+});
+
+it('says how many pictures AI has read', async () => {
+    overview(running({ step: 'TRANSCRIBING', stepsDone: 4, stepsTotal: 9 }));
+    vi.mocked(api.getAiImport).mockResolvedValue(
+        running({ step: 'TRANSCRIBING', stepsDone: 4, stepsTotal: 9 }),
+    );
+    await open();
+    expect(text()).toContain('xong 4 trên 9 trang');
 });
 
 it('takes pasted text without a file', async () => {

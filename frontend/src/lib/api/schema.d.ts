@@ -2202,7 +2202,7 @@ export interface components {
              * @description Null before the first one starts
              * @enum {string|null}
              */
-            step: "READING" | "OUTLINE" | "COPYING" | null;
+            step: "READING" | "TRANSCRIBING" | "OUTLINE" | "COPYING" | null;
             /** Format: int32 */
             stepsDone: number;
             /** Format: int32 */
@@ -2944,7 +2944,7 @@ export interface components {
         };
         CreateSourceUploadRequest: {
             /**
-             * @description PDF or DOCX, up to 20 MB
+             * @description PDF, DOCX, JPEG, PNG or WebP, up to 20 MB
              * @example application/pdf
              */
             contentType: string;

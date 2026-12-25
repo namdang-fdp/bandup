@@ -9605,7 +9605,7 @@
           "step" : {
             "type" : [ "string", "null" ],
             "description" : "Null before the first one starts",
-            "enum" : [ "READING", "OUTLINE", "COPYING" ]
+            "enum" : [ "READING", "TRANSCRIBING", "OUTLINE", "COPYING" ]
           },
           "stepsDone" : {
             "type" : "integer",
@@ -11421,7 +11421,7 @@
         "properties" : {
           "contentType" : {
             "type" : "string",
-            "description" : "PDF or DOCX, up to 20 MB",
+            "description" : "PDF, DOCX, JPEG, PNG or WebP, up to 20 MB",
             "example" : "application/pdf",
             "maxLength" : 100,
             "minLength" : 0

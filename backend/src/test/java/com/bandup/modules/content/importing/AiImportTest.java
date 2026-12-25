@@ -45,6 +45,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 /** From files to a draft, with the real job server, Postgres and MinIO, and a stand-in for AI. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -76,7 +77,8 @@ class AiImportTest extends CatalogApiTestBase {
         AI.reset();
         answers.clear();
         answers.put("costs", call -> costs());
-        for (String step : List.of("document-readings", "test-outlines", "test-parts"))
+        for (String step :
+                List.of("document-readings", "page-transcriptions", "test-outlines", "test-parts"))
             answers.put(step, call -> AiServer.ok(contract(step).path("result")));
         AI.answer =
                 call -> answers.get(call.path().substring("/internal/v1/".length())).apply(call);
@@ -282,7 +284,6 @@ class AiImportTest extends CatalogApiTestBase {
     @Test
     void readsAFileAndShowsHiddenTextToBothSides() throws IOException {
         String id = start("learner", withFile("learner", "Đề 1.pdf"));
-        // The second page of the sample is a picture without text.
         var done = ended("learner", id, "COMPLETED");
         String test = done.path("testId").asString();
         assertThat(calls("document-readings").getFirst().body().path("input").propertyNames())
@@ -294,6 +295,18 @@ class AiImportTest extends CatalogApiTestBase {
         assertThat(mine.at("/pages/0/hidden/0").asString()).isEqualTo("the answer is B");
         assertThat(mine.path("url").asString()).startsWith(StorageStack.publicUrl());
 
+        // The second page of the sample is a scan, so AI reads its picture.
+        assertThat(calls("page-transcriptions")).hasSize(1);
+        var page = calls("page-transcriptions").getFirst().body().path("input");
+        assertThat(page.propertyNames())
+                .containsExactlyInAnyOrderElementsOf(
+                        contract("page-transcriptions").path("input").propertyNames());
+        assertThat(page.path("page").asInt()).isEqualTo(3);
+        assertThat(mine.at("/pages/1/scan").asBoolean()).isTrue();
+        assertThat(mine.at("/pages/1/text").asString()).startsWith("2. Which rivers?");
+        assertThat(calls("test-outlines").getFirst().body().at("/input/lines").toString())
+                .contains("2. Which rivers?");
+
         // Drafts stay private, submitted tests show their text but no file.
         assertThat(api.send("GET", ADMIN_TESTS + "/" + test + "/source", "reviewer", null).status())
                 .isEqualTo(404);
@@ -301,6 +314,72 @@ class AiImportTest extends CatalogApiTestBase {
         var seen = source("reviewer", ADMIN_TESTS + "/" + test).path("files").path(0);
         assertThat(seen.path("pages")).isEqualTo(mine.path("pages"));
         assertThat(seen.path("url").isNull()).isTrue();
+    }
+
+    @Test
+    void pagesThatWereReadAreNeverPaidForAgain() throws IOException {
+        var scans =
+                IntStream.rangeClosed(1, 5)
+                        .mapToObj(n ->
+                                Map.of("number", n, "text", "", "hidden", List.of(), "scan", true))
+                        .toList();
+        answers.put(
+                "document-readings",
+                call -> AiServer.ok(Map.of("format", "PDF", "pageCount", 5, "pages", scans)));
+        answers.put(
+                "page-transcriptions",
+                call -> {
+                    int page = call.body().at("/input/page").asInt();
+                    return page == 4
+                            ? AiServer.error(422, "AI_FAILED")
+                            : AiServer.ok(Map.of("text", "Page " + page));
+                });
+        String first = start("learner", withFile("learner", "scan.pdf"));
+        assertThat(ended("learner", first, "FAILED").path("step").asString())
+                .isEqualTo("TRANSCRIBING");
+        assertThat(holds()).containsExactly("RELEASED");
+        var kept = AI.calls.stream().filter(c -> c.path().endsWith("/page-transcriptions")).count();
+
+        answers.put(
+                "page-transcriptions",
+                call ->
+                        AiServer.ok(
+                                Map.of("text", "Page " + call.body().at("/input/page").asInt())));
+        String second =
+                api.send("POST", IMPORTS + "/" + first + "/retry", "learner", "{}")
+                        .data()
+                        .path("id")
+                        .asString();
+        ended("learner", second, "COMPLETED");
+        var again = calls("page-transcriptions").stream().skip(kept).toList();
+        assertThat(again)
+                .extracting(call -> call.body().at("/input/page").asInt())
+                .contains(4)
+                .doesNotContain(1, 2);
+        assertThat(calls("document-readings")).hasSize(1);
+        assertThat(calls("test-outlines").getFirst().body().at("/input/lines"))
+                .extracting(JsonNode::asString)
+                .containsExactly("Page 1", "Page 2", "Page 3", "Page 4", "Page 5");
+        assertThat(
+                        calls("page-transcriptions").stream()
+                                .map(call -> call.body().path("requestId").asString())
+                                .distinct())
+                .hasSameSizeAs(calls("page-transcriptions"));
+    }
+
+    @Test
+    void aScanThatIsTooLongIsRefusedBeforeAnyPageIsPaidFor() throws IOException {
+        var scans =
+                IntStream.rangeClosed(1, 31)
+                        .mapToObj(n ->
+                                Map.of("number", n, "text", "", "hidden", List.of(), "scan", true))
+                        .toList();
+        answers.put(
+                "document-readings",
+                call -> AiServer.ok(Map.of("format", "PDF", "pageCount", 31, "pages", scans)));
+        String id = start("learner", withFile("learner", "scan.pdf"));
+        assertThat(ended("learner", id, "FAILED").path("error").asString()).isEqualTo("TOO_LONG");
+        assertThat(calls("page-transcriptions")).isEmpty();
     }
 
     @Test

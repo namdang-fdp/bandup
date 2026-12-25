@@ -892,10 +892,11 @@
         },
         "read": {
             "from": "Your test is in",
-            "fromFiles": "Word or PDF files",
+            "fromFiles": "Word, PDF, photos",
             "fromText": "Text to paste",
             "choose": "Drop the test and its answers here or click to choose",
-            "limit": "DOCX or PDF, up to 30 pages and 20 MB together",
+            "opening": "Opening the photos",
+            "limit": "DOCX, PDF or photos of paper pages, up to 30 pages and 20 MB together",
             "files": "Chosen files",
             "remove": "Remove {file}",
             "role": "This file has",
@@ -908,7 +909,7 @@
             "toPage": "to page",
             "lastPage": "last",
             "refusal": {
-                "type": "Only DOCX and PDF files with content can be read. Save an old DOC file as DOCX first.",
+                "type": "Only DOCX, PDF and JPG, PNG or WebP photos that open can be read. Save an old DOC file as DOCX first.",
                 "size": "The files together are larger than 20 MB.",
                 "count": "Up to 30 files at a time."
             },
@@ -945,6 +946,7 @@
             "step": {
                 "waiting": "Waiting for its turn.",
                 "READING": "Taking the text from the files.",
+                "TRANSCRIBING": "Reading the words in the pictures, {done} of {total} pages done.",
                 "OUTLINE": "Finding the parts of the test.",
                 "COPYING": "Copying the parts, {done} of {total} done."
             },
@@ -957,7 +959,7 @@
             "forget": "Choose another test",
             "returned": "This try took no use.",
             "failure": {
-                "FILE_TYPE": "“{file}” is not a DOCX or PDF file.",
+                "FILE_TYPE": "“{file}” is not a DOCX, a PDF or a photo.",
                 "FILE_BROKEN": "“{file}” is damaged and does not open.",
                 "FILE_LOCKED": "“{file}” has a password. Remove it and choose the file again.",
                 "FILE_PAGES": "“{file}” does not have the pages you chose.",
@@ -1003,6 +1005,7 @@
             "noText": "This page has no text.",
             "hidden": "Hidden text in the file",
             "hiddenText": "People who read the file do not see these words, but AI does:",
+            "hiddenScan": "Text that lies under the picture of the page. AI reads the picture only, not this:",
             "download": "Download the original",
             "gone": "The original file was deleted after 30 days. Its text is still here."
         },

@@ -78,6 +78,8 @@ public class AiImportJob {
     private static final Duration READING_TIMEOUT = Duration.ofSeconds(150);
 
     /** A little more than the deadlines of ai-service. */
+    private static final Duration PAGE_TIMEOUT = Duration.ofSeconds(185);
+
     private static final Duration OUTLINE_TIMEOUT = Duration.ofSeconds(215);
 
     private static final Duration PART_TIMEOUT = Duration.ofSeconds(275);
@@ -87,6 +89,10 @@ public class AiImportJob {
     record ReadingInput(String mediaUrl, int fromPage, Integer toPage) {}
 
     record Reading(int pageCount, List<ImportPage> pages) {}
+
+    record PageInput(String mediaUrl, int page) {}
+
+    record PageText(String text) {}
 
     record OutlineInput(
             ExamCode examCode, List<String> parts, List<String> lines, Integer answersFrom) {}
@@ -212,18 +218,15 @@ public class AiImportJob {
         List<ImportPage> test = new ArrayList<>();
         List<ImportPage> answers = new ArrayList<>();
         for (int i = 0; i < all.size(); i++) {
-            var file = all.get(i);
             progress(row, ImportStep.READING, i, all.size());
-            if (file.getPages() == null) read(row, file);
-            (file.getRole() == ImportFileRole.TEST ? test : answers).addAll(file.getPages());
+            if (all.get(i).getPages() == null) read(row, all.get(i));
         }
-        long length =
-                all.stream()
-                        .flatMap(file -> file.getPages().stream())
-                        .mapToLong(page -> page.text().length() + 1)
-                        .sum();
-        if (length > MAX_CHARACTERS || test.size() + answers.size() > MAX_PAGES)
-            throw new Failed(ImportFailure.TOO_LONG, null);
+        // Before any page is paid for.
+        requireShort(all);
+        transcribe(row, all);
+        requireShort(all);
+        for (var file : all)
+            (file.getRole() == ImportFileRole.TEST ? test : answers).addAll(file.getPages());
         if (test.stream().allMatch(page -> page.text().isBlank()))
             throw new Failed(ImportFailure.NO_TEXT, null);
 
@@ -233,6 +236,16 @@ public class AiImportJob {
         lines.addAll(keys);
         if (lines.size() > MAX_LINES) throw new Failed(ImportFailure.TOO_LONG, null);
         return new Source(lines, answersFrom);
+    }
+
+    private static void requireShort(List<ImportFile> all) {
+        var pages = all.stream().flatMap(file -> file.getPages().stream()).toList();
+        long length =
+                pages.stream()
+                        .mapToLong(page -> page.text() == null ? 0 : page.text().length() + 1)
+                        .sum();
+        if (length > MAX_CHARACTERS || pages.size() > MAX_PAGES)
+            throw new Failed(ImportFailure.TOO_LONG, null);
     }
 
     private static List<String> lines(List<ImportPage> pages) {
@@ -259,13 +272,62 @@ public class AiImportJob {
             log.warn("File {} was not read: {}", file.getId(), e.getMessage());
             throw new Failed(ImportFailure.of(e.getMessage()), file.getName());
         }
-        // Stored at once: a retry, or a new import after a failure, need not open the file again.
+        file.setPageCount(reading.pageCount());
+        file.setPages(
+                reading.pages().stream()
+                        .map(p -> p.scan() ? new ImportPage(p.number(), null, p.hidden(), true) : p)
+                        .toList());
+        store(file);
+    }
+
+    /** At once: a retry, or a new import after a failure, need not read the same again. */
+    private void store(ImportFile file) {
         transaction.executeWithoutResult(status -> {
             var stored = files.findById(file.getId()).orElseThrow(Ended::new);
-            stored.setPages(reading.pages());
-            stored.setPageCount(reading.pageCount());
+            stored.setPages(file.getPages());
+            stored.setPageCount(file.getPageCount());
         });
-        file.setPages(reading.pages());
+    }
+
+    /** Scans and photos have no letters of their own, so AI reads them page by page. */
+    private void transcribe(TestImport row, List<ImportFile> all) {
+        List<Callable<Void>> calls = new ArrayList<>();
+        for (var file : all)
+            for (var page : file.getPages())
+                if (page.text() == null)
+                    calls.add(() -> {
+                        transcribe(row, file, page);
+                        return null;
+                    });
+        if (calls.isEmpty()) return;
+        progress(row, ImportStep.TRANSCRIBING, 0, calls.size());
+        parallel(row, ImportStep.TRANSCRIBING, calls);
+    }
+
+    private void transcribe(TestImport row, ImportFile file, ImportPage page) {
+        var input =
+                new PageInput(
+                        storage.presignInternalRead(file.getObjectKey(), LINK_TTL), page.number());
+        var found =
+                ask(
+                        row,
+                        "page-transcriptions",
+                        file.getId() + ":" + page.number(),
+                        input,
+                        PageText.class,
+                        PAGE_TIMEOUT);
+        // Other pages of the file are being read at the same time.
+        synchronized (file) {
+            file.setPages(
+                    file.getPages().stream()
+                            .map(p ->
+                                    p.number() == page.number()
+                                            ? new ImportPage(
+                                                    p.number(), found.text(), p.hidden(), true)
+                                            : p)
+                            .toList());
+            store(file);
+        }
     }
 
     // Lines to parts

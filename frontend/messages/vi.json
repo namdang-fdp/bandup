@@ -886,10 +886,11 @@
         },
         "read": {
             "from": "Đề của bạn ở dạng",
-            "fromFiles": "File Word, PDF",
+            "fromFiles": "File Word, PDF, ảnh",
             "fromText": "Chữ dán vào",
             "choose": "Kéo file đề và đáp án vào đây hoặc bấm để chọn",
-            "limit": "DOCX hoặc PDF, tổng cộng tối đa 30 trang và 20 MB",
+            "opening": "Đang mở ảnh",
+            "limit": "DOCX, PDF hoặc ảnh chụp trang giấy, tổng cộng tối đa 30 trang và 20 MB",
             "files": "File đã chọn",
             "remove": "Bỏ file {file}",
             "role": "File này có",
@@ -902,7 +903,7 @@
             "toPage": "đến trang",
             "lastPage": "cuối",
             "refusal": {
-                "type": "Chỉ đọc được file DOCX và PDF còn nội dung. File DOC cũ thì bạn lưu lại thành DOCX nhé.",
+                "type": "Chỉ đọc được DOCX, PDF và ảnh JPG, PNG, WebP mở được. File DOC cũ thì bạn lưu lại thành DOCX nhé.",
                 "size": "Các file cộng lại lớn hơn 20 MB.",
                 "count": "Mỗi lần tối đa 30 file."
             },
@@ -939,6 +940,7 @@
             "step": {
                 "waiting": "Đang chờ tới lượt.",
                 "READING": "Lấy chữ từ file.",
+                "TRANSCRIBING": "Đọc chữ trong ảnh, xong {done} trên {total} trang.",
                 "OUTLINE": "Tìm các phần của đề.",
                 "COPYING": "Chép từng phần, xong {done} trên {total}."
             },
@@ -951,7 +953,7 @@
             "forget": "Chọn đề khác",
             "returned": "Lần này không tính lượt.",
             "failure": {
-                "FILE_TYPE": "“{file}” không phải file DOCX hay PDF.",
+                "FILE_TYPE": "“{file}” không phải DOCX, PDF hay ảnh.",
                 "FILE_BROKEN": "“{file}” bị hỏng nên không mở được.",
                 "FILE_LOCKED": "“{file}” có mật khẩu. Bạn bỏ mật khẩu rồi chọn lại nhé.",
                 "FILE_PAGES": "“{file}” không có những trang bạn chọn.",
@@ -997,6 +999,7 @@
             "noText": "Trang này không có chữ.",
             "hidden": "Chữ ẩn trong file",
             "hiddenText": "Người đọc file không thấy những chữ này, nhưng AI thì có:",
+            "hiddenScan": "Lớp chữ nằm dưới ảnh của trang. AI chỉ đọc ảnh, không đọc lớp này:",
             "download": "Tải file gốc",
             "gone": "File gốc đã tự xoá sau 30 ngày, chữ lấy ra vẫn còn đây."
         },

@@ -9,7 +9,7 @@ ALTER TABLE content.import_job
   ADD COLUMN error_file text,
   ADD COLUMN marks jsonb,
   ADD CONSTRAINT ck_import_job_exam_code CHECK (exam_code IN ('IELTS', 'VSTEP')),
-  ADD CONSTRAINT ck_import_job_step CHECK (step IN ('READING', 'OUTLINE', 'COPYING')),
+  ADD CONSTRAINT ck_import_job_step CHECK (step IN ('READING', 'TRANSCRIBING', 'OUTLINE', 'COPYING')),
   ADD CONSTRAINT ck_import_job_steps CHECK (steps_done >= 0 AND steps_total >= steps_done);
 
 CREATE INDEX ix_import_job_requested_by ON content.import_job (requested_by);
