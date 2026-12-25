@@ -35,6 +35,7 @@ import {
     type OrderStatus,
 } from '@/lib/billing/admin';
 import { RefundDialog } from './refund-dialog';
+import { statusLooks } from './status-looks';
 
 const pageSize = 20;
 const statuses: OrderStatus[] = [
@@ -45,13 +46,10 @@ const statuses: OrderStatus[] = [
     'EXPIRED',
     'FAILED',
 ];
-const colors: Partial<Record<OrderStatus, string>> = {
-    PENDING: 'bg-warning-soft text-warning',
-    PAID: 'bg-success-soft text-success',
-};
 
 export function AdminOrders() {
     const t = useTranslations('adminBilling');
+    const billing = useTranslations('billing');
     const { session } = useAccount();
     const filters = useListFilters();
     const status = known(filters.params.get('status'), statuses);
@@ -93,7 +91,7 @@ export function AdminOrders() {
                         <SelectItem value="ALL">{t('allStatuses')}</SelectItem>
                         {statuses.map((code) => (
                             <SelectItem key={code} value={code}>
-                                {t(`statuses.${code}`)}
+                                {billing(`status.${code}`)}
                             </SelectItem>
                         ))}
                     </SelectContent>
@@ -186,6 +184,7 @@ function Orders({
     onRefund: (order: AdminOrder) => void;
 }) {
     const t = useTranslations('adminBilling');
+    const billing = useTranslations('billing');
     const locale = useLocale();
     const time = (value: string) => (
         <time dateTime={value}>
@@ -222,17 +221,11 @@ function Orders({
                         </TableCell>
                         <TableCell>{order.planName}</TableCell>
                         <TableCell className="tabular-nums">
-                            {order.amountVnd.toLocaleString(locale, {
-                                style: 'currency',
-                                currency: 'VND',
-                            })}
+                            {billing('plans.price', { price: order.amountVnd })}
                         </TableCell>
                         <TableCell>
-                            <Badge
-                                variant="secondary"
-                                className={colors[order.status]}
-                            >
-                                {t(`statuses.${order.status}`)}
+                            <Badge className={statusLooks[order.status]}>
+                                {billing(`status.${order.status}`)}
                             </Badge>
                             {order.refundedAt && (
                                 <span className="text-muted-foreground mt-1 block text-sm">

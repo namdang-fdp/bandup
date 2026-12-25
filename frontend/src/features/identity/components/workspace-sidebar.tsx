@@ -3,6 +3,7 @@
 import {
     ChevronDown,
     ChevronsUpDown,
+    CreditCard,
     LogOut,
     PanelLeftClose,
     PanelLeftOpen,
@@ -379,6 +380,7 @@ const Bridge = () => (
 const accountPages = [
     { href: '/account', text: 'profile', icon: UserRound },
     { href: '/account/settings', text: 'settings', icon: Settings },
+    { href: '/account/plan', text: 'plan', icon: CreditCard },
 ] as const;
 
 function AccountMenu() {
@@ -420,6 +422,8 @@ function AccountMenu() {
                             href={href}
                             aria-current={
                                 path === href ||
+                                (text === 'plan' &&
+                                    path.startsWith(`${href}/`)) ||
                                 (text === 'settings' && isSettings(path))
                                     ? 'page'
                                     : undefined

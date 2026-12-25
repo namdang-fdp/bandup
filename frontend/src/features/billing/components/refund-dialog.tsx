@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { FormError } from '@/components/form-error';
 import { ListState } from '@/components/list-state';
 import {
@@ -27,7 +27,7 @@ export function RefundDialog({
     onDone: () => void;
 }) {
     const t = useTranslations('adminBilling');
-    const locale = useLocale();
+    const billing = useTranslations('billing');
     const message = useErrorMessage();
     const check = useRefundCheck(order.id);
     const record = useRecordRefund();
@@ -39,10 +39,7 @@ export function RefundDialog({
                 </DialogTitle>
                 <DialogDescription>
                     {buyer} · {order.planName} ·{' '}
-                    {order.amountVnd.toLocaleString(locale, {
-                        style: 'currency',
-                        currency: 'VND',
-                    })}
+                    {billing('plans.price', { price: order.amountVnd })}
                 </DialogDescription>
             </DialogHeader>
             <p className="bg-warning-soft rounded-2xl px-4 py-3">

@@ -17,6 +17,19 @@ export const useMyPlan = (enabled = true) =>
         enabled,
     });
 
+/** The plans on sale. Empty while nothing is sold, except for administrators. */
+export const usePlans = (enabled = true) =>
+    useQuery({
+        queryKey: ['billing', 'plans'],
+        queryFn: () =>
+            apiClient
+                .get<{ data: components['schemas']['PlanResponse'][] }>(
+                    '/billing/plans',
+                )
+                .then(({ data }) => data.data),
+        enabled,
+    });
+
 /** Claims the free AI uses. Asking twice is safe: Spring answers with the plan as it is. */
 export function useClaimFreeAi() {
     const queries = useQueryClient();

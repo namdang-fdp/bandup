@@ -20,11 +20,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import {
-    useChangePlan,
-    useMonthlyPlans,
-    type UserPlan,
-} from '@/lib/billing/admin';
+import { useChangePlan, type UserPlan } from '@/lib/billing/admin';
+import { usePlans } from '@/lib/billing/use-my-plan';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { Member } from '../api/admin';
 import { toIsoDate } from '../utils/date';
@@ -59,7 +56,7 @@ export function AdminPlanDialog({
     const t = useTranslations('adminBilling');
     const locale = useLocale();
     const message = useErrorMessage();
-    const monthly = useMonthlyPlans();
+    const monthly = usePlans();
     const change = useChangePlan(user.id);
     const free = plan.planCode === 'FREE';
     const form = useForm({

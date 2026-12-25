@@ -100,16 +100,6 @@ export const useUserPlans = (ids: string[], enabled: boolean) =>
                 ),
     });
 
-/** Every monthly plan, on sale or not: an administrator sees them all. */
-export const useMonthlyPlans = () =>
-    useQuery({
-        queryKey: [plansKey, 'monthly'],
-        queryFn: () =>
-            apiClient
-                .get<{ data: Schemas['PlanResponse'][] }>('/billing/plans')
-                .then(({ data }) => data.data),
-    });
-
 /** Grants a plan, or takes the current one away without a request. */
 export const useChangePlan = (userId: string) =>
     useMutation({

@@ -50,7 +50,10 @@ const checks: Check[] = [
             path,
         )
             ? 307
-            : 200,
+            : // Without Spring nothing is on sale, so there is no policy to show.
+              path === '/purchase-policy'
+              ? 404
+              : 200,
     })),
     {
         path: '/',
@@ -83,6 +86,7 @@ const checks: Check[] = [
         contains: ['<html lang="vi"', vi.landing.climb.name],
     },
     { path: '/', status: 200, excludes: threeChunks },
+    { path: '/', status: 200, excludes: ['href="/purchase-policy"'] },
     {
         path: '/',
         status: 200,

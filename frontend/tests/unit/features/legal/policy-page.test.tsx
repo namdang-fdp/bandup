@@ -22,3 +22,22 @@ it('draws every section and turns each {email} into a link', async () => {
     ).toHaveLength(marks);
     expect(text()).not.toContain('{email}');
 });
+
+it('draws the purchase policy with the seller above it', async () => {
+    await screen.render(
+        <PolicyPage
+            language={null}
+            name="purchasePolicy"
+            first={{ title: 'Người bán', text: ['An · {email}'] }}
+        />,
+    );
+
+    expect(
+        [...document.querySelectorAll('h2')].map((h) => h.textContent),
+    ).toEqual([
+        'Người bán',
+        ...messages.purchasePolicy.sections.map((section) => section.title),
+    ]);
+    expect(text()).toContain(`An · ${site.email}`);
+    expect(text()).not.toContain(messages.privacy.summaryLabel);
+});

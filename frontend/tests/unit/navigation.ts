@@ -24,3 +24,6 @@ export const useRouter = () => router;
 export const usePathname = () => useAddress(() => location.pathname);
 export const useSearchParams = () =>
     new URLSearchParams(useAddress(() => location.search));
+export const notFound = vi.fn(() => {
+    throw new Error('not found');
+});

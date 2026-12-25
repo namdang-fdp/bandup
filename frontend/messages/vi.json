@@ -102,7 +102,8 @@
             "account": "Tài khoản",
             "bu": "Hẹn gặp bạn ở bậc trên nhé!",
             "line": "<step>lên</step> <step>từng</step> <step>bậc</step>",
-            "privacy": "Chính sách riêng tư"
+            "privacy": "Chính sách riêng tư",
+            "purchasePolicy": "Chính sách mua gói và hoàn tiền"
         }
     },
     "locale": { "label": "Ngôn ngữ giao diện" },
@@ -660,6 +661,7 @@
         },
         "privacyLink": "Chính sách riêng tư",
         "settings": "Cài đặt",
+        "plan": "Gói của tôi",
         "general": "Chung",
         "results": "Kết quả",
         "joined": "Tham gia {month}",
@@ -1380,10 +1382,8 @@
             "blankZero": "Bài này được tính 0 điểm.",
             "claimTitle": "Bạn chưa có lượt chấm bài",
             "claimText": "Nhận lượt chấm miễn phí bằng tài khoản Google đã liên kết. Bài viết vẫn được lưu.",
-            "claim": "Nhận lượt miễn phí",
-            "claiming": "Đang nhận",
-            "linkGoogle": "Liên kết Google",
             "lockedTitle": "Gói hiện tại chưa có chấm bài Viết",
+            "myPlan": "Xem Gói của tôi",
             "usedTitle": "Bạn đã dùng hết {quota} lượt",
             "usedText": "Lượt làm mới ngày {date}. Bài viết vẫn được lưu.",
             "news": {
@@ -1702,7 +1702,8 @@
                     ]
                 },
                 "after": [
-                    "Địa chỉ IP còn được giữ tạm trong bộ nhớ máy chủ để giới hạn số lần gọi."
+                    "Địa chỉ IP còn được giữ tạm trong bộ nhớ máy chủ để giới hạn số lần gọi.",
+                    "Nếu gói của bạn có ngày hết hạn, chúng tôi gửi tối đa hai thư nhắc trước ngày đó."
                 ]
             },
             {
@@ -2498,14 +2499,6 @@
         "status": "Trạng thái",
         "allStatuses": "Mọi trạng thái",
         "orderCode": "Tìm theo mã đơn",
-        "statuses": {
-            "PENDING": "Đang chờ",
-            "PAID": "Đã trả",
-            "REFUNDED": "Đã hoàn",
-            "CANCELLED": "Đã huỷ",
-            "EXPIRED": "Hết hạn",
-            "FAILED": "Lỗi"
-        },
         "buyer": "Người mua",
         "unknownBuyer": "Không rõ",
         "plan": "Gói",
@@ -2536,5 +2529,174 @@
         "replacesAtOnce": "Cấp hoặc thu gói có hiệu lực ngay và bỏ gói hiện tại, kể cả gói đã mua.",
         "takeAway": "Thu gói",
         "grant": "Cấp gói"
+    },
+    "billing": {
+        "title": "Gói của tôi",
+        "free": "Miễn phí",
+        "active": "Đang dùng",
+        "until": "{plan} · đến {date}",
+        "leftOf": "còn {left}/{quota}",
+        "resets": "Làm mới ngày {date}.",
+        "noRenewal": "Không tự gia hạn, không tự trừ tiền.",
+        "features": {
+            "AI_WRITING_GRADING": {
+                "name": "Chấm Viết",
+                "count": "{count} lượt chấm Viết",
+                "claim": "{count} lượt AI chấm Viết mỗi tháng"
+            },
+            "AI_SPEAKING_LIVE": {
+                "name": "Buổi Nói 12 phút",
+                "count": "{count} buổi Nói",
+                "claim": "{count} buổi Nói 12 phút mỗi tháng"
+            },
+            "AI_SPEAKING_TRIAL": {
+                "name": "Phần Nói thử 4 phút",
+                "count": "{count} phần Nói thử",
+                "claim": "{count} phần Nói 4 phút"
+            }
+        },
+        "claim": {
+            "text": "Nhận {uses}. Cần liên kết Google.",
+            "claim": "Nhận lượt miễn phí",
+            "claiming": "Đang nhận",
+            "linkGoogle": "Liên kết Google"
+        },
+        "plans": {
+            "title": "Các gói",
+            "price": "{price, number}đ",
+            "month": "một tháng",
+            "buy": "Mua gói này",
+            "renew": "Mua thêm tháng",
+            "upgrade": "Lên gói",
+            "lower": "Thấp hơn gói đang dùng"
+        },
+        "buy": {
+            "buyTitle": "Mua {plan} · {price, number}đ",
+            "renewTitle": "Mua thêm {plan} · {price, number}đ",
+            "upgradeTitle": "Lên {plan} · {price, number}đ",
+            "end": "Hạn mới <b>{date}</b>: một tháng kể từ hôm nay.",
+            "endKept": "Hạn mới <b>{date}</b>: một tháng, cộng {days} ngày còn lại.",
+            "endConverted": "Hạn mới <b>{date}</b>: một tháng, cộng {kept} ngày quy đổi từ {days} ngày {plan} còn lại.",
+            "lost": "Bạn sẽ mất {uses} chưa dùng.",
+            "noCarry": "Lượt không cộng dồn.",
+            "agree": "Mình hiểu và vẫn muốn mua",
+            "once": "Trả một lần qua payOS, không tự trừ tiền.",
+            "policy": "Chính sách mua gói và hoàn tiền",
+            "later": "Để sau",
+            "pay": "Sang trang thanh toán",
+            "paying": "Đang mở trang thanh toán",
+            "close": "Đóng",
+            "loading": "Đang tính"
+        },
+        "orders": {
+            "title": "Đơn của tôi",
+            "order": "Đơn",
+            "amount": "Số tiền",
+            "status": "Trạng thái",
+            "refunded": "Hoàn ngày {date}"
+        },
+        "status": {
+            "PENDING": "Đang chờ",
+            "PAID": "Đã trả",
+            "CANCELLED": "Đã huỷ",
+            "EXPIRED": "Hết hạn",
+            "FAILED": "Lỗi",
+            "REFUNDED": "Đã hoàn"
+        },
+        "order": {
+            "title": "Đơn mua gói",
+            "summary": "Đơn {code} · {plan} · {price, number}đ",
+            "PENDING": "Đang chờ ngân hàng báo về",
+            "pendingText": "Đã chuyển tiền rồi thì chờ một, hai phút. Bạn đóng trang cũng được, gói vẫn được cấp.",
+            "reopen": "Mở lại trang thanh toán",
+            "PAID": "Xong rồi!",
+            "paidText": "Gói {plan} đến {date}, đủ {uses}.",
+            "paidForever": "Gói {plan}, đủ {uses}.",
+            "write": "Đi viết bài",
+            "CANCELLED": "Bạn đã huỷ đơn",
+            "EXPIRED": "Đơn đã hết hạn",
+            "FAILED": "Thanh toán không thành công",
+            "stillGranted": "Nếu bạn đã chuyển tiền thì gói vẫn được cấp. Chờ vài phút chưa thấy thì gửi thư tới <mail>{email}</mail> kèm mã đơn.",
+            "REFUNDED": "Đơn đã được hoàn tiền",
+            "refundedText": "Ghi nhận ngày {date}. Thời gian đã mua được trừ lại.",
+            "back": "Về Gói của tôi"
+        }
+    },
+    "purchasePolicy": {
+        "title": "Chính sách mua gói và hoàn tiền",
+        "description": "Bạn mua gì khi mua gói BandUp, thanh toán ra sao và khi nào được hoàn tiền.",
+        "updated": "Cập nhật lần cuối: 25/12/2026",
+        "seller": {
+            "title": "Người bán",
+            "line": "{name} · {address} · mã số thuế {taxCode} · "
+        },
+        "sections": [
+            {
+                "title": "Bạn mua gì",
+                "text": [
+                    "Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết và luyện Nói. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại."
+                ]
+            },
+            {
+                "title": "Thanh toán",
+                "text": [
+                    "Chuyển khoản bằng mã QR qua payOS. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, không tự gia hạn, không tự trừ tiền. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút."
+                ]
+            },
+            {
+                "title": "Lượt dùng",
+                "text": [
+                    "Mua xong là đủ lượt ngay. Lượt làm mới mỗi tháng tính từ ngày mua. Lượt chưa dùng không cộng dồn. AI chấm hỏng thì lượt được trả lại."
+                ]
+            },
+            {
+                "title": "Mua lại và đổi gói",
+                "text": [
+                    "Ngày còn lại được giữ. Ví dụ: ngày 10/3 bạn mua Pro, hạn đến 10/4. Ngày 1/4 bạn mua Pro lần nữa thì hạn mới là 10/5 (một tháng từ 1/4, cộng 9 ngày còn lại), và bạn có đủ lượt ngay, nhưng lượt cũ chưa dùng thì mất. Lên gói cao hơn thì ngày còn lại được quy đổi theo giá, nên ít ngày hơn. Không chuyển xuống gói thấp khi gói cao còn hạn."
+                ]
+            },
+            {
+                "title": "Hoàn tiền",
+                "text": [
+                    "Trong 7 ngày kể từ lúc trả, nếu bạn chưa dùng lượt AI nào kể từ lúc đó. Ví dụ trả ngày 10/3 thì yêu cầu trước hết ngày 17/3. Gửi thư tới {email} kèm mã đơn (xem ở Gói của tôi). Chúng tôi trả lời trong 2 ngày làm việc và chuyển khoản tay trong 7 ngày làm việc sau khi nhận số tài khoản. Hoàn xong, thời gian đã mua được trừ lại."
+                ]
+            },
+            {
+                "title": "Trả tiền mà chưa thấy gói, hoặc chuyển sai số tiền",
+                "text": [
+                    "Chờ vài phút rồi xem lại đơn. Vẫn chưa được thì gửi {email} kèm mã đơn và ảnh giao dịch. Chúng tôi cấp gói hoặc hoàn lại số tiền đã nhận."
+                ]
+            },
+            {
+                "title": "Khi lỗi do BandUp, hoặc BandUp ngừng bán",
+                "text": [
+                    "Nếu tính năng AI hỏng liên tục quá 3 ngày, hoặc BandUp ngừng dịch vụ, bạn được hoàn phần tiền ứng với số ngày chưa dùng. Ngừng dịch vụ sẽ được báo trước ít nhất 30 ngày. Các quyền khác theo Luật Bảo vệ quyền lợi người tiêu dùng không bị chính sách này thu hẹp."
+                ]
+            },
+            {
+                "title": "Đổi giá hoặc số lượt",
+                "text": [
+                    "Không đổi gói bạn đang dùng: giá đã trả giữ nguyên, số lượt không bị giảm cho tới hết hạn. Giá mới áp dụng cho lần mua sau."
+                ]
+            },
+            {
+                "title": "Người dưới 18 tuổi",
+                "text": [
+                    "Người dưới 18 tuổi cần được cha mẹ hoặc người giám hộ đồng ý trước khi mua."
+                ]
+            },
+            {
+                "title": "Ngừng dùng và khiếu nại",
+                "text": [
+                    "Bạn không cần huỷ gì, vì không có gì tự trừ. Muốn chấm dứt sớm, gửi thư tới {email}; hợp đồng chấm dứt khi chúng tôi nhận thư, tiền chỉ được hoàn theo hai mục trên. Khiếu nại cũng gửi tới đó: trả lời trong 2 ngày làm việc (như ở trang quyền riêng tư), giải quyết trong 15 ngày."
+                ]
+            },
+            {
+                "title": "Lượt AI miễn phí",
+                "text": [
+                    "Cần liên kết Google, mỗi tài khoản Google nhận một lần, có giới hạn mỗi ngày cho cả hệ thống."
+                ]
+            }
+        ]
     }
 }

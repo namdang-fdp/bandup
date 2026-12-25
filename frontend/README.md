@@ -171,6 +171,33 @@ runs today. A change to what is collected, who receives it or how long it is kep
 languages and the date in the same pull request. The design lists the text waiting for AI and
 payments.
 
+## Plans and payments
+
+`features/billing/` has My plan (`/account/plan`) and the page payOS sends a buyer back to
+(`/account/plan/orders/[id]`); `/purchase-policy` is the `purchasePolicy` messages
+([design](../docs/superpowers/specs/2026-12-25-band-62-plans-billing-design.md)).
+
+- `GET /billing/plans` is the only switch. While it is empty no screen shows a price or a button to
+  buy, the footer has no link and the policy is a 404 (`lib/billing/server.ts`). Administrators with
+  `billing:manage` see plans before the sale opens, and so see all of it.
+- Dates and money come from `GET /billing/orders/preview`. The screens work none of them out.
+- The order page never reads its address: it asks Spring to ask payOS once, then reads the order.
+- A feature is shown only when `lib/billing/features.ts` names it and `billing.features` has its words.
+- The seller line of the policy is `SELLER_NAME`, `SELLER_ADDRESS` and `SELLER_TAX_CODE` of the
+  Next.js server; without all three it is left out.
+
+To try a payment there is no payOS test mode: use made-up `PAYOS_*` keys that start with `fake`,
+and from the repository root, with `compose.dev.yml` in use:
+
+```bash
+export BANDUP_PAYOS_BASE_URL=http://fake-payos:36309
+docker compose --profile payos up -d fake-payos backend
+```
+
+The payment page of `tools/fake-payos.ts` can pay, cancel, pay without a webhook or let an order
+expire; `http://localhost:36309/control` makes it fail or answer late. Open a sale in the
+development database with `UPDATE billing.plan SET is_active = true WHERE period = 'MONTH';`.
+
 ## Writing and reviewing tests
 
 `features/content/` has the author's pages (`/my/tests`) and the reviewers' (`/admin/tests`).

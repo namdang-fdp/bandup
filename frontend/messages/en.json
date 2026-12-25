@@ -108,7 +108,8 @@
             "account": "Account",
             "bu": "See you one step up!",
             "line": "<step>step</step> <step>by</step> <step>step</step>",
-            "privacy": "Privacy policy"
+            "privacy": "Privacy policy",
+            "purchasePolicy": "Purchase and refund policy"
         }
     },
     "locale": { "label": "Interface language" },
@@ -666,6 +667,7 @@
         },
         "privacyLink": "Privacy policy",
         "settings": "Settings",
+        "plan": "My plan",
         "general": "General",
         "results": "Results",
         "joined": "Joined {month}",
@@ -1389,10 +1391,8 @@
             "blankZero": "It counts as 0.",
             "claimTitle": "You have no grading uses",
             "claimText": "Claim free grading uses with your linked Google account. Your writing is saved either way.",
-            "claim": "Claim free uses",
-            "claiming": "Claiming",
-            "linkGoogle": "Link Google",
             "lockedTitle": "Your plan does not include Writing grading",
+            "myPlan": "See My plan",
             "usedTitle": "You have used all {quota}",
             "usedText": "They renew on {date}. Your writing is saved.",
             "news": {
@@ -1711,7 +1711,8 @@
                     ]
                 },
                 "after": [
-                    "Your IP address is also held for a short time in server memory to limit the number of requests."
+                    "Your IP address is also held for a short time in server memory to limit the number of requests.",
+                    "If your plan has an end date, we send at most two reminder emails before that day."
                 ]
             },
             {
@@ -2522,14 +2523,6 @@
         "status": "Status",
         "allStatuses": "Every status",
         "orderCode": "Search by order number",
-        "statuses": {
-            "PENDING": "Waiting",
-            "PAID": "Paid",
-            "REFUNDED": "Refunded",
-            "CANCELLED": "Cancelled",
-            "EXPIRED": "Expired",
-            "FAILED": "Failed"
-        },
         "buyer": "Buyer",
         "unknownBuyer": "Unknown",
         "plan": "Plan",
@@ -2560,5 +2553,174 @@
         "replacesAtOnce": "Granting or taking a plan applies at once and drops the current plan, even a bought one.",
         "takeAway": "Take plan away",
         "grant": "Grant plan"
+    },
+    "billing": {
+        "title": "My plan",
+        "free": "Free",
+        "active": "Active",
+        "until": "{plan} · until {date}",
+        "leftOf": "{left}/{quota} left",
+        "resets": "Renews on {date}.",
+        "noRenewal": "It does not renew by itself and nothing is charged automatically.",
+        "features": {
+            "AI_WRITING_GRADING": {
+                "name": "Writing grading",
+                "count": "{count} writing gradings",
+                "claim": "{count} AI writing gradings a month"
+            },
+            "AI_SPEAKING_LIVE": {
+                "name": "12-minute speaking sessions",
+                "count": "{count} speaking sessions",
+                "claim": "{count} 12-minute speaking sessions a month"
+            },
+            "AI_SPEAKING_TRIAL": {
+                "name": "4-minute speaking trial",
+                "count": "{count} speaking trial",
+                "claim": "{count} speaking part of 4 minutes"
+            }
+        },
+        "claim": {
+            "text": "Get {uses}. A linked Google account is needed.",
+            "claim": "Claim free uses",
+            "claiming": "Claiming",
+            "linkGoogle": "Link Google"
+        },
+        "plans": {
+            "title": "Plans",
+            "price": "{price, number} VND",
+            "month": "one month",
+            "buy": "Buy this plan",
+            "renew": "Buy another month",
+            "upgrade": "Upgrade",
+            "lower": "Lower than your plan"
+        },
+        "buy": {
+            "buyTitle": "Buy {plan} · {price, number} VND",
+            "renewTitle": "Another month of {plan} · {price, number} VND",
+            "upgradeTitle": "Upgrade to {plan} · {price, number} VND",
+            "end": "New end date <b>{date}</b>: one month from today.",
+            "endKept": "New end date <b>{date}</b>: one month plus your {days} remaining days.",
+            "endConverted": "New end date <b>{date}</b>: one month plus {kept} days converted from your {days} remaining {plan} days.",
+            "lost": "You will lose {uses} you have not used.",
+            "noCarry": "Uses do not carry over.",
+            "agree": "I understand and still want to buy",
+            "once": "One payment through payOS, nothing is charged automatically.",
+            "policy": "Purchase and refund policy",
+            "later": "Not now",
+            "pay": "Go to payment",
+            "paying": "Opening the payment page",
+            "close": "Close",
+            "loading": "Working it out"
+        },
+        "orders": {
+            "title": "My orders",
+            "order": "Order",
+            "amount": "Amount",
+            "status": "Status",
+            "refunded": "Refunded on {date}"
+        },
+        "status": {
+            "PENDING": "Waiting",
+            "PAID": "Paid",
+            "CANCELLED": "Cancelled",
+            "EXPIRED": "Expired",
+            "FAILED": "Failed",
+            "REFUNDED": "Refunded"
+        },
+        "order": {
+            "title": "Plan order",
+            "summary": "Order {code} · {plan} · {price, number} VND",
+            "PENDING": "Waiting to hear from the bank",
+            "pendingText": "If you have transferred the money, give it a minute or two. You can close this page; your plan is still granted.",
+            "reopen": "Open the payment page again",
+            "PAID": "All done!",
+            "paidText": "{plan} until {date}, with {uses}.",
+            "paidForever": "{plan}, with {uses}.",
+            "write": "Go write",
+            "CANCELLED": "You cancelled the order",
+            "EXPIRED": "The order has expired",
+            "FAILED": "The payment did not go through",
+            "stillGranted": "If you have transferred the money, your plan is still granted. If it does not show after a few minutes, email <mail>{email}</mail> with the order number.",
+            "REFUNDED": "This order was refunded",
+            "refundedText": "Recorded on {date}. The time you bought was taken back.",
+            "back": "Back to My plan"
+        }
+    },
+    "purchasePolicy": {
+        "title": "Purchase and refund policy",
+        "description": "What you buy with a BandUp plan, how you pay and when you get your money back.",
+        "updated": "Last updated: 25 December 2026",
+        "seller": {
+            "title": "Seller",
+            "line": "{name} · {address} · tax code {taxCode} · "
+        },
+        "sections": [
+            {
+                "title": "What you buy",
+                "text": [
+                    "A plan lasts one month and adds AI uses for grading Writing and practising Speaking. The uses and the price of each plan are shown on My plan before you pay. The rest of BandUp stays free. It runs in a browser on a computer or a phone."
+                ]
+            },
+            {
+                "title": "Payment",
+                "text": [
+                    "Bank transfer by QR code through payOS. The price is all you pay. One payment, no card is stored, the plan does not renew by itself and nothing is charged automatically. When it ends, your account goes back to the free plan and your work stays. An unpaid order expires after 15 minutes."
+                ]
+            },
+            {
+                "title": "AI uses",
+                "text": [
+                    "All uses are yours as soon as you buy. They renew every month from the day of purchase. Unused uses do not carry over. If AI grading fails, the use is given back."
+                ]
+            },
+            {
+                "title": "Buying again and changing plans",
+                "text": [
+                    "Your remaining days are kept. For example: you buy Pro on 10 March and it runs until 10 April. If you buy Pro again on 1 April, the new end date is 10 May (one month from 1 April, plus the 9 remaining days), and you get all uses at once, but the unused old uses are lost. If you move to a higher plan, the remaining days are converted by price, so there are fewer of them. You cannot move to a lower plan while a higher one is running."
+                ]
+            },
+            {
+                "title": "Refunds",
+                "text": [
+                    "Within 7 days of paying, if you have not used any AI use since then. For example, if you paid on 10 March, ask by the end of 17 March. Email {email} with the order number (shown on My plan). We answer within 2 working days and transfer the money by hand within 7 working days after we receive your account number. Once refunded, the time you bought is taken back."
+                ]
+            },
+            {
+                "title": "Paid but no plan, or a wrong amount",
+                "text": [
+                    "Wait a few minutes and check the order again. If it still has not arrived, email {email} with the order number and a picture of the transaction. We grant the plan or return the amount we received."
+                ]
+            },
+            {
+                "title": "When BandUp is at fault, or stops selling",
+                "text": [
+                    "If an AI feature is broken for more than 3 days in a row, or BandUp stops the service, you get back the money for the days you have not used. We announce the end of the service at least 30 days ahead. This policy does not narrow your other rights under the Law on Protection of Consumer Rights."
+                ]
+            },
+            {
+                "title": "Changes of price or uses",
+                "text": [
+                    "The plan you are using does not change: the price you paid stays and your uses are not reduced until it ends. A new price applies to your next purchase."
+                ]
+            },
+            {
+                "title": "Under 18",
+                "text": [
+                    "Anyone under 18 needs the consent of a parent or guardian before buying."
+                ]
+            },
+            {
+                "title": "Stopping and complaints",
+                "text": [
+                    "There is nothing to cancel, because nothing is charged automatically. To end early, email {email}; the contract ends when we receive your message, and money is returned only as described in the two sections above on refunds and faults. Send complaints there too: we answer within 2 working days (as on the privacy page) and resolve them within 15 days."
+                ]
+            },
+            {
+                "title": "Free AI uses",
+                "text": [
+                    "A linked Google account is needed, each Google account gets them once, and there is a daily limit for the whole system."
+                ]
+            }
+        ]
     }
 }
