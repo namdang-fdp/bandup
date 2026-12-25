@@ -54,7 +54,7 @@ export function AdminOrders() {
     const filters = useListFilters();
     const status = known(filters.params.get('status'), statuses);
     // The shared search keeps its text under one name. Here it is an order number.
-    const digits = filters.title.replace(/\D/g, '').slice(0, 15);
+    const digits = filters.title.replace(/\D/g, '').slice(0, 16);
     const list = useAdminOrders({
         status,
         orderCode: digits ? Number(digits) : undefined,
