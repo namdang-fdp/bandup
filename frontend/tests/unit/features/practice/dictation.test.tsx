@@ -352,20 +352,6 @@ it('keeps what was typed when the connection is lost, and saves it the next time
     expect(text()).toContain('Đúng 4/4 từ');
 });
 
-it('does not leave for speaking while a sentence is being saved', async () => {
-    let answer: (value: api.SentenceResult) => void = () => {};
-    save.mockReturnValueOnce(new Promise((yes) => (answer = yes)));
-    await open();
-    await focus(0);
-    await type('the train is late');
-    await press('Enter');
-    await click(messages.practice.shadowing.title);
-    expect(location.search).toBe('');
-    await act(async () => answer(result(0, save.mock.calls[0][2])));
-    await settle();
-    expect(text()).toContain('Đúng 4/4 từ');
-});
-
 it('sends again once when only the token was old', async () => {
     save.mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN'));
     await open();
@@ -427,10 +413,17 @@ it('comes back to skipped sentences, then leads to the other clips', async () =>
 it('plays whole files when nobody could time the sentences', async () => {
     const untimed = detail(
         [],
-        { mediaUrls: ['/1.mp3', '/2.mp3'], burnedInCaptions: false },
+        {
+            mediaUrls: ['/1.mp3', '/2.mp3'],
+            burnedInCaptions: false,
+            sourceName: null,
+            sourceUrl: null,
+        },
         {
             timed: false,
             mediaKind: 'AUDIO',
+            source: 'VSTEP',
+            testTitle: 'Ga tàu buổi sáng',
             partCode: 'LISTENING_PART_1',
             title: null,
         },
@@ -444,7 +437,10 @@ it('plays whole files when nobody could time the sentences', async () => {
     await open();
     expect(document.querySelectorAll('audio')).toHaveLength(2);
     expect(button(player.replay)).toBeUndefined();
-    expect(text()).toContain('Phần 1');
+    expect(document.querySelector('h1')!.textContent).toContain(
+        'Ga tàu buổi sáng',
+    );
+    expect(text()).toContain(`${t.title} · VSTEP · Phần 1`);
     await focus(0);
     expect((await press('Enter', { shiftKey: true })).defaultPrevented).toBe(
         false,

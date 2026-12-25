@@ -7,7 +7,7 @@ import { useRecorder } from '@/features/practice/hooks/use-recorder';
 import { useDifficulty } from '@/features/practice/hooks/use-listening';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
-import { button, click, settle, setup, text, write } from '../../render';
+import { button, click, settle, setup, text } from '../../render';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/practice/api/listening');
@@ -175,27 +175,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-it('changes between writing and speaking at the same sentence, and keeps what was typed', async () => {
-    await open('/listening/c-2?exam=ALL');
-    await click(document.querySelectorAll<HTMLElement>('ol button')[1]);
-    const box = document.querySelector<HTMLInputElement>('main input')!;
-    await write(box, 'wai');
-    await click(t.title);
-    expect(location.search).toBe('?exam=ALL&mode=shadowing');
-    expect(text()).toContain('Câu 2 trên 3');
-    expect(text()).toContain('Wait');
+it('stays with the way to practise that was chosen in the library', async () => {
+    await open('/listening/c-2?level=B1&mode=shadowing');
+    expect(document.querySelector('header')!.textContent).toContain(t.title);
+    expect(text()).not.toContain(written.title);
     expect(document.querySelector('main input')).toBeNull();
     // Who reads the sentence may see it in the picture.
     expect(text()).not.toContain(player.covered);
     // The list is found again without the mode, which it does not know.
     expect(button(written.back)?.getAttribute('href')).toBe(
-        '/listening?exam=ALL',
-    );
-    await click(written.title);
-    expect(location.search).toBe('?exam=ALL');
-    expect(text()).toContain('Câu 2 trên 3');
-    expect(document.querySelector<HTMLInputElement>('main input')!.value).toBe(
-        'wai',
+        '/listening?level=B1',
     );
 });
 
@@ -277,12 +266,10 @@ it('never plays while it records, nor two things at once', async () => {
     expect(recorder.stop).toHaveBeenCalled();
 });
 
-it('turns the microphone off for another sentence and another mode', async () => {
+it('turns the microphone off for another sentence', async () => {
     await open();
     await click(written.next);
     expect(recorder.cancel).toHaveBeenCalledTimes(1);
-    await click(written.title);
-    expect(recorder.cancel).toHaveBeenCalledTimes(2);
 });
 
 it('keeps the recording when scoring is busy, and scores the same one later', async () => {

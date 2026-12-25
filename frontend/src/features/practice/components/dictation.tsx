@@ -51,8 +51,8 @@ import {
     useSaveSentence,
     useSentence,
 } from '../hooks/use-listening';
-import { setAddress } from '../hooks/use-place';
 import { useTakes } from '../hooks/use-takes';
+import { clipNames } from '../utils/clip-names';
 import { normalize } from '../utils/words';
 import { scoreLook, SentenceTitle } from './sentence-title';
 import { Shadowing } from './shadowing';
@@ -86,8 +86,6 @@ export function Dictation({ clipId }: { clipId: string }) {
     );
 }
 
-type Mode = 'dictation' | 'shadowing';
-
 function Sentences({
     clipId,
     detail: { clip, mediaUrls, sentences, burnedInCaptions, ...detail },
@@ -102,16 +100,13 @@ function Sentences({
     const t = useTranslations('practice.dictation');
     const content = useTranslations('content');
     const message = useErrorMessage();
-    const examText = useExamText();
+    const { part } = useExamText();
     const speaking = useTranslations('practice.shadowing');
     const save = useSaveSentence(clipId);
     const takes = useTakes(clipId, detail.speechScoring);
     const { phase, cancel } = takes.recorder;
-    const asked = useSearchParams().get('mode');
-    const [mode, setMode] = useState<Mode>(
-        asked === 'shadowing' ? asked : 'dictation',
-    );
-    const speaks = mode === 'shadowing';
+    // Chosen in the library.
+    const speaks = useSearchParams().get('mode') === 'shadowing';
     const text = speaks ? speaking : t;
 
     // What was saved in this visit wins over a clip that was asked for again meanwhile.
@@ -158,15 +153,6 @@ function Sentences({
         setWanted(next);
         if (timed) player.play(next);
     }
-    function change(next: Mode) {
-        // Going on from there would drop the result that is on its way.
-        if (save.isPending) return;
-        cancel();
-        // The focus stays on the switch.
-        setFocus(false);
-        setMode(next);
-        setAddress('mode', next === 'shadowing' ? next : null);
-    }
     function send(sentence: OpenSentence, { typed, revealed }: Draft) {
         if (save.isPending) return;
         const { difficulty } = useDifficulty.getState();
@@ -212,9 +198,7 @@ function Sentences({
         return () => window.removeEventListener('keydown', listen);
     }, []);
 
-    const title =
-        clip.title ??
-        (clip.partCode ? examText.part(clip.partCode, false) : t('title'));
+    const names = clipNames(clip, part);
     const busy = save.isPending;
     // The whole recording runs on into sentences that are still to be written.
     // Who repeats a sentence may read it.
@@ -248,7 +232,9 @@ function Sentences({
                 </Button>
                 <div className="min-w-0 flex-1">
                     <h1 className="flex items-center gap-2 font-sans text-base font-extrabold">
-                        <span className="truncate">{title}</span>
+                        <span className="truncate">
+                            {names.title ?? text('title')}
+                        </span>
                         {clip.level && (
                             <span className="bg-brand-soft text-brand-text rounded-full px-2 text-xs leading-5">
                                 {clip.level}
@@ -256,30 +242,24 @@ function Sentences({
                         )}
                     </h1>
                     <p className="text-muted-foreground truncate text-sm font-semibold">
+                        {text('title')}
                         {detail.sourceName && detail.sourceUrl ? (
-                            <a
-                                href={detail.sourceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="underline-offset-4 hover:underline"
-                            >
-                                {t('source', { name: detail.sourceName })}
-                            </a>
+                            <>
+                                {' · '}
+                                <a
+                                    href={detail.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline-offset-4 hover:underline"
+                                >
+                                    {t('source', { name: detail.sourceName })}
+                                </a>
+                            </>
                         ) : (
-                            (clip.testTitle ?? t('title'))
+                            names.from && ` · ${names.from}`
                         )}
                     </p>
                 </div>
-                <Segments
-                    label={speaking('modes')}
-                    value={mode}
-                    onChange={change}
-                    items={[
-                        { value: 'dictation', text: t('title') },
-                        { value: 'shadowing', text: speaking('title') },
-                    ]}
-                    className="max-md:order-last max-md:basis-full"
-                />
                 <div className="grid shrink-0 items-center gap-x-4 gap-y-1 pr-2 md:grid-flow-col">
                     <p
                         aria-live="polite"
