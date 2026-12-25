@@ -244,9 +244,9 @@ Bỏ `/dictations` dời sang việc 6, vì trang danh sách cũ còn đọc nó
 **Đợt 2**
 - [x] Gộp 90, rồi 91. Link quay lại trong `dictation.tsx` đổi từ `/dictation` sang `/listening`.
 - [x] Chạy với Azure thật qua cả hệ thống: nháp lời, mốc câu, bản dịch, chấm nói. Người dẫn VOA đọc đúng câu được 95 điểm, đọc nhầm câu khác được 40.
-- [ ] Nạp 40 bài VOA trên máy dev bằng Azure thật, đối chiếu lời với phụ đề trong hình, để owner duyệt.
-- [ ] Đưa lời đã duyệt lên production. Production chưa gọi AI tới BAND-84 nên không tự nháp lời được, còn lời duyệt trên máy dev chỉ nằm ở máy dev. Đề xuất, chờ owner: chép lời đã duyệt vào `tools/voa-lessons/lessons.json` để script nạp kèm.
-- [ ] Trọn luồng: một video VOA, một đề VSTEP, một đề IELTS, chép và nói theo.
+- [x] Nạp 40 bài VOA trên máy dev bằng Azure thật, đối chiếu lời với phụ đề trong hình, để owner duyệt.
+- [ ] Owner duyệt lời. Sau đó chép chỗ owner sửa vào `tools/voa-lessons/lessons.json`: script nạp bài kèm lời, vì production chưa gọi AI tới BAND-84.
+- [x] Trọn luồng (IELTS và VSTEP chỉ qua API): một video VOA, một đề VSTEP, một đề IELTS, chép và nói theo.
 - [ ] Mở một PR cho cả epic.
 
 **Trước khi deploy**
