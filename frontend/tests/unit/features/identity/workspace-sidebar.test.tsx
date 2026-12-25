@@ -160,19 +160,34 @@ it('offers decks to everyone and marks them on every page of a deck', async () =
     expect(current()).toEqual(['/review']);
 });
 
-it('groups the menu and leaves out groups with nothing in them', async () => {
-    const groups = () =>
-        [...container.querySelectorAll('nav ul')].map((list) => [
-            document.getElementById(list.getAttribute('aria-labelledby')!)!
-                .textContent,
-            list.querySelectorAll('a').length,
-        ]);
-    await open('/practice', []);
-    expect(groups()).toEqual([['Học tập', 10]]);
-    await open('/practice', ['content:write', 'content:review', 'user:manage']);
-    expect(groups()).toEqual([
-        ['Học tập', 10],
-        ['Soạn đề', 1],
-        ['Quản trị', 3],
+const groups = () =>
+    [...container.querySelectorAll('nav ul')].map((list) => [
+        document.getElementById(list.getAttribute('aria-labelledby') ?? '')
+            ?.textContent,
+        list.querySelectorAll('a').length,
     ]);
+const learner = [
+    [undefined, 1],
+    ['Luyện thi', 4],
+    ['Từ vựng', 2],
+    ['Thi đua', 3],
+];
+
+it('groups the menu and leaves out groups with nothing in them', async () => {
+    await open('/practice', []);
+    expect(groups()).toEqual(learner);
+    await open('/practice', ['content:write', 'content:review', 'user:manage']);
+    expect(groups()).toEqual([...learner, ['Soạn đề', 1], ['Quản trị', 3]]);
+});
+
+it('folds a group away and keeps it so on the next page', async () => {
+    await open('/practice', []);
+    const name = () => container.querySelector<HTMLElement>('#menu-words')!;
+    await act(async () => name().click());
+    expect(name().getAttribute('aria-expanded')).toBe('false');
+    await open('/home', []);
+    expect(links()).not.toContain('/decks');
+    expect(links()).toContain('/progress');
+    await act(async () => name().click());
+    expect(links()).toContain('/decks');
 });

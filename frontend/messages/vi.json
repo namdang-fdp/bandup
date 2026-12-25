@@ -642,7 +642,9 @@
         "friends": "Bạn bè",
         "menu": {
             "label": "Điều hướng chính",
-            "learn": "Học tập",
+            "exam": "Luyện thi",
+            "words": "Từ vựng",
+            "together": "Thi đua",
             "write": "Soạn đề",
             "manage": "Quản trị"
         },

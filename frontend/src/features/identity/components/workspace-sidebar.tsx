@@ -1,6 +1,7 @@
 'use client';
 
 import {
+    ChevronDown,
     ChevronsUpDown,
     LogOut,
     PanelLeftClose,
@@ -13,7 +14,7 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +27,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { BookTextIcon } from '@/components/ui/book-text';
 import { BrainIcon } from '@/components/ui/brain';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { EarIcon } from '@/components/ui/ear';
 import { HistoryIcon } from '@/components/ui/history';
@@ -37,7 +43,6 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
-    SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
@@ -50,6 +55,7 @@ import { TrendingUpIcon } from '@/components/ui/trending-up';
 import type { UserIcon, UserIconHandle } from '@/components/ui/user';
 import { UsersIcon } from '@/components/ui/users';
 import { UsersRoundIcon } from '@/components/ui/users-round';
+import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
 import { cn } from '@/lib/utils';
 import { useAccount } from '@/lib/auth/use-account';
 import { useChangeLocale } from '../hooks/use-change-locale';
@@ -74,9 +80,12 @@ export function WorkspaceSidebar() {
         session.permissions.includes(permission);
     const groups = [
         {
-            key: 'learn' as const,
+            key: null,
+            items: [{ href: '/home', text: home('title'), icon: HomeIcon }],
+        },
+        {
+            key: 'exam' as const,
             items: [
-                { href: '/home', text: home('title'), icon: HomeIcon },
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
                 { href: '/listening', text: library('title'), icon: EarIcon },
                 { href: '/attempts', text: t('history'), icon: HistoryIcon },
@@ -85,8 +94,18 @@ export function WorkspaceSidebar() {
                     text: t('progress'),
                     icon: TrendingUpIcon,
                 },
+            ],
+        },
+        {
+            key: 'words' as const,
+            items: [
                 { href: '/review', text: t('review'), icon: BrainIcon },
                 { href: '/decks', text: t('decks'), icon: LayersIcon },
+            ],
+        },
+        {
+            key: 'together' as const,
+            items: [
                 {
                     href: '/achievements',
                     text: t('achievements'),
@@ -137,62 +156,105 @@ export function WorkspaceSidebar() {
             ],
         },
     ].filter(({ items }) => items.length);
-    const items = groups.flatMap((group) => group.items);
-    const open = items.find(
-        ({ href }) => path === href || path.startsWith(`${href}/`),
-    );
-    const group = groups.findIndex(({ items }) =>
-        items.some((item) => item === open),
-    );
+    const open = groups
+        .flatMap(({ items }) => items)
+        .find(({ href }) => path === href || path.startsWith(`${href}/`));
     return (
         <Sidebar variant="floating" collapsible="icon" label={t('menu.label')}>
             <SidebarHeader className="p-3 pb-0">
                 <Brand />
             </SidebarHeader>
             <SidebarContent className="[scrollbar-width:none]">
-                <nav aria-label={t('menu.label')} className="pt-2 pb-5 pl-3">
-                    <div className="relative isolate">
-                        {open && (
-                            <Bridge row={items.indexOf(open)} group={group} />
-                        )}
-                        {groups.map(({ key, items: own }, index) => (
-                            <SidebarGroup key={key} className="p-0">
-                                {/* Folded, a line takes the place of the name. The height stays: Bridge counts on it. */}
-                                <SidebarGroupLabel
-                                    id={`menu-${key}`}
-                                    className="text-muted-foreground relative h-9 px-3 text-sm font-bold group-data-[collapsible=icon]:mt-0 group-data-[collapsible=icon]:opacity-100"
-                                >
-                                    <span className={label}>
-                                        {t(`menu.${key}`)}
-                                    </span>
-                                    {index > 0 && (
-                                        <span
-                                            aria-hidden
-                                            className="bg-sidebar-border absolute left-3 h-0.5 w-6 rounded-full opacity-0 transition-opacity group-data-[collapsible=icon]:opacity-100"
-                                        />
-                                    )}
-                                </SidebarGroupLabel>
-                                <SidebarMenu
-                                    aria-labelledby={`menu-${key}`}
-                                    className="gap-2 pr-3 pb-2"
-                                >
-                                    {own.map((item) => (
-                                        <NavigationItem
-                                            key={item.href}
-                                            {...item}
-                                            selected={item === open}
-                                        />
-                                    ))}
-                                </SidebarMenu>
+                <nav
+                    aria-label={t('menu.label')}
+                    className="relative isolate pt-5 pb-5 pl-3"
+                >
+                    {groups.map(({ key, items }) => {
+                        const list = (
+                            <SidebarMenu
+                                aria-labelledby={
+                                    key ? `menu-${key}` : undefined
+                                }
+                                className="gap-1 pr-3 pb-1"
+                            >
+                                {items.map((item) => (
+                                    <NavigationItem
+                                        key={item.href}
+                                        {...item}
+                                        selected={item === open}
+                                    />
+                                ))}
+                            </SidebarMenu>
+                        );
+                        return key ? (
+                            <Group
+                                key={key}
+                                name={key}
+                                current={items.some((item) => item === open)}
+                            >
+                                {list}
+                            </Group>
+                        ) : (
+                            <SidebarGroup key="home" className="p-0">
+                                {list}
                             </SidebarGroup>
-                        ))}
-                    </div>
+                        );
+                    })}
                 </nav>
             </SidebarContent>
             <SidebarFooter className="p-3">
                 <AccountMenu />
             </SidebarFooter>
         </Sidebar>
+    );
+}
+
+/** Links under a name that folds them away. The narrow sidebar has no names, so it shows all. */
+function Group({
+    name,
+    current,
+    children,
+}: {
+    name: 'exam' | 'words' | 'together' | 'write' | 'manage';
+    current: boolean;
+    children: ReactNode;
+}) {
+    const t = useTranslations('identity.menu');
+    const { state, isMobile } = useSidebar();
+    const { closedGroups, toggleGroup } = useWorkspacePreferences();
+    const narrow = state === 'collapsed' && !isMobile;
+    const open = narrow || !closedGroups.includes(name);
+    return (
+        <Collapsible
+            open={open}
+            onOpenChange={() => toggleGroup(name)}
+            className="group/menu"
+        >
+            <CollapsibleTrigger
+                id={`menu-${name}`}
+                disabled={narrow}
+                className={cn(
+                    'focus-visible:ring-ring/50 enabled:hover:bg-sidebar-accent relative flex h-10 w-[calc(100%-0.75rem)] items-center gap-2 rounded-full px-3 text-sm font-bold outline-none focus-visible:ring-[3px]',
+                    // Otherwise nothing would tell where the learner is.
+                    current && !open
+                        ? 'text-sidebar-primary-foreground'
+                        : 'text-muted-foreground',
+                )}
+            >
+                <span className={label}>{t(name)}</span>
+                <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 transition-[rotate,opacity] duration-200 group-data-[collapsible=icon]:opacity-0 group-data-[state=closed]/menu:-rotate-90 motion-reduce:transition-none"
+                />
+                <span
+                    aria-hidden
+                    className="bg-sidebar-border absolute left-3 h-0.5 w-6 rounded-full opacity-0 transition-opacity group-data-[collapsible=icon]:opacity-100"
+                />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="menu-fold">
+                {children}
+            </CollapsibleContent>
+        </Collapsible>
     );
 }
 
@@ -254,6 +316,7 @@ function NavigationItem({
     const rest = () => icon.current?.stopAnimation();
     return (
         <SidebarMenuItem>
+            {selected && <Bridge />}
             <SidebarMenuButton
                 asChild
                 isActive={selected}
@@ -288,16 +351,14 @@ function NavigationItem({
  * Joins the current item to the page: the page colour runs through the sidebar's edge, and the two
  * curves above and below round the corners where they meet. It slides when the page changes.
  * The curves are the solid shadows of two rounded boxes, which also cover the seams between pixels.
- * In rem like the rows, so it still fits when the browser's font size is not 16px.
- * shortcut: counts rows of 3rem with 0.5rem below and group names of 2.25rem, measure the item once those differ.
  */
-const Bridge = ({ row, group }: { row: number; group: number }) => (
+const Bridge = () => (
     <motion.span
         aria-hidden
-        initial={false}
-        animate={{ y: `${row * 3.5 + (group + 1) * 2.25}rem` }}
+        layoutId="sidebar-bridge"
+        layout="position"
         transition={{ type: 'spring', stiffness: 460, damping: 38, mass: 0.85 }}
-        className="bg-background pointer-events-none absolute inset-x-0 top-0 -z-10 h-12 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
+        className="bg-background pointer-events-none absolute -right-3 left-0 -z-10 h-12 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
     />
 );
 

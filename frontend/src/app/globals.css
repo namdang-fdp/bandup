@@ -150,6 +150,30 @@
     }
 }
 
+/* Clips only while it moves: the current item reaches out of the menu. */
+@utility menu-fold {
+    @media (prefers-reduced-motion: no-preference) {
+        &[data-state='open'] {
+            animation: menu-fold 220ms var(--ease-smooth-out);
+        }
+        &[data-state='closed'] {
+            animation: menu-fold 180ms var(--ease-smooth-out) reverse;
+        }
+    }
+}
+
+@keyframes menu-fold {
+    from {
+        height: 0;
+        opacity: 0;
+        overflow: clip;
+    }
+    to {
+        height: var(--radix-collapsible-content-height);
+        overflow: clip;
+    }
+}
+
 /* transitions.dev "texts reveal". */
 @keyframes enter-up {
     from {
