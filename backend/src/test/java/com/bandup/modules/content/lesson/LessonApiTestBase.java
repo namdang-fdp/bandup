@@ -109,9 +109,7 @@ abstract class LessonApiTestBase extends CatalogApiTestBase {
     /** Permanent files of every kind of lesson upload. */
     static List<String> files() {
         return StorageStack.run(
-                        "sh",
-                        "-c",
-                        "ls -d /data/bandup-media/media/lesson-*/* 2>/dev/null || true")
+                        "sh", "-c", "ls -d /data/bandup-media/media/lesson-*/* 2>/dev/null || true")
                 .lines()
                 .sorted()
                 .toList();

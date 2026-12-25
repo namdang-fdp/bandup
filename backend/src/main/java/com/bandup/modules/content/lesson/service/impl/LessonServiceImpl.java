@@ -91,6 +91,7 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public LessonResponse create(UUID actorId, CreateLessonRequest request) {
+        requireStorable(request.title(), request.sourceName(), request.sourceUrl());
         List<String> stored = new ArrayList<>();
         UUID id;
         try {
@@ -136,6 +137,7 @@ public class LessonServiceImpl implements LessonService {
 
     @Override
     public LessonResponse update(UUID lessonId, UpdateLessonRequest request) {
+        requireStorable(request.title(), request.sourceName(), request.sourceUrl());
         return response(
                 change(
                         lessonId,
@@ -206,6 +208,13 @@ public class LessonServiceImpl implements LessonService {
     private static void requireNotPublished(Lesson lesson) {
         if (lesson.getStatus() == LessonStatus.PUBLISHED)
             throw new ApiException(LessonError.LESSON_PUBLISHED, null);
+    }
+
+    /** Postgres stores neither NUL nor half a surrogate pair. The request checks the transcript. */
+    private static void requireStorable(String... texts) {
+        for (String text : texts)
+            if (!text.matches("[^\\x00\\p{Cs}]*"))
+                throw new ApiException(CommonError.INVALID_REQUEST, null);
     }
 
     private static ApiException notFound() {

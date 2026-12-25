@@ -2,6 +2,7 @@ package com.bandup.modules.content.lesson;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 import com.bandup.ApiClient.Reply;
 import com.bandup.common.exception.ApiException;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +59,13 @@ class LessonTest extends LessonApiTestBase {
                         .as(user + " " + route)
                         .isEqualTo(allowed ? route.success() : refused);
         }
+        // Leaves no job behind that would call the AI service of the next test.
+        await().atMost(Duration.ofSeconds(30))
+                .until(() ->
+                        jdbc.queryForObject(
+                                        "SELECT count(*) FROM content.lesson WHERE transcript_status = 'DRAFTING'",
+                                        Integer.class)
+                                == 0);
     }
 
     @Test
@@ -146,6 +155,24 @@ class LessonTest extends LessonApiTestBase {
         assertThat(files()).isEqualTo(before);
         assertThat(create("reviewer", creation(TEXT, "VIDEO", video)).status()).isEqualTo(201);
         assertThat(files()).hasSize(before.size() + 1);
+    }
+
+    @Test
+    void refusesTextTheDatabaseCannotHold() throws IOException {
+        String id = lesson(TEXT);
+        var before = files();
+        String video = sent("reviewer", "VIDEO", "video/mp4", "moving");
+        for (String field : List.of("title", "sourceName", "sourceUrl", "transcript")) {
+            String text = "https://example.test/\0";
+            var update = details(TEXT).put(field, text).toString();
+            assertThat(api.send("PUT", LESSONS + "/" + id, "reviewer", update).status())
+                    .as(field)
+                    .isEqualTo(400);
+            assertThat(create("reviewer", creation(TEXT, "VIDEO", video).put(field, text)).status())
+                    .as(field)
+                    .isEqualTo(400);
+        }
+        assertThat(files()).isEqualTo(before);
     }
 
     @Test
