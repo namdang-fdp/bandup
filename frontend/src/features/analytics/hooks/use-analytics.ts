@@ -4,6 +4,8 @@ import {
     useQuery,
     useQueryClient,
 } from '@tanstack/react-query';
+import { useAccount } from '@/lib/auth/use-account';
+import type { ExamCode } from '@/lib/exam/exam-structure';
 import {
     confirmConfidence,
     getAnalysis,
@@ -65,6 +67,24 @@ export const useProgress = (filter: ProgressFilter) =>
         queryFn: () => getProgress(filter),
         placeholderData: keepPreviousData,
     });
+
+/** Progress towards the goal, or in the exam that was picked. */
+export function useGoalProgress(picked?: ExamCode) {
+    const { targetExam, targetLevel } = useAccount().profile;
+    const asked = picked ?? targetExam ?? 'VSTEP';
+    const filterOf = (exam: ExamCode) => ({
+        exam,
+        target: (exam === targetExam && targetLevel) || undefined,
+    });
+    const first = useProgress(filterOf(asked));
+    // Without a goal the first guess may be an exam they never took.
+    const taken = first.data?.exams ?? [];
+    const exam =
+        picked || targetExam || !taken.length || taken.includes(asked)
+            ? asked
+            : taken[0];
+    return { exam, taken, query: useProgress(filterOf(exam)) };
+}
 
 export function useReportScores() {
     const queries = useQueryClient();

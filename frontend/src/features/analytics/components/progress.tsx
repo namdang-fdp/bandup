@@ -21,7 +21,7 @@ import type {
     SkillProgress,
     StartingPoint,
 } from '../api/analytics';
-import { useProgress } from '../hooks/use-analytics';
+import { useGoalProgress } from '../hooks/use-analytics';
 import { percent } from '../utils/confidence';
 import { ScoreLine } from './score-line';
 
@@ -40,23 +40,10 @@ type Span = 'month' | 'all';
 export function Progress() {
     const t = useTranslations('analytics.progress');
     const placement = useTranslations('placement.start');
-    const { targetExam, targetLevel } = useAccount().profile;
     const [picked, pick] = useState<ExamCode>();
     const [span, setSpan] = useState<Span>('all');
     const [now] = useState(() => Date.now());
-    const asked = picked ?? targetExam ?? 'VSTEP';
-    const filterOf = (exam: ExamCode) => ({
-        exam,
-        target: (exam === targetExam && targetLevel) || undefined,
-    });
-    const first = useProgress(filterOf(asked));
-    // Without a goal the first guess may be an exam they never took.
-    const taken = first.data?.exams ?? [];
-    const exam =
-        picked || targetExam || !taken.length || taken.includes(asked)
-            ? asked
-            : taken[0];
-    const query = useProgress(filterOf(exam));
+    const { exam, taken, query } = useGoalProgress(picked);
     const exams = [...new Set([exam, ...taken])].sort();
     return (
         <Workspace
