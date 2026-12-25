@@ -15,7 +15,7 @@ export interface paths {
          * Read own XP, badges and personal bests
          * @description Only the learner's own. What was just studied may take a moment to show.
          */
-        get: operations["read_16"];
+        get: operations["read_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -287,7 +287,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -307,7 +307,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_15"];
+        get: operations["read_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -447,7 +447,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -531,7 +531,7 @@ export interface paths {
          * Read how sure I was
          * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
          */
-        get: operations["read_14"];
+        get: operations["read_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -655,7 +655,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_13"];
+        get: operations["read_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -899,7 +899,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_12"];
+        get: operations["read_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1095,7 +1095,7 @@ export interface paths {
          * List friends, requests and blocked learners
          * @description Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.
          */
-        get: operations["list_7"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1135,7 +1135,7 @@ export interface paths {
          * Read the relation with a learner
          * @description For the buttons on a public page.
          */
-        get: operations["read_11"];
+        get: operations["read_12"];
         put?: never;
         post?: never;
         /**
@@ -1223,7 +1223,7 @@ export interface paths {
          * Read own study habit
          * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
          */
-        get: operations["read_10"];
+        get: operations["read_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1307,7 +1307,7 @@ export interface paths {
          * Read my answer
          * @description With its feedback once that is ready.
          */
-        get: operations["read_9"];
+        get: operations["read_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1347,7 +1347,7 @@ export interface paths {
          * Read the own group and friends of this week
          * @description Only visible learners are shown, and only to visible learners. There is no way to read another group.
          */
-        get: operations["read_8"];
+        get: operations["read_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1391,7 +1391,7 @@ export interface paths {
          * Read a public page
          * @description A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.
          */
-        get: operations["read_7"];
+        get: operations["read_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1411,7 +1411,7 @@ export interface paths {
          * List clips
          * @description Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.
          */
-        get: operations["list_6"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1431,7 +1431,7 @@ export interface paths {
          * Read a clip
          * @description Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.
          */
-        get: operations["read_6"];
+        get: operations["read_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1672,6 +1672,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List own notifications
+         * @description What happened last comes first. meta holds page, size, total.
+         */
+        get: operations["list_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark all own notifications as read
+         * @description Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["readAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Count own unread notifications */
+        get: operations["unread"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notificationId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark one notification as read
+         * @description Again does no harm. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["read_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/placement": {
         parameters: {
             query?: never;
@@ -1683,7 +1760,7 @@ export interface paths {
          * Read my placement tests
          * @description One for each skill that has one now. Empty until a reviewer chose any.
          */
-        get: operations["read_5"];
+        get: operations["read_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2015,7 +2092,7 @@ export interface paths {
          * Describe a test
          * @description Parts, times and question counts, never the questions. Replaced versions stay readable.
          */
-        get: operations["read_4"];
+        get: operations["read_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2238,6 +2315,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListNotificationResponse: {
+            data?: components["schemas"]["NotificationResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListOrderResponse: {
             data?: components["schemas"]["OrderResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -2396,6 +2479,12 @@ export interface components {
         };
         ApiResponseTestReviewResponse: {
             data?: components["schemas"]["TestReviewResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseUnreadCountResponse: {
+            data?: components["schemas"]["UnreadCountResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3239,6 +3328,31 @@ export interface components {
              * @description Null on the free plan
              */
             startsAt: string | null;
+        };
+        NotificationResponse: {
+            /**
+             * Format: date-time
+             * @description When the plan ends
+             */
+            endsAt: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description What the reviewer wrote */
+            note: string | null;
+            /** Format: date-time */
+            occurredAt: string;
+            /** @description The plan that ends */
+            planName: string | null;
+            read: boolean;
+            /**
+             * Format: uuid
+             * @description The test it is about; it may be gone by now
+             */
+            testId: string | null;
+            /** @description Title of the test at that time */
+            title: string | null;
+            /** @enum {string} */
+            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING";
         };
         OpenSentenceResponse: {
             /** @description Positions of the words given on EASY */
@@ -4173,6 +4287,10 @@ export interface components {
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             title: string;
         };
+        UnreadCountResponse: {
+            /** Format: int64 */
+            unread: number;
+        };
         UpdateDeckRequest: {
             description?: string;
             title: string;
@@ -4356,7 +4474,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    read_16: {
+    read_17: {
         parameters: {
             query?: never;
             header?: never;
@@ -5412,7 +5530,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_10: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -5477,7 +5595,7 @@ export interface operations {
             };
         };
     };
-    read_15: {
+    read_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -5994,7 +6112,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_9: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -6341,7 +6459,7 @@ export interface operations {
             };
         };
     };
-    read_14: {
+    read_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -6794,7 +6912,7 @@ export interface operations {
             };
         };
     };
-    read_13: {
+    read_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -7587,7 +7705,7 @@ export interface operations {
             };
         };
     };
-    read_12: {
+    read_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -8366,7 +8484,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -8463,7 +8581,7 @@ export interface operations {
             };
         };
     };
-    read_11: {
+    read_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -8793,7 +8911,7 @@ export interface operations {
             };
         };
     };
-    read_10: {
+    read_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -9068,7 +9186,7 @@ export interface operations {
             };
         };
     };
-    read_9: {
+    read_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -9185,7 +9303,7 @@ export interface operations {
             };
         };
     };
-    read_8: {
+    read_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -9326,7 +9444,7 @@ export interface operations {
             };
         };
     };
-    read_7: {
+    read_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -9375,7 +9493,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_7: {
         parameters: {
             query?: {
                 source?: "VSTEP" | "IELTS" | "LESSON";
@@ -9432,7 +9550,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -10516,7 +10634,202 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    list_6: {
+        parameters: {
+            query?: {
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListNotificationResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListNotificationResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListNotificationResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListNotificationResponse"];
+                };
+            };
+        };
+    };
+    readAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    unread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The number */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnreadCountResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnreadCountResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUnreadCountResponse"];
+                };
+            };
+        };
+    };
+    read_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Read */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    read_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -11584,7 +11897,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;

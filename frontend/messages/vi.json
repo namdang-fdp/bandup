@@ -821,7 +821,9 @@
             "withdraw": "Rút lại",
             "withdrawing": "Đang rút",
             "withdrawTitle": "Rút đề này khỏi hàng chờ duyệt?",
-            "withdrawText": "Đề “{title}” trở về nháp để bạn sửa. Sửa xong bạn gửi duyệt lại nhé."
+            "withdrawText": "Đề “{title}” trở về nháp để bạn sửa. Sửa xong bạn gửi duyệt lại nhé.",
+            "goneTitle": "Đề này không còn nữa",
+            "goneText": "Có thể bạn đã xoá đề, hoặc đề thuộc tài khoản khác."
         },
         "toast": {
             "pasted": {
@@ -1698,7 +1700,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 25/12/2026",
+        "updated": "Cập nhật lần cuối: 26/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -1780,6 +1782,10 @@
                         [
                             "Giờ nhắc học và các thư nhắc đã gửi, nếu bạn bật",
                             "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
+                        ],
+                        [
+                            "Thông báo trong web về đề của bạn và gói của bạn: tên đề, lý do người duyệt viết, tên gói và ngày hết hạn, đã đọc hay chưa",
+                            "Cho bạn biết đề được xuất bản, trả về hay bị gỡ, và khi gói sắp hết hạn"
                         ],
                         [
                             "XP mỗi ngày, huy hiệu và kỷ lục; thẻ, câu và đề nào đã được tính XP trong ngày",
@@ -1885,6 +1891,7 @@
                 "list": [
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Nhật ký bảo mật: 90 ngày.",
+                    "Thông báo trong web: 90 ngày.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
                     "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
@@ -2593,6 +2600,22 @@
             "GAP": "Viết bằng tiếng Việt",
             "FIX": "Cần sửa",
             "new": "Đổi thành"
+        }
+    },
+    "notifications": {
+        "title": "Thông báo",
+        "titleUnread": "Thông báo, {count} chưa đọc",
+        "readAll": "Đánh dấu tất cả đã đọc",
+        "empty": "Chưa có gì mới. Khi đề của bạn được duyệt, bạn sẽ thấy ở đây.",
+        "loading": "Đang tải thông báo…",
+        "retry": "Thử lại",
+        "more": "Xem thêm",
+        "unread": "chưa đọc",
+        "type": {
+            "TEST_PUBLISHED": "Đề “{title}” đã được xuất bản",
+            "TEST_RETURNED": "Đề “{title}” được trả về để sửa",
+            "TEST_ARCHIVED": "Đề “{title}” đã bị gỡ",
+            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}"
         }
     }
 }

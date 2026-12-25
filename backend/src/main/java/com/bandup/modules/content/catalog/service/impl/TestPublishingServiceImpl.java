@@ -60,23 +60,25 @@ public class TestPublishingServiceImpl implements TestPublishingService {
 
     @Override
     @Transactional
-    public void returnToDraft(UUID testId) {
+    public ExamTest returnToDraft(UUID testId) {
         var test = lock(testId);
         requireInReview(test);
         test.setStatus(TestStatus.DRAFT);
+        return test;
     }
 
     @Override
     @Transactional
-    public void archive(UUID testId) {
+    public ExamTest archive(UUID testId) {
         var test = lock(testId);
         requireStatus(test, TestStatus.PUBLISHED);
         test.setStatus(TestStatus.ARCHIVED);
+        return test;
     }
 
     @Override
     @Transactional
-    public void publish(UUID actorId, UUID testId, boolean ownAllowed) {
+    public ExamTest publish(UUID actorId, UUID testId, boolean ownAllowed) {
         // Always lock the new version before the old one, so two publications cannot deadlock.
         var test = lock(testId);
         requireInReview(test);
@@ -92,6 +94,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         test.setStatus(TestStatus.PUBLISHED);
         test.setPublishedAt(Instant.now());
         snapshots.clear(testId);
+        return test;
     }
 
     @Override

@@ -46,7 +46,11 @@ export function MyTest({ id }: { id: string }) {
     });
     const revise = useTestAction(() => reviseTest('my', id));
     return (
-        <OpenPage query={test} back={back}>
+        <OpenPage
+            query={test}
+            back={back}
+            gone={{ title: t('mine.goneTitle'), text: t('mine.goneText') }}
+        >
             {(data) =>
                 data.status === 'DRAFT' ? (
                     <TestEditor key={data.id} test={data} />

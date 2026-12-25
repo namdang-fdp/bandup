@@ -16,6 +16,8 @@ vi.mock('next/navigation', () => ({
     useRouter: () => ({}),
 }));
 
+vi.mock('@/lib/notifications/use-unread', () => ({ useUnread: () => 0 }));
+
 let root: Root;
 let container: HTMLElement;
 beforeEach(() => {

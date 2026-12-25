@@ -206,6 +206,13 @@ taking down need `content:publish`.
 - `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
 - [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
 
+## Notifications
+
+The bell is `features/engagement/components/notification-bell.tsx`. The `(menu)` layout hands it to `WorkspaceShell`,
+so `identity` knows nothing about it. The shell asks for the number of unread ones every minute
+(`lib/notifications/use-unread.ts`); on a phone the menu button shows a dot. A new type needs an icon, a text
+and a place to open in that one component.
+
 ## Taking a test
 
 `features/practice/` has the list of tests (`/practice`), a test and its parts (`/practice/[testId]`),
