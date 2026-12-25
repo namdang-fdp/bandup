@@ -102,6 +102,14 @@ it.each([
     },
 );
 
+it('does not blame the learner for writing that nobody graded', async () => {
+    get.mockResolvedValue(
+        progress([skill({ skill: 'WRITING', points: [], weak: null })]),
+    );
+    await open();
+    expect(text()).toContain(t.progress.noWriting);
+});
+
 it('invites to a goal, and to a first test', async () => {
     await open({});
     expect(get).toHaveBeenCalledWith({ exam: 'VSTEP', target: undefined });

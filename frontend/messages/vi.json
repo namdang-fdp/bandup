@@ -1637,6 +1637,7 @@
             "unknown": "không rõ",
             "table": "Điểm {skill} qua từng bài",
             "noScore": "Làm đủ phần của kỹ năng {skill} trong một bài thì có điểm quy đổi.",
+            "noWriting": "Chưa có bài Viết nào được chấm đủ cả hai bài.",
             "noneLately": "4 tuần qua bạn chưa có bài {skill} nào đủ phần.",
             "sure": "Câu chắc",
             "sureMissing": "Chưa đủ dữ liệu",

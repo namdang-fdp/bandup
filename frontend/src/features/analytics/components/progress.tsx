@@ -232,9 +232,14 @@ function SkillCard({
                     />
                 ) : (
                     <p className="text-muted-foreground font-semibold text-pretty">
-                        {t(progress.points.length ? 'noneLately' : 'noScore', {
-                            skill: name,
-                        })}
+                        {t(
+                            progress.points.length
+                                ? 'noneLately'
+                                : skill === 'WRITING'
+                                  ? 'noWriting'
+                                  : 'noScore',
+                            { skill: name },
+                        )}
                     </p>
                 )}
                 {weak && (

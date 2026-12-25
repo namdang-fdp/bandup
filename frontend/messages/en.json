@@ -1639,6 +1639,7 @@
             "unknown": "unknown",
             "table": "{skill} scores, test by test",
             "noScore": "Take every {skill} part of a test in one attempt to get an estimated score.",
+            "noWriting": "No Writing test has both of its tasks graded yet.",
             "noneLately": "No whole {skill} test in the last 4 weeks.",
             "sure": "Sure answers",
             "sureMissing": "Not enough data",
