@@ -1007,6 +1007,8 @@
             "pasted": "The text you pasted",
             "pastedAnswers": "The answers you pasted",
             "view": "How to view it",
+            "review": "AI copied this test from files, see their text",
+            "reviewHidden": "The files hold words that a reader does not see. Look at them before you decide.",
             "original": "Original file",
             "extracted": "Extracted text",
             "page": "Page {number}",

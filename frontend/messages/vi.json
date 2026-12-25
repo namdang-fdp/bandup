@@ -1001,6 +1001,8 @@
             "pasted": "Nội dung bạn dán",
             "pastedAnswers": "Đáp án bạn dán",
             "view": "Cách xem",
+            "review": "AI chép đề này từ tài liệu, xem chữ lấy ra",
+            "reviewHidden": "Trong tài liệu có chữ mà người đọc không thấy. Bạn mở ra xem trước khi duyệt.",
             "original": "File gốc",
             "extracted": "Chữ lấy ra",
             "page": "Trang {number}",
