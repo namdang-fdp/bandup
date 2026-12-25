@@ -4,26 +4,34 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
+import { MediaScreen, type MediaKind } from './media-screen';
 import { useRenewedMedia } from './use-renewed-media';
 
 const rates = [0.75, 1, 1.25];
 /** Kept for the next part, which has its own player. */
 let lastRate = 1;
 /** Two recordings at once are no use to anyone. */
-let playing: HTMLAudioElement | null = null;
+let playing: HTMLMediaElement | null = null;
 
 const clock = (seconds: number) =>
     [seconds / 60, seconds % 60]
         .map((value) => String(Math.floor(value)).padStart(2, '0'))
         .join(':');
 
+/** The whole recording. A video shows its picture above the controls. */
 export function AudioPlayer({
+    kind = 'AUDIO',
+    poster,
+    covered,
     url,
     label,
     renew,
     startAt = 0,
     onLeave,
 }: {
+    kind?: MediaKind;
+    poster?: string;
+    covered?: boolean;
     url: string;
     label: string;
     renew: () => unknown;
@@ -33,7 +41,7 @@ export function AudioPlayer({
 }) {
     const t = useTranslations('practice.audio');
     const format = useFormatter();
-    const audio = useRef<HTMLAudioElement>(null);
+    const audio = useRef<HTMLMediaElement>(null);
     // The browser forgets all of this when it loads a new link.
     const place = useRef(startAt);
     const [time, setTime] = useState(startAt);
@@ -65,35 +73,40 @@ export function AudioPlayer({
             aria-label={label}
             className="bg-card flex flex-wrap items-center gap-x-3 gap-y-1 rounded-3xl border p-3 shadow-sm sm:px-4"
         >
-            <audio
-                ref={audio}
-                src={url}
-                preload="metadata"
-                onDurationChange={({ currentTarget }) => {
-                    if (Number.isFinite(currentTarget.duration))
-                        setDuration(currentTarget.duration);
-                }}
-                onLoadedMetadata={({ currentTarget }) => {
-                    currentTarget.playbackRate = rate;
-                    currentTarget.currentTime = place.current;
-                    if (wanted) play();
-                }}
-                onTimeUpdate={({ currentTarget }) => {
-                    // A new link reports the start before it has loaded.
-                    if (currentTarget.readyState)
-                        reach(currentTarget.currentTime);
-                }}
-                onPlay={({ currentTarget }) => {
-                    if (playing !== currentTarget) playing?.pause();
-                    playing = currentTarget;
-                    setWanted(true);
-                }}
-                onPause={({ currentTarget }) => {
-                    // Not the learner's doing: the link failed, and playing goes on with the next.
-                    if (!currentTarget.error) setWanted(false);
-                }}
-                onError={onError}
-            />
+            {/* A picture has the row to itself. */}
+            <div className={kind === 'VIDEO' ? 'basis-full' : 'contents'}>
+                <MediaScreen
+                    ref={audio}
+                    kind={kind}
+                    poster={poster}
+                    covered={covered}
+                    src={url}
+                    onDurationChange={({ currentTarget }) => {
+                        if (Number.isFinite(currentTarget.duration))
+                            setDuration(currentTarget.duration);
+                    }}
+                    onLoadedMetadata={({ currentTarget }) => {
+                        currentTarget.playbackRate = rate;
+                        currentTarget.currentTime = place.current;
+                        if (wanted) play();
+                    }}
+                    onTimeUpdate={({ currentTarget }) => {
+                        // A new link reports the start before it has loaded.
+                        if (currentTarget.readyState)
+                            reach(currentTarget.currentTime);
+                    }}
+                    onPlay={({ currentTarget }) => {
+                        if (playing !== currentTarget) playing?.pause();
+                        playing = currentTarget;
+                        setWanted(true);
+                    }}
+                    onPause={({ currentTarget }) => {
+                        // Not the learner's doing: the link failed, and playing goes on with the next.
+                        if (!currentTarget.error) setWanted(false);
+                    }}
+                    onError={onError}
+                />
+            </div>
             <Button
                 size="icon"
                 aria-label={t(wanted ? 'pause' : 'play')}

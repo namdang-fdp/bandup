@@ -8,7 +8,7 @@ export async function generateMetadata() {
 export default async function Page({
     params,
 }: {
-    params: Promise<{ testId: string; clipId: string }>;
+    params: Promise<{ clipId: string }>;
 }) {
     return <Dictation {...await params} />;
 }

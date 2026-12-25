@@ -206,7 +206,8 @@ function Clip({
     const t = useTranslations('practice.dictation');
     const name = useClipName()(clip, clips);
     // The clip's page needs them for the way back.
-    const filters = useSearchParams();
+    const filters = new URLSearchParams(useSearchParams());
+    filters.set('test', testId);
     const { triedCount: done, sentenceCount: total } = clip;
     const action = t(!done ? 'start' : done < total ? 'resume' : 'again');
     return (
@@ -226,7 +227,7 @@ function Clip({
                 asChild
             >
                 <Link
-                    href={`/dictation/${testId}/${clip.id}?${filters}`}
+                    href={`/listening/${clip.id}?${filters}`}
                     aria-label={`${action}: ${name}`}
                 >
                     {action}

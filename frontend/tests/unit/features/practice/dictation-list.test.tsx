@@ -70,9 +70,9 @@ it('numbers the clips of a part and offers what fits the progress', async () => 
     const kept = '?exam=ALL&test=t-1';
     await open('/dictation?exam=ALL&test=t-1');
     expect(links()).toEqual([
-        [`/dictation/t-1/c-1${kept}`, t.again, `${t.again}: Phần 1, đoạn 1`],
-        [`/dictation/t-1/c-2${kept}`, t.resume, `${t.resume}: Phần 1, đoạn 2`],
-        [`/dictation/t-1/c-3${kept}`, t.start, `${t.start}: Phần 2, đoạn 1`],
+        [`/listening/c-1${kept}`, t.again, `${t.again}: Phần 1, đoạn 1`],
+        [`/listening/c-2${kept}`, t.resume, `${t.resume}: Phần 1, đoạn 2`],
+        [`/listening/c-3${kept}`, t.start, `${t.start}: Phần 2, đoạn 1`],
     ]);
     expect(text()).toContain('6/6 câu');
     expect(text()).toContain('3/7 câu');
