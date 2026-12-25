@@ -1,12 +1,12 @@
 # BAND-27: Thói quen học
 
-**Owner đã duyệt, Q1 đến Q6 theo đề xuất · 25/12/2026** · Kaneo BAND-27 · [Giao việc](../plans/2026-12-25-learner-personalisation.md#band-27) · [Kế hoạch tổng](2026-12-25-learner-personalisation-roadmap.md)
+**Owner cho làm tiếp ngày 25/12/2026, Q1 đến Q6 làm theo đề xuất và chờ owner review** · Kaneo BAND-27 · [Giao việc](../plans/2026-12-25-learner-personalisation.md#band-27) · [Kế hoạch tổng](2026-12-25-learner-personalisation-roadmap.md)
 
 ## Mục đích
 
 Người học đặt mục tiêu 10, 20 hoặc 40 phút mỗi ngày, thấy hôm nay đã học bao nhiêu và chuỗi ngày đang dài mấy ngày. Ai muốn thì bật email nhắc vào giờ mình chọn.
 
-## Owner đã chọn
+## Đã làm theo đề xuất, chờ owner review
 
 Theo cột đề xuất. Riêng Q5 owner chưa nói gói Resend, nên giữ trần 50 thư mỗi ngày trong cấu hình `bandup.reminders.per-day`.
 
