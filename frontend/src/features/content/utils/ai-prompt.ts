@@ -153,7 +153,7 @@ export function aiPrompt({ examCode, kind, partCode }: PromptChoice) {
     const listening = part.skill === 'LISTENING';
     return `${opening}
 
-The part is ${partCode} of ${examCode}. In a real exam it has ${count} ${count === 1 ? 'question' : 'questions'}, starting with number ${first}. Copy only this part.
+The part is ${partCode} of ${examCode}. It often has ${count} ${count === 1 ? 'question' : 'questions'}, starting with number ${first}. The page decides: copy every question of this part that is printed, and nothing from other parts.
 
 RULES
 1. Reply with one JSON object in a code block and nothing else. No comments, no "..." and no part left out to save space.

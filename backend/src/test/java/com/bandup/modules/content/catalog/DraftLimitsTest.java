@@ -121,18 +121,18 @@ class DraftLimitsTest extends CatalogApiTestBase {
                     "UPDATE content.media_asset SET size_bytes = ? WHERE size_bytes < 100",
                     194L << 20);
         }
-        var before = stored();
         // 100 + 10 * 194 = 2040 MB, so 8 MB are left.
         var test = draft(withMedia(listening()));
         jdbc.update(
                 "UPDATE content.media_asset SET size_bytes = ? WHERE size_bytes < 100",
                 (8L << 20) - 4);
 
+        var before = stored();
         var tooMuch = listening();
         attach(
                 tooMuch.at("/sections/0"),
-                "IMAGE",
-                upload("reviewer", "IMAGE", "image/png", "12345"));
+                "AUDIO",
+                upload("reviewer", "AUDIO", "audio/mpeg", "12345"));
         media(tooMuch.at("/sections/0"))
                 .addObject()
                 .put("kind", "AUDIO")
@@ -140,13 +140,13 @@ class DraftLimitsTest extends CatalogApiTestBase {
         var refused = put(test.path("id").asString(), tooMuch);
         assertThat(refused.status()).isEqualTo(422);
         assertThat(refused.error()).isEqualTo("DRAFTS_TOO_LARGE");
-        assertThat(stored()).hasSize(before.size() + 1);
+        assertThat(stored()).isEqualTo(before);
 
         media(tooMuch.at("/sections/0")).remove(0);
         attach(
                 tooMuch.at("/sections/0"),
-                "IMAGE",
-                upload("reviewer", "IMAGE", "image/png", "1234"));
+                "AUDIO",
+                upload("reviewer", "AUDIO", "audio/mpeg", "1234"));
         assertThat(put(test.path("id").asString(), tooMuch).status())
                 .as("exactly 2 GB")
                 .isEqualTo(200);

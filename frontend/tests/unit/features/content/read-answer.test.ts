@@ -68,8 +68,13 @@ it('names the wrong field, and accepts missing answers', () => {
         path: 'examCode',
         reason: 'missing',
     });
-    const [question] = test().sections![0].groups![0].questions!;
-    expect(question.answers).toBeUndefined();
+    const keyless = test();
+    keyless.sections![0].groups![0].questions![0].answers = [];
+    const result = readAnswer(JSON.stringify(keyless));
+    expect(
+        'test' in result &&
+            result.test.sections![0].groups![0].questions![0].answers,
+    ).toEqual([]);
 });
 
 const all = (['VSTEP', 'IELTS'] as const).flatMap((examCode) =>
@@ -95,6 +100,6 @@ it.each(all)('the prompt for %s %s explains itself', (examCode, partCode) => {
 it('starts with the number the part has in a whole test', () => {
     const start = (kind: 'SKILL' | 'PART') =>
         aiPrompt({ examCode: 'VSTEP', kind, partCode: 'READING_PASSAGE_2' });
-    expect(start('SKILL')).toContain('10 questions, starting with number 11');
+    expect(start('SKILL')).toContain('10 questions, starting with number 11.');
     expect(start('PART')).toContain('10 questions, starting with number 1.');
 });
