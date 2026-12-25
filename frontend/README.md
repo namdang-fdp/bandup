@@ -225,6 +225,16 @@ sidebar, so those four live outside `(menu)`.
   without them is left out, and a deck without any such card has `choice` and `test` closed.
 - `utils/text.ts` cleans text the way Spring does (`VocabItemRequest`). Change both together.
 
+## Study habit
+
+`features/engagement/` has `/account/habit`: today and the streak, the goal of each day and the mail
+reminder ([design](../docs/superpowers/specs/2026-12-25-band-27-habit-design.md)).
+
+- `components/today-card.tsx` reads its own data, so any page can show it.
+- Spring works out the streak, the day and the week. The browser never counts days itself.
+- `/reminders/off#<token>` is the link in the mail and works without a session. The page sends the
+  token by itself; loading the link alone, as mail scanners do, changes nothing.
+
 ## Calling the API
 
 - `src/lib/api/schema.d.ts` is generated. After `backend/openapi.json` changes, run

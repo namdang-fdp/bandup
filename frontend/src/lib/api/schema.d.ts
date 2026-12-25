@@ -119,7 +119,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_6"];
+        get: operations["read_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -327,7 +327,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_5"];
+        get: operations["read_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -551,7 +551,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_4"];
+        get: operations["read_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -640,7 +640,7 @@ export interface paths {
          * Rename my deck
          * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["update_1"];
+        put: operations["update_2"];
         post?: never;
         /**
          * Delete my deck
@@ -770,6 +770,46 @@ export interface paths {
          * @description Compares word by word, ignoring case and punctuation, and keeps the last try. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read own study habit
+         * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
+         */
+        get: operations["read_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/habit/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change own goal and reminders
+         * @description The goal counts from today; earlier days keep theirs. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["update_1"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1016,6 +1056,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reminders/unsubscribe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn reminders off from a mail
+         * @description No session, Origin or CSRF token: mail programs call it too. The token from the mail can do nothing else. The answer is the same for an unknown token.
+         */
+        post: operations["unsubscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tests": {
         parameters: {
             query?: never;
@@ -1154,6 +1214,12 @@ export interface components {
         };
         ApiResponseGradingResponse: {
             data?: components["schemas"]["GradingResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseHabitResponse: {
+            data?: components["schemas"]["HabitResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1600,6 +1666,44 @@ export interface components {
             endsAt?: string | null;
             /** @example PRO_LIFETIME */
             planCode: string;
+        };
+        HabitDay: {
+            /** Format: date */
+            date: string;
+            /**
+             * @description RESTED was missed but kept the streak. AHEAD also stands for today until something is studied
+             * @enum {string}
+             */
+            status: "LEARNED" | "RESTED" | "MISSED" | "AHEAD";
+        };
+        HabitResponse: {
+            goalMet: boolean;
+            /**
+             * Format: int32
+             * @description Null until the learner chose a goal
+             */
+            goalMinutes: number | null;
+            /** Format: int32 */
+            longestStreak: number;
+            /** Format: int32 */
+            minutesToday: number;
+            reminderEnabled: boolean;
+            /**
+             * @description Null until the learner chose a goal
+             * @example 20:00
+             */
+            reminderTime: string | null;
+            /**
+             * Format: int32
+             * @description Days studied in a row; one missed day a week does no harm
+             */
+            streak: number;
+            /** @description IANA zone id the days are counted in */
+            timezone: string;
+            /** Format: date */
+            today: string;
+            /** @description This week, Monday first */
+            week: components["schemas"]["HabitDay"][];
         };
         ImportTestResponse: {
             /** @description False when you imported the same content before */
@@ -2149,6 +2253,20 @@ export interface components {
             description?: string;
             title: string;
         };
+        UpdateHabitRequest: {
+            /**
+             * Format: int32
+             * @description 10, 20 or 40
+             * @example 20
+             */
+            goalMinutes: number;
+            reminderEnabled: boolean;
+            /**
+             * @description On the learner's clock, every half hour from 05:00 to 23:00
+             * @example 20:00
+             */
+            reminderTime: string;
+        };
         UpdateProfileRequest: {
             displayName: string;
             /** Format: date */
@@ -2577,7 +2695,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3449,7 +3567,7 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    read_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -4184,7 +4302,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4485,7 +4603,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5101,6 +5219,104 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
+                };
+            };
+        };
+    };
+    read_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current habit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHabitRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved habit */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+            /** @description A goal or a time that is not offered */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseHabitResponse"];
                 };
             };
         };
@@ -6183,6 +6399,37 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+        };
+    };
+    unsubscribe: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Off, if the token belongs to anyone */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Too many requests from one address */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
