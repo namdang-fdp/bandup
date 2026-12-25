@@ -1640,6 +1640,22 @@
                             "To show you results and progress"
                         ],
                         [
+                            "Writing and sentences you ask AI to grade or comment on, with the scores, comments and corrections it returns",
+                            "So you can read them again and see what to fix"
+                        ],
+                        [
+                            "When you practise shadowing: the score and the mispronounced sounds of each sentence. We do not keep the recording of your voice",
+                            "To show you which sounds to practise"
+                        ],
+                        [
+                            "Each use of AI: which feature, when and what it cost",
+                            "To count your uses and control costs"
+                        ],
+                        [
+                            "If you claim the free AI uses: a hash of your linked Google account",
+                            "Each Google account can claim once, so the hash stays when you unlink Google"
+                        ],
+                        [
                             "Vocabulary decks and review history: what you typed, right or wrong, when",
                             "To show you which words you know and which you keep forgetting"
                         ],
@@ -1737,7 +1753,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare"
+                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation"
                         ],
                         [
                             "Resend",
@@ -1748,13 +1764,18 @@
                             "Rents us the server in Vietnam where BandUp keeps its data"
                         ],
                         [
+                            "Microsoft Azure",
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. We do not send your name, email or account number with them"
+                        ],
+                        [
                             "Google, Facebook, GitHub",
                             "Only when you choose to sign in with them"
                         ]
                     ]
                 },
                 "after": [
-                    "BandUp's server is in Vietnam. Cloudflare, Resend, Google, Facebook and GitHub have servers outside Vietnam. We do not sell your data or share it for advertising."
+                    "BandUp's server is in Vietnam. Cloudflare, Microsoft, Resend, Google, Facebook and GitHub have servers outside Vietnam. We do not sell your data or share it for advertising.",
+                    "Leave private details, such as a real phone number or address, out of writing you ask AI to grade."
                 ]
             },
             {
@@ -1762,6 +1783,7 @@
                 "list": [
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Security log: 90 days.",
+                    "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
                     "Audio and images are not backed up yet. Keep your originals."

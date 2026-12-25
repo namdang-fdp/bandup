@@ -1631,6 +1631,22 @@
                             "Cho bạn xem kết quả và tiến bộ"
                         ],
                         [
+                            "Bài viết và câu bạn nhờ AI chấm hay góp ý, cùng điểm, nhận xét và chỗ sửa AI trả về",
+                            "Cho bạn xem lại và biết cần sửa gì"
+                        ],
+                        [
+                            "Khi bạn luyện nói theo: điểm và chỗ phát âm sai của từng câu. Không lưu bản ghi giọng bạn",
+                            "Cho bạn biết âm nào cần luyện"
+                        ],
+                        [
+                            "Mỗi lần dùng AI: tính năng nào, lúc nào, tốn bao nhiêu",
+                            "Đếm lượt và kiểm soát chi phí"
+                        ],
+                        [
+                            "Nếu bạn nhận lượt AI miễn phí: mã băm của tài khoản Google đã liên kết",
+                            "Mỗi tài khoản Google chỉ nhận một lần, nên mã này còn được giữ khi bạn gỡ liên kết Google"
+                        ],
+                        [
                             "Bộ thẻ từ vựng và lịch sử ôn: câu bạn gõ, đúng hay sai, thời gian",
                             "Cho bạn thấy từ nào đã thuộc, từ nào hay quên"
                         ],
@@ -1728,7 +1744,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch"
                         ],
                         [
                             "Resend",
@@ -1739,13 +1755,18 @@
                             "Cho thuê máy chủ đặt tại Việt Nam, nơi BandUp lưu dữ liệu"
                         ],
                         [
+                            "Microsoft Azure",
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                        ],
+                        [
                             "Google, Facebook, GitHub",
                             "Chỉ khi bạn chọn đăng nhập bằng họ"
                         ]
                     ]
                 },
                 "after": [
-                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Resend, Google, Facebook và GitHub có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo."
+                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Microsoft, Resend, Google, Facebook và GitHub có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo.",
+                    "Đừng ghi thông tin riêng, như số điện thoại hay địa chỉ thật, vào bài bạn nhờ AI chấm."
                 ]
             },
             {
@@ -1753,6 +1774,7 @@
                 "list": [
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Nhật ký bảo mật: 90 ngày.",
+                    "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
                     "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
                     "File âm thanh và ảnh chưa được sao lưu. Bạn nên giữ bản gốc."
