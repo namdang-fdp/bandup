@@ -73,8 +73,8 @@ function Shelf({ data }: { data: Achievements }) {
                             />
                         ))}
                     </span>
-                    <span className="text-brand-text shrink-0 text-sm font-bold">
-                        {t('badges.title')}{' '}
+                    <span className="text-brand-text shrink-0 font-bold">
+                        <span className="sr-only">{t('badges.title')} </span>
                         <span className="tabular-nums">
                             {t('badges.count', {
                                 earned: earned.length,

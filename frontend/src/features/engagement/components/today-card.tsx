@@ -38,14 +38,14 @@ function Today({ habit }: { habit: Habit }) {
         ({ date, status }) => date === habit.today && status === 'LEARNED',
     );
     return (
-        <div className="grid flex-1 content-between gap-6">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-4">
+        <div className="@container grid flex-1 content-between gap-6">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-4 @[17rem]:gap-x-4">
                 <Ring share={goalMinutes ? minutesToday / goalMinutes : 0}>
                     <Sticker
                         name="flame"
                         // It burns once there is something learned today.
                         className={cn(
-                            'size-14 origin-bottom',
+                            'size-12 origin-bottom @[17rem]:size-14',
                             learnedToday
                                 ? 'motion-safe:animate-flame'
                                 : 'opacity-50 grayscale',
@@ -55,7 +55,7 @@ function Today({ habit }: { habit: Habit }) {
                 <div className="grid gap-2">
                     {longestStreak > 0 && (
                         <p>
-                            <span className="font-heading block text-2xl leading-tight font-extrabold tabular-nums">
+                            <span className="font-heading block text-xl leading-tight font-extrabold tabular-nums @[17rem]:text-2xl">
                                 {t('streak', { days: streak })}{' '}
                             </span>
                             <span className="text-muted-foreground text-sm font-semibold">
@@ -124,7 +124,7 @@ function Day({
 }) {
     const t = useTranslations('engagement.today');
     const locale = useLocale();
-    const name = (weekday: 'short' | 'long') =>
+    const name = (weekday: 'narrow' | 'long') =>
         new Date(day.date).toLocaleDateString(locale, {
             weekday,
             timeZone: 'UTC',
@@ -147,12 +147,12 @@ function Day({
                     today ? 'text-brand-text' : 'text-muted-foreground',
                 )}
             >
-                {name('short')}
+                {name('narrow')}
             </span>
             <span
                 aria-hidden
                 className={cn(
-                    'relative grid size-9 place-items-center rounded-full border-2 border-transparent',
+                    'relative grid size-8 place-items-center rounded-full border-2 border-transparent @[17rem]:size-9',
                     day.status === 'LEARNED' &&
                         'bg-primary text-primary-foreground',
                     day.status === 'RESTED' && 'bg-brand-soft text-brand-text',
@@ -173,7 +173,7 @@ function Day({
 /** The minutes of today around the flame of the streak. The words next to it say the same. */
 function Ring({ share, children }: { share: number; children: ReactNode }) {
     return (
-        <div className="relative grid size-28 shrink-0 place-items-center">
+        <div className="relative grid size-24 shrink-0 place-items-center @[17rem]:size-28">
             <svg
                 aria-hidden
                 viewBox="0 0 36 36"
