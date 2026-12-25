@@ -218,7 +218,9 @@ it('sends the last answers before it submits, once', async () => {
     expect(order).toEqual(['save', 'submit']);
     await act(async () => done());
     await settle();
-    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+    expect(router.replace).toHaveBeenCalledWith(
+        '/attempts/a-1/result?confirm=1',
+    );
     expect(localStorage.length).toBe(0);
 });
 
@@ -367,7 +369,9 @@ it('locks the paper, sends the rest and submits once when time is up', async () 
     await act(async () => done());
     await wait(5000);
     expect(order).toEqual(['save', 'submit']);
-    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+    expect(router.replace).toHaveBeenCalledWith(
+        '/attempts/a-1/result?confirm=1',
+    );
     expect(toast.success).toHaveBeenCalledWith(
         messages.practice.toast.timeUp.title,
         messages.practice.toast.timeUp.text,
@@ -438,7 +442,9 @@ it('says what did not arrive in time, and submits the rest when told to', async 
     expect(submit).toHaveBeenCalledTimes(1);
     expect(save).not.toHaveBeenCalled();
     expect(toast.success).not.toHaveBeenCalled();
-    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+    expect(router.replace).toHaveBeenCalledWith(
+        '/attempts/a-1/result?confirm=1',
+    );
 });
 
 it('does not call an answer lost when only its flag did not arrive', async () => {
@@ -451,7 +457,9 @@ it('does not call an answer lost when only its flag did not arrive', async () =>
     expect(submit).not.toHaveBeenCalled();
     await wait(31_000);
     expect(submit).toHaveBeenCalledTimes(1);
-    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+    expect(router.replace).toHaveBeenCalledWith(
+        '/attempts/a-1/result?confirm=1',
+    );
 });
 
 it('believes the server when that says time is up', async () => {
@@ -492,5 +500,176 @@ it('keeps the button when submitting at the end fails', async () => {
             (b) => b.textContent === t.submit,
         )!,
     );
-    expect(router.replace).toHaveBeenCalledWith('/attempts/a-1/result');
+    expect(router.replace).toHaveBeenCalledWith(
+        '/attempts/a-1/result?confirm=1',
+    );
+});
+
+/** Every event that was sent, in order. */
+const told = () =>
+    vi.mocked(api.reportActivity).mock.calls.flatMap(([, events]) => events);
+const types = () => told().map(({ type }) => type);
+
+it('tells what the learner did, in order and without gaps', async () => {
+    await open();
+    await click(radio('l-1', 0));
+    await click(radio('l-1', 1));
+    await click('Đánh dấu câu 2');
+    await click(number('Câu 2'));
+    await click('Đọc · Bài đọc 1');
+    expect(api.reportActivity).not.toHaveBeenCalled();
+    await wait(15_000);
+    expect(types()).toEqual([
+        'ATTEMPT_OPEN',
+        'PART_OPEN',
+        'ANSWER_CHANGE',
+        'ANSWER_CHANGE',
+        'QUESTION_FLAG',
+        'QUESTION_VIEW',
+        'PART_OPEN',
+    ]);
+    expect(told().map(({ seq }) => seq)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(told()[3]).toMatchObject({
+        sectionId: 's-LISTENING_PART_1',
+        questionId: 'l-1',
+        payload: {
+            from: { choices: ['A'], text: '' },
+            to: { choices: ['B'], text: '' },
+        },
+    });
+    expect(told()[5].payload).toEqual({ via: 'BAR' });
+});
+
+it('tells a typed answer once, when typing rests or the field is left', async () => {
+    const typed = paper({
+        sections: [
+            section('READING_PASSAGE_1', [
+                group('SENTENCE_COMPLETION', [
+                    question(1, { id: 'r-1', options: [] }),
+                    question(2, { id: 'r-2', options: [] }),
+                ]),
+            ]),
+        ],
+    });
+    vi.mocked(api.getPaper).mockResolvedValue(typed);
+    save.mockImplementation(async (_, sent) => {
+        const now = attempt();
+        now.sections[0].answers = sent.map((one) =>
+            saved(one.questionId, { text: one.text }),
+        );
+        return now;
+    });
+    await open(reading);
+    const [one, two] =
+        document.querySelectorAll<HTMLInputElement>('[id^="q-r"] input');
+    await act(async () => one.focus());
+    await write(one, 'sta');
+    await write(one, 'station');
+    await wait(2100);
+    await write(one, 'stations');
+    await act(async () => two.focus());
+    await wait(15_000);
+    expect(
+        told()
+            .filter(({ type }) => type === 'ANSWER_CHANGE')
+            .map(({ payload }) => [payload.from.text, payload.to.text]),
+    ).toEqual([
+        ['', 'station'],
+        ['station', 'stations'],
+    ]);
+    // Told before the next question is, or the time would go to that one.
+    expect(types().slice(-2)).toEqual(['ANSWER_CHANGE', 'QUESTION_VIEW']);
+});
+
+it('keeps drafts ten seconds apart, and the last one when leaving', async () => {
+    await open('/attempts/a-1?part=WRITING_TASK_1');
+    const field = () => document.querySelector('textarea')!;
+    await write(field(), 'Dear');
+    await wait(4000);
+    await write(field(), 'Dear Lan');
+    await wait(6000);
+    await write(field(), 'Dear Lan,');
+    await wait(5500);
+    await write(field(), 'Dear Lan, hi');
+    await screen.render(null);
+    const texts = told().filter(({ type }) => type === 'WRITING_DRAFT');
+    expect(texts.map(({ payload }) => payload.text)).toEqual([
+        'Dear Lan',
+        'Dear Lan, hi',
+    ]);
+    expect(types()).not.toContain('ANSWER_CHANGE');
+    expect(
+        told()
+            .filter(({ type }) => type === 'WRITING_PAUSE')
+            .map(({ payload }) => Math.round(payload.ms / 1000)),
+    ).toEqual([6, 6]);
+});
+
+it('hears the recording, but not what the player does by itself', async () => {
+    await open();
+    const audio = document.querySelector('audio')!;
+    Object.defineProperty(audio, 'readyState', { value: 1 });
+    const fire = (type: string) =>
+        act(async () => void audio.dispatchEvent(new Event(type)));
+    // The player goes to its place once a link has loaded.
+    await fire('seeking');
+    await fire('ratechange');
+    await fire('play');
+    audio.currentTime = 30;
+    await fire('timeupdate');
+    for (const to of [25, 18, 12]) {
+        audio.currentTime = to;
+        await fire('seeking');
+    }
+    await wait(600);
+    await fire('pause');
+    await wait(15_000);
+    expect(
+        told()
+            .filter(({ type }) => type.startsWith('AUDIO_'))
+            .map(({ type, payload }) => [type, payload]),
+    ).toEqual([
+        ['AUDIO_PLAY', { mediaId: 'm-1', at: 0 }],
+        ['AUDIO_SEEK', { mediaId: 'm-1', at: 30, seekTo: 12 }],
+        ['AUDIO_PAUSE', { mediaId: 'm-1', at: 12 }],
+    ]);
+});
+
+it.each([
+    ['nothing about it can be sent', new ApiError(null, 'NETWORK_ERROR')],
+    ['the server refuses it', new ApiError(400, 'INVALID_REQUEST')],
+])('takes the test all the same when %s', async (_, error) => {
+    vi.mocked(api.reportActivity).mockRejectedValue(error);
+    await open();
+    await click(radio('l-1', 0));
+    await wait(40_000);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('[role=alert]')).toBeNull();
+    await click(t.submit);
+    await click(
+        [...dialog()!.querySelectorAll('button')].find((one) =>
+            one.textContent!.includes(t.submit),
+        )!,
+    );
+    expect(router.replace).toHaveBeenCalledWith(
+        '/attempts/a-1/result?confirm=1',
+    );
+});
+
+it('gives the room of the activity to an answer when the browser is full', async () => {
+    await open();
+    localStorage.setItem('bandup.activity.u-1.a-0.s-0', '[]');
+    const set = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+        this: Storage,
+        key,
+        value,
+    ) {
+        if (Object.keys(this).some((one) => one.startsWith('bandup.activity.')))
+            throw new DOMException('full', 'QuotaExceededError');
+        set.call(this, key, value);
+    });
+    await click(radio('l-1', 0));
+    expect(localStorage.getItem('bandup.answer.u-1.a-1.l-1')).toContain('"A"');
+    expect(localStorage.getItem('bandup.activity.u-1.a-0.s-0')).toBeNull();
 });

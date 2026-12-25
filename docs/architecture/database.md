@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 67 bảng
+## Tổng quan: 9 module, 68 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -28,12 +28,12 @@
 | content | 15 | test, section, question_group, question, media_asset, test_review, question_flag, import_job, import_file, generation_job, topic, topic_prompt, topic_idea, topic_expression, sentence_frame |
 | practice | 8 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, dictation_sentence |
 | vocabulary | 7 | deck, vocab_item, review_state, review_log, vocab_import, idea_exercise, missing_term |
-| analytics | 5 | attempt_event, question_signal, user_baseline, skill_progress, question_stat |
+| analytics | 6 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat |
 | engagement | 5 | goal_setting, activity, daily_activity, reminder, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 6 | post, tag, post_tag, post_reaction, comment, friendship |
 
-Không tính trong 67 bảng:
+Không tính trong 68 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -66,7 +66,9 @@ Không tính trong 67 bảng:
 - V5 của identity (BAND-92) thêm năm cột của trang công khai vào `app_user`: `handle`, `handle_changed_at`, `bio`, `cover_key`, `visible`. Mặc định ẩn. `CHECK` không cho `visible` khi chưa có `handle`. Hai người giành một `handle` thì `UNIQUE` quyết định.
 - V2 của vocabulary (BAND-25) thêm index `deck.owner_id`. FK `vocab_item → deck`, `review_state → vocab_item`, `review_log → review_state` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`: xoá bộ hoặc xoá thẻ là xoá luôn lịch sử ôn. `review_log` thêm `activity` (cách trả lời) và `confused_item_id` (thẻ bị chọn nhầm, `ON DELETE SET NULL`). Trò chơi mới thêm giá trị vào `CHECK` của `activity`.
 - V3 của vocabulary (BAND-64) thêm `review_log.answer_id`, `UNIQUE (review_state_id, answer_id)`: trình duyệt đặt mã cho từng câu trả lời, nên gửi lại khi mất phản hồi không tính hai lần. Cột cho phép trống vì dòng cũ không có mã, API thì bắt buộc.
-- Mỗi thẻ có sẵn hai dòng `review_state` ở `NEW` từ lúc được thêm, một dòng mỗi chiều (BAND-25). Chưa có lịch ôn: `due_at` là giờ thêm thẻ hoặc giờ ôn gần nhất, `stability` và `difficulty` trống. E1 tính lịch từ `review_log`, đọc theo `id` vì đó là thứ tự đã tính. `reviewed_at` là giờ người học trả lời, không phải giờ server nhận. `review_log.is_correct` để trống, `rating` đã cho biết đúng hay sai.
+- Mỗi thẻ có sẵn hai dòng `review_state` ở `NEW` từ lúc được thêm, một dòng mỗi chiều (BAND-25). Trước câu trả lời đầu tiên, `due_at` là giờ thêm thẻ, `stability` và `difficulty` trống. `reviewed_at` là giờ người học trả lời, không phải giờ server nhận. `review_log.is_correct` để trống, `rating` đã cho biết đúng hay sai.
+- V4 của vocabulary (BAND-65) thêm `review_state.schedule_version` và cho `review_log` giữ mức nhớ dự đoán cùng lịch đã tính ở mỗi câu trả lời. Phiên bản khác với code thì lịch được tính lại từ `review_log`, đọc theo `id` vì đó là thứ tự đã tính. Dòng `review_log` cũ để trống các cột này.
+- V2 của analytics (BAND-26) thêm bảng `attempt_analysis`, một dòng mỗi bài làm: khoá dòng này thì mọi lần tính của bài chạy lần lượt. `attempt_event` thêm `schema_version`, `session_id`, `seq`, `elapsed_ms`, đổi `attempt_section_id` thành `section_id` và thay danh sách loại sự kiện; `id` do trình duyệt đặt nên gửi lại không tính hai lần. `question_signal` thêm `part_code`, `reasons`; `inferred_confidence` được phép trống khi thiếu dữ liệu. `question_type` ở đây là dạng trả lời (`ONE`, `MANY`, `TEXT`, `OPEN`), thứ duy nhất `ContentApi` cho biết.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
 - Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.

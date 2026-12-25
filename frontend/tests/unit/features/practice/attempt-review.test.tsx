@@ -230,3 +230,24 @@ it('goes back to an attempt that is still open', async () => {
     await open();
     expect(router.replace).toHaveBeenCalledWith('/attempts/a-1');
 });
+
+it('shows only what the learner was sure of and got wrong', async () => {
+    const sure = new Set(['r-1']);
+    history.replaceState(null, '', '/attempts/a-1/review?show=sure');
+    await screen.render(<AttemptReview id="a-1" sureWrong={sure} />, {
+        profile: { explanationLocale: 'vi' },
+    });
+    expect(shown()).toEqual(['r-1']);
+    expect(button('Chắc mà sai · 1')!.ariaChecked).toBe('true');
+    await click('Nghe · Phần 1');
+    expect(text()).toContain(t.nothingSure);
+    await click('Tất cả');
+    expect(shown()).toEqual(['l-1', 'l-2']);
+    expect(location.search).not.toContain('show');
+});
+
+it('shows everything when there is nothing of that kind', async () => {
+    await open('?show=sure');
+    expect(shown()).toEqual(['l-1', 'l-2']);
+    expect(button('Chắc mà sai')).toBeUndefined();
+});

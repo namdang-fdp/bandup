@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import tools.jackson.databind.JsonNode;
 
+import java.time.Duration;
 import java.util.List;
 
 class AttemptHistoryTest extends PracticeApiTestBase {
@@ -76,13 +77,14 @@ class AttemptHistoryTest extends PracticeApiTestBase {
 
     private long statements() {
         // Those of modules that hear of a submitted attempt would be counted too.
-        await().until(() ->
-                jdbc.queryForObject(
-                                "SELECT count(*) FROM platform.event_publication"
-                                        + " WHERE status IN ('PUBLISHED', 'PROCESSING')"
-                                        + " AND event_type LIKE '%AttemptSubmittedEvent'",
-                                Integer.class)
-                        == 0);
+        await().atMost(Duration.ofSeconds(20))
+                .until(() ->
+                        jdbc.queryForObject(
+                                        "SELECT count(*) FROM platform.event_publication"
+                                                + " WHERE status IN ('PUBLISHED', 'PROCESSING')"
+                                                + " AND event_type LIKE '%AttemptSubmittedEvent'",
+                                        Integer.class)
+                                == 0);
         var statistics = factory.unwrap(SessionFactory.class).getStatistics();
         statistics.setStatisticsEnabled(true);
         try {

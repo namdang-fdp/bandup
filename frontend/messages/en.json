@@ -226,7 +226,9 @@
         "NO_TWO_FACTOR": "This person has not turned on two-step verification.",
         "DRAFT_NOT_SAVED": "Your last changes were not saved. Open the test again to check it.",
         "HANDLE_TAKEN": "This address cannot be used. Try another one.",
-        "HANDLE_LOCKED": "You changed your address less than 30 days ago, so it cannot change yet."
+        "HANDLE_LOCKED": "You changed your address less than 30 days ago, so it cannot change yet.",
+        "TOO_MANY_EVENTS": "This attempt already holds as much activity as it can. Your answers are not affected.",
+        "ANALYSIS_NOT_READY": "This attempt is still being looked at. Try again in a few seconds."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -1209,7 +1211,9 @@
             "filter": "Filter questions",
             "all": "All",
             "missed": "Missed · {count}",
+            "sure": "Sure but wrong · {count}",
             "nothing": "You missed nothing in this part.",
+            "nothingSure": "No question in this part was sure but wrong.",
             "showAll": "Show the whole part",
             "skipped": "You left this one blank.",
             "chosenWrong": "Your answer",
@@ -1747,6 +1751,81 @@
             "missed": "{count, plural, one {# word} other {# words}} still shaky",
             "next": "Review {count} more",
             "other": "{direction}: {count, plural, one {# word} other {# words}}"
+        }
+    },
+    "analytics": {
+        "confirm": {
+            "title": "One small step before your score",
+            "waiting": "Opening your result…",
+            "question": "Were you unsure of {count, plural, one {# question} other {# questions}}?",
+            "text": "BandUp guessed this from how you took the test. Untick the ones you were actually sure of, then confirm.",
+            "list": "Questions we think you were unsure of",
+            "confirm": "Confirm {count, plural, one {# question} other {# questions}}",
+            "saving": "Saving",
+            "skip": "Skip, show my score",
+            "none": "I was sure of all of them"
+        },
+        "reason": {
+            "changed": "Changed the answer {count, plural, one {# time} other {# times}}",
+            "returned": "Came back {count, plural, one {# time} other {# times}}",
+            "flagged": "Still flagged when you submitted",
+            "slow": "Took {times} times your usual pace"
+        },
+        "feelings": {
+            "title": "How sure you were",
+            "sure": "{percent}% sure",
+            "missing": "Not enough data for this attempt.",
+            "sureWrong": "{count} sure but wrong",
+            "sureWrongText": "You chose without hesitating, and it was not right. These are the ones most worth reviewing.",
+            "noSureWrongText": "Everything you were sure of was right.",
+            "look": "Review {count, plural, one {# question} other {# questions}}",
+            "sureRight": "sure and right",
+            "unsureRight": "unsure but right",
+            "unsureWrong": "unsure and wrong",
+            "note": "Based on how you took the test and what you confirmed. Blank answers are not counted."
+        },
+        "goal": {
+            "title": "Goal: {goal}",
+            "noScore": "No score yet",
+            "needTests": "{moreTests, plural, one {# more whole-skill test} other {# more whole-skill tests}} at {score} or above",
+            "needSure": "Your last 3 tests reached {score}, but you were only {sure}% sure; you need 80%",
+            "sureUnknown": "Your last 3 tests reached {score}, but there is not enough data to tell how sure you were",
+            "ready": "Reached: your last 3 tests were all {score} or above",
+            "readySure": "Reached: your last 3 tests were all {score} or above, {sure}% sure",
+            "noExam": "This says nothing about the whole exam, because there is no Speaking score. Only tests you took for the first time count.",
+            "noneTitle": "You have no goal yet",
+            "noneText": "With a goal, this page shows what each skill still needs.",
+            "set": "Set a goal"
+        },
+        "progress": {
+            "title": "Progress",
+            "exam": "Exam",
+            "span": "Period",
+            "month": "4 weeks",
+            "all": "All time",
+            "estimate": "/{max} estimate · {date}",
+            "goalLine": "goal {score}",
+            "date": "Date",
+            "score": "Estimated score",
+            "sureShare": "Sure answers",
+            "unknown": "unknown",
+            "table": "{skill} scores, test by test",
+            "noScore": "Take every {skill} part of a test in one attempt to get an estimated score.",
+            "noWriting": "No Writing test has both of its tasks graded yet.",
+            "noneLately": "No whole {skill} test in the last 4 weeks.",
+            "sure": "Sure answers",
+            "sureMissing": "Not enough data",
+            "weakest": "Weakest",
+            "practise": "Practise {skill}",
+            "emptyTitle": "Nothing to compare yet",
+            "emptyText": "Submit your first test, and your score for each skill and what to practise next will show here.",
+            "emptyStart": "Choose a test"
+        },
+        "weak": {
+            "found": "{part}, {right}/{total} correct",
+            "none": "No part is below 80%",
+            "moreQuestions": "{count, plural, one {# more question} other {# more questions}} in {part} needed to tell",
+            "moreAttempts": "{count, plural, one {# more test} other {# more tests}} with {part} needed to tell"
         }
     }
 }

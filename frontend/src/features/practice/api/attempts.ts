@@ -91,3 +91,13 @@ export const getResult = (id: string) =>
 
 export const abandonAttempt = (id: string) =>
     apiClient.post(`${at(id)}/abandon`);
+
+export type ActivityEvent = Schemas['AttemptEventRequest'];
+
+/** What the learner did, at most 100 at a time. An id that is sent again counts once. */
+export const reportActivity = (attemptId: string, events: ActivityEvent[]) =>
+    apiClient.post(
+        '/analytics/events',
+        { attemptId, events },
+        { timeout: 30_000 },
+    );

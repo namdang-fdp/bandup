@@ -8,8 +8,17 @@
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
   }, {
+    "description" : "What learners chose to show each other",
+    "name" : "Learners"
+  }, {
+    "description" : "How learners work and progress. They see their own only.",
+    "name" : "Analytics"
+  }, {
     "description" : "Write down the listening audio of a published test. Never part of a score.",
     "name" : "Dictation"
+  }, {
+    "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
+    "name" : "Word reviews"
   }, {
     "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
     "name" : "Test review"
@@ -526,7 +535,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_7",
+        "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1151,6 +1160,75 @@
         "tags" : [ "Admin users" ]
       }
     },
+    "/api/v1/admin/users/{userId}/public-page" : {
+      "delete" : {
+        "description" : "Hides it, deletes the picture, the cover, the introduction and the handle, and resets the name. The learner may start again; lock the account to stop that. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "clearPublicPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Taken down, also when there was nothing"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown or deleted user"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take down a public page",
+        "tags" : [ "Admin users" ]
+      }
+    },
     "/api/v1/admin/users/{userId}/roles/{role}" : {
       "delete" : {
         "description" : "Applies to the user's next request. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.",
@@ -1432,6 +1510,323 @@
         "tags" : [ "Admin users" ]
       }
     },
+    "/api/v1/analytics/attempts/{attemptId}" : {
+      "get" : {
+        "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
+        "operationId" : "read_8",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "The guesses, or PENDING"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read how sure I was",
+        "tags" : [ "Analytics" ]
+      }
+    },
+    "/api/v1/analytics/attempts/{attemptId}/confirmation" : {
+      "put" : {
+        "description" : "Send every answer that was shown. Others keep their guess. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "confirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmConfidenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "The guesses with my word on top"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or a question of another attempt"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "ANALYSIS_NOT_READY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Correct the guesses",
+        "tags" : [ "Analytics" ]
+      }
+    },
+    "/api/v1/analytics/events" : {
+      "post" : {
+        "description" : "Saves all of them or none; an id that is known already is skipped. Works after submitting too. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "record",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordEventsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Stored; there is no data"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid body, a question of another attempt, or too much text at once"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "TOO_MANY_EVENTS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Reported too often"
+          }
+        },
+        "summary" : "Report what happened in my attempt",
+        "tags" : [ "Analytics" ]
+      }
+    },
+    "/api/v1/analytics/progress" : {
+      "get" : {
+        "description" : "Scores, weak part and readiness of each skill for one exam.",
+        "operationId" : "progress",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "exam",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          }
+        }, {
+          "description" : "Goal from the profile: B1, B2 or C1 for VSTEP, a band for IELTS. Without it there is no readiness",
+          "in" : "query",
+          "name" : "target",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "My progress"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or a target it does not have"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my progress",
+        "tags" : [ "Analytics" ]
+      }
+    },
     "/api/v1/attempts" : {
       "get" : {
         "description" : "Newest first, open ones included. meta holds page, size, total.",
@@ -1625,7 +2020,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2498,7 +2893,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -3654,7 +4049,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -3759,6 +4154,64 @@
         },
         "summary" : "Change own goal and reminders",
         "tags" : [ "Habit" ]
+      }
+    },
+    "/api/v1/learners/{handle}" : {
+      "get" : {
+        "description" : "A hidden page answers exactly like a handle nobody has, also to its owner.",
+        "operationId" : "read_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "handle",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "Public page"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "Hidden, locked, deleted or never existed"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read a public page",
+        "tags" : [ "Learners" ]
       }
     },
     "/api/v1/my/tests" : {
@@ -4831,7 +5284,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/SaveAvatarRequest"
+                "$ref" : "#/components/schemas/SavePictureRequest"
               }
             }
           },
@@ -4922,7 +5375,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4932,7 +5385,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4942,7 +5395,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4952,7 +5405,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4962,7 +5415,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4970,6 +5423,284 @@
           }
         },
         "summary" : "Prepare a picture upload",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/cover" : {
+      "delete" : {
+        "description" : "Also succeeds without one. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteCover",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Remove own cover",
+        "tags" : [ "Profile" ]
+      },
+      "put" : {
+        "description" : "Replaces the one before. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveCover",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SavePictureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Not a JPEG of at most 1 MB"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token, or the upload of someone else"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Nothing was uploaded under this key"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Set own cover",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/cover/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one JPEG of at most 1 MB straight to storage. At most 10 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createCoverUpload",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare a cover upload",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/public-page" : {
+      "put" : {
+        "description" : "Does not show the page to anybody. The first change of a handle is free, later ones wait 30 days. At most 10 tries a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "updatePublicPage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePublicPageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "HANDLE_TAKEN, also for reserved names, or HANDLE_LOCKED with details.changeableAt"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Set the address and the introduction of own public page",
         "tags" : [ "Profile" ]
       }
     },
@@ -5043,6 +5774,76 @@
         "tags" : [ "Profile" ]
       }
     },
+    "/api/v1/profile/visibility" : {
+      "put" : {
+        "description" : "Applies at once. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "updateVisibility",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateVisibilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, or INVALID_PROFILE with details.field handle when none was picked yet"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Show or hide own public page",
+        "tags" : [ "Profile" ]
+      }
+    },
     "/api/v1/reminders/unsubscribe" : {
       "post" : {
         "description" : "No session, Origin or CSRF token: mail programs call it too. The token from the mail can do nothing else. The answer is the same for an unknown token.",
@@ -5079,6 +5880,198 @@
         },
         "summary" : "Turn reminders off from a mail",
         "tags" : [ "Habit" ]
+      }
+    },
+    "/api/v1/reviews/due" : {
+      "get" : {
+        "description" : "Up to 20: the ones due for the longest time, then new ones. Empty when today is done.",
+        "operationId" : "due",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "direction",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "The words, in the order to ask them"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "Missing or unknown direction"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the next words to review",
+        "tags" : [ "Word reviews" ]
+      }
+    },
+    "/api/v1/reviews/today" : {
+      "get" : {
+        "description" : "EN_VI, then VI_EN. The day is the learner's own. Each direction asks for up to 100 words a day, 10 of them new.",
+        "operationId" : "today",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewTodayResponse"
+                }
+              }
+            },
+            "description" : "Both directions"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewTodayResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewTodayResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Count today's words",
+        "tags" : [ "Word reviews" ]
+      }
+    },
+    "/api/v1/reviews/words" : {
+      "get" : {
+        "description" : "From all my decks, newest first. meta holds page, size, total.",
+        "operationId" : "words",
+        "parameters" : [ {
+          "description" : "Part of the word or its meaning, in any case",
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        }, {
+          "description" : "Default ALL. DUE is due today, HARD was wrong last time or forgotten twice",
+          "in" : "query",
+          "name" : "filter",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ALL", "DUE", "HARD" ]
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "One page of words"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid query, filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List my words",
+        "tags" : [ "Word reviews" ]
       }
     },
     "/api/v1/tests" : {
@@ -5370,6 +6363,21 @@
           }
         }
       },
+      "ApiResponseAttemptAnalysisResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptAnalysisResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseAttemptPaperResponse" : {
         "type" : "object",
         "properties" : {
@@ -5405,21 +6413,6 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/AttemptResultResponse"
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          },
-          "meta" : { },
-          "success" : {
-            "type" : "boolean"
-          }
-        }
-      },
-      "ApiResponseAvatarUploadResponse" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/AvatarUploadResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -5592,6 +6585,24 @@
           }
         }
       },
+      "ApiResponseListDueWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DueWordResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListManagedTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -5635,6 +6646,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PlanResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListReviewTodayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewTodayResponse"
             }
           },
           "error" : {
@@ -5718,6 +6747,24 @@
           }
         }
       },
+      "ApiResponseListWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WordResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseMyPlanResponse" : {
         "type" : "object",
         "properties" : {
@@ -5748,6 +6795,21 @@
           }
         }
       },
+      "ApiResponsePictureUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PictureUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponsePrincipal" : {
         "type" : "object",
         "properties" : {
@@ -5768,6 +6830,36 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/ProfileResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ProgressResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePublicPageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PublicPageResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -5880,6 +6972,210 @@
             "type" : "boolean"
           }
         }
+      },
+      "AttemptAnalysisResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "confirmation" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CONFIRMED", "SKIPPED" ]
+          },
+          "signals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuestionSignalResponse"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "READY" ]
+          }
+        },
+        "required" : [ "attemptId", "confirmation", "signals", "status" ]
+      },
+      "AttemptEventAnswer" : {
+        "type" : "object",
+        "properties" : {
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 1000,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "choices", "text" ]
+      },
+      "AttemptEventPayload" : {
+        "type" : "object",
+        "properties" : {
+          "appVersion" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "at" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "AUDIO_*: seconds",
+            "maximum" : 1000000,
+            "minimum" : 0
+          },
+          "device" : {
+            "type" : "string",
+            "description" : "ATTEMPT_OPEN: phone, tablet or desktop",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/AttemptEventAnswer",
+            "description" : "ANSWER_CHANGE"
+          },
+          "locale" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "AUDIO_*"
+          },
+          "ms" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "WRITING_PAUSE",
+            "minimum" : 0
+          },
+          "on" : {
+            "type" : "boolean",
+            "description" : "QUESTION_FLAG"
+          },
+          "rate" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "AUDIO_RATE",
+            "maximum" : 16,
+            "minimum" : 0
+          },
+          "screenHeight" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "screenWidth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "seekTo" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "AUDIO_SEEK: seconds",
+            "maximum" : 1000000,
+            "minimum" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "WRITING_DRAFT",
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/AttemptEventAnswer",
+            "description" : "ANSWER_CHANGE"
+          },
+          "via" : {
+            "type" : "string",
+            "description" : "QUESTION_VIEW: FOCUS or BAR",
+            "maxLength" : 10,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "viewportHeight" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "viewportWidth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "appVersion", "at", "device", "from", "locale", "mediaId", "ms", "on", "rate", "screenHeight", "screenWidth", "seekTo", "text", "to", "via", "viewportHeight", "viewportWidth" ]
+      },
+      "AttemptEventRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clientTs" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "elapsedMs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Time since the session began",
+            "minimum" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "UUID v7 made by the client and kept when the event is sent again, so it counts once"
+          },
+          "payload" : {
+            "$ref" : "#/components/schemas/AttemptEventPayload"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schemaVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Version of this shape",
+            "maximum" : 1,
+            "minimum" : 1
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seq" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Place in the session, from 0. A gap means events were lost",
+            "minimum" : 0
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "One visit of the attempt page"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ATTEMPT_OPEN", "TAB_HIDDEN", "TAB_VISIBLE", "PART_OPEN", "QUESTION_VIEW", "ANSWER_CHANGE", "QUESTION_FLAG", "AUDIO_PLAY", "AUDIO_PAUSE", "AUDIO_SEEK", "AUDIO_RATE", "WRITING_DRAFT", "WRITING_PAUSE" ]
+          }
+        },
+        "required" : [ "clientTs", "elapsedMs", "id", "payload", "schemaVersion", "seq", "sessionId", "type" ]
       },
       "AttemptPaperResponse" : {
         "type" : "object",
@@ -6157,28 +7453,37 @@
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
       },
-      "AvatarUploadResponse" : {
+      "ConfirmConfidenceRequest" : {
         "type" : "object",
         "properties" : {
-          "expiresAt" : {
-            "type" : "string",
-            "format" : "date-time"
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConfirmedConfidenceRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
           },
-          "fields" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "key" : {
-            "type" : "string",
-            "description" : "Send it back as uploadKey when saving the picture"
-          },
-          "url" : {
-            "type" : "string"
+          "skipped" : {
+            "type" : "boolean",
+            "description" : "The learner did not want to answer; answers are ignored"
           }
         },
-        "required" : [ "expiresAt", "fields", "key", "url" ]
+        "required" : [ "answers" ]
+      },
+      "ConfirmedConfidenceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "confidence" : {
+            "type" : "string",
+            "enum" : [ "SURE", "UNSURE" ]
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "confidence", "questionId" ]
       },
       "CreateDeckRequest" : {
         "type" : "object",
@@ -6429,6 +7734,37 @@
           }
         },
         "required" : [ "expected", "status", "typed" ]
+      },
+      "DueWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "card" : {
+            "$ref" : "#/components/schemas/VocabItemResponse"
+          },
+          "deckId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Where to send the answer"
+          },
+          "goodDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days until it comes back after GOOD"
+          },
+          "hardDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days until it comes back after HARD"
+          },
+          "sameMeaning" : {
+            "type" : "array",
+            "description" : "My other words with the same meaning, from any deck. Only for VI_EN, where one of them may be typed",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "card", "deckId", "goodDays", "hardDays", "sameMeaning" ]
       },
       "FeatureAccess" : {
         "type" : "object",
@@ -6852,6 +8188,29 @@
         },
         "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "paidAt", "planCode", "planName", "status" ]
       },
+      "PictureUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey when saving the picture"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
       "PlanFeature" : {
         "type" : "object",
         "properties" : {
@@ -6935,6 +8294,13 @@
             "type" : [ "string", "null" ],
             "description" : "Works for one hour; null without a picture"
           },
+          "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for one hour; null without a cover"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -6944,6 +8310,15 @@
           },
           "explanationLocale" : {
             "type" : "string"
+          },
+          "handle" : {
+            "type" : [ "string", "null" ],
+            "description" : "The address of the public page; null until one is picked"
+          },
+          "handleChangeableAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null when the handle can change now"
           },
           "joinedAt" : {
             "type" : "string",
@@ -6962,9 +8337,89 @@
           "uiLocale" : {
             "type" : [ "string", "null" ],
             "description" : "Null until the user picks one; keep the browser's locale."
+          },
+          "visible" : {
+            "type" : "boolean",
+            "description" : "Whether other learners see the public page"
           }
         },
-        "required" : [ "avatarUrl", "displayName", "examDate", "explanationLocale", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale" ]
+        "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "examDate", "explanationLocale", "handle", "handleChangeableAt", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale", "visible" ]
+      },
+      "ProgressPointResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "score" : {
+            "type" : "number"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sureRatio" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "attemptId", "score", "submittedAt", "sureRatio" ]
+      },
+      "ProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "exam" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "exams" : {
+            "type" : "array",
+            "description" : "Exams with at least one submitted attempt",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "IELTS", "VSTEP" ]
+            }
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SkillProgressResponse"
+            }
+          }
+        },
+        "required" : [ "exam", "exams", "skills" ]
+      },
+      "PublicPageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for five minutes; null without a picture"
+          },
+          "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for five minutes; null without a cover"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joinedMonth" : {
+            "type" : "string",
+            "description" : "Year and month only",
+            "example" : "2026-12"
+          }
+        },
+        "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "handle", "id", "joinedMonth" ]
       },
       "PublishTestRequest" : {
         "type" : "object",
@@ -6976,6 +8431,97 @@
           }
         },
         "required" : [ "submissionId" ]
+      },
+      "QuestionSignalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "changeCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "confirmed" : {
+            "type" : [ "string", "null" ],
+            "description" : "What the learner said. It wins over the guess",
+            "enum" : [ "SURE", "UNSURE" ]
+          },
+          "correct" : {
+            "type" : "boolean"
+          },
+          "inferred" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for a blank answer, or when too little is known",
+            "enum" : [ "SURE", "UNSURE" ]
+          },
+          "medianMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The learner's own usual time for this type"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "revisitCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "signs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CHANGED", "RETURNED", "FLAGGED", "SLOW" ]
+            }
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "totalTimeMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "changeCount", "confirmed", "correct", "inferred", "medianMs", "questionId", "revisitCount", "signs", "skill", "totalTimeMs" ]
+      },
+      "ReadinessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "moreTests" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "number",
+            "description" : "The score to reach"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NEED_TESTS", "NEED_SURE", "SURE_UNKNOWN", "READY" ]
+          },
+          "sureRatio" : {
+            "type" : [ "number", "null" ],
+            "description" : "Over the tests that count"
+          }
+        },
+        "required" : [ "moreTests", "score", "status", "sureRatio" ]
+      },
+      "RecordEventsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "events" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptEventRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "attemptId", "events" ]
       },
       "ReviewItemsRequest" : {
         "type" : "object",
@@ -7083,6 +8629,31 @@
         },
         "required" : [ "activity", "answerId", "direction", "itemId", "rating" ]
       },
+      "ReviewTodayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          },
+          "dueCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Words to review today, new ones included"
+          },
+          "newCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of them are new"
+          },
+          "waitingCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Due as well, but over the limit of a day, so they wait"
+          }
+        },
+        "required" : [ "direction", "dueCount", "newCount", "waitingCount" ]
+      },
       "SaveAnswersRequest" : {
         "type" : "object",
         "properties" : {
@@ -7097,7 +8668,7 @@
         },
         "required" : [ "answers" ]
       },
-      "SaveAvatarRequest" : {
+      "SavePictureRequest" : {
         "type" : "object",
         "properties" : {
           "uploadKey" : {
@@ -7251,6 +8822,43 @@
           }
         },
         "required" : [ "action", "code", "reason" ]
+      },
+      "SkillProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "points" : {
+            "type" : "array",
+            "description" : "Attempts that took the whole skill, oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressPointResponse"
+            }
+          },
+          "readiness" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReadinessResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null without a goal"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "sureRatio" : {
+            "type" : [ "number", "null" ],
+            "description" : "Share of sure answers in the last five attempts, 0 to 1"
+          },
+          "weak" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/WeakPartResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null for writing, which has no right and wrong"
+          }
+        },
+        "required" : [ "points", "readiness", "skill", "sureRatio", "weak" ]
       },
       "StartAttemptRequest" : {
         "type" : "object",
@@ -8179,6 +9787,25 @@
         },
         "required" : [ "displayName", "explanationLocale", "timezone" ]
       },
+      "UpdatePublicPageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bio" : {
+            "type" : [ "string", "null" ],
+            "description" : "One paragraph of plain text",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "handle" : {
+            "type" : "string",
+            "description" : "3 to 30 of a-z and 0-9, with single hyphens in between. Capitals become small.",
+            "example" : "minh-anh",
+            "pattern" : "(?=.{3,30}$)[a-z0-9]+(-[a-z0-9]+)*"
+          }
+        },
+        "required" : [ "handle" ]
+      },
       "UpdateUiLocaleRequest" : {
         "type" : "object",
         "properties" : {
@@ -8188,6 +9815,15 @@
           }
         },
         "required" : [ "uiLocale" ]
+      },
+      "UpdateVisibilityRequest" : {
+        "type" : "object",
+        "properties" : {
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "visible" ]
       },
       "UploadResponse" : {
         "type" : "object",
@@ -8334,6 +9970,83 @@
           }
         },
         "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
+      },
+      "WeakPartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "moreAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "moreQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "right" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "FOUND", "NONE", "MISSING" ]
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "moreAttempts", "moreQuestions", "partCode", "right", "status", "total" ]
+      },
+      "WordDue" : {
+        "type" : "object",
+        "properties" : {
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          },
+          "dueInDays" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 is today or overdue; null until the first answer"
+          }
+        },
+        "required" : [ "direction", "dueInDays" ]
+      },
+      "WordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deckId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "deckTitle" : {
+            "type" : "string"
+          },
+          "directions" : {
+            "type" : "array",
+            "description" : "EN_VI, then VI_EN",
+            "items" : {
+              "$ref" : "#/components/schemas/WordDue"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ipa" : {
+            "type" : [ "string", "null" ]
+          },
+          "meaningVi" : {
+            "type" : "string"
+          },
+          "term" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deckId", "deckTitle", "directions", "id", "ipa", "meaningVi", "term" ]
       }
     }
   }

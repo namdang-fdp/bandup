@@ -6,6 +6,7 @@ import com.bandup.modules.practice.enumType.Skill;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,6 +14,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -45,4 +47,13 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     /** For jobs, which act for nobody. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedById(UUID id);
+
+    @Query(
+            """
+            SELECT a.id FROM Attempt a
+            WHERE a.submittedAt IS NOT NULL
+              AND a.id > :after
+            ORDER BY a.id
+            """)
+    List<UUID> findSubmittedIds(UUID after, Limit limit);
 }

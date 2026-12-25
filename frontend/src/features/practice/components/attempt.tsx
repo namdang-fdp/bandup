@@ -19,6 +19,7 @@ import {
     type Attempt as OpenAttempt,
     type Paper,
 } from '../api/attempts';
+import { useActivityLog } from '../hooks/use-activity-log';
 import { useAnswers } from '../hooks/use-answers';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import {
@@ -46,7 +47,14 @@ import { SubmitDialog } from './submit-dialog';
 import { TimeUpDialog } from './time-up-dialog';
 
 /** Taking a test, one part at a time. */
-export function Attempt({ id }: { id: string }) {
+export function Attempt({
+    id,
+    appVersion,
+}: {
+    id: string;
+    /** Kept with what the learner does. */
+    appVersion?: string;
+}) {
     const t = useTranslations('practice');
     const attempt = useAttempt(id);
     const paper = usePaper(id);
@@ -65,6 +73,7 @@ export function Attempt({ id }: { id: string }) {
                                 attempt={attempt}
                                 paper={data}
                                 renew={() => paper.refetch()}
+                                appVersion={appVersion}
                             />
                         )}
                     </OpenPage>
@@ -116,10 +125,12 @@ function Taking({
     attempt,
     paper,
     renew,
+    appVersion,
 }: {
     attempt: OpenAttempt;
     paper: Paper;
     renew: () => unknown;
+    appVersion?: string;
 }) {
     const t = useTranslations('practice.attempt');
     const practice = useTranslations('practice');
@@ -129,11 +140,20 @@ function Taking({
     const queries = useQueryClient();
     const toast = useToast();
     const saving = useAnswers(attempt);
-    const { answers, change } = saving;
+    const { answers } = saving;
 
     const { sections } = paper;
-    const { section, target, current, setCurrent, openPart, openQuestion } =
+    const { section, target, current, setCurrent, openPart, ...place } =
         usePlace(sections);
+    const activity = useActivityLog(attempt.id, paper, section, appVersion);
+    function change(id: string, patch: Parameters<typeof saving.change>[1]) {
+        saving.change(id, patch);
+        activity.change(id, answers.get(id), patch);
+    }
+    function openQuestion(id: string) {
+        activity.view(id, 'BAR');
+        place.openQuestion(id);
+    }
     const items = questionsOf(section);
     const [asking, ask] = useState(false);
 
@@ -157,6 +177,9 @@ function Taking({
     );
     const lost = late && missed.length > 0;
 
+    const judged = sections.some(({ skill }) =>
+        ['LISTENING', 'READING'].includes(skill),
+    );
     const submit = useMutation({
         mutationFn: async () => {
             // Too late to send anything, so only what the server has can be submitted.
@@ -167,6 +190,7 @@ function Taking({
         networkMode: 'always',
         onSuccess: (result) => {
             saving.clear();
+            activity.finish();
             if (timeUp && !openedLate && !lost) toast.success('timeUp');
             queries.setQueryData(resultKey(attempt.id), result);
             void queries.invalidateQueries({
@@ -174,7 +198,10 @@ function Taking({
                 refetchType: 'none',
             });
             void queries.invalidateQueries({ queryKey: attemptsKey });
-            router.replace(`/attempts/${attempt.id}/result`);
+            // Asked there before the score is seen, and only this once.
+            router.replace(
+                `/attempts/${attempt.id}/result${judged ? '?confirm=1' : ''}`,
+            );
         },
     });
     const busy = submit.isPending || submit.isSuccess;
@@ -261,9 +288,13 @@ function Taking({
             <main
                 className="flex min-h-0 flex-1 flex-col"
                 onFocus={({ target }) => {
-                    const question = target.closest('[id^="q-"]');
-                    if (question) setCurrent(question.id.slice(2));
+                    const question = target.closest('[id^="q-"]')?.id.slice(2);
+                    if (!question) return;
+                    setCurrent(question);
+                    activity.view(question, 'FOCUS');
                 }}
+                onBlur={activity.settleTyping}
+                {...activity.sounds}
             >
                 <PaperSection
                     section={section}

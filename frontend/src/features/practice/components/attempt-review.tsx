@@ -32,12 +32,21 @@ import { QuestionBar } from './question-bar';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
 
+type Show = 'all' | 'missed' | 'sure';
+
 /** A submitted attempt, question by question. */
-export function AttemptReview({ id }: { id: string }) {
+export function AttemptReview({
+    id,
+    sureWrong = new Set(),
+}: {
+    id: string;
+    /** Questions the learner was sure of and got wrong, which can be shown alone. */
+    sureWrong?: ReadonlySet<string>;
+}) {
     return (
         <Submitted bare id={id}>
             {(result, paper, renew) => (
-                <Reviewing {...{ result, paper, renew }} />
+                <Reviewing {...{ result, paper, renew, sureWrong }} />
             )}
         </Submitted>
     );
@@ -47,10 +56,12 @@ function Reviewing({
     result,
     paper,
     renew,
+    sureWrong,
 }: {
     result: AttemptResult;
     paper: Paper;
     renew: () => unknown;
+    sureWrong: ReadonlySet<string>;
 }) {
     const t = useTranslations('practice.review');
     const attempt = useTranslations('practice.attempt');
@@ -61,19 +72,21 @@ function Reviewing({
         profile?.explanationLocale === 'en' ? 'en' : 'vi',
     );
     const asked = useSearchParams().get('show');
-    const [onlyMissed, setOnlyMissed] = useState(asked === 'missed');
+    const [show, setShow] = useState<Show>(
+        asked === 'missed' || (asked === 'sure' && sureWrong.size)
+            ? asked
+            : 'all',
+    );
 
     const { sections } = paper;
     const marks = marksOf(result);
     const missed = (id: string) =>
         !['right', 'ungraded'].includes(marks.get(id)!);
+    const shows = (id: string, which = show) =>
+        which === 'all' || (which === 'sure' ? sureWrong.has(id) : missed(id));
     const place = usePlace(
         sections,
-        onlyMissed
-            ? sections.find((part) =>
-                  questionsOf(part).some(({ id }) => missed(id)),
-              )
-            : undefined,
+        sections.find((part) => questionsOf(part).some(({ id }) => shows(id))),
     );
     const { section, current } = place;
     const answers = new Map<string, ResultQuestion>(
@@ -84,14 +97,14 @@ function Reviewing({
     );
     const own = result.sections.find((part) => part.sectionId === section.id);
 
-    function filter(missedOnly: boolean) {
-        setOnlyMissed(missedOnly);
-        setAddress('show', missedOnly ? 'missed' : null);
-        const next = questionsOf(section).find(({ id }) => missed(id));
-        if (missedOnly && next && !missed(current)) place.setCurrent(next.id);
+    function filter(next: Show) {
+        setShow(next);
+        setAddress('show', next === 'all' ? null : next);
+        const first = questionsOf(section).find(({ id }) => shows(id, next));
+        if (first && !shows(current, next)) place.setCurrent(first.id);
     }
     function openQuestion(id: string) {
-        if (!missed(id)) filter(false);
+        if (!shows(id)) filter('all');
         place.openQuestion(id);
     }
 
@@ -134,16 +147,26 @@ function Reviewing({
                 {count > 0 && (
                     <Segments
                         label={t('filter')}
-                        value={onlyMissed ? 'missed' : 'all'}
-                        onChange={(value) => filter(value === 'missed')}
+                        value={show}
+                        onChange={filter}
                         items={[
                             { value: 'all', text: t('all') },
                             {
                                 value: 'missed',
                                 text: t('missed', { count: plain(count) }),
                             },
+                            ...(sureWrong.size
+                                ? [
+                                      {
+                                          value: 'sure' as const,
+                                          text: t('sure', {
+                                              count: sureWrong.size,
+                                          }),
+                                      },
+                                  ]
+                                : []),
                         ]}
-                        className="max-md:order-last max-md:mx-2 max-md:w-[calc(100%-1rem)] max-md:*:flex-1"
+                        className="max-md:order-last max-md:mx-2 max-md:w-[calc(100%-1rem)]"
                     />
                 )}
                 <div className="flex flex-wrap justify-end gap-2 max-md:hidden">
@@ -161,7 +184,7 @@ function Reviewing({
                 }}
             >
                 <PaperSection
-                    section={onlyMissed ? keep(section, missed) : section}
+                    section={show === 'all' ? section : keep(section, shows)}
                     renew={renew}
                     target={place.target}
                     header={
@@ -191,10 +214,12 @@ function Reviewing({
                     )}
                     empty={
                         <div className="grid justify-items-start gap-3 font-semibold">
-                            <p>{t('nothing')}</p>
+                            <p>
+                                {t(show === 'sure' ? 'nothingSure' : 'nothing')}
+                            </p>
                             <Button
                                 variant="outline"
-                                onClick={() => filter(false)}
+                                onClick={() => filter('all')}
                             >
                                 {t('showAll')}
                             </Button>
@@ -233,7 +258,7 @@ function Reviewing({
                 section={section}
                 current={current}
                 looks={marks}
-                skips={onlyMissed ? (id) => !missed(id) : undefined}
+                skips={(id) => !shows(id)}
                 onOpen={openQuestion}
             >
                 {progress}
