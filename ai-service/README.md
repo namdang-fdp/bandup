@@ -105,10 +105,18 @@ exam. The backend checks the part against the rules of the exam, shuffles the op
 | `POST /internal/v1/generation-estimates` | What a part will cost, from the prices of the ledger. Free | at once |
 | `POST /internal/v1/generated-parts` | One part with answers and explanations. Listening comes as a script by speaker | 260 seconds |
 | `POST /internal/v1/part-solutions` | Solves a part. The request has no field for answers. Quotes that are not in the text are dropped | 200 seconds |
+| `POST /internal/v1/speech-pieces` | Reads at most 200 characters with one voice and puts the MP3 where `uploadUrl` says | 90 seconds |
+| `POST /internal/v1/joined-speech` | Joins the pieces and their pauses into one MP3. Free, so not in the ledger | about 2 minutes |
 
 - **Samples and topic** are text of users: at most 2 samples of 40,000 characters.
 - **Explanations** name options as `[[A]]`, so that the backend can rename them after it has shuffled.
-- **Estimates** use guesses for the number of tokens (`WRITTEN_TOKENS`, `SOLVED_TOKENS`).
+- **Estimates** use guesses for the number of tokens (`WRITTEN_TOKENS`, `SOLVED_TOKENS`) and of characters read
+  aloud (`SPOKEN_CHARACTERS`).
+- **Audio** never enters the ledger: it goes straight to storage through a signed link. A piece is done once it is
+  stored. When storing fails, the next try pays for that piece again.
+- **Learners first**: the free tier of Azure Speech has one turn for everything. A piece gives way while a learner
+  waits, and the pause between two pieces (`PACE`) leaves the turn free.
+- **Memory**: one file is joined at a time, one second of sound at a time.
 
 ## Choose a model
 

@@ -1,11 +1,13 @@
 """A new part of a test, and the call that solves it without the answers."""
 
 import json
+from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 from test_importing import service
 from test_listening import attempts
@@ -233,6 +235,9 @@ def test_quotes_must_stand_in_the_passage() -> None:
     assert (three.number, three.answers, three.quote) == (3, [], None)
 
 
+TTS_PRICE = "UPDATE ai_cost.price SET input_per_million = {} WHERE model = 'tts-neural'"
+
+
 async def test_the_estimate_uses_the_prices_of_the_ledger(
     database_url: str, engine: AsyncEngine
 ) -> None:
@@ -246,6 +251,18 @@ async def test_the_estimate_uses_the_prices_of_the_ledger(
         assert 0 < reading.expected < reading.most < 1
         assert (await ask(part="WRITING_TASK_1")).expected < reading.expected
         assert (await ask(samples=["word " * 5000])).expected > reading.expected
+        listening = {"part": "LISTENING_PART_1", "minQuestions": 8, "maxQuestions": 8}
+        free = await ask(**listening)
+        async with engine.begin() as db:
+            await db.execute(text(TTS_PRICE.format(15)))
+        try:
+            paid = await ask(**listening)
+        finally:
+            async with engine.begin() as db:
+                await db.execute(text(TTS_PRICE.format(0)))
+        # 6,000 and at most 12,000 characters at 15 USD for a million.
+        assert paid.expected - free.expected == Decimal("0.09")
+        assert paid.most - free.most == Decimal("0.18")
     assert await attempts(engine) == []
 
 

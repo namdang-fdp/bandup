@@ -30,7 +30,7 @@ from bandup_ai.importing import (
 from bandup_ai.ledger import Ledger, Price
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase, actual, worst_case
 from bandup_ai.providers import LlmReply, LlmRequest
-from bandup_ai.routes import FOUNDRY, ApiModel, UserRequest
+from bandup_ai.routes import FOUNDRY, TTS, ApiModel, UserRequest
 from bandup_ai.writing import object_schema, text_fields
 
 Level = Literal["B1", "B2", "C1"]
@@ -489,6 +489,9 @@ PART_SOLUTION = UseCase(
 # real run of tests/live_generation.py.
 WRITTEN_TOKENS = {"READING": 9000, "LISTENING": 9000, "WRITING": 2500, "SPEAKING": 2500}
 SOLVED_TOKENS = 5000
+SPOKEN_CHARACTERS = 6000
+# The backend refuses a longer script.
+MAX_SPOKEN_CHARACTERS = 12_000
 CHARACTERS_PER_TOKEN = 4
 
 
@@ -524,6 +527,12 @@ def estimate(wanted: PartBrief, prices: Mapping[str, Price]) -> Estimate:
         again = LlmRequest(SOLVE_INSTRUCTIONS, text, solve.max_output_tokens, solve_schema())
         once, limit = _llm_costs(price, again, SOLVED_TOKENS)
         expected, most = expected + once, most + limit
+    if wanted.skill == "LISTENING":
+        voices = prices[TTS].input_per_million / 1_000_000
+        expected, most = (
+            expected + SPOKEN_CHARACTERS * voices,
+            most + MAX_SPOKEN_CHARACTERS * voices,
+        )
     return Estimate(expected=expected, most=most)
 
 
@@ -669,7 +678,7 @@ def generating_router() -> APIRouter:
     async def costs(request: Request, body: BriefRequest) -> dict[str, Any]:
         """Free, so it is neither in the ledger nor stored."""
         ledger: Ledger = request.app.state.ledger
-        found = estimate(body.input, await ledger.prices([FOUNDRY]))
+        found = estimate(body.input, await ledger.prices([FOUNDRY, TTS]))
         return ok(
             {
                 "requestId": str(body.request_id),
