@@ -11,6 +11,7 @@ import com.bandup.modules.engagement.service.ActivityService.Piece;
 import com.bandup.modules.practice.event.SentencePracticedEvent;
 import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -37,6 +38,12 @@ class ActivityTest extends HabitTestBase {
     @Autowired ActivityService activities;
     @Autowired ApplicationEventPublisher events;
     @Autowired TransactionTemplate transaction;
+
+    /** Tests that publish the same event twice may leave one behind. */
+    @BeforeEach
+    void forgetEventsOfOtherTests() {
+        jdbc.update("DELETE FROM platform.event_publication");
+    }
 
     void words(UUID id, String... minutesAt) {
         activities.record(

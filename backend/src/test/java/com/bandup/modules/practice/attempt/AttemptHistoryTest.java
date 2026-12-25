@@ -10,6 +10,7 @@ import com.bandup.modules.practice.PracticeApiTestBase;
 import jakarta.persistence.EntityManagerFactory;
 
 import org.hibernate.SessionFactory;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -29,6 +30,12 @@ class AttemptHistoryTest extends PracticeApiTestBase {
 
     private List<String> ids(String query) {
         return list(query).path("data").valueStream().map(PracticeApiTestBase::id).toList();
+    }
+
+    /** Tests that publish the same event twice may leave one behind. */
+    @BeforeEach
+    void forgetEventsOfOtherTests() {
+        jdbc.update("DELETE FROM platform.event_publication");
     }
 
     @Test
