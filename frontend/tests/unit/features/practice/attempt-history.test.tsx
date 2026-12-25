@@ -147,11 +147,11 @@ it('filters by state and skill, twenty at a time', async () => {
                 (b) => b.textContent === name,
             )!,
         );
-        expect(list.mock.lastCall![0]).toMatchObject({ status });
+        expect(list.mock.lastCall![0]).toMatchObject({ status: [status] });
     }
     await click('Đọc');
     expect(list.mock.lastCall![0]).toMatchObject({
-        status: 'SUBMITTED',
+        status: ['SUBMITTED'],
         skill: 'READING',
     });
     await click(messages.content.list.next);

@@ -1655,6 +1655,8 @@ export interface components {
             /** Format: date */
             examDate: string | null;
             explanationLocale: string;
+            /** Format: date-time */
+            joinedAt: string;
             /** @enum {string|null} */
             targetExam: "VSTEP" | "IELTS" | null;
             targetLevel: string | null;
@@ -3247,7 +3249,8 @@ export interface operations {
     list_3: {
         parameters: {
             query?: {
-                status?: "IN_PROGRESS" | "SUBMITTED" | "GRADING" | "GRADED" | "ABANDONED";
+                /** @description One or more; all when left out */
+                status?: ("IN_PROGRESS" | "SUBMITTED" | "GRADING" | "GRADED" | "ABANDONED")[];
                 testId?: string;
                 /** @description Attempts with at least one part of this skill */
                 skill?: "LISTENING" | "READING" | "WRITING" | "SPEAKING";

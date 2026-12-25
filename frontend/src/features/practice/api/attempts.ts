@@ -55,7 +55,11 @@ export const startAttempt = (body: Schemas['StartAttemptRequest']) =>
 
 export const listAttempts = (params: AttemptFilter) =>
     apiClient
-        .get<Page<AttemptSummary>>('/attempts', { params })
+        .get<Page<AttemptSummary>>('/attempts', {
+            params,
+            // status=A&status=B: Spring does not read the brackets axios adds.
+            paramsSerializer: { indexes: null },
+        })
         .then(({ data }) => data);
 
 export const getAttempt = (id: string) =>

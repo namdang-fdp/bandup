@@ -21,7 +21,7 @@ import { AttemptScores } from './attempt-scores';
 import { ListState } from '@/components/list-state';
 
 const pageSize = 20;
-/** The API takes one at a time. Writing keeps an attempt at SUBMITTED. */
+/** Writing keeps an attempt at SUBMITTED. */
 const statuses: AttemptStatus[] = ['IN_PROGRESS', 'GRADED', 'SUBMITTED'];
 const skills: Skill[] = ['LISTENING', 'READING', 'WRITING'];
 
@@ -35,7 +35,12 @@ export function AttemptHistory() {
     const { params, page, filter } = filters;
     const status = known(params.get('status'), statuses);
     const skill = known(params.get('skill'), skills);
-    const list = useAttempts({ status, skill, page, size: pageSize });
+    const list = useAttempts({
+        status: status && [status],
+        skill,
+        page,
+        size: pageSize,
+    });
     const filtered = status || skill || page;
     return (
         <Workspace title={identity('history')}>

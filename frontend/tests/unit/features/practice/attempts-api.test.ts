@@ -39,3 +39,19 @@ it('gives a page of a list with its total', async () => {
         meta: { total: 1 },
     });
 });
+
+it('repeats the name of a filter with several values, as Spring reads it', async () => {
+    let asked = '';
+    apiClient.defaults.adapter = async (config) => {
+        asked = apiClient.getUri(config);
+        return {
+            config,
+            data: { data: [], meta: { total: 0 } },
+            headers: {},
+            status: 200,
+            statusText: 'OK',
+        };
+    };
+    await listAttempts({ status: ['SUBMITTED', 'GRADED'], size: 1 });
+    expect(asked).toMatch(/\?status=SUBMITTED&status=GRADED&size=1$/);
+});

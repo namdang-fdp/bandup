@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,12 +20,12 @@ import java.util.UUID;
 public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     Optional<Attempt> findByIdAndUserId(UUID id, UUID userId);
 
-    /** Newest first. Null filters match everything. */
+    /** Newest first. A null testId or skill matches everything. */
     @Query(
             """
             SELECT a FROM Attempt a
             WHERE a.userId = :userId
-              AND (:status IS NULL OR a.status = :status)
+              AND a.status IN :statuses
               AND (:testId IS NULL OR a.testId = :testId)
               AND (:skill IS NULL
                    OR EXISTS (SELECT 1 FROM AttemptSection s
@@ -32,7 +33,11 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
             ORDER BY a.id DESC
             """)
     Page<Attempt> findMine(
-            UUID userId, AttemptStatus status, UUID testId, Skill skill, Pageable page);
+            UUID userId,
+            Collection<AttemptStatus> statuses,
+            UUID testId,
+            Skill skill,
+            Pageable page);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);

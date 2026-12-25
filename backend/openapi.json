@@ -1434,12 +1434,16 @@
         "description" : "Newest first, open ones included. meta holds page, size, total.",
         "operationId" : "list_3",
         "parameters" : [ {
+          "description" : "One or more; all when left out",
           "in" : "query",
           "name" : "status",
           "required" : false,
           "schema" : {
-            "type" : "string",
-            "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "IN_PROGRESS", "SUBMITTED", "GRADING", "GRADED", "ABANDONED" ]
+            }
           }
         }, {
           "in" : "query",
@@ -6463,6 +6467,10 @@
           "explanationLocale" : {
             "type" : "string"
           },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "targetExam" : {
             "type" : [ "string", "null" ],
             "enum" : [ "VSTEP", "IELTS" ]
@@ -6478,7 +6486,7 @@
             "description" : "Null until the user picks one; keep the browser's locale."
           }
         },
-        "required" : [ "displayName", "examDate", "explanationLocale", "targetExam", "targetLevel", "timezone", "uiLocale" ]
+        "required" : [ "displayName", "examDate", "explanationLocale", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale" ]
       },
       "PublishTestRequest" : {
         "type" : "object",

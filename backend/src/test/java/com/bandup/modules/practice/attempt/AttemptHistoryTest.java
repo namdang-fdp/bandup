@@ -43,6 +43,8 @@ class AttemptHistoryTest extends PracticeApiTestBase {
 
         assertThat(ids("")).containsExactly(open, left, done);
         assertThat(ids("?status=IN_PROGRESS")).containsExactly(open);
+        assertThat(ids("?status=IN_PROGRESS&status=GRADED")).containsExactly(open, done);
+        assertThat(ids("?status=")).containsExactly(open, left, done);
         assertThat(ids("?testId=" + full)).containsExactly(open, left);
         assertThat(ids("?skill=READING")).containsExactly(left, done);
         assertThat(ids("?skill=READING&status=GRADED&testId=" + reading)).containsExactly(done);
@@ -57,7 +59,14 @@ class AttemptHistoryTest extends PracticeApiTestBase {
         assertThat(oldest.at("/scores/0/maxScore").asInt()).isEqualTo(10);
         assertThat(list("?status=IN_PROGRESS").at("/data/0/scores").isEmpty()).isTrue();
 
-        for (String bad : List.of("size=101", "size=0", "page=-1", "status=DONE", "testId=x"))
+        for (String bad :
+                List.of(
+                        "size=101",
+                        "size=0",
+                        "page=-1",
+                        "status=DONE",
+                        "status=GRADED&status=DONE",
+                        "testId=x"))
             assertThat(api.send("GET", ATTEMPTS + "?" + bad, "learner", null).status())
                     .as(bad)
                     .isEqualTo(400);

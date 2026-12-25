@@ -11,6 +11,7 @@ import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface ProfileMapper {
+    @Mapping(target = "joinedAt", source = "user.createdAt")
     ProfileResponse toResponse(AppUser user, LearnerProfile profile);
 
     @Mapping(target = "uiLocale", ignore = true)

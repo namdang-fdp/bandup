@@ -68,11 +68,15 @@ it('keeps every profile field through the form', () => {
         timezone: 'Asia/Tokyo',
         explanationLocale: 'en',
     };
-    expect(toUpdate(toValues({ ...profile, uiLocale: 'vi' }))).toEqual(profile);
+    const readOnly = { joinedAt: '2026-12-24T00:00:00Z' };
+    expect(
+        toUpdate(toValues({ ...profile, ...readOnly, uiLocale: 'vi' })),
+    ).toEqual(profile);
     expect(
         toUpdate(
             toValues({
                 ...profile,
+                ...readOnly,
                 uiLocale: null,
                 targetExam: null,
                 targetLevel: null,
