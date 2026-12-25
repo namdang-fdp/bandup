@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 from xml.sax.saxutils import escape
@@ -63,11 +63,51 @@ class SpeechText:
     format: Literal["mp3", "pcm"] = "mp3"
 
 
-class SpeechProvider(Protocol):
-    """One call each, no retries. PCM is always 16 kHz, 16-bit, mono."""
+@dataclass(frozen=True)
+class Sound:
+    ipa: str
+    score: float
+    # What it sounded like, with a score each. May contain the expected sound itself.
+    candidates: tuple[tuple[str, float], ...]
 
-    async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
+
+@dataclass(frozen=True)
+class AssessedWord:
+    text: str
+    offset_ms: int
+    duration_ms: int
+    accuracy: float
+    # "Omission", "Insertion", "Mispronunciation", or None.
+    error: str | None
+    sounds: tuple[Sound, ...]
+
+
+@dataclass(frozen=True)
+class Assessment:
+    score: float
+    accuracy: float
+    fluency: float
+    completeness: float
+    prosody: float | None
+    words: tuple[AssessedWord, ...]
+
+
+class SpeechProvider(Protocol):
+    """One call each, no retries. PCM is always 16 kHz, 16-bit, mono.
+
+    An example is what the free provider answers. It is never sent anywhere.
+    """
+
+    async def transcribe(
+        self, pcm: bytes, example: Callable[[], tuple[Segment, ...]] | None = None
+    ) -> tuple[Segment, ...]:
         """No segments means that nobody spoke."""
+        ...
+
+    async def assess(
+        self, pcm: bytes, text: str, example: Callable[[], Assessment]
+    ) -> Assessment | None:
+        """Compares a short recording with the text. None means that nobody spoke."""
         ...
 
     async def synthesize(self, speech: SpeechText) -> bytes: ...
@@ -167,14 +207,24 @@ class FakeLlm:
 
 
 class FakeSpeech:
-    """Free provider. Scripted like FakeLlm, under the names "stt" and "tts"."""
+    """Free provider. Scripted like FakeLlm, under "stt", "tts" and "pronunciation"."""
 
     def __init__(self, script: Mapping[str, Sequence[Any]] | None = None) -> None:
         self._script = {model: list(items) for model, items in (script or {}).items()}
 
-    async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
+    async def transcribe(
+        self, pcm: bytes, example: Callable[[], tuple[Segment, ...]] | None = None
+    ) -> tuple[Segment, ...]:
         hello = Segment("hello", 0, 500, 100, 100, (Word("hello", 0, 500, 100, None),))
-        reply: tuple[Segment, ...] = await self._play("stt", (hello,))
+        reply: tuple[Segment, ...] = await self._play("stt", example() if example else (hello,))
+        return reply
+
+    async def assess(
+        self, pcm: bytes, text: str, example: Callable[[], Assessment]
+    ) -> Assessment | None:
+        reply: Assessment | None = await self._play(
+            "pronunciation", example() if any(pcm) else None
+        )
         return reply
 
     async def synthesize(self, speech: SpeechText) -> bytes:
