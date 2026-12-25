@@ -116,8 +116,19 @@ class IdeaTest extends DeckApiTestBase {
         return idea;
     }
 
+    /** Like ended, without the seconds that the job server takes to look for work. */
+    private JsonNode run(String question, String answer, String status) {
+        var reply = submit(learner, question, answer);
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(202);
+        String id = id(reply.data());
+        job.run(UUID.fromString(id));
+        var idea = idea(id);
+        assertThat(idea.path("status").asString()).isEqualTo(status);
+        return idea;
+    }
+
     private JsonNode ready(String question, String answer) {
-        return ended(question, answer, "FEEDBACK_READY");
+        return run(question, answer, "FEEDBACK_READY");
     }
 
     private JsonNode idea(String id) {
@@ -228,7 +239,7 @@ class IdeaTest extends DeckApiTestBase {
                             userId(learner));
                     return AiServer.error(503, "AI_UNAVAILABLE");
                 };
-        ready(QUESTION, ANSWER);
+        ended(QUESTION, ANSWER, "FEEDBACK_READY");
         assertThat(tries).hasSize(2);
         assertThat(tries.get(1)).isEqualTo(tries.get(0));
     }
@@ -243,9 +254,9 @@ class IdeaTest extends DeckApiTestBase {
 
         // A word that cannot become a card, and a gap without its English.
         AI.answer = call -> AiServer.ok(result("túi vải", "x".repeat(201)));
-        ended(QUESTION, ANSWER, "FAILED");
+        run(QUESTION, ANSWER, "FAILED");
         AI.answer = call -> AiServer.ok(result("túi vải", "\u200b"));
-        ended(QUESTION, ANSWER, "FAILED");
+        run(QUESTION, ANSWER, "FAILED");
         assertThat(rows("missing_term")).isZero();
         assertThat(
                         jdbc.queryForList(
