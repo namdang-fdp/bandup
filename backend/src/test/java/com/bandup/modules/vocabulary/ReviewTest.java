@@ -3,8 +3,12 @@ package com.bandup.modules.vocabulary;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.CommittedEvents;
+import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -22,6 +26,8 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 class ReviewTest extends DeckApiTestBase {
+    @Autowired ConfigurableApplicationContext context;
+
     private static final String LOG =
             "SELECT activity, rating, typed_answer, confused_item_id::text, duration_ms"
                     + " FROM vocabulary.review_log ORDER BY id";
@@ -165,6 +171,50 @@ class ReviewTest extends DeckApiTestBase {
                 .allSatisfy(time -> assertThat(time).isBetween(sent, Instant.now()));
         assertThat(Instant.parse(reply.at("/0/reviews/0/lastReviewedAt").asString()))
                 .isEqualTo(yesterday);
+    }
+
+    @Test
+    void tellsOtherModulesOnlyWhatWasCounted() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        String item = item(deck, 0);
+        jdbc.update("UPDATE vocabulary.vocab_item SET created_at = now() - interval '2 days'");
+        var yesterday = Instant.now().minus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MICROS);
+        var wrong =
+                answer(item, "VI_EN", "AGAIN")
+                        .put("activity", "TYPING")
+                        .put("typedAnswer", "comute")
+                        .put("durationMs", 4200)
+                        .put("answeredAt", yesterday.toString());
+        var right = answer(item, "EN_VI", "GOOD");
+        try (var events = new CommittedEvents<>(context, WordsReviewedEvent.class)) {
+            reviewed(deck, wrong);
+            reviewed(deck, wrong);
+            assertThat(review("stranger", deck, right).status()).isEqualTo(404);
+            reviewed(deck, wrong, right);
+
+            assertThat(events.all()).hasSize(2);
+            var first = events.all().getFirst();
+            assertThat(first.userId()).hasToString(userId("learner"));
+            assertThat(first.answers())
+                    .containsExactly(
+                            new WordsReviewedEvent.Answer(
+                                    UUID.fromString(wrong.path("answerId").asString()),
+                                    UUID.fromString(item),
+                                    "VI_EN",
+                                    "TYPING",
+                                    false,
+                                    4200,
+                                    yesterday));
+            var second = events.all().getLast();
+            assertThat(second.id()).isNotEqualTo(first.id());
+            assertThat(second.answers())
+                    .singleElement()
+                    .satisfies(answer -> {
+                        assertThat(answer.answerId())
+                                .hasToString(right.path("answerId").asString());
+                        assertThat(answer.correct()).isTrue();
+                    });
+        }
     }
 
     @Test

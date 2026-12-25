@@ -20,6 +20,7 @@ import com.bandup.modules.vocabulary.entity.ReviewLog;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 import com.bandup.modules.vocabulary.enumType.ReviewActivity;
 import com.bandup.modules.vocabulary.enumType.ReviewRating;
+import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.mapper.DeckMapper;
 import com.bandup.modules.vocabulary.policy.ReviewPolicy;
@@ -32,6 +33,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -39,6 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -59,6 +62,7 @@ public class DeckServiceImpl implements DeckService {
     ReviewLogRepository logs;
     DeckMapper mapper;
     RateLimiter limiter;
+    ApplicationEventPublisher events;
 
     @Override
     @Transactional(readOnly = true)
@@ -177,6 +181,7 @@ public class DeckServiceImpl implements DeckService {
                         .collect(Collectors.toSet());
         var byId = found.stream().collect(Collectors.toMap(VocabItem::getId, Function.identity()));
         var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        List<WordsReviewedEvent.Answer> added = new ArrayList<>();
         for (var review : request.reviews()) {
             var item = byId.get(review.itemId());
             var state = item.state(review.direction());
@@ -193,7 +198,18 @@ public class DeckServiceImpl implements DeckService {
             log.setDurationMs(review.durationMs());
             log.setReviewedAt(answeredAt);
             logs.save(log);
+            added.add(
+                    new WordsReviewedEvent.Answer(
+                            review.answerId(),
+                            item.getId(),
+                            review.direction().name(),
+                            review.activity().name(),
+                            review.rating() != ReviewRating.AGAIN,
+                            review.durationMs(),
+                            answeredAt));
         }
+        if (!added.isEmpty())
+            events.publishEvent(new WordsReviewedEvent(UUID.randomUUID(), actorId, added));
         return found.stream()
                 .filter(item -> answered.contains(item.getId()))
                 .map(mapper::toResponse)
