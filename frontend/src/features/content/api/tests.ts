@@ -6,6 +6,8 @@ type Schemas = components['schemas'];
 export type TestDraft = Schemas['TestDraftResponse'];
 export type ManagedTest = Schemas['ManagedTestResponse'];
 export type TestReview = Schemas['TestReviewResponse'];
+export type PreviousTest = Schemas['PreviousTestResponse'];
+export type PreviousVersion = Schemas['PreviousTestVersion'];
 export type SaveTest = Schemas['SaveTestRequest'];
 export type Problem = Schemas['Problem'];
 export type Upload = Schemas['UploadResponse'];
@@ -39,6 +41,12 @@ export const listTests = (scope: Scope, filter: TestFilter) =>
 
 export const getTest = (scope: Scope, id: string) =>
     apiClient.get<{ data: TestDraft }>(at(scope, id)).then(unwrap);
+
+/** What a submitted test can be compared with. */
+export const getPrevious = (id: string) =>
+    apiClient
+        .get<{ data: PreviousTest }>(`${at('admin', id)}/previous`)
+        .then(unwrap);
 
 /** Oldest step first. */
 export const getReviews = (scope: Scope, id: string) =>

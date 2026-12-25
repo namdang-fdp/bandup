@@ -33,6 +33,7 @@ import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import {
     archiveTest,
+    getPrevious,
     getReviews,
     getTest,
     publishTest,
@@ -43,6 +44,7 @@ import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
 import { ReviewHistory } from './review-history';
 import { StatusBadge, useTestText } from './test-labels';
+import { ComparedTest } from './test-changes';
 import { TestView } from './test-view';
 
 /**
@@ -55,10 +57,13 @@ function useReviewedTest(id: string) {
     async function read() {
         const reviews = await getReviews('admin', id);
         const test = await getTest('admin', id);
+        // Nothing to compare once somebody has decided.
+        const previous =
+            test.status === 'IN_REVIEW' ? await getPrevious(id) : null;
         const submissionId = reviews.findLast(
             ({ action }) => action === 'SUBMIT',
         )?.id;
-        return { test, reviews, submissionId };
+        return { test, reviews, previous, submissionId };
     }
     const query = useQuery({
         queryKey,
@@ -151,7 +156,7 @@ export function TestReview({ id }: { id: string }) {
         );
     return (
         <OpenPage query={query} back={back}>
-            {({ test, reviews, submissionId }) => {
+            {({ test, reviews, previous, submissionId }) => {
                 const waiting = test.status === 'IN_REVIEW';
                 const own = test.createdBy === session.id;
                 // Only administrators have this permission, and only they decide about their own.
@@ -175,10 +180,21 @@ export function TestReview({ id }: { id: string }) {
                             </Alert>
                         )}
                         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
-                            <TestView
-                                test={test}
-                                renew={() => void refresh()}
-                            />
+                            {previous ? (
+                                <ComparedTest
+                                    // A newer submission starts from its own changes.
+                                    key={submissionId}
+                                    test={test}
+                                    previous={previous}
+                                    reviews={reviews}
+                                    renew={() => void refresh()}
+                                />
+                            ) : (
+                                <TestView
+                                    test={test}
+                                    renew={() => void refresh()}
+                                />
+                            )}
                             <Card className="gap-5 px-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
                                 <div className="flex min-w-0 items-center gap-3">
                                     <Peek

@@ -1186,6 +1186,64 @@
                     "text": "You can change it now."
                 }
             }
+        },
+        "changes": {
+            "views": "How to read the test",
+            "tab": "Changes ({count})",
+            "whole": "Whole test",
+            "compareWith": "Compare with",
+            "submission": "Last submission",
+            "original": "Original test",
+            "since": {
+                "submission": "{count, plural, one {# change} other {# changes}} since the submission of {date} at {time}.",
+                "original": "{count, plural, one {# change} other {# changes}} from the original test, published {date}."
+            },
+            "none": {
+                "submission": "Nothing has changed since the submission of {date} at {time}.",
+                "original": "Nothing differs from the original test, published {date}."
+            },
+            "notKept": "The last submission was not kept, so there is nothing to compare with. Please read the whole test.",
+            "reason": "Why it was sent back:",
+            "jump": "Go to a change",
+            "open": "See in the test",
+            "openAt": "See in the test: {place}",
+            "movedFrom": "Was at: {place}",
+            "kind": {
+                "ADDED": "Added",
+                "REMOVED": "Removed",
+                "CHANGED": "Changed",
+                "MOVED": "Moved"
+            },
+            "info": "About the test",
+            "question": "{part}, question {number}",
+            "range": "{part}, questions {from} to {to}",
+            "before": "Before",
+            "after": "Now",
+            "noFile": "No file",
+            "removed": "Removed:",
+            "added": "New:",
+            "scope": {
+                "FULL": "whole test",
+                "SKILL": "one skill",
+                "PART": "one part"
+            },
+            "field": {
+                "title": "Title",
+                "description": "Description",
+                "minutes": "Time, minutes",
+                "exam": "Exam",
+                "source": "Source",
+                "instructions": "Instructions",
+                "passage": "Passage",
+                "transcript": "Transcript",
+                "type": "Kind of question",
+                "text": "Text",
+                "options": "Options",
+                "answers": "Answer",
+                "explanationVi": "Vietnamese explanation",
+                "explanationEn": "English explanation",
+                "media": "Audio and pictures"
+            }
         }
     },
     "practice": {

@@ -1177,6 +1177,64 @@
                     "text": "Giờ bạn sửa được bài này."
                 }
             }
+        },
+        "changes": {
+            "views": "Cách xem đề",
+            "tab": "Chỗ đã đổi ({count})",
+            "whole": "Cả đề",
+            "compareWith": "So với",
+            "submission": "Lần gửi trước",
+            "original": "Đề gốc",
+            "since": {
+                "submission": "{count, plural, other {# chỗ}} khác so với lần gửi {date} lúc {time}.",
+                "original": "{count, plural, other {# chỗ}} khác so với đề gốc, xuất bản {date}."
+            },
+            "none": {
+                "submission": "Không có gì thay đổi so với lần gửi {date} lúc {time}.",
+                "original": "Không có gì thay đổi so với đề gốc, xuất bản {date}."
+            },
+            "notKept": "Nội dung lần gửi trước không được lưu lại nên không so được. Bạn đọc cả đề giúp nhé.",
+            "reason": "Lý do trả về lần trước:",
+            "jump": "Đi tới chỗ đã đổi",
+            "open": "Xem trong đề",
+            "openAt": "Xem trong đề: {place}",
+            "movedFrom": "Trước ở: {place}",
+            "kind": {
+                "ADDED": "Thêm",
+                "REMOVED": "Xoá",
+                "CHANGED": "Sửa",
+                "MOVED": "Chuyển chỗ"
+            },
+            "info": "Thông tin đề",
+            "question": "{part}, câu {number}",
+            "range": "{part}, câu {from} đến {to}",
+            "before": "Trước",
+            "after": "Bây giờ",
+            "noFile": "Không có file",
+            "removed": "Đã bỏ:",
+            "added": "Mới:",
+            "scope": {
+                "FULL": "cả đề",
+                "SKILL": "một kỹ năng",
+                "PART": "một phần"
+            },
+            "field": {
+                "title": "Tên",
+                "description": "Mô tả",
+                "minutes": "Thời gian, phút",
+                "exam": "Kỳ thi",
+                "source": "Nguồn",
+                "instructions": "Hướng dẫn",
+                "passage": "Bài đọc",
+                "transcript": "Transcript",
+                "type": "Dạng câu hỏi",
+                "text": "Nội dung",
+                "options": "Lựa chọn",
+                "answers": "Đáp án",
+                "explanationVi": "Lời giải tiếng Việt",
+                "explanationEn": "Lời giải tiếng Anh",
+                "media": "Audio và ảnh"
+            }
         }
     },
     "practice": {
