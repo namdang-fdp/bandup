@@ -20,6 +20,8 @@ export const useAnalysis = (id: string) =>
     useQuery({
         queryKey: analysisKey(id),
         queryFn: () => getAnalysis(id),
+        // Extra to the page it is on, which says at once that it is missing.
+        retry: false,
         refetchInterval: ({ state }) =>
             state.data?.status === 'PENDING' && state.dataUpdateCount < maxAsks
                 ? 2000

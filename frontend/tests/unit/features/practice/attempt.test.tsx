@@ -540,6 +540,47 @@ it('tells what the learner did, in order and without gaps', async () => {
     expect(told()[5].payload).toEqual({ via: 'BAR' });
 });
 
+it('tells a typed answer once, when typing rests or the field is left', async () => {
+    const typed = paper({
+        sections: [
+            section('READING_PASSAGE_1', [
+                group('SENTENCE_COMPLETION', [
+                    question(1, { id: 'r-1', options: [] }),
+                    question(2, { id: 'r-2', options: [] }),
+                ]),
+            ]),
+        ],
+    });
+    vi.mocked(api.getPaper).mockResolvedValue(typed);
+    save.mockImplementation(async (_, sent) => {
+        const now = attempt();
+        now.sections[0].answers = sent.map((one) =>
+            saved(one.questionId, { text: one.text }),
+        );
+        return now;
+    });
+    await open(reading);
+    const [one, two] =
+        document.querySelectorAll<HTMLInputElement>('[id^="q-r"] input');
+    await act(async () => one.focus());
+    await write(one, 'sta');
+    await write(one, 'station');
+    await wait(2100);
+    await write(one, 'stations');
+    await act(async () => two.focus());
+    await wait(15_000);
+    expect(
+        told()
+            .filter(({ type }) => type === 'ANSWER_CHANGE')
+            .map(({ payload }) => [payload.from.text, payload.to.text]),
+    ).toEqual([
+        ['', 'station'],
+        ['station', 'stations'],
+    ]);
+    // Told before the next question is, or the time would go to that one.
+    expect(types().slice(-2)).toEqual(['ANSWER_CHANGE', 'QUESTION_VIEW']);
+});
+
 it('keeps drafts ten seconds apart, and the last one when leaving', async () => {
     await open('/attempts/a-1?part=WRITING_TASK_1');
     const field = () => document.querySelector('textarea')!;

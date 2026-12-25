@@ -130,8 +130,11 @@ it('shows the exam that was taken when there is no goal', async () => {
         }),
     );
     await open({});
-    await settle();
-    expect(text()).toContain('/9 ước tính');
+    // Two requests, one after the other.
+    await vi.waitFor(async () => {
+        await settle();
+        expect(text()).toContain('/9 ước tính');
+    });
 });
 
 it('changes the exam, without a goal that is not for it', async () => {
