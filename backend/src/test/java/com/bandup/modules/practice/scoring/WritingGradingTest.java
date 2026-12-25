@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.CommittedEvents;
 import com.bandup.infrastructure.ai.AiServer;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.practice.PracticeApiTestBase;
+import com.bandup.modules.practice.api.PracticeApi;
+import com.bandup.modules.practice.event.AiGradingFinishedEvent;
 import com.bandup.modules.practice.scoring.job.GradingTimeoutJob;
 import com.bandup.modules.practice.scoring.job.WritingGradingJob;
 
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -40,6 +44,8 @@ class WritingGradingTest extends PracticeApiTestBase {
     private static final String ESSAY = "Dear Lan, secret-essay-text is here.";
 
     @Autowired WritingGradingJob job;
+    @Autowired PracticeApi practice;
+    @Autowired ConfigurableApplicationContext context;
     @Autowired GradingTimeoutJob timeout;
 
     @BeforeEach
@@ -210,6 +216,7 @@ class WritingGradingTest extends PracticeApiTestBase {
         var questions = questions(attempt);
         assertThat(grading(attempt, 0).isNull()).isTrue();
 
+        var events = new CommittedEvents<>(context, AiGradingFinishedEvent.class);
         var asked = ask("learner", id(attempt), questions.get(0));
         assertThat(asked.status()).as(asked.body().toString()).isEqualTo(202);
         assertThat(asked.data().path("status").asString()).isEqualTo("QUEUED");
@@ -239,6 +246,19 @@ class WritingGradingTest extends PracticeApiTestBase {
         assertThat(result(attempt).path("status").asString()).isEqualTo("GRADED");
         awaitHolds("COMMITTED", "COMMITTED");
         assertThat(used()).isEqualTo(2);
+
+        var report = practice.attempt(UUID.fromString(id(attempt)));
+        assertThat(report.scores())
+                .singleElement()
+                .satisfies(score -> {
+                    assertThat(score.skill()).isEqualTo("WRITING");
+                    assertThat(score.scaledScore()).isEqualByComparingTo("6.5");
+                });
+        assertThat(events.all())
+                .hasSize(2)
+                .allSatisfy(event -> assertThat(event.attemptId()).isEqualTo(report.id()))
+                .allMatch(AiGradingFinishedEvent::succeeded);
+        events.close();
 
         assertThat(openTransactions).containsExactly(0, 0);
         var sent = AI.calls.getFirst().body();

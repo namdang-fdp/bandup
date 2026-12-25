@@ -1,0 +1,38 @@
+package com.bandup.modules.practice.attempt.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.modules.practice.api.PracticeApi;
+import com.bandup.modules.practice.api.dto.AttemptReport;
+import com.bandup.modules.practice.attempt.mapper.AttemptMapper;
+import com.bandup.modules.practice.attempt.repository.AttemptRepository;
+import com.bandup.modules.practice.scoring.service.ScoringService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class PracticeApiServiceImpl implements PracticeApi {
+    AttemptRepository attempts;
+    ScoringService scoring;
+    AttemptMapper mapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public AttemptReport attempt(UUID attemptId) {
+        var attempt =
+                attempts.findById(attemptId)
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        var scores = scoring.skillScores(List.of(attemptId)).getOrDefault(attemptId, List.of());
+        return mapper.toReport(attempt, scores);
+    }
+}

@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.attempt.mapper;
 
 import com.bandup.modules.content.api.dto.TestKey;
+import com.bandup.modules.practice.api.dto.AttemptReport;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
@@ -47,6 +48,17 @@ public interface AttemptMapper {
     @Mapping(target = "grading", source = "grading")
     AttemptResultResponse.Question toResult(
             TestKey.Question key, Answer answer, GradingResponse grading);
+
+    AttemptReport toReport(Attempt attempt, List<ScoreResponse> scores);
+
+    @Mapping(target = "id", source = "sectionId")
+    @Mapping(target = "questions", source = "answers")
+    AttemptReport.Section toReport(AttemptSection section);
+
+    @Mapping(target = "id", source = "questionId")
+    @Mapping(target = "answered", expression = "java(answer.getResponse() != null)")
+    @Mapping(target = "points", source = "pointsAwarded")
+    AttemptReport.Question toReport(Answer answer);
 
     default List<String> choices(Answer answer) {
         return answer.getResponse() == null ? List.of() : answer.getResponse().choices();

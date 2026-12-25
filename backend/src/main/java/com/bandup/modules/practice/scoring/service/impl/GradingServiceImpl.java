@@ -216,7 +216,10 @@ public class GradingServiceImpl implements GradingService {
         grading.setError(error);
         grading.setCompletedAt(now());
         events.publishEvent(
-                new AiGradingFinishedEvent(grading.getId(), status == GradingStatus.SUCCEEDED));
+                new AiGradingFinishedEvent(
+                        grading.getId(),
+                        grading.getAnswer().getSection().getAttempt().getId(),
+                        status == GradingStatus.SUCCEEDED));
     }
 
     private static boolean valid(WritingGrade grade, ScoringPolicy policy) {
