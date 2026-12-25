@@ -2,7 +2,7 @@
 
 **Owner đã duyệt spec và cho mở đợt 1 · 25/12/2026.** Spec: [2026-12-25-band-85-dictation-shadowing-design.md](../specs/2026-12-25-band-85-dictation-shadowing-design.md).
 
-**Đợt 1 đã gộp ngày 25/12/2026.** Đang ở đợt 2: việc 5 và việc 6.
+**Cả hai đợt đã gộp ngày 25/12/2026.** Epic không có đợt 3. Còn lại các mục chưa đánh dấu ở [Lượt gộp](#lượt-gộp).
 
 | Việc | Task | Nhánh | Được sửa |
 |---|---|---|---|
@@ -242,12 +242,15 @@ Session ở worktree BAND-77 làm, review từng nhánh trước khi gộp.
 Bỏ `/dictations` dời sang việc 6, vì trang danh sách cũ còn đọc nó. Tới lúc đó, **tiến độ trên trang danh sách cũ đứng yên**: kết quả mới nằm ở `sentence_practice`.
 
 **Đợt 2**
-- [ ] Gộp 90, rồi 91. Link quay lại trong `dictation.tsx` đổi từ `/dictation` sang `/listening`.
+- [x] Gộp 90, rồi 91. Link quay lại trong `dictation.tsx` đổi từ `/dictation` sang `/listening`.
+- [x] Chạy với Azure thật qua cả hệ thống: nháp lời, mốc câu, bản dịch, chấm nói. Người dẫn VOA đọc đúng câu được 95 điểm, đọc nhầm câu khác được 40.
 - [ ] Nạp 40 bài VOA trên máy dev bằng Azure thật, đối chiếu lời với phụ đề trong hình, để owner duyệt.
+- [ ] Đưa lời đã duyệt lên production. Production chưa gọi AI tới BAND-84 nên không tự nháp lời được, còn lời duyệt trên máy dev chỉ nằm ở máy dev. Đề xuất, chờ owner: chép lời đã duyệt vào `tools/voa-lessons/lessons.json` để script nạp kèm.
 - [ ] Trọn luồng: một video VOA, một đề VSTEP, một đề IELTS, chép và nói theo.
 - [ ] Mở một PR cho cả epic.
 
 **Trước khi deploy**
+- [ ] Trình duyệt đọc được file nghe từ kho production bằng `fetch` (CORS cho GET). Không được thì màn nói theo chỉ thiếu dải sóng mẫu.
 - [ ] `practice.dictation_sentence` trên VPS còn trống.
 - [ ] ADR-008 đã có trên `main` (đang ở lane BAND-78), vì code và tài liệu bảng nhắc tới nó.
 - `/privacy` **không sửa trong epic này**. Owner quyết ngày 25/12/2026: phát hành trước, rồi sửa trang một lần cho mọi thay đổi. Lần sửa đó phải có việc giữ mọi lần thử nghe chép kèm chữ đã gõ. Việc gửi giọng nói tới Azure vẫn chờ BAND-84 bật AI.
