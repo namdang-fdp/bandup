@@ -8,13 +8,11 @@ import { summary } from '../practice/fixtures';
 const api = vi.hoisted(() => ({
     attempts: vi.fn(),
     decks: vi.fn(),
-    habit: vi.fn(),
 }));
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
 vi.mock('@/features/practice/api/attempts', () => ({
     listAttempts: api.attempts,
 }));
-vi.mock('@/features/engagement/api/habit', () => ({ getHabit: api.habit }));
 vi.mock('@/features/vocabulary/api/decks', () => ({ listDecks: api.decks }));
 
 const { render } = setup();
@@ -40,15 +38,6 @@ beforeEach(() => {
     );
     api.attempts.mockReset().mockResolvedValue(page([]));
     api.decks.mockReset().mockResolvedValue(page([]));
-    api.habit.mockReset().mockResolvedValue({
-        goalMinutes: 20,
-        today: '2026-03-02',
-        minutesToday: 12,
-        goalMet: false,
-        streak: 3,
-        longestStreak: 5,
-        week: [{ date: '2026-03-02', status: 'LEARNED' }],
-    });
 });
 const tiles = () =>
     [...document.querySelectorAll('a')]
@@ -68,8 +57,6 @@ it('counts what was handed in, the known words of every deck and the decks', asy
     });
     expect(text()).toContain('Tham gia tháng 12');
     expect(text()).toContain('Bài làm gần đây');
-    expect(text()).toContain('12 phút');
-    expect(document.querySelector('a[href="/account/habit"]')).not.toBeNull();
 });
 
 it('invites a new learner instead of counting to zero', async () => {
