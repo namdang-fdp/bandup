@@ -36,7 +36,7 @@ const server = Bun.serve({
             ends:
               locale === "en"
                 ? "4 March 2027 at 20:00"
-                : "20:00 4 tháng 3, 2027",
+                : "20:00 ngày 4 tháng 3, 2027",
           },
           unsubscribe: "preview",
         },

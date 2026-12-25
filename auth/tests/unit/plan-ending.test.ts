@@ -33,8 +33,8 @@ async function mailFor(locale: string, lastDay: boolean) {
 it("says when the plan ends, in the reader's language and Vietnam time", async () => {
   const vi = await mailFor("vi", false);
   expect(vi.subject).toBe("Gói Pro Max sắp hết hạn");
-  expect(vi.text).toContain("00:30");
-  expect(vi.text).toContain("5 tháng 3, 2026");
+  // The whole phrase: runtimes join a date and a time with words of their own.
+  expect(vi.text).toContain("hết hạn lúc 00:30 ngày 5 tháng 3, 2026 (giờ");
   const en = await mailFor("en", false);
   expect(en.subject).toBe("Your Pro Max plan ends soon");
   expect(en.text).toContain("5 March 2026 at 00:30");

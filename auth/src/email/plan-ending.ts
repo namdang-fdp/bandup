@@ -22,11 +22,15 @@ export async function planEnding(pool: Pool, send: Send, input: unknown) {
     [subject],
   );
   if (!rows[0]) return false;
-  const ends = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "vi-VN", {
-    dateStyle: "long",
-    timeStyle: "short",
-    timeZone: "Asia/Ho_Chi_Minh",
-  }).format(new Date(endsAt));
+  // Apart, as runtimes join the two with words of their own.
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "vi-VN", {
+      ...options,
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date(endsAt));
+  const date = format({ dateStyle: "long" });
+  const time = format({ timeStyle: "short" });
+  const ends = locale === "en" ? `${date} at ${time}` : `${time} ngày ${date}`;
   await send({
     email: rows[0].email,
     event: lastDay ? "PLAN_LAST_DAY" : "PLAN_ENDING",
