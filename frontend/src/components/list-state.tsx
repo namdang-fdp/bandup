@@ -10,9 +10,12 @@ import { useErrorMessage } from '@/lib/hooks/use-error-message';
 /** Holds the place of a list until it is there, or says why it is not. */
 export function ListState<Data>({
     query,
+    rows = 3,
     children,
 }: {
     query: UseQueryResult<Data>;
+    /** Lines of the placeholder. */
+    rows?: number;
     children: (data: Data) => ReactNode;
 }) {
     const t = useTranslations('content');
@@ -27,9 +30,10 @@ export function ListState<Data>({
             </div>
         );
     if (query.data) return children(query.data);
+    if (rows === 1) return <Skeleton aria-busy className="h-20 rounded-2xl" />;
     return (
         <Card aria-busy className="gap-5 px-6">
-            {[0, 1, 2].map((row) => (
+            {Array.from({ length: rows }, (_, row) => (
                 <Skeleton key={row} className="h-12 rounded-2xl" />
             ))}
         </Card>

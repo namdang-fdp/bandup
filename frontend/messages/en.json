@@ -381,7 +381,6 @@
         "daysLeft": "{days, plural, one {# day left} other {# days left}}",
         "examChange": "Practice will show {exam} tests first. Your attempts and decks stay as they are. Check that the exam date is still right.",
         "clearGoal": "Clear goal",
-        "goalSummary": "Aiming for {exam} {level}",
         "noGoal": "No goal yet",
         "personalDetails": "About you",
         "personalDetailsText": "How BandUp addresses you and explains things.",
@@ -592,6 +591,10 @@
             "RESET_TWO_FACTOR": {
                 "title": "Two-step verification reset",
                 "text": "{user} will set it up at the next sign-in."
+            },
+            "notAPicture": {
+                "title": "That picture could not be read",
+                "text": "Try another JPEG, PNG or WebP picture."
             }
         },
         "practice": "Practice",
@@ -603,7 +606,17 @@
             "write": "Write tests",
             "manage": "Manage"
         },
-        "privacyLink": "Privacy policy"
+        "privacyLink": "Privacy policy",
+        "settings": "Settings",
+        "general": "General",
+        "results": "Results",
+        "joined": "Joined {month}",
+        "avatar": {
+            "change": "Change your picture",
+            "choose": "Choose a new picture",
+            "remove": "Remove picture",
+            "saving": "Saving your picture…"
+        }
     },
     "content": {
         "skill": {
@@ -1151,13 +1164,17 @@
             "look": "Review",
             "noMatch": "No attempts match these filters.",
             "emptyTitle": "You have not taken a test yet",
-            "emptyText": "Pick a test and take all of it or just one part. Everything you take is kept here."
+            "emptyText": "Pick a test and take all of it or just one part. Everything you take is kept here.",
+            "handedIn": "tests handed in",
+            "first": "Take your first test",
+            "recent": "Recent attempts",
+            "all": "See all"
         }
     },
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 24 December 2026",
+        "updated": "Last updated: 25 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -1187,6 +1204,10 @@
                         [
                             "Exam, target level, exam date, language, time zone",
                             "To show the right path and language"
+                        ],
+                        [
+                            "The profile picture you upload. Your browser makes it smaller before sending, so the place stored in the original photo is not sent",
+                            "Shown on your own profile and sidebar. Other learners cannot see it"
                         ],
                         [
                             "Tests you write, and the audio and images you upload",
@@ -1524,6 +1545,11 @@
                 "title": "This deck was deleted",
                 "text": "A few unsaved answers for it were dropped too."
             }
+        },
+        "stats": {
+            "known": "known words",
+            "decks": "decks",
+            "first": "Create your first deck"
         }
     }
 }

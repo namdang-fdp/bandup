@@ -1,12 +1,11 @@
 'use client';
 
-import { Peek } from '@doan-labs/peek';
 import {
     ChevronsUpDown,
     LogOut,
     PanelLeftClose,
     PanelLeftOpen,
-    ShieldCheck,
+    Settings,
     UserRound,
 } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -49,6 +48,8 @@ import { useAccount } from '@/lib/auth/use-account';
 import { useChangeLocale } from '../hooks/use-change-locale';
 import { useSignOut } from '../hooks/use-sign-out';
 import { OtherLocaleItem } from './locale-switcher';
+import { isSettings } from './settings-tabs';
+import { UserAvatar } from './user-avatar';
 
 /** Fades with the width instead of wrapping while the sidebar folds. */
 const label =
@@ -271,12 +272,12 @@ const Bridge = ({ row, group }: { row: number; group: number }) => (
 
 const accountPages = [
     { href: '/account', text: 'profile', icon: UserRound },
-    { href: '/account/security', text: 'security', icon: ShieldCheck },
+    { href: '/account/settings', text: 'settings', icon: Settings },
 ] as const;
 
 function AccountMenu() {
     const t = useTranslations('identity');
-    const { session, profile } = useAccount();
+    const { profile } = useAccount();
     const { state, isMobile, setOpenMobile } = useSidebar();
     const path = usePathname();
     const signOut = useSignOut();
@@ -290,13 +291,7 @@ function AccountMenu() {
                     aria-label={`${profile.displayName}. ${t('accountMenu')}`}
                     className="hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent h-14 gap-3 rounded-full p-1 pr-4 group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:p-1!"
                 >
-                    <Peek
-                        name={session.id}
-                        size={40}
-                        title={false}
-                        square={false}
-                        className="size-10! shrink-0"
-                    />
+                    <UserAvatar size={40} className="size-10! shrink-0" />
                     <span className={cn(label, 'text-[0.9375rem] font-bold')}>
                         {profile.displayName}
                     </span>
@@ -317,7 +312,12 @@ function AccountMenu() {
                     <DropdownMenuItem key={href} asChild>
                         <Link
                             href={href}
-                            aria-current={path === href ? 'page' : undefined}
+                            aria-current={
+                                path === href ||
+                                (text === 'settings' && isSettings(path))
+                                    ? 'page'
+                                    : undefined
+                            }
                             className="aria-[current=page]:text-brand-text"
                             onClick={() => setOpenMobile(false)}
                         >

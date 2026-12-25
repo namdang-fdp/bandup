@@ -1,9 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api/errors';
 import { sessionKey } from '@/providers/query-client';
+import { sendToStorage } from '@/lib/api/storage';
 import {
+    createAvatarUpload,
+    deleteAvatar,
     getProfile,
     getSession,
+    saveAvatar,
     updateProfile,
     updateUiLocale,
     type Profile,
@@ -29,6 +33,17 @@ export function useProfile() {
     return useQuery({ queryKey: profileKey, queryFn: getProfile });
 }
 
+/** Reads the profile again now, for links that no longer work. */
+export function useReadProfile() {
+    const queries = useQueryClient();
+    return () =>
+        queries.fetchQuery({
+            queryKey: profileKey,
+            queryFn: getProfile,
+            staleTime: 0,
+        });
+}
+
 function useProfileMutation<T>(mutationFn: (value: T) => Promise<Profile>) {
     const queries = useQueryClient();
     return useMutation({
@@ -45,3 +60,10 @@ function useProfileMutation<T>(mutationFn: (value: T) => Promise<Profile>) {
 
 export const useUpdateProfile = () => useProfileMutation(updateProfile);
 export const useUpdateUiLocale = () => useProfileMutation(updateUiLocale);
+export const useDeleteAvatar = () => useProfileMutation<void>(deleteAvatar);
+export const useSaveAvatar = () =>
+    useProfileMutation(async (picture: Blob) => {
+        const form = await createAvatarUpload();
+        await sendToStorage(form, picture);
+        return saveAvatar(form.key);
+    });

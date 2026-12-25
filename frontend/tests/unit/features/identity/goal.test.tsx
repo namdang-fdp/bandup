@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
+import { GoalCard } from '@/features/identity/components/goal-card';
 import { ProfileForm } from '@/features/identity/components/profile-form';
 import { button, click, setup, text, write } from '../../render';
 
@@ -19,20 +20,12 @@ const saved = {
     explanationLocale: 'vi',
 };
 beforeEach(() => {
-    // The face in the header watches whether it is on screen.
-    vi.stubGlobal(
-        'IntersectionObserver',
-        class {
-            observe() {}
-            disconnect() {}
-        },
-    );
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 2, 4, 15) });
     update.mockReset().mockImplementation(async (values) => values);
 });
 
 it('shows the goal and asks before it can be changed', async () => {
-    await render(<ProfileForm />, { profile: saved });
+    await render(<GoalCard />, { profile: saved });
     expect(text()).toContain('VSTEP B2');
     expect(text()).toContain('còn 10 ngày');
     expect(document.querySelector('[role=radio]')).toBeNull();
@@ -50,7 +43,7 @@ it('shows the goal and asks before it can be changed', async () => {
 });
 
 it('clears the goal and leaves the rest', async () => {
-    await render(<ProfileForm />, { profile: saved });
+    await render(<GoalCard />, { profile: saved });
     await click('Đổi mục tiêu');
     await click('Bỏ mục tiêu');
     expect(update.mock.calls[0][0]).toEqual({
@@ -74,18 +67,18 @@ it('saves a new name with the goal of now, not the one it opened with', async ()
 });
 
 it('says so on the day of the exam', async () => {
-    await render(<ProfileForm />, {
+    await render(<GoalCard />, {
         profile: { ...saved, examDate: '2027-03-04' },
     });
     expect(text()).toContain('· hôm nay');
 });
 
 it('counts no days for an exam that is over, and offers a first goal', async () => {
-    await render(<ProfileForm />, {
+    await render(<GoalCard />, {
         profile: { ...saved, examDate: '2027-03-01' },
     });
     expect(text()).not.toMatch(/còn -?\d+ ngày/);
-    await render(<ProfileForm />, {
+    await render(<GoalCard />, {
         profile: { ...saved, targetExam: null, targetLevel: null },
     });
     expect(button('Đặt mục tiêu')).toBeDefined();

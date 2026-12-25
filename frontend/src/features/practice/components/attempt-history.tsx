@@ -149,7 +149,7 @@ function Periods({ attempts }: { attempts: AttemptSummary[] }) {
             <Card className="block px-2 py-2 md:px-3">
                 <ul className="divide-y">
                     {own.map((attempt) => (
-                        <Row
+                        <AttemptRow
                             key={attempt.id}
                             attempt={attempt}
                             today={period === 'today'}
@@ -166,7 +166,13 @@ const badges: Partial<Record<AttemptStatus, string>> = {
     ABANDONED: 'bg-muted text-muted-foreground',
 };
 
-function Row({ attempt, today }: { attempt: AttemptSummary; today: boolean }) {
+export function AttemptRow({
+    attempt,
+    today,
+}: {
+    attempt: AttemptSummary;
+    today: boolean;
+}) {
     const t = useTranslations('practice.history');
     const practice = useTranslations('practice');
     const text = useAttemptText();

@@ -19,6 +19,21 @@ export const getProfile = () =>
 export const updateProfile = (update: ProfileUpdate) =>
     apiClient.put<{ data: Profile }>('/profile', update).then(unwrap);
 
+export const createAvatarUpload = () =>
+    apiClient
+        .post<{ data: Schemas['AvatarUploadResponse'] }>(
+            '/profile/avatar/uploads',
+        )
+        .then(unwrap);
+
+export const saveAvatar = (uploadKey: string) =>
+    apiClient
+        .put<{ data: Profile }>('/profile/avatar', { uploadKey })
+        .then(unwrap);
+
+export const deleteAvatar = () =>
+    apiClient.delete<{ data: Profile }>('/profile/avatar').then(unwrap);
+
 export const updateUiLocale = (uiLocale: Locale) =>
     apiClient
         .put<{ data: Profile }>('/profile/ui-locale', { uiLocale })

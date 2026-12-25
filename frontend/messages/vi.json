@@ -381,7 +381,6 @@
         "daysLeft": "còn {days, plural, other {# ngày}}",
         "examChange": "Trang Luyện đề sẽ chọn sẵn đề {exam}. Bài đã làm và bộ thẻ vẫn còn nguyên. Bạn xem lại ngày thi nhé.",
         "clearGoal": "Bỏ mục tiêu",
-        "goalSummary": "Mục tiêu {exam} {level}",
         "noGoal": "Bạn chưa đặt mục tiêu",
         "personalDetails": "Về bạn",
         "personalDetailsText": "Cách BandUp gọi bạn và giải thích bài cho bạn.",
@@ -403,7 +402,7 @@
         },
         "unsavedChanges": "Bạn có thay đổi chưa lưu",
         "saveChanges": "Lưu thay đổi",
-        "profile": "Hồ sơ",
+        "profile": "Trang cá nhân",
         "security": "Bảo mật",
         "myTests": "Đề của tôi",
         "reviewTests": "Duyệt đề",
@@ -539,7 +538,7 @@
             },
             "goalSaved": {
                 "title": "Đã lưu mục tiêu",
-                "text": "Muốn đổi thì bạn vào Hồ sơ nhé."
+                "text": "Muốn đổi thì bạn vào Trang cá nhân nhé."
             },
             "profileSaved": {
                 "title": "Đã lưu thay đổi",
@@ -592,6 +591,10 @@
             "RESET_TWO_FACTOR": {
                 "title": "Đã đặt lại xác thực hai bước",
                 "text": "{user} sẽ cài lại ở lần đăng nhập sau."
+            },
+            "notAPicture": {
+                "title": "Không đọc được ảnh này",
+                "text": "Bạn thử ảnh JPEG, PNG hoặc WebP khác nhé."
             }
         },
         "practice": "Luyện đề",
@@ -603,7 +606,17 @@
             "write": "Soạn đề",
             "manage": "Quản trị"
         },
-        "privacyLink": "Chính sách riêng tư"
+        "privacyLink": "Chính sách riêng tư",
+        "settings": "Cài đặt",
+        "general": "Chung",
+        "results": "Kết quả",
+        "joined": "Tham gia {month}",
+        "avatar": {
+            "change": "Đổi ảnh đại diện",
+            "choose": "Chọn ảnh mới",
+            "remove": "Xoá ảnh",
+            "saving": "Đang lưu ảnh…"
+        }
     },
     "content": {
         "skill": {
@@ -1151,13 +1164,17 @@
             "look": "Xem lại",
             "noMatch": "Không có bài nào khớp bộ lọc.",
             "emptyTitle": "Bạn chưa làm bài nào",
-            "emptyText": "Chọn một đề, làm cả đề hay chỉ một phần đều được. Bài nào bạn làm cũng nằm ở đây."
+            "emptyText": "Chọn một đề, làm cả đề hay chỉ một phần đều được. Bài nào bạn làm cũng nằm ở đây.",
+            "handedIn": "bài đã nộp",
+            "first": "Làm bài đầu tiên",
+            "recent": "Bài làm gần đây",
+            "all": "Xem tất cả"
         }
     },
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 24/12/2026",
+        "updated": "Cập nhật lần cuối: 25/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập và học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -1187,6 +1204,10 @@
                         [
                             "Kỳ thi, trình độ mục tiêu, ngày thi, ngôn ngữ, múi giờ",
                             "Hiển thị đúng lộ trình và ngôn ngữ"
+                        ],
+                        [
+                            "Ảnh đại diện bạn tải lên. Trình duyệt cắt nhỏ ảnh trước khi gửi, nên vị trí chụp trong ảnh gốc không được gửi đi",
+                            "Hiện ở trang cá nhân và thanh bên của bạn. Người học khác không xem được"
                         ],
                         [
                             "Đề bạn soạn, file âm thanh và ảnh bạn tải lên",
@@ -1522,6 +1543,11 @@
                 "title": "Bộ thẻ này đã bị xoá",
                 "text": "Vài câu trả lời chưa lưu của bộ đó cũng được bỏ đi."
             }
+        },
+        "stats": {
+            "known": "từ đã thuộc",
+            "decks": "bộ thẻ",
+            "first": "Tạo bộ thẻ đầu tiên"
         }
     }
 }

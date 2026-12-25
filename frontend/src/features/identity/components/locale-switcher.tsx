@@ -78,7 +78,8 @@ export function OtherLocaleItem({
     const { name, flag } = languages[other];
     return (
         <DropdownMenuItem lang={other} onSelect={() => changeLocale(other)}>
-            <Flag code={flag} />
+            {/* As wide as the icons around it. */}
+            <Flag code={flag} className="h-3 w-4 rounded-[2px]" />
             {name}
         </DropdownMenuItem>
     );

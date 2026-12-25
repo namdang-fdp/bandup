@@ -115,7 +115,7 @@ it('keeps the account pages in the menu of the avatar', async () => {
     const pages = [...document.querySelectorAll('[role=menu] a')];
     expect(pages.map((page) => page.getAttribute('href'))).toEqual([
         '/account',
-        '/account/security',
+        '/account/settings',
     ]);
     expect(pages.map((page) => page.getAttribute('aria-current'))).toEqual([
         null,
@@ -123,8 +123,8 @@ it('keeps the account pages in the menu of the avatar', async () => {
     ]);
     const items = [...document.querySelectorAll('[role=menuitem]')];
     expect(items.map((item) => item.textContent)).toEqual([
-        'Hồ sơ',
-        'Bảo mật',
+        'Trang cá nhân',
+        'Cài đặt',
         'English',
         'Đăng xuất',
     ]);
