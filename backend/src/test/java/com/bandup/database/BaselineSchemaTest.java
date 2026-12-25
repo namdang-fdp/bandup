@@ -26,7 +26,7 @@ class BaselineSchemaTest {
                     "billing",
                     10,
                     "content",
-                    19,
+                    21,
                     "practice",
                     12,
                     "vocabulary",
@@ -109,7 +109,8 @@ class BaselineSchemaTest {
                                 case "identity" -> List.of("1", "2", "3", "4", "5", "6");
                                 case "vocabulary", "billing" -> List.of("1", "2", "3", "4", "5");
                                 case "practice" -> List.of("1", "2", "3", "4", "5", "6");
-                                case "content" -> List.of("1", "2", "3", "4", "5", "6", "7", "8");
+                                case "content" ->
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
                                 case "engagement" -> List.of("1", "2", "3", "4", "5");
                                 case "analytics" -> List.of("1", "2", "3");
                                 case "community" -> List.of("1", "2");
