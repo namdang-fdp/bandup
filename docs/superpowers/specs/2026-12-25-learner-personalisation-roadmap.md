@@ -67,20 +67,20 @@ Bộ nghe sự kiện phải chịu được việc nhận trùng: cùng một i
 | Thói quen | 27, mở rộng | Mục tiêu 10/20/40 phút mỗi ngày, chuỗi ngày học, ngày nghỉ được bù, email nhắc đúng giờ mình chọn | `engagement`, `auth` |
 | Tiến độ | 26, mở rộng | Trang Tiến độ theo từng kỹ năng, phần yếu và bài nên luyện, "chắc mà sai", đã sẵn sàng thi chưa | `analytics`, màn làm bài |
 | Lịch ôn từ | 65 | Hôm nay ôn từ nào, từ sắp quên quay lại đúng lúc | `vocabulary` |
-| Trang công khai | mới | Ảnh bìa và tiểu sử tự nhập, công tắc ở Q3, trang `/u/{tên}` | `identity` |
+| Trang công khai | 92 | Ảnh bìa và tiểu sử tự nhập, công tắc ở Q3, trang `/u/{tên}` | `identity` |
 
 - **Email nhắc:** chỉ auth có địa chỉ email và đường gửi. Backend quyết định nhắc ai, lúc nào; auth gửi qua một route nội bộ. Người học tự bật, và mỗi email có link tắt.
 - **Tiến độ thu dữ liệu thao tác** theo ADR-008, cả phần nghe, viết và ngữ cảnh. Trang `/privacy` đổi trước khi bật.
 - **"Sẵn sàng"** chỉ hiện khi đủ bài để kết luận. Chưa đủ thì nói còn thiếu gì, không đoán.
-- BAND-27 đang ghi "chưa gửi thông báo thật", nên phải sửa mô tả task trước khi giao.
+- Giao việc chi tiết: [kế hoạch đợt 1](../plans/2026-12-25-learner-personalisation.md).
 
 ### Đợt 2: bốn worktree song song
 
 | Worktree | Kaneo | Người học có gì | Module |
 |---|---|---|---|
-| XP và huy hiệu | mới | XP cho việc học, huy hiệu, kỷ lục của mình | `engagement` |
-| Bạn bè | mới | Tìm người, gửi và nhận lời mời, chặn, xem bạn học tuần này | `community` |
-| Bài đầu vào | mới | Bài thử khoảng 15 phút hoặc nhập điểm cũ, ra điểm xuất phát | `practice`, `analytics` |
+| XP và huy hiệu | 93 | XP cho việc học, huy hiệu, kỷ lục của mình | `engagement` |
+| Bạn bè | 94 | Tìm người, gửi và nhận lời mời, chặn, xem bạn học tuần này | `community` |
+| Bài đầu vào | 95 | Bài thử khoảng 15 phút hoặc nhập điểm cũ, ra điểm xuất phát | `practice`, `analytics` |
 | Từ còn thiếu | 82 | Viết trộn tiếng Việt, AI điền chỗ bí, lưu cụm từ | `vocabulary` |
 
 - **XP không cày được:** mỗi bài, mỗi thẻ chỉ tính một lần mỗi ngày và có mức trần ngày. XP không bao giờ mua được bằng tiền.
@@ -91,7 +91,7 @@ Bộ nghe sự kiện phải chịu được việc nhận trùng: cùng một i
 
 | Việc | Kaneo | Người học có gì | Ở đâu |
 |---|---|---|---|
-| Giải đấu tuần | mới | Nhóm tối đa 30 người, lên hoặc xuống hạng mỗi tuần. Bảng riêng với bạn bè | worktree con, `engagement` |
+| Giải đấu tuần | 96 | Nhóm tối đa 30 người, lên hoặc xuống hạng mỗi tuần. Bảng riêng với bạn bè | worktree con, `engagement` |
 | Trang chủ đầy đủ | 78 | Việc hôm nay, chuỗi ngày, tiến độ, từ đến hạn | lane này |
 
 - Giai đoạn đầu có rất ít người dùng. Dưới 5 người đang bật thì **không mở giải đấu**, chỉ hiện bảng bạn bè. Không dùng người giả.
@@ -121,7 +121,7 @@ Mỗi số migration chỉ thuộc về một worktree. BAND-85 giữ `content` 
 
 ## Riêng tư
 
-- `/privacy` (vi và en) đổi trong cùng đợt với tính năng: trang công khai, bạn bè, giải đấu, email nhắc, dữ liệu thao tác làm bài.
+- `/privacy` (vi và en) đổi một lần cho cả đợt, ở lane này, trước khi phát hành: trang công khai, bạn bè, giải đấu, email nhắc, dữ liệu thao tác làm bài.
 - BandUp không hỏi ngày sinh, nên không tự biết ai dưới 16 tuổi. Cạnh công tắc Q3 có dòng nhắc hỏi cha mẹ hoặc người giám hộ.
 - Tắt công tắc có hiệu lực ngay: trang trả 404, tên biến khỏi tìm kiếm và giải đấu.
 - Người bị chặn không thấy và không mời lại được.
