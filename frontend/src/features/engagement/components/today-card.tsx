@@ -1,8 +1,10 @@
 'use client';
 
-import { Check, Flame, Moon } from 'lucide-react';
+import { Check, Moon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { ListState } from '@/components/list-state';
+import { Sticker } from '@/components/sticker';
 import { Tile } from '@/components/tile';
 import { cn } from '@/lib/utils';
 import type { Habit, HabitDay } from '../api/habit';
@@ -14,7 +16,7 @@ export function TodayCard({ linked = false }: { linked?: boolean }) {
     const habit = useTranslations('engagement');
     return (
         <Tile
-            look={{ icon: Flame, color: 'bg-warning-soft text-warning' }}
+            sticker="calendar"
             title={t('title')}
             link={
                 linked
@@ -36,16 +38,33 @@ function Today({ habit }: { habit: Habit }) {
         ({ date, status }) => date === habit.today && status === 'LEARNED',
     );
     return (
-        <div className="grid gap-6">
-            <div className="flex flex-wrap items-center gap-x-10 gap-y-5">
-                <div className="flex items-center gap-4">
-                    <Ring
-                        share={goalMinutes ? minutesToday / goalMinutes : 0}
+        <div className="grid flex-1 content-between gap-6">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-4">
+                <Ring share={goalMinutes ? minutesToday / goalMinutes : 0}>
+                    <Sticker
+                        name="flame"
+                        // It burns once there is something learned today.
+                        className={cn(
+                            'size-14 origin-bottom',
+                            learnedToday
+                                ? 'motion-safe:animate-flame'
+                                : 'opacity-50 grayscale',
+                        )}
                     />
-                    <p>
-                        <span className="font-heading block text-3xl leading-tight font-extrabold tabular-nums">
-                            {t('minutes', { minutes: minutesToday })}{' '}
-                        </span>
+                </Ring>
+                <div className="grid gap-2">
+                    {longestStreak > 0 && (
+                        <p>
+                            <span className="font-heading block text-2xl leading-tight font-extrabold tabular-nums">
+                                {t('streak', { days: streak })}{' '}
+                            </span>
+                            <span className="text-muted-foreground text-sm font-semibold">
+                                {t('longest', { days: longestStreak })}
+                            </span>
+                        </p>
+                    )}
+                    <p className="text-lg font-bold tabular-nums">
+                        {t('minutes', { minutes: minutesToday })}{' '}
                         {goalMinutes !== null && (
                             <span
                                 className={cn(
@@ -62,31 +81,17 @@ function Today({ habit }: { habit: Habit }) {
                         )}
                     </p>
                 </div>
-                {longestStreak > 0 && (
-                    <div className="flex items-center gap-4">
-                        <span className="bg-brand-soft text-brand-text grid size-16 shrink-0 place-items-center rounded-full">
-                            <Flame aria-hidden className="size-8" />
-                        </span>
-                        <p>
-                            <span className="font-heading block text-3xl leading-tight font-extrabold tabular-nums">
-                                {t('streak', { days: streak })}{' '}
-                            </span>
-                            <span className="text-muted-foreground text-sm font-semibold">
-                                {t('longest', { days: longestStreak })}
-                            </span>
-                        </p>
-                    </div>
-                )}
             </div>
             <ol
                 aria-label={t('week')}
-                className="grid max-w-md grid-cols-7 gap-1"
+                className="grid w-full max-w-md grid-cols-7"
             >
-                {week.map((day) => (
+                {week.map((day, i) => (
                     <Day
                         key={day.date}
                         day={day}
                         today={day.date === habit.today}
+                        joined={kept(day) && !!week[i + 1] && kept(week[i + 1])}
                     />
                 ))}
             </ol>
@@ -103,7 +108,20 @@ function Today({ habit }: { habit: Habit }) {
     );
 }
 
-function Day({ day, today }: { day: HabitDay; today: boolean }) {
+/** Whether the streak goes through this day. */
+const kept = ({ status }: HabitDay) =>
+    status === 'LEARNED' || status === 'RESTED';
+
+function Day({
+    day,
+    today,
+    joined,
+}: {
+    day: HabitDay;
+    today: boolean;
+    /** The streak goes on to the next day. */
+    joined: boolean;
+}) {
     const t = useTranslations('engagement.today');
     const locale = useLocale();
     const name = (weekday: 'short' | 'long') =>
@@ -115,7 +133,13 @@ function Day({ day, today }: { day: HabitDay; today: boolean }) {
         day.status
     ];
     return (
-        <li className="grid justify-items-center gap-1.5">
+        <li className="relative isolate grid justify-items-center gap-2">
+            {joined && (
+                <span
+                    aria-hidden
+                    className="bg-brand absolute bottom-3 left-1/2 -z-10 h-3 w-full"
+                />
+            )}
             <span
                 aria-hidden
                 className={cn(
@@ -128,7 +152,7 @@ function Day({ day, today }: { day: HabitDay; today: boolean }) {
             <span
                 aria-hidden
                 className={cn(
-                    'grid aspect-square w-full max-w-9 place-items-center rounded-full border-2 border-transparent',
+                    'relative grid size-9 place-items-center rounded-full border-2 border-transparent',
                     day.status === 'LEARNED' &&
                         'bg-primary text-primary-foreground',
                     day.status === 'RESTED' && 'bg-brand-soft text-brand-text',
@@ -146,26 +170,34 @@ function Day({ day, today }: { day: HabitDay; today: boolean }) {
     );
 }
 
-/** The words next to it say the same. */
-function Ring({ share }: { share: number }) {
+/** The minutes of today around the flame of the streak. The words next to it say the same. */
+function Ring({ share, children }: { share: number; children: ReactNode }) {
     return (
-        <svg
-            aria-hidden
-            viewBox="0 0 36 36"
-            className="size-16 shrink-0 -rotate-90"
-            fill="none"
-            strokeWidth="5"
-        >
-            <circle cx="18" cy="18" r="15" className="stroke-muted" />
-            <circle
-                cx="18"
-                cy="18"
-                r="15"
-                pathLength="100"
-                strokeDasharray={`${Math.min(share, 1) * 100} 100`}
-                strokeLinecap={share > 0 ? 'round' : 'butt'}
-                className={share >= 1 ? 'stroke-success' : 'stroke-primary'}
-            />
-        </svg>
+        <div className="relative grid size-28 shrink-0 place-items-center">
+            <svg
+                aria-hidden
+                viewBox="0 0 36 36"
+                className="absolute inset-0 -rotate-90"
+                fill="none"
+                strokeWidth="3.5"
+            >
+                <circle cx="18" cy="18" r="16" className="stroke-muted" />
+                {share > 0 && (
+                    <circle
+                        cx="18"
+                        cy="18"
+                        r="16"
+                        pathLength="100"
+                        strokeDasharray={`${Math.min(share, 1) * 100} 100`}
+                        strokeLinecap="round"
+                        className={cn(
+                            'motion-safe:animate-ring',
+                            share >= 1 ? 'stroke-success' : 'stroke-primary',
+                        )}
+                    />
+                )}
+            </svg>
+            {children}
+        </div>
     );
 }

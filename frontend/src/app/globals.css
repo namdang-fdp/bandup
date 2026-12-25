@@ -142,6 +142,34 @@
     --sidebar-ring: oklch(0.75 0.11 357);
 }
 
+@theme {
+    --animate-flame: flame 2.6s ease-in-out infinite;
+    --animate-ring: ring-fill 1100ms var(--ease-smooth-out) backwards;
+    --animate-rise: rise 700ms var(--ease-smooth-out) backwards;
+    @keyframes flame {
+        0%,
+        100% {
+            transform: none;
+        }
+        30% {
+            transform: scale(1.03, 1.07) rotate(-2deg);
+        }
+        65% {
+            transform: scale(1.05, 0.96) rotate(2deg);
+        }
+    }
+    @keyframes ring-fill {
+        from {
+            stroke-dasharray: 0 100;
+        }
+    }
+    @keyframes rise {
+        from {
+            transform: translateY(100%);
+        }
+    }
+}
+
 @utility enter {
     animation: enter-up 500ms var(--ease-smooth-out) both;
     animation-delay: calc(var(--i, 0) * 50ms);
