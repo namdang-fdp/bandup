@@ -92,7 +92,8 @@ The words are ordinary HTML in `src/features/marketing/`; the hill is in
 [kit and map](../docs/superpowers/specs/2026-12-23-band-42-town-kit-design.md),
 [details](../docs/superpowers/specs/2026-12-23-band-43-alley-details-design.md),
 [café](../docs/superpowers/specs/2026-12-23-band-44-may-cafe-design.md),
-[Maggie, the cat and sound](../docs/superpowers/specs/2026-12-24-band-45-town-life-design.md)).
+[Maggie, the cat and sound](../docs/superpowers/specs/2026-12-24-band-45-town-life-design.md),
+[Tom and town talk](../docs/superpowers/specs/2026-12-24-band-70-town-talk-design.md)).
 Nothing links to it yet and search engines are told to stay away. To look at it
 without the rest of the stack, run `bun run dev` here and open
 http://localhost:3000/alley.
@@ -130,6 +131,15 @@ http://localhost:3000/alley.
 - Rules for whoever lives there are in `engine/neighbours.ts`, and `components/neighbours.tsx`
   draws them. Their places are pieces of the map: Maggie's comes with the bookshop, `nap` is
   where the cat sleeps at one time of day. It must lie on something that is already solid.
+- Tom comes to the café ten seconds after you step behind the counter. Three files that know no
+  React and no Three.js run his visit: `engine/story.ts` takes events and answers with the next
+  state, `engine/script.ts` has his lines and your three answers for each state, and
+  `engine/visit.ts` has the clock, his way through the room and your steps at the machine. Whoever
+  gives him other words replaces the script and leaves the story alone. A visit is settled by its
+  seed, so a test can play the same one again.
+- A place has guests when its map has a `bar`: where they come in, order, wait and pick up. While
+  Tom is there and you stand behind the counter, and whenever there is an answer to pick, the
+  number keys belong to that and not to the sky.
 - Every sound is synthesised in `engine/noises.ts`; `engine/sound.ts` says when each is
   heard. A piece that makes a sound says so with a `sound` use, so the sound moves with
   it. One on the street goes through `outdoors`, or walls would not muffle it.
@@ -140,8 +150,8 @@ http://localhost:3000/alley.
   it back whenever the page renders.
 - The alley stays under 150,000 triangles, Maggie and the cat included, and fewer than
   200 are left: the next neighbour needs simpler houses first. The map alone has about 145,100
-  and its test stops at 145,200. The café stays under 40,000. It has
-  about 20,300.
+  and its test stops at 145,200. The café stays under 40,000, guest
+  included. It has about 20,300, and Tom with his glass and yours adds 3,000 of his 6,000.
 - `alley.test.ts` walks the real map: no way out, every seat in reach, the camera
   free, nothing in its way, no gap to squeeze through, shadows as far as you can see,
   not too many triangles. `cafe.test.ts` does the same for the café, and checks that no

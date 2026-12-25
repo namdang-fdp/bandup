@@ -34,7 +34,12 @@ public record GradingResponse(
             List<String> strengths,
             @Schema(description = "In the order of the essay") List<Correction> corrections,
             @Schema(types = {"object", "null"}) Upgrade upgrade,
-            List<Phrase> phrases) {}
+            List<Phrase> phrases,
+            @Schema(
+                            description =
+                                    "Exact pieces of the essay that were not graded or counted, as"
+                                            + " they read like messages to the examiner")
+                    List<String> ignored) {}
 
     @Schema(name = "GradingCorrection")
     public record Correction(

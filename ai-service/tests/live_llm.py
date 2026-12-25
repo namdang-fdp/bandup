@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from bandup_ai.api import ApiError
 from bandup_ai.chat import ChatLlm, cloudflare, foundry, groq
 from bandup_ai.config import Settings
+from bandup_ai.content import Untrusted
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import LlmReply, LlmRequest
@@ -75,7 +76,9 @@ class Watched:
 
 
 async def talk(steps: Steps, payload: Input) -> Turn:
-    return await steps.llm("talk", EXAMINER, payload.text, Turn.model_validate_json, SCHEMA)
+    return await steps.llm(
+        "talk", EXAMINER, {"text": Untrusted(payload.text)}, Turn.model_validate_json, SCHEMA
+    )
 
 
 async def call(engine: AsyncEngine, llm: Watched, target: str, route: Route) -> float | None:

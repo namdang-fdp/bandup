@@ -16,6 +16,10 @@ export type Look = {
     bag?: boolean;
     /** Instead of a bun, with a pencil in them. */
     curls?: boolean;
+    /** No bun either. */
+    short?: boolean;
+    /** Around the neck, like people on holiday. */
+    camera?: boolean;
     glasses?: boolean;
     book?: boolean;
     /** Fewer facets on small round things. */
@@ -43,6 +47,19 @@ export const MAGGIE: Look = {
     curls: true,
     glasses: true,
     book: true,
+    plain: true,
+};
+
+export const TOM: Look = {
+    top: C.blue,
+    collar: C.cream,
+    legs: '#c8ab84',
+    shoes: C.pink,
+    skin: '#f6cdb2',
+    hair: '#c9803f',
+    bag: true,
+    short: true,
+    camera: true,
     plain: true,
 };
 
@@ -83,6 +100,13 @@ export function buildBody(look: Look = YOU) {
             if (look.bag) {
                 b.box(0.3, 0.34, 0.16, C.sun, 0, 0.45, -0.22);
                 b.box(0.2, 0.14, 0.06, C.clay, 0, 0.48, -0.32);
+            }
+            if (look.camera) {
+                b.box(0.17, 0.11, 0.07, C.ink, 0, 0.54, 0.21);
+                b.cyl(0.04, 0.04, 0.06, C.paper, 0, 0.565, 0.265, {
+                    rot: [Math.PI / 2, 0, 0],
+                    sides: 10,
+                });
             }
         }),
         head: part((b) => {
@@ -134,7 +158,7 @@ export function buildBody(look: Look = YOU) {
                     rot: [0, 0, -0.9],
                     sides: 6,
                 });
-            } else
+            } else if (!look.short)
                 b.add(ball(0.11), look.hair, { pos: [0, 0.5, -0.1], id: hair });
         }),
         leg: part((b) => {

@@ -142,11 +142,36 @@
         "mute": "Mute",
         "unmute": "Unmute",
         "keys": "<k>WASD</k> walk <k>Mouse</k> look <k>Shift</k> run <k>Space</k> jump <k>E</k> sit <k>1–4</k> sky <k>M</k> sound <k>Esc</k> free the mouse",
+        "keysAtWork": "<k>WASD</k> walk <k>Mouse</k> look <k>1–3</k> choose <k>E</k> do <k>M</k> sound <k>Esc</k> free the mouse",
         "offers": {
             "sit": "<k>E</k> sit down",
             "stand": "<k>E</k> stand up",
             "enter": "<k>E</k> enter Mây café",
-            "leave": "<k>E</k> back to the alley"
+            "leave": "<k>E</k> back to the alley",
+            "brew": "<k>E</k> make the drink",
+            "remake": "<k>E</k> start over, or take the glass to Tom",
+            "serve": "<k>E</k> hand Tom his glass",
+            "toBrew": "Make the drink at the red coffee machine",
+            "toServe": "Take the glass to where Tom is",
+            "drop": "<k>E</k> throw it away and start over"
+        },
+        "talk": {
+            "title": "Talking with Tom",
+            "you": "You",
+            "replies": "Your answer"
+        },
+        "brewing": {
+            "title": "Making the drink",
+            "base": "Pick a base",
+            "milk": "Pick the milk",
+            "ice": "Pick the ice",
+            "coffee": "Coffee",
+            "tea": "Tea",
+            "none": "No milk",
+            "little": "A little milk",
+            "lots": "Lots of milk",
+            "true": "With ice",
+            "false": "No ice"
         }
     },
     "errors": {

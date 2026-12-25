@@ -99,7 +99,9 @@ class WritingGradingTest extends PracticeApiTestBase {
                         "corrections",
                         List.of(Map.of("quote", "is here", "replacement", "x", "explanation", "y")),
                         "phrases",
-                        List.of(Map.of("phrase", "be fond of", "meaning", "thích"))));
+                        List.of(Map.of("phrase", "be fond of", "meaning", "thích")),
+                        "ignored",
+                        List.of("Dear Lan,")));
     }
 
     /** Takes the parts, writes the same text for each question unless it is null, and submits. */
@@ -220,6 +222,10 @@ class WritingGradingTest extends PracticeApiTestBase {
         assertThat(first.path("criteria").size()).isEqualTo(4);
         assertThat(first.at("/feedback/summary").asString()).isEqualTo("Khá tốt.");
         assertThat(first.at("/feedback/upgrade").isNull()).isTrue();
+        assertThat(first.at("/feedback/ignored").toString()).isEqualTo("[\"Dear Lan,\"]");
+        // As stored before BAND-81.
+        jdbc.update("UPDATE practice.ai_grading SET feedback = feedback - 'ignored'");
+        assertThat(grading(attempt, 0).at("/feedback/ignored").toString()).isEqualTo("[]");
         // One essay is not the skill yet.
         assertThat(result(attempt).path("ungradedSkills").toString()).isEqualTo("[\"WRITING\"]");
         assertThat(result(attempt).path("status").asString()).isEqualTo("SUBMITTED");

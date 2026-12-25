@@ -172,7 +172,7 @@ async def test_costs(database_url: str) -> None:
         no_zone = await client.get(
             "/internal/v1/costs", params={"from": "2026-12-01T00:00:00", "to": window["to"]}
         )
-    # Two words in at 1 and out at 2 per million.
+    # Three words in, as the text is in JSON, at 1 and out at 2 per million.
     assert found.json()["data"] == [
         {
             "feature": "smoke",
@@ -180,7 +180,7 @@ async def test_costs(database_url: str) -> None:
             "model": "primary",
             "currency": "USD",
             "calls": 1,
-            "cost": "0.00000600",
+            "cost": "0.00000900",
             "unconfirmedCost": "0",
         }
     ]
@@ -272,7 +272,7 @@ async def test_shared_orders_run_on_the_fake(
     database_url: str, order: Mapping[str, float], provider: str
 ) -> None:
     async def echo(steps: Steps, payload: SmokeText) -> SmokeText:
-        return await steps.llm("echo", "", payload.text, lambda reply: SmokeText(text=reply))
+        return await steps.llm("echo", "", {}, lambda _: SmokeText(text="hello"))
 
     settings = Settings.from_env(
         {"AI_SERVICE_KEY": KEY, "AI_DATABASE_URL": database_url, "AI_PROVIDER": "fake"}
