@@ -16,7 +16,7 @@ python3 tools/voa-lessons/load.py --limit 3   # bỏ --limit để nạp cả 40
 - Chạy lại không tạo trùng. Bài được nhận ra bằng link gốc, ở mọi trạng thái, kể cả đã đăng hay đã gỡ.
 - Bài đã có lời thì được giữ nguyên. Chỉ bài còn trống lời mới được xin nháp lại.
 - 40 video chiếm khoảng 375 MB trong kho file. Video và ảnh không nằm trong Git.
-- Với `AI_PROVIDER=azure`, 40 bài dùng khoảng 50 phút nhận giọng nói. Với `AI_PROVIDER=fake`, lời là chữ giả, không được đăng.
+- Với `AI_PROVIDER=real`, 40 bài dùng khoảng 50 phút nhận giọng nói. Với `AI_PROVIDER=fake`, lời là chữ giả, không được đăng.
 - `python3 tools/voa-lessons/load.py --check` chỉ kiểm danh sách. `python3 -m unittest discover tools/voa-lessons` chạy test của script.
 
 ## Bản quyền
