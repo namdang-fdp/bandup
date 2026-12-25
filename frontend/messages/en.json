@@ -595,8 +595,7 @@
             "label": "Main navigation",
             "learn": "Learn",
             "write": "Write tests",
-            "manage": "Manage",
-            "account": "Account"
+            "manage": "Manage"
         },
         "privacyLink": "Privacy policy"
     },

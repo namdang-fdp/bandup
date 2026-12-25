@@ -6,6 +6,8 @@ import {
     LogOut,
     PanelLeftClose,
     PanelLeftOpen,
+    ShieldCheck,
+    UserRound,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
@@ -27,7 +29,6 @@ import { BookTextIcon } from '@/components/ui/book-text';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { HistoryIcon } from '@/components/ui/history';
 import { LayersIcon } from '@/components/ui/layers';
-import { ShieldCheckIcon } from '@/components/ui/shield-check';
 import {
     Sidebar,
     SidebarContent,
@@ -41,7 +42,7 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { SquarePenIcon } from '@/components/ui/square-pen';
-import { UserIcon, type UserIconHandle } from '@/components/ui/user';
+import type { UserIcon, UserIconHandle } from '@/components/ui/user';
 import { UsersIcon } from '@/components/ui/users';
 import { cn } from '@/lib/utils';
 import { useAccount } from '@/lib/auth/use-account';
@@ -103,23 +104,11 @@ export function WorkspaceSidebar() {
                     : []),
             ],
         },
-        {
-            key: 'account' as const,
-            items: [
-                { href: '/account', text: t('profile'), icon: UserIcon },
-                {
-                    href: '/account/security',
-                    text: t('security'),
-                    icon: ShieldCheckIcon,
-                },
-            ],
-        },
     ].filter(({ items }) => items.length);
     const items = groups.flatMap((group) => group.items);
-    // The longest match, or Security would also mark Profile above it.
-    const open = items
-        .filter(({ href }) => path === href || path.startsWith(`${href}/`))
-        .sort((a, b) => b.href.length - a.href.length)[0];
+    const open = items.find(
+        ({ href }) => path === href || path.startsWith(`${href}/`),
+    );
     const group = groups.findIndex(({ items }) =>
         items.some((item) => item === open),
     );
@@ -280,10 +269,16 @@ const Bridge = ({ row, group }: { row: number; group: number }) => (
     />
 );
 
+const accountPages = [
+    { href: '/account', text: 'profile', icon: UserRound },
+    { href: '/account/security', text: 'security', icon: ShieldCheck },
+] as const;
+
 function AccountMenu() {
     const t = useTranslations('identity');
     const { session, profile } = useAccount();
-    const { state, isMobile } = useSidebar();
+    const { state, isMobile, setOpenMobile } = useSidebar();
+    const path = usePathname();
     const signOut = useSignOut();
     const language = useChangeLocale(true);
     return (
@@ -291,6 +286,7 @@ function AccountMenu() {
             <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                     size="lg"
+                    isActive={path.startsWith('/account')}
                     aria-label={`${profile.displayName}. ${t('accountMenu')}`}
                     className="hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent h-14 gap-3 rounded-full p-1 pr-4 group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:p-1!"
                 >
@@ -316,6 +312,20 @@ function AccountMenu() {
                 <DropdownMenuLabel className="max-w-64 truncate">
                     {profile.displayName}
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {accountPages.map(({ href, text, icon: Icon }) => (
+                    <DropdownMenuItem key={href} asChild>
+                        <Link
+                            href={href}
+                            aria-current={path === href ? 'page' : undefined}
+                            className="aria-[current=page]:text-brand-text"
+                            onClick={() => setOpenMobile(false)}
+                        >
+                            <Icon />
+                            {t(text)}
+                        </Link>
+                    </DropdownMenuItem>
+                ))}
                 <DropdownMenuSeparator />
                 <LocaleItems {...language} />
                 <DropdownMenuSeparator />
