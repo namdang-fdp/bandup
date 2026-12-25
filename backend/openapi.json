@@ -5238,12 +5238,12 @@
         "description" : "Learners get it from now on; open attempts go on with theirs. Needs content:publish, Origin and X-XSRF-TOKEN.",
         "operationId" : "choose",
         "parameters" : [ {
+          "description" : "LISTENING or READING",
           "in" : "path",
           "name" : "skill",
           "required" : true,
           "schema" : {
-            "type" : "string",
-            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+            "type" : "string"
           }
         } ],
         "requestBody" : {
@@ -5337,12 +5337,12 @@
         "description" : "Answers with the open attempt if there is one. Take and submit it like any attempt. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "start",
         "parameters" : [ {
+          "description" : "LISTENING or READING",
           "in" : "path",
           "name" : "skill",
           "required" : true,
           "schema" : {
-            "type" : "string",
-            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+            "type" : "string"
           }
         } ],
         "responses" : {
@@ -5364,7 +5364,7 @@
                 }
               }
             },
-            "description" : "Unknown skill"
+            "description" : "Not listening or reading"
           },
           "401" : {
             "content" : {

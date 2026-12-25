@@ -7271,7 +7271,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+                /** @description LISTENING or READING */
+                skill: string;
             };
             cookie?: never;
         };
@@ -7351,7 +7352,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+                /** @description LISTENING or READING */
+                skill: string;
             };
             cookie?: never;
         };
@@ -7366,7 +7368,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseAttemptResponse"];
                 };
             };
-            /** @description Unknown skill */
+            /** @description Not listening or reading */
             400: {
                 headers: {
                     [name: string]: unknown;

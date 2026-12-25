@@ -7,7 +7,6 @@ import com.bandup.modules.practice.attempt.dto.request.ChoosePaperRequest;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.PlacementResponse;
 import com.bandup.modules.practice.attempt.service.PlacementService;
-import com.bandup.modules.practice.enumType.Skill;
 
 import jakarta.validation.Valid;
 
@@ -70,7 +69,7 @@ public class PlacementController {
                 description = "The attempt, new or open"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "400",
-                description = "Unknown skill"),
+                description = "Not listening or reading"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
@@ -86,7 +85,7 @@ public class PlacementController {
     })
     public ApiResponse<AttemptResponse> start(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
-            @PathVariable Skill skill) {
+            @Parameter(description = "LISTENING or READING") @PathVariable String skill) {
         return ApiResponse.ok(placement.start(actor.id(), skill));
     }
 
@@ -118,7 +117,7 @@ public class PlacementController {
     })
     public ApiResponse<Void> choose(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
-            @PathVariable Skill skill,
+            @Parameter(description = "LISTENING or READING") @PathVariable String skill,
             @Valid @RequestBody ChoosePaperRequest request) {
         placement.choose(actor.id(), skill, request.testId());
         return ApiResponse.ok(null);

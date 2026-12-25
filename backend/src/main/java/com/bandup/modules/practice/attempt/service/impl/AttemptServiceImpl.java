@@ -74,6 +74,12 @@ public class AttemptServiceImpl implements AttemptService {
 
     @Override
     @Transactional
+    public AttemptResponse start(UUID actorId, StartAttemptRequest request) {
+        return start(actorId, request, AttemptMode.PRACTICE);
+    }
+
+    @Override
+    @Transactional
     public AttemptResponse start(UUID actorId, StartAttemptRequest request, AttemptMode mode) {
         limiter.check(START_LIMIT, actorId);
         var outline = content.outline(request.testId());

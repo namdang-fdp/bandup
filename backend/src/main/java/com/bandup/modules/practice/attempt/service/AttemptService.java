@@ -17,6 +17,8 @@ import java.util.UUID;
 
 /** Learners see their own attempts only; any other id is NOT_FOUND. */
 public interface AttemptService {
+    AttemptResponse start(UUID actorId, StartAttemptRequest request);
+
     AttemptResponse start(UUID actorId, StartAttemptRequest request, AttemptMode mode);
 
     AttemptResponse get(UUID actorId, UUID attemptId);

@@ -143,7 +143,7 @@ class PlacementTest extends PracticeApiTestBase {
         assertThat(choose("learner", "READING", test).status()).isEqualTo(403);
         assertThat(choose("reviewer", "WRITING", test).status()).isEqualTo(400);
         assertThat(place("learner", "DANCING").status()).isEqualTo(400);
-        assertThat(place("learner", "SPEAKING").error()).isEqualTo("PLACEMENT_NOT_AVAILABLE");
+        assertThat(place("learner", "SPEAKING").status()).isEqualTo(400);
         assertThat(choose("reviewer", "READING", unknownId()).status()).isEqualTo(404);
         String draft = id(draft(vstep(TestKind.PART, Skill.READING)));
         assertThat(choose("reviewer", "READING", draft).status()).isEqualTo(404);

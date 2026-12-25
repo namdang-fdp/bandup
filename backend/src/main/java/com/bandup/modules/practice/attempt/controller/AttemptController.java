@@ -11,7 +11,6 @@ import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
-import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.attempt.service.AttemptService;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 
@@ -84,7 +83,7 @@ public class AttemptController {
     public ApiResponse<AttemptResponse> start(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody StartAttemptRequest request) {
-        return ApiResponse.ok(attempts.start(actor.id(), request, AttemptMode.PRACTICE));
+        return ApiResponse.ok(attempts.start(actor.id(), request));
     }
 
     @GetMapping

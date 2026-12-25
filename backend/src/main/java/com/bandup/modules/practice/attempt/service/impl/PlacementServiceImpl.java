@@ -114,13 +114,21 @@ public class PlacementServiceImpl implements PlacementService {
 
     // Not @Transactional: a failed insert must be over before the other attempt is read.
     @Override
-    public AttemptResponse start(UUID actorId, Skill skill) {
+    public AttemptResponse start(UUID actorId, String skillName) {
+        var skill = skill(skillName);
         try {
             return transaction.execute(status -> open(actorId, skill));
         } catch (DataIntegrityViolationException e) {
             // Someone pressed twice: the unique index let one of them in, which is open now.
             return transaction.execute(status -> open(actorId, skill));
         }
+    }
+
+    private static Skill skill(String name) {
+        return SKILLS.stream()
+                .filter(skill -> skill.name().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new ApiException(CommonError.INVALID_REQUEST, null));
     }
 
     private AttemptResponse open(UUID actorId, Skill skill) {
@@ -146,8 +154,8 @@ public class PlacementServiceImpl implements PlacementService {
 
     @Override
     @Transactional
-    public void choose(UUID actorId, Skill skill, UUID testId) {
-        if (!SKILLS.contains(skill)) throw new ApiException(CommonError.INVALID_REQUEST, null);
+    public void choose(UUID actorId, String skillName, UUID testId) {
+        var skill = skill(skillName);
         if (testId == null) {
             papers.deleteById(skill);
             return;
