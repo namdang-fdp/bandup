@@ -2,11 +2,15 @@ package com.bandup.modules.practice.listening;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.bandup.CommittedEvents;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.practice.event.SentencePracticedEvent;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import tools.jackson.databind.JsonNode;
 
@@ -14,11 +18,14 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 
 /** The library, and writing sentences down. */
 class ListeningTest extends ListeningTestBase {
+    @Autowired ConfigurableApplicationContext context;
+
     private static final List<String> RIGHT = List.of("bob", "CANT", "go", "to", "the", "coast");
     private static final List<String> NOTHING = Collections.nCopies(6, "");
 
@@ -145,8 +152,17 @@ class ListeningTest extends ListeningTestBase {
             var words = i == 3 ? RIGHT : NOTHING;
             calls.add(() -> write("learner", clip, 0, "HARD", words, List.of()).status());
         }
-        try (var pool = Executors.newFixedThreadPool(8)) {
+        try (var pool = Executors.newFixedThreadPool(8);
+                var events = new CommittedEvents<>(context, SentencePracticedEvent.class)) {
             for (var result : pool.invokeAll(calls)) assertThat(result.get()).isEqualTo(200);
+            assertThat(events.all())
+                    .hasSize(8)
+                    .allMatch(event -> event.userId().toString().equals(userId("learner")))
+                    .allMatch(event -> event.clipId().toString().equals(clip))
+                    .allMatch(event -> event.mode().equals("DICTATION"))
+                    .extracting(SentencePracticedEvent::id)
+                    .containsExactlyInAnyOrderElementsOf(
+                            jdbc.queryForList("SELECT id FROM practice.sentence_try", UUID.class));
         }
         var progress = detail("learner", clip).at("/sentences/0/dictation");
         assertThat(progress.path("bestScore").asInt()).isEqualTo(100);

@@ -54,10 +54,12 @@ class SpeechOffTest {
                         clips,
                         sentences,
                         mock(SentencePracticeRepository.class),
+                        null,
                         content,
                         ai,
                         limiter,
                         Mappers.getMapper(ListeningMapper.class),
+                        null,
                         null);
         assertThatThrownBy(() ->
                         service.shadowing(id, id, 0, new ByteArrayInputStream(Recordings.wav(1))))

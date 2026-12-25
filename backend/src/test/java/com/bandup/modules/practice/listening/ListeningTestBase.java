@@ -50,7 +50,7 @@ abstract class ListeningTestBase extends PracticeApiTestBase {
     /** Jobs still waiting for another try find nothing to do. */
     @AfterEach
     void forgetClips() {
-        for (String table : List.of("sentence_practice", "clip_sentence", "clip"))
+        for (String table : List.of("sentence_practice", "sentence_try", "clip_sentence", "clip"))
             jdbc.update("DELETE FROM practice." + table);
     }
 

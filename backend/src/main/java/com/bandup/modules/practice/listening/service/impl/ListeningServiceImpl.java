@@ -8,6 +8,7 @@ import com.bandup.infrastructure.ai.AiUnavailableException;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.practice.event.SentencePracticedEvent;
 import com.bandup.modules.practice.exception.PracticeError;
 import com.bandup.modules.practice.listening.dto.request.ListClipsRequest;
 import com.bandup.modules.practice.listening.dto.request.SentenceDictationRequest;
@@ -23,6 +24,7 @@ import com.bandup.modules.practice.listening.entity.PracticeResult;
 import com.bandup.modules.practice.listening.entity.PracticeTotal;
 import com.bandup.modules.practice.listening.entity.SentencePractice;
 import com.bandup.modules.practice.listening.entity.SentenceTotal;
+import com.bandup.modules.practice.listening.entity.SentenceTry;
 import com.bandup.modules.practice.listening.entity.SpeechAssessment;
 import com.bandup.modules.practice.listening.entity.SpokenText;
 import com.bandup.modules.practice.listening.enumType.DictationWordStatus;
@@ -35,6 +37,7 @@ import com.bandup.modules.practice.listening.policy.SoundToFixPolicy;
 import com.bandup.modules.practice.listening.repository.ClipRepository;
 import com.bandup.modules.practice.listening.repository.ClipSentenceRepository;
 import com.bandup.modules.practice.listening.repository.SentencePracticeRepository;
+import com.bandup.modules.practice.listening.repository.SentenceTryRepository;
 import com.bandup.modules.practice.listening.service.ListeningService;
 import com.bandup.modules.practice.policy.TextPolicy;
 
@@ -42,6 +45,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -79,11 +83,13 @@ public class ListeningServiceImpl implements ListeningService {
     ClipRepository clips;
     ClipSentenceRepository sentences;
     SentencePracticeRepository practices;
+    SentenceTryRepository tries;
     ContentApi content;
     AiServiceAdapter ai;
     RateLimiter limiter;
     ListeningMapper mapper;
     TransactionTemplate transaction;
+    ApplicationEventPublisher events;
 
     @Override
     @Transactional(readOnly = true)
@@ -306,8 +312,33 @@ public class ListeningServiceImpl implements ListeningService {
                     practice.setKind(kind);
                     practice.add(score, result);
                     practices.save(practice);
+                    report(actorId, target, kind, score, result);
                     return practice.getBestScore();
                 }));
+    }
+
+    /** Keeps the try itself and tells other modules, in the transaction that counts it. */
+    private void report(
+            UUID actorId, Target target, PracticeKind kind, int score, PracticeResult result) {
+        var one = new SentenceTry();
+        one.setUserId(actorId);
+        one.setClipId(target.clipId());
+        one.setSentenceIndex(target.index());
+        one.setText(target.text());
+        one.setKind(kind);
+        one.setScore(score);
+        one.setResult(result);
+        one.setReceivedAt(Instant.now());
+        tries.save(one);
+        events.publishEvent(
+                new SentencePracticedEvent(
+                        one.getId(),
+                        actorId,
+                        target.clipId(),
+                        target.index(),
+                        kind.name(),
+                        null,
+                        one.getReceivedAt()));
     }
 
     private Target target(UUID clipId, int index) {

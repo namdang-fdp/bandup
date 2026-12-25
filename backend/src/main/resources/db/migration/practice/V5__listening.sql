@@ -86,3 +86,27 @@ CREATE TABLE practice.sentence_practice (
 );
 
 CREATE INDEX ix_sentence_practice_clip_id ON practice.sentence_practice (clip_id);
+
+-- Every try, only ever added: raw learning data for ADR-008. sentence_practice is the summary that
+-- the screens read. A changed transcript removes the summary but not these rows.
+CREATE TABLE practice.sentence_try (
+  id uuid NOT NULL,
+  user_id uuid NOT NULL,
+  clip_id uuid NOT NULL,
+  sentence_index int NOT NULL,
+  -- What was heard at the time. The sentence at this place may be another one later.
+  text text NOT NULL,
+  kind text NOT NULL,
+  score int NOT NULL,
+  -- As in sentence_practice.last_result. Never audio.
+  result jsonb NOT NULL,
+  result_version int NOT NULL,
+  received_at timestamptz NOT NULL,
+  CONSTRAINT pk_sentence_try PRIMARY KEY (id),
+  CONSTRAINT fk_sentence_try_clip_id FOREIGN KEY (clip_id) REFERENCES practice.clip (id),
+  CONSTRAINT ck_sentence_try_index CHECK (sentence_index >= 0),
+  CONSTRAINT ck_sentence_try_kind CHECK (kind IN ('DICTATION', 'SHADOWING')),
+  CONSTRAINT ck_sentence_try_score CHECK (score BETWEEN 0 AND 100)
+);
+
+CREATE INDEX ix_sentence_try_clip_id ON practice.sentence_try (clip_id);

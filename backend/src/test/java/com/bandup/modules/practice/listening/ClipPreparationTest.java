@@ -129,6 +129,8 @@ class ClipPreparationTest extends ListeningTestBase {
         assertThat(timing(clip)).isEqualTo("WAITING");
         assertThat(row(clip).get("duration_ms")).isNull();
         assertThat(rows("sentence_practice")).isZero();
+        assertThat(jdbc.queryForObject("SELECT text FROM practice.sentence_try", String.class))
+                .isEqualTo("Bob can't go to the coast.");
 
         rewrite(test, "Questions 1 to 5.");
         clips.compareWithContent();

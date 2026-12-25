@@ -97,6 +97,13 @@ class ShadowingTest extends ListeningTestBase {
                         "SELECT row_to_json(p)::text FROM practice.sentence_practice p",
                         String.class);
         assertThat(stored).contains("phonemes").doesNotContain(sound.substring(0, 40));
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT row_to_json(t)::text FROM practice.sentence_try t ORDER BY id",
+                                String.class))
+                .hasSize(2)
+                .allMatch(one -> one.contains("phonemes"))
+                .noneMatch(one -> one.contains(sound.substring(0, 40)));
         assertThat(output.getAll()).doesNotContain(sound.substring(0, 40));
     }
 
@@ -109,7 +116,7 @@ class ShadowingTest extends ListeningTestBase {
         assertThat(reply.data().path("heard").asBoolean(true)).isFalse();
         assertThat(reply.data().path("score").isNull()).isTrue();
         assertThat(reply.data().path("words").size()).isZero();
-        assertThat(rows("sentence_practice")).isZero();
+        assertThat(rows("sentence_practice") + rows("sentence_try")).isZero();
     }
 
     @Test

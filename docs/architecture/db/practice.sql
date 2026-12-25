@@ -179,3 +179,16 @@ CREATE TABLE practice.sentence_practice (
   updated_at      timestamptz NOT NULL,
   UNIQUE (user_id, clip_id, kind, sentence_index)
 );
+
+CREATE TABLE practice.sentence_try (            -- dữ liệu thô, chỉ thêm không sửa (ADR-008)
+  id              uuid PRIMARY KEY,
+  user_id         uuid NOT NULL,
+  clip_id         uuid NOT NULL REFERENCES practice.clip(id),
+  sentence_index  int NOT NULL,
+  text            text NOT NULL,                -- lời của câu lúc luyện
+  kind            text NOT NULL,                -- DICTATION | SHADOWING
+  score           int NOT NULL,                 -- 0 tới 100
+  result          jsonb NOT NULL,               -- như sentence_practice.last_result
+  result_version  int NOT NULL,
+  received_at     timestamptz NOT NULL
+);
