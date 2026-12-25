@@ -166,7 +166,7 @@ function Reviewing({
                                   ]
                                 : []),
                         ]}
-                        className="max-md:order-last max-md:mx-2 max-md:w-[calc(100%-1rem)] max-md:*:flex-1"
+                        className="max-md:order-last max-md:mx-2 max-md:w-[calc(100%-1rem)]"
                     />
                 )}
                 <div className="flex flex-wrap justify-end gap-2 max-md:hidden">
