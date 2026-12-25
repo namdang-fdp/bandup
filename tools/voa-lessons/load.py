@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Nạp bài VOA trong lessons.json thành bản nháp ở /admin/lessons. Không bao giờ đăng bài.
 
-Chạy lại được: bài đã có link gốc thì không tạo lại, chỉ xin nháp lời nếu lời còn trống."""
+Lời đi kèm trong lessons.json. Chỉ bài không có lời mới xin máy nháp. Chạy lại được: bài đã có link
+gốc thì không tạo lại."""
 import argparse
 import http.cookiejar
 import json
@@ -17,7 +18,7 @@ LIST = pathlib.Path(__file__).with_name("lessons.json")
 SOURCE = "VOA Learning English"
 TOPICS = {"IDIOM", "DAILY_LIFE", "FILM", "SCIENCE", "GRAMMAR"}
 LEVELS = {"A2", "B1", "B2", "C1"}
-FIELDS = {"title", "topic", "level", "burnedInCaptions", "sourceUrl", "videoUrl", "posterUrl"}
+FIELDS = {"title", "topic", "level", "burnedInCaptions", "sourceUrl", "videoUrl", "posterUrl", "transcript"}
 
 
 class Refused(Exception):
@@ -34,6 +35,7 @@ def check(lessons):
         assert one["sourceUrl"].startswith("https://learningenglish.voanews.com/a/"), one
         assert one["videoUrl"].startswith("https://voa-video-ns.akamaized.net/"), one
         assert one["posterUrl"].startswith("https://gdb.voanews.com/"), one
+        assert len(one["transcript"]) <= 20_000, one
     for field in ("title", "sourceUrl", "videoUrl"):
         assert len({one[field] for one in lessons}) == len(lessons), f"trùng {field}"
 
@@ -135,9 +137,9 @@ class BandUp:
     def create(self, one):
         video = self.upload("VIDEO", "video/mp4", download(one["videoUrl"]))
         poster = self.upload("POSTER", "image/jpeg", download(one["posterUrl"]))
-        details = {key: one[key] for key in ("title", "topic", "level", "burnedInCaptions", "sourceUrl")}
+        details = {key: one[key] for key in ("title", "topic", "level", "burnedInCaptions", "sourceUrl", "transcript")}
         return self.api("POST", "/admin/lessons", {
-            **details, "sourceName": SOURCE, "transcript": "", "mediaKind": "VIDEO",
+            **details, "sourceName": SOURCE, "mediaKind": "VIDEO",
             "mediaUploadKey": video, "posterUploadKey": poster,
         })["data"]
 
