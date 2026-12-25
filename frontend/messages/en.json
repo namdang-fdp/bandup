@@ -228,7 +228,10 @@
         "HANDLE_TAKEN": "This address cannot be used. Try another one.",
         "HANDLE_LOCKED": "You changed your address less than 30 days ago, so it cannot change yet.",
         "TOO_MANY_EVENTS": "This attempt already holds as much activity as it can. Your answers are not affected.",
-        "ANALYSIS_NOT_READY": "This attempt is still being looked at. Try again in a few seconds."
+        "ANALYSIS_NOT_READY": "This attempt is still being looked at. Try again in a few seconds.",
+        "PLACEMENT_NOT_AVAILABLE": "There is no quick test for this skill now.",
+        "PLACEMENT_TAKEN": "You have already taken this test, so you cannot take it again.",
+        "PLACEMENT_PAPER_UNFIT": "Only a VSTEP test with exactly one part of this skill fits."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -1828,6 +1831,55 @@
             "none": "No part is below 80%",
             "moreQuestions": "{count, plural, one {# more question} other {# more questions}} in {part} needed to tell",
             "moreAttempts": "{count, plural, one {# more test} other {# more tests}} with {part} needed to tell"
+        }
+    },
+    "placement": {
+        "title": "Starting point",
+        "text": "See where you stand before you practise. It is optional and you can do it at any time.",
+        "skip": "Later",
+        "test": {
+            "title": "Take a quick test",
+            "text": "About {minutes} minutes, with no clock. If you stop halfway, you can go on another day. Each test can be taken once.",
+            "about": "{count} questions · about {minutes} minutes",
+            "start": "Start",
+            "startOne": "Start {skill}",
+            "resume": "Continue",
+            "resumeOne": "Continue {skill}",
+            "starting": "Opening",
+            "score": "{score}/10 estimated",
+            "look": "Review",
+            "lookOne": "Review {skill}",
+            "seen": "You have practised with this test, so its score would no longer be right."
+        },
+        "scores": {
+            "title": "I have scores from an earlier exam",
+            "text": "Fill in only the skills you have. Saving again replaces all your earlier scores of the same exam.",
+            "exam": "Exam",
+            "date": "Exam date",
+            "scale": "From {min} to {max}, in steps of 0.5.",
+            "save": "Save scores",
+            "saving": "Saving",
+            "savedTitle": "Starting point saved",
+            "savedText": "You can see it on the Progress page.",
+            "errors": {
+                "date": "Choose an exam date in the last 2 years.",
+                "score": "From {min} to {max}, in steps of 0.5.",
+                "empty": "Fill in the score of at least one skill."
+            }
+        },
+        "papers": {
+            "title": "Tests used for the quick test",
+            "text": "Choose a published VSTEP test with one part. After a change, people who took the old one can take the new one.",
+            "none": "Not used"
+        },
+        "start": {
+            "title": "Starting point",
+            "from": "Started at",
+            "PLACEMENT": "estimated from the quick test on {date}",
+            "REPORTED": "estimated from the exam on {date}",
+            "otherExam": "This is the {from} scale. It is not converted to {to} because there is no official table.",
+            "set": "Set a starting point",
+            "change": "Change starting point"
         }
     }
 }

@@ -16,7 +16,11 @@ import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import type { ExamCode, Skill } from '@/lib/exam/exam-structure';
-import type { Progress as Data, SkillProgress } from '../api/analytics';
+import type {
+    Progress as Data,
+    SkillProgress,
+    StartingPoint,
+} from '../api/analytics';
 import { useProgress } from '../hooks/use-analytics';
 import { percent } from '../utils/confidence';
 import { ScoreLine } from './score-line';
@@ -35,6 +39,7 @@ type Span = 'month' | 'all';
 /** Where the scores of each skill go, what to practise next, and how far the goal is. */
 export function Progress() {
     const t = useTranslations('analytics.progress');
+    const placement = useTranslations('placement.start');
     const { targetExam, targetLevel } = useAccount().profile;
     const [picked, pick] = useState<ExamCode>();
     const [span, setSpan] = useState<Span>('all');
@@ -124,6 +129,11 @@ export function Progress() {
                                     {t('emptyStart')}
                                 </Link>
                             </Button>
+                            <Button asChild variant="ghost">
+                                <Link href="/placement">
+                                    {placement('set')}
+                                </Link>
+                            </Button>
                         </Card>
                     )
                 }
@@ -199,6 +209,40 @@ function Ready({ progress }: { progress?: SkillProgress }) {
         : t('readySure', { score, sure });
 }
 
+/** Where the learner started, until there is a score to show. */
+function Start({ start, exam }: { start: StartingPoint; exam: ExamCode }) {
+    const t = useTranslations('placement.start');
+    return (
+        <div className="grid gap-1">
+            <p className="font-heading text-3xl font-extrabold tabular-nums">
+                {start.exam} {start.score.toFixed(1)}
+            </p>
+            <p className="font-bold">
+                {t('title')} · <StartText start={start} short />
+            </p>
+            {start.exam !== exam && (
+                <p className="text-muted-foreground text-sm font-semibold text-pretty">
+                    {t('otherExam', { from: start.exam, to: exam })}
+                </p>
+            )}
+        </div>
+    );
+}
+
+function StartText({
+    start: { exam, score, source, takenOn },
+    short = false,
+}: {
+    start: StartingPoint;
+    /** The score is already there. */
+    short?: boolean;
+}) {
+    const t = useTranslations('placement.start');
+    const { date } = useExamText();
+    const from = t(source, { date: date(takenOn) });
+    return short ? from : `${exam} ${score.toFixed(1)}, ${from}`;
+}
+
 function SkillCard({
     exam,
     progress,
@@ -209,9 +253,11 @@ function SkillCard({
     since: number;
 }) {
     const t = useTranslations('analytics.progress');
+    const placement = useTranslations('placement.start');
     const content = useTranslations('content');
     const { skill, sureRatio, weak, readiness } = progress;
     const name = content(`skill.${skill}`);
+    const start = progress.start;
     const points = progress.points.filter(
         ({ submittedAt }) => Date.parse(submittedAt) >= since,
     );
@@ -230,6 +276,8 @@ function SkillCard({
                         color={lines[skill]}
                         label={t('table', { skill: name })}
                     />
+                ) : start && !progress.points.length ? (
+                    <Start start={start} exam={exam} />
                 ) : (
                     <p className="text-muted-foreground font-semibold text-pretty">
                         {t(
@@ -242,27 +290,50 @@ function SkillCard({
                         )}
                     </p>
                 )}
-                {weak && (
+                {(weak || (start && progress.points.length > 0)) && (
                     <dl className="grid gap-3 border-t pt-4">
-                        <Fact name={t('sure')}>
-                            {sureRatio === null
-                                ? t('sureMissing')
-                                : `${percent(sureRatio)}%`}
-                        </Fact>
-                        <Fact name={t('weakest')}>
-                            <WeakPart weak={weak} />
-                        </Fact>
+                        {start && progress.points.length > 0 && (
+                            <Fact name={placement('from')}>
+                                <StartText start={start} />
+                            </Fact>
+                        )}
+                        {weak && (
+                            <>
+                                <Fact name={t('sure')}>
+                                    {sureRatio === null
+                                        ? t('sureMissing')
+                                        : `${percent(sureRatio)}%`}
+                                </Fact>
+                                <Fact name={t('weakest')}>
+                                    <WeakPart weak={weak} />
+                                </Fact>
+                            </>
+                        )}
                     </dl>
                 )}
-                <Button
-                    asChild
-                    variant={weak?.status === 'FOUND' ? 'default' : 'outline'}
-                    className="mt-auto sm:justify-self-start"
-                >
-                    <Link href={`/practice?exam=${exam}&skill=${skill}`}>
-                        {t('practise', { skill: name })}
-                    </Link>
-                </Button>
+                <div className="mt-auto flex flex-wrap gap-2">
+                    {skills.includes(skill) && (
+                        <Button
+                            asChild
+                            variant={
+                                weak?.status === 'FOUND' ? 'default' : 'outline'
+                            }
+                        >
+                            <Link
+                                href={`/practice?exam=${exam}&skill=${skill}`}
+                            >
+                                {t('practise', { skill: name })}
+                            </Link>
+                        </Button>
+                    )}
+                    {!progress.points.length && (
+                        <Button asChild variant="ghost">
+                            <Link href="/placement">
+                                {placement(start ? 'change' : 'set')}
+                            </Link>
+                        </Button>
+                    )}
+                </div>
             </Card>
         </li>
     );
