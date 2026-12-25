@@ -12,13 +12,17 @@ import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record CreateLessonRequest(
-        @NotBlank @Size(max = 200) String title,
+        @NotBlank @Size(max = 200) @Pattern(regexp = "[^\\x00\\p{Cs}]*") String title,
         @NotNull LessonTopic topic,
         @NotNull LessonLevel level,
-        @NotBlank @Size(max = 200) @Schema(example = "VOA Learning English") String sourceName,
+        @NotBlank
+                @Size(max = 200)
+                @Pattern(regexp = "[^\\x00\\p{Cs}]*")
+                @Schema(example = "VOA Learning English")
+                String sourceName,
         @NotBlank
                 @Size(max = 1000)
-                @Pattern(regexp = "https://\\S+")
+                @Pattern(regexp = "https://[^\\s\\x00\\p{Cs}]+")
                 @Schema(description = "Where the original is")
                 String sourceUrl,
         @NotNull @Schema(description = "The picture shows the words, so the player covers them")

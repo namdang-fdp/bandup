@@ -7277,19 +7277,21 @@
             "type" : "string",
             "example" : "VOA Learning English",
             "maxLength" : 200,
-            "minLength" : 0
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
           },
           "sourceUrl" : {
             "type" : "string",
             "description" : "Where the original is",
             "maxLength" : 1000,
             "minLength" : 0,
-            "pattern" : "https://\\S+"
+            "pattern" : "https://[^\\s\\x00\\p{Cs}]+"
           },
           "title" : {
             "type" : "string",
             "maxLength" : 200,
-            "minLength" : 0
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
           },
           "topic" : {
             "type" : "string",
@@ -9505,19 +9507,21 @@
             "type" : "string",
             "example" : "VOA Learning English",
             "maxLength" : 200,
-            "minLength" : 0
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
           },
           "sourceUrl" : {
             "type" : "string",
             "description" : "Where the original is",
             "maxLength" : 1000,
             "minLength" : 0,
-            "pattern" : "https://\\S+"
+            "pattern" : "https://[^\\s\\x00\\p{Cs}]+"
           },
           "title" : {
             "type" : "string",
             "maxLength" : 200,
-            "minLength" : 0
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
           },
           "topic" : {
             "type" : "string",
