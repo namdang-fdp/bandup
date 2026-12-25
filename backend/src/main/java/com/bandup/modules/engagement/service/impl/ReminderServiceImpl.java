@@ -7,7 +7,7 @@ import com.bandup.modules.engagement.entity.GoalSetting;
 import com.bandup.modules.engagement.entity.Reminder;
 import com.bandup.modules.engagement.enumType.ReminderKind;
 import com.bandup.modules.engagement.enumType.ReminderStatus;
-import com.bandup.modules.engagement.policy.ReminderLimit;
+import com.bandup.modules.engagement.policy.ReminderLimitPolicy;
 import com.bandup.modules.engagement.policy.ReminderPolicy;
 import com.bandup.modules.engagement.policy.StreakPolicy;
 import com.bandup.modules.engagement.repository.DailyActivityRepository;
@@ -33,7 +33,7 @@ import java.util.UUID;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-@EnableConfigurationProperties(ReminderLimit.class)
+@EnableConfigurationProperties(ReminderLimitPolicy.class)
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ReminderServiceImpl implements ReminderService {
     GoalSettingRepository settings;
@@ -42,7 +42,7 @@ public class ReminderServiceImpl implements ReminderService {
     IdentityApi identity;
     BetterAuthAdapter auth;
     TransactionTemplate transaction;
-    ReminderLimit limit;
+    ReminderLimitPolicy limit;
 
     @Override
     public void prepare(Instant now) {

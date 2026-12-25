@@ -4,4 +4,4 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** How many reminder mails go out a day, for all learners together. */
 @ConfigurationProperties("bandup.reminders")
-public record ReminderLimit(int perDay) {}
+public record ReminderLimitPolicy(int perDay) {}
