@@ -1,0 +1,10 @@
+{
+  "path": "/internal/v1/transcript-drafts",
+  "input": {
+    "mediaUrl": "http://minio:9000/bandup-media/media/lesson-video/0194f000-0000-7000-8000-000000000001?X-Amz-Signature=sample"
+  },
+  "result": {
+    "durationMs": 60120,
+    "text": "Bob can't go to the coast.\nHe has to work."
+  }
+}

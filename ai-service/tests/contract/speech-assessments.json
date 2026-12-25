@@ -1,0 +1,179 @@
+{
+  "path": "/internal/v1/speech-assessments",
+  "input": {
+    "sentence": {
+      "text": "Bob can't go to the coast.",
+      "words": [
+        "Bob",
+        "can't",
+        "go",
+        "to",
+        "the",
+        "coast."
+      ]
+    },
+    "audio": "UklGRiQAAABXQVZFZm10IA=="
+  },
+  "result": {
+    "heard": true,
+    "score": 71,
+    "accuracy": 74,
+    "fluency": 88,
+    "completeness": 83,
+    "prosody": 69,
+    "words": [
+      {
+        "index": 0,
+        "text": "Bob",
+        "status": "CORRECT",
+        "score": 96,
+        "startMs": 120,
+        "endMs": 410,
+        "phonemes": [
+          {
+            "ipa": "b",
+            "score": 98,
+            "heard": null
+          },
+          {
+            "ipa": "ɑ",
+            "score": 95,
+            "heard": null
+          },
+          {
+            "ipa": "b",
+            "score": 94,
+            "heard": null
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "text": "can't",
+        "status": "CORRECT",
+        "score": 90,
+        "startMs": 410,
+        "endMs": 700,
+        "phonemes": [
+          {
+            "ipa": "k",
+            "score": 92,
+            "heard": null
+          },
+          {
+            "ipa": "æ",
+            "score": 88,
+            "heard": null
+          },
+          {
+            "ipa": "n",
+            "score": 91,
+            "heard": null
+          },
+          {
+            "ipa": "t",
+            "score": 85,
+            "heard": null
+          }
+        ]
+      },
+      {
+        "index": null,
+        "text": "uh",
+        "status": "INSERTED",
+        "score": 40,
+        "startMs": 700,
+        "endMs": 820,
+        "phonemes": []
+      },
+      {
+        "index": 2,
+        "text": "go",
+        "status": "CORRECT",
+        "score": 93,
+        "startMs": 820,
+        "endMs": 1010,
+        "phonemes": [
+          {
+            "ipa": "ɡ",
+            "score": 94,
+            "heard": null
+          },
+          {
+            "ipa": "oʊ",
+            "score": 92,
+            "heard": null
+          }
+        ]
+      },
+      {
+        "index": 3,
+        "text": "to",
+        "status": "OMITTED",
+        "score": null,
+        "startMs": null,
+        "endMs": null,
+        "phonemes": []
+      },
+      {
+        "index": 4,
+        "text": "the",
+        "status": "CORRECT",
+        "score": 81,
+        "startMs": 1010,
+        "endMs": 1120,
+        "phonemes": [
+          {
+            "ipa": "ð",
+            "score": 70,
+            "heard": null
+          },
+          {
+            "ipa": "ə",
+            "score": 90,
+            "heard": null
+          }
+        ]
+      },
+      {
+        "index": 5,
+        "text": "coast.",
+        "status": "MISPRONOUNCED",
+        "score": 79,
+        "startMs": 1120,
+        "endMs": 1600,
+        "phonemes": [
+          {
+            "ipa": "k",
+            "score": 8,
+            "heard": "p"
+          },
+          {
+            "ipa": "oʊ",
+            "score": 95,
+            "heard": null
+          },
+          {
+            "ipa": "s",
+            "score": 90,
+            "heard": null
+          },
+          {
+            "ipa": "t",
+            "score": 88,
+            "heard": null
+          }
+        ]
+      }
+    ]
+  },
+  "silence": {
+    "heard": false,
+    "score": null,
+    "accuracy": null,
+    "fluency": null,
+    "completeness": null,
+    "prosody": null,
+    "words": []
+  }
+}

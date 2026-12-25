@@ -1,0 +1,58 @@
+{
+  "path": "/internal/v1/clip-preparations",
+  "input": {
+    "mediaUrl": "http://minio:9000/bandup-media/media/lesson-video/0194f000-0000-7000-8000-000000000001?X-Amz-Signature=sample",
+    "sentences": [
+      {
+        "text": "Bob can't go to the coast.",
+        "words": [
+          "Bob",
+          "can't",
+          "go",
+          "to",
+          "the",
+          "coast."
+        ]
+      },
+      {
+        "text": "Well-known, Ms Oanh!",
+        "words": [
+          "Well",
+          "known,",
+          "Ms",
+          "Oanh!"
+        ]
+      }
+    ]
+  },
+  "result": {
+    "durationMs": 60120,
+    "timed": true,
+    "sentences": [
+      {
+        "startMs": 400,
+        "endMs": 2310,
+        "translation": "Bob không thể ra bờ biển.",
+        "ipa": [
+          "bɑːb",
+          "kænt",
+          "ɡoʊ",
+          "tuː",
+          "ðə",
+          "koʊst"
+        ]
+      },
+      {
+        "startMs": null,
+        "endMs": null,
+        "translation": null,
+        "ipa": [
+          "wel",
+          "noʊn",
+          "mɪz",
+          null
+        ]
+      }
+    ]
+  }
+}
