@@ -307,7 +307,7 @@ export interface paths {
         put?: never;
         /**
          * Publish a test
-         * @description Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.
+         * @description Learners see it at once. A new version archives the one it replaces. Administrators may publish their own tests. Needs content:publish, Origin and X-XSRF-TOKEN.
          */
         post: operations["publish"];
         delete?: never;
@@ -5341,7 +5341,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived */
+            /** @description TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it and are not an administrator. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived */
             409: {
                 headers: {
                     [name: string]: unknown;

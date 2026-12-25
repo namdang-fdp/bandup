@@ -154,6 +154,8 @@ export function TestReview({ id }: { id: string }) {
             {({ test, reviews, submissionId }) => {
                 const waiting = test.status === 'IN_REVIEW';
                 const own = test.createdBy === session.id;
+                // Only administrators have this permission, and only they decide about their own.
+                const mayDecide = !own || may('user:manage');
                 const submitted = reviews.filter(
                     ({ action }) => action === 'SUBMIT',
                 );
@@ -206,12 +208,12 @@ export function TestReview({ id }: { id: string }) {
                                         )}
                                     </div>
                                 </div>
-                                {waiting && own && (
+                                {waiting && !mayDecide && (
                                     <p className="bg-info-soft rounded-2xl px-4 py-3 font-semibold">
                                         {errors('OWN_TEST')}
                                     </p>
                                 )}
-                                {waiting && !own && (
+                                {waiting && mayDecide && (
                                     <div className="grid gap-2.5">
                                         <FormError>
                                             {publish.error &&
@@ -235,17 +237,19 @@ export function TestReview({ id }: { id: string }) {
                                                 {t('review.publish')}
                                             </MorphButton>
                                         )}
-                                        <Decide
-                                            action="return"
-                                            send={(note) =>
-                                                requestChanges(
-                                                    id,
-                                                    submissionId!,
-                                                    note,
-                                                )
-                                            }
-                                            refused={refused}
-                                        />
+                                        {!own && (
+                                            <Decide
+                                                action="return"
+                                                send={(note) =>
+                                                    requestChanges(
+                                                        id,
+                                                        submissionId!,
+                                                        note,
+                                                    )
+                                                }
+                                                refused={refused}
+                                            />
+                                        )}
                                         {may('content:publish') && (
                                             <p className="text-muted-foreground text-sm font-semibold">
                                                 {t('review.publishHint')}

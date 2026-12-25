@@ -83,7 +83,7 @@ public class TestReviewController {
     @Operation(
             summary = "Publish a test",
             description =
-                    "Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.")
+                    "Learners see it at once. A new version archives the one it replaces. Administrators may publish their own tests. Needs content:publish, Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -103,7 +103,7 @@ public class TestReviewController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
                 description =
-                        "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"),
+                        "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it and are not an administrator. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "422",
                 description = "TEST_INVALID with details.problems")
@@ -112,7 +112,7 @@ public class TestReviewController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId,
             @Valid @RequestBody PublishTestRequest request) {
-        return ApiResponse.ok(reviews.publish(actor.id(), testId, request.submissionId()));
+        return ApiResponse.ok(reviews.publish(actor, testId, request.submissionId()));
     }
 
     @PostMapping("/{testId}/archive")

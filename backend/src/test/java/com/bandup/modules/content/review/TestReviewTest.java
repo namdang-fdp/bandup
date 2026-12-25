@@ -171,6 +171,31 @@ class TestReviewTest extends CatalogApiTestBase {
     }
 
     @Test
+    void onlyAFullAdminPublishesTheirOwn() {
+        grant("admin", "ADMIN");
+        String id = submitted("admin");
+        String approval = approving(submission(id));
+        // Without MFA or with an old sign-in the role is worth nothing.
+        for (String session : List.of("admin.nomfa", "admin.old"))
+            assertThat(review(id, "publish", session, approval).status()).isEqualTo(403);
+        grant("admin", "CONTENT_REVIEWER");
+        for (String session : List.of("admin.nomfa", "admin.old")) {
+            var refused = review(id, "publish", session, approval);
+            assertThat(refused.status()).as(session).isEqualTo(409);
+            assertThat(refused.error()).isEqualTo("OWN_TEST");
+        }
+        assertThat(review(id, "publish", "admin", approving(unknownId())).error())
+                .isEqualTo("SUBMISSION_OUTDATED");
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
+        assertThat(review(id, "publish", "admin", approval).status()).isEqualTo(200);
+        assertThat(status(id)).isEqualTo("PUBLISHED");
+        assertThat(actions()).containsExactly("SUBMIT", "PUBLISH");
+
+        String draft = written("admin");
+        assertThat(publish(draft, "admin").error()).isEqualTo("TEST_NOT_EDITABLE");
+    }
+
+    @Test
     void publishApprovesOnlyWhatWasRead() {
         String id = submitted("learner");
         String read = submission(id);

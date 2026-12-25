@@ -22,10 +22,10 @@ public interface TestPublishingService {
     void returnToDraft(UUID testId);
 
     /**
-     * Makes a test in review visible to learners. Its author gets OWN_TEST. A new version archives
-     * the one it came from.
+     * Makes a test in review visible to learners. Its author gets OWN_TEST unless {@code
+     * ownAllowed}. A new version archives the one it came from.
      */
-    void publish(UUID actorId, UUID testId);
+    void publish(UUID actorId, UUID testId, boolean ownAllowed);
 
     /** Takes a published test out of the catalog. Attempts can still read it. */
     void archive(UUID testId);

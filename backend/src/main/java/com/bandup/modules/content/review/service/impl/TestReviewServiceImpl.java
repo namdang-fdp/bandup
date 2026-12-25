@@ -1,6 +1,7 @@
 package com.bandup.modules.content.review.service.impl;
 
 import com.bandup.common.exception.ApiException;
+import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
 import com.bandup.modules.content.review.dto.response.TestReviewResponse;
@@ -57,10 +58,12 @@ public class TestReviewServiceImpl implements TestReviewService {
 
     @Override
     @Transactional
-    public TestReviewResponse publish(UUID actorId, UUID testId, UUID submissionId) {
-        publishing.publish(actorId, testId);
+    public TestReviewResponse publish(Principal actor, UUID testId, UUID submissionId) {
+        // Only ADMIN has this permission, and only with MFA and a sign-in under 12 hours old.
+        boolean admin = actor.permissions().contains("user:manage");
+        publishing.publish(actor.id(), testId, admin);
         requireNewest(testId, submissionId);
-        return record(testId, ReviewAction.PUBLISH, actorId, null);
+        return record(testId, ReviewAction.PUBLISH, actor.id(), null);
     }
 
     @Override

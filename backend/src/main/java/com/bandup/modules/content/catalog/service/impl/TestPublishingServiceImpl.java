@@ -72,11 +72,11 @@ public class TestPublishingServiceImpl implements TestPublishingService {
 
     @Override
     @Transactional
-    public void publish(UUID actorId, UUID testId) {
+    public void publish(UUID actorId, UUID testId, boolean ownAllowed) {
         // Always lock the new version before the old one, so two publications cannot deadlock.
         var test = lock(testId);
         requireInReview(test);
-        if (test.getCreatedBy().equals(actorId))
+        if (!ownAllowed && test.getCreatedBy().equals(actorId))
             throw new ApiException(CatalogError.OWN_TEST, null);
         requireValid(test);
         if (test.getDerivedFromTestId() != null) {

@@ -122,6 +122,18 @@ it('lets nobody decide on their own test', async () => {
     expect(button(c.review.return)).toBeUndefined();
 });
 
+it('lets an administrator publish their own test, not return it', async () => {
+    vi.mocked(api.publishTest).mockResolvedValue({} as never);
+    await open({
+        id: 'author-1',
+        permissions: [...reviewer.permissions, 'user:manage'],
+    });
+    expect(text()).not.toContain(messages.errors.OWN_TEST);
+    expect(button(c.review.return)).toBeUndefined();
+    await click(c.review.publish);
+    expect(api.publishTest).toHaveBeenCalledWith('test-1', 's-2');
+});
+
 it('offers only what the account may do', async () => {
     const helper = { ...reviewer, permissions: ['content:review'] };
     await open(helper);

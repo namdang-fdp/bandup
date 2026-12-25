@@ -29,6 +29,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,7 +39,8 @@ import java.util.UUID;
 
 /**
  * The running application with real Postgres and MinIO, shared by the catalog tests. The cookie is
- * the user's name; "reviewer" and "reviewer2" may review content, everyone else is a learner.
+ * the user's name, or "name.nomfa" and "name.old" for a session that cannot use ADMIN; "reviewer"
+ * and "reviewer2" may review content, everyone else is a learner.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class CatalogApiTestBase {
@@ -90,9 +92,15 @@ public abstract class CatalogApiTestBase {
         api = new ApiClient(port);
         when(auth.verify(anyString()))
                 .thenAnswer(call -> {
-                    String id = call.getArgument(0);
+                    String cookie = call.getArgument(0);
+                    String id = cookie.split("\\.")[0];
                     return new BetterAuthAdapter.Result(
-                            id, id, id + "@example.test", Instant.now(), true, null);
+                            id,
+                            id,
+                            id + "@example.test",
+                            Instant.now().minus(Duration.ofHours(cookie.endsWith(".old") ? 13 : 0)),
+                            !cookie.endsWith(".nomfa"),
+                            null);
                 });
         for (String reviewer : List.of("reviewer", "reviewer2"))
             grant(reviewer, "CONTENT_REVIEWER");

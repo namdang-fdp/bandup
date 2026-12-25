@@ -1,5 +1,6 @@
 package com.bandup.modules.content.review.service;
 
+import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.review.dto.response.TestReviewResponse;
 
 import java.util.List;
@@ -22,10 +23,12 @@ public interface TestReviewService {
     TestReviewResponse requestChanges(UUID actorId, UUID testId, UUID submissionId, String note);
 
     /**
+     * Only an administrator may publish their own test; others get OWN_TEST.
+     *
      * @param submissionId the SUBMIT step the reviewer read; a newer one answers
      *     SUBMISSION_OUTDATED, so nobody approves text they have not seen
      */
-    TestReviewResponse publish(UUID actorId, UUID testId, UUID submissionId);
+    TestReviewResponse publish(Principal actor, UUID testId, UUID submissionId);
 
     TestReviewResponse archive(UUID actorId, UUID testId, String note);
 
