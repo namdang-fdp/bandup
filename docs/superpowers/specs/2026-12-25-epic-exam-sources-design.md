@@ -18,8 +18,7 @@ Không làm: thi thử, phòng nói, thống kê tự gắn cờ (BAND-58), gói
 | Q6 | Sửa đáp án thì chấm lại bài cũ? | Không. Sửa bằng phiên bản mới |
 | Q7 | Gọi AI thật để đo? | **Không gọi lần nào.** Owner tự thử sau. PR ghi rõ "chưa đo với AI thật" |
 | Q8 | Đường nhập không tốn AI của BandUp | Owner dùng AI miễn phí bên ngoài đọc sách, rồi dán kết quả vào. **Làm đầu tiên** |
-
-Còn chờ owner: người đăng không tự duyệt được đề của mình, nên đề owner nhập phải có tài khoản người duyệt khác bấm xuất bản. Có cho riêng admin tự xuất bản không? Chưa trả lời thì giữ luật cũ.
+| Q9 | Admin tự xuất bản đề của mình? | **Được, chỉ riêng admin.** Vẫn gửi duyệt rồi mới xuất bản, vẫn kiểm luật kỳ thi và ghi lịch sử. Người duyệt và người dùng khác vẫn không tự duyệt được đề của mình |
 
 ## Mặc định sẽ làm nếu không phản đối
 
@@ -29,7 +28,7 @@ Còn chờ owner: người đăng không tự duyệt được đề của mình
 | 54 | Bản quyền, nội dung xấu có nhanh hơn không | Xếp đầu danh sách và đánh dấu. Không tự gỡ đề |
 | 54 | Có lộ đáp án không | Đang làm chỉ báo lỗi hiển thị; lý do "sai đáp án" mở sau khi nộp |
 | 54 | Người đăng thấy gì | Câu bị báo và lý do. Ẩn cả ghi chú, không chỉ tên người báo |
-| 54 | Người duyệt đăng đề rồi đề bị báo | Họ không tự xử lý báo lỗi của đề mình |
+| 54 | Người duyệt đăng đề rồi đề bị báo | Họ không tự xử lý báo lỗi của đề mình, trừ admin |
 | 55 | Có gửi email không | Không. Chỉ thông báo trong web. (Backend đã gửi được email qua `auth` cho nhắc học, nên sau này thêm được) |
 | 55 | Người duyệt có được báo đề mới không | Không. Hàng chờ duyệt đã có |
 | 55 | Module nào giữ | `engagement` |
@@ -109,7 +108,7 @@ Một đường cho mọi nguồn: **file → chữ → bản nháp**.
 
 - Nút báo nằm ở trang làm bài và kết quả. Route ở `practice` (tầng trên, biết bài đã nộp chưa), kiểm chủ bài rồi gọi `ContentApi`. Chỉ người đã bắt đầu làm đề mới báo được.
 - `content.question_flag` thêm `test_id`, `reporter_id`, ghi chú; `question_id` được để trống khi báo cả đề. Một người, một câu, một lý do chỉ có một dòng đang mở. Giữ các lý do tự động sẵn có cho BAND-58.
-- Người duyệt và admin: danh sách đang mở, mở tới câu, đánh dấu xử lý hoặc bỏ qua, gỡ đề. Không xử lý báo lỗi của đề mình đăng.
+- Người duyệt và admin: danh sách đang mở, mở tới câu, đánh dấu xử lý hoặc bỏ qua, gỡ đề. Không xử lý báo lỗi của đề mình đăng, trừ admin.
 - Người đăng thấy câu nào bị báo và lý do, **không thấy ghi chú và người báo**.
 - Đề đã có phiên bản mới thì báo lỗi cũ vẫn mở, kèm chữ "đã có bản mới", để người duyệt tự đóng.
 

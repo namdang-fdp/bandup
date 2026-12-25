@@ -50,7 +50,7 @@ $ORCA_CLI_COMMAND orchestration worker-start --environment local --worktree path
 4. Khoá payOS trong `.env` là **khoá production**: không tạo đơn thật, không đăng ký webhook. Thử bằng payOS giả.
 5. Việc nặng (`mvnw verify`, `next build`, `docker compose build`, cả bộ `pytest`) chạy qua `flock ~/.cache/bandup-heavy.lock <lệnh>`. Mã thoát 137 là hết RAM, chạy lại, không coi là đạt.
 6. Theo `backend/AGENTS.md` và `frontend/README.md`. JPA, không SQL thô trong code; SQL migration nhiều dòng, từ khoá viết hoa. Frontend dùng tối đa shadcn, theo `design/system`; đủ `vi.json` và `en.json`. Không viết "sắp có", không hứa thứ chưa chạy.
-7. Web mở cho mọi người đăng ký: thiết kế quyền, giới hạn và riêng tư cho người lạ. Người đăng không bao giờ tự duyệt đề của mình.
+7. Web mở cho mọi người đăng ký: thiết kế quyền, giới hạn và riêng tư cho người lạ. Người đăng không bao giờ tự duyệt đề của mình, trừ admin (owner đổi 25/12/2026).
 8. Event có thể đến hai lần, muộn hoặc sai thứ tự: có test cho cả ba. Module cùng tầng không gọi nhau, xem ADR-001 và ADR-008.
 9. Nghiệm thu: `sh mvnw verify`; `bun run lint`, `check-types`, `test`, `build`, `test:smoke`; thử trên trình duyệt thật qua proxy, vi và en, bàn phím, 390 px, hai tài khoản khác nhau. Báo trung thực phần chưa kiểm.
 10. Trước khi báo xong: tắt container, volume, image và server do mình mở, xoá file tạm lớn. Không đụng thứ của agent khác.
