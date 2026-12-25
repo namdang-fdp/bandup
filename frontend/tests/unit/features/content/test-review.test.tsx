@@ -35,7 +35,6 @@ const step = (
     id,
     action,
     note,
-    actorId: action === 'SUBMIT' ? 'author-1' : 'reviewer-2',
     actorName: action === 'SUBMIT' ? 'An' : 'Minh',
     createdAt: '2026-12-20T03:00:00Z',
 });

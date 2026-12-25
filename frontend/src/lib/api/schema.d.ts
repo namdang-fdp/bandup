@@ -4431,8 +4431,6 @@ export interface components {
         TestReviewResponse: {
             /** @enum {string} */
             action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE" | "WITHDRAW";
-            /** Format: uuid */
-            actorId: string;
             /** @description Only in the history reviewers read */
             actorName: string | null;
             /** Format: date-time */

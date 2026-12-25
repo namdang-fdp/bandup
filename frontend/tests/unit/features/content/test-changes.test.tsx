@@ -25,7 +25,6 @@ const step = (
     id,
     action,
     note,
-    actorId: 'x',
     actorName: 'An',
     createdAt: `2026-12-0${day}T03:00:00Z`,
 });

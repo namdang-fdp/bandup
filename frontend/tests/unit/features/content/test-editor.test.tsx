@@ -356,7 +356,6 @@ it('shows why a reviewer sent the test back', async () => {
             id: 'r-1',
             action: 'REQUEST_CHANGES',
             note: 'Câu 2 <b>sai</b>',
-            actorId: null,
             actorName: null,
             createdAt: '2026-12-20T03:00:00Z',
         } as unknown as api.TestReview,

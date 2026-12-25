@@ -117,9 +117,8 @@ class TestReviewTest extends CatalogApiTestBase {
         var history = api.send("GET", mine, "learner", null);
         assertThat(history.data().valueStream().map(r -> r.path("action").asString()))
                 .containsExactly("SUBMIT", "REQUEST_CHANGES", "SUBMIT", "PUBLISH");
-        String learner = userId("learner");
-        assertThat(history.data().valueStream().map(r -> r.path("actorId").asString()))
-                .containsExactly(learner, userId("reviewer"), learner, userId("reviewer2"));
+        assertThat(history.body().toString())
+                .doesNotContain(userId("reviewer"), userId("reviewer2"));
         assertThat(history.data().valueStream().map(r -> r.path("note").isNull()))
                 .containsExactly(true, false, true, true);
     }

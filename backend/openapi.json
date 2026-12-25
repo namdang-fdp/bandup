@@ -14726,10 +14726,6 @@
             "type" : "string",
             "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE", "WITHDRAW" ]
           },
-          "actorId" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
           "actorName" : {
             "type" : [ "string", "null" ],
             "description" : "Only in the history reviewers read"
@@ -14746,7 +14742,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "action", "actorId", "actorName", "createdAt", "id", "note" ]
+        "required" : [ "action", "actorName", "createdAt", "id", "note" ]
       },
       "TestSectionContentRequest" : {
         "type" : "object",
