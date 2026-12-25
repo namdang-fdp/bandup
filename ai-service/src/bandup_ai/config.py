@@ -42,10 +42,16 @@ class Settings(BaseModel):
     database_url: Annotated[SecretStr, Field(alias="AI_DATABASE_URL", min_length=1)]
     # Required on purpose: a deployment must never fall back to the fake by accident.
     provider: Annotated[Literal["fake", "real"], Field(alias="AI_PROVIDER")]
+    # The only place that media files are read from. Without it their endpoints refuse to work.
+    media_origin: Annotated[
+        str | None, Field(alias="AI_MEDIA_ORIGIN", pattern=r"^https?://[A-Za-z0-9.-]+(:[0-9]+)?$")
+    ] = None
     # Set exactly when the provider is real.
     real: RealSettings | None = None
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> Settings:
         real = RealSettings.model_validate(dict(env)) if env.get("AI_PROVIDER") == "real" else None
-        return cls.model_validate({**env, "real": real})
+        # Compose passes a missing variable as an empty one.
+        origin = env.get("AI_MEDIA_ORIGIN") or None
+        return cls.model_validate({**env, "AI_MEDIA_ORIGIN": origin, "real": real})

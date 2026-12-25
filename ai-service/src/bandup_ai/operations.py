@@ -5,7 +5,8 @@ import hashlib
 import json
 import logging
 import time
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import ROUND_UP, Decimal
@@ -29,7 +30,9 @@ from bandup_ai.ledger import (
     Price,
     Replay,
 )
+from bandup_ai.media import MediaStore
 from bandup_ai.providers import (
+    Assessment,
     Effort,
     LlmProvider,
     LlmReply,
@@ -148,6 +151,8 @@ class Steps:
         speech: Mapping[str, SpeechProvider],
         claim: Claim,
         routes: Mapping[str, Route],
+        turn: asyncio.Lock,
+        media: MediaStore,
     ) -> None:
         self._ledger = ledger
         self._providers = providers
@@ -156,6 +161,8 @@ class Steps:
         self._claim = claim
         self.request_id = claim.request_id
         self._routes = routes
+        self._turn = turn
+        self._media = media
         self._open: tuple[str, int] | None = None
         self._started = 0.0
         self.last_target = ""
@@ -201,7 +208,37 @@ class Steps:
             accept,
         )
 
-    async def transcribe(self, step: str, pcm: bytes) -> tuple[Segment, ...]:
+    async def audio(self, url: str) -> bytes:
+        """The sound of a media file as PCM. A file that can never work ends the operation."""
+        try:
+            return await self._media.audio(url)
+        except ProviderUnavailable as error:
+            log.warning("%s media: %s", self.request_id, error.code)
+            raise NoAnswer from None
+
+    @asynccontextmanager
+    async def _speaking(self, patience: float | None = None) -> AsyncIterator[None]:
+        """One speech call at a time. Giving up here leaves nothing in the ledger.
+
+        shortcut: the free tier of Azure Speech takes one request at a time, and there is one
+        process. Allow more after moving to S0.
+        """
+        try:
+            async with asyncio.timeout(patience):
+                await self._turn.acquire()
+        except TimeoutError:
+            raise NoAnswer from None
+        try:
+            yield
+        finally:
+            self._turn.release()
+
+    async def transcribe(
+        self,
+        step: str,
+        pcm: bytes,
+        example: Callable[[], tuple[Segment, ...]] | None = None,
+    ) -> tuple[Segment, ...]:
         check_audio(pcm)
         seconds = audio_seconds(pcm)
 
@@ -210,25 +247,48 @@ class Steps:
                 raise Unusable("NUL")
             return segments
 
-        return await self._attempt(
-            step,
-            lambda price: _cost(price, seconds, 0),
-            lambda price: self._speech[price.provider].transcribe(pcm),
-            lambda price, _: Bill(_cost(price, seconds, 0), seconds),
-            accept,
-        )
+        async with self._speaking():
+            return await self._attempt(
+                step,
+                lambda price: _cost(price, seconds, 0),
+                lambda price: self._speech[price.provider].transcribe(pcm, example),
+                lambda price, _: Bill(_cost(price, seconds, 0), seconds),
+                accept,
+            )
+
+    async def assess[T](
+        self,
+        step: str,
+        pcm: bytes,
+        text: str,
+        parse: Callable[[Assessment | None], T],
+        example: Callable[[], Assessment],
+        patience: float,
+    ) -> T:
+        """Waits at most patience seconds for its turn, as somebody is waiting for the answer."""
+        check_audio(pcm)
+        seconds = audio_seconds(pcm)
+        async with self._speaking(patience):
+            return await self._attempt(
+                step,
+                lambda price: _cost(price, seconds, 0),
+                lambda price: self._speech[price.provider].assess(pcm, text, example),
+                lambda price, _: Bill(_cost(price, seconds, 0), seconds),
+                parse,
+            )
 
     async def synthesize(self, step: str, speech: SpeechText) -> bytes:
         """The audio cannot be part of a stored result: keep it elsewhere to replay it."""
         check_speech(speech)
         characters = billable_characters(speech.text)
-        return await self._attempt(
-            step,
-            lambda price: _cost(price, characters, 0),
-            lambda price: self._speech[price.provider].synthesize(speech),
-            lambda price, _: Bill(_cost(price, characters, 0), characters),
-            lambda audio: audio,
-        )
+        async with self._speaking():
+            return await self._attempt(
+                step,
+                lambda price: _cost(price, characters, 0),
+                lambda price: self._speech[price.provider].synthesize(speech),
+                lambda price, _: Bill(_cost(price, characters, 0), characters),
+                lambda audio: audio,
+            )
 
     async def _attempt[R, T](
         self,
@@ -323,10 +383,13 @@ class OperationRunner:
         ledger: Ledger,
         providers: Mapping[str, LlmProvider],
         speech: Mapping[str, SpeechProvider] | None = None,
+        media: MediaStore | None = None,
     ) -> None:
         self._ledger = ledger
         self._providers = providers
         self._speech = speech or {}
+        self._media = media or MediaStore(None)
+        self._turn = asyncio.Lock()
 
     async def run[I: BaseModel, O: BaseModel](
         self, use_case: UseCase[I, O], request_id: UUID, user_id: UUID, payload: I
@@ -358,7 +421,15 @@ class OperationRunner:
         if isinstance(claim, Replay):
             return _replay(claim)
 
-        steps = Steps(self._ledger, self._providers, self._speech, claim, use_case.routes)
+        steps = Steps(
+            self._ledger,
+            self._providers,
+            self._speech,
+            claim,
+            use_case.routes,
+            self._turn,
+            self._media,
+        )
         try:
             async with asyncio.timeout(use_case.deadline):
                 # Read every time: a price can take effect while the service runs.

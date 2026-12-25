@@ -10,11 +10,14 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from bandup_ai.api import error_response, install
+from bandup_ai.assessment import SPEECH_ASSESSMENT, assessment_router
 from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.budget import AlertFailed, check, send_alert
 from bandup_ai.chat import cloudflare, foundry, groq
+from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import RealSettings, Settings
 from bandup_ai.ledger import Ledger
+from bandup_ai.media import MediaStore
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
 from bandup_ai.routes import SMOKE, costs_router, smoke_router
@@ -65,7 +68,9 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         connect_args={"connect_timeout": 5, "options": "-c statement_timeout=5000"},
     )
     ledger = Ledger(engine)
-    targets = SMOKE.targets() | WRITING_GRADING.targets()
+    media = MediaStore(settings.media_origin)
+    cases = (SMOKE, WRITING_GRADING, CLIP_PREPARATION, TRANSCRIPT_DRAFT, SPEECH_ASSESSMENT)
+    targets = {target for case in cases for target in case.targets()}
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -76,6 +81,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
             raise RuntimeError(f"Database unavailable: {type(error).__name__}") from None
         async with AsyncExitStack() as closing:
             closing.push_async_callback(engine.dispose)
+            closing.push_async_callback(media.close)
             housekeeping = asyncio.create_task(_every_hour(ledger, settings.real))
             closing.callback(housekeeping.cancel)
             if settings.real is None:
@@ -85,6 +91,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     ledger,
                     providers or dict.fromkeys(("fake", "groq", "cloudflare", "foundry"), llm),
                     dict.fromkeys(("fake", "azure-speech"), speech),
+                    media,
                 )
             else:
                 real = settings.real
@@ -99,16 +106,19 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     closing.push_async_callback(adapter.close)
                 azure = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
                 closing.push_async_callback(azure.close)
-                app.state.runner = OperationRunner(ledger, llms, {"azure-speech": azure})
+                app.state.runner = OperationRunner(ledger, llms, {"azure-speech": azure}, media)
             yield
 
     app = FastAPI(title="BandUp AI service", lifespan=lifespan)
     app.state.ledger = ledger
+    app.state.media = media
     install(app, settings.service_key.get_secret_value())
     for failure in LEDGER_DOWN:
         app.add_exception_handler(failure, _ledger_down)
     app.include_router(costs_router())
     app.include_router(writing_router())
+    app.include_router(clips_router())
+    app.include_router(assessment_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 
