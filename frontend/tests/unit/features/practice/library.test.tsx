@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/practice/api/library';
 import { Library } from '@/features/practice/components/library';
@@ -141,6 +142,40 @@ it('opens a part of a test that is not prepared and has no name', async () => {
     expect(text()).not.toContain('NaN');
     await click(card());
     expect(links()[0]).toBe('/listening/c-1');
+});
+
+it('tells the parts of one test apart', async () => {
+    const part = (number: number) =>
+        clip(`c-${number}`, {
+            source: 'VSTEP',
+            title: 'Announcements',
+            testTitle: 'Đề số 1',
+            partCode: `LISTENING_PART_${number}`,
+            topic: null,
+            level: null,
+        });
+    answer(part(1), part(2), part(9));
+    await open();
+    const cards = [...document.querySelectorAll('ul button')];
+    expect(cards.map((one) => one.textContent)).toEqual([
+        expect.stringContaining('Phần 1'),
+        expect.stringContaining('Phần 2'),
+        expect.stringContaining('Phần 9'),
+    ]);
+    const covers = cards.map((one) => one.querySelector('svg')!.innerHTML);
+    expect(new Set(covers).size).toBe(3);
+});
+
+it('shows the picture of a lesson, and a drawing when it has none or it fails', async () => {
+    answer(clip('c-1', { posterUrl: 'https://files.test/poster.png' }));
+    await open();
+    const picture = card().querySelector('img')!;
+    expect(picture.getAttribute('src')).toBe('https://files.test/poster.png');
+    await act(async () => {
+        picture.dispatchEvent(new Event('error'));
+    });
+    expect(card().querySelector('img')).toBeNull();
+    expect(card().querySelector('svg')).not.toBeNull();
 });
 
 it('tells an empty library from filters that match nothing', async () => {

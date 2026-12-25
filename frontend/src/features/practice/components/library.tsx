@@ -1,6 +1,6 @@
 'use client';
 
-import { Headphones, Mic, PencilLine } from 'lucide-react';
+import { Mic, PencilLine } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import type { Clip } from '../api/library';
 import { useLibrary } from '../hooks/use-library';
 import { clipNames } from '../utils/clip-names';
+import { ClipCover } from './clip-cover';
 
 /** Fills rows of two and of three. */
 const pageSize = 24;
@@ -229,14 +230,23 @@ function ClipCard({ clip }: { clip: Clip }) {
     return (
         <Dialog>
             <DialogTrigger className="group focus-visible:ring-ring/50 bg-card flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-3xl text-left shadow-sm transition-shadow outline-none hover:shadow-lg focus-visible:ring-[3px]">
-                <span className="bg-skill-listening-soft text-skill-listening relative grid aspect-video w-full place-items-center overflow-hidden">
-                    <Headphones aria-hidden className="size-10" />
-                    {/* A link that ran out leaves the icon. */}
+                <span className="relative block aspect-video w-full overflow-hidden">
+                    <ClipCover {...clip} />
+                    {clip.partCode && (
+                        // Without a title the line below names the part too.
+                        <span
+                            aria-hidden={!clip.title}
+                            className="absolute top-4 left-5 text-3xl font-extrabold text-[#351d2d]"
+                        >
+                            {part(clip.partCode, false)}
+                        </span>
+                    )}
+                    {/* A link that ran out leaves the drawing. */}
                     {clip.posterUrl && (
                         <Poster key={clip.posterUrl} url={clip.posterUrl} />
                     )}
                     {clip.durationMs !== null && (
-                        <span className="bg-card text-foreground absolute right-3 bottom-3 rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums">
+                        <span className="bg-card text-foreground absolute bottom-4 left-5 rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums">
                             <span className="sr-only">{t('duration')} </span>
                             {clock(clip.durationMs)}
                         </span>
