@@ -352,6 +352,20 @@ it('keeps what was typed when the connection is lost, and saves it the next time
     expect(text()).toContain('Đúng 4/4 từ');
 });
 
+it('does not leave for speaking while a sentence is being saved', async () => {
+    let answer: (value: api.SentenceResult) => void = () => {};
+    save.mockReturnValueOnce(new Promise((yes) => (answer = yes)));
+    await open();
+    await focus(0);
+    await type('the train is late');
+    await press('Enter');
+    await click(messages.practice.shadowing.title);
+    expect(location.search).toBe('');
+    await act(async () => answer(result(0, save.mock.calls[0][2])));
+    await settle();
+    expect(text()).toContain('Đúng 4/4 từ');
+});
+
 it('sends again once when only the token was old', async () => {
     save.mockRejectedValueOnce(new ApiError(403, 'FORBIDDEN'));
     await open();
