@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { PublicPage } from '@/features/identity/components/public-page';
+import { Learner } from './learner';
 
 export async function generateMetadata(): Promise<Metadata> {
     return {
@@ -15,5 +15,5 @@ export default async function Page({
 }: {
     params: Promise<{ handle: string }>;
 }) {
-    return <PublicPage handle={(await params).handle} />;
+    return <Learner handle={(await params).handle} />;
 }

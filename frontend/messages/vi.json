@@ -228,7 +228,9 @@
         "HANDLE_TAKEN": "Đường dẫn này không dùng được. Bạn thử tên khác nhé.",
         "HANDLE_LOCKED": "Bạn vừa đổi đường dẫn trong 30 ngày qua nên chưa đổi tiếp được.",
         "TOO_MANY_EVENTS": "Bài làm này đã ghi đủ dữ liệu thao tác. Bài của bạn không bị ảnh hưởng.",
-        "ANALYSIS_NOT_READY": "Bài này chưa được phân tích xong. Thử lại sau ít giây."
+        "ANALYSIS_NOT_READY": "Bài này chưa được phân tích xong. Thử lại sau ít giây.",
+        "PAGE_HIDDEN": "Hãy bật trang công khai trong Cài đặt trước.",
+        "FRIENDS_FULL": "Một trong hai bạn đã có đủ 200 người bạn."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -1263,10 +1265,7 @@
             {
                 "title": "Chúng tôi lưu gì, để làm gì",
                 "table": {
-                    "head": [
-                        "Dữ liệu",
-                        "Để làm gì"
-                    ],
+                    "head": ["Dữ liệu", "Để làm gì"],
                     "rows": [
                         [
                             "Tên, email, mật khẩu (chỉ lưu dạng đã băm, không đọc ngược được)",
@@ -1320,15 +1319,9 @@
                     "Chỉ có cookie cần để trang chạy. Không có cookie quảng cáo hay theo dõi."
                 ],
                 "table": {
-                    "head": [
-                        "Việc",
-                        "Giữ bao lâu"
-                    ],
+                    "head": ["Việc", "Giữ bao lâu"],
                     "rows": [
-                        [
-                            "Giữ bạn đăng nhập",
-                            "30 ngày"
-                        ],
+                        ["Giữ bạn đăng nhập", "30 ngày"],
                         [
                             "Nhận ra trình duyệt bạn đã dùng, để báo khi có đăng nhập từ trình duyệt lạ",
                             "1 năm"
@@ -1341,14 +1334,8 @@
                             "Chống yêu cầu giả mạo từ trang khác",
                             "Đến khi đóng trình duyệt"
                         ],
-                        [
-                            "Nhớ ngôn ngữ",
-                            "1 năm"
-                        ],
-                        [
-                            "Nhớ thanh bên mở hay đóng",
-                            "7 ngày"
-                        ]
+                        ["Nhớ ngôn ngữ", "1 năm"],
+                        ["Nhớ thanh bên mở hay đóng", "7 ngày"]
                     ]
                 },
                 "after": [
@@ -1367,10 +1354,7 @@
             {
                 "title": "Gửi cho bên nào",
                 "table": {
-                    "head": [
-                        "Bên",
-                        "Nhận gì"
-                    ],
+                    "head": ["Bên", "Nhận gì"],
                     "rows": [
                         [
                             "Cloudflare",
@@ -1414,17 +1398,13 @@
             {
                 "title": "Xoá tài khoản và dữ liệu",
                 "id": "delete-data",
-                "text": [
-                    "Hiện chưa có nút xoá tài khoản. Cách làm:"
-                ],
+                "text": ["Hiện chưa có nút xoá tài khoản. Cách làm:"],
                 "steps": [
                     "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
                     "Chúng tôi trả lời trong 2 ngày làm việc.",
                     "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
-                "after": [
-                    "Đề bạn đã đăng công khai cũng được xoá cùng lúc."
-                ]
+                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
             },
             {
                 "title": "Người dưới 16 tuổi",
@@ -1829,5 +1809,48 @@
             "moreQuestions": "Cần thêm {count} câu ở {part} để biết",
             "moreAttempts": "Cần thêm {count} bài có {part} để biết"
         }
+    },
+    "community": {
+        "title": "Bạn bè",
+        "search": {
+            "label": "Tìm người học",
+            "placeholder": "Tên hoặc đường dẫn",
+            "hint": "Gõ ít nhất 3 ký tự. Bạn cũng dán được link trang của người đó.",
+            "found": "Tìm thấy {count} người",
+            "none": "Không thấy ai như vậy. Người đó cần bật trang công khai thì bạn mới tìm được."
+        },
+        "hidden": {
+            "title": "Bạn đang ẩn với người học khác",
+            "text": "Bật trang công khai để tìm bạn, gửi và nhận lời mời. Bạn bè hiện có vẫn được giữ, chỉ là họ chưa thấy bạn.",
+            "open": "Mở Cài đặt",
+            "short": "Bật trang công khai để kết bạn"
+        },
+        "received": "Lời mời kết bạn ({count})",
+        "friends": "Bạn của bạn ({count})",
+        "sent": "Đã gửi ({count})",
+        "blocked": "Đã chặn ({count})",
+        "empty": "Chưa có ai ở đây. Tìm một người bằng tên hoặc đường dẫn, rồi gửi lời mời nhé.",
+        "action": {
+            "request": "Kết bạn",
+            "accept": "Đồng ý",
+            "decline": "Từ chối",
+            "cancel": "Huỷ lời mời",
+            "unfriend": "Huỷ kết bạn",
+            "block": "Chặn",
+            "unblock": "Bỏ chặn",
+            "busy": "Đang lưu"
+        },
+        "about": "{action}: {name}",
+        "unfriend": {
+            "title": "Huỷ kết bạn với {name}?",
+            "text": "Người này không nhận được thông báo. Muốn làm bạn lại thì phải gửi lời mời mới."
+        },
+        "block": {
+            "title": "Chặn {name}?",
+            "text": "Hai bạn không còn là bạn bè. Người này không tìm thấy bạn, không mở được trang của bạn, không mời lại được, và không nhận được thông báo. Bạn bỏ chặn được ở trang Bạn bè."
+        },
+        "keep": "Thôi",
+        "failed": "Chưa làm được",
+        "gone": "Không còn thấy người này hoặc lời mời này nữa."
     }
 }

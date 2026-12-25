@@ -228,7 +228,9 @@
         "HANDLE_TAKEN": "This address cannot be used. Try another one.",
         "HANDLE_LOCKED": "You changed your address less than 30 days ago, so it cannot change yet.",
         "TOO_MANY_EVENTS": "This attempt already holds as much activity as it can. Your answers are not affected.",
-        "ANALYSIS_NOT_READY": "This attempt is still being looked at. Try again in a few seconds."
+        "ANALYSIS_NOT_READY": "This attempt is still being looked at. Try again in a few seconds.",
+        "PAGE_HIDDEN": "Turn on your public page in Settings first.",
+        "FRIENDS_FULL": "One of you already has 200 friends."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -1263,10 +1265,7 @@
             {
                 "title": "What we keep, and why",
                 "table": {
-                    "head": [
-                        "Data",
-                        "Why"
-                    ],
+                    "head": ["Data", "Why"],
                     "rows": [
                         [
                             "Name, email, password (kept only as a hash that cannot be read back)",
@@ -1320,15 +1319,9 @@
                     "Only the cookies the site needs to work. No advertising or tracking cookies."
                 ],
                 "table": {
-                    "head": [
-                        "Purpose",
-                        "Kept for"
-                    ],
+                    "head": ["Purpose", "Kept for"],
                     "rows": [
-                        [
-                            "Keeping you signed in",
-                            "30 days"
-                        ],
+                        ["Keeping you signed in", "30 days"],
                         [
                             "Recognising a browser you have used, so we can tell you about a sign-in from a new one",
                             "1 year"
@@ -1341,14 +1334,8 @@
                             "Blocking forged requests from other sites",
                             "Until you close the browser"
                         ],
-                        [
-                            "Remembering your language",
-                            "1 year"
-                        ],
-                        [
-                            "Remembering whether the sidebar is open",
-                            "7 days"
-                        ]
+                        ["Remembering your language", "1 year"],
+                        ["Remembering whether the sidebar is open", "7 days"]
                     ]
                 },
                 "after": [
@@ -1367,10 +1354,7 @@
             {
                 "title": "Who receives data",
                 "table": {
-                    "head": [
-                        "Who",
-                        "What"
-                    ],
+                    "head": ["Who", "What"],
                     "rows": [
                         [
                             "Cloudflare",
@@ -1414,9 +1398,7 @@
             {
                 "title": "Deleting your account and data",
                 "id": "delete-data",
-                "text": [
-                    "There is no delete-account button yet. To delete:"
-                ],
+                "text": ["There is no delete-account button yet. To delete:"],
                 "steps": [
                     "From the email you signed up with, write to {email} with the subject “Delete my BandUp data”.",
                     "We reply within 2 working days.",
@@ -1829,5 +1811,48 @@
             "moreQuestions": "{count, plural, one {# more question} other {# more questions}} in {part} needed to tell",
             "moreAttempts": "{count, plural, one {# more test} other {# more tests}} with {part} needed to tell"
         }
+    },
+    "community": {
+        "title": "Friends",
+        "search": {
+            "label": "Find learners",
+            "placeholder": "Name or address",
+            "hint": "Type at least 3 characters. You can also paste a link to their page.",
+            "found": "{count} found",
+            "none": "Nobody like that. You can only find people who turned on their public page."
+        },
+        "hidden": {
+            "title": "Other learners cannot see you",
+            "text": "Turn on your public page to find people and to send and accept requests. You keep your friends; they just cannot see you for now.",
+            "open": "Open Settings",
+            "short": "Turn on your public page to add friends"
+        },
+        "received": "Friend requests ({count})",
+        "friends": "Your friends ({count})",
+        "sent": "Sent ({count})",
+        "blocked": "Blocked ({count})",
+        "empty": "Nobody here yet. Find someone by name or address, then send a request.",
+        "action": {
+            "request": "Add friend",
+            "accept": "Accept",
+            "decline": "Decline",
+            "cancel": "Cancel request",
+            "unfriend": "Unfriend",
+            "block": "Block",
+            "unblock": "Unblock",
+            "busy": "Saving"
+        },
+        "about": "{action}: {name}",
+        "unfriend": {
+            "title": "Unfriend {name}?",
+            "text": "They are not told. To be friends again, one of you has to send a new request."
+        },
+        "block": {
+            "title": "Block {name}?",
+            "text": "You are no longer friends. They cannot find you, open your page or send you requests, and they are not told. You can unblock them on the Friends page."
+        },
+        "keep": "Never mind",
+        "failed": "That did not work",
+        "gone": "This person or request is no longer there."
     }
 }
