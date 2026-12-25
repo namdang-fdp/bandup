@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.attempt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
@@ -74,6 +75,14 @@ class AttemptHistoryTest extends PracticeApiTestBase {
     }
 
     private long statements() {
+        // Those of modules that hear of a submitted attempt would be counted too.
+        await().until(() ->
+                jdbc.queryForObject(
+                                "SELECT count(*) FROM platform.event_publication"
+                                        + " WHERE status IN ('PUBLISHED', 'PROCESSING')"
+                                        + " AND event_type LIKE '%AttemptSubmittedEvent'",
+                                Integer.class)
+                        == 0);
         var statistics = factory.unwrap(SessionFactory.class).getStatistics();
         statistics.setStatisticsEnabled(true);
         try {
