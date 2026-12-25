@@ -1,8 +1,12 @@
 package com.bandup.modules.engagement.policy;
 
+import com.bandup.modules.engagement.entity.Activity;
 import com.bandup.modules.practice.api.dto.AttemptReport;
 
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Turns what a learner did into seconds, so that leaving a page open is not studying. Words and
@@ -26,6 +30,23 @@ public final class ActivityPolicy {
 
     private static int known(Integer durationMs, int unknown, int max) {
         return durationMs == null ? unknown * 1000 : Math.clamp(durationMs, 0, max * 1000);
+    }
+
+    /** All of one day. Sentences sent within one minute count for no more than that minute. */
+    public static int seconds(List<Activity> day) {
+        int others =
+                day.stream()
+                        .filter(one -> one.getStudiedAt() == null)
+                        .mapToInt(Activity::getSeconds)
+                        .sum();
+        var byMinute =
+                day.stream()
+                        .filter(one -> one.getStudiedAt() != null)
+                        .collect(
+                                Collectors.groupingBy(
+                                        one -> one.getStudiedAt().truncatedTo(ChronoUnit.MINUTES),
+                                        Collectors.summingInt(Activity::getSeconds)));
+        return others + byMinute.values().stream().mapToInt(seconds -> Math.min(60, seconds)).sum();
     }
 
     /** How many questions have an answer. */

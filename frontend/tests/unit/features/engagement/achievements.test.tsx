@@ -12,7 +12,14 @@ const fresh: Data = {
     xpToday: 0,
     xpThisWeek: 0,
     xpTotal: 0,
-    rules: { dayMax: 200, word: 1, sentence: 2, question: 3, essay: 40 },
+    rules: {
+        dayMax: 200,
+        minuteMax: 10,
+        word: 1,
+        sentence: 2,
+        question: 3,
+        essay: 40,
+    },
     records: { dayXp: null, weekXp: null, dayMinutes: null, streak: null },
     badges: [
         {
@@ -79,6 +86,7 @@ it('explains XP with the numbers of the server', async () => {
     expect(text()).toContain('đã đủ XP tối đa');
     await click('XP tính thế nào?');
     expect(text()).toContain('Nộp một bài Viết 40 XP');
+    expect(text()).toContain('Mỗi phút học cho tối đa 10 XP.');
 });
 
 it('invites a new learner and shows no empty records', async () => {

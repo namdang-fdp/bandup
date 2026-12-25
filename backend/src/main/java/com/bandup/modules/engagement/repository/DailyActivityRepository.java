@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +33,9 @@ public interface DailyActivityRepository extends JpaRepository<DailyActivity, UU
     Optional<DailyActivity> findByUserIdAndActivityDate(UUID userId, LocalDate day);
 
     List<DailyActivity> findByUserIdOrderByActivityDate(UUID userId);
+
+    List<DailyActivity> findByUserIdInAndActivityDateBetween(
+            Collection<UUID> userIds, LocalDate first, LocalDate last);
 
     @Query("SELECT coalesce(sum(d.xp), 0) FROM DailyActivity d WHERE d.userId = :userId")
     long sumXp(UUID userId);

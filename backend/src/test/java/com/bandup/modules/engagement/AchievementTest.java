@@ -55,7 +55,7 @@ class AchievementTest extends HabitTestBase {
                 id,
                 learner,
                 List.of(cards).stream()
-                        .map(card -> new Piece(Instant.parse(at), 1000, 1, card, 1))
+                        .map(card -> new Piece(Instant.parse(at), 6000, 1, card, 1))
                         .toList());
     }
 
@@ -72,7 +72,7 @@ class AchievementTest extends HabitTestBase {
                 ActivitySource.ATTEMPT,
                 UUID.randomUUID(),
                 learner,
-                List.of(new Piece(Instant.parse(at), 60_000, 1, test, xp)));
+                List.of(new Piece(Instant.parse(at), 1_200_000, 1, test, xp)));
     }
 
     List<String> xp() {
@@ -168,6 +168,47 @@ class AchievementTest extends HabitTestBase {
         assertThat(total()).isEqualTo(1080);
     }
 
+    /** The examples of the design. */
+    @Test
+    void aMinuteOfStudyingGivesNoMoreThanTen() {
+        timed("2026-03-04T05:00:00Z", ActivitySource.ATTEMPT, 2400, 105);
+        timed("2026-03-05T05:00:00Z", ActivitySource.ATTEMPT, 30, 105);
+        timed("2026-03-05T06:00:00Z", ActivitySource.ATTEMPT, 30, 120);
+        for (int card = 0; card < 100; card++) {
+            timed("2026-03-06T05:00:00Z", ActivitySource.WORDS, 10, 1);
+            timed("2026-03-07T05:00:00Z", ActivitySource.WORDS, 5, 1);
+        }
+        assertThat(xp())
+                .containsExactly(
+                        "2026-03-04 105", "2026-03-05 10", "2026-03-06 100", "2026-03-07 84");
+    }
+
+    @Test
+    void sentencesWithinOneMinuteCountForThatMinute() {
+        for (int i = 0; i < 50; i++) {
+            timed("2026-03-04T05:00:00Z", ActivitySource.SENTENCE, 20, 2);
+            timed("2026-03-04T05:00:59Z", ActivitySource.SENTENCE, 20, 2);
+        }
+        assertThat(xp()).containsExactly("2026-03-04 10");
+        assertThat(habitRows("daily_activity WHERE minutes = 1")).isEqualTo(1);
+        timed("2026-03-04T05:01:00Z", ActivitySource.SENTENCE, 20, 2);
+        assertThat(xp()).containsExactly("2026-03-04 14");
+    }
+
+    void timed(String at, ActivitySource source, int seconds, int xp) {
+        activities.record(
+                source,
+                UUID.randomUUID(),
+                learner,
+                List.of(
+                        new Piece(
+                                Instant.parse(at),
+                                seconds * 1000L,
+                                1,
+                                UUID.randomUUID().toString(),
+                                xp)));
+    }
+
     @Test
     void eventsAtTheSameTimeStopAtTheMostOfADay() throws Exception {
         cards(NOON, 0, 195);
@@ -240,7 +281,7 @@ class AchievementTest extends HabitTestBase {
         assertThat(records.path("weekXp").toString())
                 .isEqualTo("{\"value\":150,\"date\":\"2026-03-02\"}");
         assertThat(records.path("dayMinutes").toString())
-                .isEqualTo("{\"value\":1,\"date\":\"2026-03-04\"}");
+                .isEqualTo("{\"value\":20,\"date\":\"2026-03-04\"}");
         assertThat(records.path("streak").asInt()).isEqualTo(3);
         assertThat(StreakPolicy.monday(TODAY)).isAfter(LocalDate.of(2026, 3, 11));
     }

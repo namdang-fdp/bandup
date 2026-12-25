@@ -5,6 +5,9 @@
     "version" : "v0"
   },
   "tags" : [ {
+    "description" : "This week's XP of the learner's group and friends",
+    "name" : "League"
+  }, {
     "description" : "Short videos and recordings to practise sentence by sentence. Needs content:review; publishing and archiving need content:publish.",
     "name" : "Admin lessons"
   }, {
@@ -75,7 +78,7 @@
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
-        "operationId" : "read_15",
+        "operationId" : "read_16",
         "responses" : {
           "200" : {
             "content" : {
@@ -1312,7 +1315,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_14",
+        "operationId" : "read_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -2290,7 +2293,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_13",
+        "operationId" : "read_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2867,7 +2870,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_12",
+        "operationId" : "read_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3740,7 +3743,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_11",
+        "operationId" : "read_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -4803,7 +4806,7 @@
       },
       "get" : {
         "description" : "For the buttons on a public page.",
-        "operationId" : "read_10",
+        "operationId" : "read_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -5136,7 +5139,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_9",
+        "operationId" : "read_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -5457,7 +5460,7 @@
     "/api/v1/ideas/{ideaId}" : {
       "get" : {
         "description" : "With its feedback once that is ready.",
-        "operationId" : "read_8",
+        "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -5598,6 +5601,154 @@
         },
         "summary" : "Save a missing word as a card",
         "tags" : [ "Ideas" ]
+      }
+    },
+    "/api/v1/league" : {
+      "get" : {
+        "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
+        "operationId" : "read_8",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "The two boards"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the own group and friends of this week",
+        "tags" : [ "League" ]
+      }
+    },
+    "/api/v1/league/membership" : {
+      "delete" : {
+        "description" : "At once. The division is kept for coming back. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "leave",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "Not taking part"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Leave the league",
+        "tags" : [ "League" ]
+      },
+      "put" : {
+        "description" : "Every week from now on, until the learner leaves or studies nothing for a whole week. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "join",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "Taking part, also when they already did"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "The own page is hidden"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLeagueResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take part in the league",
+        "tags" : [ "League" ]
       }
     },
     "/api/v1/learners/{handle}" : {
@@ -8706,6 +8857,21 @@
           }
         }
       },
+      "ApiResponseLeagueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/LeagueResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseLessonResponse" : {
         "type" : "object",
         "properties" : {
@@ -10761,6 +10927,119 @@
           }
         },
         "required" : [ "action", "createdAt", "note" ]
+      },
+      "LeagueLastWeek" : {
+        "type" : "object",
+        "properties" : {
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "UP", "STAY", "DOWN" ]
+          },
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "xp" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "outcome", "rank", "xp" ]
+      },
+      "LeagueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "board" : {
+            "type" : "array",
+            "description" : "The learner's group, best first; empty unless OPEN",
+            "items" : {
+              "$ref" : "#/components/schemas/LeagueRow"
+            }
+          },
+          "division" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null until the learner took part once, and while hidden",
+            "enum" : [ "BRONZE", "SILVER", "GOLD" ]
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The end of the week. Results come a few hours later"
+          },
+          "friends" : {
+            "type" : "array",
+            "description" : "The learner and their visible friends, best first; empty if HIDDEN",
+            "items" : {
+              "$ref" : "#/components/schemas/LeagueRow"
+            }
+          },
+          "lastWeek" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/LeagueLastWeek"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The week before; null without a result"
+          },
+          "missing" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "How many more learners are needed; only while WAITING"
+          },
+          "settling" : {
+            "type" : "boolean",
+            "description" : "The week is over, but late answers still count"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "HIDDEN", "OUT", "WAITING", "PLACING", "OPEN" ]
+          }
+        },
+        "required" : [ "board", "division", "endsAt", "friends", "lastWeek", "missing", "settling", "state" ]
+      },
+      "LeagueRow" : {
+        "type" : "object",
+        "description" : "Learners who blocked each other are left out",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for five minutes; null without a picture"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "division" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null among friends",
+            "enum" : [ "BRONZE", "SILVER", "GOLD" ]
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "me" : {
+            "type" : "boolean"
+          },
+          "outcome" : {
+            "type" : [ "string", "null" ],
+            "description" : "What would happen if the week ended now; null among friends",
+            "enum" : [ "UP", "STAY", "DOWN" ]
+          },
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Equal XP is an equal rank"
+          },
+          "xp" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "This week"
+          }
+        },
+        "required" : [ "avatarUrl", "displayName", "division", "handle", "id", "me", "outcome", "rank", "xp" ]
       },
       "LessonResponse" : {
         "type" : "object",
@@ -13358,6 +13637,11 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "minuteMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The most a minute of studying can give"
+          },
           "question" : {
             "type" : "integer",
             "format" : "int32"
@@ -13371,7 +13655,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "dayMax", "essay", "question", "sentence", "word" ]
+        "required" : [ "dayMax", "essay", "minuteMax", "question", "sentence", "word" ]
       }
     }
   }

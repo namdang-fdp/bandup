@@ -67,6 +67,7 @@ public class AchievementServiceImpl implements AchievementService {
                 reached.get(BadgeKind.XP),
                 new XpRules(
                         XpPolicy.DAY_MAX,
+                        XpPolicy.MINUTE_MAX,
                         XpPolicy.WORD,
                         XpPolicy.SENTENCE,
                         XpPolicy.QUESTION,

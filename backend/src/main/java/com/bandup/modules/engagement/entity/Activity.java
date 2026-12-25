@@ -33,4 +33,7 @@ public class Activity {
     private int seconds;
     private int answers;
     private Instant receivedAt;
+
+    /** Only for sentences. */
+    private Instant studiedAt;
 }

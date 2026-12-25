@@ -1987,7 +1987,7 @@
                 "question": "Trả lời một câu Nghe hoặc Đọc",
                 "essay": "Nộp một bài Viết"
             },
-            "once": "Mỗi thẻ, mỗi câu và mỗi đề chỉ tính một lần mỗi ngày. Trả lời sai vẫn có XP. Làm lại một đề trong ngày thì lấy lần nhiều XP hơn."
+            "once": "Mỗi thẻ, mỗi câu và mỗi đề chỉ tính một lần mỗi ngày. Trả lời sai vẫn có XP. Làm lại một đề trong ngày thì lấy lần nhiều XP hơn. Mỗi phút học cho tối đa {xp, number} XP."
         },
         "records": {
             "title": "Kỷ lục của bạn",
@@ -2141,6 +2141,62 @@
             "moreQuestions": "Cần thêm {count} câu ở {part} để biết",
             "moreAttempts": "Cần thêm {count} bài có {part} để biết"
         }
+    },
+    "league": {
+        "title": "Giải đấu tuần",
+        "until": "Tuần này đến hết Chủ nhật {date}",
+        "settling": "Đang chốt tuần trước, chờ thêm vài giờ nhé.",
+        "tab": {
+            "label": "Chọn bảng",
+            "league": "Giải đấu",
+            "friends": "Bạn bè"
+        },
+        "hidden": {
+            "title": "Bạn đang ẩn với người học khác",
+            "text": "Bật trang công khai để xem XP của bạn bè và tham gia giải đấu. Khi đó bạn bè cũng thấy XP tuần này của bạn.",
+            "open": "Mở Cài đặt"
+        },
+        "out": {
+            "title": "Đua XP cùng người học khác",
+            "text": "Mỗi tuần một nhóm tối đa 30 người. Một phần năm đầu nhóm lên hạng, một phần năm cuối xuống hạng. Người trong nhóm thấy tên, ảnh, hạng và XP tuần này của bạn.",
+            "stay": "Bạn tham gia một lần cho mọi tuần. Tuần nào không có XP thì tuần sau bấm lại.",
+            "join": "Tham gia"
+        },
+        "waiting": {
+            "title": "Bạn đã tham gia",
+            "text": "Cần thêm {count} người nữa để mở bảng."
+        },
+        "placing": {
+            "title": "Đang xếp nhóm cho bạn",
+            "text": "Việc này mất vài phút. Nếu mọi nhóm đã đủ người, bạn vào nhóm từ thứ Hai."
+        },
+        "last": {
+            "UP": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn lên hạng {division}!",
+            "STAY": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn ở lại hạng {division}.",
+            "DOWN": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn xuống hạng {division}."
+        },
+        "division": {
+            "BRONZE": "Đồng",
+            "SILVER": "Bạc",
+            "GOLD": "Vàng"
+        },
+        "yours": "Hạng {division}",
+        "people": "{count} người",
+        "row": {
+            "me": "Bạn",
+            "xp": "{xp, number} XP",
+            "UP": "Đang lên hạng",
+            "DOWN": "Đang xuống hạng"
+        },
+        "friends": {
+            "title": "Bạn bè tuần này",
+            "text": "Bạn bè thấy XP tuần này của nhau.",
+            "none": "Kết bạn để xem tuần này mọi người học thế nào.",
+            "find": "Tìm bạn"
+        },
+        "how": "XP tính thế nào?",
+        "leave": "Rời giải",
+        "failed": "Chưa làm được"
     },
     "community": {
         "title": "Bạn bè",

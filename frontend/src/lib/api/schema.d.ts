@@ -15,7 +15,7 @@ export interface paths {
          * Read own XP, badges and personal bests
          * @description Only the learner's own. What was just studied may take a moment to show.
          */
-        get: operations["read_15"];
+        get: operations["read_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -267,7 +267,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_14"];
+        get: operations["read_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -471,7 +471,7 @@ export interface paths {
          * Read how sure I was
          * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
          */
-        get: operations["read_13"];
+        get: operations["read_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -595,7 +595,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_12"];
+        get: operations["read_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -819,7 +819,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_11"];
+        get: operations["read_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1035,7 +1035,7 @@ export interface paths {
          * Read the relation with a learner
          * @description For the buttons on a public page.
          */
-        get: operations["read_10"];
+        get: operations["read_11"];
         put?: never;
         post?: never;
         /**
@@ -1123,7 +1123,7 @@ export interface paths {
          * Read own study habit
          * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
          */
-        get: operations["read_9"];
+        get: operations["read_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1207,7 +1207,7 @@ export interface paths {
          * Read my answer
          * @description With its feedback once that is ready.
          */
-        get: operations["read_8"];
+        get: operations["read_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1231,6 +1231,50 @@ export interface paths {
          */
         post: operations["save_1"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/league": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the own group and friends of this week
+         * @description Only visible learners are shown, and only to visible learners. There is no way to read another group.
+         */
+        get: operations["read_8"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/league/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Take part in the league
+         * @description Every week from now on, until the learner leaves or studies nothing for a whole week. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["join"];
+        post?: never;
+        /**
+         * Leave the league
+         * @description At once. The division is kept for coming back. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["leave"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2003,6 +2047,12 @@ export interface components {
         };
         ApiResponseImportTestResponse: {
             data?: components["schemas"]["ImportTestResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseLeagueResponse: {
+            data?: components["schemas"]["LeagueResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -2883,6 +2933,71 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             note: string | null;
+        };
+        LeagueLastWeek: {
+            /** @enum {string} */
+            outcome: "UP" | "STAY" | "DOWN";
+            /** Format: int32 */
+            rank: number;
+            /** Format: int32 */
+            xp: number;
+        };
+        LeagueResponse: {
+            /** @description The learner's group, best first; empty unless OPEN */
+            board: components["schemas"]["LeagueRow"][];
+            /**
+             * @description Null until the learner took part once, and while hidden
+             * @enum {string|null}
+             */
+            division: "BRONZE" | "SILVER" | "GOLD" | null;
+            /**
+             * Format: date-time
+             * @description The end of the week. Results come a few hours later
+             */
+            endsAt: string;
+            /** @description The learner and their visible friends, best first; empty if HIDDEN */
+            friends: components["schemas"]["LeagueRow"][];
+            /** @description The week before; null without a result */
+            lastWeek: components["schemas"]["LeagueLastWeek"] | null;
+            /**
+             * Format: int32
+             * @description How many more learners are needed; only while WAITING
+             */
+            missing: number | null;
+            /** @description The week is over, but late answers still count */
+            settling: boolean;
+            /** @enum {string} */
+            state: "HIDDEN" | "OUT" | "WAITING" | "PLACING" | "OPEN";
+        };
+        /** @description Learners who blocked each other are left out */
+        LeagueRow: {
+            /** @description Works for five minutes; null without a picture */
+            avatarUrl: string | null;
+            displayName: string;
+            /**
+             * @description Null among friends
+             * @enum {string|null}
+             */
+            division: "BRONZE" | "SILVER" | "GOLD" | null;
+            handle: string;
+            /** Format: uuid */
+            id: string;
+            me: boolean;
+            /**
+             * @description What would happen if the week ended now; null among friends
+             * @enum {string|null}
+             */
+            outcome: "UP" | "STAY" | "DOWN" | null;
+            /**
+             * Format: int32
+             * @description Equal XP is an equal rank
+             */
+            rank: number;
+            /**
+             * Format: int32
+             * @description This week
+             */
+            xp: number;
         };
         LessonResponse: {
             burnedInCaptions: boolean;
@@ -3970,6 +4085,11 @@ export interface components {
             dayMax: number;
             /** Format: int32 */
             essay: number;
+            /**
+             * Format: int32
+             * @description The most a minute of studying can give
+             */
+            minuteMax: number;
             /** Format: int32 */
             question: number;
             /** Format: int32 */
@@ -3986,7 +4106,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    read_15: {
+    read_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -4980,7 +5100,7 @@ export interface operations {
             };
         };
     };
-    read_14: {
+    read_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -5775,7 +5895,7 @@ export interface operations {
             };
         };
     };
-    read_13: {
+    read_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -6228,7 +6348,7 @@ export interface operations {
             };
         };
     };
-    read_12: {
+    read_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -6963,7 +7083,7 @@ export interface operations {
             };
         };
     };
-    read_11: {
+    read_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -7781,7 +7901,7 @@ export interface operations {
             };
         };
     };
-    read_10: {
+    read_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -8111,7 +8231,7 @@ export interface operations {
             };
         };
     };
-    read_9: {
+    read_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -8386,7 +8506,7 @@ export interface operations {
             };
         };
     };
-    read_8: {
+    read_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -8499,6 +8619,147 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMissingTermResponse"];
+                };
+            };
+        };
+    };
+    read_8: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The two boards */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+        };
+    };
+    join: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Taking part, also when they already did */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description The own page is hidden */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+        };
+    };
+    leave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Not taking part */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLeagueResponse"];
                 };
             };
         };

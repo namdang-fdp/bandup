@@ -1,0 +1,15 @@
+meta {
+  name: Read league
+  type: http
+  seq: 360
+}
+
+get {
+  url: http://localhost:3000/api/v1/league
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. The own group and the friends of this week. HIDDEN shows nobody: turn the public page on first.
+}
