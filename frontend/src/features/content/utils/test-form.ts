@@ -2,10 +2,13 @@ import {
     blankQuestion,
     letters,
     optionsOf,
+    partsOf,
     shapeOf,
+    skeleton,
     slotsOf,
     type OptionText,
     type QuestionType,
+    type Skill,
 } from '@/lib/exam/exam-structure';
 import type { MediaKind, SaveTest, TestDraft } from '../api/tests';
 
@@ -107,15 +110,15 @@ export const toSection = (section: DraftSection): SectionForm => ({
     groups: (section.groups ?? []).map(toGroup),
 });
 
-export const toForm = (test: TestDraft): TestForm => ({
+export const toForm = (test: Draft): TestForm => ({
     examCode: test.examCode,
     kind: test.kind,
     title: test.title,
     description: test.description ?? '',
-    durationSeconds: test.durationSeconds,
+    durationSeconds: test.durationSeconds ?? null,
     sourceType: test.sourceType,
     sourceRef: test.sourceRef ?? '',
-    sections: test.sections.map(toSection),
+    sections: (test.sections ?? []).map(toSection),
 });
 
 const toMediaRequest = ({ kind, id, uploadKey }: MediaForm) =>
@@ -188,6 +191,115 @@ export function renumber(form: TestForm): TestForm {
             };
         }),
     };
+}
+
+/** Numbers that jump mean that a question is missing. */
+const jumps = (section: SectionForm) => {
+    let next: number | undefined;
+    return section.groups.some((group) =>
+        group.questions.some((question) => {
+            const wrong = next !== undefined && question.number !== next;
+            next = question.number + slots(group.questionType, question);
+            return wrong;
+        }),
+    );
+};
+
+/**
+ * Counts again after a part came from somewhere else, whose numbers may start anywhere. When its
+ * numbers jump they stay, so that the next save reports the place.
+ */
+export const renumberPasted = (form: TestForm, pasted: SectionForm) =>
+    jumps(pasted) ? form : renumber(form);
+
+/** A test made of one pasted part, with the other parts in place and still empty. */
+export function withBlankParts(test: SaveTest): SaveTest {
+    const given = test.sections ?? [];
+    if (test.kind === 'PART' || !given.length) return test;
+    const { sections, durationSeconds } = skeleton({
+        ...test,
+        skill: toSkill(given[0].partCode),
+    });
+    const order = partsOf(test.examCode).map(({ code }) => code);
+    const form = toForm({
+        ...test,
+        durationSeconds: test.durationSeconds ?? durationSeconds,
+        sections: [
+            ...given,
+            ...sections!.filter(
+                ({ partCode }) => !given.some((g) => g.partCode === partCode),
+            ),
+        ].toSorted(
+            (a, b) => order.indexOf(a.partCode) - order.indexOf(b.partCode),
+        ),
+    });
+    return toRequest(form.sections.some(jumps) ? form : renumber(form));
+}
+
+const toSkill = (partCode: string) => partCode.split('_')[0] as Skill;
+
+/** Whether replacing this part would lose words or answers. Files do not count: they stay. */
+export const hasWords = ({
+    title,
+    instructions,
+    content,
+    groups,
+}: SectionForm) =>
+    [
+        title,
+        instructions,
+        content.passage,
+        content.transcript,
+        ...groups.flatMap((group) => [
+            group.instructions,
+            group.content.text,
+            group.content.transcript,
+            ...group.content.options.map(({ text }) => text),
+            ...group.questions.flatMap(({ prompt, answers, explanation }) => [
+                prompt.text,
+                ...prompt.options.map(({ text }) => text),
+                ...answers,
+                explanation.vi,
+                explanation.en,
+            ]),
+        ]),
+    ].some((text) => text.trim());
+
+/** The most files Spring takes at one place. */
+const maxMedia = 5;
+
+/**
+ * Puts the files of a part on the one that replaces it. Those of a question or a group follow its
+ * number. A file whose place is gone moves up to the part, where the author sees it.
+ */
+export function keepMedia(old: SectionForm, next: SectionForm): SectionForm {
+    const kept = structuredClone(next);
+    const places = [
+        kept,
+        ...kept.groups,
+        ...kept.groups.flatMap((group) => group.questions),
+    ];
+    const put = (media: MediaForm[], home?: { media: MediaForm[] }) =>
+        media.forEach((file) =>
+            [...(home ? [home] : []), ...places]
+                .find((place) => place.media.length < maxMedia)
+                ?.media.push(file),
+        );
+    put(old.media, kept);
+    old.groups.forEach((group) => {
+        const at = (number?: number) => (g: GroupForm) =>
+            g.questions.some((question) => question.number === number);
+        put(group.media, kept.groups.find(at(group.questions[0]?.number)));
+        group.questions.forEach(({ number, media }) =>
+            put(
+                media,
+                kept.groups
+                    .flatMap((g) => g.questions)
+                    .find((question) => question.number === number),
+            ),
+        );
+    });
+    return kept;
 }
 
 /** Every list of files in a fixed order, the same for a form and for what the server answers. */
