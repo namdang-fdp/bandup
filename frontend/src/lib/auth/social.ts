@@ -29,6 +29,13 @@ export function takeReturn() {
     const note = sessionStorage.getItem(key);
     stayHere();
     if (!note) return null;
-    const { path, at } = JSON.parse(note) as { path: string; at: number };
-    return Date.now() - at < lifeMs ? path : null;
+    try {
+        const { path, at } = JSON.parse(note) as { path: string; at: number };
+        // One slash: two would be another site.
+        return /^\/(?![/\\])/.test(path) && Date.now() - at < lifeMs
+            ? path
+            : null;
+    } catch {
+        return null;
+    }
 }

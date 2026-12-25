@@ -82,3 +82,15 @@ it('forgets a page when the provider was left long ago', () => {
     expect(takeReturn()).toBeNull();
     vi.useRealTimers();
 });
+
+it.each([
+    'broken',
+    '{"path":"//example.test","at":AT}',
+    '{"path":"https://example.test","at":AT}',
+])('ignores a note that is not a page of this site: %s', (note) => {
+    sessionStorage.setItem(
+        'bandup.return',
+        note.replace('AT', String(Date.now())),
+    );
+    expect(takeReturn()).toBeNull();
+});
