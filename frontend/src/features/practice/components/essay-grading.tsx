@@ -1,13 +1,13 @@
+import { useMutation } from '@tanstack/react-query';
 import { CircleAlert, Info, LoaderCircle, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
 import { MorphButton } from '@/components/ui/morph-button';
 import { ApiError } from '@/lib/api/errors';
+import { comeBackHere, continueWith, stayHere } from '@/lib/auth/social';
 import { useClaimFreeAi } from '@/lib/billing/use-my-plan';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
@@ -301,17 +301,41 @@ function ClaimUses({ onClaim }: { onClaim: () => void }) {
     const t = useTranslations('practice.grading');
     const message = useErrorMessage();
     const claim = useClaimFreeAi();
-    const { error } = claim;
+    const link = useMutation({
+        mutationFn: async () => {
+            comeBackHere();
+            await continueWith('google', true);
+        },
+        onError: stayHere,
+    });
+    const { reset } = link;
+    useEffect(() => {
+        // The back button can bring this page back as it was left: on the way to Google.
+        const restored = (event: PageTransitionEvent) => {
+            if (!event.persisted) return;
+            stayHere();
+            reset();
+        };
+        stayHere();
+        window.addEventListener('pageshow', restored);
+        return () => window.removeEventListener('pageshow', restored);
+    }, [reset]);
+    const error = link.error ?? claim.error;
     const unlinked =
-        error instanceof ApiError && error.code === 'GOOGLE_REQUIRED';
+        claim.error instanceof ApiError &&
+        claim.error.code === 'GOOGLE_REQUIRED';
     return (
         <div className="grid justify-items-start gap-3">
             <Note title={t('claimTitle')}>{t('claimText')}</Note>
             {!!error && <FormError>{message(error)}</FormError>}
             {unlinked ? (
-                <Button asChild>
-                    <Link href="/account/security">{t('linkGoogle')}</Link>
-                </Button>
+                <MorphButton
+                    phase={link.isIdle || link.isError ? 'idle' : 'busy'}
+                    busyLabel={t('linkGoogle')}
+                    onClick={() => link.mutate()}
+                >
+                    {t('linkGoogle')}
+                </MorphButton>
             ) : (
                 <MorphButton
                     phase={claim.isPending ? 'busy' : 'idle'}

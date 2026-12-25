@@ -5,7 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/practice/api/attempts';
 import { AttemptResult } from '@/features/practice/components/attempt-result';
 import { AttemptReview } from '@/features/practice/components/attempt-review';
-import { apiClient } from '@/lib/api/client';
+import { apiClient, authClient } from '@/lib/api/client';
+import { takeReturn } from '@/lib/auth/social';
 import { ApiError, toApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import * as page from '../../render';
@@ -25,6 +26,7 @@ vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/practice/api/attempts');
 vi.mock('@/lib/api/client', () => ({
     apiClient: { get: vi.fn(), post: vi.fn() },
+    authClient: { post: vi.fn() },
 }));
 
 const t = messages.practice.grading;
@@ -289,9 +291,26 @@ it.each([
     await open();
     await click(t.claim);
     expect(text()).toContain(messages.errors[code]);
-    const way = document.querySelector('a[href="/account/security"]');
-    expect(way?.textContent).toBe(link ? t.linkGoogle : undefined);
+    expect(!!button(t.linkGoogle)).toBe(link);
     expect(!!button(t.claim)).toBe(!link);
+});
+
+it('links Google from the essay and notes where to come back to', async () => {
+    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
+    vi.mocked(apiClient.post).mockRejectedValue(
+        new ApiError(409, 'GOOGLE_REQUIRED'),
+    );
+    const link = vi
+        .spyOn(authClient, 'post')
+        .mockRejectedValue(new ApiError(503, 'X'));
+    history.replaceState(null, '', '/attempts/7');
+    await open();
+    await click(t.claim);
+    await click(t.linkGoogle);
+    expect(link).toHaveBeenCalledWith('/link-social', { provider: 'google' });
+    // It failed, so nothing may send the learner away from another page later.
+    expect(takeReturn()).toBeNull();
+    expect(button(t.linkGoogle)).toBeDefined();
 });
 
 it('lets Spring decide when the plan cannot be read', async () => {

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { continueWith } from '../api/auth';
+import { continueWith } from '@/lib/auth/social';
 import { useAuthAction } from '../hooks/use-auth-action';
 import { describeProviders } from '../utils/providers';
 import { FormError } from '@/components/form-error';
