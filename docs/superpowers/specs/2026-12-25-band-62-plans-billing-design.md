@@ -174,7 +174,7 @@ Hiện chỉ owner và vợ dùng, chưa bán công khai. Owner làm các bướ
 2. Gửi thông báo nền tảng cho Bộ Công Thương và chờ xác nhận (NĐ 248 Đ.23, 24). Nơi nộp có lẽ là [online.gov.vn](https://online.gov.vn), tôi chưa kiểm.
    - Xem lại giá theo chi phí chấm thật, và phí payOS sau 31/12/2026 trong my.payos.vn.
    - Dùng hai kênh payOS riêng cho dev và production.
-3. Thêm vào SOPS và `deploy/compose.prod.yaml`: 3 biến `PAYOS_*` và 3 biến `SELLER_*`. Deploy.
+3. Thêm vào SOPS và `deploy/compose.prod.yaml`: 3 biến `SELLER_*` (3 biến `PAYOS_*` đã có sẵn). Deploy.
 4. Đăng ký webhook `https://bandup.dorriss.com/api/v1/billing/payos/webhook` bằng `confirm-webhook`.
 5. Bằng tài khoản admin: đọc trang chính sách, mua thật một gói, xem đơn thành `PAID` và gói được cấp, chuyển trả nếu cần rồi ghi nhận hoàn tiền.
 6. Mở bán bằng một PR nhỏ: migration bật `is_active` cho ba gói, mục payOS ở `/privacy` và ngày cập nhật.

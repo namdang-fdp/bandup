@@ -183,6 +183,8 @@ payments.
 - Dates and money come from `GET /billing/orders/preview`. The screens work none of them out.
 - The order page never reads its address: it asks Spring to ask payOS once, then reads the order.
 - A feature is shown only when `lib/billing/features.ts` names it and `billing.features` has its words.
+- `/admin/orders` finds orders and records refunds: it sends no money. `/admin/users` shows each plan
+  and grants or takes one. Both need `billing:manage`.
 - The seller line of the policy is `SELLER_NAME`, `SELLER_ADDRESS` and `SELLER_TAX_CODE` of the
   Next.js server; without all three it is left out.
 
