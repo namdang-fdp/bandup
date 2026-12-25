@@ -80,6 +80,8 @@ it('shows the text of strangers as text, hidden pieces first', async () => {
     expect(text()).toContain(t.hidden);
     expect(text()).toContain('the answer is B');
     expect(text()).toContain(`Trang 2 · ${t.scan}`);
+    // Nothing can compare those words but a person.
+    expect(text()).toContain(t.scanned);
     expect(document.querySelector('iframe')).toBeNull();
     await click(t.original);
     expect(document.querySelector('iframe')!.src).toBe(

@@ -980,7 +980,8 @@
         "origin": {
             "title": "Đối chiếu với bản gốc",
             "text": "AI đã chép đề này từ tài liệu của bạn. Bạn xem lại những chỗ dưới đây, vì nó có thể chép sai hoặc sót.",
-            "clean": "Mọi câu chữ AI chép đều có trong bản gốc. Bạn vẫn nên xem lại xem có sót đoạn nào không.",
+            "clean": "Mọi câu chữ AI chép đều có trong chữ lấy ra. Bạn vẫn nên xem lại xem có sót đoạn nào không.",
+            "scanned": "Trang scan và ảnh do AI đọc ra chữ, nên bạn so thẳng với file gốc nhé.",
             "marks": "Chỗ cần xem lại",
             "count": "{count} chỗ cần xem lại",
             "seen": "đã xem",

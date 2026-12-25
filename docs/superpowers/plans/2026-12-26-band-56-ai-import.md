@@ -32,8 +32,12 @@ Trần ngày cộng mọi tính năng bắt đầu bằng `test-import-` và `te
 11. **Trang có một ảnh phủ quá 60% và dưới 400 chữ cái** vẫn coi là scan, vì nhiều bản scan có in thêm một dòng địa chỉ trang web. Lớp chữ ẩn dưới trang scan (OCR sẵn) không gửi cho AI, vẫn cho người xem thấy.
 12. **AI chép sót thì không tự phát hiện được**: code chỉ so những gì AI viết ra. Giao diện nhắc người nhập tự xem lại chỗ sót.
 13. **Trang scan đã đọc thì giữ lại**: lượt nhập hỏng rồi thử lại chỉ trả tiền cho trang còn thiếu.
+    Với trang scan và ảnh, "chữ gốc" cũng do AI đọc ra, nên phép so chỉ bắt được lỗi ở bước chép phần. Giao diện nhắc người nhập so thẳng với file gốc.
 14. Ảnh nằm trong file Word không được đọc, chỉ ghi `[Image]`.
 15. Thời lượng để trống, `kind` do code tính từ các phần tìm được.
+16. Upload purpose `test-source`: 20 MB một file và cả lượt nhập, 40 lần xin form mỗi phút, 100 mỗi ngày.
+17. Job gặp `OPERATION_IN_PROGRESS` thì chờ 5 giây rồi hỏi lại. JobRunr thử lại 5 lần, lần cuối vẫn lỗi thì báo hỏng và trả lượt. 30 phút không tiến triển thì đánh hỏng.
+18. Không cần migration ai-service 005: giá và bảng hiện có đủ dùng.
 
 ## Thứ tự
 

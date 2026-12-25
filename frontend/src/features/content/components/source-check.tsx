@@ -37,6 +37,10 @@ export function SourceCheck({
         compute: (form: TestForm) => place(source.marks, form),
     });
     const [seen, see] = useState<string[]>([]);
+    // There the "original" text is what AI saw, so only a person can compare it with the picture.
+    const scanned = source.files.some(({ pages }) =>
+        pages.some(({ scan }) => scan),
+    );
     const left = places.filter(({ key }) => !seen.includes(key)).length;
     return (
         <Card className="gap-3 px-5 py-4">
@@ -45,6 +49,7 @@ export function SourceCheck({
                     <h2 className="text-lg">{t('title')}</h2>
                     <p className="text-muted-foreground text-sm font-semibold">
                         {t(source.marks.length ? 'text' : 'clean')}
+                        {scanned && ` ${t('scanned')}`}
                     </p>
                 </div>
                 <Button

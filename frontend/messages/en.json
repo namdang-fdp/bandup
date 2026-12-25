@@ -986,7 +986,8 @@
         "origin": {
             "title": "Compare with the original",
             "text": "AI copied this test from your document. Look at the places below, as it may have copied something wrong or left something out.",
-            "clean": "Everything AI copied is in the original. Still have a look whether something was left out.",
+            "clean": "Everything AI copied is in the extracted text. Still have a look whether something was left out.",
+            "scanned": "AI read the words of scans and photos itself, so compare those with the original file.",
             "marks": "Places to check",
             "count": "{count, plural, one {# place} other {# places}} to check",
             "seen": "seen",
