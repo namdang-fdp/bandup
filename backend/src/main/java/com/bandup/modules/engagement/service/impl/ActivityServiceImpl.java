@@ -3,6 +3,7 @@ package com.bandup.modules.engagement.service.impl;
 import com.bandup.modules.engagement.entity.Activity;
 import com.bandup.modules.engagement.entity.GoalSetting;
 import com.bandup.modules.engagement.enumType.ActivitySource;
+import com.bandup.modules.engagement.policy.ActivityPolicy;
 import com.bandup.modules.engagement.policy.XpPolicy;
 import com.bandup.modules.engagement.repository.ActivityRepository;
 import com.bandup.modules.engagement.repository.DailyActivityRepository;
@@ -67,16 +68,25 @@ public class ActivityServiceImpl implements ActivityService {
             days.insertIfAbsent(userId, day, target, now);
             // The learner may be changing the goal of this day.
             var daily = days.findLockedByUserIdAndActivityDate(userId, day).orElseThrow();
-            activities.insertIfAbsent(source, sourceId, day, userId, seconds, answers, now);
+            activities.insertIfAbsent(
+                    source,
+                    sourceId,
+                    day,
+                    userId,
+                    seconds,
+                    answers,
+                    now,
+                    source == ActivitySource.SENTENCE ? some.getFirst().at() : null);
             some.forEach(
                     piece -> items.insertOrRaise(userId, day, source, piece.item(), piece.xp()));
             var all = activities.findByUserIdAndActivityDate(userId, day);
             var words = all.stream().filter(a -> a.getSource() == ActivitySource.WORDS).toList();
+            int studied = ActivityPolicy.seconds(all);
             daily.count(
-                    all.stream().mapToInt(Activity::getSeconds).sum() / 60,
+                    studied / 60,
                     words.stream().mapToInt(Activity::getAnswers).sum(),
                     all.size() - words.size(),
-                    (int) Math.min(XpPolicy.DAY_MAX, items.sum(userId, day)),
+                    XpPolicy.day(items.sum(userId, day), studied),
                     now);
         });
         total.count(Math.toIntExact(days.sumXp(userId)), now);

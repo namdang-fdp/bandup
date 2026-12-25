@@ -19,8 +19,8 @@ public interface ActivityRepository extends JpaRepository<Activity, Activity.Key
     @Modifying
     @Query(
             """
-            INSERT INTO Activity (source, sourceId, activityDate, userId, seconds, answers, receivedAt)
-            VALUES (:source, :sourceId, :day, :userId, :seconds, :answers, :now)
+            INSERT INTO Activity (source, sourceId, activityDate, userId, seconds, answers, receivedAt, studiedAt)
+            VALUES (:source, :sourceId, :day, :userId, :seconds, :answers, :now, :studiedAt)
             ON CONFLICT DO NOTHING
             """)
     int insertIfAbsent(
@@ -30,7 +30,8 @@ public interface ActivityRepository extends JpaRepository<Activity, Activity.Key
             UUID userId,
             int seconds,
             int answers,
-            Instant now);
+            Instant now,
+            Instant studiedAt);
 
     List<Activity> findByUserIdAndActivityDate(UUID userId, LocalDate day);
 }

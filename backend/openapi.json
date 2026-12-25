@@ -13358,6 +13358,11 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "minuteMax" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The most a minute of studying can give"
+          },
           "question" : {
             "type" : "integer",
             "format" : "int32"
@@ -13371,7 +13376,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "dayMax", "essay", "question", "sentence", "word" ]
+        "required" : [ "dayMax", "essay", "minuteMax", "question", "sentence", "word" ]
       }
     }
   }

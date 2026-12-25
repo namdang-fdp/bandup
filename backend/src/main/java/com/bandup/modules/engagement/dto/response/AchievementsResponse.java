@@ -17,7 +17,13 @@ public record AchievementsResponse(
         @Schema(description = "Every badge there is, lowest first within its kind")
                 List<BadgeProgress> badges) {
     @Schema(description = "What studying is worth. A card, sentence or test counts once a day")
-    public record XpRules(int dayMax, int word, int sentence, int question, int essay) {}
+    public record XpRules(
+            int dayMax,
+            @Schema(description = "The most a minute of studying can give") int minuteMax,
+            int word,
+            int sentence,
+            int question,
+            int essay) {}
 
     /** The first of equals. */
     @Schema(name = "PersonalBests", description = "The learner's own best. Null until there is one")

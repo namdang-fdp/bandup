@@ -3970,6 +3970,11 @@ export interface components {
             dayMax: number;
             /** Format: int32 */
             essay: number;
+            /**
+             * Format: int32
+             * @description The most a minute of studying can give
+             */
+            minuteMax: number;
             /** Format: int32 */
             question: number;
             /** Format: int32 */

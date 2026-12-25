@@ -1992,7 +1992,7 @@
                 "question": "Answer a listening or reading question",
                 "essay": "Hand in an essay"
             },
-            "once": "Each card, sentence and test counts once a day. Wrong answers earn XP too. If you take a test again on the same day, the higher XP counts."
+            "once": "Each card, sentence and test counts once a day. Wrong answers earn XP too. If you take a test again on the same day, the higher XP counts. A minute of studying gives {xp, number} XP at most."
         },
         "records": {
             "title": "Your personal bests",

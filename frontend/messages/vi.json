@@ -1992,7 +1992,7 @@
                 "question": "Trả lời một câu Nghe hoặc Đọc",
                 "essay": "Nộp một bài Viết"
             },
-            "once": "Mỗi thẻ, mỗi câu và mỗi đề chỉ tính một lần mỗi ngày. Trả lời sai vẫn có XP. Làm lại một đề trong ngày thì lấy lần nhiều XP hơn."
+            "once": "Mỗi thẻ, mỗi câu và mỗi đề chỉ tính một lần mỗi ngày. Trả lời sai vẫn có XP. Làm lại một đề trong ngày thì lấy lần nhiều XP hơn. Mỗi phút học cho tối đa {xp, number} XP."
         },
         "records": {
             "title": "Kỷ lục của bạn",

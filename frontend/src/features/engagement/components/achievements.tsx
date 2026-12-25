@@ -146,7 +146,7 @@ function Xp({ data }: { data: Data }) {
                                 ))}
                             </ul>
                             <p className="text-muted-foreground text-pretty">
-                                {t('once')}
+                                {t('once', { xp: rules.minuteMax })}
                             </p>
                         </AccordionContent>
                     </AccordionItem>
