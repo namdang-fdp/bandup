@@ -368,6 +368,51 @@ class AiImportTest extends CatalogApiTestBase {
     }
 
     @Test
+    void aSlowSecondRunDoesNotTakeAwayPagesThatWereRead() throws Exception {
+        var scans =
+                IntStream.rangeClosed(1, 2)
+                        .mapToObj(n ->
+                                Map.of("number", n, "text", "", "hidden", List.of(), "scan", true))
+                        .toList();
+        answers.put(
+                "document-readings",
+                call -> AiServer.ok(Map.of("format", "PDF", "pageCount", 2, "pages", scans)));
+        var slow = new CountDownLatch(2);
+        var release = new CountDownLatch(1);
+        var left = new CountDownLatch(2);
+        var calls = new AtomicInteger();
+        answers.put(
+                "page-transcriptions",
+                call -> {
+                    int page = call.body().at("/input/page").asInt();
+                    // The run of JobRunr comes first and hangs. It only gets page 1 in the end.
+                    if (calls.incrementAndGet() > 2)
+                        return AiServer.ok(Map.of("text", "Page " + page));
+                    slow.countDown();
+                    waitFor(release);
+                    left.countDown();
+                    return page == 1
+                            ? AiServer.ok(Map.of("text", "Page 1"))
+                            : AiServer.error(422, "AI_FAILED");
+                });
+        String id = start("learner", withFile("learner", "scan.pdf"));
+        waitFor(slow);
+        job.run(UUID.fromString(id), false);
+        ended("learner", id, "COMPLETED");
+        release.countDown();
+        waitFor(left);
+        await().during(Duration.ofSeconds(2))
+                .atMost(Duration.ofSeconds(4))
+                .until(() ->
+                        jdbc.queryForObject(
+                                        "SELECT pages::text FROM content.import_file", String.class)
+                                .contains("Page 2"));
+        assertThat(importOf("learner", id).path("status").asString()).isEqualTo("COMPLETED");
+        assertThat(holds()).containsExactly("COMMITTED");
+        assertThat(count("test")).isOne();
+    }
+
+    @Test
     void aScanThatIsTooLongIsRefusedBeforeAnyPageIsPaidFor() throws IOException {
         var scans =
                 IntStream.rangeClosed(1, 31)

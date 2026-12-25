@@ -2,17 +2,24 @@ package com.bandup.modules.content.importing.repository;
 
 import com.bandup.modules.content.importing.entity.ImportFile;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface ImportFileRepository extends JpaRepository<ImportFile, UUID> {
     List<ImportFile> findByImportJobIdOrderByOrderIndex(UUID importJobId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<ImportFile> findLockedById(UUID id);
 
     boolean existsByObjectKey(String objectKey);
 

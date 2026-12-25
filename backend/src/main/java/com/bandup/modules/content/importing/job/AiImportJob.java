@@ -280,10 +280,23 @@ public class AiImportJob {
         store(file);
     }
 
-    /** At once: a retry, or a new import after a failure, need not read the same again. */
+    /**
+     * At once: a retry, or a new import after a failure, need not read the same again. A second run
+     * of this job may know fewer pages, so it never takes away what is stored.
+     */
     private void store(ImportFile file) {
         transaction.executeWithoutResult(status -> {
-            var stored = files.findById(file.getId()).orElseThrow(Ended::new);
+            var stored = files.findLockedById(file.getId()).orElseThrow(Ended::new);
+            if (stored.getPages() != null) {
+                Map<Integer, ImportPage> known =
+                        stored.getPages().stream()
+                                .filter(page -> page.text() != null)
+                                .collect(Collectors.toMap(ImportPage::number, Function.identity()));
+                file.setPages(
+                        file.getPages().stream()
+                                .map(page -> known.getOrDefault(page.number(), page))
+                                .toList());
+            }
             stored.setPages(file.getPages());
             stored.setPageCount(file.getPageCount());
         });
