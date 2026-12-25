@@ -7,6 +7,8 @@ export type Content = {
   action?: { label: Text; path?: string };
   /** What to do when the reader did not ask for this. */
   note: Text;
+  /** Under the note. {unsubscribe} is the reader's own proof. */
+  links?: { label: Text; path: string }[];
   /** Shows when it happened and in which browser. */
   details?: boolean;
   /** Bu says hello. Security mail stays plain. */

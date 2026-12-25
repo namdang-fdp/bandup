@@ -634,6 +634,86 @@ it("tells the backend a hash of the linked Google account and nothing more", asy
   await db.query('update "user" set locked=true where id=$1', [id]);
   expect((await linkedGoogle(cookie)).status).toBe(401);
 });
+it("sends a reminder only to an open, verified account that Spring names", async () => {
+  const { email } = await signup();
+  const { id: subject } = await person(email);
+  const id = randomUUID();
+  const token = "t".repeat(43);
+  const body = {
+    id,
+    subject,
+    name: "An",
+    locale: "en",
+    kind: "GOAL_UNMET",
+    streak: 3,
+    minutes: 12,
+    target: 20,
+    time: "20:00",
+    token,
+  };
+  const remind = (
+    change: object = {},
+    key: string | null = config.serviceKey,
+    service = app,
+  ) =>
+    service(
+      new Request("http://auth:3001/internal/reminder", {
+        method: "POST",
+        headers: key ? { "x-auth-service": key } : {},
+        body: JSON.stringify({ ...body, ...change }),
+      }),
+    );
+  mail.length = 0;
+  expect((await remind({}, null)).status).toBe(403);
+  expect((await remind({}, "wrong")).status).toBe(403);
+  for (const bad of [
+    { kind: "lock" },
+    { token: "short" },
+    { id: "1" },
+    { locale: "xx" },
+    { minutes: -1 },
+  ])
+    expect((await remind(bad)).status).toBe(400);
+  expect((await request("internal/reminder", body)).status).toBe(404);
+  expect(mail).toEqual([]);
+
+  expect((await remind()).status).toBe(200);
+  expect(mail).toEqual([
+    {
+      email,
+      event: "GOAL_UNMET",
+      locale: "en",
+      values: {
+        name: "An",
+        streak: 3,
+        next: 4,
+        minutes: 12,
+        target: 20,
+        left: 8,
+        time: "20:00",
+      },
+      key: "reminder/" + id,
+      unsubscribe: token,
+    },
+  ]);
+  const down = createService(config, db, () => Promise.reject(Error("down")));
+  expect((await remind({}, config.serviceKey, down)).status).toBe(503);
+
+  const nobody = async (change?: object) => {
+    const res = await remind(change);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "NO_RECIPIENT" });
+  };
+  await nobody({ subject: "nobody" });
+  await db.query('update "user" set locked=true where id=$1', [subject]);
+  await nobody();
+  await db.query(
+    'update "user" set locked=false,"emailVerified"=false where id=$1',
+    [subject],
+  );
+  await nobody();
+  expect(mail).toHaveLength(1);
+});
 const live = async (cookie: string) =>
   (await (await request("get-session", undefined, cookie)).json()) !== null;
 it("keeps the admin route to the service key, POST and valid input", async () => {
