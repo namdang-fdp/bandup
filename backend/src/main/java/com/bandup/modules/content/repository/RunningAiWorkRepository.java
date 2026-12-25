@@ -1,6 +1,6 @@
-package com.bandup.modules.content.importing.repository;
+package com.bandup.modules.content.repository;
 
-import com.bandup.modules.content.importing.entity.RunningAiWork;
+import com.bandup.modules.content.entity.RunningAiWork;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

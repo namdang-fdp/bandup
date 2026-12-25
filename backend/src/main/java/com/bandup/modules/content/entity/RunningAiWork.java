@@ -1,4 +1,4 @@
-package com.bandup.modules.content.importing.entity;
+package com.bandup.modules.content.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

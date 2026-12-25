@@ -231,8 +231,8 @@
         "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt.",
         "OWN_FLAG": "Đây là đề của bạn nên người khác phải xử lý báo lỗi.",
         "FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi.",
-        "AI_WORK_UNAVAILABLE": "BandUp đang tạm nghỉ đọc đề. Bạn thử lại sau hoặc nhập bằng hai cách kia nhé.",
-        "AI_BUDGET_SPENT": "Hôm nay BandUp đã đọc đủ số đề. Bạn chưa bị trừ lượt, mai thử lại nhé.",
+        "AI_WORK_UNAVAILABLE": "AI của BandUp đang tạm nghỉ nên chưa nhận việc mới. Bạn thử lại sau nhé.",
+        "AI_BUDGET_SPENT": "Hôm nay BandUp đã dùng hết phần AI cho việc nhập và sinh đề. Lần này không tính lượt, mai bạn thử lại nhé.",
         "AI_WORK_RUNNING": "Bạn đang có một đề chưa xong. Đợi xong rồi làm đề tiếp theo nhé.",
         "IMPORT_FILES_TOO_LARGE": "Các file cộng lại lớn hơn 20 MB.",
         "IMPORT_NOT_FAILED": "Lần nhập này đã đổi trạng thái. Bạn tải lại trang nhé."

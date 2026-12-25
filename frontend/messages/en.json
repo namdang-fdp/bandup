@@ -237,8 +237,8 @@
         "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
         "FLAG_CLOSED": "Someone else has just handled this report.",
-        "AI_WORK_UNAVAILABLE": "BandUp is not reading tests right now. Try again later or use one of the other two ways.",
-        "AI_BUDGET_SPENT": "BandUp has read all it can today. No use was taken, please try again tomorrow.",
+        "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
+        "AI_BUDGET_SPENT": "BandUp has used all the AI it has today for importing and writing tests. No use was taken, please try again tomorrow.",
         "AI_WORK_RUNNING": "One test is still being worked on. Start the next one when it is done.",
         "IMPORT_FILES_TOO_LARGE": "The files together are larger than 20 MB.",
         "IMPORT_NOT_FAILED": "This import has changed meanwhile. Please reload the page."
