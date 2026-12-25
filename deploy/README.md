@@ -47,7 +47,7 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` and check that Zero Data Retention is on there.
 
-**Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working and its AI buttons go away.
+**Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
 
 ## Set up the release bot
 
