@@ -68,7 +68,15 @@ it('keeps every profile field through the form', () => {
         timezone: 'Asia/Tokyo',
         explanationLocale: 'en',
     };
-    const readOnly = { joinedAt: '2026-12-24T00:00:00Z', avatarUrl: null };
+    const readOnly = {
+        joinedAt: '2026-12-24T00:00:00Z',
+        avatarUrl: null,
+        coverUrl: null,
+        bio: null,
+        handle: null,
+        handleChangeableAt: null,
+        visible: false,
+    };
     expect(
         toUpdate(toValues({ ...profile, ...readOnly, uiLocale: 'vi' })),
     ).toEqual(profile);

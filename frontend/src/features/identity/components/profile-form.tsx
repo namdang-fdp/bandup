@@ -35,6 +35,7 @@ import { profileSchema } from '../schemas/identity';
 import { toUpdate, toValues } from '../utils/profile';
 import { FormError } from '@/components/form-error';
 import { FieldError, IdentityForm, TextField } from './form-fields';
+import { PublicPageCard } from './public-page-card';
 import { SettingsTabs } from './settings-tabs';
 import { Workspace } from '@/components/workspace';
 
@@ -239,6 +240,7 @@ export function ProfileForm() {
                     )}
                 </AnimatePresence>
             </IdentityForm>
+            <PublicPageCard />
         </Workspace>
     );
 }

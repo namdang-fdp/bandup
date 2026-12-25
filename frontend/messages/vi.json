@@ -224,7 +224,9 @@
         "TARGET_IS_ADMIN": "Người này đang là quản trị viên. Hãy gỡ vai trò đó trước.",
         "EMAIL_MISMATCH": "Email này không phải của người dùng đã chọn.",
         "NO_TWO_FACTOR": "Người này chưa bật xác thực hai bước.",
-        "DRAFT_NOT_SAVED": "Chưa lưu được phần bạn vừa sửa. Mở lại đề để kiểm tra nhé."
+        "DRAFT_NOT_SAVED": "Chưa lưu được phần bạn vừa sửa. Mở lại đề để kiểm tra nhé.",
+        "HANDLE_TAKEN": "Đường dẫn này không dùng được. Bạn thử tên khác nhé.",
+        "HANDLE_LOCKED": "Bạn vừa đổi đường dẫn trong 30 ngày qua nên chưa đổi tiếp được."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -321,7 +323,9 @@
             "code": "Bạn chưa nhập đủ mã.",
             "zone": "Múi giờ không hợp lệ.",
             "level": "Chọn bậc hoặc điểm bạn muốn đạt nhé.",
-            "reason": "Bạn ghi lý do nhé, tối đa 200 ký tự."
+            "reason": "Bạn ghi lý do nhé, tối đa 200 ký tự.",
+            "handle": "Dùng 3 đến 30 chữ cái không dấu, chữ số hoặc dấu gạch nối ở giữa.",
+            "bio": "Lời giới thiệu tối đa 160 ký tự."
         },
         "checkInbox": "Kiểm tra hộp thư nhé",
         "checkInboxText": "Bấm liên kết trong thư gửi tới <b>{email}</b> là vào học luôn.",
@@ -620,6 +624,18 @@
             "notAPicture": {
                 "title": "Không đọc được ảnh này",
                 "text": "Bạn thử ảnh JPEG, PNG hoặc WebP khác nhé."
+            },
+            "pageShown": {
+                "title": "Đã hiện trang của bạn",
+                "text": "Người học khác mở được trang này rồi."
+            },
+            "pageHidden": {
+                "title": "Đã ẩn trang của bạn",
+                "text": "Từ giờ không ai mở được trang này nữa."
+            },
+            "takenDown": {
+                "title": "Đã gỡ nội dung",
+                "text": "Trang này không ai mở được nữa."
             }
         },
         "practice": "Luyện đề",
@@ -641,6 +657,35 @@
             "choose": "Chọn ảnh mới",
             "remove": "Xoá ảnh",
             "saving": "Đang lưu ảnh…"
+        },
+        "cover": {
+            "change": "Đổi ảnh bìa",
+            "choose": "Chọn ảnh mới",
+            "remove": "Xoá ảnh bìa",
+            "saving": "Đang lưu ảnh bìa…"
+        },
+        "publicPage": {
+            "title": "Trang của người học",
+            "card": "Trang công khai",
+            "cardText": "Trang nhỏ giới thiệu bạn với những người học khác.",
+            "visible": "Cho người học khác thấy mình",
+            "needsHandle": "Chọn đường dẫn và lưu trước, rồi bạn bật được.",
+            "whatShows": "Người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia. Điểm, bài làm, mục tiêu, ngày thi và email không bao giờ hiện.",
+            "under16": "Bạn dưới 16 tuổi? Hỏi cha mẹ hoặc người giám hộ trước khi bật nhé.",
+            "handle": "Đường dẫn",
+            "handleExample": "minh-anh",
+            "handleText": "Gõ nhầm thì sửa lại được ngay một lần. Sau đó 30 ngày đổi được một lần, và đường dẫn cũ không dùng được nữa.",
+            "handleLocked": "Bạn đổi lại được từ {date}.",
+            "bio": "Lời giới thiệu",
+            "bioExample": "Mình học VSTEP vào buổi tối.",
+            "bioText": "Đừng ghi số điện thoại hay địa chỉ nhé. Còn {left} ký tự.",
+            "save": "Lưu trang công khai",
+            "open": "Xem trang công khai",
+            "edit": "Sửa trang này",
+            "report": "Báo trang này",
+            "reportSubject": "Báo trang /u/{handle}",
+            "takeDown": "Gỡ nội dung",
+            "takeDownText": "Trang bị ẩn ngay. Ảnh, bìa, lời giới thiệu và đường dẫn bị xoá, tên trở về “Người học”. Không hoàn tác được. Người này vẫn tạo lại trang được, muốn chặn hẳn thì khoá tài khoản."
         }
     },
     "content": {
