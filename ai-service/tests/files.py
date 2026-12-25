@@ -54,6 +54,12 @@ def lines(*texts: str, top: int = 800, before: str = "") -> str:
     return f"BT /F 11 Tf 14 TL {before} 50 {top} Td {shown} ET"
 
 
+def photo(form: str = "JPEG", size: tuple[int, int] = (40, 30), color: str = "white") -> bytes:
+    file = io.BytesIO()
+    Image.new("RGB", size, color).save(file, form)
+    return file.getvalue()
+
+
 def word(body: str, parts: Mapping[str, str] | None = None) -> bytes:
     file = io.BytesIO()
     with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:

@@ -1,36 +1,47 @@
 """Reads the files of strangers: Word, PDF and pictures. Runs as a program of its own.
 
 A broken or hostile file can hang or crash a parser, and no thread can be stopped from outside. So
-importing.py starts this with a time limit, gives it the file on standard input and none of the
+media.py starts this with a time limit, gives it the file on standard input and none of the
 service's secrets, and only believes the JSON that comes back.
 
     python -I -m bandup_ai.documents read 1 30 < file
+    python -I -m bandup_ai.documents render 2 < file
 """
 
+import base64
 import io
 import json
+import math
 import re
 import resource
 import sys
 import zipfile
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import IO, Any
 from xml.etree import ElementTree  # noqa: S405 - see _Builder
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as pdfium_c
-from PIL import Image
+from PIL import Image, ImageOps
 
 MAX_PAGES = 30
 # A dense page of a paper has about 5,000.
 MAX_CHARACTERS = 120_000
 # Below this a page with something drawn on it is a picture of a page.
 MIN_CHARACTERS = 40
+# The same when one picture covers most of the page.
+MAX_STAMP = 400
 MAX_PIXELS = 50_000_000
+# What a model looks at, see operations.py.
+MAX_SIDE = 2048
+MAX_TILES = 2500
 # What one part of a Word file may unpack to. A book of 300 pages has about 5 MB.
 MAX_XML = 20 * 1024 * 1024
-MEMORY = 768 * 1024 * 1024
+# The container has 384 MB and the service itself takes about 110. A page of a scan needs 80 here, a
+# PNG of 12 megapixels 150. Larger photos are made smaller by the browser before they are sent.
+MEMORY = 256 * 1024 * 1024
 CPU_SECONDS = 40
 
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -76,6 +87,35 @@ def read(file: IO[bytes], first: int, last: int | None) -> Document:
         _picture(file)
         return Document("IMAGE", 1, [Page(1, "", scan=True)])
     raise Refused("FILE_TYPE")
+
+
+def render(file: IO[bytes], number: int) -> Image.Image:
+    """What a person sees on this page, as large as a model can use it."""
+    if b"%PDF-" not in file.read(1024):
+        file.seek(0)
+        return _photo(_picture(file))
+    file.seek(0)
+    pdf = _open_pdf(file)
+    if number > len(pdf):
+        raise Refused("FILE_PAGES")
+    try:
+        page = pdf[number - 1]
+        _measured(page)
+        width, height = page.get_size()
+        if min(width, height) <= 0:
+            raise Refused("FILE_BROKEN")
+        picture: Image.Image = page.render(scale=_scale(width, height)).to_pil()
+    except pdfium.PdfiumError:
+        raise Refused("FILE_BROKEN") from None
+    return picture.convert("RGB")
+
+
+def _scale(width: float, height: float) -> float:
+    """To the most tiles of 32 pixels a model looks at. More would be paid for and thrown away."""
+    scale = min(MAX_SIDE / max(width, height), math.sqrt(MAX_TILES * 32 * 32 / (width * height)))
+    while math.ceil(width * scale / 32) * math.ceil(height * scale / 32) > MAX_TILES:
+        scale *= 0.99
+    return scale
 
 
 def _clean(text: str) -> str:
@@ -133,12 +173,15 @@ def _pdf_page(pdf: pdfium.PdfDocument, number: int) -> Page:
     text = _clean(text_page.get_text_range())
     area = page.get_cropbox()
     hidden: list[str] = []
-    drawn = False
+    drawn = covered = False
     # Where the last hidden piece stands, while nothing visible has come after it.
     base: float | None = None
     for item in page.get_objects(textpage=text_page):
         if item.type != pdfium_c.FPDF_PAGEOBJ_TEXT:
             drawn = drawn or item.type != pdfium_c.FPDF_PAGEOBJ_FORM
+            covered = covered or (
+                item.type == pdfium_c.FPDF_PAGEOBJ_IMAGE and _covers(item.get_bounds(), area)
+            )
             continue
         if not _invisible(item, area):
             base = None
@@ -152,9 +195,21 @@ def _pdf_page(pdf: pdfium.PdfDocument, number: int) -> Page:
         base = bottom
     hidden = _pieces(hidden)
     seen = len(re.sub(r"\s", "", text)) - sum(len(re.sub(r"\s", "", h)) for h in hidden)
-    scan = (seen < MIN_CHARACTERS and drawn) or _garbled(text)
+    # A scan often carries a line of text with the address of the website it comes from.
+    scan = (seen < (MAX_STAMP if covered else MIN_CHARACTERS) and drawn) or _garbled(text)
+    if scan:
+        _measured(page)
     page.close()
     return Page(number, text, hidden, scan)
+
+
+def _measured(page: pdfium.PdfPage) -> None:
+    pixels = 0
+    for item in page.get_objects(filter=(pdfium_c.FPDF_PAGEOBJ_IMAGE,)):
+        width, height = item.get_px_size()
+        pixels += width * height
+    if pixels > MAX_PIXELS:
+        raise Refused("FILE_TOO_DETAILED")
 
 
 def _object_text(item: Any) -> str:
@@ -182,6 +237,15 @@ def _invisible(item: Any, area: tuple[float, float, float, float]) -> bool:
     if right <= area[0] or left >= area[2] or top <= area[1] or bottom >= area[3]:
         return True
     return bool(0 < top - bottom < 1)
+
+
+def _covers(
+    box: tuple[float, float, float, float], area: tuple[float, float, float, float]
+) -> bool:
+    width = min(box[2], area[2]) - max(box[0], area[0])
+    height = min(box[3], area[3]) - max(box[1], area[1])
+    page = (area[2] - area[0]) * (area[3] - area[1])
+    return width > 0 and height > 0 and width * height > 0.6 * page
 
 
 def _garbled(text: str) -> bool:
@@ -457,17 +521,46 @@ def _picture(file: IO[bytes]) -> Image.Image:
     return picture
 
 
+def _photo(picture: Image.Image) -> Image.Image:
+    # Unpacks a JPEG at half the size or less, when that is still enough.
+    picture.draft("RGB", (MAX_SIDE, MAX_SIDE))
+    try:
+        ImageOps.exif_transpose(picture, in_place=True)
+        if picture.has_transparency_data:
+            seen = picture.convert("RGBA")
+            picture = Image.new("RGB", seen.size, "white")
+            picture.paste(seen, mask=seen)
+        scale = min(1, _scale(*picture.size))
+        size = (max(1, int(picture.width * scale)), max(1, int(picture.height * scale)))
+        return picture.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+    except OSError, ValueError, SyntaxError:
+        raise Refused("FILE_BROKEN") from None
+
+
+def _jpeg(picture: Image.Image) -> dict[str, Any]:
+    file = io.BytesIO()
+    picture.save(file, "JPEG", quality=85)
+    return {
+        "width": picture.width,
+        "height": picture.height,
+        "jpeg": base64.b64encode(file.getvalue()).decode(),
+    }
+
+
 def main(arguments: list[str]) -> None:
+    # When memory runs out, this program ends and not the service.
+    Path("/proc/self/oom_score_adj").write_text("1000")
     resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS))
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
     file = io.BufferedReader(io.FileIO(0, closefd=False))
     action, *numbers = arguments
     try:
-        if action != "read":
-            raise ValueError(action)
-        first, last = numbers
-        answer: dict[str, Any] = asdict(read(file, int(first), int(last) or None))
+        answer: dict[str, Any]
+        if action == "render":
+            answer = _jpeg(render(file, int(numbers[0])))
+        else:
+            answer = asdict(read(file, int(numbers[0]), int(numbers[1]) or None))
     except Refused as refusal:
         answer = {"refused": str(refusal)}
     except MemoryError:

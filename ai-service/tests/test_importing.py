@@ -3,6 +3,7 @@
 import asyncio
 import json
 import sys
+from argparse import Namespace
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -10,9 +11,10 @@ from typing import Any
 from uuid import uuid4
 
 import httpx2
+import live_import
 import pytest
 from fake_azure import http_server
-from files import lines, paragraph, pdf, word
+from files import lines, paragraph, pdf, photo, word
 from sqlalchemy.ext.asyncio import AsyncEngine
 from starlette.requests import Request
 from starlette.responses import Response
@@ -20,19 +22,21 @@ from test_endpoints import KEY, serving
 from test_listening import attempts
 from test_listening_contract import sample
 
-from bandup_ai import importing
+from bandup_ai import media
 from bandup_ai.config import Settings
 from bandup_ai.importing import (
     DocumentInput,
-    DocumentReader,
     DocumentReading,
     ImportedPart,
     Outline,
     OutlineInput,
+    PageInput,
+    PageText,
     PartInput,
     read_outline,
     read_part,
 )
+from bandup_ai.ledger import Ledger
 from bandup_ai.main import create_app
 from bandup_ai.media import MediaStore
 from bandup_ai.operations import OperationRunner
@@ -57,6 +61,7 @@ PAPER = [
     ("name", "given", "result"),
     [
         ("document-readings", DocumentInput, DocumentReading),
+        ("page-transcriptions", PageInput, PageText),
         ("test-outlines", OutlineInput, Outline),
         ("test-parts", PartInput, ImportedPart),
     ],
@@ -165,10 +170,32 @@ async def test_a_file_that_cannot_be_read(
     assert (answer.status_code, answer.json()["error"]["code"]) == (status, code)
 
 
+async def test_a_page_is_read_from_its_picture(database_url: str, engine: AsyncEngine) -> None:
+    scan = pdf([photo(), photo()])
+    script = {
+        "gpt-5.4-mini": [LlmReply(" 1. What?\nA. sand \n", 3000, 20), LlmReply("[blank]", 1, 1)]
+    }
+    async with service(database_url, {"/a": scan, "/b": photo()}, script) as post:
+        request = uuid4()
+        first = await post("page-transcriptions", {"mediaUrl": "/a", "page": 2}, request)
+        assert first.json()["data"]["result"] == {"text": "1. What?\nA. sand"}
+        # The link is another one on every try. The page is paid for once.
+        again = await post("page-transcriptions", {"mediaUrl": "/a?new", "page": 2}, request)
+        assert again.json() == first.json()
+        blank = await post("page-transcriptions", {"mediaUrl": "/b"})
+        assert blank.json()["data"]["result"] == {"text": ""}
+        gone = await post("page-transcriptions", {"mediaUrl": "/c"})
+        assert (gone.status_code, gone.json()["error"]["code"]) == (503, "AI_UNAVAILABLE")
+        missing = await post("page-transcriptions", {"mediaUrl": "/a", "page": 3})
+        assert (missing.status_code, missing.json()["error"]["code"]) == (422, "AI_FAILED")
+    assert [step for step, _, _ in await attempts(engine)] == ["transcribe"] * 2
+
+
 async def test_only_our_storage_is_read(database_url: str) -> None:
     async with service(database_url, {}) as post:
-        answer = await post("document-readings", {"mediaUrl": ".evil.example/a"})
-    assert answer.status_code == 400
+        for path in ("document-readings", "page-transcriptions"):
+            answer = await post(path, {"mediaUrl": ".evil.example/a"})
+            assert answer.status_code == 400
 
 
 class Files(MediaStore):
@@ -177,13 +204,13 @@ class Files(MediaStore):
         file.seek(0)
 
 
-def program(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: str) -> DocumentReader:
+def program(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: str) -> MediaStore:
     """A reader that starts this script instead of documents.py."""
     script = tmp_path / "python"
     script.write_text(f"#!/bin/sh\n{code}\n")
     script.chmod(0o755)
     monkeypatch.setattr(sys, "executable", str(script))
-    return DocumentReader(Files("http://x"))
+    return Files("http://x")
 
 
 @pytest.mark.parametrize(
@@ -199,11 +226,11 @@ def program(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: str) -> Docum
 async def test_a_parser_that_goes_wrong(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: str, refusal: str
 ) -> None:
-    monkeypatch.setattr(importing, "READ_SECONDS", 0.5)
+    monkeypatch.setattr(media, "READ_SECONDS", 0.5)
     monkeypatch.setenv("AI_SERVICE_KEY", "secret")
     reader = program(monkeypatch, tmp_path, code)
     with pytest.raises(ProviderRejected, match=refusal):
-        await reader.read(DocumentInput.model_validate({"mediaUrl": "http://x/a"}))
+        await reader.document("http://x/a", "read", "1", "0")
 
 
 async def test_one_file_at_a_time(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -213,8 +240,8 @@ async def test_one_file_at_a_time(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
         tmp_path,
         f'mkdir {busy} || exit 1; sleep 0.1; rmdir {busy}; echo \'{{"refused": "FINE"}}\'',
     )
-    wanted = DocumentInput.model_validate({"mediaUrl": "http://x/a"})
-    ended = await asyncio.gather(*[reader.read(wanted) for _ in range(4)], return_exceptions=True)
+    calls = [reader.document("http://x/a", "read", "1", "0") for _ in range(4)]
+    ended = await asyncio.gather(*calls, return_exceptions=True)
     assert [str(error) for error in ended] == ["FINE"] * 4
 
 
@@ -278,3 +305,14 @@ def test_answers_need_a_place_to_come_from() -> None:
     assert read("1 A").title == "T" * 200
     with pytest.raises(ValueError):
         read("1 A", "SHORT_ANSWER")
+
+
+async def test_the_live_script_goes_all_the_way(
+    engine: AsyncEngine, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Only its owner runs it for money, so nobody else would notice that it broke."""
+    media = live_import.OneFile(live_import.sample())
+    runner = OperationRunner(Ledger(engine), {"foundry": FakeLlm()}, media=media)
+    await live_import.import_test(runner, media, Namespace(exam="VSTEP", pages=(1, 0)))
+    assert "MCQ_SINGLE" in capsys.readouterr().out
+    assert [step for step, _, _ in await attempts(engine)] == ["transcribe", "outline", "copy"]

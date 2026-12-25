@@ -4,7 +4,9 @@ import asyncio
 import hashlib
 import json
 import logging
+import math
 import time
+from base64 import b64decode
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -18,7 +20,7 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from bandup_ai.api import ApiError
-from bandup_ai.content import Content, instructions, message
+from bandup_ai.content import Content, Picture, instructions, message, pictures
 from bandup_ai.ledger import (
     AttemptsExhausted,
     Claim,
@@ -59,6 +61,11 @@ WRITE_PAUSES = (0.2, 0.6)
 RETRY_AFTER = 30
 # Tokens the provider adds around the messages and the schema.
 FRAMING_TOKENS = 500
+# OpenAI cuts a picture into tiles, shrinks it to at most so many, and charges gpt-5.4-mini 1.2
+# tokens for each: https://developers.openai.com/api/docs/guides/images-vision
+TILE = 32
+MAX_TILES = 2500
+TOKENS_PER_TILE = Decimal("1.2")
 
 
 @dataclass(frozen=True)
@@ -113,10 +120,16 @@ def _cost(
     return (total / 1_000_000).quantize(Decimal("1e-8"), ROUND_UP)
 
 
+def tiles(width: int, height: int) -> int:
+    return -(-width // TILE) * -(-height // TILE)
+
+
 def worst_case(price: Price, request: LlmRequest) -> Decimal:
     # A text token covers at least one byte, so bytes are never fewer than tokens.
     schema = json.dumps(request.schema, separators=(",", ":")) if request.schema else ""
     size = len((request.system + request.user + schema).encode()) + FRAMING_TOKENS
+    seen = sum(min(tiles(p.width, p.height), MAX_TILES) for p in request.pictures)
+    size += math.ceil(seen * TOKENS_PER_TILE)
     return _cost(price, size, request.max_output_tokens)
 
 
@@ -182,12 +195,13 @@ class Steps:
         """
         route = self._routes[step]
         request = LlmRequest(
-            instructions(system),
+            instructions(system, content),
             message(content),
             route.max_output_tokens,
             schema,
             route.effort,
             example,
+            pictures(content),
         )
 
         def accept(reply: LlmReply) -> T:
@@ -210,8 +224,16 @@ class Steps:
 
     async def audio(self, url: str) -> bytes:
         """The sound of a media file as PCM. A file that can never work ends the operation."""
+        return await self._fetched(self._media.audio(url))
+
+    async def picture(self, url: str, page: int) -> Picture:
+        """A page of a document, or a photo, small enough for a model."""
+        found = await self._fetched(self._media.document(url, "render", str(page)))
+        return Picture(b64decode(found["jpeg"]), found["width"], found["height"])
+
+    async def _fetched[T](self, media: Awaitable[T]) -> T:
         try:
-            return await self._media.audio(url)
+            return await media
         except ProviderUnavailable as error:
             log.warning("%s media: %s", self.request_id, error.code)
             raise NoAnswer from None

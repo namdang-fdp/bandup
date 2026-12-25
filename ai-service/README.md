@@ -74,6 +74,27 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
 
 `uv run python tests/live_listening.py --help` checks real clips.
 
+## Tests from files
+
+Shapes are in `importing.py`, samples for both sides in `tests/contract/`. The backend goes from one
+route to the next and compares every word with the text of the file.
+
+| Route | What it does | Gives up after |
+|---|---|---|
+| `POST /internal/v1/document-readings` | Text of a Word file, a PDF or a photo, page by page. Free, so it is not in the ledger | 45 seconds for each file |
+| `POST /internal/v1/page-transcriptions` | Text of one scanned page or photo, read by a model that sees it | 170 seconds |
+| `POST /internal/v1/test-outlines` | Which lines hold which part and its answers | 200 seconds |
+| `POST /internal/v1/test-parts` | One part, copied word for word into the form of the backend | 260 seconds |
+
+- **Files of strangers** are opened by `documents.py`, a program of its own: one at a time, with 45
+  seconds, 256 MB and none of our settings. The bytes say what a file is, not its name.
+- **Limits.** 20 MB, 30 pages, 120,000 characters, pictures of 50 megapixels. What needs more than 256 MB
+  is refused too, such as a PNG of 50 megapixels. The browser makes photos smaller before.
+- **Refusals** are a 422 with one of `FILE_TYPE`, `FILE_BROKEN`, `FILE_LOCKED`, `FILE_PAGES`,
+  `FILE_TOO_LONG`, `FILE_TOO_DETAILED`, `FILE_TOO_SLOW`.
+- **Hidden text**, such as white letters, stays in the text and is listed in `hidden`.
+- **Pictures** are sent to the model with detail `high`, at most 2,500 tiles. `worst_case` counts them.
+
 ## Choose a model
 
 | Work | `targets` of the `Route` | Order |
@@ -121,9 +142,11 @@ Tests start PostgreSQL 18 in Docker.
 uv run python tests/live_screening.py  # finds messages to the examiner, about 0.03 USD
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
 uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
+uv run python tests/live_import.py     # reads one test from a photo, about 0.05 USD
 ```
 
-Run both after a change to a prompt of the grading or the screening. Fake providers cannot tell
+Run the first two after a change to a prompt of the grading or the screening, and `live_import.py` after
+a change to `importing.py`: it takes a file of your own and prints the cost before and after. Fake providers cannot tell
 whether a model is fooled.
 
 ## Text of users

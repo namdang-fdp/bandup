@@ -4,13 +4,10 @@ The backend calls these one by one and puts the test together. It also compares 
 text of the file, so nothing here says how sure it is. Samples for both sides: tests/contract/.
 """
 
-import asyncio
 import json
 import logging
 import re
-import sys
 from collections.abc import Mapping, Sequence
-from tempfile import TemporaryFile
 from typing import Annotated, Any, Literal, Self
 
 from fastapi import APIRouter, Request
@@ -27,9 +24,6 @@ from bandup_ai.routes import FOUNDRY, ApiModel, UserRequest
 from bandup_ai.writing import object_schema, text_fields
 
 log = logging.getLogger(__name__)
-
-MAX_FILE_BYTES = 20 * 1024 * 1024
-READ_SECONDS = 45.0
 
 Exam = Literal["IELTS", "VSTEP"]
 PartCode = Annotated[
@@ -69,51 +63,64 @@ class DocumentReading(_Reply):
     pages: list[DocumentPage]
 
 
-class DocumentReader:
-    """Opens one file at a time, each in a process that ends with it. See documents.py."""
+# Pictures to text
 
-    def __init__(self, media: MediaStore) -> None:
-        self._media = media
-        self._turn = asyncio.Lock()
 
-    async def read(self, wanted: DocumentInput) -> DocumentReading:
-        """Raises ProviderRejected with a code for the user, or ProviderUnavailable."""
-        answer = await self._run(
-            wanted.media_url, "read", str(wanted.from_page), str(wanted.to_page or 0)
-        )
-        try:
-            result = json.loads(answer)
-            if "refused" not in result:
-                return DocumentReading.model_validate(result)
-        except ValueError:
-            raise ProviderRejected("FILE_BROKEN") from None
-        raise ProviderRejected(result["refused"])
+class PageInput(ApiModel):
+    media_url: MediaUrl
+    # 1 for a photo.
+    page: Annotated[int, Field(ge=1, le=10_000)] = 1
 
-    async def _run(self, url: str, *arguments: str) -> bytes:
-        async with self._turn:
-            with TemporaryFile() as file:
-                await self._media.fetch(url, file, MAX_FILE_BYTES)
-                process = await asyncio.create_subprocess_exec(
-                    *(sys.executable, "-I", "-m", "bandup_ai.documents", *arguments),
-                    stdin=file,
-                    stdout=asyncio.subprocess.PIPE,
-                    # A parser may quote the file.
-                    stderr=asyncio.subprocess.DEVNULL,
-                    env={},
-                )
-                try:
-                    async with asyncio.timeout(READ_SECONDS):
-                        answer, _ = await process.communicate()
-                except TimeoutError:
-                    raise ProviderRejected("FILE_TOO_SLOW") from None
-                finally:
-                    if process.returncode is None:
-                        process.kill()
-                        await process.wait()
-        if process.returncode:
-            log.warning("reading a file ended with %s", process.returncode)
-            raise ProviderRejected("FILE_BROKEN")
-        return answer
+
+class PageText(_Reply):
+    # Empty when nothing is written on the page.
+    text: Annotated[str, Field(max_length=40_000)]
+
+
+PAGE_INSTRUCTIONS = """\
+You type up a page of an English exam from a picture of it. You are a typist here, not an author.
+Answer with the text of the page and nothing else: no introduction, no comment, no JSON.
+
+Rules:
+1. Copy every printed word exactly as it is, in the language it is in. Do not correct, translate,
+   shorten or improve anything, not even a mistake, and never answer a question.
+2. Follow the order in which a person reads: finish one column before the next one, and the left
+   page before the right one. Keep numbers and letters in front of questions, options and
+   paragraphs. Join the lines of a paragraph, and put an empty line between paragraphs.
+3. Write each row of a table on its own line, with " | " between the cells.
+4. Where a picture, chart, map or diagram stands, write [Image: what it shows, in a few words],
+   then the words printed in it.
+5. Write [unreadable] for each place you cannot read for sure. Never guess a word.
+6. Leave out what somebody wrote on the printed page by hand, such as notes, ticks and circles.
+   Copy handwriting only when the page is not printed at all.
+7. When there is no text on the page, write only [blank].
+"""
+
+
+def read_page(reply: str) -> PageText:
+    text = reply.strip()
+    # Without any text a reply would look like a refusal.
+    return PageText(text="" if text == "[blank]" else text)
+
+
+async def _page(steps: Steps, payload: PageInput) -> PageText:
+    picture = await steps.picture(payload.media_url, payload.page)
+    return await steps.llm(
+        "transcribe",
+        PAGE_INSTRUCTIONS,
+        {"page": picture},
+        read_page,
+        example=_example_page(payload.page),
+    )
+
+
+TEST_PAGE = UseCase(
+    feature="test-import-page",
+    # Waiting for the turn to open the file is part of it.
+    deadline=170,
+    routes={"transcribe": Route({FOUNDRY: 100}, 10_000, "low")},
+    run=_page,
+)
 
 
 # Where is what
@@ -506,6 +513,14 @@ _ANSWER_KEY = re.compile(r"\s*(answer key|answers|đáp án)\b", re.IGNORECASE)
 _PASSAGE = re.compile(r"\s*(?:reading )?passage (\d)\b", re.IGNORECASE)
 
 
+def _example_page(number: int) -> str:
+    heading = "READING PASSAGE 1\n\n" if number == 1 else ""
+    return (
+        f"{heading}An example of page {number}, as nobody looked at the picture.\n\n"
+        f"{number}. What was on page {number}?\nA. Words\nB. Pictures"
+    )
+
+
 def _example_outline(wanted: OutlineInput) -> str:
     lines = wanted.lines
     answers = next(
@@ -581,6 +596,10 @@ class DocumentRequest(UserRequest):
     input: DocumentInput
 
 
+class PageRequest(UserRequest):
+    input: PageInput
+
+
 class OutlineRequest(UserRequest):
     input: OutlineInput
 
@@ -596,9 +615,13 @@ def importing_router() -> APIRouter:
     async def read(request: Request, body: DocumentRequest) -> dict[str, Any]:
         """Free, so it is neither in the ledger nor stored: the same file gives the same text."""
         check_link(request, body.input.media_url)
-        reader: DocumentReader = request.app.state.documents
+        media: MediaStore = request.app.state.media
+        wanted = body.input
+        pages = (str(wanted.from_page), str(wanted.to_page or 0))
         try:
-            reading = await reader.read(body.input)
+            reading = DocumentReading.model_validate(
+                await media.document(wanted.media_url, "read", *pages)
+            )
         except ProviderRejected as error:
             raise ApiError(422, error.code, "This file cannot be read") from None
         except ProviderUnavailable as error:
@@ -614,6 +637,13 @@ def importing_router() -> APIRouter:
                 "result": reading.model_dump(mode="json", by_alias=True),
             }
         )
+
+    @router.post("/page-transcriptions")
+    async def page(request: Request, body: PageRequest) -> dict[str, Any]:
+        check_link(request, body.input.media_url)
+        runner: OperationRunner = request.app.state.runner
+        answer = await runner.run(TEST_PAGE, body.request_id, body.user_id, body.input)
+        return ok({"requestId": str(body.request_id), **answer})
 
     @router.post("/test-outlines")
     async def outline(request: Request, body: OutlineRequest) -> dict[str, Any]:

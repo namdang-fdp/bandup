@@ -17,7 +17,7 @@ from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import RealSettings, Settings
 from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
-from bandup_ai.importing import TEST_OUTLINE, TEST_PART, DocumentReader, importing_router
+from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
@@ -78,6 +78,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         CLIP_PREPARATION,
         TRANSCRIPT_DRAFT,
         SPEECH_ASSESSMENT,
+        TEST_PAGE,
         TEST_OUTLINE,
         TEST_PART,
     )
@@ -123,7 +124,6 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app = FastAPI(title="BandUp AI service", lifespan=lifespan)
     app.state.ledger = ledger
     app.state.media = media
-    app.state.documents = DocumentReader(media)
     install(app, settings.service_key.get_secret_value())
     for failure in LEDGER_DOWN:
         app.add_exception_handler(failure, _ledger_down)

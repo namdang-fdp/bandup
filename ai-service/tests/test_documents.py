@@ -1,12 +1,13 @@
+import base64
 import io
 import zipfile
 
 import pytest
-from files import W, lines, paragraph, pdf, word
+from files import W, lines, paragraph, pdf, photo, word
 from PIL import Image
 
 from bandup_ai import documents
-from bandup_ai.documents import Document, Refused, read
+from bandup_ai.documents import Document, Refused, read, render
 
 
 def opened(data: bytes, first: int = 1, last: int | None = None) -> Document:
@@ -17,12 +18,6 @@ def refusal(data: bytes, first: int = 1, last: int | None = None) -> str:
     with pytest.raises(Refused) as refused:
         opened(data, first, last)
     return str(refused.value)
-
-
-def picture(form: str = "JPEG", size: tuple[int, int] = (40, 30)) -> bytes:
-    file = io.BytesIO()
-    Image.new("RGB", size, "white").save(file, form)
-    return file.getvalue()
 
 
 LONG = "Each year thousands of young people pay to spend a few weeks helping."
@@ -59,8 +54,71 @@ def test_a_pdf_says_what_nobody_sees() -> None:
 
 def test_a_page_without_letters_is_a_scan() -> None:
     layer = lines("letters that a scanner put under its picture", LONG, before="3 Tr")
-    file = pdf([picture(), "", lines(LONG), f"0 0 595 842 re f {layer}"])
+    file = pdf([photo(), "", lines(LONG), f"0 0 595 842 re f {layer}"])
     assert [page.scan for page in opened(file).pages] == [True, False, False, True]
+
+
+def drawn(data: bytes, page: int = 1) -> Image.Image:
+    return render(io.BytesIO(data), page)
+
+
+def test_a_scan_with_a_stamp_is_still_a_scan() -> None:
+    page = pdf([photo()]).replace(b"/I Do Q", b"/I Do Q " + lines(LONG).encode())
+    # The length and the table of places are wrong now, which PDFium repairs.
+    found = opened(page).pages[0]
+    assert found.scan
+    # The same words over a small picture are a page of text.
+    small = page.replace(b"595 0 0 842", b"095 0 0 142")
+    assert not opened(small).pages[0].scan
+
+
+def test_a_page_becomes_a_picture_that_a_model_can_use() -> None:
+    page = drawn(pdf(["", "1 0 0 rg 0 0 595 421 re f"]), 2)
+    width, height = page.size
+    assert 2300 < -(-width // 32) * -(-height // 32) <= 2500
+    assert width / height == pytest.approx(595 / 842, abs=0.01)
+    assert page.getpixel((9, 9)) == (255, 255, 255)
+    assert page.getpixel((9, height - 9)) == (255, 0, 0)
+    with pytest.raises(Refused, match="FILE_PAGES"):
+        drawn(pdf([""]), 2)
+
+
+@pytest.mark.parametrize("size", [(4000, 3000), (3000, 3000), (9000, 300), (40, 30), (9000, 1)])
+def test_photos_are_made_smaller_and_never_larger(size: tuple[int, int]) -> None:
+    width, height = drawn(photo(size=size)).size
+    assert width <= min(2048, size[0]) and height <= size[1]
+    assert -(-width // 32) * -(-height // 32) <= 2500
+
+
+def test_a_photo_is_turned_and_loses_its_place() -> None:
+    file = io.BytesIO()
+    taken = Image.new("RGB", (40, 20), "white")
+    about = taken.getexif()
+    about[0x0112] = 6
+    about[0x010E] = "at home"
+    taken.save(file, "JPEG", exif=about)
+    seen = documents._jpeg(drawn(file.getvalue()))
+    assert (seen["width"], seen["height"]) == (20, 40)
+    assert b"at home" not in base64.b64decode(seen["jpeg"])
+
+
+def test_nothing_hides_in_a_transparent_picture() -> None:
+    file = io.BytesIO()
+    Image.new("RGBA", (40, 30), (0, 0, 0, 0)).save(file, "PNG")
+    assert drawn(file.getvalue()).getpixel((5, 5)) == (255, 255, 255)
+
+
+def test_a_cut_photo_is_broken() -> None:
+    with pytest.raises(Refused, match="FILE_BROKEN"):
+        drawn(photo(size=(900, 900))[:-400])
+
+
+def test_scans_are_measured_before_they_are_unpacked(monkeypatch: pytest.MonkeyPatch) -> None:
+    file = pdf([photo()])
+    monkeypatch.setattr(documents, "MAX_PIXELS", 1199)
+    assert refusal(file) == "FILE_TOO_DETAILED"
+    with pytest.raises(Refused, match="FILE_TOO_DETAILED"):
+        drawn(file)
 
 
 def test_limits_of_a_pdf(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -96,7 +154,7 @@ def test_only_the_bytes_say_what_a_file_is() -> None:
 
 @pytest.mark.parametrize("form", ["JPEG", "PNG", "WEBP"])
 def test_a_picture_is_one_scanned_page(form: str) -> None:
-    found = opened(picture(form))
+    found = opened(photo(form))
     assert found.format == "IMAGE"
     assert [(page.number, page.text, page.scan) for page in found.pages] == [(1, "", True)]
 

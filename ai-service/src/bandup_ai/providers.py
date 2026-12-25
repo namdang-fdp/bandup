@@ -6,6 +6,8 @@ from xml.sax.saxutils import escape
 
 import httpx2
 
+from bandup_ai.content import Picture
+
 Effort = Literal["low", "medium", "high"]
 
 
@@ -19,6 +21,8 @@ class LlmRequest:
     effort: Effort | None = None
     # What the free provider answers instead of repeating the user's text. Never sent anywhere.
     example: str | None = None
+    # Only for models that can see. In the order the user's text counts them.
+    pictures: tuple[Picture, ...] = ()
 
 
 @dataclass(frozen=True)

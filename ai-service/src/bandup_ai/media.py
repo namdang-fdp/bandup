@@ -1,9 +1,11 @@
-"""Media files from our own storage, turned into the PCM that speech calls need."""
+"""Files from our own storage, turned into the PCM, the text or the pictures that calls need."""
 
 import asyncio
+import json
 import logging
+import sys
 from tempfile import TemporaryFile
-from typing import IO
+from typing import IO, Any
 
 import av
 import httpx2
@@ -17,10 +19,13 @@ from bandup_ai.providers import (
 
 MAX_FILE_BYTES = 100 * 1024 * 1024
 DOWNLOAD_SECONDS = 60.0
+MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
+READ_SECONDS = 45.0
 MAX_PCM_BYTES = MAX_AUDIO_SECONDS * PCM_BYTES_PER_SECOND
 # Playlist formats are missing on purpose: FFmpeg would open the addresses inside them.
 FORMATS = "mov,mp3,aac,flac,ogg,wav,matroska"
 
+log = logging.getLogger(__name__)
 # It logs the address of every request, and ours are signed links.
 logging.getLogger("httpx2").setLevel(logging.WARNING)
 
@@ -31,6 +36,7 @@ class MediaStore:
         self._client = httpx2.AsyncClient(
             follow_redirects=False, trust_env=False, timeout=httpx2.Timeout(None, connect=5)
         )
+        self._turn = asyncio.Lock()
 
     async def close(self) -> None:
         await self._client.aclose()
@@ -44,6 +50,42 @@ class MediaStore:
         with TemporaryFile() as file:
             await self.fetch(url, file, MAX_FILE_BYTES)
             return await asyncio.to_thread(decode, file)
+
+    async def document(self, url: str, *arguments: str) -> dict[str, Any]:
+        """What documents.py says about one file. One at a time, each in a process of its own.
+
+        Raises ProviderRejected with a code for the user when the file can never be read.
+        """
+        async with self._turn:
+            with TemporaryFile() as file:
+                await self.fetch(url, file, MAX_DOCUMENT_BYTES)
+                process = await asyncio.create_subprocess_exec(
+                    *(sys.executable, "-I", "-m", "bandup_ai.documents", *arguments),
+                    stdin=file,
+                    stdout=asyncio.subprocess.PIPE,
+                    # A parser may quote the file.
+                    stderr=asyncio.subprocess.DEVNULL,
+                    env={},
+                )
+                try:
+                    async with asyncio.timeout(READ_SECONDS):
+                        answer, _ = await process.communicate()
+                except TimeoutError:
+                    raise ProviderRejected("FILE_TOO_SLOW") from None
+                finally:
+                    if process.returncode is None:
+                        process.kill()
+                        await process.wait()
+        try:
+            if process.returncode:
+                raise ValueError
+            result: dict[str, Any] = json.loads(answer)
+        except ValueError:
+            log.warning("reading a file ended with %s", process.returncode)
+            raise ProviderRejected("FILE_BROKEN") from None
+        if "refused" in result:
+            raise ProviderRejected(result["refused"])
+        return result
 
     async def fetch(self, url: str, file: IO[bytes], limit: int) -> None:
         """Leaves the file at its start. Raises ProviderRejected when it can never work."""
