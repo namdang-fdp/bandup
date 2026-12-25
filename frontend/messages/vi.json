@@ -633,6 +633,14 @@
             "takenDown": {
                 "title": "Đã gỡ nội dung",
                 "text": "Trang này không ai mở được nữa."
+            },
+            "planGranted": {
+                "title": "Đã cấp gói",
+                "text": "{user} dùng được gói mới ngay."
+            },
+            "planTaken": {
+                "title": "Đã thu gói",
+                "text": "{user} trở về gói miễn phí."
             }
         },
         "practice": "Luyện đề",
@@ -2484,5 +2492,49 @@
             "FIX": "Cần sửa",
             "new": "Đổi thành"
         }
+    },
+    "adminBilling": {
+        "orders": "Đơn hàng",
+        "status": "Trạng thái",
+        "allStatuses": "Mọi trạng thái",
+        "orderCode": "Tìm theo mã đơn",
+        "statuses": {
+            "PENDING": "Đang chờ",
+            "PAID": "Đã trả",
+            "REFUNDED": "Đã hoàn",
+            "CANCELLED": "Đã huỷ",
+            "EXPIRED": "Hết hạn",
+            "FAILED": "Lỗi"
+        },
+        "buyer": "Người mua",
+        "unknownBuyer": "Không rõ",
+        "plan": "Gói",
+        "amount": "Số tiền",
+        "created": "Ngày tạo",
+        "actions": "Thao tác",
+        "close": "Đóng",
+        "saving": "Đang lưu…",
+        "noOrders": "Chưa có đơn nào",
+        "noMatch": "Không có đơn nào khớp bộ lọc.",
+        "refund": "Hoàn tiền",
+        "refundTitle": "Hoàn tiền đơn {code}",
+        "sendsNoMoney": "Nút này không chuyển tiền.",
+        "transferFirst": "Chuyển khoản trước rồi mới ghi nhận.",
+        "sincePaid": "Trả cách đây {days} ngày · đã dùng {uses} lượt AI từ lúc đó",
+        "withinPolicy": "Đúng điều kiện hoàn tiền: trong 7 ngày và chưa dùng lượt nào.",
+        "outsidePolicy": "Ngoài điều kiện 7 ngày, chưa dùng lượt nào. Vẫn ghi nhận được.",
+        "refundEffect": "Thời gian đã mua bằng đơn này bị trừ khỏi gói. Không hoàn tác được.",
+        "recordRefund": "Đã chuyển, ghi nhận",
+        "refundedTitle": "Đã ghi nhận hoàn tiền",
+        "refundedText": "Đơn {code} đã hoàn, thời gian đã mua được trừ lại.",
+        "free": "Miễn phí",
+        "until": "đến {date}",
+        "editPlan": "Cấp hoặc thu gói",
+        "planOf": "Gói của {user}",
+        "currentPlan": "Đang dùng: {plan}",
+        "endsOn": "Dùng đến hết ngày",
+        "replacesAtOnce": "Cấp hoặc thu gói có hiệu lực ngay và bỏ gói hiện tại, kể cả gói đã mua.",
+        "takeAway": "Thu gói",
+        "grant": "Cấp gói"
     }
 }

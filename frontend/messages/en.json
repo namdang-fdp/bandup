@@ -639,6 +639,14 @@
             "takenDown": {
                 "title": "Taken down",
                 "text": "Nobody can open this page any more."
+            },
+            "planGranted": {
+                "title": "Plan granted",
+                "text": "{user} can use the new plan now."
+            },
+            "planTaken": {
+                "title": "Plan taken away",
+                "text": "{user} is back on the free plan."
             }
         },
         "practice": "Practice",
@@ -2508,5 +2516,49 @@
             "FIX": "To fix",
             "new": "Changed to"
         }
+    },
+    "adminBilling": {
+        "orders": "Orders",
+        "status": "Status",
+        "allStatuses": "Every status",
+        "orderCode": "Search by order number",
+        "statuses": {
+            "PENDING": "Waiting",
+            "PAID": "Paid",
+            "REFUNDED": "Refunded",
+            "CANCELLED": "Cancelled",
+            "EXPIRED": "Expired",
+            "FAILED": "Failed"
+        },
+        "buyer": "Buyer",
+        "unknownBuyer": "Unknown",
+        "plan": "Plan",
+        "amount": "Amount",
+        "created": "Created",
+        "actions": "Actions",
+        "close": "Close",
+        "saving": "Saving…",
+        "noOrders": "No orders yet",
+        "noMatch": "No order matches the filters.",
+        "refund": "Refund",
+        "refundTitle": "Refund order {code}",
+        "sendsNoMoney": "This button sends no money.",
+        "transferFirst": "Transfer it first, then record it here.",
+        "sincePaid": "Days since payment: {days} · AI uses since then: {uses}",
+        "withinPolicy": "Within the policy: 7 days or less and nothing used.",
+        "outsidePolicy": "Outside the policy of 7 days with nothing used. You can still record it.",
+        "refundEffect": "The time bought with this order comes off the plan. This cannot be undone.",
+        "recordRefund": "Transferred, record it",
+        "refundedTitle": "Refund recorded",
+        "refundedText": "Order {code} is refunded and its time came off the plan.",
+        "free": "Free",
+        "until": "until {date}",
+        "editPlan": "Grant or take a plan",
+        "planOf": "Plan of {user}",
+        "currentPlan": "Now: {plan}",
+        "endsOn": "Last day",
+        "replacesAtOnce": "Granting or taking a plan applies at once and drops the current plan, even a bought one.",
+        "takeAway": "Take plan away",
+        "grant": "Grant plan"
     }
 }

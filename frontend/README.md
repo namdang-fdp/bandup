@@ -55,7 +55,7 @@ Create a folder when it gets its first file.
   feature's internals.
 - TanStack Query owns server data, React Hook Form and Zod own forms, Zustand
   holds only client state. Do not copy server data into a store.
-- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,ear,eye,eye-off,history,layers,mail-check,shield-check,square-pen,user,users}.tsx`
+- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,ear,eye,eye-off,hand-coins,history,layers,mail-check,shield-check,square-pen,user,users}.tsx`
   are the animated versions from [lucide-animated](https://lucide-animated.com). It has no `ear`; ours has the same interface.
 - Colours, fonts and shadows are tokens in `src/app/globals.css`, with the values of
   [design/system](../design/README.md). Use the shadcn components and those tokens

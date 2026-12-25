@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/collapsible';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { EarIcon } from '@/components/ui/ear';
+import { HandCoinsIcon } from '@/components/ui/hand-coins';
 import { HistoryIcon } from '@/components/ui/history';
 import { HomeIcon } from '@/components/ui/home';
 import { TrophyIcon } from '@/components/ui/trophy';
@@ -76,6 +77,7 @@ export function WorkspaceSidebar() {
     const ideas = useTranslations('ideas');
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
+    const billing = useTranslations('adminBilling');
     const { session } = useAccount();
     const path = usePathname();
     const may = (permission: string) =>
@@ -153,6 +155,15 @@ export function WorkspaceSidebar() {
                               href: '/admin/users',
                               text: t('users'),
                               icon: UsersIcon,
+                          },
+                      ]
+                    : []),
+                ...(may('billing:manage')
+                    ? [
+                          {
+                              href: '/admin/orders',
+                              text: billing('orders'),
+                              icon: HandCoinsIcon,
                           },
                       ]
                     : []),
