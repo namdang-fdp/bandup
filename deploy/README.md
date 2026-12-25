@@ -39,7 +39,7 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 **After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
 
-**Let learners use it.** The backend does not call it until `bandup-backend` has `AI_SERVICE_URL: http://bandup-ai:8000` and `AI_SERVICE_KEY`. The two turn on everything at once: grading, feedback on ideas, shadowing, sentence practice and transcript drafts. Merging that change takes effect in about a minute, so first:
+**Learners use it** through `AI_SERVICE_URL` and `AI_SERVICE_KEY` of `bandup-backend`. The two turn on everything at once: grading, feedback on ideas, shadowing, sentence practice and transcript drafts. Merging a change to them takes effect in about a minute, so before turning it on:
 
 1. The AI text on `/privacy` is live.
 2. Add up the length of the published recordings. Each one is prepared once, with as many seconds of Azure Speech as it is long. The free tier has 5 hours a month and takes one call at a time, so scoring a spoken sentence answers "busy" meanwhile.
