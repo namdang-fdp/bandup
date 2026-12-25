@@ -1,0 +1,25 @@
+meta {
+  name: Submit idea
+  type: http
+  seq: 341
+}
+
+post {
+  url: http://localhost:3000/api/v1/ideas
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"questionId":"00000000-0000-7000-8000-000000000701","targetLevel":"B2","answer":"I usually bring túi vải to the market and I try to not use plastic bag."}
+}
+
+docs {
+  Needs a session. targetLevel is B1, B2 or C1. Write Vietnamese where a word is missing. Answers 202: read the idea until status is FEEDBACK_READY or FAILED. 409 while another one waits or when the day is used up.
+}

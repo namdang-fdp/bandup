@@ -30,7 +30,7 @@ class BaselineSchemaTest {
                     "practice",
                     9,
                     "vocabulary",
-                    7,
+                    8,
                     "analytics",
                     7,
                     "engagement",
@@ -51,7 +51,7 @@ class BaselineSchemaTest {
     }
 
     @Test
-    void cleanDatabaseHasExactly71BusinessTablesSplitBySchema() {
+    void cleanDatabaseHasExactly75BusinessTablesSplitBySchema() {
         var perSchema =
                 jdbc
                         .queryForList(
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(74);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(75);
     }
 
     @Test
@@ -110,7 +110,7 @@ class BaselineSchemaTest {
                                 // V5 comes with BAND-85.
                                 case "practice" -> List.of("1", "2", "3", "4", "6");
                                 case "content", "engagement", "analytics" -> List.of("1", "2", "3");
-                                case "vocabulary" -> List.of("1", "2", "3", "4");
+                                case "vocabulary" -> List.of("1", "2", "3", "4", "5");
                                 case "billing", "community" -> List.of("1", "2");
                                 default -> List.of("1");
                             });

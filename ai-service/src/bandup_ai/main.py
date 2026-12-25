@@ -14,6 +14,7 @@ from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.budget import AlertFailed, check, send_alert
 from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.config import RealSettings, Settings
+from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
@@ -65,7 +66,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         connect_args={"connect_timeout": 5, "options": "-c statement_timeout=5000"},
     )
     ledger = Ledger(engine)
-    targets = SMOKE.targets() | WRITING_GRADING.targets()
+    targets = SMOKE.targets() | WRITING_GRADING.targets() | IDEA_FEEDBACK.targets()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -109,6 +110,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         app.add_exception_handler(failure, _ledger_down)
     app.include_router(costs_router())
     app.include_router(writing_router())
+    app.include_router(ideas_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

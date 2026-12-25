@@ -1,0 +1,15 @@
+meta {
+  name: List idea questions
+  type: http
+  seq: 340
+}
+
+get {
+  url: http://localhost:3000/api/v1/ideas
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. The questions with my newest answer to each, never a hint. available is false while AI feedback is turned off; leftToday is what can still be submitted.
+}

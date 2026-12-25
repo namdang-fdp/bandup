@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 import bandup_ai
 from bandup_ai.content import DATA_RULE, MAX_SEGMENT_WORDS, Passage, Untrusted, message
+from bandup_ai.ideas import IdeaInput
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, UseCase
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmReply, LlmRequest
@@ -21,6 +22,9 @@ SAMPLES: dict[str, BaseModel] = {
     "smoke": SmokeText(text=MARK),
     "writing-grading": WritingInput(
         task="WRITING_ESSAY", prompt=f"Describe {MARK}.", essay=f"I like {MARK}.", language="vi"
+    ),
+    "idea-feedback": IdeaInput(
+        question=f"What about {MARK}?", answer=f"I like {MARK} túi vải.", level="B2", language="vi"
     ),
 }
 
