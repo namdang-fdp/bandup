@@ -54,7 +54,7 @@ Dữ liệu trong hình là mẫu, trừ video và lời của bài A Clean Slat
 ![Điện thoại](2026-12-25-band-85-phone.jpg)
 
 **Chung cho hai chế độ**
-- Đổi giữa Nghe chép và Nói theo ngay trên đầu trang, vẫn ở đúng câu đang luyện.
+- Chọn Nghe chép hay Nói theo ở hộp chọn ngoài kho bài. Trong bài không có nút chuyển, để mỗi màn chỉ có một việc. Owner đổi ngày 25/12/2026, nên các hình trên còn vẽ nút chuyển cũ.
 - Phát từng câu, tự dừng cuối câu, nghe lại, 3 tốc độ. Bấm một câu trong danh sách để nhảy tới.
 - Bài đang dở mở lại đúng câu chưa làm.
 - Phím tắt không đụng phím Tab, vì người dùng bàn phím cần nó để di chuyển.
@@ -70,7 +70,8 @@ Dữ liệu trong hình là mẫu, trừ video và lời của bài A Clean Slat
 - Từ chối micro, AI tắt hoặc hết lượt thì vẫn thu và nghe so được, chỉ không có điểm. Bản ghi khi đó không rời máy.
 
 **Kho bài**
-- Lọc theo chủ đề và bậc. Đề VSTEP, IELTS nằm chung kho.
+- Lọc theo chủ đề và bậc bằng một thanh gọn cạnh tiêu đề, theo cách của Airbnb. Đề VSTEP, IELTS nằm chung kho và không có bậc, nên chọn đề thì ô bậc ẩn đi.
+- Bấm một bài thì mở hộp chọn cách luyện, có tiến độ của từng cách.
 - Thay trang danh sách nghe chép của BAND-77.
 
 ## Nội dung: VOA Learning English (câu hỏi 1)

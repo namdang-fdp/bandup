@@ -91,11 +91,12 @@ BAND-90 · 2026-12-25 · Nói theo, cùng trang với nghe chép, theo [spec BAN
 
 ## Màn hình BAND-91
 
-BAND-91 · 2026-12-25 · Kho bài theo hình "Kho bài" của [spec BAND-85](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md). Chưa có dải "Làm tiếp" vì API chưa cho biết bài làm gần nhất. Màn quản lý không có trong design.
+BAND-91 · 2026-12-25 · Kho bài theo hình "Kho bài" của [spec BAND-85](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md). Bộ lọc và hộp chọn cách luyện làm theo góp ý của owner ngày 25/12/2026, nên khác hình trong spec. Ảnh BAND-90 chụp trước đó, còn nút chuyển trên đầu trang. Chưa có dải "Làm tiếp" vì API chưa cho biết bài làm gần nhất. Màn quản lý không có trong design.
 
 | Màn hình | Ảnh chụp Chrome qua proxy |
 |---|---|
-| Kho bài | [1280 px, tiếng Anh](evidence/band-91/library.png), [360 px, tiếng Anh](evidence/band-91/library-phone-en.png) |
+| Kho bài, bộ lọc gọn | [1280 px](evidence/band-91/library.png) |
+| Chọn cách luyện | [1280 px](evidence/band-91/library-choose.png), [360 px](evidence/band-91/library-choose-phone.png) |
 | Danh sách bài của người duyệt | [1280 px, tiếng Anh](evidence/band-91/lessons.png) |
 | Thêm bài, đang tải file | [new-lesson-uploading.png](evidence/band-91/new-lesson-uploading.png) |
 | Sửa một bài | [1280 px, tiếng Anh](evidence/band-91/lesson-en.png), [360 px](evidence/band-91/lesson-phone.png) |

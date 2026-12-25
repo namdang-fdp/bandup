@@ -222,6 +222,8 @@ of tests, `components/library.tsx`) and a clip, sentence by sentence (`/listenin
 sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md)).
 `/dictation` was the old list and sends its visitors on, filters included.
 
+- A clip of the library opens a dialog to choose between dictation and shadowing (`?mode=shadowing`).
+  The clip itself has no switch: each screen has one task.
 - The library hears of a lesson or a test within five minutes of publishing, when Spring compares
   practice with content.
 - `components/exam/use-sentence-player.ts` plays one sentence of a video or audio file and stops at its
