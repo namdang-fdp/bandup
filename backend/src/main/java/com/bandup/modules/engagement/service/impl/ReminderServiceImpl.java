@@ -7,6 +7,7 @@ import com.bandup.modules.engagement.entity.GoalSetting;
 import com.bandup.modules.engagement.entity.Reminder;
 import com.bandup.modules.engagement.enumType.ReminderKind;
 import com.bandup.modules.engagement.enumType.ReminderStatus;
+import com.bandup.modules.engagement.policy.ReminderLimit;
 import com.bandup.modules.engagement.policy.ReminderPolicy;
 import com.bandup.modules.engagement.policy.StreakPolicy;
 import com.bandup.modules.engagement.repository.DailyActivityRepository;
@@ -15,9 +16,12 @@ import com.bandup.modules.engagement.repository.ReminderRepository;
 import com.bandup.modules.engagement.service.ReminderService;
 import com.bandup.modules.identity.api.IdentityApi;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -28,31 +32,17 @@ import java.util.UUID;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
+@EnableConfigurationProperties(ReminderLimit.class)
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ReminderServiceImpl implements ReminderService {
-    private final GoalSettingRepository settings;
-    private final DailyActivityRepository days;
-    private final ReminderRepository reminders;
-    private final IdentityApi identity;
-    private final BetterAuthAdapter auth;
-    private final TransactionTemplate transaction;
-    private final int perDay;
-
-    ReminderServiceImpl(
-            GoalSettingRepository settings,
-            DailyActivityRepository days,
-            ReminderRepository reminders,
-            IdentityApi identity,
-            BetterAuthAdapter auth,
-            TransactionTemplate transaction,
-            @Value("${bandup.reminders.per-day}") int perDay) {
-        this.settings = settings;
-        this.days = days;
-        this.reminders = reminders;
-        this.identity = identity;
-        this.auth = auth;
-        this.transaction = transaction;
-        this.perDay = perDay;
-    }
+    GoalSettingRepository settings;
+    DailyActivityRepository days;
+    ReminderRepository reminders;
+    IdentityApi identity;
+    BetterAuthAdapter auth;
+    TransactionTemplate transaction;
+    ReminderLimit limit;
 
     @Override
     public void prepare(Instant now) {
@@ -127,8 +117,9 @@ public class ReminderServiceImpl implements ReminderService {
         if (setting.isEmpty() || studiedSince || daily.map(DailyActivity::isGoalMet).orElse(false))
             return ReminderStatus.SKIPPED;
         // The mail service counts its days in UTC.
-        if (reminders.countBySentAtGreaterThanEqual(now.truncatedTo(ChronoUnit.DAYS)) >= perDay) {
-            log.warn("Reminder {} skipped: {} were sent today", reminder.getId(), perDay);
+        if (reminders.countBySentAtGreaterThanEqual(now.truncatedTo(ChronoUnit.DAYS))
+                >= limit.perDay()) {
+            log.warn("Reminder {} skipped: {} were sent today", reminder.getId(), limit.perDay());
             return ReminderStatus.SKIPPED;
         }
         var recipient = identity.mailRecipient(userId).orElse(null);
