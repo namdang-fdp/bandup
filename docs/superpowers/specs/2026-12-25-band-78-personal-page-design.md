@@ -1,14 +1,14 @@
 # BAND-78: Trang cá nhân
 
-**Chờ owner duyệt · 25/12/2026** · Kaneo BAND-78
+**Owner đã duyệt, Q1 và Q2 theo đề xuất · 25/12/2026** · Kaneo BAND-78 · [Kế hoạch](../plans/2026-12-25-band-78-personal-page.md)
 
 ## Mục đích
 
 `/account` hiện là một form cài đặt. Owner muốn nó thành trang cá nhân kiểu Facebook: mở ra thấy mình là ai, đang nhắm gì, đã học được đến đâu. Người học cũng chưa đổi được ảnh đại diện.
 
-## Cần owner chốt
+## Owner đã chốt
 
-| # | Câu hỏi | Đề xuất | Phương án khác |
+| # | Câu hỏi | Đã chốt | Phương án không chọn |
 |---|---|---|---|
 | Q1 | Ai xem được trang? | **Chỉ chủ tài khoản.** Trang có mục tiêu, ngày thi và kết quả học | Công khai như Duolingo: cần đường dẫn riêng cho từng người, chọn ẩn hiện, API công khai và viết lại chính sách riêng tư. Nên là ticket riêng |
 | Q2 | Ảnh bìa và tiểu sử tự nhập? | **Chưa làm.** Bìa dùng tranh có sẵn của BandUp. Khi chỉ mình bạn xem thì hai thứ này không có người đọc | Có: thêm hai cột (migration V5) và một luồng tải ảnh nữa |
@@ -46,7 +46,7 @@
 
 **`/account/settings` (mới)** có hai tab: Chung (tên, ngôn ngữ giải thích, múi giờ) và Bảo mật. Tab Bảo mật vẫn ở `/account/security`, vì email đã gửi dẫn tới đó. `/account/goal` giữ nguyên, auth service đang chuyển người mới tới đó. Không sửa auth.
 
-**Menu ở avatar:** Trang cá nhân, Cài đặt, một dòng ngôn ngữ, Đăng xuất. Bảo mật rời menu khi trang Cài đặt có mặt.
+**Menu ở avatar:** Trang cá nhân, Cài đặt, một dòng đổi sang ngôn ngữ kia, Đăng xuất. Bảo mật rời menu khi trang Cài đặt có mặt.
 
 ## Ảnh đại diện
 
