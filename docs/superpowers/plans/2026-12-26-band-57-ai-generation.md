@@ -55,7 +55,7 @@ Một lần sinh là **một phần** của đề (`kind = PART`). Backend đi�
 - [x] 6. ai-service: nhường lượt, đọc đoạn, ghép, đo bộ nhớ
 - [x] 7. Backend: V10, đọc và ghép, dọn; Nói
 - [x] 8. Giao diện và tài liệu cụm 2. **Commit cụm 2**
-- [ ] 9. `tests/live_generation.py`, mọi lệnh kiểm tra, trình duyệt, dọn, báo cáo
+- [x] 9. `tests/live_generation.py`, mọi lệnh kiểm tra, trình duyệt, dọn, báo cáo
 
 ## Số đo
 
