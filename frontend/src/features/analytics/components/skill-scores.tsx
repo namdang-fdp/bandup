@@ -37,7 +37,7 @@ export function SkillScores() {
                         );
                     return (
                         <>
-                            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 @2xl:grid-cols-4">
+                            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 @lg:grid-cols-4">
                                 {skills.map((skill) => (
                                     <Figure
                                         key={skill}

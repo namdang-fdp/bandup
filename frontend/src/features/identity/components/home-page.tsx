@@ -63,8 +63,8 @@ export function HomePage({
             }
         >
             <div className="@container">
-                <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @2xl:grid-cols-2 @5xl:grid-cols-6">
-                    <div className="@container @2xl:col-span-2 @5xl:col-span-4">
+                <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @2xl:grid-cols-2 @4xl:grid-cols-6">
+                    <div className="@container @2xl:col-span-2 @4xl:col-span-4">
                         {scores}
                     </div>
                     <Card className="enter bg-brand gap-5 border-transparent p-5 md:p-6 @max-2xl:order-first @2xl:col-span-2">
@@ -78,11 +78,11 @@ export function HomePage({
                         </ul>
                         <Bu className="mt-auto ml-auto size-24 @max-2xl:hidden" />
                     </Card>
-                    <div className="@5xl:col-span-2">{today}</div>
-                    <div className="@5xl:col-span-2">{achievements}</div>
-                    <div className="@5xl:col-span-2">{league}</div>
-                    <div className="@5xl:col-span-2">{weak}</div>
-                    <div className="@2xl:col-span-2 @5xl:col-span-4">
+                    <div className="@4xl:col-span-2">{today}</div>
+                    <div className="@4xl:col-span-2">{achievements}</div>
+                    <div className="@4xl:col-span-2">{league}</div>
+                    <div className="@4xl:col-span-2">{weak}</div>
+                    <div className="@2xl:col-span-2 @4xl:col-span-4">
                         {attempts}
                     </div>
                 </div>

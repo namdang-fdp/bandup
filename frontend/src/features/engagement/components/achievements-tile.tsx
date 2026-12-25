@@ -86,9 +86,9 @@ export function AchievementsTile() {
 }
 
 const Figure = ({ name, children }: { name: string; children: ReactNode }) => (
-    <div className="bg-muted rounded-2xl px-4 py-3">
+    <div className="bg-muted rounded-2xl px-3 py-3">
         <dt className="text-muted-foreground text-sm font-semibold">{name}</dt>
-        <dd className="font-heading text-2xl leading-tight font-extrabold tabular-nums">
+        <dd className="font-heading text-xl leading-tight font-extrabold tabular-nums">
             {children}
         </dd>
     </div>

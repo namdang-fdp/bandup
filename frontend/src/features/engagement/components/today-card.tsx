@@ -128,7 +128,7 @@ function Day({ day, today }: { day: HabitDay; today: boolean }) {
             <span
                 aria-hidden
                 className={cn(
-                    'grid size-9 place-items-center rounded-full border-2 border-transparent',
+                    'grid aspect-square w-full max-w-9 place-items-center rounded-full border-2 border-transparent',
                     day.status === 'LEARNED' &&
                         'bg-primary text-primary-foreground',
                     day.status === 'RESTED' && 'bg-brand-soft text-brand-text',
