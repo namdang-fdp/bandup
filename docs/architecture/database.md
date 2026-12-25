@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 68 bảng
+## Tổng quan: 9 module, 69 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -27,13 +27,13 @@
 | billing | 9 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day |
 | content | 15 | test, section, question_group, question, media_asset, test_review, question_flag, import_job, import_file, generation_job, topic, topic_prompt, topic_idea, topic_expression, sentence_frame |
 | practice | 8 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, dictation_sentence |
-| vocabulary | 7 | deck, vocab_item, review_state, review_log, vocab_import, idea_exercise, missing_term |
+| vocabulary | 8 | deck, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 6 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat |
 | engagement | 5 | goal_setting, activity, daily_activity, reminder, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 6 | post, tag, post_tag, post_reaction, comment, friendship |
 
-Không tính trong 68 bảng:
+Không tính trong 69 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -68,6 +68,7 @@ Không tính trong 68 bảng:
 - V3 của vocabulary (BAND-64) thêm `review_log.answer_id`, `UNIQUE (review_state_id, answer_id)`: trình duyệt đặt mã cho từng câu trả lời, nên gửi lại khi mất phản hồi không tính hai lần. Cột cho phép trống vì dòng cũ không có mã, API thì bắt buộc.
 - Mỗi thẻ có sẵn hai dòng `review_state` ở `NEW` từ lúc được thêm, một dòng mỗi chiều (BAND-25). Trước câu trả lời đầu tiên, `due_at` là giờ thêm thẻ, `stability` và `difficulty` trống. `reviewed_at` là giờ người học trả lời, không phải giờ server nhận. `review_log.is_correct` để trống, `rating` đã cho biết đúng hay sai.
 - V4 của vocabulary (BAND-65) thêm `review_state.schedule_version` và cho `review_log` giữ mức nhớ dự đoán cùng lịch đã tính ở mỗi câu trả lời. Phiên bản khác với code thì lịch được tính lại từ `review_log`, đọc theo `id` vì đó là thứ tự đã tính. Dòng `review_log` cũ để trống các cột này.
+- V5 của vocabulary (BAND-82) thêm bảng `idea_question` với 24 câu hỏi tự soạn. Câu đã có không sửa chữ, vì bài viết trỏ tới nó: muốn đổi thì thêm câu mới. `idea_exercise.question_id` thay `topic_prompt_id`, thêm ngôn ngữ giải thích, model, phiên bản chỉ dẫn và mã lỗi. Index duy nhất một phần cho mỗi người học tối đa một bài đang chờ AI. FK `missing_term → vocab_item` là `ON DELETE SET NULL`: xoá thẻ hoặc cả bộ thì từ trở lại chưa lưu. FK `missing_term → idea_exercise` là `ON DELETE CASCADE`.
 - V2 của analytics (BAND-26) thêm bảng `attempt_analysis`, một dòng mỗi bài làm: khoá dòng này thì mọi lần tính của bài chạy lần lượt. `attempt_event` thêm `schema_version`, `session_id`, `seq`, `elapsed_ms`, đổi `attempt_section_id` thành `section_id` và thay danh sách loại sự kiện; `id` do trình duyệt đặt nên gửi lại không tính hai lần. `question_signal` thêm `part_code`, `reasons`; `inferred_confidence` được phép trống khi thiếu dữ liệu. `question_type` ở đây là dạng trả lời (`ONE`, `MANY`, `TEXT`, `OPEN`), thứ duy nhất `ContentApi` cho biết.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
 - Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).

@@ -56,7 +56,7 @@ import java.util.stream.Collectors;
 public class DeckServiceImpl implements DeckService {
     private static final RateLimit WRITE_LIMIT = new RateLimit("vocabulary-write", 60, 2000);
     private static final int MAX_DECKS = 100;
-    private static final int MAX_ITEMS = 500;
+    static final int MAX_ITEMS = 500;
 
     DeckRepository decks;
     VocabItemRepository items;

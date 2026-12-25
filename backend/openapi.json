@@ -11,6 +11,9 @@
     "description" : "What learners chose to show each other",
     "name" : "Learners"
   }, {
+    "description" : "Answer a question in English, with Vietnamese where a word is missing. AI fills the gaps in, and the missing words can become cards.",
+    "name" : "Ideas"
+  }, {
     "description" : "How learners work and progress. They see their own only.",
     "name" : "Analytics"
   }, {
@@ -535,7 +538,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_9",
+        "operationId" : "read_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1513,7 +1516,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_8",
+        "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2020,7 +2023,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_7",
+        "operationId" : "read_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2482,7 +2485,7 @@
     "/api/v1/attempts/{attemptId}/submit" : {
       "post" : {
         "description" : "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "submit_1",
+        "operationId" : "submit_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2893,7 +2896,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -4049,7 +4052,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -4154,6 +4157,363 @@
         },
         "summary" : "Change own goal and reminders",
         "tags" : [ "Habit" ]
+      }
+    },
+    "/api/v1/ideas" : {
+      "get" : {
+        "description" : "With my newest answer to each. There are no hints or samples here.",
+        "operationId" : "overview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaOverviewResponse"
+                }
+              }
+            },
+            "description" : "All questions, in order"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaOverviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaOverviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the questions",
+        "tags" : [ "Ideas" ]
+      },
+      "post" : {
+        "description" : "Feedback follows within a minute or two: read the answer until its status changes. After FAILED submit the text again. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "submit_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubmitIdeaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Saved and waiting for feedback"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Invalid body; nothing was saved"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Unknown question"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "IDEA_IN_PROGRESS, IDEA_LIMIT_REACHED or IDEA_SOLD_OUT; nothing was saved"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Submitted too fast"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "IDEA_UNAVAILABLE; nothing was saved"
+          }
+        },
+        "summary" : "Submit an answer",
+        "tags" : [ "Ideas" ]
+      }
+    },
+    "/api/v1/ideas/terms" : {
+      "get" : {
+        "description" : "What I could only say in Vietnamese, newest first, each word once. meta holds page, size, total.",
+        "operationId" : "terms",
+        "parameters" : [ {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMissingTermResponse"
+                }
+              }
+            },
+            "description" : "One page of words"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMissingTermResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMissingTermResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMissingTermResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List my missing words",
+        "tags" : [ "Ideas" ]
+      }
+    },
+    "/api/v1/ideas/{ideaId}" : {
+      "get" : {
+        "description" : "With its feedback once that is ready.",
+        "operationId" : "read_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "ideaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "The answer"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "Unknown answer, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIdeaResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my answer",
+        "tags" : [ "Ideas" ]
+      }
+    },
+    "/api/v1/ideas/{ideaId}/terms/{termId}/card" : {
+      "post" : {
+        "description" : "Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "save_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "ideaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "termId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMissingTermResponse"
+                }
+              }
+            },
+            "description" : "The word with its deck"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMissingTermResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMissingTermResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMissingTermResponse"
+                }
+              }
+            },
+            "description" : "Unknown answer or word, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMissingTermResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_DECKS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMissingTermResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Save a missing word as a card",
+        "tags" : [ "Ideas" ]
       }
     },
     "/api/v1/learners/{handle}" : {
@@ -6498,6 +6858,36 @@
           }
         }
       },
+      "ApiResponseIdeaOverviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/IdeaOverviewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseIdeaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/IdeaResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseImportTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -6610,6 +7000,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ManagedTestResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListMissingTermResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MissingTermResponse"
             }
           },
           "error" : {
@@ -6755,6 +7163,21 @@
             "items" : {
               "$ref" : "#/components/schemas/WordResponse"
             }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMissingTermResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MissingTermResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -8023,6 +8446,220 @@
         },
         "required" : [ "goalMet", "goalMinutes", "longestStreak", "minutesToday", "reminderEnabled", "reminderTime", "streak", "timezone", "today", "week" ]
       },
+      "IdeaFeedback" : {
+        "type" : "object",
+        "description" : "Plain text, never Markdown or HTML",
+        "properties" : {
+          "praise" : {
+            "type" : "string"
+          },
+          "sample" : {
+            "$ref" : "#/components/schemas/IdeaVersion",
+            "description" : "At the target level"
+          },
+          "segments" : {
+            "type" : "array",
+            "description" : "In order they are the whole answer",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaSegment"
+            }
+          },
+          "upgrade" : {
+            "$ref" : "#/components/schemas/IdeaVersion",
+            "description" : "One level up"
+          }
+        },
+        "required" : [ "praise", "sample", "segments", "upgrade" ]
+      },
+      "IdeaLatest" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "missingCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SUBMITTED", "FEEDBACK_READY", "FAILED" ]
+          }
+        },
+        "required" : [ "createdAt", "id", "missingCount", "status" ]
+      },
+      "IdeaOverviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean",
+            "description" : "False while AI feedback is turned off"
+          },
+          "leftToday" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Answers that can still get feedback today"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaQuestion"
+            }
+          }
+        },
+        "required" : [ "available", "leftToday", "questions" ]
+      },
+      "IdeaPrompt" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "SPEAKING_1", "SPEAKING_3", "WRITING" ]
+          },
+          "promptEn" : {
+            "type" : "string"
+          },
+          "promptVi" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string",
+            "enum" : [ "ENVIRONMENT", "EDUCATION", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY" ]
+          }
+        },
+        "required" : [ "id", "kind", "promptEn", "promptVi", "topic" ]
+      },
+      "IdeaQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "SPEAKING_1", "SPEAKING_3", "WRITING" ]
+          },
+          "latest" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IdeaLatest"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "My newest answer; null before the first"
+          },
+          "promptEn" : {
+            "type" : "string"
+          },
+          "promptVi" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string",
+            "enum" : [ "ENVIRONMENT", "EDUCATION", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY" ]
+          }
+        },
+        "required" : [ "id", "kind", "latest", "promptEn", "promptVi", "topic" ]
+      },
+      "IdeaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "answer" : {
+            "type" : "string"
+          },
+          "feedback" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/IdeaFeedback"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until FEEDBACK_READY"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "question" : {
+            "$ref" : "#/components/schemas/IdeaPrompt"
+          },
+          "reused" : {
+            "type" : "array",
+            "description" : "Words missed in earlier answers that are in this one",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SUBMITTED", "FEEDBACK_READY", "FAILED" ]
+          },
+          "targetLevel" : {
+            "type" : "string",
+            "enum" : [ "B1", "B2", "C1" ]
+          },
+          "terms" : {
+            "type" : "array",
+            "description" : "What was written in Vietnamese, in the order of the answer",
+            "items" : {
+              "$ref" : "#/components/schemas/MissingTermResponse"
+            }
+          },
+          "upgradeLevel" : {
+            "type" : "string",
+            "description" : "One level up",
+            "example" : "C1"
+          }
+        },
+        "required" : [ "answer", "feedback", "id", "question", "reused", "status", "targetLevel", "terms", "upgradeLevel" ]
+      },
+      "IdeaSegment" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : [ "string", "null" ],
+            "description" : "GAP was written in Vietnamese; null for plain text",
+            "enum" : [ "KEEP", "FIX", "GAP" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why; only for FIX and GAP"
+          },
+          "replacement" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only for FIX and GAP"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "kind", "note", "replacement", "text" ]
+      },
+      "IdeaVersion" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "English"
+          },
+          "translation" : {
+            "type" : "string",
+            "description" : "Vietnamese"
+          }
+        },
+        "required" : [ "note", "text", "translation" ]
+      },
       "ImportTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -8115,6 +8752,32 @@
           }
         },
         "required" : [ "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
+      },
+      "MissingTermResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deckId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The deck that holds its card; null while it is not saved"
+          },
+          "exerciseId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "suggestedEn" : {
+            "type" : "string"
+          },
+          "termVi" : {
+            "type" : "string",
+            "description" : "As the learner wrote it"
+          }
+        },
+        "required" : [ "deckId", "exerciseId", "id", "suggestedEn", "termVi" ]
       },
       "MyPlanResponse" : {
         "type" : "object",
@@ -8886,6 +9549,26 @@
           }
         },
         "required" : [ "sectionIds", "testId" ]
+      },
+      "SubmitIdeaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answer" : {
+            "type" : "string",
+            "description" : "English, with Vietnamese where a word is missing",
+            "maxLength" : 1500,
+            "minLength" : 0
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "targetLevel" : {
+            "type" : "string",
+            "enum" : [ "B1", "B2", "C1" ]
+          }
+        },
+        "required" : [ "answer", "questionId", "targetLevel" ]
       },
       "TestDraftExplanation" : {
         "type" : "object",

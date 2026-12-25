@@ -67,25 +67,40 @@ CREATE TABLE vocabulary.vocab_import (
   updated_at      timestamptz NOT NULL
 );
 
+-- Câu hỏi tự soạn, chỉ migration ghi. Câu đã có không sửa chữ (BAND-82).
+CREATE TABLE vocabulary.idea_question (
+  id          uuid PRIMARY KEY,
+  position    int NOT NULL UNIQUE,
+  topic       text NOT NULL,                  -- ENVIRONMENT | EDUCATION | TECHNOLOGY | HEALTH | TRAVEL | FAMILY
+  kind        text NOT NULL,                  -- SPEAKING_1 | SPEAKING_3 | WRITING
+  prompt_en   text NOT NULL,
+  prompt_vi   text NOT NULL,
+  created_at  timestamptz NOT NULL
+);
+
 CREATE TABLE vocabulary.idea_exercise (
   id                 uuid PRIMARY KEY,
-  user_id            uuid NOT NULL,
-  topic_prompt_id    uuid NOT NULL,           -- content.topic_prompt, chỉ lưu ID
-  target_level       text NOT NULL,
+  user_id            uuid NOT NULL,           -- tối đa một dòng SUBMITTED mỗi người
+  question_id        uuid NOT NULL REFERENCES vocabulary.idea_question(id),
+  target_level       text NOT NULL,           -- B1 | B2 | C1
+  language           text NOT NULL,           -- vi | en, ngôn ngữ giải thích lúc nộp
   answer_text        text NOT NULL,           -- được trộn tiếng Việt
-  answer_audio_key   text,
+  answer_audio_key   text,                    -- chưa dùng, để cho phần nói
   status             text NOT NULL,           -- SUBMITTED | FEEDBACK_READY | FAILED
-  feedback           jsonb,                   -- phần đúng, sửa lỗi, câu mẫu, bản nâng cấp, dịch, giải thích
-  background_job_id  uuid,
+  feedback           jsonb,                   -- khen, các mảnh của bài, câu mẫu, bản nâng bậc
+  model              text,
+  prompt_version     int,
+  error              text,                    -- mã ngắn, không có nội dung
+  background_job_id  uuid,                    -- chưa dùng, mã job tính từ id
   created_at         timestamptz NOT NULL,
   completed_at       timestamptz
 );
 
 CREATE TABLE vocabulary.missing_term (
   id                uuid PRIMARY KEY,
-  idea_exercise_id  uuid NOT NULL REFERENCES vocabulary.idea_exercise(id),
+  idea_exercise_id  uuid NOT NULL REFERENCES vocabulary.idea_exercise(id) ON DELETE CASCADE,
   term_vi           text NOT NULL,
   suggested_en      text NOT NULL,
-  vocab_item_id     uuid REFERENCES vocabulary.vocab_item(id),
+  vocab_item_id     uuid REFERENCES vocabulary.vocab_item(id) ON DELETE SET NULL,
   created_at        timestamptz NOT NULL
 );
