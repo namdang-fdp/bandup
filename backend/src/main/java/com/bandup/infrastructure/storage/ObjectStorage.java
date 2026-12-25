@@ -110,11 +110,20 @@ public class ObjectStorage {
 
     /** Does not check access: the calling module must, every time. */
     public String presignRead(String key, Duration ttl) {
+        return presignRead(storageSigner, key, ttl);
+    }
+
+    /** For our own services, which cannot reach the public host. Never give it to a browser. */
+    public String presignInternalRead(String key, Duration ttl) {
+        return presignRead(storageClient, key, ttl);
+    }
+
+    private String presignRead(MinioClient signer, String key, Duration ttl) {
         requireMediaKey(key);
         if (ttl.toSeconds() < 1 || ttl.compareTo(MAX_READ_TTL) > 0)
             throw new IllegalArgumentException("Expected a lifetime from one second to one hour");
         return call(() ->
-                storageSigner.getPresignedObjectUrl(
+                signer.getPresignedObjectUrl(
                         GetPresignedObjectUrlArgs.builder()
                                 .method(Http.Method.GET)
                                 .bucket(properties.bucket())
