@@ -2,7 +2,7 @@
 
 **Owner đã duyệt spec và cho mở đợt 1 · 25/12/2026.** Spec: [2026-12-25-band-85-dictation-shadowing-design.md](../specs/2026-12-25-band-85-dictation-shadowing-design.md).
 
-Khung chung đã nằm trên nhánh `feature/band-85-dictation-shadowing`: migration, API, `ContentApi`, kiểu dữ liệu của ai-service. Bốn worktree của đợt 1 chỉ điền phần ruột.
+**Đợt 1 đã gộp ngày 25/12/2026.** Đang ở đợt 2: việc 5 và việc 6.
 
 | Việc | Task | Nhánh | Được sửa |
 |---|---|---|---|
@@ -10,8 +10,8 @@ Khung chung đã nằm trên nhánh `feature/band-85-dictation-shadowing`: migra
 | 2 · content | BAND-87 | `feature/band-87-lesson-library` | `modules/content/lesson/**` và test của nó |
 | 3 · practice | BAND-88 | `feature/band-88-listening-practice` | `modules/practice/listening/**`, `modules/practice/policy/**` và test của chúng |
 | 4 · nghe chép | BAND-89 | `feature/band-89-dictation-player` | `frontend/**` trừ `schema.d.ts` |
-
-Đợt 2 (BAND-90 nói theo, BAND-91 kho bài) mở sau khi đợt 1 gộp xong.
+| 5 · nói theo | BAND-90 | `feature/band-90-shadowing-screen` | Xem [Việc 5](#việc-5) |
+| 6 · kho bài | BAND-91 | `feature/band-91-lesson-screens` | Xem [Việc 6](#việc-6) |
 
 ## Luật chung cho mọi worktree
 
@@ -24,7 +24,7 @@ Mục này thay quy định "một task một PR" của `AGENTS.md`, vì owner m
 - Phần dọn bảng mới trong hai lớp test dùng chung đã có sẵn.
 - Theo [backend/AGENTS.md](../../../backend/AGENTS.md), [README frontend](../../../frontend/README.md), [README ai-service](../../../ai-service/README.md). JPA, không SQL thô trong code.
 - **Việc nặng xếp hàng.** Máy có 14 GB RAM. Chạy `mvnw verify`, cả bộ `pytest`, `next build`, `docker compose build` qua `flock ~/.cache/bandup-heavy.lock <lệnh>`. Test lẻ thì chạy tự do.
-- `.env` đã có sẵn cổng riêng (`30000 + 100 × số task`). `AI_PROVIDER=fake`. **Chỉ việc 1 được dùng khoá Azure thật**, vì gói F0 chỉ nhận một lượt cùng lúc.
+- `.env` đã có sẵn cổng riêng (`30000 + 100 × số task`). `AI_PROVIDER=fake`. **Chỉ việc 1 được dùng khoá Azure thật**, vì gói F0 chỉ nhận một lượt cùng lúc. Đợt 2 không việc nào được dùng.
 - Không dùng `git stash` trần. Trước khi báo xong: tắt container và server đã mở, xoá file nháp lớn.
 - Báo cáo cuối gồm: commit, lệnh đã chạy và kết quả, điều chưa kiểm, điều cần owner quyết.
 
@@ -169,12 +169,84 @@ Thời gian chờ. SDK của Azure gửi audio chậm: 60 giây audio mất kho�
 
 ---
 
+## Việc 5
+
+**BAND-90 · frontend: màn nói theo.** Hình mẫu và hành vi ở mục "Màn hình" của [spec](../specs/2026-12-25-band-85-dictation-shadowing-design.md). API chấm câu đã chạy được với provider giả.
+
+**Được sửa:** `components/exam/`, `features/practice/components/dictation.tsx`, trang `listening/[clipId]`, `hooks/use-listening.ts`, `api/listening.ts`, file mới của màn này, test của chúng. Chữ mới trong `messages/*.json` nằm ở nhóm riêng `practice.shadowing`. **Không đụng** backend, ai-service, trang danh sách, thanh bên: việc 6 đang sửa.
+
+**Làm gì**
+- **Đổi giữa Nghe chép và Nói theo** ngay trên đầu trang `/listening/[clipId]`, giữ nguyên câu đang luyện. Chế độ nằm trên URL để tải lại không mất. Chữ đang gõ dở không mất khi đổi qua lại.
+- **Dùng lại** `useSentencePlayer`, `SentenceControls`, `MediaScreen`, danh sách câu bên phải. Không viết bộ phát thứ hai. `timed = false` thì nghe bằng trình phát cả file, vẫn thu và chấm được.
+- **Thu âm.** Gửi WAV 16 kHz, 16-bit, mono, tối đa 20 giây và 645.000 byte. Tự dừng khi im lặng. Trình duyệt thu ở tần số khác thì tự đổi về 16 kHz. Tắt micro ngay khi thu xong, khi đổi câu và khi rời trang. Đang thu thì không phát mẫu, đang phát mẫu thì không thu.
+- **Kết quả.** Điểm luôn ghi "ước tính". Từng từ có màu và dấu hiệu khác ngoài màu. Chỉ nhấn **một** âm cần sửa, lấy từ `soundToFix`, kèm cách đặt miệng viết sẵn (âm cuối, /θ/, /ð/, /ʃ/, /iː/ và /ɪ/, và một câu chung cho âm còn lại).
+- **So giọng.** Hai dải sóng mẫu và mình, nghe riêng từng từ của mình theo `startMs`, `endMs`. Giải mã cả file mẫu để vẽ sóng có thể nặng trên điện thoại: đo trước, nặng thì chỉ vẽ sóng của mình và ghi vào báo cáo.
+- **Đường lùi.** Từ chối micro, không có micro, `speechScoring = false`, `SPEECH_OFF`, hết lượt (429 `RATE_LIMITED`): vẫn nghe mẫu, thu và nghe lại được, chỉ không có điểm, và nói rõ vì sao. Bản ghi khi đó không rời máy.
+- **`SPEECH_BUSY` là chuyện thường**, vì gói miễn phí chỉ nhận một lượt cùng lúc. Giữ bản ghi và cho bấm chấm lại, không bắt nói lại.
+- `heard = false` thì báo "chưa nghe thấy bạn nói", không hiện 0 điểm.
+
+**Điều việc 1 đã thấy với Azure thật**
+- Nói nhầm hẳn sang từ khác có thể về thành một từ `OMITTED` cộng một từ `INSERTED` (`index` trống), không có âm sai nào. Đừng hiện như hai lỗi rời rạc.
+- Ký hiệu của Azure khác phiên âm trong từ điển: `ɹ` và `r`, `ɛ` và `e`, `i` và `iː`. Đổi về một kiểu trước khi hiện cạnh nhau.
+- Chấm mất 0,4 tới 4,3 giây. Câu gần 20 giây có thể quá giờ.
+
+**Nghiệm thu**
+- `bun run lint`, `check-types`, `test`, `build`, `test:smoke`.
+- Thử trên Chrome qua proxy với `AI_PROVIDER=fake`, có micro giả (`--use-file-for-fake-audio-capture`): thu, chấm, nghe lại, từ chối micro, mất mạng, AI tắt.
+- Chỉ dùng bàn phím, 360 px, vi và en, bật giảm chuyển động. Ảnh vào `design/evidence/band-90/`.
+- Ghi rõ điều chưa thử được: Safari iOS trên máy thật, giọng người Việt thật.
+
+---
+
+## Việc 6
+
+**BAND-91 · kho bài, màn quản lý, script tải VOA, và bỏ `/dictations`.** Hình mẫu "Kho bài" ở spec.
+
+**Được sửa:** trang danh sách, `features/content/` cho màn quản lý, `workspace-sidebar.tsx` (chỉ các dòng cần cho hai trang này), `modules/practice/dictation/**`, `bruno/`, migration `V5` của practice, `openapi.json`, `schema.d.ts`, tài liệu bảng, thư mục mới `tools/voa-lessons/`. Chữ mới nằm ở nhóm riêng `practice.library` và `content.lessons`. **Không đụng** `components/exam/`, `dictation.tsx`, trang `listening/[clipId]`: việc 5 đang sửa.
+
+**Làm gì**
+- **Kho bài ở `/listening`**, thay trang danh sách của BAND-77. `/dictation` chuyển hướng sang đó, giữ cả tham số.
+  - Đọc `GET /listening/clips`, lọc nguồn, chủ đề, bậc, có phân trang. Bộ lọc nằm trên URL.
+  - Mỗi bài có ảnh, tên, bậc, thời lượng, tiến độ của mình. Bài chưa có mốc câu vẫn mở được.
+  - Tiến độ nói theo chỉ hiện khi đã có kết quả, vì màn nói theo làm ở việc 5.
+  - Kho trống và lỗi mạng có lời báo riêng.
+- **Bỏ `/dictations`** sau khi trang mới chạy: controller, service, entity, ba file Bruno, mảng con `dictation` trong `ArchitectureRulesTest`, `modules.md`, `backend/AGENTS.md`, phần frontend chỉ nó dùng, `ContentApi.clips` nếu không còn ai gọi. Bảng `dictation_sentence` xoá bằng `DROP TABLE` **trong `V5__listening.sql`**, vì nhánh này chưa phát hành và `V6` của practice đã dành cho lane BAND-78. Sửa số bảng: practice 11, tổng 71.
+- **Màn quản lý ở `/admin/lessons`** cho người có quyền duyệt đề:
+  - Danh sách theo trạng thái. Thêm bài: tải video hoặc MP3, ảnh, điền thông tin. Tiến độ tải lên nhìn thấy được.
+  - Bấm viết nháp lời, đợi trong lúc `DRAFTING`, sửa lời bên cạnh trình phát, lưu, đăng, gỡ. Mỗi mã lỗi có câu báo riêng.
+  - Nói rõ trước khi đăng: sửa lời làm đổi câu thì kết quả luyện của mọi người ở bài đó bị xoá.
+- **Script `tools/voa-lessons/`**: danh sách bài trong repo (tên, chủ đề, bậc, link gốc, link file), và một script tải file, đăng nhập bằng tài khoản truyền qua biến môi trường, tạo bài rồi xin nháp lời. Chạy lại không tạo trùng. Không tự đăng: owner bấm đăng.
+  - Danh sách đủ **40 bài**, chủ yếu "English in a Minute". Mỗi bài phải mở trang gốc để kiểm: của VOA, không có hình hay tiếng của AP, Reuters, AFP. Ghi link trang điều khoản của VOA.
+  - File video không vào Git. Không gửi email hay tên owner trong `User-Agent`.
+
+**Nghiệm thu**
+- `sh mvnw verify` xanh. `bun run lint`, `check-types`, `test`, `build`, `test:smoke`.
+- Chạy trọn luồng qua proxy với `AI_PROVIDER=fake`: script nạp 3 bài, sửa lời, đăng, bài hiện trong kho, mở ra chép được, gỡ xuống thì biến mất.
+- Người học và khách không vào được `/admin/lessons`.
+- Chỉ dùng bàn phím, 360 px, vi và en. Ảnh vào `design/evidence/band-91/`.
+
+---
+
 ## Lượt gộp
 
-Session ở worktree BAND-77 làm, theo thứ tự 1 → 2 → 3 → 4, review từng nhánh trước khi gộp.
+Session ở worktree BAND-77 làm, review từng nhánh trước khi gộp.
 
-- [ ] Bỏ `/dictations`: controller, service, entity, ba file Bruno, mảng con `dictation`. Migration `V6` xoá `dictation_sentence` và sửa số bảng trong tài liệu, test.
-- [ ] Sinh lại `openapi.json`, `schema.d.ts`.
+**Đợt 1**
+- [x] Gộp theo thứ tự 86, 87, 88, 89.
+- [x] Sinh lại `openapi.json`. `schema.d.ts` không đổi.
+- [x] Giữ mọi lần thử trong `practice.sentence_try` và phát `SentencePracticedEvent`, theo ADR-008 của lane BAND-78.
 - [ ] Chạy trọn luồng thật qua proxy: đăng bài, đợi mốc câu, chép, mở lại.
 - [ ] Mở đợt 2.
-- [ ] Trước khi deploy: kiểm `practice.dictation_sentence` trên VPS còn trống, thêm `AI_MEDIA_ORIGIN` và mạng tới MinIO cho ai-service, `/privacy` ghi việc gửi giọng nói (BAND-84).
+
+Bỏ `/dictations` dời sang việc 6, vì trang danh sách cũ còn đọc nó. Tới lúc đó, **tiến độ trên trang danh sách cũ đứng yên**: kết quả mới nằm ở `sentence_practice`.
+
+**Đợt 2**
+- [ ] Gộp 90, rồi 91. Link quay lại trong `dictation.tsx` đổi từ `/dictation` sang `/listening`.
+- [ ] Nạp 40 bài VOA trên máy dev bằng Azure thật, đối chiếu lời với phụ đề trong hình, để owner duyệt.
+- [ ] Trọn luồng: một video VOA, một đề VSTEP, một đề IELTS, chép và nói theo.
+- [ ] Mở một PR cho cả epic.
+
+**Trước khi deploy**
+- [ ] `practice.dictation_sentence` trên VPS còn trống.
+- [ ] `/privacy` nói rõ hai việc: giữ mọi lần thử nghe chép kèm chữ đã gõ (ADR-008), và gửi giọng nói tới Azure (BAND-84).
+- [ ] Cộng thời lượng các đề nghe đã đăng, so với 5 giờ miễn phí mỗi tháng, trước khi cho backend gọi ai-service. Xem [deploy/README.md](../../../deploy/README.md#ai-service).
