@@ -37,6 +37,50 @@ it('sends reads and writes with a cookie directly', async () => {
     expect(calls()).toEqual(['get /profile', 'put /profile']);
 });
 
+const refuse =
+    (meanwhile?: () => void): AxiosAdapter =>
+    async (config) => {
+        meanwhile?.();
+        throw new AxiosError('x', 'ERR_BAD_REQUEST', config, null, {
+            config,
+            data: {},
+            headers: {},
+            status: 403,
+            statusText: '',
+        });
+    };
+
+it('sends a write again when its CSRF cookie was replaced on the way', async () => {
+    document.cookie = 'XSRF-TOKEN=old; path=/';
+    adapter.mockImplementationOnce(
+        refuse(() => (document.cookie = 'XSRF-TOKEN=new; path=/')),
+    );
+    await apiClient.put('/profile', { a: 1 });
+    expect(calls()).toEqual(['put /profile', 'put /profile']);
+    expect(adapter.mock.calls[1]![0].data).toBe('{"a":1}');
+});
+
+it('does not repeat a write that is really forbidden', async () => {
+    document.cookie = 'XSRF-TOKEN=t; path=/';
+    adapter.mockImplementation(refuse());
+    await expect(apiClient.put('/profile', {})).rejects.toMatchObject({
+        status: 403,
+    });
+    expect(calls()).toEqual(['put /profile']);
+});
+
+it('repeats a refused write once at most', async () => {
+    let n = 0;
+    document.cookie = 'XSRF-TOKEN=0; path=/';
+    adapter.mockImplementation(
+        refuse(() => (document.cookie = `XSRF-TOKEN=${++n}; path=/`)),
+    );
+    await expect(apiClient.put('/profile', {})).rejects.toMatchObject({
+        status: 403,
+    });
+    expect(calls()).toHaveLength(2);
+});
+
 it('turns HTTP and network failures into ApiError', async () => {
     adapter.mockImplementationOnce(async (config) => {
         throw new AxiosError('x', 'ERR_BAD_REQUEST', config, null, {
