@@ -96,8 +96,8 @@ Xong: Bu ăn mừng · Nhớ tốt 10 · Ôn lại sớm 2 · các từ sai
 | Route `/api/v1` | Nội dung |
 |---|---|
 | `GET /reviews/today` | Mỗi chiều: `dueCount` (cần ôn hôm nay, gồm từ mới), `newCount`, `waitingCount` (đến hạn nhưng vượt giới hạn ngày). Trang chủ dùng lại |
-| `GET /reviews/due?direction&size` | Các từ của lượt tới, tối đa 20, kèm `deckId`, `hardDays`, `goodDays`, `sameMeaning` |
-| `GET /words?query&filter&page&size` | Kho từ. `filter`: `ALL`, `DUE`, `HARD`. Mỗi chiều có `dueInDays`, trống khi chưa ôn |
+| `GET /reviews/due?direction` | Các từ của lượt tới, tối đa 20, kèm `deckId`, `hardDays`, `goodDays`, `sameMeaning` |
+| `GET /reviews/words?query&filter&page&size` | Kho từ. `filter`: `ALL`, `DUE`, `HARD`. Mỗi chiều có `dueInDays`, trống khi chưa ôn |
 
 Cả ba chỉ trả dữ liệu của người đang đăng nhập.
 

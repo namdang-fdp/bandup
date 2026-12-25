@@ -20,7 +20,7 @@
 
 ## Task 3: API đọc
 
-- [ ] `ReviewController`: `/reviews/today`, `/reviews/due`, `/words`. DTO, OpenAPI, Bruno 240 đến 242.
+- [ ] `ReviewController`: `/reviews/today`, `/reviews/due`, `/reviews/words`. DTO, OpenAPI, Bruno 240 đến 242.
 - [ ] Test: đếm và giới hạn, thứ tự, lọc và tìm, người khác và ẩn danh.
 
 ## Task 4: Màn hình
