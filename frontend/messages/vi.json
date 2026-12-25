@@ -214,6 +214,10 @@
         "TOO_MANY_DECKS": "Bạn đã có 100 bộ thẻ. Xoá bớt một bộ rồi thử lại.",
         "DECK_FULL": "Một bộ có tối đa 500 thẻ. Hãy tạo thêm bộ mới.",
         "CARDS_GONE": "Vài thẻ vừa bị xoá khỏi bộ này.",
+        "IDEA_UNAVAILABLE": "Bu chưa nhận xét bài được lúc này. Bài của bạn vẫn còn, hãy nộp lại sau.",
+        "IDEA_IN_PROGRESS": "Bu đang đọc một bài khác của bạn. Chờ xong rồi nộp bài này nhé.",
+        "IDEA_LIMIT_REACHED": "Hôm nay bạn đã dùng hết lượt nhận xét. Bài của bạn vẫn còn, mai nộp nhé.",
+        "IDEA_SOLD_OUT": "Hôm nay BandUp đã hết lượt nhận xét cho mọi người. Bài của bạn vẫn còn, mai nộp nhé.",
         "TEST_INVALID": "Đề chưa đúng cấu trúc kỳ thi nên chưa thể xuất bản.",
         "STORAGE_UNAVAILABLE": "Kho lưu trữ tệp đang gián đoạn. Vui lòng thử lại sau.",
         "INTERNAL_ERROR": "Hệ thống gặp lỗi. Vui lòng thử lại sau.",
@@ -1828,6 +1832,86 @@
             "none": "Không có phần nào dưới 80%",
             "moreQuestions": "Cần thêm {count} câu ở {part} để biết",
             "moreAttempts": "Cần thêm {count} bài có {part} để biết"
+        }
+    },
+    "ideas": {
+        "title": "Biến ý thành câu",
+        "intro": "Chọn một câu hỏi và trả lời bằng tiếng Anh. Bí từ nào, cứ viết từ đó bằng tiếng Việt.",
+        "left": "Hôm nay còn {count} lượt nhận xét",
+        "questions": "Câu hỏi",
+        "kindLabel": "Kiểu câu hỏi",
+        "topicLabel": "Chủ đề",
+        "allTopics": "Mọi chủ đề",
+        "kindShort": {
+            "ALL": "Tất cả",
+            "SPEAKING_1": "Nói 1",
+            "SPEAKING_3": "Nói 3",
+            "WRITING": "Viết"
+        },
+        "kind": {
+            "SPEAKING_1": "Nói Phần 1",
+            "SPEAKING_3": "Nói Phần 3",
+            "WRITING": "Viết"
+        },
+        "topic": {
+            "ENVIRONMENT": "Môi trường",
+            "EDUCATION": "Giáo dục",
+            "TECHNOLOGY": "Công nghệ",
+            "HEALTH": "Sức khoẻ",
+            "TRAVEL": "Du lịch",
+            "FAMILY": "Gia đình"
+        },
+        "state": {
+            "SUBMITTED": "Bu đang đọc",
+            "FAILED": "Chưa nhận xét được",
+            "FEEDBACK_READY": "Xem lại",
+            "missing": "Xem lại · {count} từ còn thiếu"
+        },
+        "off": {
+            "unavailable": "Bu chưa nhận xét bài được lúc này. Bạn vẫn viết được, bài nằm lại trong trình duyệt này.",
+            "waiting": "Bu đang đọc một bài khác của bạn. Xong bài đó mới nộp được bài mới.",
+            "none": "Hôm nay bạn đã dùng hết lượt nhận xét. Bài đang viết nằm lại trong trình duyệt này, mai nộp nhé.",
+            "open": "Mở bài đó"
+        },
+        "missing": "Từ bạn còn thiếu",
+        "missingNone": "Chỗ nào bạn phải viết tiếng Việt sẽ hiện ở đây.",
+        "missingCount": "{count} từ",
+        "noneMissing": "Bài này bạn viết hết bằng tiếng Anh, không thiếu từ nào.",
+        "save": "Lưu",
+        "saving": "Đang lưu",
+        "saved": "Đã lưu",
+        "saveTerm": "Lưu {term} thành thẻ",
+        "openDeck": "Đã lưu {term}, mở bộ thẻ",
+        "writeTitle": "Viết câu trả lời",
+        "level": "Bậc mục tiêu",
+        "answer": "Câu trả lời của bạn",
+        "answerHint": "Bí từ nào, cứ viết từ đó bằng tiếng Việt.",
+        "length": "{words} từ · {length}/{max} ký tự",
+        "skip": "Bỏ qua câu này",
+        "submit": "Nộp",
+        "submitting": "Đang nộp",
+        "resultTitle": "Nhận xét",
+        "status": {
+            "SUBMITTED": "Bu đang đọc bài của bạn",
+            "FAILED": "Bu chưa nhận xét được bài này",
+            "FEEDBACK_READY": "Đã có nhận xét"
+        },
+        "waitingText": "Thường mất một hai phút. Bạn rời trang này cũng được, nhận xét nằm sẵn ở đây.",
+        "failedText": "Bài của bạn vẫn còn nguyên ở dưới, và lần này không tính vào lượt hôm nay.",
+        "edit": "Sửa bài",
+        "retry": "Thử lại",
+        "yours": "Bài của bạn",
+        "reused": "Lần này bạn không bí nữa:",
+        "sample": "Câu mẫu bậc {level}",
+        "upgrade": "Lên bậc {level}",
+        "again": "Viết lại câu này",
+        "next": "Câu tiếp theo",
+        "all": "Về danh sách câu hỏi",
+        "mark": {
+            "KEEP": "Viết đúng",
+            "GAP": "Viết bằng tiếng Việt",
+            "FIX": "Cần sửa",
+            "new": "Đổi thành"
         }
     }
 }

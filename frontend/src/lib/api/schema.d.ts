@@ -119,7 +119,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_9"];
+        get: operations["read_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -323,7 +323,7 @@ export interface paths {
          * Read how sure I was
          * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
          */
-        get: operations["read_8"];
+        get: operations["read_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -427,7 +427,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_7"];
+        get: operations["read_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -549,7 +549,7 @@ export interface paths {
          * Submit an attempt
          * @description Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["submit_1"];
+        post: operations["submit_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -651,7 +651,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_6"];
+        get: operations["read_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -887,7 +887,7 @@ export interface paths {
          * Read own study habit
          * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
          */
-        get: operations["read_5"];
+        get: operations["read_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -910,6 +910,90 @@ export interface paths {
          */
         put: operations["update_1"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the questions
+         * @description With my newest answer to each. There are no hints or samples here.
+         */
+        get: operations["overview"];
+        put?: never;
+        /**
+         * Submit an answer
+         * @description Feedback follows within a minute or two: read the answer until its status changes. After FAILED submit the text again. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["submit_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my missing words
+         * @description What I could only say in Vietnamese, newest first, each word once. meta holds page, size, total.
+         */
+        get: operations["terms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{ideaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my answer
+         * @description With its feedback once that is ready.
+         */
+        get: operations["read_5"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ideas/{ideaId}/terms/{termId}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a missing word as a card
+         * @description Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["save_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1488,6 +1572,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseIdeaOverviewResponse: {
+            data?: components["schemas"]["IdeaOverviewResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseIdeaResponse: {
+            data?: components["schemas"]["IdeaResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseImportTestResponse: {
             data?: components["schemas"]["ImportTestResponse"];
             error?: components["schemas"]["ApiError"];
@@ -1526,6 +1622,12 @@ export interface components {
         };
         ApiResponseListManagedTestResponse: {
             data?: components["schemas"]["ManagedTestResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListMissingTermResponse: {
+            data?: components["schemas"]["MissingTermResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1574,6 +1676,12 @@ export interface components {
         };
         ApiResponseListWordResponse: {
             data?: components["schemas"]["WordResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseMissingTermResponse: {
+            data?: components["schemas"]["MissingTermResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -2124,6 +2232,98 @@ export interface components {
             /** @description This week, Monday first */
             week: components["schemas"]["HabitDay"][];
         };
+        /** @description Plain text, never Markdown or HTML */
+        IdeaFeedback: {
+            praise: string;
+            /** @description At the target level */
+            sample: components["schemas"]["IdeaVersion"];
+            /** @description In order they are the whole answer */
+            segments: components["schemas"]["IdeaSegment"][];
+            /** @description One level up */
+            upgrade: components["schemas"]["IdeaVersion"];
+        };
+        IdeaLatest: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            missingCount: number;
+            /** @enum {string} */
+            status: "SUBMITTED" | "FEEDBACK_READY" | "FAILED";
+        };
+        IdeaOverviewResponse: {
+            /** @description False while AI feedback is turned off */
+            available: boolean;
+            /**
+             * Format: int32
+             * @description Answers that can still get feedback today
+             */
+            leftToday: number;
+            questions: components["schemas"]["IdeaQuestion"][];
+        };
+        IdeaPrompt: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "SPEAKING_1" | "SPEAKING_3" | "WRITING";
+            promptEn: string;
+            promptVi: string;
+            /** @enum {string} */
+            topic: "ENVIRONMENT" | "EDUCATION" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY";
+        };
+        IdeaQuestion: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "SPEAKING_1" | "SPEAKING_3" | "WRITING";
+            /** @description My newest answer; null before the first */
+            latest: components["schemas"]["IdeaLatest"] | null;
+            promptEn: string;
+            promptVi: string;
+            /** @enum {string} */
+            topic: "ENVIRONMENT" | "EDUCATION" | "TECHNOLOGY" | "HEALTH" | "TRAVEL" | "FAMILY";
+        };
+        IdeaResponse: {
+            answer: string;
+            /** @description Null until FEEDBACK_READY */
+            feedback: components["schemas"]["IdeaFeedback"] | null;
+            /** Format: uuid */
+            id: string;
+            question: components["schemas"]["IdeaPrompt"];
+            /** @description Words missed in earlier answers that are in this one */
+            reused: string[];
+            /** @enum {string} */
+            status: "SUBMITTED" | "FEEDBACK_READY" | "FAILED";
+            /** @enum {string} */
+            targetLevel: "B1" | "B2" | "C1";
+            /** @description What was written in Vietnamese, in the order of the answer */
+            terms: components["schemas"]["MissingTermResponse"][];
+            /**
+             * @description One level up
+             * @example C1
+             */
+            upgradeLevel: string;
+        };
+        IdeaSegment: {
+            /**
+             * @description GAP was written in Vietnamese; null for plain text
+             * @enum {string|null}
+             */
+            kind: "KEEP" | "FIX" | "GAP" | null;
+            /** @description Why; only for FIX and GAP */
+            note: string | null;
+            /** @description Only for FIX and GAP */
+            replacement: string | null;
+            text: string;
+        };
+        IdeaVersion: {
+            note: string;
+            /** @description English */
+            text: string;
+            /** @description Vietnamese */
+            translation: string;
+        };
         ImportTestResponse: {
             /** @description False when you imported the same content before */
             created: boolean;
@@ -2160,6 +2360,20 @@ export interface components {
             /** @enum {string} */
             status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
+        };
+        MissingTermResponse: {
+            /**
+             * Format: uuid
+             * @description The deck that holds its card; null while it is not saved
+             */
+            deckId: string | null;
+            /** Format: uuid */
+            exerciseId: string;
+            /** Format: uuid */
+            id: string;
+            suggestedEn: string;
+            /** @description As the learner wrote it */
+            termVi: string;
         };
         MyPlanResponse: {
             /**
@@ -2523,6 +2737,14 @@ export interface components {
              * @description Leave out to practise without a clock
              */
             timeLimitSeconds?: number;
+        };
+        SubmitIdeaRequest: {
+            /** @description English, with Vietnamese where a word is missing */
+            answer: string;
+            /** Format: uuid */
+            questionId: string;
+            /** @enum {string} */
+            targetLevel: "B1" | "B2" | "C1";
         };
         TestDraftExplanation: {
             en: string | null;
@@ -3288,7 +3510,7 @@ export interface operations {
             };
         };
     };
-    read_9: {
+    read_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -4083,7 +4305,7 @@ export interface operations {
             };
         };
     };
-    read_8: {
+    read_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -4476,7 +4698,7 @@ export interface operations {
             };
         };
     };
-    read_7: {
+    read_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -4856,7 +5078,7 @@ export interface operations {
             };
         };
     };
-    submit_1: {
+    submit_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -5211,7 +5433,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -6132,7 +6354,7 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    read_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -6226,6 +6448,300 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseHabitResponse"];
+                };
+            };
+        };
+    };
+    overview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All questions, in order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaOverviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaOverviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaOverviewResponse"];
+                };
+            };
+        };
+    };
+    submit_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitIdeaRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved and waiting for feedback */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description Invalid body; nothing was saved */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description Unknown question */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description IDEA_IN_PROGRESS, IDEA_LIMIT_REACHED or IDEA_SOLD_OUT; nothing was saved */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description Submitted too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description IDEA_UNAVAILABLE; nothing was saved */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+        };
+    };
+    terms: {
+        parameters: {
+            query?: {
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of words */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMissingTermResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMissingTermResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMissingTermResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMissingTermResponse"];
+                };
+            };
+        };
+    };
+    read_5: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ideaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description Unknown answer, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIdeaResponse"];
+                };
+            };
+        };
+    };
+    save_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ideaId: string;
+                termId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The word with its deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMissingTermResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMissingTermResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMissingTermResponse"];
+                };
+            };
+            /** @description Unknown answer or word, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMissingTermResponse"];
+                };
+            };
+            /** @description TOO_MANY_DECKS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMissingTermResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMissingTermResponse"];
                 };
             };
         };

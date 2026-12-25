@@ -214,6 +214,10 @@
         "TOO_MANY_DECKS": "You already have 100 decks. Delete one, then try again.",
         "DECK_FULL": "A deck holds up to 500 cards. Create another deck for the rest.",
         "CARDS_GONE": "Some cards were just deleted from this deck.",
+        "IDEA_UNAVAILABLE": "Bu cannot give feedback right now. Your text is safe, so submit it again later.",
+        "IDEA_IN_PROGRESS": "Bu is reading another answer of yours. Wait for that one, then submit this.",
+        "IDEA_LIMIT_REACHED": "You have used all feedback for today. Your text is safe, so submit it tomorrow.",
+        "IDEA_SOLD_OUT": "BandUp has given all its feedback for today. Your text is safe, so submit it tomorrow.",
         "TEST_INVALID": "This test does not match its exam's structure, so it cannot be published yet.",
         "STORAGE_UNAVAILABLE": "File storage is temporarily unavailable. Please try again later.",
         "INTERNAL_ERROR": "The system ran into a problem. Please try again later.",
@@ -1828,6 +1832,86 @@
             "none": "No part is below 80%",
             "moreQuestions": "{count, plural, one {# more question} other {# more questions}} in {part} needed to tell",
             "moreAttempts": "{count, plural, one {# more test} other {# more tests}} with {part} needed to tell"
+        }
+    },
+    "ideas": {
+        "title": "Turn ideas into sentences",
+        "intro": "Pick a question and answer it in English. Where a word is missing, just write that word in Vietnamese.",
+        "left": "{count, plural, one {# answer} other {# answers}} left for feedback today",
+        "questions": "Questions",
+        "kindLabel": "Kind of question",
+        "topicLabel": "Topic",
+        "allTopics": "All topics",
+        "kindShort": {
+            "ALL": "All",
+            "SPEAKING_1": "Speaking 1",
+            "SPEAKING_3": "Speaking 3",
+            "WRITING": "Writing"
+        },
+        "kind": {
+            "SPEAKING_1": "Speaking Part 1",
+            "SPEAKING_3": "Speaking Part 3",
+            "WRITING": "Writing"
+        },
+        "topic": {
+            "ENVIRONMENT": "Environment",
+            "EDUCATION": "Education",
+            "TECHNOLOGY": "Technology",
+            "HEALTH": "Health",
+            "TRAVEL": "Travel",
+            "FAMILY": "Family"
+        },
+        "state": {
+            "SUBMITTED": "Bu is reading it",
+            "FAILED": "No feedback yet",
+            "FEEDBACK_READY": "Review",
+            "missing": "Review · {count, plural, one {# missing word} other {# missing words}}"
+        },
+        "off": {
+            "unavailable": "Bu cannot give feedback right now. You can still write: your text stays in this browser.",
+            "waiting": "Bu is reading another answer of yours. You can submit a new one once that is done.",
+            "none": "You have used all feedback for today. What you write stays in this browser, so you can submit it tomorrow.",
+            "open": "Open that answer"
+        },
+        "missing": "Your missing words",
+        "missingNone": "Whatever you had to write in Vietnamese will show up here.",
+        "missingCount": "{count, plural, one {# word} other {# words}}",
+        "noneMissing": "You wrote all of this in English. No word was missing.",
+        "save": "Save",
+        "saving": "Saving",
+        "saved": "Saved",
+        "saveTerm": "Save {term} as a card",
+        "openDeck": "Saved {term}, open the deck",
+        "writeTitle": "Write your answer",
+        "level": "Target level",
+        "answer": "Your answer",
+        "answerHint": "Where a word is missing, just write it in Vietnamese.",
+        "length": "{words, plural, one {# word} other {# words}} · {length}/{max} characters",
+        "skip": "Skip this question",
+        "submit": "Submit",
+        "submitting": "Submitting",
+        "resultTitle": "Feedback",
+        "status": {
+            "SUBMITTED": "Bu is reading your answer",
+            "FAILED": "Bu could not give feedback on this answer",
+            "FEEDBACK_READY": "Your feedback is ready"
+        },
+        "waitingText": "It usually takes a minute or two. You can leave this page, the feedback will be waiting here.",
+        "failedText": "Your text is safe below, and this try does not count towards today's limit.",
+        "edit": "Edit my answer",
+        "retry": "Try again",
+        "yours": "Your answer",
+        "reused": "No longer missing this time:",
+        "sample": "Sample at {level}",
+        "upgrade": "One step up, {level}",
+        "again": "Answer this again",
+        "next": "Next question",
+        "all": "Back to the questions",
+        "mark": {
+            "KEEP": "Correct",
+            "GAP": "Written in Vietnamese",
+            "FIX": "To fix",
+            "new": "Changed to"
         }
     }
 }

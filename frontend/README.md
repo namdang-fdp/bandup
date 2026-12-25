@@ -225,6 +225,17 @@ sidebar, so those four live outside `(menu)`.
   without them is left out, and a deck without any such card has `choice` and `test` closed.
 - `utils/text.ts` cleans text the way Spring does (`VocabItemRequest`). Change both together.
 
+## Turning ideas into sentences
+
+`/ideas` is part of `features/vocabulary/`: questions to answer in English, with Vietnamese where a word
+is missing ([design](../docs/superpowers/specs/2026-12-25-band-82-missing-words-design.md)).
+
+- `/ideas/questions/[id]` is where an answer is written, `/ideas/[id]` is one submitted answer. Nothing
+  before submitting may hint at words, so earlier missing words are not shown on the writing page.
+- What is written stays in `localStorage`, under the user and the question, until Spring has it
+  (`draftOf` in `utils/ideas.ts`).
+- What the AI returns is shown as plain text. Never pass it to `Markdown` or `SafeHtml`.
+
 ## Study habit
 
 `features/engagement/` has `/account/habit`: today and the streak, the goal of each day and the mail
