@@ -128,14 +128,18 @@ it('says when the other one is gone and reads the list again', async () => {
 it('offers to know or block a learner on their page', async () => {
     api.getFriend.mockResolvedValue(person('Minh', 'NONE'));
     await render(<FriendButtons id="minh" />, shown);
+    button('Kết bạn: Minh')!.focus();
+    api.getFriend.mockResolvedValue(person('Minh', 'SENT'));
     await click('Kết bạn: Minh');
     expect(api.changeFriend.mock.calls[0][0].action).toBe('request');
+    expect(document.activeElement).toBe(button('Huỷ lời mời: Minh'));
+    button('Chặn: Minh')!.focus();
     await click('Chặn: Minh');
     expect(text()).toContain('không mở được trang của bạn');
     api.getFriend.mockResolvedValue(person('Minh', 'BLOCKED'));
     await confirm('Chặn');
     expect(api.changeFriend.mock.calls[1][0].action).toBe('block');
-    expect(button('Bỏ chặn: Minh')).toBeDefined();
+    expect(document.activeElement).toBe(button('Bỏ chặn: Minh'));
     expect(button('Chặn: Minh')).toBeUndefined();
 });
 

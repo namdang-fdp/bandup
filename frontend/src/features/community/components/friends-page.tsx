@@ -79,7 +79,11 @@ export function FriendsPage() {
                             const rows = friends.filter(
                                 (friend) => friend.relation === relation,
                             );
-                            if (!rows.length && relation !== 'FRIENDS')
+                            // Someone hidden cannot do what the empty list suggests.
+                            if (
+                                !rows.length &&
+                                (relation !== 'FRIENDS' || !profile.visible)
+                            )
                                 return null;
                             return (
                                 <Card key={relation} className="enter">

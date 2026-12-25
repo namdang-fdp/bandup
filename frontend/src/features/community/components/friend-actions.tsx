@@ -7,7 +7,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -57,6 +57,7 @@ export function FriendActions({
     const { profile } = useAccount();
     const change = useChangeFriend();
     const [asking, ask] = useState<'unfriend' | 'block' | null>(null);
+    const opener = useRef<HTMLElement>(null);
     const run = (action: FriendAction) => change.mutate({ id, action });
     const shown = [
         // Whoever is hidden can only step back.
@@ -69,9 +70,10 @@ export function FriendActions({
     ];
     return (
         <>
-            {shown.map(({ label, action, icon: Icon }) => (
+            {shown.map(({ label, action, icon: Icon }, i) => (
                 <MorphButton
-                    key={label}
+                    // By place: a button that changes its meaning keeps the focus.
+                    key={label.endsWith('block') ? 'block' : i}
                     variant={
                         action === 'request' || action === 'accept'
                             ? 'default'
@@ -87,8 +89,9 @@ export function FriendActions({
                             : 'idle'
                     }
                     busyLabel={t('action.busy')}
-                    onClick={() => {
+                    onClick={({ currentTarget }) => {
                         if (change.isPending) return;
+                        opener.current = currentTarget;
                         if (label === 'unfriend' || label === 'block')
                             ask(label);
                         else run(action);
@@ -100,7 +103,10 @@ export function FriendActions({
             ))}
             {asking && (
                 <AlertDialog open onOpenChange={() => ask(null)}>
-                    <AlertDialogContent>
+                    <AlertDialogContent
+                        // Radix only knows the way back to a trigger, and there is none.
+                        onCloseAutoFocus={() => opener.current?.focus()}
+                    >
                         <AlertDialogHeader>
                             <AlertDialogTitle className="break-words">
                                 {t(`${asking}.title`, { name })}
