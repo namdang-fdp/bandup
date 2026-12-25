@@ -169,6 +169,24 @@ it('asks before the machine replaces a transcript, and saves the rest first', as
     expect(button(t.publish)).toBeUndefined();
 });
 
+it('goes back to the button when a question is not answered', async () => {
+    await open(lesson());
+    button(t.publish)!.focus();
+    await click(t.publish);
+    await answer(messages.content.cancel);
+    await vi.waitFor(() =>
+        expect(document.activeElement).toBe(button(t.publish)),
+    );
+});
+
+it('keeps the place of a keyboard after saving', async () => {
+    await open(lesson());
+    await write(transcript(), 'Typed by hand.');
+    button(t.save)!.focus();
+    await click(t.save);
+    expect(document.activeElement).toBe(document.querySelector('form'));
+});
+
 it('does not ask when there is nothing to lose', async () => {
     vi.mocked(api.draftTranscript).mockRejectedValue(
         new ApiError(503, 'DRAFTING_UNAVAILABLE'),

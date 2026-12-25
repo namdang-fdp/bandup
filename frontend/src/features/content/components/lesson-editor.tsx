@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { AudioPlayer } from '@/components/exam/audio-player';
 import { FormError } from '@/components/form-error';
@@ -72,7 +72,10 @@ export function LessonEditor({ id }: { id: string }) {
                         actions={<LessonBadges lesson={lesson} />}
                     >
                         <div className="grid items-start gap-5 lg:grid-cols-2">
-                            <div className="min-w-0 lg:sticky lg:top-6">
+                            {/* shortcut: the player measures the window, not this column, so its slider
+                                gets the row it has on a phone from here. Give AudioPlayer a narrow
+                                layout when BAND-90 is done with it. */}
+                            <div className="min-w-0 lg:sticky lg:top-6 [&>[role=group]>:nth-child(3)]:order-2 [&>[role=group]>:nth-child(3)]:basis-[calc(100%-4rem)] [&>[role=group]>:nth-child(4)]:order-3">
                                 <AudioPlayer
                                     kind={lesson.mediaKind}
                                     poster={lesson.posterUrl ?? undefined}
@@ -105,6 +108,8 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
     const mayPublish =
         useAccount().session.permissions.includes('content:publish');
     const [question, ask] = useState<Question | null>(null);
+    const lastUsed = useRef<HTMLElement | null>(null);
+    const page = useRef<HTMLFormElement>(null);
     const form = useForm<LessonForm>({
         resolver: zodResolver(lessonSchema),
         defaultValues: toForm(lesson),
@@ -138,6 +143,22 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
     const said = (name: 'saved' | 'published' | 'archived') =>
         gooeyToast.success(t(`toast.${name}.title`), t(`toast.${name}.text`));
     const busy = save.isPending || act.isPending;
+
+    /** To what was used last, or to the form when that is gone or has nothing left to do. */
+    function goBack() {
+        const last = lastUsed.current;
+        const usable = last?.isConnected && !last.matches(':disabled');
+        (usable ? last : page.current)?.focus({ preventScroll: true });
+    }
+    // Everything is disabled while it saves, and a disabled field loses the focus.
+    useEffect(() => {
+        if (busy) return;
+        if (
+            lastUsed.current &&
+            document.activeElement?.matches('body, :disabled')
+        )
+            goBack();
+    }, [busy, isDirty]);
 
     function open(next: Question) {
         act.reset();
@@ -184,8 +205,13 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
     return (
         <Form {...form}>
             <form
+                ref={page}
+                tabIndex={-1}
                 noValidate
-                className="grid min-w-0 gap-5"
+                onFocusCapture={({ target }) => {
+                    lastUsed.current = target;
+                }}
+                className="grid min-w-0 gap-5 outline-none"
                 onSubmit={form.handleSubmit((details) => {
                     if (busy || locked) return;
                     act.reset();
@@ -310,7 +336,12 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
                 onOpenChange={(open) => !open && !act.isPending && ask(null)}
             >
                 {question && (
-                    <AlertDialogContent>
+                    <AlertDialogContent
+                        onCloseAutoFocus={(event) => {
+                            event.preventDefault();
+                            goBack();
+                        }}
+                    >
                         <AlertDialogHeader>
                             <AlertDialogTitle>
                                 {t(`ask.${question}.title`)}
