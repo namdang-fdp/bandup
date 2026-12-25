@@ -1212,7 +1212,10 @@
             {
                 "title": "Chúng tôi lưu gì, để làm gì",
                 "table": {
-                    "head": ["Dữ liệu", "Để làm gì"],
+                    "head": [
+                        "Dữ liệu",
+                        "Để làm gì"
+                    ],
                     "rows": [
                         [
                             "Tên, email, mật khẩu (chỉ lưu dạng đã băm, không đọc ngược được)",
@@ -1266,9 +1269,15 @@
                     "Chỉ có cookie cần để trang chạy. Không có cookie quảng cáo hay theo dõi."
                 ],
                 "table": {
-                    "head": ["Việc", "Giữ bao lâu"],
+                    "head": [
+                        "Việc",
+                        "Giữ bao lâu"
+                    ],
                     "rows": [
-                        ["Giữ bạn đăng nhập", "30 ngày"],
+                        [
+                            "Giữ bạn đăng nhập",
+                            "30 ngày"
+                        ],
                         [
                             "Nhận ra trình duyệt bạn đã dùng, để báo khi có đăng nhập từ trình duyệt lạ",
                             "1 năm"
@@ -1281,8 +1290,14 @@
                             "Chống yêu cầu giả mạo từ trang khác",
                             "Đến khi đóng trình duyệt"
                         ],
-                        ["Nhớ ngôn ngữ", "1 năm"],
-                        ["Nhớ thanh bên mở hay đóng", "7 ngày"]
+                        [
+                            "Nhớ ngôn ngữ",
+                            "1 năm"
+                        ],
+                        [
+                            "Nhớ thanh bên mở hay đóng",
+                            "7 ngày"
+                        ]
                     ]
                 },
                 "after": [
@@ -1301,7 +1316,10 @@
             {
                 "title": "Gửi cho bên nào",
                 "table": {
-                    "head": ["Bên", "Nhận gì"],
+                    "head": [
+                        "Bên",
+                        "Nhận gì"
+                    ],
                     "rows": [
                         [
                             "Cloudflare",
@@ -1345,13 +1363,17 @@
             {
                 "title": "Xoá tài khoản và dữ liệu",
                 "id": "delete-data",
-                "text": ["Hiện chưa có nút xoá tài khoản. Cách làm:"],
+                "text": [
+                    "Hiện chưa có nút xoá tài khoản. Cách làm:"
+                ],
                 "steps": [
                     "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
                     "Chúng tôi trả lời trong 2 ngày làm việc.",
                     "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
-                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
+                "after": [
+                    "Đề bạn đã đăng công khai cũng được xoá cùng lúc."
+                ]
             },
             {
                 "title": "Người dưới 16 tuổi",
@@ -1521,7 +1543,8 @@
             "check": "Kiểm tra",
             "giveUp": "Không nhớ",
             "other": "Từ này cũng đúng nghĩa, nhưng thẻ đang hỏi từ khác. Thử lại nhé.",
-            "answer": "Đáp án: <b>{term}</b>"
+            "answer": "Đáp án: <b>{term}</b>",
+            "near": "Gần đúng, chú ý chính tả nhé"
         },
         "test": {
             "title": "Kiểm tra: {title}",
@@ -1634,6 +1657,51 @@
             "failed": "Chưa tắt được",
             "retry": "Thử lại",
             "open": "Mở Thói quen học"
+        }
+    },
+    "wordReview": {
+        "title": "Từ vựng",
+        "count": "{count} từ hôm nay",
+        "fresh": "có {count} từ mới",
+        "waiting": "{count} từ nữa để hôm sau",
+        "nothing": "Xong hôm nay",
+        "start": "Ôn ngay",
+        "EN_VI": "Nhìn từ, nhớ nghĩa",
+        "VI_EN": "Nhìn nghĩa, gõ từ",
+        "due": {
+            "today": "Hôm nay",
+            "none": "Chưa ôn",
+            "in": "{days} ngày",
+            "again": "Ôn lại sau {days} ngày.",
+            "after": "Sau {days} ngày"
+        },
+        "list": {
+            "title": "Mọi từ của bạn",
+            "search": "Tìm từ hoặc nghĩa",
+            "filter": "Lọc từ",
+            "ALL": "Tất cả",
+            "DUE": "Đến hạn",
+            "HARD": "Từ khó",
+            "deck": "Bộ thẻ",
+            "noMatch": "Không có từ nào khớp.",
+            "clear": "Bỏ lọc",
+            "emptyTitle": "Chưa có từ nào để ôn",
+            "emptyText": "Thêm từ vào một bộ thẻ. Từ sắp quên sẽ tự quay lại ở đây.",
+            "decks": "Mở bộ thẻ"
+        },
+        "round": {
+            "exit": "Thoát buổi ôn",
+            "back": "Về từ vựng",
+            "emptyTitle": "Hôm nay xong rồi",
+            "emptyText": "Chiều này không còn từ nào đến hạn hôm nay."
+        },
+        "done": {
+            "title": "Xong buổi ôn rồi!",
+            "good": "Nhớ tốt",
+            "soon": "Ôn lại sớm",
+            "missed": "{count} từ còn vấp",
+            "next": "Ôn tiếp {count} từ",
+            "other": "{direction}: {count} từ"
         }
     }
 }

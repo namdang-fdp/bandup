@@ -151,17 +151,22 @@ it('checks what was typed', async () => {
     // Digits are only text here.
     await press('1');
     expect(given()).toEqual([]);
-    await submit('comute');
+    await submit('computer');
     expect(text()).toContain('Đáp án: commute');
     await press('Enter');
     await submit(' Landfill.');
     expect(text()).toContain(t.study.right);
     await next();
+    await submit('cut dwon on');
+    expect(text()).toContain(t.type.near);
+    expect(text()).not.toContain(t.study.comesBack);
+    await next();
     await click(t.type.giveUp);
     expect(given()).toEqual([
-        'c-commute TYPING AGAIN comute',
+        'c-commute TYPING AGAIN computer',
         'c-landfill TYPING GOOD  Landfill.',
-        'c-cut-down-on TYPING AGAIN',
+        'c-cut-down-on TYPING HARD cut dwon on',
+        'c-renewable TYPING AGAIN',
     ]);
 });
 

@@ -1,0 +1,15 @@
+meta {
+  name: List words
+  type: http
+  seq: 242
+}
+
+get {
+  url: http://localhost:3000/api/v1/reviews/words?query=&filter=ALL&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. My words from every deck, newest first. query matches part of the word or its meaning. filter is ALL, DUE or HARD. dueInDays is null until the first answer.
+}

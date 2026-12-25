@@ -1,15 +1,12 @@
 import { useState } from 'react';
-import type { Direction, VocabCard } from '../api/decks';
-import { pickRound } from '../utils/progress';
+import type { VocabCard } from '../api/decks';
 
 /**
- * One round of up to 20 cards. A card that was answered wrong comes back at the end, until it is
+ * One round over the cards that `start` picks. A card that was answered wrong comes back at the end, until it is
  * right once. `cards` may change meanwhile: a card that was deleted drops out.
  */
-export function useRound(cards: VocabCard[], direction: Direction) {
-    const [all] = useState(() =>
-        pickRound(cards, direction).map(({ id }) => id),
-    );
+export function useRound(cards: VocabCard[], start: () => VocabCard[]) {
+    const [all] = useState(() => start().map(({ id }) => id));
     const [{ queue, step, missed }, set] = useState({
         queue: all,
         step: 0,

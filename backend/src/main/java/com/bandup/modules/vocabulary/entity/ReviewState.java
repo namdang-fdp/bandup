@@ -16,6 +16,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -37,13 +38,15 @@ public class ReviewState extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private ReviewStatus state = ReviewStatus.NEW;
 
-    // shortcut: no schedule yet, every word is due at once; E1 replays review_log to set real
-    // dates.
     private Instant dueAt;
-
+    private BigDecimal stability;
+    private BigDecimal difficulty;
     private int reps;
     private int lapses;
     private Instant lastReviewedAt;
+
+    /** The version of the rules that set the schedule; 0 before the first answer. */
+    private int scheduleVersion;
 
     ReviewState(VocabItem item, ReviewDirection direction) {
         this.userId = item.getOwnerId();
@@ -52,11 +55,18 @@ public class ReviewState extends BaseEntity {
         this.dueAt = Instant.now();
     }
 
-    public void moveTo(ReviewStatus next, Instant answeredAt) {
-        if (state == ReviewStatus.REVIEW && next == ReviewStatus.RELEARNING) lapses++;
-        reps++;
-        state = next;
-        lastReviewedAt = answeredAt;
-        dueAt = answeredAt;
+    public Schedule schedule() {
+        return new Schedule(state, stability, difficulty, reps, lapses, lastReviewedAt, dueAt);
+    }
+
+    public void moveTo(Schedule next, int version) {
+        state = next.state();
+        stability = next.stability();
+        difficulty = next.difficulty();
+        reps = next.reps();
+        lapses = next.lapses();
+        lastReviewedAt = next.lastReviewedAt();
+        dueAt = next.dueAt();
+        scheduleVersion = version;
     }
 }

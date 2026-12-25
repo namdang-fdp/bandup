@@ -15,6 +15,9 @@ export type Study = {
     cards: VocabCard[];
     direction: Direction;
     queue: AnswerQueue;
+    /** What the page around the questions is called and where it leads out. */
+    title: string;
+    exit: { href: string; text: string };
     /** Starts over with other cards. */
     again: () => void;
 };
@@ -63,7 +66,7 @@ function Ready({
     withOptions,
     children,
     ...rest
-}: Omit<Study, 'cards'> & {
+}: Omit<Study, 'cards' | 'title' | 'exit'> & {
     withOptions: boolean;
     children: (study: Study) => ReactNode;
 }) {
@@ -86,5 +89,11 @@ function Ready({
                 </Button>
             </StatusScreen>
         );
-    return children({ deck: studied, cards, ...rest });
+    return children({
+        deck: studied,
+        cards,
+        title: deck.title,
+        exit: { href: `/decks/${deck.id}`, text: t('study.exit') },
+        ...rest,
+    });
 }

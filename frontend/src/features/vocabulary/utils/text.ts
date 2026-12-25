@@ -19,19 +19,44 @@ export const plain = (text: string) =>
         .replace(/\s+/g, ' ')
         .replace(/[\s.]+$/, '');
 
-/** `other`: the term of another card that means the same. */
+/** Without what is easily left out in front of a word. */
+const bare = (text: string) => plain(text).replace(/^(a|an|the|to) (?=.)/, '');
+
+/** Shorter words differ too little from each other. */
+const shortest = 5;
+
+/** One letter too many, missing or wrong, or two that changed places. */
+function isSlip(typed: string, term: string) {
+    const [a, b] = [[...typed], [...term]];
+    if (b.length < shortest) return false;
+    const shorter = Math.min(a.length, b.length);
+    let start = 0;
+    while (start < shorter && a[start] === b[start]) start++;
+    let end = 0;
+    while (end < shorter - start && a.at(-1 - end) === b.at(-1 - end)) end++;
+    const left = a.slice(start, a.length - end);
+    const right = b.slice(start, b.length - end);
+    return (
+        (left.length < 2 && right.length < 2) ||
+        (left.length === 2 && left.toReversed().join() === right.join())
+    );
+}
+
+/** `other`: another word that means the same. `near`: the word is known, its spelling not quite. */
 export function judge(
     typed: string,
     card: VocabCard,
-    cards: VocabCard[],
-): 'right' | 'other' | 'wrong' {
+    cards: Pick<VocabCard, 'term' | 'meaningVi'>[],
+): 'right' | 'near' | 'other' | 'wrong' {
     const answer = plain(typed);
     if (answer === plain(card.term)) return 'right';
-    return cards.some(
-        ({ term, meaningVi }) =>
-            plain(term) === answer &&
-            plain(meaningVi) === plain(card.meaningVi),
-    )
-        ? 'other'
-        : 'wrong';
+    const typedCards = cards.filter(({ term }) => plain(term) === answer);
+    if (typedCards.length)
+        return typedCards.some(
+            ({ meaningVi }) => plain(meaningVi) === plain(card.meaningVi),
+        )
+            ? 'other'
+            : 'wrong';
+    const [own, term] = [bare(typed), bare(card.term)];
+    return own === term || isSlip(own, term) ? 'near' : 'wrong';
 }

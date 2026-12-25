@@ -13,6 +13,7 @@ import { useDirection } from '../hooks/use-direction';
 import { useKeys } from '../hooks/use-keys';
 import { useRound } from '../hooks/use-round';
 import { answerOf, optionsFor, promptOf } from '../utils/choices';
+import { pickRound } from '../utils/progress';
 import { Example, wordSize } from './flip-card';
 import { RoundDone } from './round-done';
 import { StudyFrame } from './study-frame';
@@ -31,7 +32,7 @@ export function ChoiceRound({ id }: { id: string }) {
 
 function Choice({ study }: { study: Study }) {
     const { deck, cards, direction, queue } = study;
-    const round = useRound(cards, direction);
+    const round = useRound(cards, () => pickRound(cards, direction));
     const { card, step } = round;
     if (!card) return <RoundDone study={study} round={round} />;
     return (

@@ -1212,7 +1212,10 @@
             {
                 "title": "What we keep, and why",
                 "table": {
-                    "head": ["Data", "Why"],
+                    "head": [
+                        "Data",
+                        "Why"
+                    ],
                     "rows": [
                         [
                             "Name, email, password (kept only as a hash that cannot be read back)",
@@ -1266,9 +1269,15 @@
                     "Only the cookies the site needs to work. No advertising or tracking cookies."
                 ],
                 "table": {
-                    "head": ["Purpose", "Kept for"],
+                    "head": [
+                        "Purpose",
+                        "Kept for"
+                    ],
                     "rows": [
-                        ["Keeping you signed in", "30 days"],
+                        [
+                            "Keeping you signed in",
+                            "30 days"
+                        ],
                         [
                             "Recognising a browser you have used, so we can tell you about a sign-in from a new one",
                             "1 year"
@@ -1281,8 +1290,14 @@
                             "Blocking forged requests from other sites",
                             "Until you close the browser"
                         ],
-                        ["Remembering your language", "1 year"],
-                        ["Remembering whether the sidebar is open", "7 days"]
+                        [
+                            "Remembering your language",
+                            "1 year"
+                        ],
+                        [
+                            "Remembering whether the sidebar is open",
+                            "7 days"
+                        ]
                     ]
                 },
                 "after": [
@@ -1301,7 +1316,10 @@
             {
                 "title": "Who receives data",
                 "table": {
-                    "head": ["Who", "What"],
+                    "head": [
+                        "Who",
+                        "What"
+                    ],
                     "rows": [
                         [
                             "Cloudflare",
@@ -1345,7 +1363,9 @@
             {
                 "title": "Deleting your account and data",
                 "id": "delete-data",
-                "text": ["There is no delete-account button yet. To delete:"],
+                "text": [
+                    "There is no delete-account button yet. To delete:"
+                ],
                 "steps": [
                     "From the email you signed up with, write to {email} with the subject “Delete my BandUp data”.",
                     "We reply within 2 working days.",
@@ -1523,7 +1543,8 @@
             "check": "Check",
             "giveUp": "I forgot",
             "other": "That word means the same, but this card asks for another one. Try again.",
-            "answer": "Answer: <b>{term}</b>"
+            "answer": "Answer: <b>{term}</b>",
+            "near": "Almost. Mind the spelling"
         },
         "test": {
             "title": "Test: {title}",
@@ -1636,6 +1657,51 @@
             "failed": "Not turned off yet",
             "retry": "Try again",
             "open": "Open Study habit"
+        }
+    },
+    "wordReview": {
+        "title": "Words",
+        "count": "{count, plural, one {# word} other {# words}} today",
+        "fresh": "{count} new",
+        "waiting": "{count} more can wait until tomorrow",
+        "nothing": "Done for today",
+        "start": "Review now",
+        "EN_VI": "See the word, recall its meaning",
+        "VI_EN": "See the meaning, type the word",
+        "due": {
+            "today": "Today",
+            "none": "Not reviewed",
+            "in": "{days, plural, one {# day} other {# days}}",
+            "again": "Back in {days, plural, one {# day} other {# days}}.",
+            "after": "In {days, plural, one {# day} other {# days}}"
+        },
+        "list": {
+            "title": "All your words",
+            "search": "Search words or meanings",
+            "filter": "Filter words",
+            "ALL": "All",
+            "DUE": "Due",
+            "HARD": "Hard",
+            "deck": "Deck",
+            "noMatch": "No word matches.",
+            "clear": "Clear filters",
+            "emptyTitle": "No words to review yet",
+            "emptyText": "Add words to a deck. The ones you are about to forget come back here.",
+            "decks": "Open decks"
+        },
+        "round": {
+            "exit": "Leave the review",
+            "back": "Back to words",
+            "emptyTitle": "Done for today",
+            "emptyText": "No more words are due today in this direction."
+        },
+        "done": {
+            "title": "Review finished!",
+            "good": "Remembered",
+            "soon": "Back soon",
+            "missed": "{count, plural, one {# word} other {# words}} still shaky",
+            "next": "Review {count} more",
+            "other": "{direction}: {count, plural, one {# word} other {# words}}"
         }
     }
 }

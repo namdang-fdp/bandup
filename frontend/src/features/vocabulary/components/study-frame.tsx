@@ -11,14 +11,14 @@ import { QueueNotice } from './queue-notice';
 
 /** The page around a question: the way out, how far along, and whether answers are saved. */
 export function StudyFrame({
-    study: { deck, queue },
+    study: { queue, exit, ...study },
     progress,
-    title = deck.title,
+    title = study.title,
     description,
     action,
     children,
 }: {
-    study: Study;
+    study: Pick<Study, 'queue' | 'title' | 'exit'>;
     progress?: { done: number; total: number };
     title?: string;
     description?: string;
@@ -30,7 +30,7 @@ export function StudyFrame({
         <div className="flex min-h-dvh flex-col">
             <header className="bg-background/95 sticky top-0 z-10 flex items-center gap-3 px-3 py-3 md:gap-4 md:px-6">
                 <Button variant="outline" size="icon" asChild>
-                    <Link href={`/decks/${deck.id}`} aria-label={t('exit')}>
+                    <Link href={exit.href} aria-label={exit.text}>
                         <X />
                     </Link>
                 </Button>

@@ -23,11 +23,12 @@ import com.bandup.modules.vocabulary.enumType.ReviewRating;
 import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.mapper.DeckMapper;
-import com.bandup.modules.vocabulary.policy.ReviewPolicy;
+import com.bandup.modules.vocabulary.policy.SchedulePolicy;
 import com.bandup.modules.vocabulary.repository.DeckRepository;
 import com.bandup.modules.vocabulary.repository.ReviewLogRepository;
 import com.bandup.modules.vocabulary.repository.VocabItemRepository;
 import com.bandup.modules.vocabulary.service.DeckService;
+import com.bandup.modules.vocabulary.service.ReviewService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,7 @@ public class DeckServiceImpl implements DeckService {
     DeckRepository decks;
     VocabItemRepository items;
     ReviewLogRepository logs;
+    ReviewService schedules;
     DeckMapper mapper;
     RateLimiter limiter;
     ApplicationEventPublisher events;
@@ -151,6 +153,8 @@ public class DeckServiceImpl implements DeckService {
     @Override
     @Transactional
     public List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request) {
+        // Before the lock on this deck, as it takes locks of its own.
+        schedules.rebuild(actorId);
         locked(actorId, deckId);
         limiter.check(WRITE_LIMIT, actorId);
         if (!request.reviews().stream().allMatch(DeckServiceImpl::makesSense))
@@ -187,7 +191,9 @@ public class DeckServiceImpl implements DeckService {
             var state = item.state(review.direction());
             if (!counted.add(new Answer(state.getId(), review.answerId()))) continue;
             var answeredAt = answeredAt(review, item, now);
-            state.moveTo(ReviewPolicy.next(state.getState(), review.rating()), answeredAt);
+            var before = state.schedule();
+            var after = SchedulePolicy.next(before, review.activity(), review.rating(), answeredAt);
+            state.moveTo(after, SchedulePolicy.VERSION);
             var log = new ReviewLog();
             log.setReviewState(state);
             log.setAnswerId(review.answerId());
@@ -197,6 +203,11 @@ public class DeckServiceImpl implements DeckService {
             log.setConfusedItemId(review.confusedItemId());
             log.setDurationMs(review.durationMs());
             log.setReviewedAt(answeredAt);
+            log.setScheduleVersion(SchedulePolicy.VERSION);
+            log.setPredictedRecall(SchedulePolicy.recallAt(before, answeredAt));
+            log.setStability(after.stability());
+            log.setDifficulty(after.difficulty());
+            log.setDueAt(after.dueAt());
             logs.save(log);
             added.add(
                     new WordsReviewedEvent.Answer(
