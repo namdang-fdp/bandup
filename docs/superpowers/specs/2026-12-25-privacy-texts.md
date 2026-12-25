@@ -4,6 +4,8 @@ Lane BAND-78 đổi trang một lần, trước khi phát hành đợt cá nhân
 
 - **BAND-26:** trong [spec tiến độ](2026-12-25-band-26-progress-design.md).
 - **BAND-27:** trong [spec thói quen](2026-12-25-band-27-habit-design.md), mục Chữ cho `/privacy`.
+- **BAND-93, 94, 95:** mục Chữ cho `/privacy` trong spec [XP](2026-12-25-band-93-xp-badges-design.md), [bạn bè](2026-12-25-band-94-friends-design.md) và [điểm xuất phát](2026-12-25-band-95-placement-design.md).
+- **BAND-82:** trong [spec từ còn thiếu](2026-12-25-band-82-missing-words-design.md). Chỉ thêm khi bật AI cho người học (BAND-84).
 
 ## BAND-65
 

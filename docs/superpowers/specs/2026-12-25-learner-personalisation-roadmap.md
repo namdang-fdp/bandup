@@ -95,6 +95,7 @@ Bộ nghe sự kiện phải chịu được việc nhận trùng: cùng một i
 | Giải đấu tuần | 96 | Nhóm tối đa 30 người, lên hoặc xuống hạng mỗi tuần. Bảng riêng với bạn bè | worktree con, `engagement` |
 | Trang chủ đầy đủ | 78 | Việc hôm nay, chuỗi ngày, tiến độ, từ đến hạn | lane này |
 
+- Giao việc chi tiết: [kế hoạch đợt 3](../plans/2026-12-25-learner-personalisation-wave-3.md).
 - Giai đoạn đầu có rất ít người dùng. Dưới 5 người đang bật thì **không mở giải đấu**, chỉ hiện bảng bạn bè. Không dùng người giả.
 - `engagement` không được gọi `community`, vì hai module cùng tầng. Nó nghe sự kiện kết bạn và giữ một bản sao danh sách bạn.
 
