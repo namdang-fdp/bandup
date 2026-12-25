@@ -7,3 +7,11 @@ export const skillColors: Record<Skill, string> = {
     WRITING: 'text-skill-writing',
     SPEAKING: 'text-skill-speaking',
 };
+
+/** The same colours for charts, which take a value and not a class. */
+export const skillStrokes: Record<Skill, string> = {
+    LISTENING: 'var(--skill-listening)',
+    READING: 'var(--skill-reading)',
+    WRITING: 'var(--skill-writing)',
+    SPEAKING: 'var(--skill-speaking)',
+};

@@ -2219,6 +2219,13 @@
             "estimate": "/{max} ước tính · {date}",
             "goalLine": "mục tiêu {score}",
             "date": "Ngày",
+            "tip": {
+                "up": "Tăng {by} so với bài trước",
+                "down": "Giảm {by} so với bài trước",
+                "same": "Bằng bài trước",
+                "reached": "Đã đạt mục tiêu",
+                "short": "Còn thiếu {by} để đạt mục tiêu"
+            },
             "score": "Điểm ước tính",
             "sureShare": "Câu chắc",
             "unknown": "không rõ",

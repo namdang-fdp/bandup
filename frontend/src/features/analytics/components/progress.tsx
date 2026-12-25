@@ -17,14 +17,14 @@ import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import type { ExamCode, Skill } from '@/lib/exam/exam-structure';
 import type {
+    Point,
     Progress as Data,
     SkillProgress,
     StartingPoint,
 } from '../api/analytics';
 import { useGoalProgress } from '../hooks/use-analytics';
-import { skillColors } from '../utils/colors';
 import { percent } from '../utils/confidence';
-import { ScoreLine } from './score-line';
+import { ScoreChart } from './score-chart';
 
 /** Speaking cannot be practised yet. */
 const skills: Skill[] = ['LISTENING', 'READING', 'WRITING'];
@@ -251,13 +251,17 @@ function SkillCard({
                     <h2 className="text-2xl">{name}</h2>
                 </div>
                 {points.length ? (
-                    <ScoreLine
-                        points={points}
-                        max={exam === 'VSTEP' ? 10 : 9}
-                        goal={readiness?.score}
-                        color={skillColors[skill]}
-                        label={t('table', { skill: name })}
-                    />
+                    <>
+                        <LastScore
+                            point={points.at(-1)!}
+                            max={exam === 'VSTEP' ? 10 : 9}
+                        />
+                        <ScoreChart
+                            exam={exam}
+                            skills={[{ skill, points }]}
+                            goal={readiness?.score}
+                        />
+                    </>
                 ) : start && !progress.points.length ? (
                     <Start start={start} exam={exam} />
                 ) : (
@@ -342,4 +346,19 @@ function WeakPart({ weak }: { weak: NonNullable<SkillProgress['weak']> }) {
     return moreQuestions
         ? t('moreQuestions', { part, count: moreQuestions })
         : t('moreAttempts', { part, count: moreAttempts });
+}
+
+function LastScore({ point, max }: { point: Point; max: number }) {
+    const t = useTranslations('analytics.progress');
+    const { date } = useExamText();
+    return (
+        <p className="flex flex-wrap items-baseline gap-x-2 font-semibold">
+            <span className="font-heading text-4xl leading-none font-extrabold tabular-nums">
+                {point.score.toFixed(1)}
+            </span>
+            <span className="text-muted-foreground text-sm">
+                {t('estimate', { max, date: date(point.submittedAt) })}
+            </span>
+        </p>
+    );
 }

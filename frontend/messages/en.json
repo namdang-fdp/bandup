@@ -2243,6 +2243,13 @@
             "estimate": "/{max} estimate · {date}",
             "goalLine": "goal {score}",
             "date": "Date",
+            "tip": {
+                "up": "Up {by} from the test before",
+                "down": "Down {by} from the test before",
+                "same": "Same as the test before",
+                "reached": "Goal reached",
+                "short": "{by} below your goal"
+            },
             "score": "Estimated score",
             "sureShare": "Sure answers",
             "unknown": "unknown",
