@@ -12,6 +12,7 @@ import type { NewAnswer } from '../hooks/use-answer-queue';
 import { useAnswerTime } from '../hooks/use-answer-time';
 import { useKeys } from '../hooks/use-keys';
 import { useRound } from '../hooks/use-round';
+import { pickRound } from '../utils/progress';
 import { judge, plain } from '../utils/text';
 import { maxLength } from '../schemas/deck';
 import { Example, wordSize } from './flip-card';
@@ -19,6 +20,9 @@ import { RoundDone } from './round-done';
 import { StudyFrame } from './study-frame';
 import { StudyPage, type Study } from './study-page';
 import { Verdict } from './verdict';
+
+/** A slip is remembered like a word that was barely known. */
+const ratings = { right: 'GOOD', near: 'HARD', wrong: 'AGAIN' } as const;
 
 /** Typing the English word for a meaning. */
 export function TypeRound({ id }: { id: string }) {
@@ -31,12 +35,12 @@ export function TypeRound({ id }: { id: string }) {
 
 function Typing({ study }: { study: Study }) {
     const { deck, cards, direction, queue } = study;
-    const round = useRound(cards, direction);
+    const round = useRound(cards, () => pickRound(cards, direction));
     const { card, step } = round;
     if (!card) return <RoundDone study={study} round={round} />;
     return (
         <StudyFrame study={study} progress={round}>
-            <Question
+            <TypeQuestion
                 key={`${step}.${card.id}`}
                 card={card}
                 cards={deck.items}
@@ -47,33 +51,40 @@ function Typing({ study }: { study: Study }) {
     );
 }
 
-function Question({
+export function TypeQuestion({
     card,
     cards,
+    days,
     onAnswer,
     onNext,
 }: {
     card: VocabCard;
-    cards: VocabCard[];
+    /** What else could be typed: other words, some with the same meaning. */
+    cards: Pick<VocabCard, 'term' | 'meaningVi'>[];
+    /** When the word comes back after a slip and after a right answer, if that is known. */
+    days?: { HARD: number; GOOD: number };
     onAnswer: (answer: NewAnswer) => void;
     onNext: (right: boolean) => void;
 }) {
     const t = useTranslations('vocabulary');
+    const due = useTranslations('wordReview.due');
     const [typed, type] = useState('');
-    const [right, setRight] = useState<boolean>();
+    const [rating, rate] = useState<'AGAIN' | 'HARD' | 'GOOD'>();
     /** Another word with the same meaning was typed: not a mistake, so nothing is recorded. */
     const [other, setOther] = useState(false);
     const time = useAnswerTime();
-    const answered = right !== undefined;
+    const answered = rating !== undefined;
+    const right = answered ? rating !== 'AGAIN' : undefined;
+    const near = rating === 'HARD';
 
-    function answer(correct: boolean, typedAnswer?: string) {
+    function answer(rating: 'AGAIN' | 'HARD' | 'GOOD', typedAnswer?: string) {
         setOther(false);
-        setRight(correct);
+        rate(rating);
         onAnswer({
             itemId: card.id,
             direction: 'VI_EN',
             activity: 'TYPING',
-            rating: correct ? 'GOOD' : 'AGAIN',
+            rating,
             typedAnswer,
             durationMs: time(),
         });
@@ -82,10 +93,10 @@ function Question({
         if (answered || !plain(typed)) return;
         const verdict = judge(typed, card, cards);
         if (verdict === 'other') setOther(true);
-        else answer(verdict === 'right', typed);
+        else answer(ratings[verdict], typed);
     }
     useKeys((key) => {
-        if (key !== 'Enter' || !answered) return false;
+        if (key !== 'Enter' || right === undefined) return false;
         onNext(right);
         return true;
     });
@@ -128,6 +139,7 @@ function Question({
                         className={cn(
                             'h-14 text-lg',
                             right && 'border-success bg-success-soft',
+                            near && 'border-warning bg-warning-soft',
                         )}
                         onChange={({ target }) => {
                             type(target.value);
@@ -141,9 +153,9 @@ function Question({
                 >
                     {other && t('type.other')}
                 </p>
-                <Verdict right={right}>
+                <Verdict right={right} near={near}>
                     <p>
-                        {right && `${t('study.right')}. `}
+                        {right && `${t(near ? 'type.near' : 'study.right')}. `}
                         {t.rich('type.answer', {
                             b: (text) => <b lang="en">{text}</b>,
                             term: card.term,
@@ -151,12 +163,18 @@ function Question({
                         {card.ipa && ` ${card.ipa}`}
                     </p>
                     <Example card={card} />
-                    {!right && (
-                        <p className="text-sm">{t('study.comesBack')}</p>
+                    {(!right || days) && (
+                        <p className="text-sm">
+                            {right
+                                ? due('again', {
+                                      days: days![near ? 'HARD' : 'GOOD'],
+                                  })
+                                : t('study.comesBack')}
+                        </p>
                     )}
                 </Verdict>
             </Card>
-            {answered ? (
+            {right !== undefined ? (
                 <Button
                     // Another button than the ones before, so it takes the focus.
                     key="next"
@@ -176,7 +194,7 @@ function Question({
                         variant="ghost"
                         size="lg"
                         className="max-sm:flex-1"
-                        onClick={() => answer(false)}
+                        onClick={() => answer('AGAIN')}
                     >
                         {t('type.giveUp')}
                     </Button>

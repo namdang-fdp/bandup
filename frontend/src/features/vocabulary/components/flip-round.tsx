@@ -3,11 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import type { VocabCard } from '../api/decks';
+import { cn } from '@/lib/utils';
+import type { Direction, VocabCard } from '../api/decks';
 import { useAnswerTime } from '../hooks/use-answer-time';
 import { useDirection } from '../hooks/use-direction';
 import { useKeys } from '../hooks/use-keys';
 import { useRound } from '../hooks/use-round';
+import { pickRound } from '../utils/progress';
 import { FlipCard } from './flip-card';
 import { RoundDone } from './round-done';
 import { StudyFrame } from './study-frame';
@@ -42,15 +44,15 @@ type Rating = (typeof grades)[number]['rating'];
 
 function Flip({ study }: { study: Study }) {
     const { deck, cards, direction, queue } = study;
-    const round = useRound(cards, direction);
+    const round = useRound(cards, () => pickRound(cards, direction));
     const { card, step } = round;
     if (!card) return <RoundDone study={study} round={round} />;
     return (
         <StudyFrame study={study} progress={round}>
-            <Question
+            <FlipQuestion
                 key={`${step}.${card.id}`}
                 card={card}
-                study={study}
+                direction={direction}
                 focused={step > 0}
                 onGrade={(rating, durationMs) => {
                     queue.add(deck.id, [
@@ -69,18 +71,22 @@ function Flip({ study }: { study: Study }) {
     );
 }
 
-function Question({
+export function FlipQuestion({
     card,
-    study: { direction },
+    direction,
     focused,
+    days,
     onGrade,
 }: {
     card: VocabCard;
-    study: Study;
+    direction: Direction;
     focused: boolean;
+    /** When the word comes back after each grade, if that is known. */
+    days?: Record<Rating, number>;
     onGrade: (rating: Rating, durationMs?: number) => void;
 }) {
     const t = useTranslations('vocabulary.flip');
+    const due = useTranslations('wordReview.due');
     const [flipped, flip] = useState(false);
     // Turning it back must not take the grades away.
     const [seen, see] = useState(false);
@@ -121,10 +127,21 @@ function Question({
                                 key={rating}
                                 size="lg"
                                 variant="ghost"
-                                className={`px-2 ${className}`}
+                                className={cn(
+                                    'px-2',
+                                    days && 'h-auto flex-col gap-0 py-2',
+                                    className,
+                                )}
                                 onClick={() => onGrade(rating, time())}
                             >
                                 {t(rating)}
+                                {days && (
+                                    <span className="text-xs font-semibold">
+                                        {days[rating]
+                                            ? due('in', { days: days[rating] })
+                                            : due('today')}
+                                    </span>
+                                )}
                             </Button>
                         ))}
                     </div>

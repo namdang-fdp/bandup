@@ -1521,7 +1521,8 @@
             "check": "Kiểm tra",
             "giveUp": "Không nhớ",
             "other": "Từ này cũng đúng nghĩa, nhưng thẻ đang hỏi từ khác. Thử lại nhé.",
-            "answer": "Đáp án: <b>{term}</b>"
+            "answer": "Đáp án: <b>{term}</b>",
+            "near": "Gần đúng, chú ý chính tả nhé"
         },
         "test": {
             "title": "Kiểm tra: {title}",
@@ -1573,6 +1574,51 @@
             "known": "từ đã thuộc",
             "decks": "bộ thẻ",
             "first": "Tạo bộ thẻ đầu tiên"
+        }
+    },
+    "wordReview": {
+        "title": "Từ vựng",
+        "count": "{count} từ hôm nay",
+        "fresh": "có {count} từ mới",
+        "waiting": "{count} từ nữa để hôm sau",
+        "nothing": "Xong hôm nay",
+        "start": "Ôn ngay",
+        "EN_VI": "Nhìn từ, nhớ nghĩa",
+        "VI_EN": "Nhìn nghĩa, gõ từ",
+        "due": {
+            "today": "Hôm nay",
+            "none": "Chưa ôn",
+            "in": "{days} ngày",
+            "again": "Ôn lại sau {days} ngày.",
+            "after": "Sau {days} ngày"
+        },
+        "list": {
+            "title": "Mọi từ của bạn",
+            "search": "Tìm từ hoặc nghĩa",
+            "filter": "Lọc từ",
+            "ALL": "Tất cả",
+            "DUE": "Đến hạn",
+            "HARD": "Từ khó",
+            "deck": "Bộ thẻ",
+            "noMatch": "Không có từ nào khớp.",
+            "clear": "Bỏ lọc",
+            "emptyTitle": "Chưa có từ nào để ôn",
+            "emptyText": "Thêm từ vào một bộ thẻ. Từ sắp quên sẽ tự quay lại ở đây.",
+            "decks": "Mở bộ thẻ"
+        },
+        "round": {
+            "exit": "Thoát buổi ôn",
+            "back": "Về từ vựng",
+            "emptyTitle": "Hôm nay xong rồi",
+            "emptyText": "Chiều này không còn từ nào đến hạn hôm nay."
+        },
+        "done": {
+            "title": "Xong buổi ôn rồi!",
+            "good": "Nhớ tốt",
+            "soon": "Ôn lại sớm",
+            "missed": "{count} từ còn vấp",
+            "next": "Ôn tiếp {count} từ",
+            "other": "{direction}: {count} từ"
         }
     }
 }

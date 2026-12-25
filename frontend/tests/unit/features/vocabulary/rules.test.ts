@@ -21,8 +21,15 @@ it.each([
     ['Commute', 'right'],
     ['  commute. ', 'right'],
     ['com\u200Bmute', 'right'],
-    ['comute', 'wrong'],
-    ['a commute', 'wrong'],
+    ['comute', 'near'],
+    ['a commute', 'near'],
+    ['commuet', 'near'],
+    ['commutes', 'near'],
+    ['comutte', 'wrong'],
+    ['computer', 'wrong'],
+    ['comut', 'wrong'],
+    ['landfill', 'wrong'],
+    ['a', 'wrong'],
 ])('judges %j as %s', (typed, verdict) => {
     expect(judge(typed, words()[0], words())).toBe(verdict);
 });
@@ -32,6 +39,20 @@ it('ignores how quotes, spaces and accents are written', () => {
     expect(judge('Don’t look "back"', cards[0], cards)).toBe('right');
     expect(judge('cafe\u0301', card('café', 'quán'), [])).toBe('right');
     expect(judge('cafe', card('café', 'quán'), [])).toBe('wrong');
+});
+
+it('does not take another word for a slip', () => {
+    const [adapt, adopt] = [
+        card('adapt', 'thích nghi'),
+        card('adopt', 'nhận nuôi'),
+    ];
+    expect(judge('adopt', adapt, [adapt, adopt])).toBe('wrong');
+    // Too short to tell a slip from another word.
+    expect(judge('bat', card('cat', 'mèo'), [])).toBe('wrong');
+    expect(judge('cloth bag', card('a cloth bag', 'túi vải'), [])).toBe('near');
+    expect(judge('a clot bag', card('a cloth bag', 'túi vải'), [])).toBe(
+        'near',
+    );
 });
 
 it('tells a word that means the same from a mistake', () => {
