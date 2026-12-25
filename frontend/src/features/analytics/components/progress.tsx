@@ -239,7 +239,7 @@ function StartText({
 }) {
     const t = useTranslations('placement.start');
     const { date } = useExamText();
-    const from = t(source, { date: date(takenOn) });
+    const from = t(source, { date: date(`${takenOn}T00:00`) });
     return short ? from : `${exam} ${score.toFixed(1)}, ${from}`;
 }
 

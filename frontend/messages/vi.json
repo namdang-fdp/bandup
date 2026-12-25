@@ -1865,7 +1865,8 @@
                 "date": "Chọn ngày thi trong 2 năm gần đây.",
                 "score": "Từ {min} đến {max}, bước 0,5.",
                 "empty": "Điền điểm của ít nhất một kỹ năng."
-            }
+            },
+            "chooseDate": "Chọn ngày"
         },
         "papers": {
             "title": "Đề của bài kiểm tra nhanh",

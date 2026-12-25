@@ -1865,7 +1865,8 @@
                 "date": "Choose an exam date in the last 2 years.",
                 "score": "From {min} to {max}, in steps of 0.5.",
                 "empty": "Fill in the score of at least one skill."
-            }
+            },
+            "chooseDate": "Choose a date"
         },
         "papers": {
             "title": "Tests used for the quick test",

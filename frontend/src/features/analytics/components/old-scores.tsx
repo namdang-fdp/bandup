@@ -1,11 +1,16 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslations } from 'next-intl';
+import { CalendarDays } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { enUS, vi } from 'react-day-picker/locale';
 import { useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { FormError } from '@/components/form-error';
 import { Segments } from '@/components/segments';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
 import {
     Form,
@@ -18,12 +23,20 @@ import {
 import { gooeyToast } from '@/components/ui/goey-toaster';
 import { Input } from '@/components/ui/input';
 import { MorphButton } from '@/components/ui/morph-button';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
 import { useAccount } from '@/lib/auth/use-account';
 import type { ExamCode } from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
+import { cn } from '@/lib/utils';
 import { useReportScores } from '../hooks/use-analytics';
 import {
+    dayOf,
     examDays,
+    isoDay,
     scales,
     scoredSkills,
     scoresSchema,
@@ -84,7 +97,10 @@ export function OldScores() {
                 >
                     <div className="flex flex-wrap items-start gap-x-6 gap-y-5">
                         <div className="grid gap-2">
-                            <p aria-hidden className="text-sm font-bold">
+                            <p
+                                aria-hidden
+                                className="text-[0.9375rem] leading-tight font-extrabold"
+                            >
                                 {t('exam')}
                             </p>
                             <Segments<ExamCode>
@@ -101,13 +117,7 @@ export function OldScores() {
                                 }))}
                             />
                         </div>
-                        <Field
-                            name="takenOn"
-                            label={t('date')}
-                            exam={exam}
-                            type="date"
-                            {...examDays()}
-                        />
+                        <ExamDate label={t('date')} />
                     </div>
                     <div className="grid gap-2">
                         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -141,6 +151,80 @@ export function OldScores() {
                 </form>
             </Form>
         </Card>
+    );
+}
+
+/** Written out, as browsers show 01/06 in the order of their own language. */
+function ExamDate({ label }: { label: string }) {
+    const t = useTranslations('placement.scores');
+    const locale = useLocale();
+    const [open, setOpen] = useState(false);
+    const days = examDays();
+    const [first, last] = [dayOf(days.min), dayOf(days.max)];
+    return (
+        <FormField<ScoresForm>
+            name="takenOn"
+            render={({ field }) => {
+                const chosen = field.value
+                    ? dayOf(field.value as string)
+                    : undefined;
+                return (
+                    <FormItem className="content-start">
+                        <FormLabel>{label}</FormLabel>
+                        <Popover open={open} onOpenChange={setOpen}>
+                            <PopoverTrigger asChild>
+                                <FormControl>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className={cn(
+                                            'aria-invalid:border-destructive h-12 min-w-56 justify-start rounded-2xl px-4 text-base font-semibold',
+                                            !chosen && 'text-muted-foreground',
+                                        )}
+                                    >
+                                        <CalendarDays className="text-muted-foreground size-5" />
+                                        {chosen
+                                            ? chosen.toLocaleDateString(
+                                                  locale,
+                                                  { dateStyle: 'long' },
+                                              )
+                                            : t('chooseDate')}
+                                    </Button>
+                                </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent
+                                align="start"
+                                className="w-auto p-1"
+                            >
+                                <Calendar
+                                    mode="single"
+                                    locale={locale === 'vi' ? vi : enUS}
+                                    captionLayout="dropdown"
+                                    formatters={{
+                                        formatMonthDropdown: (month) =>
+                                            month.toLocaleString(locale, {
+                                                month: 'long',
+                                            }),
+                                    }}
+                                    startMonth={first}
+                                    endMonth={last}
+                                    disabled={{ before: first, after: last }}
+                                    defaultMonth={chosen ?? last}
+                                    selected={chosen}
+                                    onSelect={(date) => {
+                                        field.onChange(
+                                            date ? isoDay(date) : '',
+                                        );
+                                        setOpen(false);
+                                    }}
+                                />
+                            </PopoverContent>
+                        </Popover>
+                        <FieldError exam="VSTEP" />
+                    </FormItem>
+                );
+            }}
+        />
     );
 }
 

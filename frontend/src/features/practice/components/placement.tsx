@@ -90,7 +90,7 @@ function Part({
         <li className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 last:pb-0">
             <IconTile {...skillLooks[skill]} />
             <div className="min-w-0 flex-1 basis-40">
-                <h3 className="text-lg">{name}</h3>
+                <h3 className="text-lg font-bold">{name}</h3>
                 <p className="text-muted-foreground text-sm font-semibold text-pretty">
                     {status === 'SEEN'
                         ? t('seen')

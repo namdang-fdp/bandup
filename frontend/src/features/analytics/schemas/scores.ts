@@ -13,8 +13,11 @@ export const scoredSkills = [
 ] as const satisfies Skill[];
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const isoDay = (date: Date) =>
+export const isoDay = (date: Date) =>
     `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+/** Midnight of the learner. Without the time it would be midnight in London. */
+export const dayOf = (iso: string) => new Date(`${iso}T00:00`);
 
 /** The exam days that count, by the calendar of the learner. */
 export function examDays(now = new Date()) {
