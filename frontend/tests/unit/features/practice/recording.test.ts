@@ -76,6 +76,8 @@ it('finds a voice in a quiet and in a noisy room', () => {
         from: 20,
         to: 30,
     });
+    // The microphone began with nothing at all.
+    expect(isOver([0, ...fan, ...steps(0.3, 1), ...fan, ...fan])).toBe(true);
 });
 
 it('stops when the learner has finished, not in a short pause', () => {

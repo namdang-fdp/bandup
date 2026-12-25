@@ -18,12 +18,15 @@ export function levelsOf(samples: Float32Array, rate: number) {
 
 /** Quieter than this is nobody speaking, however quiet the room is. */
 const quiet = 0.01;
-/** A voice is at least this many times louder than the quietest moment. */
+/** A voice is at least this many times louder than the room. */
 const aboveRoom = 3;
 
 /** The steps from the first to after the last with a voice. Null while there is none. */
 export function voiceIn(levels: number[]) {
-    const room = Math.min(...levels);
+    // Not the very quietest: a microphone often begins with a moment of nothing at all.
+    const room = levels.toSorted((a, b) => a - b)[
+        Math.floor(levels.length / 10)
+    ];
     const isVoice = (level: number) =>
         level > Math.max(quiet, room * aboveRoom);
     const from = levels.findIndex(isVoice);

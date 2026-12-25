@@ -159,6 +159,8 @@ function Sentences({
         if (timed) player.play(next);
     }
     function change(next: Mode) {
+        // Going on from there would drop the result that is on its way.
+        if (save.isPending) return;
         cancel();
         // The focus stays on the switch.
         setFocus(false);

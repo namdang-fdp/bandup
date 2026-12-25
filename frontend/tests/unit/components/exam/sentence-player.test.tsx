@@ -169,3 +169,39 @@ it('covers the words in the picture and gives no controls that would show them',
     await render(<Page />);
     expect(text()).not.toContain(t.covered);
 });
+
+it('plays any part of a recording, at a speed of its own', async () => {
+    function Whole({ startRate }: { startRate?: number }) {
+        const player = useSentencePlayer({
+            url: '/1.mp4',
+            sentences: [marks(null, null)],
+            index: 0,
+            renew,
+            startRate,
+        });
+        return (
+            <>
+                <MediaScreen {...player.media} kind="VIDEO" />
+                <button onClick={() => player.play({ start: 1, end: 2 })}>
+                    part
+                </button>
+                <SentenceControls player={player} />
+            </>
+        );
+    }
+    await render(<Whole />);
+    await click('0,75×');
+    await render(null);
+    // The speed chosen for another recording does not count here.
+    await render(<Whole startRate={1} />);
+    await fire('loadedmetadata');
+    expect(media().playbackRate).toBe(1);
+    await click('part');
+    expect(media().currentTime).toBe(1);
+    await reach(1.9);
+    expect(media().paused).toBe(false);
+    await reach(2);
+    expect(media().paused).toBe(true);
+    // Put back for whoever comes next.
+    await click('1×');
+});

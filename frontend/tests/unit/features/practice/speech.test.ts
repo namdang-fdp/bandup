@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import type { SpokenSentence } from '@/features/practice/api/listening';
 import {
@@ -11,7 +12,10 @@ type Word = SpokenSentence['words'][number];
 /** What ai-service really answers, from the file its own tests read. */
 const { result } = JSON.parse(
     readFileSync(
-        '../ai-service/tests/contract/speech-assessments.json',
+        resolve(
+            import.meta.dirname,
+            '../../../../../ai-service/tests/contract/speech-assessments.json',
+        ),
         'utf8',
     ),
 ) as { result: SpokenSentence };
