@@ -1,8 +1,14 @@
+import { forgetActivity } from './activity';
+
 export type Answer = {
     choices: string[];
     text: string;
     markedForReview: boolean;
 };
+
+/** The server refuses these two, and a cut emoji leaves half a character. */
+export const cleanText = (text: string) =>
+    text.replaceAll('\0', '').toWellFormed();
 
 /** Null for anything this app did not write. */
 export function parseAnswer(raw: string): Answer | null {
@@ -71,8 +77,15 @@ export function pendingAnswers(userId: string, attemptId: string) {
         write(questionId: string, answer: Answer) {
             const raw = JSON.stringify(answer);
             drop(questionId);
+            const store = () => localStorage.setItem(prefix + questionId, raw);
             try {
-                localStorage.setItem(prefix + questionId, raw);
+                try {
+                    store();
+                } catch {
+                    // Full. What the learner did can go, the answer cannot.
+                    forgetActivity();
+                    store();
+                }
             } catch {
                 memory.set(questionId, raw);
             }
