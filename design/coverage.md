@@ -76,6 +76,19 @@ BAND-77 · 2026-12-24 · Chỗ lệch với design và lý do nằm trong mục 
 | Danh sách nghe chép | [1440 px](evidence/band-77/list.png), [360 px](evidence/band-77/list-phone.png) |
 | Chép từng câu | [1440 px](evidence/band-77/dictation.png), [360 px, mất mạng](evidence/band-77/offline-phone.png) |
 
+## Màn hình BAND-90
+
+BAND-90 · 2026-12-25 · Nói theo, cùng trang với nghe chép, theo [spec BAND-85](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md). Khác hình mẫu: âm cần sửa nằm trên hai dải sóng, hàng nút dính ở đáy màn hình, điểm không có dấu % vì chỉ là ước tính.
+
+| Màn hình | Ảnh chụp Chrome qua proxy, AI giả |
+|---|---|
+| Đang thu | [recording.png](evidence/band-90/recording.png), [360 px, tiếng Anh](evidence/band-90/phone-360-recording-en.png) |
+| Kết quả | [result.png](evidence/band-90/result.png), [360 px, tiếng Anh](evidence/band-90/phone-360-result-en.png) |
+| Máy chấm bận | [360 px, tiếng Anh](evidence/band-90/phone-360-busy-en.png) |
+| Chặn micro | [denied.png](evidence/band-90/denied.png) |
+| Chấm nói đang tắt | [scoring-off.png](evidence/band-90/scoring-off.png) |
+| Đoạn không có mốc câu | [untimed.png](evidence/band-90/untimed.png) |
+
 ## Màn hình BAND-91
 
 BAND-91 · 2026-12-25 · Kho bài theo hình "Kho bài" của [spec BAND-85](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md). Chưa có dải "Làm tiếp" vì API chưa cho biết bài làm gần nhất. Màn quản lý không có trong design.

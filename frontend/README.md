@@ -224,7 +224,6 @@ sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowi
 
 - The library hears of a lesson or a test within five minutes of publishing, when Spring compares
   practice with content.
-
 - `components/exam/use-sentence-player.ts` plays one sentence of a video or audio file and stops at its
   end. `MediaScreen` draws the recording, `SentenceControls` the buttons. It knows nothing of dictation:
   the page says which sentence is open and whether to cover the words printed in the picture. The
@@ -239,6 +238,12 @@ sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowi
 - `useClip` asks for a clip once per visit. Every call gives new links, and a new link stops what is
   playing. Sentences saved since then stay in the page and win over a clip asked for again.
 - What is typed is not kept in the browser: it survives a lost connection, not a reload.
+- `?mode=shadowing` repeats sentences aloud instead (`components/shadowing.tsx`). `use-recorder.ts`
+  records with `public/recorder-worklet.js` and stops when it gets quiet; `utils/recording.ts` makes the
+  WAV that `RecordingPolicy.java` accepts. Recordings stay in the page. One is sent only to be scored,
+  never while scoring is off, used up, or when no voice was picked up.
+- `utils/speech.ts` turns what Azure reports into one mark for each word, writes its sounds like the
+  dictionary, and picks the advice for the one sound to work on.
 
 ## Studying words
 
