@@ -58,7 +58,8 @@ public interface QuestionFlagRepository extends JpaRepository<QuestionFlag, UUID
 
     /**
      * What may break the law comes first, then the oldest. The note is left out on tests of {@code
-     * hiddenFrom}: authors do not read it.
+     * hiddenFrom}: authors do not read it. Only reports of learners: the table also has room for
+     * computed ones, with reasons this enum does not know.
      */
     @Query(
             value =
@@ -76,11 +77,15 @@ public interface QuestionFlagRepository extends JpaRepository<QuestionFlag, UUID
                     LEFT JOIN Question q ON q.id = f.questionId
                     LEFT JOIN q.group g
                     LEFT JOIN g.section s
-                    WHERE f.status = OPEN
+                    WHERE f.status = OPEN AND f.reporterId IS NOT NULL
                     ORDER BY CASE WHEN f.reason IN (COPYRIGHT, INAPPROPRIATE) THEN 0 ELSE 1 END,
                              f.createdAt, f.id
                     """,
-            countQuery = "SELECT COUNT(f) FROM QuestionFlag f WHERE f.status = OPEN")
+            countQuery =
+                    """
+                    SELECT COUNT(f) FROM QuestionFlag f
+                    WHERE f.status = OPEN AND f.reporterId IS NOT NULL
+                    """)
     Page<FlagResponse> findOpen(UUID hiddenFrom, Pageable page);
 
     /** Says neither who reported nor how many did. In the order of the paper. */
@@ -91,7 +96,7 @@ public interface QuestionFlagRepository extends JpaRepository<QuestionFlag, UUID
             LEFT JOIN Question q ON q.id = f.questionId
             LEFT JOIN q.group g
             LEFT JOIN g.section s
-            WHERE f.testId = :testId AND f.status = OPEN
+            WHERE f.testId = :testId AND f.status = OPEN AND f.reporterId IS NOT NULL
             GROUP BY f.questionId, s.partCode, q.number, f.reason, s.orderIndex
             ORDER BY s.orderIndex NULLS FIRST, q.number, f.reason
             """)

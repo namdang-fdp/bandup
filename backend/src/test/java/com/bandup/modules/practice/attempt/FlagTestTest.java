@@ -6,6 +6,7 @@ import com.bandup.ApiClient.Reply;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.practice.PracticeApiTestBase;
+import com.bandup.modules.practice.attempt.enumType.FlagReason;
 
 import org.junit.jupiter.api.Test;
 
@@ -266,5 +267,34 @@ class FlagTestTest extends PracticeApiTestBase {
         assertThat(all(list("reviewer2").data(), "replaced")).containsOnly("true").hasSize(3);
         // Learners who took the old version still report it.
         assertThat(flag("learner", attempt, null, "INAPPROPRIATE", null).status()).isEqualTo(200);
+    }
+
+    @Test
+    void computedFlagsAreNotReportsOfLearners() {
+        String test = reading();
+        var open = started("learner", test, "");
+        jdbc.update(
+                "INSERT INTO content.question_flag (id, test_id, question_id, reason, status,"
+                        + " created_at) VALUES (gen_random_uuid(), ?::uuid, ?::uuid,"
+                        + " 'LOW_CORRECT_RATE', 'OPEN', now())",
+                test,
+                questions(open).getFirst());
+        String flag = flagged("learner", id(open), null, "TYPO");
+        var rows = list("reviewer2");
+        assertThat(all(rows.data(), "id")).containsExactly(flag);
+        assertThat(rows.body().path("meta").path("total").asInt()).isEqualTo(1);
+        assertThat(mine("reviewer", test).data()).hasSize(1);
+    }
+
+    @Test
+    void contentKnowsEveryReasonOfPractice() {
+        assertThat(FlagReason.values())
+                .extracting(Enum::name)
+                .containsExactlyInAnyOrderElementsOf(
+                        Arrays.stream(
+                                        com.bandup.modules.content.review.enumType.FlagReason
+                                                .values())
+                                .map(Enum::name)
+                                .toList());
     }
 }
