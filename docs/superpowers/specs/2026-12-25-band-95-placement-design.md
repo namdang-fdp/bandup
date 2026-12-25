@@ -20,8 +20,8 @@ Người mới biết mình đang ở đâu trước khi có bài làm nào: là
 |---|---|---|---|
 | Q1 | Mô hình | **Một chế độ của bài làm, `PLACEMENT`.** Dùng lại màn làm bài, lưu đáp án, nộp, thu thao tác. Nằm trong mảng `attempt` | Loại đề mới: phải sửa `content` và thêm migration chưa được giao |
 | Q2 | Đề nào là đề đầu vào? | **Người có quyền `content:publish` chọn** một đề VSTEP một phần đã xuất bản cho mỗi kỹ năng, ngay trên `/placement` | Ghi mã đề trong cấu hình: đề có bản mới là phải deploy lại |
-| Q3 | Tính điểm | **Tỉ lệ đúng × 10, làm tròn 0,5**, cùng phép tính của VSTEP nhưng mã riêng `VSTEP_PLACEMENT_V1`, vì đề 12 câu không ngang đề đủ | Chỉ hiện số câu đúng: không ra điểm xuất phát |
-| Q4 | IELTS | **Chỉ nhập điểm cũ.** Bảng band chỉ dùng được cho đề 40 câu | Tự đặt bảng cho 12 câu: là đoán |
+| Q3 | Tính điểm | **Tỉ lệ đúng × 10, làm tròn 0,5**, cùng phép tính của VSTEP nhưng mã riêng `VSTEP_PLACEMENT_V1`, vì đề 10 đến 12 câu không ngang đề đủ | Chỉ hiện số câu đúng: không ra điểm xuất phát |
+| Q4 | IELTS | **Chỉ nhập điểm cũ.** Bảng band chỉ dùng được cho đề 40 câu | Tự đặt bảng cho hơn chục câu: là đoán |
 | Q5 | Đồng hồ | **Không ép giờ**, chỉ ghi "khoảng 8 phút". Nhờ vậy bỏ dở hôm nay, mai quay lại vẫn làm tiếp được | Ép giờ: đóng tab là hết giờ, và không được làm lại |
 | Q6 | Bỏ qua | **Luôn được.** Trang có nút "Để sau", không lưu gì, không nhắc lại | |
 | Q7 | Làm lại | **Mỗi đề một lần**, vì lần sau đã biết đáp án. Có đề mới thì làm lại được. Đã luyện đề đó ở mục Luyện đề thì cũng không tính nữa. Điểm cũ nhập lại lúc nào cũng được | |
@@ -36,7 +36,7 @@ Người mới biết mình đang ở đâu trước khi có bài làm nào: là
 /placement   Điểm xuất phát                                [Để sau]
 ┌ Làm bài kiểm tra nhanh · khoảng 15 phút ─────────────────┐
 │ Nghe   12 câu · khoảng 7 phút               5.5 ước tính │
-│ Đọc    12 câu · khoảng 8 phút                 [Làm tiếp] │
+│ Đọc    10 câu · khoảng 8 phút                 [Làm tiếp] │
 └──────────────────────────────────────────────────────────┘
 ┌ Mình đã có điểm cũ ──────────────────────────────────────┐
 │ [VSTEP | IELTS]   Ngày thi [__/__/____]                  │
@@ -76,7 +76,7 @@ Người mới biết mình đang ở đâu trước khi có bài làm nào: là
 
 ## Đề nháp
 
-`docs/samples/band-95/`: một đề Nghe và một đề Đọc, mỗi đề 12 câu, ba đoạn khó dần từ B1 tới C1. Claude viết riêng cho BandUp, nguồn `AI_GENERATED`. **Chưa nhập, chưa đăng.** Đề Nghe chưa có file âm thanh, vì tạo giọng đọc là dịch vụ có phí.
+`docs/samples/band-95/`: một đề Nghe 12 câu (theo luật Nghe phần 2) và một đề Đọc 10 câu (luật của mọi bài Đọc), mỗi đề ba đoạn khó dần từ B1 tới C1. Claude viết riêng cho BandUp, nguồn `AI_GENERATED`. **Chưa nhập, chưa đăng.** Đề Nghe chưa có file âm thanh, vì tạo giọng đọc là dịch vụ có phí.
 
 ## Chữ cho `/privacy`
 

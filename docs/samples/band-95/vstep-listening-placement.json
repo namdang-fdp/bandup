@@ -1,0 +1,397 @@
+{
+  "examCode": "VSTEP",
+  "kind": "PART",
+  "title": "VSTEP Nghe: Bài kiểm tra nhanh",
+  "description": "Ba cuộc trò chuyện ngắn, khó dần, và mười hai câu hỏi. Đề tự viết để ước tính điểm xuất phát.",
+  "durationSeconds": 420,
+  "sourceType": "AI_GENERATED",
+  "sourceRef": "Written for BandUp (BAND-95)",
+  "sections": [
+    {
+      "partCode": "LISTENING_PART_2",
+      "title": "Three conversations",
+      "instructions": "You will hear three conversations. There are four questions for each. Choose the best answer A, B, C or D.",
+      "durationSeconds": 420,
+      "content": {
+        "transcript": "**Conversation 1**\n\n**Woman:** Hi, I bought these shoes here on Saturday, and I'd like to change them, please.\n\n**Man:** Of course. Is there something wrong with them?\n\n**Woman:** No, they're lovely. They were fine in the shop, but after an hour at work my feet hurt. I think I need one size bigger.\n\n**Man:** Let me check. I'm sorry, we don't have that size in black at the moment. We have it in brown, or I can order the black ones. They'd be here on Thursday.\n\n**Woman:** I need black for work. Thursday is all right. Do I have to come back to the shop?\n\n**Man:** No, we can send them to your home, and that's free. I just need your receipt and your address.\n\n**Woman:** Here's the receipt. Oh, and should I leave the old pair here?\n\n**Man:** Yes, please. I'll take them now.\n\n**Conversation 2**\n\n**Man:** Lan, have you decided about the evening course? The one on design?\n\n**Woman:** I almost signed up last night, and then I read the timetable again. It's three evenings a week for ten weeks.\n\n**Man:** That's a lot on top of a full-time job.\n\n**Woman:** The hours don't worry me so much. I'd just watch less television. It's that two of the evenings are the ones when my mother needs me to look after my little brother.\n\n**Man:** Couldn't you do it online? I thought they recorded everything.\n\n**Woman:** They do, but the teacher told me most of the learning happens when people discuss each other's work, and you can't do that with a recording. I believe her.\n\n**Man:** So you're giving up on it?\n\n**Woman:** Not at all. The same course runs again in September, at weekends. I've put my name down for that and asked them to send me the reading list, so I can start on my own.\n\n**Man:** Sensible. I'd have signed up first and regretted it later.\n\n**Conversation 3**\n\n**Woman:** I've read your draft on the river project, Duc, and I enjoyed it. May I be honest about the conclusion?\n\n**Man:** Please. I wasn't quite happy with it myself.\n\n**Woman:** You interviewed forty farmers, and most of them said the water had got cleaner. Then you write that the project has cleaned the river. Those aren't the same thing.\n\n**Man:** I see what you mean. Though they have lived beside it all their lives. Surely what they see counts for something.\n\n**Woman:** It counts for a great deal. It tells you what people believe, and that may be the more interesting story. But you began those interviews a month after the campaign on local radio telling everyone how well things were going.\n\n**Man:** So they might have been repeating what they had heard. I mentioned the campaign, but only in a note at the end.\n\n**Woman:** I'd bring it into the main text. A reader who finds it in a note will wonder what else you've tucked away.\n\n**Man:** Should I ask the water company for its measurements, then?\n\n**Woman:** If you can get them in time, by all means. But I wouldn't hold the paper back for that. Claim less, and what you do claim will stand up."
+      },
+      "groups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "Why does the woman want to change the shoes?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "They are the wrong colour"
+                  },
+                  {
+                    "key": "B",
+                    "text": "They are too small"
+                  },
+                  {
+                    "key": "C",
+                    "text": "They are broken"
+                  },
+                  {
+                    "key": "D",
+                    "text": "They are too expensive"
+                  }
+                ]
+              },
+              "answers": [
+                "B"
+              ],
+              "explanation": {
+                "vi": "Đi làm một tiếng thì đau chân, cô cần đôi lớn hơn một cỡ. Đôi giày không hỏng."
+              }
+            },
+            {
+              "number": 2,
+              "prompt": {
+                "text": "What is the problem with the shoes she wants?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "They are not in the shop now"
+                  },
+                  {
+                    "key": "B",
+                    "text": "They are no longer made"
+                  },
+                  {
+                    "key": "C",
+                    "text": "They cost more than the old pair"
+                  },
+                  {
+                    "key": "D",
+                    "text": "They are sold only online"
+                  }
+                ]
+              },
+              "answers": [
+                "A"
+              ],
+              "explanation": {
+                "vi": "Cỡ đó màu đen đang hết, phải đặt và thứ Năm mới có."
+              }
+            },
+            {
+              "number": 3,
+              "prompt": {
+                "text": "How will she get the new shoes?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "She will collect them on Saturday"
+                  },
+                  {
+                    "key": "B",
+                    "text": "A friend will bring them"
+                  },
+                  {
+                    "key": "C",
+                    "text": "She will pick them up at work"
+                  },
+                  {
+                    "key": "D",
+                    "text": "The shop will send them to her home"
+                  }
+                ]
+              },
+              "answers": [
+                "D"
+              ],
+              "explanation": {
+                "vi": "Người bán nói có thể gửi về nhà, miễn phí."
+              }
+            },
+            {
+              "number": 4,
+              "prompt": {
+                "text": "What does the woman do with the old pair?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "She takes them home"
+                  },
+                  {
+                    "key": "B",
+                    "text": "She posts them later"
+                  },
+                  {
+                    "key": "C",
+                    "text": "She leaves them at the shop"
+                  },
+                  {
+                    "key": "D",
+                    "text": "She gives them to a friend"
+                  }
+                ]
+              },
+              "answers": [
+                "C"
+              ],
+              "explanation": {
+                "vi": "Cô hỏi có để lại đôi cũ không, người bán nói có và nhận luôn."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 5,
+              "prompt": {
+                "text": "What stops Lan from taking the course now?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It costs too much"
+                  },
+                  {
+                    "key": "B",
+                    "text": "She is too tired after work"
+                  },
+                  {
+                    "key": "C",
+                    "text": "She has to help her family"
+                  },
+                  {
+                    "key": "D",
+                    "text": "She has already done a similar one"
+                  }
+                ]
+              },
+              "answers": [
+                "C"
+              ],
+              "explanation": {
+                "vi": "Hai trong ba buổi tối trùng lúc mẹ cần cô trông em. Cô nói số giờ học không phải điều đáng lo."
+              }
+            },
+            {
+              "number": 6,
+              "prompt": {
+                "text": "Why does she not want to study with the recordings?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "The recordings are hard to hear"
+                  },
+                  {
+                    "key": "B",
+                    "text": "She would miss the discussions"
+                  },
+                  {
+                    "key": "C",
+                    "text": "She has no computer at home"
+                  },
+                  {
+                    "key": "D",
+                    "text": "They are sold separately"
+                  }
+                ]
+              },
+              "answers": [
+                "B"
+              ],
+              "explanation": {
+                "vi": "Phần lớn việc học diễn ra khi mọi người góp ý bài của nhau, xem bản ghi thì không có."
+              }
+            },
+            {
+              "number": 7,
+              "prompt": {
+                "text": "What has Lan decided to do?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Join the course in September"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Look for a different teacher"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Ask her mother to change her plans"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Give up the idea of studying design"
+                  }
+                ]
+              },
+              "answers": [
+                "A"
+              ],
+              "explanation": {
+                "vi": "Khoá đó mở lại vào tháng Chín, học cuối tuần, và cô đã ghi tên."
+              }
+            },
+            {
+              "number": 8,
+              "prompt": {
+                "text": "What does the man think of her decision?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It is too careful"
+                  },
+                  {
+                    "key": "B",
+                    "text": "It will disappoint her teacher"
+                  },
+                  {
+                    "key": "C",
+                    "text": "It came too late"
+                  },
+                  {
+                    "key": "D",
+                    "text": "It is wiser than what he would have done"
+                  }
+                ]
+              },
+              "answers": [
+                "D"
+              ],
+              "explanation": {
+                "vi": "Anh khen \"Sensible\" và nói mình thì đã đăng ký trước rồi hối hận."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 9,
+              "prompt": {
+                "text": "What is the woman's main criticism of the draft?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It is too long for a conclusion"
+                  },
+                  {
+                    "key": "B",
+                    "text": "It leaves out the farmers' views"
+                  },
+                  {
+                    "key": "C",
+                    "text": "It claims more than the interviews show"
+                  },
+                  {
+                    "key": "D",
+                    "text": "It uses too many numbers"
+                  }
+                ]
+              },
+              "answers": [
+                "C"
+              ],
+              "explanation": {
+                "vi": "Nông dân nói nước sạch hơn không có nghĩa là dự án đã làm sạch sông. Kết luận vượt quá bằng chứng."
+              }
+            },
+            {
+              "number": 10,
+              "prompt": {
+                "text": "Why might the farmers' answers be unreliable?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "They lived too far from the river"
+                  },
+                  {
+                    "key": "B",
+                    "text": "They had recently heard good news about the project"
+                  },
+                  {
+                    "key": "C",
+                    "text": "They were paid to take part"
+                  },
+                  {
+                    "key": "D",
+                    "text": "They did not understand the questions"
+                  }
+                ]
+              },
+              "answers": [
+                "B"
+              ],
+              "explanation": {
+                "vi": "Các cuộc phỏng vấn bắt đầu một tháng sau chiến dịch trên đài địa phương nói mọi việc rất tốt."
+              }
+            },
+            {
+              "number": 11,
+              "prompt": {
+                "text": "What does the woman advise him to do about the radio campaign?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Discuss it openly in the main text"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Move it to a note at the end"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Leave it out of the paper"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Ask the station for a copy"
+                  }
+                ]
+              },
+              "answers": [
+                "A"
+              ],
+              "explanation": {
+                "vi": "Anh chỉ nhắc trong ghi chú cuối bài, cô khuyên đưa vào phần chính để người đọc không nghi ngờ."
+              }
+            },
+            {
+              "number": 12,
+              "prompt": {
+                "text": "What does the woman say about the water company's measurements?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "They would prove that Duc is wrong"
+                  },
+                  {
+                    "key": "B",
+                    "text": "They are probably out of date"
+                  },
+                  {
+                    "key": "C",
+                    "text": "He must have them before he can publish"
+                  },
+                  {
+                    "key": "D",
+                    "text": "They would help, but the paper can do without them"
+                  }
+                ]
+              },
+              "answers": [
+                "D"
+              ],
+              "explanation": {
+                "vi": "Lấy kịp thì tốt, nhưng không nên hoãn bài vì chuyện đó. Khẳng định ít đi thì vẫn đứng vững."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
