@@ -548,7 +548,8 @@ def _jpeg(picture: Image.Image) -> dict[str, Any]:
 
 
 def main(arguments: list[str]) -> None:
-    # When memory runs out, this program ends and not the service.
+    # The first to go when memory runs out. MEMORY has to keep it from coming to that: once, a
+    # picture that took 400 MB ended the whole container anyway.
     Path("/proc/self/oom_score_adj").write_text("1000")
     resource.setrlimit(resource.RLIMIT_AS, (MEMORY, MEMORY))
     resource.setrlimit(resource.RLIMIT_CPU, (CPU_SECONDS, CPU_SECONDS))

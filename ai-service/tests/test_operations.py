@@ -112,6 +112,10 @@ async def test_worst_case_counts_pictures(ledger: Ledger) -> None:
     # 2 x 1 tiles of 1.2 tokens are 3. Larger pictures are shrunk to 2,500 tiles: 3,000.
     small, huge = Picture(b"x", 33, 32), Picture(b"x", 9000, 9000)
     assert worst_case(price, LlmRequest("", "x", 10, pictures=(small,))) == Decimal("0.000524")
+    # Rounded for each picture: 3 + 3, not 5.
+    assert worst_case(price, LlmRequest("", "x", 10, pictures=(small, small))) == Decimal(
+        "0.000527"
+    )
     assert worst_case(price, LlmRequest("", "x", 10, pictures=(huge, huge))) == Decimal("0.006521")
 
 

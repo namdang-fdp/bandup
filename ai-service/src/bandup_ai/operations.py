@@ -128,8 +128,9 @@ def worst_case(price: Price, request: LlmRequest) -> Decimal:
     # A text token covers at least one byte, so bytes are never fewer than tokens.
     schema = json.dumps(request.schema, separators=(",", ":")) if request.schema else ""
     size = len((request.system + request.user + schema).encode()) + FRAMING_TOKENS
-    seen = sum(min(tiles(p.width, p.height), MAX_TILES) for p in request.pictures)
-    size += math.ceil(seen * TOKENS_PER_TILE)
+    for picture in request.pictures:
+        seen = min(tiles(picture.width, picture.height), MAX_TILES)
+        size += math.ceil(seen * TOKENS_PER_TILE)
     return _cost(price, size, request.max_output_tokens)
 
 
