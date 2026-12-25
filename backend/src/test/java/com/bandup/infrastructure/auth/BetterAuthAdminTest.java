@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminCommand;
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminOutcome;
+import com.bandup.infrastructure.auth.BetterAuthAdapter.ReminderMail;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,6 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 import com.sun.net.httpserver.HttpServer;
 
@@ -133,5 +135,38 @@ class BetterAuthAdminTest {
         status = 401;
         assertThatThrownBy(() -> adapter.googleAccount("value"))
                 .isInstanceOf(RuntimeException.class);
+    }
+
+    @Test
+    void sendsAReminderAndKnowsWhenThereIsNobodyToSendItTo() {
+        upstream.createContext(
+                "/internal/reminder",
+                ex -> {
+                    received =
+                            ex.getRequestHeaders().getFirst("X-Auth-Service")
+                                    + " "
+                                    + new String(
+                                            ex.getRequestBody().readAllBytes(),
+                                            StandardCharsets.UTF_8);
+                    byte[] body = answer.getBytes(StandardCharsets.UTF_8);
+                    ex.sendResponseHeaders(status, body.length);
+                    ex.getResponseBody().write(body);
+                    ex.close();
+                });
+        var mail =
+                new ReminderMail(
+                        new UUID(0, 1), "a", "An", "vi", "START", 0, 1, 20, "20:00", "token");
+        assertThat(adapter.remind(mail)).isTrue();
+        assertThat(received)
+                .isEqualTo(
+                        "service-key {\"id\":\"00000000-0000-0000-0000-000000000001\",\"subject\":\"a\",\"name\":\"An\",\"locale\":\"vi\",\"kind\":\"START\",\"streak\":0,\"minutes\":1,\"target\":20,\"time\":\"20:00\",\"token\":\"token\"}");
+        status = 404;
+        answer = "{\"error\":\"NO_RECIPIENT\"}";
+        assertThat(adapter.remind(mail)).isFalse();
+        // An auth service from before this route existed, or one that is down.
+        answer = "{\"error\":\"REQUEST_REJECTED\"}";
+        assertThatThrownBy(() -> adapter.remind(mail)).isInstanceOf(RuntimeException.class);
+        status = 503;
+        assertThatThrownBy(() -> adapter.remind(mail)).isInstanceOf(RuntimeException.class);
     }
 }

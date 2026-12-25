@@ -5,6 +5,7 @@ import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.identity.api.dto.MailRecipient;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.entity.Permission;
@@ -33,6 +34,7 @@ import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -90,6 +92,19 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
                 profiles.findById(userId)
                         .orElseGet(() -> new LearnerProfile(userId))
                         .getTimezone());
+    }
+
+    @Override
+    public Optional<MailRecipient> mailRecipient(UUID userId) {
+        return users.findById(userId)
+                .filter(user -> user.getStatus() == AccountStatus.ACTIVE)
+                .map(user ->
+                        new MailRecipient(
+                                user.getAuthUserId(),
+                                user.getDisplayName(),
+                                profiles.findById(userId)
+                                        .map(LearnerProfile::getUiLocale)
+                                        .orElse("vi")));
     }
 
     private Principal principal(AppUser user, BetterAuthAdapter.Result session) {

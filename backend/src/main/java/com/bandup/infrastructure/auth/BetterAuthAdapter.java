@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
@@ -47,6 +48,24 @@ public class BetterAuthAdapter {
             String code,
             String email,
             String locale) {}
+
+    /**
+     * A study reminder. The id stops the mail service from delivering it twice.
+     *
+     * @param subject Better Auth's id of the account
+     * @param token turns the reminders off without signing in
+     */
+    public record ReminderMail(
+            UUID id,
+            String subject,
+            String name,
+            String locale,
+            String kind,
+            int streak,
+            int minutes,
+            int target,
+            String time,
+            String token) {}
 
     public enum AdminOutcome {
         DONE,
@@ -137,6 +156,31 @@ public class BetterAuthAdapter {
                                     mapper.readTree(res.getBody()).path("error").asString(""));
                     if (refused == AdminOutcome.DONE) throw new IllegalStateException();
                     return refused;
+                });
+    }
+
+    /**
+     * True once the mail is on its way, false when this account gets none. Throws when that is not
+     * known; asking again with the same id is safe.
+     */
+    public boolean remind(ReminderMail mail) {
+        String key = properties.serviceKey();
+        if (key.isBlank()) throw new IllegalStateException();
+        return betterAuthClient
+                .post()
+                .uri("/internal/reminder")
+                .header("X-Auth-Service", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(mail)
+                .exchange((req, res) -> {
+                    int status = res.getStatusCode().value();
+                    if (status == 200) return true;
+                    if (status == 404
+                            && mapper.readTree(res.getBody())
+                                    .path("error")
+                                    .asString("")
+                                    .equals("NO_RECIPIENT")) return false;
+                    throw new IllegalStateException("Auth answered " + status);
                 });
     }
 
