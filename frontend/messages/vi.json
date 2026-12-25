@@ -1278,7 +1278,7 @@
         "dictation": {
             "title": "Nghe chép",
             "triedOf": "Đã chép {done} trên {total} câu",
-            "back": "Về danh sách nghe chép",
+            "back": "Về trang luyện nghe",
             "sentenceOf": "Câu {number} trên {total}",
             "sentence": "Câu {number}",
             "words": "{count} từ",

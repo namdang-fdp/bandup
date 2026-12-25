@@ -1278,7 +1278,7 @@
         "dictation": {
             "title": "Dictation",
             "triedOf": "{done} of {total} sentences written down",
-            "back": "Back to dictation",
+            "back": "Back to listening",
             "sentenceOf": "Sentence {number} of {total}",
             "sentence": "Sentence {number}",
             "words": "{count, plural, one {# word} other {# words}}",
