@@ -173,10 +173,11 @@
         "NOT_FOUND": "This content could not be found.",
         "AUTH_UNAVAILABLE": "Could not check your session. Please try again later.",
         "TEST_CHANGED": "This test was just changed in another tab.",
+        "TEST_WITHDRAWN": "The author has just withdrawn this test.",
         "TEST_NOT_EDITABLE": "This test is no longer in a state that allows that change.",
         "TEST_OUTDATED": "The original test was already replaced or archived.",
         "TOO_MANY_DRAFTS": "You already have 100 drafts or tests in review. Finish or delete one, then try again.",
-        "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before publishing.",
+        "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before you decide.",
         "OWN_TEST": "Someone else must review and publish your test.",
         "DRAFTS_TOO_LARGE": "The files of your drafts and tests in review have reached 2 GB. Remove some files or drafts, then try again.",
         "TEST_TOO_LARGE": "The files of one test cannot exceed 200 MB.",
@@ -822,7 +823,11 @@
             "deleteTitle": "Delete this test?",
             "deleteText": "“{title}” and its files will be gone for good.",
             "emptyTitle": "Write your first test",
-            "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live."
+            "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live.",
+            "withdraw": "Withdraw",
+            "withdrawing": "Withdrawing",
+            "withdrawTitle": "Take this test back from review?",
+            "withdrawText": "“{title}” becomes a draft again so you can change it. Submit it again when you are done."
         },
         "toast": {
             "pasted": {
@@ -843,7 +848,7 @@
             },
             "submitted": {
                 "title": "Submitted for review",
-                "text": "Someone else will read your test."
+                "text": "Your test is waiting for review."
             },
             "published": {
                 "title": "Published",
@@ -856,6 +861,10 @@
             "archived": {
                 "title": "Taken down",
                 "text": "Learners no longer find the test in the list."
+            },
+            "withdrawn": {
+                "title": "Test withdrawn",
+                "text": "It is a draft again, ready to change."
             }
         },
         "import": {
@@ -1086,7 +1095,8 @@
             "SUBMIT": "{name} submitted it",
             "REQUEST_CHANGES": "{name} sent it back",
             "PUBLISH": "{name} published it",
-            "ARCHIVE": "{name} took it down"
+            "ARCHIVE": "{name} took it down",
+            "WITHDRAW": "{name} withdrew it"
         },
         "review": {
             "title": "Review tests",
@@ -1108,7 +1118,10 @@
             "archiveText": "Learners no longer see the test. Its author can read the reason.",
             "note": "Reason",
             "noteRequired": "Please give a reason.",
-            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
+            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide.",
+            "withdrawn": "The author has just withdrawn this test",
+            "withdrawnText": "They want to change it, so your decision was not recorded. It returns to the queue when they submit it again.",
+            "toQueue": "Back to the queue"
         },
         "lessons": {
             "title": "Short lessons",
@@ -1211,6 +1224,64 @@
                     "title": "Lesson taken down",
                     "text": "You can change it now."
                 }
+            }
+        },
+        "changes": {
+            "views": "How to read the test",
+            "tab": "Changes ({count})",
+            "whole": "Whole test",
+            "compareWith": "Compare with",
+            "submission": "Last submission",
+            "original": "Original test",
+            "since": {
+                "submission": "{count, plural, one {# change} other {# changes}} since the submission of {date} at {time}.",
+                "original": "{count, plural, one {# change} other {# changes}} from the original test, published {date}."
+            },
+            "none": {
+                "submission": "Nothing has changed since the submission of {date} at {time}.",
+                "original": "Nothing differs from the original test, published {date}."
+            },
+            "notKept": "The last submission was not kept, so there is nothing to compare with. Please read the whole test.",
+            "reason": "Why it was sent back:",
+            "jump": "Go to a change",
+            "open": "See in the test",
+            "openAt": "See in the test: {place}",
+            "movedFrom": "Was at: {place}",
+            "kind": {
+                "ADDED": "Added",
+                "REMOVED": "Removed",
+                "CHANGED": "Changed",
+                "MOVED": "Moved"
+            },
+            "info": "About the test",
+            "question": "{part}, question {number}",
+            "range": "{part}, questions {from} to {to}",
+            "before": "Before",
+            "after": "Now",
+            "noFile": "No file",
+            "removed": "Removed:",
+            "added": "New:",
+            "scope": {
+                "FULL": "whole test",
+                "SKILL": "one skill",
+                "PART": "one part"
+            },
+            "field": {
+                "title": "Title",
+                "description": "Description",
+                "minutes": "Time, minutes",
+                "exam": "Exam",
+                "source": "Source",
+                "instructions": "Instructions",
+                "passage": "Passage",
+                "transcript": "Transcript",
+                "type": "Kind of question",
+                "text": "Text",
+                "options": "Options",
+                "answers": "Answer",
+                "explanationVi": "Vietnamese explanation",
+                "explanationEn": "English explanation",
+                "media": "Audio and pictures"
             }
         }
     },

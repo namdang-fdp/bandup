@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -32,6 +33,7 @@ import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import {
     archiveTest,
+    getPrevious,
     getReviews,
     getTest,
     publishTest,
@@ -42,6 +44,7 @@ import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
 import { ReviewHistory } from './review-history';
 import { StatusBadge, useTestText } from './test-labels';
+import { ComparedTest } from './test-changes';
 import { TestView } from './test-view';
 
 /**
@@ -54,10 +57,13 @@ function useReviewedTest(id: string) {
     async function read() {
         const reviews = await getReviews('admin', id);
         const test = await getTest('admin', id);
+        // Nothing to compare once somebody has decided.
+        const previous =
+            test.status === 'IN_REVIEW' ? await getPrevious(id) : null;
         const submissionId = reviews.findLast(
             ({ action }) => action === 'SUBMIT',
         )?.id;
-        return { test, reviews, submissionId };
+        return { test, reviews, previous, submissionId };
     }
     const query = useQuery({
         queryKey,
@@ -87,6 +93,7 @@ export function TestReview({ id }: { id: string }) {
     const { session } = useAccount();
     const { query, reload } = useReviewedTest(id);
     const [changed, setChanged] = useState(false);
+    const [withdrawn, setWithdrawn] = useState(false);
     // No useTestAction: it would read this test again, which is gone once it is sent back.
     const publish = useMutation({
         mutationFn: (submissionId: string) => publishTest(id, submissionId),
@@ -107,6 +114,18 @@ export function TestReview({ id }: { id: string }) {
         }
     }
 
+    /** True when the page itself says what happened, so no message is needed next to the button. */
+    function refused(error: unknown) {
+        if (!(error instanceof ApiError)) return false;
+        if (error.code === 'TEST_WITHDRAWN') {
+            setWithdrawn(true);
+            return true;
+        }
+        // Somebody decided or submitted meanwhile.
+        if ([404, 409].includes(error.status!)) void refresh();
+        return error.code === 'SUBMISSION_OUTDATED';
+    }
+
     const decide = (submissionId: string) =>
         publish.mutate(submissionId, {
             onSuccess: () => {
@@ -114,19 +133,34 @@ export function TestReview({ id }: { id: string }) {
                 router.push(back.href);
             },
             onError: (error) => {
-                if (!(error instanceof ApiError)) return;
-                // The notice on the page says it already.
-                if (error.code === 'SUBMISSION_OUTDATED') publish.reset();
-                // Somebody decided or submitted meanwhile.
-                if ([404, 409].includes(error.status!)) void refresh();
+                if (refused(error)) publish.reset();
             },
         });
 
+    if (withdrawn)
+        return (
+            <Workspace title={query.data?.test.title ?? ''} back={back}>
+                <Card
+                    role="alert"
+                    className="enter items-center gap-4 px-6 py-14 text-center"
+                >
+                    <h2 className="text-2xl">{t('review.withdrawn')}</h2>
+                    <p className="text-muted-foreground max-w-[52ch] text-pretty">
+                        {t('review.withdrawnText')}
+                    </p>
+                    <Button asChild>
+                        <Link href={back.href}>{t('review.toQueue')}</Link>
+                    </Button>
+                </Card>
+            </Workspace>
+        );
     return (
         <OpenPage query={query} back={back}>
-            {({ test, reviews, submissionId }) => {
+            {({ test, reviews, previous, submissionId }) => {
                 const waiting = test.status === 'IN_REVIEW';
                 const own = test.createdBy === session.id;
+                // Only administrators have this permission, and only they decide about their own.
+                const mayDecide = !own || may('user:manage');
                 const submitted = reviews.filter(
                     ({ action }) => action === 'SUBMIT',
                 );
@@ -146,10 +180,21 @@ export function TestReview({ id }: { id: string }) {
                             </Alert>
                         )}
                         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
-                            <TestView
-                                test={test}
-                                renew={() => void refresh()}
-                            />
+                            {previous ? (
+                                <ComparedTest
+                                    // A newer submission starts from its own changes.
+                                    key={submissionId}
+                                    test={test}
+                                    previous={previous}
+                                    reviews={reviews}
+                                    renew={() => void refresh()}
+                                />
+                            ) : (
+                                <TestView
+                                    test={test}
+                                    renew={() => void refresh()}
+                                />
+                            )}
                             <Card className="gap-5 px-5 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
                                 <div className="flex min-w-0 items-center gap-3">
                                     <Peek
@@ -179,12 +224,12 @@ export function TestReview({ id }: { id: string }) {
                                         )}
                                     </div>
                                 </div>
-                                {waiting && own && (
+                                {waiting && !mayDecide && (
                                     <p className="bg-info-soft rounded-2xl px-4 py-3 font-semibold">
                                         {errors('OWN_TEST')}
                                     </p>
                                 )}
-                                {waiting && !own && (
+                                {waiting && mayDecide && (
                                     <div className="grid gap-2.5">
                                         <FormError>
                                             {publish.error &&
@@ -208,11 +253,19 @@ export function TestReview({ id }: { id: string }) {
                                                 {t('review.publish')}
                                             </MorphButton>
                                         )}
-                                        <Decide
-                                            id={id}
-                                            action="return"
-                                            send={requestChanges}
-                                        />
+                                        {!own && (
+                                            <Decide
+                                                action="return"
+                                                send={(note) =>
+                                                    requestChanges(
+                                                        id,
+                                                        submissionId!,
+                                                        note,
+                                                    )
+                                                }
+                                                refused={refused}
+                                            />
+                                        )}
                                         {may('content:publish') && (
                                             <p className="text-muted-foreground text-sm font-semibold">
                                                 {t('review.publishHint')}
@@ -245,9 +298,10 @@ export function TestReview({ id }: { id: string }) {
                                         </MorphButton>
                                         {may('content:publish') && (
                                             <Decide
-                                                id={id}
                                                 action="archive"
-                                                send={archiveTest}
+                                                send={(note) =>
+                                                    archiveTest(id, note)
+                                                }
                                             />
                                         )}
                                     </div>
@@ -267,29 +321,35 @@ const schema = z.object({ note: z.string().trim().min(1).max(1000) });
 
 /** A decision that needs a reason. */
 function Decide({
-    id,
     action,
     send,
+    refused,
 }: {
-    id: string;
     action: 'return' | 'archive';
-    send: (id: string, note: string) => Promise<unknown>;
+    send: (note: string) => Promise<unknown>;
+    /** Says whether the page explains the error itself. The dialog closes and keeps the reason. */
+    refused?: (error: unknown) => boolean;
 }) {
     const t = useTranslations('content');
     const field = useId();
     const router = useRouter();
     const toast = useToast();
     const message = useErrorMessage();
-    const decide = useMutation({
-        mutationFn: (note: string) => send(id, note),
-    });
+    const [open, setOpen] = useState(false);
+    const decide = useMutation({ mutationFn: send });
     const form = useForm({
         resolver: zodResolver(schema),
         defaultValues: { note: '' },
     });
     const wrong = form.formState.errors.note;
     return (
-        <Dialog onOpenChange={(open) => open && decide.reset()}>
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                if (next) decide.reset();
+                setOpen(next);
+            }}
+        >
             <DialogTrigger asChild>
                 <Button variant="outline">{t(`review.${action}`)}</Button>
             </DialogTrigger>
@@ -312,6 +372,9 @@ function Decide({
                                         : 'archived',
                                 );
                                 router.push('/admin/tests');
+                            },
+                            onError: (error) => {
+                                if (refused?.(error)) setOpen(false);
                             },
                         }),
                     )}

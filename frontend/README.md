@@ -191,6 +191,11 @@ payments.
   left alone, because the AI has probably skipped a question and the next save says where.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
+- `utils/test-diff.ts` compares a submission with the one before, or a new version with its original.
+  Ids change with every save, so it matches by text and position and never by id. Another answer must
+  always show: questions without words of their own (gaps) are matched by position alone, and an answer
+  is compared together with the words of its option. `components/test-changes.tsx` shows the result as
+  plain text.
 
 `/admin/lessons` has the short lessons of the listening library, for `content:review`. Publishing and
 taking down need `content:publish`.

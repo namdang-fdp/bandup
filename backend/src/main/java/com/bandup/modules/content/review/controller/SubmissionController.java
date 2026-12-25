@@ -31,7 +31,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @PreAuthorize("hasAuthority('content:write')")
 @Tag(
         name = "Test submission",
-        description = "Hand in your own tests and read what reviewers said. Needs content:write.")
+        description =
+                "Hand in your own tests, take them back and read what reviewers said. Needs content:write.")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SubmissionController {
@@ -66,6 +67,34 @@ public class SubmissionController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId) {
         return ApiResponse.ok(reviews.submit(actor.id(), testId));
+    }
+
+    @PostMapping("/{testId}/withdraw")
+    @Operation(
+            summary = "Take a test back from review",
+            description =
+                    "It becomes a draft you can change and submit again. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The recorded step"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "TEST_NOT_EDITABLE: the test is not in review")
+    })
+    public ApiResponse<TestReviewResponse> withdraw(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(reviews.withdraw(actor.id(), testId));
     }
 
     @GetMapping("/{testId}/reviews")

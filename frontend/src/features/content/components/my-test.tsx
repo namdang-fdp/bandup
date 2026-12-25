@@ -1,10 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Copy } from 'lucide-react';
+import { Copy, Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { OpenPage } from '@/components/open-page';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Workspace } from '@/components/workspace';
@@ -16,6 +18,7 @@ import { ReviewHistory } from './review-history';
 import { TestEditor } from './test-editor';
 import { StatusBadge, useTestText } from './test-labels';
 import { TestView } from './test-view';
+import { WithdrawDialog } from './withdraw-dialog';
 
 /** The author's page of one test: a draft can be edited, the rest only read. */
 export function MyTest({ id }: { id: string }) {
@@ -23,6 +26,7 @@ export function MyTest({ id }: { id: string }) {
     const router = useRouter();
     const toast = useToast();
     const text = useTestText();
+    const [withdrawing, setWithdrawing] = useState(false);
     const back = { href: '/my/tests', text: t('mine.title') };
     const test = useQuery({
         queryKey: [testsKey, 'my', id],
@@ -54,6 +58,15 @@ export function MyTest({ id }: { id: string }) {
                         actions={
                             <>
                                 <StatusBadge status={data.status} />
+                                {data.status === 'IN_REVIEW' && (
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => setWithdrawing(true)}
+                                    >
+                                        <Undo2 />
+                                        {t('mine.withdraw')}
+                                    </Button>
+                                )}
                                 {data.status === 'PUBLISHED' && (
                                     <MorphButton
                                         variant="outline"
@@ -92,6 +105,10 @@ export function MyTest({ id }: { id: string }) {
                                 </Card>
                             )}
                         </div>
+                        <WithdrawDialog
+                            test={withdrawing ? data : null}
+                            onClose={() => setWithdrawing(false)}
+                        />
                     </Workspace>
                 )
             }
