@@ -103,13 +103,17 @@ services:
       CLOUDFLARE_AI_API_TOKEN: "${CLOUDFLARE_AI_API_TOKEN:?Required}"
       AI_MONTHLY_ALERT_USD: "${AI_MONTHLY_ALERT_USD:?Required}"
       AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
+      AI_MEDIA_ORIGIN: http://minio:9000
     networks: [infrastructure]
+    # The backend signs links to this name.
+    external_links: ["core_minio:minio"]
     depends_on:
       bandup-ai-migrate:
         condition: service_completed_successfully
         # Without this, a failed AI migration stops the whole site from starting.
         required: false
-    mem_limit: 256m
+    # Recordings of 10 minutes are decoded in memory.
+    mem_limit: 384m
     # 25 seconds for requests, then up to 10 for a speech call that hangs.
     stop_grace_period: 40s
     restart: unless-stopped
