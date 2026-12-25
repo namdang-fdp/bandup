@@ -26,6 +26,10 @@ export function useClaimFreeAi() {
             apiClient
                 .post<{ data: Plan }>('/billing/free-ai')
                 .then(({ data }) => data.data),
-        onSuccess: (plan) => queries.setQueryData(planKey, plan),
+        onSuccess: async (plan) => {
+            // An answer from before the claim would take the uses away again.
+            await queries.cancelQueries({ queryKey: planKey });
+            queries.setQueryData(planKey, plan);
+        },
     });
 }
