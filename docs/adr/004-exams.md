@@ -35,6 +35,8 @@ Bảng điểm và nguồn ở [spec BAND-22](../superpowers/specs/2026-12-23-ba
 
 Mô tả các mức điểm và nguồn ở [spec BAND-24](../superpowers/specs/2026-12-24-band-24-ai-writing-grading-design.md).
 
+**Đề xuất ở BAND-95, chờ owner duyệt** — Bài kiểm tra đầu vào tính như VSTEP (tỉ lệ đúng × 10, làm tròn 0,5) nhưng mang mã riêng `VSTEP_PLACEMENT_V1`, vì đề ngắn và trộn mức khó. Đây là ngoại lệ duy nhất của luật "luyện từng phần chỉ có điểm thô", chỉ dùng làm điểm xuất phát. Điểm IELTS và VSTEP không quy đổi qua lại. Chi tiết ở [spec BAND-95](../superpowers/specs/2026-12-25-band-95-placement-design.md).
+
 **Còn chờ duyệt** — rubric Nói (BAND-76). Không tự đặt trọng số rubric chưa duyệt.
 
 ## Hệ quả và kiểm chứng

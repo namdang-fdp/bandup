@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.attempt.repository;
 
 import com.bandup.modules.practice.attempt.entity.Attempt;
+import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
 import com.bandup.modules.practice.enumType.Skill;
 
@@ -40,6 +41,11 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
             UUID testId,
             Skill skill,
             Pageable page);
+
+    /** Newest first. */
+    List<Attempt> findByUserIdAndModeOrderByIdDesc(UUID userId, AttemptMode mode);
+
+    boolean existsByUserIdAndTestIdAndSubmittedAtNotNull(UUID userId, UUID testId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);

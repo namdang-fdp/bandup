@@ -26,7 +26,9 @@ public record AttemptReport(
     /** {@code correct} and {@code points} are null for what is not marked right or wrong. */
     public record Question(UUID id, boolean answered, Boolean correct, BigDecimal points) {}
 
-    /** {@code scaledScore} is null unless every part of the skill was taken. */
+    /**
+     * {@code scaledScore} is null unless every part of the skill, or a placement test, was taken.
+     */
     public record Score(
             String skill, BigDecimal rawScore, BigDecimal maxScore, BigDecimal scaledScore) {}
 }

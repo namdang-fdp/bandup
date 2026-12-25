@@ -7,7 +7,7 @@ CREATE TABLE practice.attempt (
   user_id             uuid NOT NULL,
   test_id             uuid NOT NULL,
   exam_code           text NOT NULL,
-  mode                text NOT NULL,            -- PRACTICE | MOCK_EXAM
+  mode                text NOT NULL,            -- PRACTICE | MOCK_EXAM | PLACEMENT
   status              text NOT NULL,            -- IN_PROGRESS | SUBMITTED | GRADING | GRADED | ABANDONED
   time_limit_seconds  int,
   started_at          timestamptz NOT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE practice.score_result (
   attempt_id          uuid NOT NULL REFERENCES practice.attempt(id),
   attempt_section_id  uuid REFERENCES practice.attempt_section(id),
   skill               text,                     -- null = điểm tổng
-  scoring_policy      text NOT NULL,            -- IELTS_V1 | VSTEP_V1
+  scoring_policy      text NOT NULL,            -- IELTS_V1 | VSTEP_V1 | VSTEP_PLACEMENT_V1
   raw_score           numeric(8,2),
   max_score           numeric(8,2),
   scaled_score        numeric(5,2),             -- null khi chỉ có điểm thô (BAND-22), cùng null với scale
@@ -122,4 +122,14 @@ CREATE TABLE practice.dictation_sentence (
   created_at          timestamptz NOT NULL,
   updated_at          timestamptz NOT NULL,
   UNIQUE (user_id, clip_id, sentence_index)
+);
+
+-- ===== placement (BAND-95) =====
+-- UNIQUE (user_id, test_id) trên attempt khi mode = PLACEMENT và chưa bỏ.
+-- Đề đang dùng làm bài đầu vào của mỗi kỹ năng.
+CREATE TABLE practice.placement_paper (
+  skill               text PRIMARY KEY,         -- LISTENING | READING
+  test_id             uuid NOT NULL,
+  chosen_by           uuid NOT NULL,
+  chosen_at           timestamptz NOT NULL
 );
