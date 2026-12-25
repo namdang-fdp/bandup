@@ -184,3 +184,25 @@ CREATE TABLE content.sentence_frame (
   translation_vi  text NOT NULL,
   created_at      timestamptz NOT NULL
 );
+
+-- ===== lesson (BAND-85) =====
+-- Bài nghe ngắn để luyện từng câu, không phải đề thi.
+CREATE TABLE content.lesson (
+  id                  uuid PRIMARY KEY,
+  title               text NOT NULL,
+  topic               text NOT NULL,            -- IDIOM | DAILY_LIFE | FILM | SCIENCE | GRAMMAR
+  level               text NOT NULL,            -- A2 | B1 | B2 | C1
+  source_name         text NOT NULL,
+  source_url          text NOT NULL,
+  media_kind          text NOT NULL,            -- AUDIO | VIDEO
+  media_object_key    text NOT NULL,
+  poster_object_key   text,
+  burned_in_captions  boolean NOT NULL,         -- phụ đề in sẵn trong hình, trình phát phải che
+  transcript          text NOT NULL,
+  transcript_status   text NOT NULL,            -- IDLE | DRAFTING | FAILED
+  status              text NOT NULL,            -- DRAFT | PUBLISHED | ARCHIVED
+  created_by          uuid NOT NULL,
+  published_at        timestamptz,
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL
+);

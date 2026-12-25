@@ -123,3 +123,59 @@ CREATE TABLE practice.dictation_sentence (
   updated_at          timestamptz NOT NULL,
   UNIQUE (user_id, clip_id, sentence_index)
 );
+
+-- ===== listening (BAND-85) =====
+-- Đoạn nghe để chép và nói theo từng câu. id là section, question_group hoặc lesson của content.
+CREATE TABLE practice.clip (
+  id                  uuid PRIMARY KEY,
+  source_id           uuid NOT NULL,            -- đề hoặc bài ngắn
+  source_version      timestamptz NOT NULL,
+  source              text NOT NULL,            -- VSTEP | IELTS | LESSON
+  title               text,
+  test_title          text,
+  part_code           text,
+  topic               text,
+  level               text,
+  source_name         text,
+  source_url          text,
+  media_kind          text NOT NULL,            -- AUDIO | VIDEO
+  burned_in_captions  boolean NOT NULL,
+  transcript_hash     text NOT NULL,
+  duration_ms         int,
+  timing              text NOT NULL,            -- WAITING | READY | NONE
+  preparation_id      uuid NOT NULL,            -- khoá yêu cầu gửi ai-service
+  open                boolean NOT NULL,
+  published_at        timestamptz NOT NULL,
+  created_at          timestamptz NOT NULL,
+  updated_at          timestamptz NOT NULL
+);
+
+CREATE TABLE practice.clip_sentence (
+  id              uuid PRIMARY KEY,
+  clip_id         uuid NOT NULL REFERENCES practice.clip(id),
+  sentence_index  int NOT NULL,                 -- câu đầu là 0
+  text            text NOT NULL,
+  word_count      int NOT NULL,
+  start_ms        int,                          -- hai mốc cùng có hoặc cùng trống
+  end_ms          int,
+  translation     text,
+  ipa             jsonb,                        -- một phần tử cho mỗi từ
+  created_at      timestamptz NOT NULL,
+  updated_at      timestamptz NOT NULL,
+  UNIQUE (clip_id, sentence_index)
+);
+
+CREATE TABLE practice.sentence_practice (
+  id              uuid PRIMARY KEY,
+  user_id         uuid NOT NULL,
+  clip_id         uuid NOT NULL REFERENCES practice.clip(id),
+  sentence_index  int NOT NULL,
+  kind            text NOT NULL,                -- DICTATION | SHADOWING
+  last_score      int NOT NULL,                 -- 0 tới 100
+  best_score      int NOT NULL,
+  tries           int NOT NULL,
+  last_result     jsonb NOT NULL,               -- chữ đã gõ hoặc điểm từng âm, không có âm thanh
+  created_at      timestamptz NOT NULL,
+  updated_at      timestamptz NOT NULL,
+  UNIQUE (user_id, clip_id, kind, sentence_index)
+);
