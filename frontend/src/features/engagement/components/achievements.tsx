@@ -273,7 +273,9 @@ function KindRow({ kind, badges }: { kind: Kind; badges: BadgeProgress[] }) {
                     <Icon aria-hidden className="size-6" />
                 </span>
                 <div className="grid min-w-0 flex-1 gap-1.5">
-                    <h3 className="text-lg">{t(`kind.${kind}`)}</h3>
+                    <h3 className="text-lg font-extrabold">
+                        {t(`kind.${kind}`)}
+                    </h3>
                     {next && (
                         <Progress
                             aria-hidden

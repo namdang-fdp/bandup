@@ -89,7 +89,7 @@ Thành tích
 
 XP đi cùng `ActivityService.record`, không thêm listener: cùng transaction, cùng cách chống trùng và cùng ngày với phút học.
 
-**Cho BAND-96:** `daily_activity (user_id, activity_date, xp)` đã có index duy nhất theo người học và ngày. Lưu ý khi chốt tuần: gói gửi muộn vẫn cộng XP vào ngày cũ, và giờ trả lời do trình duyệt gửi lên. Trần áp cho từng ngày nên gói lùi giờ vẫn cộng được cho nhiều ngày cũ. Giải đấu cần chỉ nhận XP theo `activity.received_at` trong tuần, hoặc chốt sổ cuối tuần.
+**Cho BAND-96:** `daily_activity (user_id, activity_date, xp)` đã có index duy nhất theo người học và ngày. Lưu ý khi chốt tuần: gói gửi muộn vẫn cộng XP vào ngày cũ, và giờ trả lời do trình duyệt gửi lên. Giờ ôn từ chỉ lùi được tới lúc thẻ được thêm, nhưng trần áp cho từng ngày nên gói lùi giờ vẫn cộng được cho nhiều ngày cũ. Giải đấu cần chỉ nhận XP theo `activity.received_at` trong tuần, hoặc chốt sổ cuối tuần.
 
 ## API
 
