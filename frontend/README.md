@@ -184,6 +184,15 @@ payments.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
 
+`/admin/lessons` has the short lessons of the listening library, for `content:review`. Publishing and
+taking down need `content:publish`.
+
+- A file goes straight to storage when it is chosen (`hooks/use-upload.ts`), and cannot change later.
+- `useLesson` reads again every 3 seconds while a machine writes the transcript, and never otherwise:
+  every read gives new links, and a new link stops what is playing.
+- `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
+- [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
+
 ## Taking a test
 
 `features/practice/` has the list of tests (`/practice`), a test and its parts (`/practice/[testId]`),

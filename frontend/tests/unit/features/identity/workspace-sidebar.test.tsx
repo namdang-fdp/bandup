@@ -95,8 +95,10 @@ it('offers tests to authors and the queue to reviewers', async () => {
     await open('/account', ['content:write']);
     expect(links()).toContain('/my/tests');
     expect(links()).not.toContain('/admin/tests');
+    expect(links()).not.toContain('/admin/lessons');
     await open('/account', ['content:review']);
     expect(links()).toContain('/admin/tests');
+    expect(links()).toContain('/admin/lessons');
 });
 
 it('marks only the closest item below its page', async () => {

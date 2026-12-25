@@ -55,6 +55,7 @@ const label =
 export function WorkspaceSidebar() {
     const t = useTranslations('identity');
     const library = useTranslations('practice.library');
+    const lessons = useTranslations('content.lessons');
     const { session } = useAccount();
     const path = usePathname();
     const items = [
@@ -77,6 +78,11 @@ export function WorkspaceSidebar() {
                       href: '/admin/tests',
                       text: t('reviewTests'),
                       icon: ClipboardCheckIcon,
+                  },
+                  {
+                      href: '/admin/lessons',
+                      text: lessons('title'),
+                      icon: EarIcon,
                   },
               ]
             : []),
