@@ -1,14 +1,9 @@
 {
-    "site": {
-        "description": "Nền tảng ôn thi VSTEP"
-    },
+    "site": { "description": "Nền tảng ôn thi VSTEP" },
     "landing": {
         "title": "BandUp: ôn VSTEP, lên từng bậc",
         "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử.",
-        "news": {
-            "new": "Mới",
-            "text": "Đặt bậc mục tiêu và ngày thi"
-        },
+        "news": { "new": "Mới", "text": "Đặt bậc mục tiêu và ngày thi" },
         "nav": {
             "label": "Điều hướng chính",
             "words": "Từ vựng",
@@ -91,22 +86,10 @@
             "lead": "Bốn kỹ năng, làm trên máy trong một buổi.",
             "minutes": "phút",
             "about": "khoảng",
-            "listening": {
-                "name": "Nghe",
-                "text": "3 phần, 35 câu"
-            },
-            "reading": {
-                "name": "Đọc",
-                "text": "4 bài, 40 câu"
-            },
-            "writing": {
-                "name": "Viết",
-                "text": "1 thư, 1 bài luận"
-            },
-            "speaking": {
-                "name": "Nói",
-                "text": "3 phần"
-            },
+            "listening": { "name": "Nghe", "text": "3 phần, 35 câu" },
+            "reading": { "name": "Đọc", "text": "4 bài, 40 câu" },
+            "writing": { "name": "Viết", "text": "1 thư, 1 bài luận" },
+            "speaking": { "name": "Nói", "text": "3 phần" },
             "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn."
         },
         "ending": {
@@ -122,9 +105,7 @@
             "privacy": "Chính sách riêng tư"
         }
     },
-    "locale": {
-        "label": "Ngôn ngữ giao diện"
-    },
+    "locale": { "label": "Ngôn ngữ giao diện" },
     "town": {
         "title": "Hẻm Bậc Thang",
         "loading": "Đang dựng con hẻm…",
@@ -407,10 +388,7 @@
         "goalQuestion": "Chào {name}, bạn muốn chinh phục kỳ thi nào?",
         "goalHint": "Mình dựa vào đây để soạn bài cho bạn. Đổi lúc nào cũng được nhé.",
         "exam": "Kỳ thi",
-        "examHint": {
-            "VSTEP": "Bậc B1, B2, C1",
-            "IELTS": "Band 1.0 – 9.0"
-        },
+        "examHint": { "VSTEP": "Bậc B1, B2, C1", "IELTS": "Band 1.0 – 9.0" },
         "targetLevel": "Bậc mục tiêu",
         "targetBand": "Điểm mục tiêu",
         "examDate": "Ngày thi dự kiến (không bắt buộc)",
@@ -895,9 +873,7 @@
             "AI_GENERATED": "AI tạo",
             "CRAWLED": "Thu thập"
         },
-        "validation": {
-            "title": "Tên đề cần từ 1 đến 200 ký tự."
-        },
+        "validation": { "title": "Tên đề cần từ 1 đến 200 ký tự." },
         "new": {
             "title": "Soạn đề mới",
             "progress": "Tiến độ",
@@ -926,10 +902,7 @@
                     "title": "Một kỹ năng",
                     "text": "Đủ các phần của kỹ năng đó"
                 },
-                "PART": {
-                    "title": "Một phần",
-                    "text": "Số câu tuỳ bạn"
-                }
+                "PART": { "title": "Một phần", "text": "Số câu tuỳ bạn" }
             },
             "details": {
                 "title": "Đề này tên là gì?",
@@ -1532,7 +1505,7 @@
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
         "updated": "Cập nhật lần cuối: 25/12/2026",
         "summaryLabel": "Tóm tắt:",
-        "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập và học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
+        "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
             {
                 "title": "Ai chịu trách nhiệm",
@@ -1563,7 +1536,7 @@
                         ],
                         [
                             "Ảnh đại diện bạn tải lên. Trình duyệt cắt nhỏ ảnh trước khi gửi, nên vị trí chụp trong ảnh gốc không được gửi đi",
-                            "Hiện ở trang cá nhân và thanh bên của bạn. Người học khác không xem được"
+                            "Hiện ở trang cá nhân và thanh bên của bạn. Người học khác chỉ xem được khi bạn bật trang công khai"
                         ],
                         [
                             "Đề bạn soạn, file âm thanh và ảnh bạn tải lên",
@@ -1576,6 +1549,38 @@
                         [
                             "Bộ thẻ từ vựng và lịch sử ôn: câu bạn gõ, đúng hay sai, thời gian",
                             "Cho bạn thấy từ nào đã thuộc, từ nào hay quên"
+                        ],
+                        [
+                            "Ảnh bìa, lời giới thiệu và đường dẫn trang của bạn, nếu bạn thêm",
+                            "Hiện trên trang công khai khi bạn bật"
+                        ],
+                        [
+                            "Thao tác khi làm bài: mở câu, đổi đáp án, đánh dấu, rời tab, nghe và tua audio, thời gian, các bản nháp bài viết; loại thiết bị, cỡ màn hình, ngôn ngữ, phiên bản app. Không ghi từng phím",
+                            "Đoán câu nào bạn phân vân, chỉ ra phần yếu và cá nhân hoá việc học"
+                        ],
+                        [
+                            "Điểm thi cũ, nếu bạn nhập: kỳ thi, ngày thi, điểm từng kỹ năng, kể cả những lần nhập trước. Kết quả bài kiểm tra đầu vào được lưu như các bài làm khác",
+                            "Cho bạn biết điểm xuất phát"
+                        ],
+                        [
+                            "Mục tiêu mỗi ngày, số phút và số câu đã học từng ngày",
+                            "Tính tiến độ trong ngày và chuỗi ngày học"
+                        ],
+                        [
+                            "Giờ nhắc học và các thư nhắc đã gửi, nếu bạn bật",
+                            "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
+                        ],
+                        [
+                            "XP mỗi ngày, huy hiệu và kỷ lục; thẻ, câu và đề nào đã được tính XP trong ngày",
+                            "Cho bạn thấy mình đã học được bao nhiêu"
+                        ],
+                        [
+                            "Lời mời kết bạn, danh sách bạn và những người bạn đã chặn",
+                            "Để bạn và bạn bè thấy nhau, và để người bị chặn không thấy bạn"
+                        ],
+                        [
+                            "Hạng của bạn và kết quả từng tuần, nếu bạn tham gia giải đấu",
+                            "Xếp nhóm và tính lên hạng, xuống hạng"
                         ],
                         [
                             "Loại trình duyệt và thiết bị của mỗi phiên đăng nhập",
@@ -1617,7 +1622,7 @@
                     ]
                 },
                 "after": [
-                    "Trình duyệt của bạn cũng tự nhớ vài tuỳ chọn hiển thị. Khi làm bài hoặc ôn từ, câu trả lời chưa gửi được lên máy chủ nằm tạm trong trình duyệt, gửi xong thì xoá."
+                    "Trình duyệt của bạn cũng tự nhớ vài tuỳ chọn hiển thị. Khi làm bài hoặc ôn từ, câu trả lời và thao tác làm bài chưa gửi được lên máy chủ nằm tạm trong trình duyệt, gửi xong thì xoá."
                 ]
             },
             {
@@ -1625,6 +1630,9 @@
                 "list": [
                     "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
+                    "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
+                    "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
+                    "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
                     "Quản trị viên xem được tên, vai trò, trạng thái và ngày tạo tài khoản. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
@@ -1708,11 +1716,7 @@
             "EN_VI": "Anh → Việt",
             "VI_EN": "Việt → Anh"
         },
-        "status": {
-            "new": "Chưa ôn",
-            "known": "Nhớ",
-            "forgotten": "Quên"
-        },
+        "status": { "new": "Chưa ôn", "known": "Nhớ", "forgotten": "Quên" },
         "list": {
             "create": "Tạo bộ",
             "search": "Tìm theo tên bộ",
@@ -1765,22 +1769,10 @@
             "emptyText": "Thêm vài từ là học được ngay."
         },
         "modes": {
-            "flip": {
-                "name": "Lật thẻ",
-                "text": "Xem, nhớ lại, tự chấm"
-            },
-            "choice": {
-                "name": "Trắc nghiệm",
-                "text": "Sai thì gặp lại"
-            },
-            "type": {
-                "name": "Gõ từ",
-                "text": "Nhìn nghĩa, gõ tiếng Anh"
-            },
-            "test": {
-                "name": "Kiểm tra",
-                "text": "Nộp rồi mới xem điểm"
-            },
+            "flip": { "name": "Lật thẻ", "text": "Xem, nhớ lại, tự chấm" },
+            "choice": { "name": "Trắc nghiệm", "text": "Sai thì gặp lại" },
+            "type": { "name": "Gõ từ", "text": "Nhìn nghĩa, gõ tiếng Anh" },
+            "test": { "name": "Kiểm tra", "text": "Nộp rồi mới xem điểm" },
             "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
         },
         "card": {
@@ -2175,11 +2167,7 @@
             "STAY": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn ở lại hạng {division}.",
             "DOWN": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn xuống hạng {division}."
         },
-        "division": {
-            "BRONZE": "Đồng",
-            "SILVER": "Bạc",
-            "GOLD": "Vàng"
-        },
+        "division": { "BRONZE": "Đồng", "SILVER": "Bạc", "GOLD": "Vàng" },
         "yours": "Hạng {division}",
         "people": "{count} người",
         "row": {
