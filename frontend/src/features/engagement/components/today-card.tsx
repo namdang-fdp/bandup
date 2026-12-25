@@ -2,21 +2,37 @@
 
 import { Check, Flame, Moon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { ListState } from '@/components/list-state';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardAction,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import type { Habit, HabitDay } from '../api/habit';
 import { useHabit } from '../hooks/use-habit';
 
-/** Minutes of today, the streak and this week. */
-export function TodayCard() {
+/** Minutes of today, the streak and this week. Elsewhere than on the habit page it links there. */
+export function TodayCard({ linked = false }: { linked?: boolean }) {
     const t = useTranslations('engagement.today');
+    const habit = useTranslations('engagement');
     return (
         <Card className="enter">
             <CardHeader>
                 <CardTitle>
                     <h2 className="text-2xl">{t('title')}</h2>
                 </CardTitle>
+                {linked && (
+                    <CardAction>
+                        <Button variant="link" className="px-0" asChild>
+                            <Link href="/account/habit">{habit('title')}</Link>
+                        </Button>
+                    </CardAction>
+                )}
             </CardHeader>
             <CardContent>
                 <ListState query={useHabit()} rows={1}>

@@ -25,6 +25,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { BookTextIcon } from '@/components/ui/book-text';
+import { BrainIcon } from '@/components/ui/brain';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { HistoryIcon } from '@/components/ui/history';
 import { LayersIcon } from '@/components/ui/layers';
@@ -41,6 +42,7 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { SquarePenIcon } from '@/components/ui/square-pen';
+import { TrendingUpIcon } from '@/components/ui/trending-up';
 import type { UserIcon, UserIconHandle } from '@/components/ui/user';
 import { UsersIcon } from '@/components/ui/users';
 import { cn } from '@/lib/utils';
@@ -67,6 +69,12 @@ export function WorkspaceSidebar() {
             items: [
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
                 { href: '/attempts', text: t('history'), icon: HistoryIcon },
+                {
+                    href: '/progress',
+                    text: t('progress'),
+                    icon: TrendingUpIcon,
+                },
+                { href: '/review', text: t('review'), icon: BrainIcon },
                 { href: '/decks', text: t('decks'), icon: LayersIcon },
             ],
         },

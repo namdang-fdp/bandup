@@ -132,7 +132,13 @@ it('keeps the account pages in the menu of the avatar', async () => {
 
 it('starts with practising, for everyone', async () => {
     await open('/practice/some-test', []);
-    expect(links().slice(0, 2)).toEqual(['/practice', '/attempts']);
+    expect(links()).toEqual([
+        '/practice',
+        '/attempts',
+        '/progress',
+        '/review',
+        '/decks',
+    ]);
     expect(current()).toEqual(['/practice']);
     await open('/attempts/some-attempt/result', []);
     expect(current()).toEqual(['/attempts']);
@@ -140,8 +146,9 @@ it('starts with practising, for everyone', async () => {
 
 it('offers decks to everyone and marks them on every page of a deck', async () => {
     await open('/decks/some-deck/add', []);
-    expect(links()[2]).toBe('/decks');
     expect(current()).toEqual(['/decks']);
+    await open('/review/en-vi', []);
+    expect(current()).toEqual(['/review']);
 });
 
 it('groups the menu and leaves out groups with nothing in them', async () => {
@@ -152,10 +159,10 @@ it('groups the menu and leaves out groups with nothing in them', async () => {
             list.querySelectorAll('a').length,
         ]);
     await open('/practice', []);
-    expect(groups()).toEqual([['Học tập', 3]]);
+    expect(groups()).toEqual([['Học tập', 5]]);
     await open('/practice', ['content:write', 'content:review', 'user:manage']);
     expect(groups()).toEqual([
-        ['Học tập', 3],
+        ['Học tập', 5],
         ['Soạn đề', 1],
         ['Quản trị', 2],
     ]);

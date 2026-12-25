@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { TodayCard } from '@/features/engagement/components/today-card';
 import { PersonalPage } from '@/features/identity/components/personal-page';
 import { AttemptCount } from '@/features/practice/components/attempt-count';
 import { RecentAttempts } from '@/features/practice/components/recent-attempts';
@@ -18,6 +19,7 @@ export default function Page() {
                 </>
             }
         >
+            <TodayCard linked />
             <RecentAttempts />
         </PersonalPage>
     );

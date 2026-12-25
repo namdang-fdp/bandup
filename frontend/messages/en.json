@@ -642,6 +642,8 @@
         },
         "practice": "Practice",
         "history": "Practice history",
+        "progress": "Progress",
+        "review": "Word review",
         "decks": "Decks",
         "menu": {
             "label": "Main navigation",
