@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -53,9 +54,10 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<UserResponse> list(int page, int size) {
+    public Page<UserResponse> list(Set<UUID> ids, int page, int size) {
         var newestFirst = Sort.by(Sort.Direction.DESC, "createdAt", "id");
-        var found = users.findAll(PageRequest.of(page, size, newestFirst));
+        var wanted = PageRequest.of(page, size, newestFirst);
+        var found = ids == null ? users.findAll(wanted) : users.findByIdIn(ids, wanted);
         Map<UUID, String> codes =
                 roles.findAll().stream().collect(Collectors.toMap(Role::getId, Role::getCode));
         Map<UUID, List<String>> granted =

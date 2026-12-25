@@ -81,6 +81,10 @@ public class SecurityConfiguration {
                                 .permitAll()
                                 .requestMatchers(PUBLIC_WRITES)
                                 .permitAll()
+                                // Public pages ask whether plans are on sale.
+                                .requestMatchers(
+                                        HttpMethod.GET, ApiConfiguration.V1 + "/billing/plans")
+                                .permitAll()
                                 // @PreAuthorize on each route decides the rest.
                                 .requestMatchers(ApiConfiguration.V1 + "/**")
                                 .authenticated()

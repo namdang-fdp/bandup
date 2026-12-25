@@ -1,0 +1,15 @@
+meta {
+  name: Admin read plans
+  type: http
+  seq: 423
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/billing/plans?userIds={{userId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs billing:manage. Repeat userIds for up to 100 users.
+}

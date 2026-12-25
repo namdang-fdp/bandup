@@ -34,6 +34,14 @@ public interface FeatureHoldRepository extends JpaRepository<FeatureHold, UUID> 
             """)
     int close(UUID requestId, HoldStatus status, Instant now);
 
+    /** Uses since then, without those given back. */
+    @Query(
+            """
+            SELECT count(h) FROM FeatureHold h
+            WHERE h.userId = :userId AND h.createdAt >= :since AND h.status <> RELEASED
+            """)
+    long countUsedSince(UUID userId, Instant since);
+
     @Query(
             """
             SELECT h.requestId FROM FeatureHold h

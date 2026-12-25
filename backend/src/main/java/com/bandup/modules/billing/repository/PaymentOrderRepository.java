@@ -25,15 +25,16 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrder, UUID
     @EntityGraph(attributePaths = "plan")
     Page<PaymentOrder> findByUserIdOrderByIdDesc(UUID userId, Pageable page);
 
-    /** Newest first. Without a status it is every order. */
+    /** Newest first. A missing filter matches every order. */
     @EntityGraph(attributePaths = "plan")
     @Query(
             """
             SELECT o FROM PaymentOrder o
-            WHERE :status IS NULL OR o.status = :status
+            WHERE (:status IS NULL OR o.status = :status)
+              AND (:orderCode IS NULL OR o.orderCode = :orderCode)
             ORDER BY o.id DESC
             """)
-    Page<PaymentOrder> findAllByStatus(OrderStatus status, Pageable page);
+    Page<PaymentOrder> search(OrderStatus status, Long orderCode, Pageable page);
 
     /** An order the buyer can still pay, so asking twice does not make two. */
     @EntityGraph(attributePaths = "plan")

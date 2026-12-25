@@ -38,19 +38,24 @@ public class BillingController {
     FreeAiService freeAi;
 
     @GetMapping("/plans")
+    @PreAuthorize("permitAll()")
     @Operation(
             summary = "List plans on sale",
-            description = "Cheapest first. Empty while nothing is on sale.")
+            description =
+                    "Public. Cheapest first. Empty while nothing is on sale, except for billing:manage, which sees every monthly plan.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
                 description = "Plans and their monthly quotas"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
-                description = "Invalid session")
+                description = "The session cookie is not valid")
     })
-    public ApiResponse<List<PlanResponse>> plans() {
-        return ApiResponse.ok(subscriptions.onSale());
+    public ApiResponse<List<PlanResponse>> plans(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor) {
+        return ApiResponse.ok(
+                subscriptions.plans(
+                        actor != null && actor.permissions().contains("billing:manage")));
     }
 
     @GetMapping("/me")

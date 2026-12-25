@@ -18,6 +18,9 @@ public interface BillingApi {
     /** One part of up to 4 minutes, once per account. */
     String SPEAKING_TRIAL = "AI_SPEAKING_TRIAL";
 
+    /** One test read from files by AI, whatever the number of pages. */
+    String TEST_IMPORT = "AI_TEST_IMPORT";
+
     FeatureAccess access(UUID userId, String feature);
 
     /**

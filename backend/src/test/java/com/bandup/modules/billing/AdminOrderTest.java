@@ -126,4 +126,59 @@ class AdminOrderTest extends BillingTestBase {
         }
         assertThat(refund(UUID.randomUUID()).status()).isEqualTo(404);
     }
+
+    void hold(UUID user, String status, String createdAt) {
+        jdbc.update(
+                "INSERT INTO billing.feature_hold (request_id, user_id, feature_code, period_start, status, created_at, updated_at)"
+                        + " VALUES (gen_random_uuid(), ?, 'AI_WRITING_GRADING', now(), ?, "
+                        + createdAt
+                        + ", now())",
+                user,
+                status);
+    }
+
+    @Test
+    void theRefundCheckCountsUsesSinceThePayment() {
+        var order = paid("PRO");
+        String path = "/admin/billing/orders/" + order + "/refund-check";
+        hold(buyer, "COMMITTED", "now() - interval '1 day'");
+        hold(buyer, "RELEASED", "now() + interval '1 second'");
+        hold(UUID.randomUUID(), "COMMITTED", "now() + interval '1 second'");
+        var fine = api.send("GET", path, "admin", null).data();
+        assertThat(fine.path("usesSincePaid").asInt()).isZero();
+        assertThat(fine.path("withinPolicy").asBoolean()).isTrue();
+
+        // An upgrade starts new counters, but the use still belongs to the first order.
+        hold(buyer, "COMMITTED", "now() + interval '1 second'");
+        paid("PRO_MAX");
+        var used = api.send("GET", path, "admin", null).data();
+        assertThat(used.path("usesSincePaid").asInt()).isEqualTo(1);
+        assertThat(used.path("withinPolicy").asBoolean()).isFalse();
+
+        jdbc.update("DELETE FROM billing.feature_hold");
+        for (int days : new int[] {7, 8}) {
+            jdbc.update(
+                    "UPDATE billing.payment_order SET paid_at = now() - ? * interval '1 day' WHERE id = ?",
+                    days,
+                    order);
+            var aged = api.send("GET", path, "admin", null).data();
+            assertThat(aged.path("daysSincePaid").asInt()).isEqualTo(days);
+            assertThat(aged.path("withinPolicy").asBoolean()).isEqualTo(days == 7);
+        }
+        assertThat(api.send("GET", path, "buyer", null).status()).isEqualTo(403);
+        refund(order);
+        assertThat(api.send("GET", path, "admin", null).error()).isEqualTo("ORDER_NOT_PAID");
+    }
+
+    @Test
+    void findsAnOrderByItsNumber() {
+        var order = paid("PRO");
+        paid("PRO");
+        String path = "/admin/billing/orders?orderCode=" + code(order);
+        var found = api.send("GET", path, "admin", null).data();
+        assertThat(found.size()).isEqualTo(1);
+        assertThat(found.at("/0/id").asString()).isEqualTo(order.toString());
+        assertThat(found.at("/0/planName").asString()).isEqualTo("Pro");
+        assertThat(api.send("GET", path + "&status=PENDING", "admin", null).data().size()).isZero();
+    }
 }

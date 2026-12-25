@@ -63,6 +63,7 @@ abstract class BillingTestBase {
                         "feature_usage",
                         "free_ai_claim",
                         "free_ai_day",
+                        "plan_notice",
                         "subscription",
                         "payment_webhook_event",
                         "payment_order")) jdbc.update("DELETE FROM billing." + table);

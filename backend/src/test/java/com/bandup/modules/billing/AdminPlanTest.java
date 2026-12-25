@@ -96,4 +96,22 @@ class AdminPlanTest extends BillingTestBase {
                     .isEqualTo(400);
         assertThat(count("subscription")).isZero();
     }
+
+    @Test
+    void readsThePlansOfSeveralUsers() {
+        var bought = signUp("bought");
+        var ended = signUp("ended");
+        subscribe(bought, "PRO", "now()", "now() + interval '1 month'");
+        subscribe(ended, "PRO", "now() - interval '2 months'", "now() - interval '1 month'");
+        String path = "/admin/billing/plans?userIds=";
+        var plans = api.send("GET", path + bought + "&userIds=" + ended, "admin", null).data();
+        assertThat(plans.size()).isEqualTo(2);
+        for (var plan : plans) {
+            boolean pro = plan.path("userId").asString().equals(bought.toString());
+            assertThat(plan.path("planCode").asString()).isEqualTo(pro ? "PRO" : "FREE");
+            assertThat(plan.path("endsAt").isNull()).isEqualTo(!pro);
+        }
+        assertThat(api.send("GET", path + bought, "bought", null).status()).isEqualTo(403);
+        assertThat(api.send("GET", path, "admin", null).status()).isEqualTo(400);
+    }
 }

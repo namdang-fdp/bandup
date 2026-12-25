@@ -128,6 +128,15 @@
             "enum" : [ "PENDING", "PAID", "CANCELLED", "EXPIRED", "FAILED", "REFUNDED" ]
           }
         }, {
+          "description" : "The number payOS shows",
+          "in" : "query",
+          "name" : "orderCode",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
           "description" : "First page is 0; default 0",
           "in" : "query",
           "name" : "page",
@@ -282,6 +291,160 @@
           }
         },
         "summary" : "Record a refund",
+        "tags" : [ "Admin billing" ]
+      }
+    },
+    "/api/v1/admin/billing/orders/{orderId}/refund-check" : {
+      "get" : {
+        "description" : "Only advice: a refund outside the policy can still be recorded.",
+        "operationId" : "refundCheck",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRefundCheckResponse"
+                }
+              }
+            },
+            "description" : "Days and AI uses since the payment"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRefundCheckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRefundCheckResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRefundCheckResponse"
+                }
+              }
+            },
+            "description" : "Unknown order"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRefundCheckResponse"
+                }
+              }
+            },
+            "description" : "ORDER_NOT_PAID"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRefundCheckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Check an order against the refund policy",
+        "tags" : [ "Admin billing" ]
+      }
+    },
+    "/api/v1/admin/billing/plans" : {
+      "get" : {
+        "description" : "For a list of users. An unknown id looks like a user without a plan.",
+        "operationId" : "plans_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "userIds",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 1,
+            "uniqueItems" : true
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserPlanResponse"
+                }
+              }
+            },
+            "description" : "One plan per user"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserPlanResponse"
+                }
+              }
+            },
+            "description" : "No id, or more than 100"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserPlanResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserPlanResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserPlanResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the plans of several users",
         "tags" : [ "Admin billing" ]
       }
     },
@@ -1861,6 +2024,21 @@
         "description" : "Newest first. meta holds page, size, total.",
         "operationId" : "list_8",
         "parameters" : [ {
+          "description" : "Only these users; unknown ids are left out",
+          "in" : "query",
+          "name" : "ids",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 100,
+            "minItems" : 1,
+            "uniqueItems" : true
+          }
+        }, {
           "description" : "First page is 0",
           "in" : "query",
           "name" : "page",
@@ -1903,7 +2081,7 @@
                 }
               }
             },
-            "description" : "Invalid page or size"
+            "description" : "Invalid ids, page or size"
           },
           "401" : {
             "content" : {
@@ -3740,6 +3918,75 @@
         "tags" : [ "Billing" ]
       }
     },
+    "/api/v1/billing/orders/preview" : {
+      "get" : {
+        "description" : "What paying now would do: the new end, the days kept and the unused AI uses that would be gone. Changes nothing.",
+        "operationId" : "preview",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "planCode",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderPreviewResponse"
+                }
+              }
+            },
+            "description" : "The effect of the order"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderPreviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderPreviewResponse"
+                }
+              }
+            },
+            "description" : "PLAN_NOT_FOR_SALE, PLAN_NOT_NEEDED or PLAN_DOWNGRADE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderPreviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderPreviewResponse"
+                }
+              }
+            },
+            "description" : "PAYMENT_UNAVAILABLE"
+          }
+        },
+        "summary" : "Preview an order",
+        "tags" : [ "Billing" ]
+      }
+    },
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
@@ -3799,6 +4046,75 @@
         "tags" : [ "Billing" ]
       }
     },
+    "/api/v1/billing/orders/{orderId}/check" : {
+      "post" : {
+        "description" : "For the return from payOS: an order that was cancelled or paid shows it at once. When payOS does not answer the order comes back unchanged. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "check",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderResponse"
+                }
+              }
+            },
+            "description" : "The order"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderResponse"
+                }
+              }
+            },
+            "description" : "Unknown order, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOrderResponse"
+                }
+              }
+            },
+            "description" : "Too many checks"
+          }
+        },
+        "summary" : "Ask payOS about my order now",
+        "tags" : [ "Billing" ]
+      }
+    },
     "/api/v1/billing/payos/webhook" : {
       "post" : {
         "description" : "Only payOS calls this. No session: the signature in the body proves the sender.",
@@ -3851,7 +4167,7 @@
     },
     "/api/v1/billing/plans" : {
       "get" : {
-        "description" : "Cheapest first. Empty while nothing is on sale.",
+        "description" : "Public. Cheapest first. Empty while nothing is on sale, except for billing:manage, which sees every monthly plan.",
         "operationId" : "plans",
         "responses" : {
           "200" : {
@@ -3872,7 +4188,7 @@
                 }
               }
             },
-            "description" : "Invalid session"
+            "description" : "The session cookie is not valid"
           },
           "429" : {
             "content" : {
@@ -8587,6 +8903,9 @@
             "type" : "string",
             "example" : "PRO"
           },
+          "planName" : {
+            "type" : "string"
+          },
           "refundedAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
@@ -8600,7 +8919,7 @@
             "format" : "uuid"
           }
         },
-        "required" : [ "amountVnd", "createdAt", "id", "orderCode", "paidAt", "planCode", "refundedAt", "status", "userId" ]
+        "required" : [ "amountVnd", "createdAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status", "userId" ]
       },
       "AnswerItemRequest" : {
         "type" : "object",
@@ -9139,6 +9458,24 @@
           }
         }
       },
+      "ApiResponseListUserPlanResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserPlanResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListUserResponse" : {
         "type" : "object",
         "properties" : {
@@ -9228,6 +9565,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/OpenSentenceResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseOrderPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/OrderPreviewResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -9333,6 +9685,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PublicPageResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseRefundCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/RefundCheckResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -11108,6 +11475,20 @@
         },
         "required" : [ "burnedInCaptions", "createdAt", "id", "level", "mediaKind", "mediaUrl", "posterUrl", "publishedAt", "sourceName", "sourceUrl", "status", "title", "topic", "transcript", "transcriptStatus" ]
       },
+      "LostUse" : {
+        "type" : "object",
+        "properties" : {
+          "feature" : {
+            "type" : "string",
+            "example" : "AI_WRITING_GRADING"
+          },
+          "left" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "feature", "left" ]
+      },
       "ManagedTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -11267,6 +11648,46 @@
         },
         "required" : [ "givenOnEasy", "givenOnMedium", "index", "text", "translation", "words" ]
       },
+      "OrderPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "daysKept" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "What those days are worth on the new plan"
+          },
+          "daysLeft" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Whole days left on the current plan; 0 without one"
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When the plan would end"
+          },
+          "lostUses" : {
+            "type" : "array",
+            "description" : "Unused AI uses of the current paid plan that would be gone",
+            "items" : {
+              "$ref" : "#/components/schemas/LostUse"
+            }
+          },
+          "planCode" : {
+            "type" : "string",
+            "example" : "PRO"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "priceVnd" : {
+            "type" : "integer",
+            "format" : "int64",
+            "example" : 99000
+          }
+        },
+        "required" : [ "daysKept", "daysLeft", "endsAt", "lostUses", "planCode", "planName", "priceVnd" ]
+      },
       "OrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -11291,6 +11712,11 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "orderCode" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The number payOS shows; support asks for it"
+          },
           "paidAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
@@ -11302,13 +11728,17 @@
           "planName" : {
             "type" : "string"
           },
+          "refundedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
           "status" : {
             "type" : "string",
             "description" : "Ask again until it is no longer PENDING",
             "enum" : [ "PENDING", "PAID", "CANCELLED", "EXPIRED", "FAILED", "REFUNDED" ]
           }
         },
-        "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "paidAt", "planCode", "planName", "status" ]
+        "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status" ]
       },
       "PersonalBest" : {
         "type" : "object",
@@ -11759,6 +12189,26 @@
           }
         },
         "required" : [ "attemptId", "events" ]
+      },
+      "RefundCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "daysSincePaid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Calendar days in Vietnam"
+          },
+          "usesSincePaid" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "AI uses of the buyer since then, without those given back"
+          },
+          "withinPolicy" : {
+            "type" : "boolean",
+            "description" : "Within 7 days and nothing used. A refund outside it is allowed"
+          }
+        },
+        "required" : [ "daysSincePaid", "usesSincePaid", "withinPolicy" ]
       },
       "ReportScoresRequest" : {
         "type" : "object",
@@ -13429,6 +13879,28 @@
           }
         },
         "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
+      "UserPlanResponse" : {
+        "type" : "object",
+        "properties" : {
+          "endsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null on the free plan and on a lifetime plan"
+          },
+          "planCode" : {
+            "type" : "string",
+            "example" : "PRO"
+          },
+          "planName" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "endsAt", "planCode", "planName", "userId" ]
       },
       "UserResponse" : {
         "type" : "object",
