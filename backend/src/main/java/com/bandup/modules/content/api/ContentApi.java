@@ -1,6 +1,9 @@
 package com.bandup.modules.content.api;
 
 import com.bandup.modules.content.api.dto.AudioClip;
+import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.ListeningClip;
+import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.content.api.dto.TestPaper;
@@ -9,6 +12,7 @@ import com.bandup.modules.content.api.dto.WritingTask;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -36,4 +40,22 @@ public interface ContentApi {
 
     /** Listening audio that has a transcript, in the order of the paper. */
     List<AudioClip> clips(UUID testId);
+
+    /** Every open test with a listening part and every published lesson. */
+    List<ListeningSource> listeningSources();
+
+    /** What has a transcript, in the order of the paper. Empty once the source is not open. */
+    List<ListeningClip> listeningClips(UUID sourceId);
+
+    /** For the learner's browser. NOT_FOUND once the source is not open. */
+    ClipMedia clipMedia(UUID sourceId, UUID clipId);
+
+    /**
+     * For ai-service only, on the internal host, for ten minutes. Empty when the clip has several
+     * files: one time axis cannot describe them.
+     */
+    Optional<String> clipMediaForAi(UUID sourceId, UUID clipId);
+
+    /** Signed pictures by lesson id. Clips without one are absent. */
+    Map<UUID, String> clipPosters(Collection<UUID> clipIds);
 }
