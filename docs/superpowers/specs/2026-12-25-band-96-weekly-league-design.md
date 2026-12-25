@@ -1,6 +1,6 @@
 # BAND-96: Giải đấu tuần và bảng bạn bè
 
-**Chờ owner duyệt · 25/12/2026** · Kaneo BAND-96 · [Giao việc](../plans/2026-12-25-learner-personalisation-wave-3.md#band-96) · [XP (BAND-93)](2026-12-25-band-93-xp-badges-design.md) · [Bạn bè (BAND-94)](2026-12-25-band-94-friends-design.md)
+**Owner duyệt 25/12/2026** · Kaneo BAND-96 · [Kế hoạch](../plans/2026-12-25-band-96-weekly-league.md) · [Giao việc](../plans/2026-12-25-learner-personalisation-wave-3.md#band-96) · [XP (BAND-93)](2026-12-25-band-93-xp-badges-design.md) · [Bạn bè (BAND-94)](2026-12-25-band-94-friends-design.md)
 
 ## Mục đích
 
@@ -8,11 +8,11 @@ Mỗi tuần người học có một bảng để đua XP với người khác,
 
 Đã chốt từ trước, không hỏi lại: nhóm tối đa 30 người; chỉ người đang bật "Cho người học khác thấy mình"; tắt thì rời bảng ngay; dưới 5 người thì không mở giải; không có người giả.
 
-## Cần owner quyết
+## Owner đã chốt
 
-| # | Câu hỏi | Đề xuất | Phương án khác |
+| # | Câu hỏi | Đã chọn | Phương án khác |
 |---|---|---|---|
-| Q1 | Siết XP thế nào? | **Mỗi phút học cho tối đa 6 XP**, tính trên cả ngày. [Chi tiết](#q1-siết-xp) | Siết riêng từng đề, hoặc 10 XP mỗi phút |
+| Q1 | Siết XP thế nào? | **Mỗi phút học cho tối đa 10 XP**, tính trên cả ngày. [Chi tiết](#q1-siết-xp) | 6 XP mỗi phút: phạt người ôn nhanh mà học thật |
 | Q2 | Tuần theo múi giờ nào? | **Ngày thứ Hai đến Chủ nhật của từng người**, chốt chung lúc **4:00 sáng thứ Hai giờ Việt Nam**. [Chi tiết](#q2-tuần-và-lúc-chốt) | Chốt 20:00 thứ Hai: đủ cho mọi múi giờ, nhưng mất gần một ngày mới có kết quả |
 | Q3 | Tự vào hay bấm tham gia? | **Bấm "Tham gia" một lần.** Sau đó tuần nào cũng có mặt. Nghỉ trọn một tuần (0 XP) thì bấm lại, để bảng không đầy người vắng | Tự vào khi bật công tắc: đông hơn, nhưng XP hiện cho người lạ mà người học chưa chủ động chọn |
 | Q4 | Mấy hạng, ai lên, ai xuống? | **3 hạng: Đồng, Bạc, Vàng.** Một phần năm đầu nhóm lên, một phần năm cuối xuống (5 người: 1, 30 người: 6) | Nhiều hạng hơn: chưa đủ người để lấp |
@@ -21,7 +21,7 @@ Mỗi tuần người học có một bảng để đua XP với người khác,
 | Q7 | Bạn bè thấy gì? | **Chỉ XP tuần này**, không hiện số phút. Không cần tham gia giải | Thêm phút học: lộ thời gian học, và là thước đo thứ hai khác với giải |
 | Q8 | Mình đang ẩn thì xem được bảng không? | **Không, cả hai bảng.** Muốn thấy người khác thì để họ thấy mình | Vẫn xem được |
 
-**Cần xác nhận thêm:** đợt 2 và đợt 3 lên production cùng lúc. Nếu BAND-94 lên trước, những cặp bạn hoặc chặn có từ trước sẽ thiếu trong bản sao của `engagement`, vì event cũ không phát lại. Khi đó cần thêm một bước chép.
+**Giả định, chưa được xác nhận:** đợt 2 và đợt 3 lên production cùng lúc. Nếu BAND-94 lên trước, những cặp bạn hoặc chặn có từ trước sẽ thiếu trong bản sao của `engagement`, vì event cũ không phát lại. Khi đó cần thêm một bước chép.
 
 ## Q1: Siết XP
 
@@ -33,20 +33,20 @@ Hiện có ba lỗ hổng:
 | Lật 200 thẻ, mỗi thẻ 1 giây | Như trên |
 | Gửi bừa 100 câu nghe chép | **Mới có từ BAND-85.** Câu bỏ trống hay bấm hiện hết chữ vẫn có XP, sự kiện luôn để trống thời gian nên mỗi lần gửi được coi là 20 giây, và nghe chép không có giới hạn riêng |
 
-**Đề xuất:** `XP của ngày = min(200, tổng XP, số giây học trong ngày ÷ 10 làm tròn lên)`. Số giây lấy từ sổ `activity` có sẵn.
+**Luật:** `XP của ngày = min(200, tổng XP, số phút học trong ngày × 10)`, tính theo giây rồi làm tròn lên. Số giây lấy từ sổ `activity` có sẵn.
 
 | Việc | Trước | Sau |
 |---|---|---|
 | Làm thật đề Nghe 35 câu, 40 phút | 105 | 105 |
-| Trả lời bừa hai đề trong 1 phút | 200 | 6 |
+| Trả lời bừa hai đề trong 1 phút | 200 | 10 |
 | Ôn 100 thẻ, mỗi thẻ 10 giây | 100 | 100 |
-| Ôn 100 thẻ, mỗi thẻ 5 giây | 100 | **50** |
-| Chạm trần 200 XP | vài phút | ít nhất 34 phút |
+| Ôn 100 thẻ, mỗi thẻ 5 giây | 100 | **84** |
+| Chạm trần 200 XP | vài phút | ít nhất 20 phút |
 
-- Vì sao là 6: thẻ không rõ thời gian được tính 10 giây cho 1 XP, câu nghe chép 20 giây cho 2 XP. Cả hai vừa đúng 6 XP mỗi phút. Người lật thẻ nhanh bị thiệt như dòng thứ tư. Thấy chặt quá thì chọn 10 XP mỗi phút: dòng đó thành 84, và chạm trần mất 20 phút.
+- Người lật thẻ rất nhanh vẫn mất một ít, như dòng thứ tư. Thẻ và câu không rõ thời gian (10 và 20 giây) không bao giờ bị cắt.
 - **Câu nghe chép, nói theo:** mỗi phút đồng hồ chỉ tính tối đa 60 giây, dù gửi bao nhiêu câu. Giờ gửi do server ghi. Luật này cũng sửa **số phút học** của BAND-27, hiện đang cộng quá tay.
 - Vẫn không phụ thuộc thứ tự sự kiện. Từng thẻ, từng đề vẫn được ghi như cũ, nên huy hiệu từ vựng và bài luyện không đổi. XP đã có không tính lại, chỉ ngày có hoạt động mới được tính theo luật mới.
-- `/achievements` thêm một dòng: "Mỗi phút học cho tối đa 6 XP."
+- `/achievements` thêm một dòng: "Mỗi phút học cho tối đa 10 XP."
 
 **Không chặn được:**
 - Mở đề rồi để đó nửa giờ mới bấm bừa, hoặc mở hai đề cùng lúc.
@@ -84,12 +84,13 @@ Giải đấu tuần                    còn 3 ngày
 └─────────────────────────────────────────┘
 ┌ Hạng Bạc · 12 người ────────────────────┐
 │ 1  ☺ Minh Anh   Bạc          640 XP     │
+│                 ↑ Đang lên hạng         │
 │ 2  ☺ Bạn        Bạc          520 XP     │
-│ ───────────── lên hạng ──────────────── │
+│                 ↑ Đang lên hạng         │
 │ 3  ☺ Tuấn       Đồng         410 XP     │
 │ ...                                     │
-│ ───────────── xuống hạng ────────────── │
 │ 11 ☺ Lan        Vàng          20 XP     │
+│                 ↓ Đang xuống hạng       │
 └─────────────────────────────────────────┘
 XP tính thế nào?                [Rời giải]
 ```
@@ -99,10 +100,11 @@ XP tính thế nào?                [Rời giải]
 | Đang ẩn | Một thẻ giải thích và nút tới Cài đặt |
 | Chưa tham gia | "Người trong nhóm thấy tên, ảnh, hạng và XP tuần này của bạn." và nút **Tham gia** |
 | Đã tham gia, chưa đủ 5 | "Cần thêm 2 người nữa để mở giải." Tab Bạn bè mở sẵn |
+| Đã tham gia, chưa có nhóm | "Đang xếp nhóm cho bạn. Nếu mọi nhóm đã đủ, bạn vào nhóm từ thứ Hai." |
 | Chưa có bạn | Nút tới trang Bạn bè |
 
 - Bấm vào một người thì mở `/u/{tên}`.
-- 390 px: vẫn một cột, tên dài thì cắt bớt. Vạch lên, xuống có chữ, không chỉ có màu. Dòng của mình được đọc là "Bạn".
+- 390 px: vẫn một cột, tên dài thì cắt bớt. Lên, xuống ghi bằng chữ ở từng dòng, vì trong nhóm lẫn hạng thì người hạng Vàng đứng đầu cũng không lên nữa. Dòng của mình được đọc là "Bạn".
 
 ## Dữ liệu: `engagement` V4
 
@@ -115,7 +117,7 @@ XP tính thế nào?                [Rời giải]
 
 Thêm cột `activity.studied_at`, chỉ dùng cho câu nghe chép và nói theo.
 
-- **Chốt tuần:** một job định kỳ khoá dòng `league_week`, tính, ghi kết quả, đổi hạng và mở tuần mới trong cùng một transaction. Lần chạy thứ hai thấy tuần đã chốt thì dừng. Server tắt qua giờ chốt thì lần chạy sau chốt bù. Tham gia và rời giải cũng khoá dòng này.
+- **Chốt tuần:** một job định kỳ khoá dòng `league_week`, tính, ghi kết quả, đổi hạng và mở tuần mới trong cùng một transaction. Lần chạy thứ hai thấy tuần đã chốt thì dừng. Server tắt qua giờ chốt thì lần chạy sau chốt bù. Tham gia và rời giải cũng khoá dòng này. Job chạy 5 phút một lần và cũng xếp nhóm cho người vừa hiện mình lại.
 - **Event bạn bè:** chỉ ghi khi `revision` lớn hơn số đang giữ, nên trùng, muộn hay sai thứ tự đều đúng.
 - **Ai đang hiện:** hỏi `IdentityApi.learnerCards` mỗi lần đọc và lúc chốt, không lưu lại.
 
