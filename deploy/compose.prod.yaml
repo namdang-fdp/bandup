@@ -1,10 +1,10 @@
-# release: run-147 sha-30bf588dd29ade1e1bc986492e9fd62d2288a666
+# release: run-168 sha-c65574aab677ca41bafe8d9695a2b7ca9f51a20e
 # The release bot rewrites the line above and every image digest. See README.md.
 
 services:
   # Service names double as DNS names on the shared network, hence the prefix.
   bandup-migrate:
-    image: ghcr.io/namdang-fdp/bandup-auth@sha256:d7664f7788c0f3517e143b137df9aed80b547e17bdf1b7866147d0a4cc373d30
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:707681f11d3081ebf4637a7058d55cf4a413daad5d731e878172d2c34a96f080
     command: ["bun", "dist/migrate.js"]
     environment:
       BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
@@ -15,7 +15,7 @@ services:
     restart: "no"
 
   bandup-auth:
-    image: ghcr.io/namdang-fdp/bandup-auth@sha256:d7664f7788c0f3517e143b137df9aed80b547e17bdf1b7866147d0a4cc373d30
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:707681f11d3081ebf4637a7058d55cf4a413daad5d731e878172d2c34a96f080
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
@@ -37,7 +37,7 @@ services:
     restart: unless-stopped
 
   bandup-backend:
-    image: ghcr.io/namdang-fdp/bandup-backend@sha256:8284cbdd0e03ff7e96009ac36c2ff65015ef884cb1c3b73dc3bee47f7405c388
+    image: ghcr.io/namdang-fdp/bandup-backend@sha256:9b01f4a2e6f2c9c57ee7afbf8adc77fb856cff7856fdd1c05150a2185eafbad3
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_UPSTREAM_URL: http://bandup-auth:3001
@@ -64,7 +64,7 @@ services:
     restart: unless-stopped
 
   bandup-frontend:
-    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:27f6af11ab8f56d6a64b581f9729d63603e47a5edfab2ed0fd99dcb4c29b1932
+    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:f88660a289e16eecea3c92a2d5caa1666470b0c4aeb59998387ab282a5e152a7
     environment:
       AUTH_INTERNAL_URL: http://bandup-auth:3001
       SPRING_INTERNAL_URL: http://bandup-backend:8080
@@ -77,7 +77,7 @@ services:
 
   # To turn the AI service off set `scale: 0` on `bandup-ai`.
   bandup-ai-migrate:
-    image: ghcr.io/namdang-fdp/bandup-ai@sha256:daa9b89cc6589791f1f2fca7ac283bd6148e1f16393b72a3412cecc0094bb0ee
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:3f9ae36bbe840a8f00b042d61862ffda5b8b21edfd0247352cbbda2127bdb2f2
     command: ["python", "-m", "bandup_ai.migrate"]
     environment:
       AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
@@ -89,7 +89,7 @@ services:
 
   # Internal only: no ports and no proxy route. No other service may depend on it.
   bandup-ai:
-    image: ghcr.io/namdang-fdp/bandup-ai@sha256:daa9b89cc6589791f1f2fca7ac283bd6148e1f16393b72a3412cecc0094bb0ee
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:3f9ae36bbe840a8f00b042d61862ffda5b8b21edfd0247352cbbda2127bdb2f2
     environment:
       AI_PROVIDER: real
       AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
