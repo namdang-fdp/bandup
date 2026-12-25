@@ -141,8 +141,8 @@ Hai làn dài, mỗi làn một agent Opus 5.6 trong một worktree, làm lần 
 | **B. Duyệt đề** | 59 → 60 → 55 → 54 | `content/review`, `content/catalog`, `content/event`, `engagement`, `practice`, màn duyệt, làm bài, kết quả |
 
 - **Điểm dừng:** xong mỗi task (hoặc mỗi nửa của 56, 57), agent chạy đủ kiểm tra, commit, báo điều phối viên. Điều phối viên review, gộp vào nhánh epic, rồi làn kia kéo về. Agent làm tiếp ngay việc sau trong cùng worktree.
-- **Billing:** điều phối viên BAND-62 thêm mã `AI_TEST_IMPORT`. Họ chưa xong thì làn A vẫn viết theo `BillingApi` và thử bằng dữ liệu test; PR của epic này merge sau phần đó.
-- **BAND-61** cần loại thông báo mới: bên kia phát event trong `billing`, listener viết trong `engagement` ở PR merge sau.
+- **Billing (BAND-62 đã làm trên nhánh của họ):** `BillingApi.TEST_IMPORT` = `AI_TEST_IMPORT`, migration `billing` V4, dùng `hold`, `commit`, `release` như chấm Viết, một `requestId` cho một đề. Làn A cần hằng số này thì kéo từ `main` sau khi PR bên đó merge, hoặc điều phối viên gộp nhánh đó vào. Trang gói chưa nhắc tới lượt nhập: khi tính năng chạy, làn A thêm một dòng vào danh sách mã ở `features/billing` và hai câu vi, en.
+- **BAND-61:** `billing` phát `PlanEndingEvent(noticeId, userId, planName, endsAt, lastDay)`, `noticeId` chống trùng, thư do `identity` gửi. Listener thông báo viết trong `engagement` khi event có mặt trên nhánh này.
 
 | Thứ | Làn A | Làn B |
 |---|---|---|
