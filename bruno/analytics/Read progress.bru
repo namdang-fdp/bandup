@@ -1,0 +1,15 @@
+meta {
+  name: Read progress
+  type: http
+  seq: 223
+}
+
+get {
+  url: http://localhost:3000/api/v1/analytics/progress?exam=VSTEP&target=B2
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Without target there is no readiness.
+}

@@ -133,7 +133,7 @@ Câu đã trả lời mà không có sự kiện, hoặc phiên làm bị mất 
 - `AttemptSubmittedEvent`, `AiGradingFinishedEvent` và lô đến sau khi nộp đều gọi chung một hàm tính lại. Hàm khoá dòng của bài, đọc trạng thái mới nhất từ `PracticeApi` rồi ghi đè kết quả cũ. Vì vậy sự kiện trùng, muộn hay đảo thứ tự cho cùng kết quả.
 - Khi tính một bài, nhịp là trung vị của các bài nộp **trước** bài đó, không phải nhịp hiện tại, nên tính lại không bị bài sau làm lệch. Trung vị và số câu đã dùng được lưu trong `reasons`.
 - Lô đến muộn chỉ tính lại bài đó và `user_baseline`. Các bài nộp sau giữ kết quả cũ cho tới khi tính lại toàn bộ theo thứ tự nộp.
-- Loại câu lấy từ `ContentApi.paper`.
+- Loại câu là dạng trả lời (chọn một, chọn nhiều, điền chữ, tự luận) lấy từ `ContentApi.key`. `ContentApi` không cho module khác biết loại chi tiết. VSTEP không khác gì; với IELTS, các câu chọn một đáp án dùng chung một nhịp.
 - `id` do trình duyệt đặt, nên `save()` của JPA có thể ghi đè dòng cũ. Entity chỉ cho thêm mới; service bỏ qua `id` đã có, kể cả của người khác. Hai lô trùng tới cùng lúc thì khoá chính chặn, lần gửi lại sẽ qua.
 
 **Migration `analytics` V2**

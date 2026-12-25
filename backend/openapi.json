@@ -8,6 +8,9 @@
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
   }, {
+    "description" : "How learners work and progress. They see their own only.",
+    "name" : "Analytics"
+  }, {
     "description" : "Write down the listening audio of a published test. Never part of a score.",
     "name" : "Dictation"
   }, {
@@ -523,7 +526,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1427,6 +1430,323 @@
         },
         "summary" : "Lock, unlock, sign out or reset the two-factor of another account",
         "tags" : [ "Admin users" ]
+      }
+    },
+    "/api/v1/analytics/attempts/{attemptId}" : {
+      "get" : {
+        "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
+        "operationId" : "read_6",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "The guesses, or PENDING"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read how sure I was",
+        "tags" : [ "Analytics" ]
+      }
+    },
+    "/api/v1/analytics/attempts/{attemptId}/confirmation" : {
+      "put" : {
+        "description" : "Send every answer that was shown. Others keep their guess. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "confirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ConfirmConfidenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "The guesses with my word on top"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or a question of another attempt"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "ANALYSIS_NOT_READY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptAnalysisResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Correct the guesses",
+        "tags" : [ "Analytics" ]
+      }
+    },
+    "/api/v1/analytics/events" : {
+      "post" : {
+        "description" : "Saves all of them or none; an id that is known already is skipped. Works after submitting too. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "record",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RecordEventsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Stored; there is no data"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid body, a question of another attempt, or too much text at once"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "TOO_MANY_EVENTS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Reported too often"
+          }
+        },
+        "summary" : "Report what happened in my attempt",
+        "tags" : [ "Analytics" ]
+      }
+    },
+    "/api/v1/analytics/progress" : {
+      "get" : {
+        "description" : "Scores, weak part and readiness of each skill for one exam.",
+        "operationId" : "progress",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "exam",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          }
+        }, {
+          "description" : "Goal from the profile: B1, B2 or C1 for VSTEP, a band for IELTS. Without it there is no readiness",
+          "in" : "query",
+          "name" : "target",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "My progress"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or a target it does not have"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProgressResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my progress",
+        "tags" : [ "Analytics" ]
       }
     },
     "/api/v1/attempts" : {
@@ -5219,6 +5539,21 @@
           }
         }
       },
+      "ApiResponseAttemptAnalysisResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptAnalysisResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseAttemptPaperResponse" : {
         "type" : "object",
         "properties" : {
@@ -5612,6 +5947,21 @@
           }
         }
       },
+      "ApiResponseProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ProgressResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseTestDraftResponse" : {
         "type" : "object",
         "properties" : {
@@ -5714,6 +6064,210 @@
             "type" : "boolean"
           }
         }
+      },
+      "AttemptAnalysisResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "confirmation" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CONFIRMED", "SKIPPED" ]
+          },
+          "signals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QuestionSignalResponse"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "READY" ]
+          }
+        },
+        "required" : [ "attemptId", "confirmation", "signals", "status" ]
+      },
+      "AttemptEventAnswer" : {
+        "type" : "object",
+        "properties" : {
+          "choices" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 1000,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "choices", "text" ]
+      },
+      "AttemptEventPayload" : {
+        "type" : "object",
+        "properties" : {
+          "appVersion" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "at" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "AUDIO_*: seconds",
+            "maximum" : 1000000,
+            "minimum" : 0
+          },
+          "device" : {
+            "type" : "string",
+            "description" : "ATTEMPT_OPEN: phone, tablet or desktop",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "from" : {
+            "$ref" : "#/components/schemas/AttemptEventAnswer",
+            "description" : "ANSWER_CHANGE"
+          },
+          "locale" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "AUDIO_*"
+          },
+          "ms" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "WRITING_PAUSE",
+            "minimum" : 0
+          },
+          "on" : {
+            "type" : "boolean",
+            "description" : "QUESTION_FLAG"
+          },
+          "rate" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "AUDIO_RATE",
+            "maximum" : 16,
+            "minimum" : 0
+          },
+          "screenHeight" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "screenWidth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "seekTo" : {
+            "type" : "number",
+            "format" : "double",
+            "description" : "AUDIO_SEEK: seconds",
+            "maximum" : 1000000,
+            "minimum" : 0
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "WRITING_DRAFT",
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "to" : {
+            "$ref" : "#/components/schemas/AttemptEventAnswer",
+            "description" : "ANSWER_CHANGE"
+          },
+          "via" : {
+            "type" : "string",
+            "description" : "QUESTION_VIEW: FOCUS or BAR",
+            "maxLength" : 10,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "viewportHeight" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "viewportWidth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "appVersion", "at", "device", "from", "locale", "mediaId", "ms", "on", "rate", "screenHeight", "screenWidth", "seekTo", "text", "to", "via", "viewportHeight", "viewportWidth" ]
+      },
+      "AttemptEventRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clientTs" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "elapsedMs" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Time since the session began",
+            "minimum" : 0
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "UUID v7 made by the client and kept when the event is sent again, so it counts once"
+          },
+          "payload" : {
+            "$ref" : "#/components/schemas/AttemptEventPayload"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "schemaVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Version of this shape",
+            "maximum" : 1,
+            "minimum" : 1
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "seq" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Place in the session, from 0. A gap means events were lost",
+            "minimum" : 0
+          },
+          "sessionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "One visit of the attempt page"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "ATTEMPT_OPEN", "TAB_HIDDEN", "TAB_VISIBLE", "PART_OPEN", "QUESTION_VIEW", "ANSWER_CHANGE", "QUESTION_FLAG", "AUDIO_PLAY", "AUDIO_PAUSE", "AUDIO_SEEK", "AUDIO_RATE", "WRITING_DRAFT", "WRITING_PAUSE" ]
+          }
+        },
+        "required" : [ "clientTs", "elapsedMs", "id", "payload", "schemaVersion", "seq", "sessionId", "type" ]
       },
       "AttemptPaperResponse" : {
         "type" : "object",
@@ -6013,6 +6567,38 @@
           }
         },
         "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
+      "ConfirmConfidenceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ConfirmedConfidenceRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "skipped" : {
+            "type" : "boolean",
+            "description" : "The learner did not want to answer; answers are ignored"
+          }
+        },
+        "required" : [ "answers" ]
+      },
+      "ConfirmedConfidenceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "confidence" : {
+            "type" : "string",
+            "enum" : [ "SURE", "UNSURE" ]
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "confidence", "questionId" ]
       },
       "CreateDeckRequest" : {
         "type" : "object",
@@ -6735,6 +7321,50 @@
         },
         "required" : [ "avatarUrl", "displayName", "examDate", "explanationLocale", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale" ]
       },
+      "ProgressPointResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "score" : {
+            "type" : "number"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sureRatio" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "attemptId", "score", "submittedAt", "sureRatio" ]
+      },
+      "ProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "exam" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "exams" : {
+            "type" : "array",
+            "description" : "Exams with at least one submitted attempt",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "IELTS", "VSTEP" ]
+            }
+          },
+          "skills" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SkillProgressResponse"
+            }
+          }
+        },
+        "required" : [ "exam", "exams", "skills" ]
+      },
       "PublishTestRequest" : {
         "type" : "object",
         "properties" : {
@@ -6745,6 +7375,97 @@
           }
         },
         "required" : [ "submissionId" ]
+      },
+      "QuestionSignalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "changeCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "confirmed" : {
+            "type" : [ "string", "null" ],
+            "description" : "What the learner said. It wins over the guess",
+            "enum" : [ "SURE", "UNSURE" ]
+          },
+          "correct" : {
+            "type" : "boolean"
+          },
+          "inferred" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for a blank answer, or when too little is known",
+            "enum" : [ "SURE", "UNSURE" ]
+          },
+          "medianMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The learner's own usual time for this type"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "revisitCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "signs" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CHANGED", "RETURNED", "FLAGGED", "SLOW" ]
+            }
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "totalTimeMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "changeCount", "confirmed", "correct", "inferred", "medianMs", "questionId", "revisitCount", "signs", "skill", "totalTimeMs" ]
+      },
+      "ReadinessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "moreTests" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "number",
+            "description" : "The score to reach"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NEED_TESTS", "NEED_SURE", "SURE_UNKNOWN", "READY" ]
+          },
+          "sureRatio" : {
+            "type" : [ "number", "null" ],
+            "description" : "Over the tests that count"
+          }
+        },
+        "required" : [ "moreTests", "score", "status", "sureRatio" ]
+      },
+      "RecordEventsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "events" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptEventRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "attemptId", "events" ]
       },
       "ReviewItemsRequest" : {
         "type" : "object",
@@ -7020,6 +7741,43 @@
           }
         },
         "required" : [ "action", "code", "reason" ]
+      },
+      "SkillProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "points" : {
+            "type" : "array",
+            "description" : "Attempts that took the whole skill, oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/ProgressPointResponse"
+            }
+          },
+          "readiness" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReadinessResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null without a goal"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "sureRatio" : {
+            "type" : [ "number", "null" ],
+            "description" : "Share of sure answers in the last five attempts, 0 to 1"
+          },
+          "weak" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/WeakPartResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null for writing, which has no right and wrong"
+          }
+        },
+        "required" : [ "points", "readiness", "skill", "sureRatio", "weak" ]
       },
       "StartAttemptRequest" : {
         "type" : "object",
@@ -8082,6 +8840,35 @@
           }
         },
         "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
+      },
+      "WeakPartResponse" : {
+        "type" : "object",
+        "properties" : {
+          "moreAttempts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "moreQuestions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "right" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "FOUND", "NONE", "MISSING" ]
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "moreAttempts", "moreQuestions", "partCode", "right", "status", "total" ]
       }
     }
   }

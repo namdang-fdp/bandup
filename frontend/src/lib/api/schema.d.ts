@@ -119,7 +119,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_6"];
+        get: operations["read_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -286,6 +286,86 @@ export interface paths {
          * @description Each call needs a fresh code from the administrator. Every action ends all of the user's sessions and emails them. Five calls a minute, 50 a day. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/attempts/{attemptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read how sure I was
+         * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
+         */
+        get: operations["read_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/attempts/{attemptId}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Correct the guesses
+         * @description Send every answer that was shown. Others keep their guess. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["confirm"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report what happened in my attempt
+         * @description Saves all of them or none; an id that is known already is skipped. Works after submitting too. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read my progress
+         * @description Scores, weak part and readiness of each skill for one exam.
+         */
+        get: operations["progress"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1110,6 +1190,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseAttemptAnalysisResponse: {
+            data?: components["schemas"]["AttemptAnalysisResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseAttemptPaperResponse: {
             data?: components["schemas"]["AttemptPaperResponse"];
             error?: components["schemas"]["ApiError"];
@@ -1254,6 +1340,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseProgressResponse: {
+            data?: components["schemas"]["ProgressResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseTestDraftResponse: {
             data?: components["schemas"]["TestDraftResponse"];
             error?: components["schemas"]["ApiError"];
@@ -1295,6 +1387,104 @@ export interface components {
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
+        };
+        AttemptAnalysisResponse: {
+            /** Format: uuid */
+            attemptId: string;
+            /** @enum {string} */
+            confirmation: "OPEN" | "CONFIRMED" | "SKIPPED";
+            signals: components["schemas"]["QuestionSignalResponse"][];
+            /** @enum {string} */
+            status: "PENDING" | "READY";
+        };
+        AttemptEventAnswer: {
+            choices: string[];
+            text: string;
+        };
+        AttemptEventPayload: {
+            appVersion: string;
+            /**
+             * Format: double
+             * @description AUDIO_*: seconds
+             */
+            at: number;
+            /** @description ATTEMPT_OPEN: phone, tablet or desktop */
+            device: string;
+            /** @description ANSWER_CHANGE */
+            from: components["schemas"]["AttemptEventAnswer"];
+            locale: string;
+            /**
+             * Format: uuid
+             * @description AUDIO_*
+             */
+            mediaId: string;
+            /**
+             * Format: int64
+             * @description WRITING_PAUSE
+             */
+            ms: number;
+            /** @description QUESTION_FLAG */
+            on: boolean;
+            /**
+             * Format: double
+             * @description AUDIO_RATE
+             */
+            rate: number;
+            /** Format: int32 */
+            screenHeight: number;
+            /** Format: int32 */
+            screenWidth: number;
+            /**
+             * Format: double
+             * @description AUDIO_SEEK: seconds
+             */
+            seekTo: number;
+            /** @description WRITING_DRAFT */
+            text: string;
+            /** @description ANSWER_CHANGE */
+            to: components["schemas"]["AttemptEventAnswer"];
+            /** @description QUESTION_VIEW: FOCUS or BAR */
+            via: string;
+            /** Format: int32 */
+            viewportHeight: number;
+            /** Format: int32 */
+            viewportWidth: number;
+        };
+        AttemptEventRequest: {
+            /** Format: date-time */
+            clientTs: string;
+            /**
+             * Format: int64
+             * @description Time since the session began
+             */
+            elapsedMs: number;
+            /**
+             * Format: uuid
+             * @description UUID v7 made by the client and kept when the event is sent again, so it counts once
+             */
+            id: string;
+            payload: components["schemas"]["AttemptEventPayload"];
+            /** Format: uuid */
+            questionId?: string;
+            /**
+             * Format: int32
+             * @description Version of this shape
+             */
+            schemaVersion: number;
+            /** Format: uuid */
+            sectionId?: string;
+            /**
+             * Format: int32
+             * @description Place in the session, from 0. A gap means events were lost
+             */
+            seq: number;
+            /**
+             * Format: uuid
+             * @description One visit of the attempt page
+             */
+            sessionId: string;
+            /** @enum {string} */
+            type: "ATTEMPT_OPEN" | "TAB_HIDDEN" | "TAB_VISIBLE" | "PART_OPEN" | "QUESTION_VIEW" | "ANSWER_CHANGE" | "QUESTION_FLAG" | "AUDIO_PLAY" | "AUDIO_PAUSE" | "AUDIO_SEEK" | "AUDIO_RATE" | "WRITING_DRAFT" | "WRITING_PAUSE";
         };
         AttemptPaperResponse: {
             /** Format: uuid */
@@ -1409,6 +1599,17 @@ export interface components {
             /** @description Send it back as uploadKey when saving the picture */
             key: string;
             url: string;
+        };
+        ConfirmConfidenceRequest: {
+            answers: components["schemas"]["ConfirmedConfidenceRequest"][];
+            /** @description The learner did not want to answer; answers are ignored */
+            skipped?: boolean;
+        };
+        ConfirmedConfidenceRequest: {
+            /** @enum {string} */
+            confidence: "SURE" | "UNSURE";
+            /** Format: uuid */
+            questionId: string;
         };
         CreateDeckRequest: {
             description?: string;
@@ -1728,12 +1929,71 @@ export interface components {
             /** @description Null until the user picks one; keep the browser's locale. */
             uiLocale: string | null;
         };
+        ProgressPointResponse: {
+            /** Format: uuid */
+            attemptId: string;
+            score: number;
+            /** Format: date-time */
+            submittedAt: string;
+            sureRatio: number | null;
+        };
+        ProgressResponse: {
+            /** @enum {string} */
+            exam: "IELTS" | "VSTEP";
+            /** @description Exams with at least one submitted attempt */
+            exams: ("IELTS" | "VSTEP")[];
+            skills: components["schemas"]["SkillProgressResponse"][];
+        };
         PublishTestRequest: {
             /**
              * Format: uuid
              * @description Id of the last SUBMIT step in the history. Read the history before the test, so it never names a version you have not seen.
              */
             submissionId: string;
+        };
+        QuestionSignalResponse: {
+            /** Format: int32 */
+            changeCount: number;
+            /**
+             * @description What the learner said. It wins over the guess
+             * @enum {string|null}
+             */
+            confirmed: "SURE" | "UNSURE" | null;
+            correct: boolean;
+            /**
+             * @description Null for a blank answer, or when too little is known
+             * @enum {string|null}
+             */
+            inferred: "SURE" | "UNSURE" | null;
+            /**
+             * Format: int32
+             * @description The learner's own usual time for this type
+             */
+            medianMs: number | null;
+            /** Format: uuid */
+            questionId: string;
+            /** Format: int32 */
+            revisitCount: number;
+            signs: ("CHANGED" | "RETURNED" | "FLAGGED" | "SLOW")[];
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+            /** Format: int32 */
+            totalTimeMs: number | null;
+        };
+        ReadinessResponse: {
+            /** Format: int32 */
+            moreTests: number;
+            /** @description The score to reach */
+            score: number;
+            /** @enum {string} */
+            status: "NEED_TESTS" | "NEED_SURE" | "SURE_UNKNOWN" | "READY";
+            /** @description Over the tests that count */
+            sureRatio: number | null;
+        };
+        RecordEventsRequest: {
+            /** Format: uuid */
+            attemptId: string;
+            events: components["schemas"]["AttemptEventRequest"][];
         };
         ReviewItemsRequest: {
             reviews: components["schemas"]["ReviewRequest"][];
@@ -1861,6 +2121,18 @@ export interface components {
             email?: string | null;
             /** @description Kept in the audit log */
             reason: string;
+        };
+        SkillProgressResponse: {
+            /** @description Attempts that took the whole skill, oldest first */
+            points: components["schemas"]["ProgressPointResponse"][];
+            /** @description Null without a goal */
+            readiness: components["schemas"]["ReadinessResponse"] | null;
+            /** @enum {string} */
+            skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+            /** @description Share of sure answers in the last five attempts, 0 to 1 */
+            sureRatio: number | null;
+            /** @description Null for writing, which has no right and wrong */
+            weak: components["schemas"]["WeakPartResponse"] | null;
         };
         StartAttemptRequest: {
             /** @description Parts of the test to take, in any order */
@@ -2213,6 +2485,19 @@ export interface components {
             /** @description EN_VI, then VI_EN */
             reviews: components["schemas"]["ReviewProgress"][];
             term: string;
+        };
+        WeakPartResponse: {
+            /** Format: int32 */
+            moreAttempts: number;
+            /** Format: int32 */
+            moreQuestions: number;
+            partCode: string | null;
+            /** Format: int32 */
+            right: number;
+            /** @enum {string} */
+            status: "FOUND" | "NONE" | "MISSING";
+            /** Format: int32 */
+            total: number;
         };
     };
     responses: never;
@@ -2577,7 +2862,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3310,6 +3595,264 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseUserResponse"];
+                };
+            };
+        };
+    };
+    read_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The guesses, or PENDING */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+        };
+    };
+    confirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmConfidenceRequest"];
+            };
+        };
+        responses: {
+            /** @description The guesses with my word on top */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description Invalid body, or a question of another attempt */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description ANALYSIS_NOT_READY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptAnalysisResponse"];
+                };
+            };
+        };
+    };
+    record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordEventsRequest"];
+            };
+        };
+        responses: {
+            /** @description Stored; there is no data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid body, a question of another attempt, or too much text at once */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown attempt, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description TOO_MANY_EVENTS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Reported too often */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    progress: {
+        parameters: {
+            query: {
+                exam: "IELTS" | "VSTEP";
+                /** @description Goal from the profile: B1, B2 or C1 for VSTEP, a band for IELTS. Without it there is no readiness */
+                target?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My progress */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProgressResponse"];
+                };
+            };
+            /** @description Unknown exam, or a target it does not have */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProgressResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProgressResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProgressResponse"];
                 };
             };
         };
