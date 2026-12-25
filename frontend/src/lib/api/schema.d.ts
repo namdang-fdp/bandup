@@ -3524,7 +3524,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** @enum {string|null} */
-            error: "BROKE_RULES" | "SAMPLE_COPIED" | "TOO_MANY_DRAFTS" | "AI_FAILED" | "TIMEOUT" | null;
+            error: "BROKE_RULES" | "SAMPLE_COPIED" | "TOO_MANY_DRAFTS" | "DRAFTS_TOO_LARGE" | "AI_FAILED" | "TIMEOUT" | null;
             /** @enum {string} */
             examCode: "IELTS" | "VSTEP";
             /** Format: uuid */

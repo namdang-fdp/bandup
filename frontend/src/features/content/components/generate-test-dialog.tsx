@@ -52,7 +52,7 @@ import { AiWorkStatus } from './ai-work-status';
 import { Choices } from './choices';
 
 const maxSamples = 2;
-const skills: Skill[] = ['READING', 'WRITING', 'SPEAKING'];
+const skills: Skill[] = ['LISTENING', 'READING', 'WRITING', 'SPEAKING'];
 
 /** For reviewers: AI writes one part of an exam, which becomes a draft of theirs. */
 export function GenerateTestDialog() {

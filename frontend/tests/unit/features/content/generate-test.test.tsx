@@ -140,6 +140,27 @@ it('forgets the samples when another part is chosen', async () => {
     expect(text()).toContain(part.TASK.replace('{number}', '1'));
 });
 
+it('counts the pieces that the voices have read', async () => {
+    const latest = running({
+        partCode: 'LISTENING_PART_1',
+        step: 'SPEAKING',
+        stepsDone: 4,
+        stepsTotal: 16,
+    });
+    overview({ latest });
+    vi.mocked(api.getGeneration).mockResolvedValue(latest);
+    await screen.render(<MyTests />, reviewer);
+    expect(text()).toContain('xong 4 trên 16 đoạn');
+});
+
+it('has every part of the exam to choose from', async () => {
+    await open();
+    await click(skill.LISTENING);
+    expect(api.getSamples).toHaveBeenLastCalledWith(
+        expect.objectContaining({ partCode: 'LISTENING_PART_1' }),
+    );
+});
+
 it('still lets somebody start when the price is unknown', async () => {
     vi.mocked(api.estimateGeneration).mockRejectedValue(new Error('down'));
     await open();

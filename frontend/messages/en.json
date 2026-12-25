@@ -1073,6 +1073,7 @@
                 "BROKE_RULES": "AI wrote it three times and still broke the structure of this part. Try again or choose another topic.",
                 "SAMPLE_COPIED": "AI wrote it three times and still copied from a sample. Choose another topic or sample.",
                 "TOO_MANY_DRAFTS": "You have 100 drafts and tests in review. Finish or delete one first.",
+                "DRAFTS_TOO_LARGE": "Your drafts and tests in review have reached 2 GB, so there is no room for this recording. Delete one first.",
                 "AI_FAILED": "AI could not write this test.",
                 "TIMEOUT": "Writing took too long and was stopped."
             },

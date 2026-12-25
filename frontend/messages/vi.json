@@ -1073,6 +1073,7 @@
                 "BROKE_RULES": "AI viết ba lần mà vẫn sai cấu trúc của phần thi. Bạn thử lại hoặc đổi chủ đề nhé.",
                 "SAMPLE_COPIED": "AI viết ba lần mà vẫn chép nguyên văn từ đề mẫu. Bạn đổi chủ đề hoặc đề mẫu nhé.",
                 "TOO_MANY_DRAFTS": "Bạn đang có 100 đề nháp hoặc chờ duyệt. Bạn hoàn thành hoặc xoá bớt một đề nhé.",
+                "DRAFTS_TOO_LARGE": "Đề nháp và chờ duyệt của bạn đã đủ 2 GB nên không còn chỗ cho bài nghe này. Bạn xoá bớt một đề nhé.",
                 "AI_FAILED": "AI chưa viết được đề này.",
                 "TIMEOUT": "Viết quá lâu mà chưa xong."
             },
