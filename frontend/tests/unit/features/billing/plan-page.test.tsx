@@ -28,7 +28,8 @@ const pro = {
     startsAt: '2027-03-10T03:00:00Z',
     endsAt: '2027-04-10T03:00:00Z',
     features: [
-        access('AI_TEST_IMPORT', 0, 4),
+        access('AI_NOT_NAMED_YET', 0, 4),
+        access('AI_TEST_IMPORT', 2, 5),
         access('AI_WRITING_GRADING', 12, 35),
     ],
 };
@@ -50,7 +51,7 @@ const sold = [
     name,
     priceVnd,
     features: [
-        { feature: 'AI_TEST_IMPORT', quota: 6 },
+        { feature: 'AI_NOT_NAMED_YET', quota: 6 },
         { feature: 'AI_WRITING_GRADING', quota: 20 },
     ],
 }));
@@ -96,7 +97,8 @@ it('leaves out a feature it has no words for', async () => {
 
     expect(text()).toContain('còn 23/35');
     expect(text()).toContain('20 lượt chấm Viết');
-    expect(text()).not.toContain('AI_TEST_IMPORT');
+    expect(text()).toContain('Nhập đề bằng AIcòn 3/5');
+    expect(text()).not.toContain('AI_NOT_NAMED_YET');
     expect(text()).not.toContain('còn 4/4');
     expect(text()).not.toContain('features.');
 });
@@ -135,7 +137,7 @@ it('offers nothing to buy to a lifetime plan', async () => {
 it('asks for a tick before uses are lost', async () => {
     answers.preview = preview([
         { feature: 'AI_WRITING_GRADING', left: 23 },
-        { feature: 'AI_TEST_IMPORT', left: 4 },
+        { feature: 'AI_NOT_NAMED_YET', left: 4 },
     ]);
     vi.mocked(apiClient.post).mockReturnValue(new Promise(() => {}));
     await show();
@@ -159,7 +161,10 @@ it('asks for a tick before uses are lost', async () => {
 
 it.each([
     ['nothing is left', []],
-    ['only a hidden feature is left', [{ feature: 'AI_TEST_IMPORT', left: 4 }]],
+    [
+        'only a hidden feature is left',
+        [{ feature: 'AI_NOT_NAMED_YET', left: 4 }],
+    ],
 ])('gives no warning when %s', async (_, lost) => {
     answers.preview = preview(lost);
     await show();

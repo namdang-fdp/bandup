@@ -1,4 +1,4 @@
-import { FileText, FileUp, LoaderCircle, X } from 'lucide-react';
+import { FileText, FileUp, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
@@ -29,6 +29,7 @@ import {
     titleOf,
     type SourceFile,
 } from '../utils/source-files';
+import { AiWorkStatus } from './ai-work-status';
 import { Choices } from './choices';
 
 /** A new file cannot be read any better the second time. */
@@ -57,103 +58,70 @@ export function ReadForMe() {
 /** How the import is going, the same in the dialog and on the page. Nothing without an import. */
 export function AiImportStatus({ className }: { className?: string }) {
     const t = useTranslations('content.read');
-    const message = useErrorMessage();
     const { current, offline } = useAiImport();
     const { retry, forget, dismiss } = useAiImportActions();
     if (!current) return null;
     const { id, title, status, step, stepsDone, stepsTotal, testId } = current;
-    const running = status === 'EXTRACTING';
     const busy = retry.isPending || forget.isPending;
     return (
-        <section
-            aria-label={t('status')}
-            className={cn(
-                'bg-muted grid min-w-0 gap-3 rounded-2xl p-4 md:p-5',
-                status === 'FAILED' && 'bg-warning-soft',
-                status === 'COMPLETED' && 'bg-success-soft',
-                className,
-            )}
+        <AiWorkStatus
+            label={t('status')}
+            className={className}
+            state={
+                status === 'COMPLETED' || status === 'FAILED'
+                    ? status
+                    : 'RUNNING'
+            }
+            headline={t(`state.${status as 'EXTRACTING'}`)}
+            title={title}
+            text={
+                status === 'FAILED'
+                    ? `${t(`failure.${current.error ?? 'AI_FAILED'}`, {
+                          file: current.errorFile ?? '',
+                      })} ${t('returned')}`
+                    : t('check')
+            }
+            percent={percent(step, stepsDone, stepsTotal)}
+            progress={`${
+                step
+                    ? t(`step.${step}`, { done: stepsDone, total: stepsTotal })
+                    : t('step.waiting')
+            } ${offline ? t('offline') : t('leave')}`}
+            error={retry.error ?? forget.error}
         >
-            <div role="status" className="grid min-w-0 gap-1">
-                <p className="flex items-center gap-2 font-extrabold">
-                    {running && (
-                        <LoaderCircle
-                            aria-hidden
-                            className="text-brand-text size-5 shrink-0 animate-spin motion-reduce:animate-none"
-                        />
+            {status === 'COMPLETED' ? (
+                <>
+                    <Button size="sm" asChild>
+                        <Link href={`/my/tests/${testId}`}>{t('open')}</Link>
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={dismiss}>
+                        {t('another')}
+                    </Button>
+                </>
+            ) : (
+                <>
+                    {!hopeless(current.error) && (
+                        <MorphButton
+                            size="sm"
+                            phase={retry.isPending ? 'busy' : 'idle'}
+                            busyLabel={t('starting')}
+                            disabled={busy}
+                            onClick={() => retry.mutate(id)}
+                        >
+                            {t('again')}
+                        </MorphButton>
                     )}
-                    {t(`state.${status as 'EXTRACTING'}`)}
-                </p>
-                <p className="break-words">{title}</p>
-                {status === 'FAILED' && (
-                    <p className="break-words">
-                        {t(`failure.${current.error ?? 'AI_FAILED'}`, {
-                            file: current.errorFile ?? '',
-                        })}{' '}
-                        {t('returned')}
-                    </p>
-                )}
-                {status === 'COMPLETED' && <p>{t('check')}</p>}
-            </div>
-            {running && (
-                <div className="grid gap-1.5">
-                    <Progress
-                        aria-label={t('status')}
-                        value={percent(step, stepsDone, stepsTotal)}
-                    />
-                    <p className="text-muted-foreground text-sm font-semibold">
-                        {step
-                            ? t(`step.${step}`, {
-                                  done: stepsDone,
-                                  total: stepsTotal,
-                              })
-                            : t('step.waiting')}{' '}
-                        {offline ? t('offline') : t('leave')}
-                    </p>
-                </div>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => forget.mutate(id)}
+                    >
+                        {t('forget')}
+                    </Button>
+                </>
             )}
-            {!running && (
-                <div className="flex flex-wrap gap-2">
-                    {status === 'COMPLETED' ? (
-                        <>
-                            <Button size="sm" asChild>
-                                <Link href={`/my/tests/${testId}`}>
-                                    {t('open')}
-                                </Link>
-                            </Button>
-                            <Button variant="ghost" size="sm" onClick={dismiss}>
-                                {t('another')}
-                            </Button>
-                        </>
-                    ) : (
-                        <>
-                            {!hopeless(current.error) && (
-                                <MorphButton
-                                    size="sm"
-                                    phase={retry.isPending ? 'busy' : 'idle'}
-                                    busyLabel={t('starting')}
-                                    disabled={busy}
-                                    onClick={() => retry.mutate(id)}
-                                >
-                                    {t('again')}
-                                </MorphButton>
-                            )}
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={busy}
-                                onClick={() => forget.mutate(id)}
-                            >
-                                {t('forget')}
-                            </Button>
-                        </>
-                    )}
-                </div>
-            )}
-            {!!(retry.error ?? forget.error) && (
-                <FormError>{message(retry.error ?? forget.error)}</FormError>
-            )}
-        </section>
+        </AiWorkStatus>
     );
 }
 

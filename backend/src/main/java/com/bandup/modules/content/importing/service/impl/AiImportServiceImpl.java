@@ -29,10 +29,9 @@ import com.bandup.modules.content.importing.exception.ImportError;
 import com.bandup.modules.content.importing.job.AiImportJob;
 import com.bandup.modules.content.importing.mapper.AiImportMapper;
 import com.bandup.modules.content.importing.repository.ImportFileRepository;
-import com.bandup.modules.content.importing.repository.RunningAiWorkRepository;
 import com.bandup.modules.content.importing.repository.TestImportRepository;
 import com.bandup.modules.content.importing.service.AiImportService;
-import com.bandup.modules.content.importing.service.AiWorkService;
+import com.bandup.modules.content.service.AiWorkService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -85,7 +84,6 @@ public class AiImportServiceImpl implements AiImportService {
 
     TestImportRepository imports;
     ImportFileRepository files;
-    RunningAiWorkRepository running;
     AiWorkService work;
     TestDraftService drafts;
     BillingApi billing;
@@ -191,8 +189,7 @@ public class AiImportServiceImpl implements AiImportService {
 
     /** What can be refused before anything is stored. */
     private void requireReady(UUID actorId, boolean limited) {
-        work.requireBudget();
-        if (running.existsById(actorId)) throw new ApiException(ImportError.AI_WORK_RUNNING, null);
+        work.requireReady(actorId);
         if (limited) drafts.requireRoom(actorId);
     }
 

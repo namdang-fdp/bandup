@@ -26,10 +26,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Workspace } from '@/components/workspace';
+import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { deleteTest, reviseTest, type ManagedTest } from '../api/tests';
 import { useTestAction, useTests } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
+import { GenerateTestDialog, GenerationStatus } from './generate-test-dialog';
 import { ImportTestDialog } from './import-test-dialog';
 import { AiImportStatus } from './read-for-me';
 import { isReturned } from './test-labels';
@@ -47,8 +49,11 @@ export function MyTests() {
     const remove = useTestAction(deleteTest);
     // Shares its request with the list while no filter is set.
     const all = useTests('my', { page: 0, size: pageSize });
+    const reviewer =
+        useAccount().session.permissions.includes('content:review');
     const start = (
         <>
+            {reviewer && <GenerateTestDialog />}
             <ImportTestDialog />
             <Button asChild>
                 <Link href="/my/tests/new">
@@ -64,6 +69,7 @@ export function MyTests() {
             actions={all.data?.meta.total !== 0 && start}
         >
             <AiImportStatus />
+            {reviewer && <GenerationStatus />}
             <TestList
                 scope="my"
                 statuses={['DRAFT', 'IN_REVIEW', 'PUBLISHED', 'ARCHIVED']}

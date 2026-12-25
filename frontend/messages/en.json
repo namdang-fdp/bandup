@@ -1,9 +1,14 @@
 {
-    "site": { "description": "VSTEP exam practice platform" },
+    "site": {
+        "description": "VSTEP exam practice platform"
+    },
     "landing": {
         "title": "BandUp: VSTEP practice, step by step",
         "description": "Practise for VSTEP B1, B2 and C1 a little each day: Listening, Reading, Writing, Speaking, vocabulary and mock tests.",
-        "news": { "new": "New", "text": "Set your goal and exam date" },
+        "news": {
+            "new": "New",
+            "text": "Set your goal and exam date"
+        },
         "nav": {
             "label": "Main navigation",
             "words": "Vocabulary",
@@ -94,8 +99,14 @@
                 "name": "Reading",
                 "text": "4 passages, 40 questions"
             },
-            "writing": { "name": "Writing", "text": "1 letter, 1 essay" },
-            "speaking": { "name": "Speaking", "text": "3 parts" },
+            "writing": {
+                "name": "Writing",
+                "text": "1 letter, 1 essay"
+            },
+            "speaking": {
+                "name": "Speaking",
+                "text": "3 parts"
+            },
             "average": "Your average across the four skills decides your level."
         },
         "ending": {
@@ -112,7 +123,9 @@
             "purchasePolicy": "Purchase and refund policy"
         }
     },
-    "locale": { "label": "Interface language" },
+    "locale": {
+        "label": "Interface language"
+    },
     "town": {
         "title": "Hẻm Bậc Thang",
         "loading": "Building the alley…",
@@ -237,11 +250,13 @@
         "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
         "FLAG_CLOSED": "Someone else has just handled this report.",
-        "AI_WORK_UNAVAILABLE": "BandUp is not reading tests right now. Try again later or use one of the other two ways.",
-        "AI_BUDGET_SPENT": "BandUp has read all it can today. No use was taken, please try again tomorrow.",
+        "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
+        "AI_BUDGET_SPENT": "BandUp has used all the AI it has today for importing and writing tests. No use was taken, please try again tomorrow.",
         "AI_WORK_RUNNING": "One test is still being worked on. Start the next one when it is done.",
         "IMPORT_FILES_TOO_LARGE": "The files together are larger than 20 MB.",
-        "IMPORT_NOT_FAILED": "This import has changed meanwhile. Please reload the page."
+        "IMPORT_NOT_FAILED": "This import has changed meanwhile. Please reload the page.",
+        "GENERATIONS_USED_UP": "You have used all your generated tests for today. Please try again tomorrow.",
+        "GENERATION_NOT_FAILED": "This test has changed meanwhile. Please reload the page."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -406,7 +421,10 @@
         "goalQuestion": "Hi {name}, which exam are you aiming for?",
         "goalHint": "I’ll plan your practice around it. You can change it any time.",
         "exam": "Exam",
-        "examHint": { "VSTEP": "Levels B1, B2, C1", "IELTS": "Band 1.0 – 9.0" },
+        "examHint": {
+            "VSTEP": "Levels B1, B2, C1",
+            "IELTS": "Band 1.0 – 9.0"
+        },
         "targetLevel": "Target level",
         "targetBand": "Target band",
         "examDate": "Exam date (optional)",
@@ -1005,6 +1023,67 @@
                 "TIMEOUT": "Reading took too long and was stopped."
             }
         },
+        "generate": {
+            "open": "Generate with AI",
+            "title": "Generate a test with AI",
+            "lead": "AI writes one part of a test, then solves it again to find doubtful questions. You get a draft to correct and submit like any other test.",
+            "left": "Each try takes 1 use, even when AI fails. You have {left} of {quota} left today.",
+            "unlimited": "You are an administrator, so there is no limit on uses. The daily cost limit still applies.",
+            "usedTitle": "You have used all {quota} for today",
+            "usedText": "New uses come at midnight, Vietnam time.",
+            "off": "BandUp is not generating tests right now",
+            "offText": "You can still write or import a test.",
+            "skill": "Skill",
+            "topic": "Topic",
+            "topicExample": "For example: The history of clocks",
+            "topicWrong": "The topic needs 1 to 200 characters on one line.",
+            "level": "Level",
+            "samples": "Sample tests, if you like",
+            "samplesText": "AI looks at the difficulty and style of up to {max} published tests. Leave this empty and BandUp picks some.",
+            "samplesSearch": "Search by title",
+            "samplesNone": "No published test has this part yet. AI follows the structure of the exam.",
+            "samplesNoMatch": "No test matches.",
+            "cost": "Estimate: about {expected}, at most {most} if AI has to write it again.",
+            "costBusy": "Estimating the cost.",
+            "costUnknown": "The cost cannot be estimated right now.",
+            "privacy": "The topic and the samples are sent to the AI of Microsoft Azure.",
+            "start": "Generate",
+            "starting": "Starting",
+            "status": "Progress of generating the test",
+            "state": {
+                "RUNNING": "AI is writing the test",
+                "COMPLETED": "Done, your draft is ready",
+                "FAILED": "This test could not be written"
+            },
+            "step": {
+                "waiting": "Waiting for its turn.",
+                "WRITING": "Writing the text and questions, try {next} of up to {total}.",
+                "SOLVING": "Solving the test again to find doubtful questions.",
+                "SPEAKING": "Reading it aloud, {done} of {total} pieces done.",
+                "JOINING": "Joining the pieces into one file."
+            },
+            "leave": "You can leave this page, the writing goes on.",
+            "offline": "No update yet. The page catches up once you are online.",
+            "check": "AI can make mistakes. Read every question before you submit the draft.",
+            "openDraft": "Open the draft",
+            "another": "Generate another test",
+            "again": "Try again, takes 1 use",
+            "forget": "Drop it and start over",
+            "failure": {
+                "BROKE_RULES": "AI wrote it three times and still broke the structure of this part. Try again or choose another topic.",
+                "SAMPLE_COPIED": "AI wrote it three times and still copied from a sample. Choose another topic or sample.",
+                "TOO_MANY_DRAFTS": "You have 100 drafts and tests in review. Finish or delete one first.",
+                "DRAFTS_TOO_LARGE": "Your drafts and tests in review have reached 2 GB, so there is no room for this recording. Delete one first.",
+                "AI_FAILED": "AI could not write this test.",
+                "TIMEOUT": "Writing took too long and was stopped."
+            },
+            "locked": "AI wrote this test. Learners see “Generated by AI”, and this cannot be removed.",
+            "review": {
+                "title": "Check what AI wrote",
+                "text": "AI solved the test again without the answers and did not agree at the places below. Please look at each one.",
+                "clean": "AI solved the test again and found every answer. Still read it closely, as both tries can be wrong."
+            }
+        },
         "origin": {
             "title": "Compare with the original",
             "text": "AI copied this test from your document. Look at the places below, as it may have copied something wrong or left something out.",
@@ -1024,7 +1103,11 @@
                 "NO_ANSWERS": "The document has no answers, please fill them in",
                 "IMAGE": "A picture belongs here, please attach it: {text}",
                 "UNREADABLE": "Some text could not be read",
-                "QUESTION_COUNT": "{text} questions were copied, the exam has another number in this part"
+                "QUESTION_COUNT": "{text} questions were copied, the exam has another number in this part",
+                "SOLVED_DIFFERENTLY": "Solving it again gave another answer: “{text}”",
+                "UNSOLVED": "Solving it again gave no answer",
+                "SEVERAL_ANSWERS": "Another answer may be right too: “{text}”",
+                "NO_EVIDENCE": "No sentence in the text was found that proves the answer"
             },
             "file": "Document",
             "pasted": "The text you pasted",
@@ -1087,7 +1170,9 @@
             "AI_GENERATED": "Generated by AI",
             "CRAWLED": "Collected"
         },
-        "validation": { "title": "The title needs 1 to 200 characters." },
+        "validation": {
+            "title": "The title needs 1 to 200 characters."
+        },
         "new": {
             "title": "Write a test",
             "progress": "Progress",
@@ -1948,6 +2033,10 @@
                             "AI copies it into a draft, then you and the reviewer compare it with the original"
                         ],
                         [
+                            "When a reviewer generates a test with AI: the topic, the level, the chosen samples, and when each try was started",
+                            "To write the draft and count the tries of the day"
+                        ],
+                        [
                             "Your attempts: answers, scores, time taken",
                             "To show you results and progress"
                         ],
@@ -2091,7 +2180,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. We do not send your name, email or account number with them"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -2235,7 +2324,10 @@
                 "name": "Type the word",
                 "text": "See the meaning, type in English"
             },
-            "test": { "name": "Test", "text": "Submit to see your score" },
+            "test": {
+                "name": "Test",
+                "text": "Submit to see your score"
+            },
             "locked": "Needs at least 4 cards with different words and meanings"
         },
         "card": {
@@ -2646,7 +2738,11 @@
             "STAY": "Last week: place {rank}, {xp, number} XP. You stay in {division}.",
             "DOWN": "Last week: place {rank}, {xp, number} XP. You moved down to {division}."
         },
-        "division": { "BRONZE": "Bronze", "SILVER": "Silver", "GOLD": "Gold" },
+        "division": {
+            "BRONZE": "Bronze",
+            "SILVER": "Silver",
+            "GOLD": "Gold"
+        },
         "yours": "{division} division",
         "row": {
             "me": "You",

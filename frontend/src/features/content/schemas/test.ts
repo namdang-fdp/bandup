@@ -102,13 +102,8 @@ export const importSchema: z.ZodType<SaveTest> = z.object({
     title: titleSchema,
     description: optional(text(long)),
     durationSeconds: seconds,
-    sourceType: z.enum([
-        'OFFICIAL_SAMPLE',
-        'BOOK',
-        'COMMUNITY',
-        'AI_GENERATED',
-        'CRAWLED',
-    ]),
+    // Only the server says that a test is AI_GENERATED.
+    sourceType: z.enum(['OFFICIAL_SAMPLE', 'BOOK', 'COMMUNITY', 'CRAWLED']),
     sourceRef: optional(text(short)),
     sections: list(section, 20),
 });

@@ -20,6 +20,8 @@ import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.exception.CatalogError;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
@@ -163,6 +165,42 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request) {
+        return create(actorId, limited, request, new ExamTest(), Map.of());
+    }
+
+    @Override
+    public TestDraftResponse createGenerated(
+            UUID actorId, boolean limited, SaveTestRequest request, StoredObject recording) {
+        var test = new ExamTest();
+        test.setSourceType(SourceType.AI_GENERATED);
+        Map<Upload, StoredObject> ready =
+                recording == null
+                        ? Map.of()
+                        : Map.of(new Upload(MediaKind.AUDIO, recording.key()), recording);
+        return create(actorId, limited, request, test, ready);
+    }
+
+    @Override
+    public List<String> problems(SaveTestRequest part) {
+        var test = new ExamTest();
+        mapper.update(test, part);
+        // The rules of part practice are weaker, so take those of a paper without its other parts.
+        test.setKind(TestKind.FULL);
+        test.replaceSections(
+                part.sections().stream().map(s -> section(s, Map.of(), Map.of())).toList());
+        return ExamPolicy.of(policies, part.examCode()).validate(test).stream()
+                .filter(problem -> problem.path().startsWith("sections["))
+                .filter(problem -> !problem.code().equals("AUDIO_MISSING"))
+                .map(problem -> problem.path() + " " + problem.code())
+                .toList();
+    }
+
+    private TestDraftResponse create(
+            UUID actorId,
+            boolean limited,
+            SaveTestRequest request,
+            ExamTest test,
+            Map<Upload, StoredObject> ready) {
         return oneAtATime(
                 actorId,
                 () -> {
@@ -171,8 +209,8 @@ public class TestDraftServiceImpl implements TestDraftService {
                             actorId,
                             limited,
                             request,
+                            ready,
                             () -> {
-                                var test = new ExamTest();
                                 test.setCreatedBy(actorId);
                                 return test;
                             });
@@ -192,6 +230,7 @@ public class TestDraftServiceImpl implements TestDraftService {
                             actorId,
                             limited,
                             request,
+                            Map.of(),
                             () -> {
                                 var test = own(tests.findLockedById(testId), actorId);
                                 requireVersion(test, editVersion);
@@ -238,9 +277,16 @@ public class TestDraftServiceImpl implements TestDraftService {
             throw new ApiException(CatalogError.DRAFTS_TOO_LARGE, null);
     }
 
+    /**
+     * @param ready files that need no copy. They stay when saving fails
+     */
     private TestDraftResponse save(
-            UUID actorId, boolean limited, SaveTestRequest request, Supplier<ExamTest> target) {
-        Map<Upload, StoredObject> stored = new HashMap<>();
+            UUID actorId,
+            boolean limited,
+            SaveTestRequest request,
+            Map<Upload, StoredObject> ready,
+            Supplier<ExamTest> target) {
+        Map<Upload, StoredObject> stored = new HashMap<>(ready);
         Set<String> replaced = new HashSet<>();
         TestDraftResponse saved;
         try {
@@ -249,6 +295,7 @@ public class TestDraftServiceImpl implements TestDraftService {
                     .filter(m -> m.uploadKey() != null)
                     .map(m -> new Upload(m.kind(), m.uploadKey()))
                     .distinct()
+                    .filter(u -> !ready.containsKey(u))
                     .forEach(u ->
                             stored.put(
                                     u, storage.promote(UPLOADS.get(u.kind()), actorId, u.key())));
@@ -262,6 +309,7 @@ public class TestDraftServiceImpl implements TestDraftService {
                         return response(test);
                     });
         } catch (RuntimeException e) {
+            stored.keySet().removeAll(ready.keySet());
             deleteUnused(stored.values().stream().map(StoredObject::key).toList());
             throw e;
         }
@@ -275,7 +323,11 @@ public class TestDraftServiceImpl implements TestDraftService {
         Map<UUID, MediaAsset> current =
                 media(test).collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
         var sections = request.sections().stream().map(s -> section(s, current, stored)).toList();
+        boolean generated = test.isAiGenerated();
+        // Nobody else may say that AI wrote a test, and nobody can hide it.
+        if (!generated && request.sourceType() == SourceType.AI_GENERATED) throw invalid();
         mapper.update(test, request);
+        if (generated) test.setSourceType(SourceType.AI_GENERATED);
         test.replaceSections(List.of());
         tests.saveAndFlush(test);
         test.replaceSections(sections);
@@ -335,13 +387,17 @@ public class TestDraftServiceImpl implements TestDraftService {
     public void deleteUnused(Collection<String> keys) {
         for (String key : keys) {
             try {
-                if (!media.existsByObjectKey(key) && !snapshots.existsByObjectKey(key))
-                    storage.delete(key);
+                if (!isUsed(key)) storage.delete(key);
             } catch (RuntimeException e) {
                 // The save already succeeded or failed on its own; an orphan only costs space.
                 log.warn("Could not delete an unused media object: {}", e.getClass().getName());
             }
         }
+    }
+
+    @Override
+    public boolean isUsed(String objectKey) {
+        return media.existsByObjectKey(objectKey) || snapshots.existsByObjectKey(objectKey);
     }
 
     private TestDraftResponse response(ExamTest test) {

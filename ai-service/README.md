@@ -95,6 +95,29 @@ route to the next and compares every word with the text of the file.
 - **Hidden text**, such as white letters, stays in the text and is listed in `hidden`.
 - **Pictures** are sent to the model with detail `high`, at most 2,500 tiles. `worst_case` counts them.
 
+## Tests written by AI
+
+Shapes are in `generating.py`, samples for both sides in `tests/contract/`. One request is one part of an
+exam. The backend checks the part against the rules of the exam, shuffles the options and asks again.
+
+| Route | What it does | Gives up after |
+|---|---|---|
+| `POST /internal/v1/generation-estimates` | What a part will cost, from the prices of the ledger. Free | at once |
+| `POST /internal/v1/generated-parts` | One part with answers and explanations. Listening comes as a script by speaker | 260 seconds |
+| `POST /internal/v1/part-solutions` | Solves a part. The request has no field for answers. Quotes that are not in the text are dropped | 200 seconds |
+| `POST /internal/v1/speech-pieces` | Reads at most 200 characters with one voice and puts the MP3 where `uploadUrl` says | 90 seconds |
+| `POST /internal/v1/joined-speech` | Joins the pieces and their pauses into one MP3. Free, so not in the ledger | about 2 minutes |
+
+- **Samples and topic** are text of users: at most 2 samples of 40,000 characters.
+- **Explanations** name options as `[[A]]`, so that the backend can rename them after it has shuffled.
+- **Estimates** use guesses for the number of tokens (`WRITTEN_TOKENS`, `SOLVED_TOKENS`) and of characters read
+  aloud (`SPOKEN_CHARACTERS`).
+- **Audio** never enters the ledger: it goes straight to storage through a signed link. A piece is done once it is
+  stored. When storing fails, the next try pays for that piece again.
+- **Learners first**: the free tier of Azure Speech has one turn for everything. A piece gives way while a learner
+  waits, and the pause between two pieces (`PACE`) leaves the turn free.
+- **Memory**: one file is joined at a time, one second of sound at a time.
+
 ## Choose a model
 
 | Work | `targets` of the `Route` | Order |
@@ -143,10 +166,13 @@ uv run python tests/live_screening.py  # finds messages to the examiner, about 0
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
 uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
 uv run python tests/live_import.py     # reads one test from a photo, about 0.05 USD
+uv run python tests/live_generation.py # writes and solves one reading part, about 0.07 USD
 ```
 
 Run the first two after a change to a prompt of the grading or the screening, and `live_import.py` after
-a change to `importing.py`: it takes a file of your own and prints the cost before and after. Fake providers cannot tell
+a change to `importing.py`: it takes a file of your own and prints the cost before and after. `live_generation.py` does the same for
+`generating.py` and says on how many questions the solver disagreed. With `--voices` it also saves every
+voice of a listening part to `voices.mp3`. Fake providers cannot tell
 whether a model is fooled.
 
 ## Text of users

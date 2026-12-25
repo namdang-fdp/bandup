@@ -66,6 +66,7 @@ function Marked({
     const t = useTranslations('practice.result');
     const identity = useTranslations('identity');
     const grading = useTranslations('practice.grading');
+    const content = useTranslations('content');
     const text = useAttemptText();
     const { sections } = paper;
     const marks = marksOf(result);
@@ -89,8 +90,11 @@ function Marked({
                     ...paper,
                     partCodes: sections.map(({ partCode }) => partCode),
                 }),
+                paper.aiGenerated && content('source.AI_GENERATED'),
                 t('submitted', { when: text.when(result.submittedAt) }),
-            ].join(' · ')}
+            ]
+                .filter(Boolean)
+                .join(' · ')}
             back={{ href: '/attempts', text: identity('history') }}
         >
             <section

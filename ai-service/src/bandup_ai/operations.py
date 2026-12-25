@@ -92,6 +92,61 @@ class NoAnswer(Exception):
     pass
 
 
+class SpeechTurn:
+    """One speech call at a time, and a learner who waits goes before any background work.
+
+    shortcut: the free tier of Azure Speech takes one request at a time, and there is one
+    process. Allow more after moving to S0.
+    """
+
+    def __init__(self, pace: float = 0) -> None:
+        # Seconds between the starts of two spoken pieces.
+        self._pace = pace
+        self._next = 0.0
+        self._lock = asyncio.Lock()
+        self._reading = asyncio.Lock()
+        self._learners = 0
+
+    @asynccontextmanager
+    async def learner(self, patience: float) -> AsyncIterator[None]:
+        """Giving up here leaves nothing in the ledger."""
+        self._learners += 1
+        try:
+            async with asyncio.timeout(patience):
+                await self._lock.acquire()
+        except TimeoutError:
+            raise NoAnswer from None
+        finally:
+            self._learners -= 1
+        try:
+            yield
+        finally:
+            self._lock.release()
+
+    @asynccontextmanager
+    async def background(self) -> AsyncIterator[None]:
+        while True:
+            await self._lock.acquire()
+            if not self._learners:
+                break
+            # Back to the end of the line. Releasing wakes the next one there.
+            self._lock.release()
+            await asyncio.sleep(0)
+        try:
+            yield
+        finally:
+            self._lock.release()
+
+    @asynccontextmanager
+    async def reading(self) -> AsyncIterator[None]:
+        """Background work that Azure also limits per minute. The pause holds up nobody else."""
+        async with self._reading:
+            await asyncio.sleep(max(0, self._next - time.monotonic()))
+            async with self.background():
+                self._next = time.monotonic() + self._pace
+                yield
+
+
 class Unusable(Exception):
     """A paid reply that must not become a result. Carries only a short code."""
 
@@ -165,7 +220,7 @@ class Steps:
         speech: Mapping[str, SpeechProvider],
         claim: Claim,
         routes: Mapping[str, Route],
-        turn: asyncio.Lock,
+        turn: SpeechTurn,
         media: MediaStore,
     ) -> None:
         self._ledger = ledger
@@ -239,22 +294,9 @@ class Steps:
             log.warning("%s media: %s", self.request_id, error.code)
             raise NoAnswer from None
 
-    @asynccontextmanager
-    async def _speaking(self, patience: float | None = None) -> AsyncIterator[None]:
-        """One speech call at a time. Giving up here leaves nothing in the ledger.
-
-        shortcut: the free tier of Azure Speech takes one request at a time, and there is one
-        process. Allow more after moving to S0.
-        """
-        try:
-            async with asyncio.timeout(patience):
-                await self._turn.acquire()
-        except TimeoutError:
-            raise NoAnswer from None
-        try:
-            yield
-        finally:
-            self._turn.release()
+    async def store(self, url: str, content: bytes, content_type: str) -> None:
+        """Keeps what was paid for in our own storage, as the ledger holds no files."""
+        await self._fetched(self._media.store(url, content, content_type))
 
     async def transcribe(
         self,
@@ -270,7 +312,7 @@ class Steps:
                 raise Unusable("NUL")
             return segments
 
-        async with self._speaking():
+        async with self._turn.background():
             return await self._attempt(
                 step,
                 lambda price: _cost(price, seconds, 0),
@@ -291,7 +333,7 @@ class Steps:
         """Waits at most patience seconds for its turn, as somebody is waiting for the answer."""
         check_audio(pcm)
         seconds = audio_seconds(pcm)
-        async with self._speaking(patience):
+        async with self._turn.learner(patience):
             return await self._attempt(
                 step,
                 lambda price: _cost(price, seconds, 0),
@@ -304,7 +346,7 @@ class Steps:
         """The audio cannot be part of a stored result: keep it elsewhere to replay it."""
         check_speech(speech)
         characters = billable_characters(speech.text)
-        async with self._speaking():
+        async with self._turn.reading():
             return await self._attempt(
                 step,
                 lambda price: _cost(price, characters, 0),
@@ -407,12 +449,13 @@ class OperationRunner:
         providers: Mapping[str, LlmProvider],
         speech: Mapping[str, SpeechProvider] | None = None,
         media: MediaStore | None = None,
+        speech_pace: float = 0,
     ) -> None:
         self._ledger = ledger
         self._providers = providers
         self._speech = speech or {}
         self._media = media or MediaStore(None)
-        self._turn = asyncio.Lock()
+        self._turn = SpeechTurn(speech_pace)
 
     async def run[I: BaseModel, O: BaseModel](
         self, use_case: UseCase[I, O], request_id: UUID, user_id: UUID, payload: I

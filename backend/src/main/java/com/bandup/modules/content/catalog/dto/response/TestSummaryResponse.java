@@ -8,6 +8,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 public record TestSummaryResponse(
         UUID id,
         ExamCode examCode,
@@ -15,4 +17,5 @@ public record TestSummaryResponse(
         String title,
         Integer durationSeconds,
         List<Skill> skills,
-        Instant publishedAt) {}
+        Instant publishedAt,
+        @Schema(description = "Written by AI, then checked by a person") boolean aiGenerated) {}

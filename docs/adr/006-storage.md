@@ -26,6 +26,7 @@ URL còn hiệu lực tới khi hết hạn. Test upload qua proxy, sai owner, s
 - Loại file là do client khai, chưa kiểm nội dung thật. Từ BAND-21 mọi tài khoản tải được file cho đề. Tạm chấp nhận vì file chỉ phục vụ đúng loại ảnh hoặc âm thanh đã khai, và người học chỉ thấy sau khi có người duyệt. File nhập đề (BAND-56) thì khác: ai-service đọc byte để biết loại thật và từ chối file lạ.
 - Giới hạn cho đề (BAND-21): 20 lượt xin form mỗi phút, 30 mỗi ngày, 200 MB cho mỗi đề. Từ BAND-56, mỗi người có tối đa 100 đề chưa xuất bản và 2 GB file trong các đề đó, file dùng chung đếm một lần; admin không bị hai trần này.
 - ai-service đọc media bằng `presignInternalRead`: URL ký theo host nội bộ, chỉ cho đúng một object, và ai-service chỉ tải từ origin trong `AI_MEDIA_ORIGIN` (BAND-85). Không đưa URL này xuống trình duyệt.
+- ai-service ghi audio của đề AI viết (BAND-57) bằng `presignInternalWrite`: URL ghi cho đúng một key trong `media/`, hạn 5 phút. URL này không chặn cỡ và loại, backend tin cỡ mà ai-service báo lại, nên chỉ đưa cho dịch vụ của mình. Key có dòng trong `content.generation_audio` từ trước khi cấp URL, để job dọn luôn tìm thấy object.
 - File gốc của lượt nhập đề (BAND-56, purpose `test-source`): 20 MB mỗi lượt nhập, chỉ người nhập xem lại được. Mỗi 5 phút một job xoá object rồi mới xoá dòng trong DB: file quá 30 ngày, file của nháp đã xoá, file của lượt nhập bị bỏ. Chữ lấy ra giữ tới khi đề xuất bản hoặc bị xoá.
 
 Chi tiết và phần bàn giao cho VPS: [spec BAND-15](../superpowers/specs/2026-12-22-band-15-minio-presign-design.md).

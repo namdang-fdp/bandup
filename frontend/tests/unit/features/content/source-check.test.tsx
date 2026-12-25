@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/content/api/ai-imports';
+import * as generations from '@/features/content/api/generations';
 import * as tests from '@/features/content/api/tests';
 import { TestEditor } from '@/features/content/components/test-editor';
 import { place } from '@/features/content/utils/marks';
@@ -14,6 +15,7 @@ vi.mock('@/components/ui/goey-toaster', () => ({
     gooeyToast: { success: vi.fn(), error: vi.fn() },
 }));
 vi.mock('@/features/content/api/ai-imports');
+vi.mock('@/features/content/api/generations');
 vi.mock('@/features/content/api/tests');
 
 const t = messages.content.origin;
@@ -115,4 +117,24 @@ it('follows a question that moved and forgets one that is gone', () => {
             mark({ group: 7, question: null }),
         ),
     ).toEqual([]);
+});
+
+it('checks a test AI wrote without an original, and locks its source', async () => {
+    const say = messages.content.generate;
+    vi.mocked(generations.getGenerationCheck).mockResolvedValue({
+        files: [],
+        marks: [mark({ code: 'SOLVED_DIFFERENTLY', text: 'D' })],
+    });
+    await screen.render(
+        <TestEditor test={{ ...draft(), sourceType: 'AI_GENERATED' }} />,
+    );
+    expect(api.getTestSource).not.toHaveBeenCalled();
+    expect(text()).toContain(say.review.title);
+    expect(text()).toContain('Giải lại ra đáp án khác: “D”');
+    expect(button(t.open)).toBeUndefined();
+    await click('Nghe · Phần 3, câu 21');
+    expect(document.activeElement!.id).toBe('sections.0.groups.0.questions.0');
+    await click(messages.content.editor.info);
+    expect(text()).toContain(say.locked);
+    expect(button(messages.content.source.COMMUNITY)).toBeUndefined();
 });

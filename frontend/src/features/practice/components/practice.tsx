@@ -196,6 +196,8 @@ function Row({ test, skill }: { test: TestSummary; skill?: Skill }) {
                         {content('view.minutes', {
                             count: Math.round(test.durationSeconds / 60),
                         })}
+                        {test.aiGenerated &&
+                            ` · ${content('source.AI_GENERATED')}`}
                     </span>
                 </span>
                 <span

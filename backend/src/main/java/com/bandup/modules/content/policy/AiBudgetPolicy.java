@@ -1,4 +1,4 @@
-package com.bandup.modules.content.importing.policy;
+package com.bandup.modules.content.policy;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

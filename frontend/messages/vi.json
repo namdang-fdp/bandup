@@ -1,9 +1,14 @@
 {
-    "site": { "description": "Nền tảng ôn thi VSTEP" },
+    "site": {
+        "description": "Nền tảng ôn thi VSTEP"
+    },
     "landing": {
         "title": "BandUp: ôn VSTEP, lên từng bậc",
         "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử.",
-        "news": { "new": "Mới", "text": "Đặt bậc mục tiêu và ngày thi" },
+        "news": {
+            "new": "Mới",
+            "text": "Đặt bậc mục tiêu và ngày thi"
+        },
         "nav": {
             "label": "Điều hướng chính",
             "words": "Từ vựng",
@@ -86,10 +91,22 @@
             "lead": "Bốn kỹ năng, làm trên máy trong một buổi.",
             "minutes": "phút",
             "about": "khoảng",
-            "listening": { "name": "Nghe", "text": "3 phần, 35 câu" },
-            "reading": { "name": "Đọc", "text": "4 bài, 40 câu" },
-            "writing": { "name": "Viết", "text": "1 thư, 1 bài luận" },
-            "speaking": { "name": "Nói", "text": "3 phần" },
+            "listening": {
+                "name": "Nghe",
+                "text": "3 phần, 35 câu"
+            },
+            "reading": {
+                "name": "Đọc",
+                "text": "4 bài, 40 câu"
+            },
+            "writing": {
+                "name": "Viết",
+                "text": "1 thư, 1 bài luận"
+            },
+            "speaking": {
+                "name": "Nói",
+                "text": "3 phần"
+            },
             "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn."
         },
         "ending": {
@@ -106,7 +123,9 @@
             "purchasePolicy": "Chính sách mua gói và hoàn tiền"
         }
     },
-    "locale": { "label": "Ngôn ngữ giao diện" },
+    "locale": {
+        "label": "Ngôn ngữ giao diện"
+    },
     "town": {
         "title": "Hẻm Bậc Thang",
         "loading": "Đang dựng con hẻm…",
@@ -231,11 +250,13 @@
         "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt.",
         "OWN_FLAG": "Đây là đề của bạn nên người khác phải xử lý báo lỗi.",
         "FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi.",
-        "AI_WORK_UNAVAILABLE": "BandUp đang tạm nghỉ đọc đề. Bạn thử lại sau hoặc nhập bằng hai cách kia nhé.",
-        "AI_BUDGET_SPENT": "Hôm nay BandUp đã đọc đủ số đề. Bạn chưa bị trừ lượt, mai thử lại nhé.",
+        "AI_WORK_UNAVAILABLE": "AI của BandUp đang tạm nghỉ nên chưa nhận việc mới. Bạn thử lại sau nhé.",
+        "AI_BUDGET_SPENT": "Hôm nay BandUp đã dùng hết phần AI cho việc nhập và sinh đề. Lần này không tính lượt, mai bạn thử lại nhé.",
         "AI_WORK_RUNNING": "Bạn đang có một đề chưa xong. Đợi xong rồi làm đề tiếp theo nhé.",
         "IMPORT_FILES_TOO_LARGE": "Các file cộng lại lớn hơn 20 MB.",
-        "IMPORT_NOT_FAILED": "Lần nhập này đã đổi trạng thái. Bạn tải lại trang nhé."
+        "IMPORT_NOT_FAILED": "Lần nhập này đã đổi trạng thái. Bạn tải lại trang nhé.",
+        "GENERATIONS_USED_UP": "Hôm nay bạn đã dùng hết lượt sinh đề. Mai bạn thử lại nhé.",
+        "GENERATION_NOT_FAILED": "Lần sinh đề này đã đổi trạng thái. Bạn tải lại trang nhé."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -400,7 +421,10 @@
         "goalQuestion": "Chào {name}, bạn muốn chinh phục kỳ thi nào?",
         "goalHint": "Mình dựa vào đây để soạn bài cho bạn. Đổi lúc nào cũng được nhé.",
         "exam": "Kỳ thi",
-        "examHint": { "VSTEP": "Bậc B1, B2, C1", "IELTS": "Band 1.0 – 9.0" },
+        "examHint": {
+            "VSTEP": "Bậc B1, B2, C1",
+            "IELTS": "Band 1.0 – 9.0"
+        },
         "targetLevel": "Bậc mục tiêu",
         "targetBand": "Điểm mục tiêu",
         "examDate": "Ngày thi dự kiến (không bắt buộc)",
@@ -999,6 +1023,67 @@
                 "TIMEOUT": "Đọc quá lâu mà chưa xong."
             }
         },
+        "generate": {
+            "open": "Sinh đề bằng AI",
+            "title": "Sinh đề bằng AI",
+            "lead": "AI viết một phần của đề, rồi tự giải lại để tìm câu đáng ngờ. Bạn nhận một bản nháp để sửa và gửi duyệt như mọi đề khác.",
+            "left": "Mỗi lần sinh tốn 1 lượt, kể cả khi AI viết hỏng. Hôm nay bạn còn {left} trên {quota} lượt.",
+            "unlimited": "Bạn là quản trị viên nên không giới hạn lượt. Trần chi phí mỗi ngày vẫn áp dụng.",
+            "usedTitle": "Hôm nay bạn đã dùng hết {quota} lượt",
+            "usedText": "Lượt làm mới lúc 0 giờ, giờ Việt Nam.",
+            "off": "BandUp đang tạm nghỉ sinh đề",
+            "offText": "Bạn vẫn tự soạn hoặc nhập đề được.",
+            "skill": "Kỹ năng",
+            "topic": "Chủ đề",
+            "topicExample": "Ví dụ: Lịch sử của đồng hồ",
+            "topicWrong": "Chủ đề cần từ 1 đến 200 ký tự, trên một dòng.",
+            "level": "Mức",
+            "samples": "Đề mẫu, nếu muốn",
+            "samplesText": "AI xem độ khó và cách hỏi của tối đa {max} đề đã xuất bản. Để trống thì BandUp tự chọn.",
+            "samplesSearch": "Tìm theo tên đề",
+            "samplesNone": "Chưa có đề nào đã xuất bản với phần này. AI viết theo cấu trúc của kỳ thi.",
+            "samplesNoMatch": "Không có đề nào khớp.",
+            "cost": "Ước tính khoảng {expected}, nhiều nhất {most} nếu AI phải viết lại.",
+            "costBusy": "Đang ước tính chi phí.",
+            "costUnknown": "Chưa ước tính được chi phí lúc này.",
+            "privacy": "Chủ đề và đề mẫu được gửi tới AI của Microsoft Azure.",
+            "start": "Sinh đề",
+            "starting": "Đang bắt đầu",
+            "status": "Tiến độ sinh đề",
+            "state": {
+                "RUNNING": "AI đang viết đề",
+                "COMPLETED": "Viết xong, đã có bản nháp",
+                "FAILED": "Chưa viết được đề này"
+            },
+            "step": {
+                "waiting": "Đang chờ tới lượt.",
+                "WRITING": "Viết bài và câu hỏi, lần {next} trên tối đa {total}.",
+                "SOLVING": "Giải lại đề để tìm câu đáng ngờ.",
+                "SPEAKING": "Đọc thành tiếng, xong {done} trên {total} đoạn.",
+                "JOINING": "Ghép các đoạn thành một file."
+            },
+            "leave": "Bạn rời trang cũng được, AI vẫn viết tiếp.",
+            "offline": "Chưa cập nhật được, có mạng lại là trang tự cập nhật.",
+            "check": "AI có thể viết sai. Bạn đọc kỹ từng câu trước khi gửi duyệt nhé.",
+            "openDraft": "Mở bản nháp",
+            "another": "Sinh đề khác",
+            "again": "Thử lại, tốn 1 lượt",
+            "forget": "Bỏ, sinh đề khác",
+            "failure": {
+                "BROKE_RULES": "AI viết ba lần mà vẫn sai cấu trúc của phần thi. Bạn thử lại hoặc đổi chủ đề nhé.",
+                "SAMPLE_COPIED": "AI viết ba lần mà vẫn chép nguyên văn từ đề mẫu. Bạn đổi chủ đề hoặc đề mẫu nhé.",
+                "TOO_MANY_DRAFTS": "Bạn đang có 100 đề nháp hoặc chờ duyệt. Bạn hoàn thành hoặc xoá bớt một đề nhé.",
+                "DRAFTS_TOO_LARGE": "Đề nháp và chờ duyệt của bạn đã đủ 2 GB nên không còn chỗ cho bài nghe này. Bạn xoá bớt một đề nhé.",
+                "AI_FAILED": "AI chưa viết được đề này.",
+                "TIMEOUT": "Viết quá lâu mà chưa xong."
+            },
+            "locked": "Đề này do AI viết. Người học thấy ghi chú “AI tạo”, và ghi chú này không gỡ được.",
+            "review": {
+                "title": "Kiểm tra đề AI viết",
+                "text": "AI giải lại đề mà không xem đáp án, và chưa đồng ý ở những chỗ dưới đây. Bạn xem lại từng chỗ nhé.",
+                "clean": "AI giải lại và ra đúng mọi đáp án. Bạn vẫn nên đọc kỹ, vì cả hai lần đều có thể sai."
+            }
+        },
         "origin": {
             "title": "Đối chiếu với bản gốc",
             "text": "AI đã chép đề này từ tài liệu của bạn. Bạn xem lại những chỗ dưới đây, vì nó có thể chép sai hoặc sót.",
@@ -1018,7 +1103,11 @@
                 "NO_ANSWERS": "Tài liệu không có đáp án, bạn điền giúp nhé",
                 "IMAGE": "Chỗ này có hình, bạn gắn hình vào: {text}",
                 "UNREADABLE": "Có chữ không đọc được",
-                "QUESTION_COUNT": "Chép được {text} câu, khác số câu của phần này trong kỳ thi"
+                "QUESTION_COUNT": "Chép được {text} câu, khác số câu của phần này trong kỳ thi",
+                "SOLVED_DIFFERENTLY": "Giải lại ra đáp án khác: “{text}”",
+                "UNSOLVED": "Giải lại không ra đáp án nào",
+                "SEVERAL_ANSWERS": "Có thể còn đáp án đúng khác: “{text}”",
+                "NO_EVIDENCE": "Không tìm thấy câu nào trong bài làm căn cứ cho đáp án"
             },
             "file": "Tài liệu",
             "pasted": "Nội dung bạn dán",
@@ -1081,7 +1170,9 @@
             "AI_GENERATED": "AI tạo",
             "CRAWLED": "Thu thập"
         },
-        "validation": { "title": "Tên đề cần từ 1 đến 200 ký tự." },
+        "validation": {
+            "title": "Tên đề cần từ 1 đến 200 ký tự."
+        },
         "new": {
             "title": "Soạn đề mới",
             "progress": "Tiến độ",
@@ -1110,7 +1201,10 @@
                     "title": "Một kỹ năng",
                     "text": "Đủ các phần của kỹ năng đó"
                 },
-                "PART": { "title": "Một phần", "text": "Số câu tuỳ bạn" }
+                "PART": {
+                    "title": "Một phần",
+                    "text": "Số câu tuỳ bạn"
+                }
             },
             "details": {
                 "title": "Đề này tên là gì?",
@@ -1939,6 +2033,10 @@
                             "AI chép thành bản nháp, rồi bạn và người duyệt đối chiếu với bản gốc"
                         ],
                         [
+                            "Khi người duyệt sinh đề bằng AI: chủ đề, mức, đề mẫu đã chọn, và mỗi lần bấm vào lúc nào",
+                            "Viết bản nháp, đếm lượt trong ngày"
+                        ],
+                        [
                             "Bài làm: câu trả lời, điểm, thời gian làm",
                             "Cho bạn xem kết quả và tiến bộ"
                         ],
@@ -2082,7 +2180,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -2155,7 +2253,11 @@
             "EN_VI": "Anh → Việt",
             "VI_EN": "Việt → Anh"
         },
-        "status": { "new": "Chưa ôn", "known": "Nhớ", "forgotten": "Quên" },
+        "status": {
+            "new": "Chưa ôn",
+            "known": "Nhớ",
+            "forgotten": "Quên"
+        },
         "list": {
             "create": "Tạo bộ",
             "search": "Tìm theo tên bộ",
@@ -2208,10 +2310,22 @@
             "emptyText": "Thêm vài từ là học được ngay."
         },
         "modes": {
-            "flip": { "name": "Lật thẻ", "text": "Xem, nhớ lại, tự chấm" },
-            "choice": { "name": "Trắc nghiệm", "text": "Sai thì gặp lại" },
-            "type": { "name": "Gõ từ", "text": "Nhìn nghĩa, gõ tiếng Anh" },
-            "test": { "name": "Kiểm tra", "text": "Nộp rồi mới xem điểm" },
+            "flip": {
+                "name": "Lật thẻ",
+                "text": "Xem, nhớ lại, tự chấm"
+            },
+            "choice": {
+                "name": "Trắc nghiệm",
+                "text": "Sai thì gặp lại"
+            },
+            "type": {
+                "name": "Gõ từ",
+                "text": "Nhìn nghĩa, gõ tiếng Anh"
+            },
+            "test": {
+                "name": "Kiểm tra",
+                "text": "Nộp rồi mới xem điểm"
+            },
             "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
         },
         "card": {
@@ -2622,7 +2736,11 @@
             "STAY": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn ở lại hạng {division}.",
             "DOWN": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn xuống hạng {division}."
         },
-        "division": { "BRONZE": "Đồng", "SILVER": "Bạc", "GOLD": "Vàng" },
+        "division": {
+            "BRONZE": "Đồng",
+            "SILVER": "Bạc",
+            "GOLD": "Vàng"
+        },
         "yours": "Hạng {division}",
         "row": {
             "me": "Bạn",

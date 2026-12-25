@@ -46,6 +46,17 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
 
     @Query(
             """
+            SELECT t FROM ExamTest t
+            WHERE t.status = PUBLISHED
+              AND t.examCode = :examCode
+              AND EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.partCode = :partCode)
+              AND LOCATE(LOWER(:title), LOWER(t.title)) > 0
+            ORDER BY t.publishedAt DESC, t.id DESC
+            """)
+    List<ExamTest> findWithPart(ExamCode examCode, String partCode, String title, Pageable page);
+
+    @Query(
+            """
             SELECT t.id, t.publishedAt FROM ExamTest t
             WHERE t.status = PUBLISHED
               AND EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.skill = LISTENING)

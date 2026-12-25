@@ -10,6 +10,7 @@ import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.PreviousTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
+import com.bandup.modules.content.catalog.dto.response.TestSampleResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.entity.AnswerKey;
@@ -79,6 +80,8 @@ public interface TestMapper {
     LastReviewResponse toLastReview(TestReview review);
 
     TestSummaryResponse toSummary(ExamTest test, List<Skill> skills);
+
+    TestSampleResponse toSample(ExamTest test);
 
     TestOverviewResponse toOverview(ExamTest test, List<Skill> skills);
 

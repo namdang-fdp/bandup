@@ -19,6 +19,8 @@ from bandup_ai.providers import (
 
 MAX_FILE_BYTES = 100 * 1024 * 1024
 DOWNLOAD_SECONDS = 60.0
+UPLOAD_SECONDS = 20.0
+UPLOAD_PAUSES = (0.5, 2.0)
 MAX_DOCUMENT_BYTES = 20 * 1024 * 1024
 READ_SECONDS = 45.0
 MAX_PCM_BYTES = MAX_AUDIO_SECONDS * PCM_BYTES_PER_SECOND
@@ -86,6 +88,27 @@ class MediaStore:
         if "refused" in result:
             raise ProviderRejected(result["refused"])
         return result
+
+    async def store(self, url: str, content: bytes, content_type: str) -> None:
+        """Puts a file where a signed link of the backend says. Tries harder: it was paid for."""
+        if not self.owns(url):
+            raise ProviderRejected("MEDIA_ORIGIN")
+        for pause in (*UPLOAD_PAUSES, None):
+            try:
+                async with asyncio.timeout(UPLOAD_SECONDS):
+                    response = await self._client.put(
+                        url, content=content, headers={"Content-Type": content_type}
+                    )
+                if response.status_code == 200:
+                    return
+                code = f"MEDIA_HTTP_{response.status_code}"
+            except TimeoutError:
+                code = "MEDIA_TIMEOUT"
+            except httpx2.HTTPError, httpx2.InvalidURL:  # The message would quote the link.
+                code = "MEDIA_CONNECTION"
+            if pause is None:
+                raise ProviderUnavailable(code)
+            await asyncio.sleep(pause)
 
     async def fetch(self, url: str, file: IO[bytes], limit: int) -> None:
         """Leaves the file at its start. Raises ProviderRejected when it can never work."""

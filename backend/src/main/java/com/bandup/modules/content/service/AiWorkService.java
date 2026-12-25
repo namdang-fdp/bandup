@@ -1,4 +1,4 @@
-package com.bandup.modules.content.importing.service;
+package com.bandup.modules.content.service;
 
 import java.util.UUID;
 
@@ -9,10 +9,11 @@ import java.util.UUID;
  */
 public interface AiWorkService {
     /**
-     * Throws AI_BUDGET_SPENT, or AI_WORK_UNAVAILABLE when the costs of today cannot be read. Call
-     * it outside a transaction, for administrators too.
+     * What can be refused before anything is stored. Throws AI_BUDGET_SPENT, AI_WORK_RUNNING, or
+     * AI_WORK_UNAVAILABLE when the costs of today cannot be read. Call it outside a transaction,
+     * for administrators too.
      */
-    void requireBudget();
+    void requireReady(UUID userId);
 
     /**
      * Throws AI_WORK_RUNNING when the user has work running. Call it in the transaction that stores

@@ -163,16 +163,43 @@ CREATE TABLE content.running_ai_work (
 CREATE TABLE content.generation_job (
   id                uuid PRIMARY KEY,
   exam_code         text NOT NULL,
-  spec              jsonb NOT NULL,             -- kỹ năng, phần, bậc, chủ đề
-  status            text NOT NULL,              -- QUEUED | RUNNING | NEEDS_REVIEW | COMPLETED | FAILED
-  test_id           uuid REFERENCES content.test(id),
+  spec              jsonb NOT NULL,             -- phần, bậc, chủ đề, id đề mẫu
+  status            text NOT NULL,              -- RUNNING | COMPLETED | FAILED
+  test_id           uuid REFERENCES content.test(id) ON DELETE SET NULL,
   requested_by      uuid NOT NULL,
-  model             text,
-  prompt_version    text,
-  background_job_id uuid,
+  limited           boolean NOT NULL,           -- false với admin, chốt lúc bấm
+  attempt           int NOT NULL,               -- tăng khi người dùng thử lại
+  step              text,                       -- WRITING | SOLVING | SPEAKING | JOINING
+  steps_done        int NOT NULL DEFAULT 0,
+  steps_total       int NOT NULL DEFAULT 0,
+  part              jsonb,                      -- phần đã đạt luật, xoá khi thành bản nháp
+  marks             jsonb,                      -- chỗ cần xem lại, xoá khi xuất bản
   error             text,
   created_at        timestamptz NOT NULL,
   updated_at        timestamptz NOT NULL
+);
+
+-- Âm thanh của phần Nghe do AI viết, có khoá từ trước khi đọc
+CREATE TABLE content.generation_audio (
+  id             uuid PRIMARY KEY,
+  generation_id  uuid REFERENCES content.generation_job(id) ON DELETE SET NULL,
+  kind           text NOT NULL,                 -- PIECE | JOINED
+  order_index    int NOT NULL,
+  speaker        text,                          -- NARRATOR | WOMAN_1 | MAN_1 | WOMAN_2 | MAN_2
+  text           text,                          -- đúng chữ đã đọc, chỉ có ở PIECE
+  pause_ms       int NOT NULL,                  -- khoảng lặng sau đoạn
+  object_key     text NOT NULL UNIQUE,
+  size_bytes     bigint,                        -- trống: chưa có trong kho
+  created_at     timestamptz NOT NULL,
+  updated_at     timestamptz NOT NULL,          -- lần cuối cấp URL ghi
+  UNIQUE (generation_id, kind, order_index)
+);
+
+-- Lượt sinh trong ngày của người duyệt, sống lâu hơn việc sinh đề
+CREATE TABLE content.generation_try (
+  id          uuid PRIMARY KEY,
+  user_id     uuid NOT NULL,
+  created_at  timestamptz NOT NULL
 );
 
 -- ===== topic =====

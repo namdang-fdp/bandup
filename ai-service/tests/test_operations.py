@@ -517,7 +517,7 @@ async def test_speech_timeout_keeps_the_ceiling(ledger: Ledger, engine: AsyncEng
 
 async def test_speech_is_priced_by_character(ledger: Ledger, engine: AsyncEngine) -> None:
     # Sent as "a &amp; b".
-    answer = await synthesize(ledger, SpeechText("a & b", "en-US-JennyNeural"))
+    answer = await synthesize(ledger, SpeechText("a & b", "en-US-JennyNeural", "pcm"))
     assert answer["result"] == {"score_total": 32_000}
     price = Decimal("0.00009")
     assert await charges(engine) == [("SUCCEEDED", 9, price, price)]

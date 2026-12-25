@@ -1,9 +1,13 @@
 import asyncio
+import io
+import math
+from array import array
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 from xml.sax.saxutils import escape
 
+import av
 import httpx2
 
 from bandup_ai.content import Picture
@@ -210,6 +214,27 @@ class FakeLlm:
         return LlmReply(request.example or request.user, words, words)
 
 
+def _tone(speech: SpeechText) -> bytes:
+    """An MP3 to hear: a tone of its own for every voice, about as long as the words would take."""
+    rate, seconds = 24_000, min(len(speech.text) / 15, 20)
+    pitch = 200 + sum(speech.voice.encode()) % 400
+    wave = (
+        int(4000 * math.sin(2 * math.pi * pitch * i / rate)) for i in range(int(rate * seconds))
+    )
+    file = io.BytesIO()
+    with av.open(file, "w", format="mp3") as out:
+        stream = out.add_stream("libmp3lame", rate=rate, layout="mono")
+        frame = av.AudioFrame("s16p", "mono", int(rate * seconds))
+        frame.sample_rate = rate
+        frame.planes[0].update(array("h", wave).tobytes().ljust(frame.planes[0].buffer_size, b"\0"))
+        fifo = av.AudioFifo()
+        fifo.write(frame)
+        while part := fifo.read(stream.codec_context.frame_size, partial=True):
+            out.mux(stream.encode(part))
+        out.mux(stream.encode(None))
+    return file.getvalue()
+
+
 class FakeSpeech:
     """Free provider. Scripted like FakeLlm, under "stt", "tts" and "pronunciation"."""
 
@@ -232,7 +257,8 @@ class FakeSpeech:
         return reply
 
     async def synthesize(self, speech: SpeechText) -> bytes:
-        reply: bytes = await self._play("tts", bytes(PCM_BYTES_PER_SECOND))
+        example = _tone(speech) if speech.format == "mp3" else bytes(PCM_BYTES_PER_SECOND)
+        reply: bytes = await self._play("tts", example)
         return reply
 
     async def _play(self, model: str, default: Any) -> Any:
