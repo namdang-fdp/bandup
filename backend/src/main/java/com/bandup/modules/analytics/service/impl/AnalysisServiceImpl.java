@@ -15,7 +15,6 @@ import com.bandup.modules.analytics.entity.UserBaseline;
 import com.bandup.modules.analytics.enumType.AnalysisStatus;
 import com.bandup.modules.analytics.enumType.Confidence;
 import com.bandup.modules.analytics.enumType.Confirmation;
-import com.bandup.modules.analytics.enumType.EventType;
 import com.bandup.modules.analytics.enumType.ExamCode;
 import com.bandup.modules.analytics.enumType.Skill;
 import com.bandup.modules.analytics.exception.AnalyticsError;
@@ -193,10 +192,8 @@ public class AnalysisServiceImpl implements AnalysisService {
         var report = practice.attempt(analysis.getAttemptId());
         if (report.submittedAt() == null) return;
         var types = questionTypes(report);
-        var traces =
-                ConfidencePolicy.traces(
-                        events.findByAttemptIdAndEventTypeNot(
-                                report.id(), EventType.WRITING_DRAFT));
+        // With the drafts too: without them their places would look like lost events.
+        var traces = ConfidencePolicy.traces(events.findByAttemptId(report.id()));
         var rows =
                 signals.findByAttemptId(report.id()).stream()
                         .collect(

@@ -196,11 +196,13 @@ class AnalyticsTest extends PracticeApiTestBase {
 
         var visit = new Visit(id(attempt));
         visit.add("ATTEMPT_OPEN", null, null).put("device", "secret-device");
+        // A draft has a place in the story too.
+        visit.add("WRITING_DRAFT", section, second).put("text", "Dear Lan");
         visit.pick(section, first, "", "A");
         visit.pick(section, second, "", "A");
         visit.pick(section, first, "A", "C");
         visit.pick(section, first, "C", "B");
-        reported(visit, visit.events.subList(0, 3));
+        reported(visit, visit.events.subList(0, 4));
         assertThat(analysis("learner", id(attempt)).data().path("signals").size()).isZero();
 
         post("learner", id(attempt), "submit");
@@ -211,11 +213,11 @@ class AnalyticsTest extends PracticeApiTestBase {
         assertThat(signal(early, questions.get(2)).path("correct").asBoolean()).isFalse();
 
         // The last one overtakes: with a hole in the story nobody guesses.
-        reported(visit, visit.events.subList(4, 5));
+        reported(visit, visit.events.subList(5, 6));
         assertThat(signal(ready(id(attempt)), first).path("inferred").isNull()).isTrue();
         reported(visit, visit.events);
         reported(visit, visit.events);
-        assertThat(stored("attempt_event", "true")).isEqualTo(5);
+        assertThat(stored("attempt_event", "true")).isEqualTo(6);
         var late = signal(ready(id(attempt)), first);
         assertThat(late.path("inferred").asString()).isEqualTo("UNSURE");
         assertThat(late.path("signs").toString()).isEqualTo("[\"CHANGED\"]");
@@ -226,7 +228,7 @@ class AnalyticsTest extends PracticeApiTestBase {
         var said = confirm("learner", id(attempt), first, "SURE").data();
         assertThat(said.path("confirmation").asString()).isEqualTo("CONFIRMED");
         visit.pick(section, first, "B", "D");
-        reported(visit, visit.events.subList(5, 6));
+        reported(visit, visit.events.subList(6, 7));
         var kept = signal(ready(id(attempt)), first);
         assertThat(kept.path("changeCount").asInt()).isEqualTo(3);
         assertThat(kept.path("confirmed").asString()).isEqualTo("SURE");
