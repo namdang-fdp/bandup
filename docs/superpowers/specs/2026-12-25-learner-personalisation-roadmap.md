@@ -83,6 +83,7 @@ Bộ nghe sự kiện phải chịu được việc nhận trùng: cùng một i
 | Bài đầu vào | 95 | Bài thử khoảng 15 phút hoặc nhập điểm cũ, ra điểm xuất phát | `practice`, `analytics` |
 | Từ còn thiếu | 82 | Viết trộn tiếng Việt, AI điền chỗ bí, lưu cụm từ | `vocabulary` |
 
+- Giao việc chi tiết: [kế hoạch đợt 2](../plans/2026-12-25-learner-personalisation-wave-2.md).
 - **XP không cày được:** mỗi bài, mỗi thẻ chỉ tính một lần mỗi ngày và có mức trần ngày. XP không bao giờ mua được bằng tiền.
 - **Bài đầu vào cần đề.** Tôi soạn nháp, bạn duyệt rồi mới đăng. Kết quả luôn ghi là ước tính.
 - Từ còn thiếu gửi bài viết tới AI, nên chỉ mở cho người học thật sau BAND-84.
@@ -114,6 +115,7 @@ Mỗi số migration chỉ thuộc về một worktree. BAND-85 giữ `content` 
 | Từ còn thiếu | `vocabulary` V5 | 340–359 |
 | Giải đấu | `engagement` V4 | 360–379 |
 
+- **BAND-85 lên production trước lane này.** Flyway không nhận `practice` V5 sau khi V6 đã chạy.
 - `openapi.json` và `schema.d.ts` luôn được sinh lại lúc gộp, không ghép tay.
 - Chữ trong `messages/*.json`: mỗi worktree một nhóm khoá riêng.
 - Thanh bên, trang cá nhân và trang chủ chỉ sửa trên lane này. Worktree con giao component, lane gắn vào.
