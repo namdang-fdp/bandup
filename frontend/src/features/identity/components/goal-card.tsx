@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { useAccount } from '@/lib/auth/use-account';
-import { fromIsoDate } from '../utils/date';
+import { daysUntil, fromIsoDate } from '../utils/date';
 import { GoalDialog } from './goal-dialog';
 
 /** Shows the goal. Changing it takes a click more, for it is chosen once and rarely after that. */
@@ -23,10 +23,7 @@ export function GoalCard() {
     const [open, setOpen] = useState(false);
     const { targetExam, targetLevel } = profile;
     const date = fromIsoDate(profile.examDate ?? '');
-    // Rounded: a day is an hour shorter or longer where the clock changes.
-    const days =
-        date &&
-        Math.round((date.getTime() - new Date().setHours(0, 0, 0, 0)) / 864e5);
+    const days = date && daysUntil(date);
     return (
         <Card className="enter">
             <CardHeader>
