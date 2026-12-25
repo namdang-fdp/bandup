@@ -209,13 +209,22 @@ the review have no sidebar, so they live outside `(menu)`.
 ## Dictation
 
 `features/practice/` also has the listening tests to write down (`/dictation`) and a clip, sentence by
-sentence (`/dictation/[testId]/[clipId]`, without the sidebar).
+sentence (`/listening/[clipId]`, without the sidebar;
+[design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md)).
 
-- Spring keeps the last try of every sentence and sends the text of a sentence only once it was tried.
-  Blank text means giving up, so the page never sends it without asking, and does not offer it for a
-  sentence that has a result: it would replace that with zero words.
-- `useClip` asks for a clip once per visit. Every call gives new audio links, and a new link stops what
-  is playing. Checks made since then stay in the page and win over a clip asked for again.
+- `components/exam/use-sentence-player.ts` plays one sentence of a video or audio file and stops at its
+  end. `MediaScreen` draws the recording, `SentenceControls` the buttons. It knows nothing of dictation:
+  the page says which sentence is open and whether to cover the words printed in the picture. The
+  picture has no controls of the browser, because full screen would show what is covered.
+- A clip without times (`timed = false`) uses `AudioPlayer`, which plays the whole file.
+- The text of a sentence is asked for when it is opened, never earlier. After that the browser has it,
+  so colours show while typing, but the score always comes from Spring.
+- `utils/words.ts` compares and splits words the way Spring does (`TextPolicy.java`). Change both
+  together; its test has the examples of the tests in Java.
+- `word-boxes.tsx` goes to the next box because of what is in a box, not because of a key: input methods
+  and phones do not say which key was pressed. Nothing moves while a word is being composed.
+- `useClip` asks for a clip once per visit. Every call gives new links, and a new link stops what is
+  playing. Sentences saved since then stay in the page and win over a clip asked for again.
 - What is typed is not kept in the browser: it survives a lost connection, not a reload.
 
 ## Studying words
