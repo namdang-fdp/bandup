@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.attempt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import tools.jackson.databind.JsonNode;
 
+import java.time.Duration;
 import java.util.List;
 
 class AttemptHistoryTest extends PracticeApiTestBase {
@@ -74,6 +76,13 @@ class AttemptHistoryTest extends PracticeApiTestBase {
     }
 
     private long statements() {
+        // Analytics works out submitted attempts in the background, which would be counted too.
+        await().atMost(Duration.ofSeconds(20))
+                .until(() ->
+                        jdbc.queryForObject(
+                                        "SELECT count(*) FROM platform.event_publication WHERE listener_id LIKE '%analytics%'",
+                                        Integer.class)
+                                == 0);
         var statistics = factory.unwrap(SessionFactory.class).getStatistics();
         statistics.setStatisticsEnabled(true);
         try {
