@@ -166,7 +166,7 @@ function Row({ word }: { word: Word }) {
                         </span>{' '}
                         <span
                             className={cn(
-                                'font-bold',
+                                'font-bold whitespace-nowrap',
                                 days === null && 'text-muted-foreground',
                                 days === 0 && 'text-warning',
                             )}
