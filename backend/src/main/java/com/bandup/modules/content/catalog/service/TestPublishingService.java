@@ -1,6 +1,7 @@
 package com.bandup.modules.content.catalog.service;
 
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
+import com.bandup.modules.content.catalog.entity.ExamTest;
 
 import java.util.UUID;
 
@@ -19,16 +20,16 @@ public interface TestPublishingService {
      * Gives a test in review back to its author. TEST_WITHDRAWN when the author was faster, here
      * and in {@link #publish}.
      */
-    void returnToDraft(UUID testId);
+    ExamTest returnToDraft(UUID testId);
 
     /**
      * Makes a test in review visible to learners. Its author gets OWN_TEST unless {@code
      * ownAllowed}. A new version archives the one it came from.
      */
-    void publish(UUID actorId, UUID testId, boolean ownAllowed);
+    ExamTest publish(UUID actorId, UUID testId, boolean ownAllowed);
 
     /** Takes a published test out of the catalog. Attempts can still read it. */
-    void archive(UUID testId);
+    ExamTest archive(UUID testId);
 
     /** Copies the caller's own published test into a new draft. */
     TestDraftResponse createRevision(UUID actorId, boolean limited, UUID testId);

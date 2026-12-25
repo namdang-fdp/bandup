@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -45,7 +45,7 @@ import { useToast } from '../hooks/use-toast';
 import { ReviewHistory } from './review-history';
 import { StatusBadge, useTestText } from './test-labels';
 import { ComparedTest } from './test-changes';
-import { TestView } from './test-view';
+import { spotOf, TestView } from './test-view';
 
 /**
  * The test and the submission it belongs to. The history is read first: a version submitted in
@@ -94,6 +94,7 @@ export function TestReview({ id }: { id: string }) {
     const { query, reload } = useReviewedTest(id);
     const [changed, setChanged] = useState(false);
     const [withdrawn, setWithdrawn] = useState(false);
+    const question = useSearchParams().get('question');
     // No useTestAction: it would read this test again, which is gone once it is sent back.
     const publish = useMutation({
         mutationFn: (submissionId: string) => publishTest(id, submissionId),
@@ -190,7 +191,9 @@ export function TestReview({ id }: { id: string }) {
                                     renew={() => void refresh()}
                                 />
                             ) : (
-                                <TestView
+                                <ReportedTest
+                                    key={question}
+                                    question={question}
                                     test={test}
                                     renew={() => void refresh()}
                                 />
@@ -315,6 +318,17 @@ export function TestReview({ id }: { id: string }) {
             }}
         </OpenPage>
     );
+}
+
+/** Begins at the question a learner reported. New links to the files do not go there again. */
+function ReportedTest({
+    question,
+    ...view
+}: { question: string | null } & Parameters<typeof TestView>[0]) {
+    const [start] = useState(() =>
+        question ? spotOf(view.test, question) : undefined,
+    );
+    return <TestView {...view} start={start} />;
 }
 
 const schema = z.object({ note: z.string().trim().min(1).max(1000) });

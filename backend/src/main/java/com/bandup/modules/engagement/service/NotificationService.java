@@ -1,0 +1,38 @@
+package com.bandup.modules.engagement.service;
+
+import com.bandup.modules.engagement.dto.request.ListNotificationsRequest;
+import com.bandup.modules.engagement.dto.response.NotificationResponse;
+import com.bandup.modules.engagement.enumType.NotificationType;
+
+import org.springframework.data.domain.Page;
+
+import java.time.Instant;
+import java.util.UUID;
+
+public interface NotificationService {
+    /** The id is the one of what happened. Adds nothing when it is already there. */
+    void addTest(
+            UUID id,
+            UUID authorId,
+            NotificationType type,
+            UUID testId,
+            String title,
+            String note,
+            Instant occurredAt);
+
+    /** As above. */
+    void addPlanEnding(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
+
+    /** What happened last comes first. */
+    Page<NotificationResponse> list(UUID userId, ListNotificationsRequest request);
+
+    long unread(UUID userId);
+
+    /** NOT_FOUND for one of somebody else. */
+    void markRead(UUID userId, UUID id);
+
+    void markAllRead(UUID userId);
+
+    /** Deletes what is older than 90 days. */
+    void clear(Instant now);
+}

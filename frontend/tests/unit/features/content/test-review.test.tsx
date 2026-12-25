@@ -19,6 +19,7 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 vi.mock('@/features/content/api/tests');
+vi.mock('@/features/content/api/flags');
 
 const c = messages.content;
 const screen = setup();

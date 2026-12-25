@@ -18,6 +18,14 @@ type Renew = { renew: () => void };
 /** A part of the test, and the id of a group or question in it. */
 export type Spot = { section: number; id: string };
 
+/** Where a question is. Undefined when the test does not have it. */
+export function spotOf(test: TestDraft, id: string): Spot | undefined {
+    const section = test.sections.findIndex(({ groups }) =>
+        groups.some(({ questions }) => questions.some((one) => one.id === id)),
+    );
+    return section < 0 ? undefined : { section, id };
+}
+
 /** The whole test to read, with its answers. For the author and for reviewers. */
 export function TestView({
     test,
