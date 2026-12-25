@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 68 bảng
+## Tổng quan: 9 module, 71 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -29,11 +29,11 @@
 | practice | 8 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, dictation_sentence |
 | vocabulary | 7 | deck, vocab_item, review_state, review_log, vocab_import, idea_exercise, missing_term |
 | analytics | 6 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat |
-| engagement | 5 | goal_setting, activity, daily_activity, reminder, push_device |
+| engagement | 8 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, reminder, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 6 | post, tag, post_tag, post_reaction, comment, friendship |
 
-Không tính trong 68 bảng:
+Không tính trong 71 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -59,6 +59,7 @@ Không tính trong 68 bảng:
 - Nhiều dòng `content.media_asset` có thể trỏ cùng một `object_key`, vì phiên bản mới dùng chung file với bản gốc. Chỉ xoá file khi không còn dòng nào trỏ tới.
 - V3 của identity (BAND-21) thêm quyền `content:write` cho role `USER`.
 - V2 của engagement (BAND-27) thêm `activity`: mỗi nguồn học trong một ngày là một dòng, nên event đến hai lần không bị cộng đôi. `daily_activity` là tổng của ngày và giữ mục tiêu của ngày đó. Bảng `streak` bị bỏ vì chuỗi ngày được tính khi đọc. `reminder` có tối đa một dòng cho mỗi người mỗi ngày.
+- V3 của engagement (BAND-93) thêm `xp_item`: XP của một thẻ, câu hoặc đề trong một ngày, khoá chính bảo đảm mỗi thứ chỉ tính một lần mỗi ngày. `daily_activity.xp` là tổng của ngày sau khi áp trần. `xp_total` là tổng của người học, đồng thời là dòng bị khoá khi ghi hoạt động. `badge` chỉ thêm, không thu lại. Huy hiệu mới thêm giá trị vào `CHECK` của `code`.
 - V2 của content (BAND-21) thêm `import_job.content_hash`, `UNIQUE (requested_by, content_hash)`: mỗi người nhập cùng một nội dung chỉ ra một đề. Có index cho `test.created_by`. FK từ `test_review` và `import_job` tới `test` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`. Hai bảng chỉ là sổ ghi của một đề và thuộc mảng con khác, nên `catalog` không tự xoá chúng được. Chỉ bản nháp mới xoá được, nên lịch sử của đề đã xuất bản không mất.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, duy nhất theo người học, đoạn nghe và thứ tự câu.
 - V2 của billing (BAND-23) thêm năm gói, đổi `plan_feature.monthly_quota` thành `quota` không được trống, thêm `quota_period`, đổi `feature_usage.period_start` sang thời điểm, thêm trạng thái `REFUNDED`, ba bảng `feature_hold`, `free_ai_claim`, `free_ai_day`, và index cho `payment_order.user_id`. Gói giá 0 không thể mở bán. Seed dev chỉ còn mở bán ba gói tháng, nên DB từng chạy profile `dev` phải tạo lại. Migration không dùng `ON CONFLICT`: giữ lại giá cũ trong im lặng tệ hơn báo lỗi.

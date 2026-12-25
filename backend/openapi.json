@@ -11,6 +11,9 @@
     "description" : "What learners chose to show each other",
     "name" : "Learners"
   }, {
+    "description" : "The signed-in learner's XP, badges and personal bests",
+    "name" : "Achievements"
+  }, {
     "description" : "How learners work and progress. They see their own only.",
     "name" : "Analytics"
   }, {
@@ -57,6 +60,46 @@
     "name" : "Test import"
   } ],
   "paths" : {
+    "/api/v1/achievements" : {
+      "get" : {
+        "description" : "Only the learner's own. What was just studied may take a moment to show.",
+        "operationId" : "read_10",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAchievementsResponse"
+                }
+              }
+            },
+            "description" : "Current achievements"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAchievementsResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAchievementsResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read own XP, badges and personal bests",
+        "tags" : [ "Achievements" ]
+      }
+    },
     "/api/v1/admin/billing/orders" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
@@ -6245,6 +6288,38 @@
   },
   "components" : {
     "schemas" : {
+      "AchievementsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "badges" : {
+            "type" : "array",
+            "description" : "Every badge there is, lowest first within its kind",
+            "items" : {
+              "$ref" : "#/components/schemas/BadgeProgress"
+            }
+          },
+          "records" : {
+            "$ref" : "#/components/schemas/PersonalBests"
+          },
+          "rules" : {
+            "$ref" : "#/components/schemas/XpRules"
+          },
+          "xpThisWeek" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "This week, Monday to Sunday"
+          },
+          "xpToday" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "xpTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "badges", "records", "rules", "xpThisWeek", "xpToday", "xpTotal" ]
+      },
       "AddVocabItemsRequest" : {
         "type" : "object",
         "properties" : {
@@ -6345,6 +6420,21 @@
           "details" : { },
           "message" : {
             "type" : "string"
+          }
+        }
+      },
+      "ApiResponseAchievementsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AchievementsResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
           }
         }
       },
@@ -7453,6 +7543,34 @@
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
       },
+      "BadgeProgress" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "STREAK_3", "STREAK_7", "STREAK_30", "STREAK_100", "WORDS_50", "WORDS_200", "WORDS_1000", "TESTS_1", "TESTS_10", "TESTS_50", "SENTENCES_20", "SENTENCES_100", "SENTENCES_500", "XP_500", "XP_2000", "XP_10000" ]
+          },
+          "earnedOn" : {
+            "type" : [ "string", "null" ],
+            "format" : "date",
+            "description" : "Null until earned; never taken back"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "STREAK", "WORDS", "TESTS", "SENTENCES", "XP" ]
+          },
+          "progress" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "At most the target"
+          },
+          "target" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "code", "earnedOn", "kind", "progress", "target" ]
+      },
       "ConfirmConfidenceRequest" : {
         "type" : "object",
         "properties" : {
@@ -8187,6 +8305,54 @@
           }
         },
         "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "paidAt", "planCode", "planName", "status" ]
+      },
+      "PersonalBest" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "date", "value" ]
+      },
+      "PersonalBests" : {
+        "type" : "object",
+        "description" : "The learner's own best. Null until there is one",
+        "properties" : {
+          "dayMinutes" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PersonalBest"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "dayXp" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PersonalBest"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "streak" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Days"
+          },
+          "weekXp" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PersonalBest"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The date is the Monday"
+          }
+        },
+        "required" : [ "dayMinutes", "dayXp", "streak", "weekXp" ]
       },
       "PictureUploadResponse" : {
         "type" : "object",
@@ -10047,6 +10213,33 @@
           }
         },
         "required" : [ "deckId", "deckTitle", "directions", "id", "ipa", "meaningVi", "term" ]
+      },
+      "XpRules" : {
+        "type" : "object",
+        "description" : "What studying is worth. A card, sentence or test counts once a day",
+        "properties" : {
+          "dayMax" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "essay" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "question" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sentence" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "word" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "dayMax", "essay", "question", "sentence", "word" ]
       }
     }
   }

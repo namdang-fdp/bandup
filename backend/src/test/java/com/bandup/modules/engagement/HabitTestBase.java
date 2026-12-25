@@ -20,8 +20,15 @@ abstract class HabitTestBase extends PracticeApiTestBase {
 
     @BeforeEach
     void clearHabits() {
-        for (String table : List.of("activity", "daily_activity", "goal_setting", "reminder"))
-            jdbc.update("DELETE FROM engagement." + table);
+        for (String table :
+                List.of(
+                        "activity",
+                        "daily_activity",
+                        "goal_setting",
+                        "reminder",
+                        "xp_item",
+                        "xp_total",
+                        "badge")) jdbc.update("DELETE FROM engagement." + table);
         learner = UUID.fromString(userId("learner"));
     }
 

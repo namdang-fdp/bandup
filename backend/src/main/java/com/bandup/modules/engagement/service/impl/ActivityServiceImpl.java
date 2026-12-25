@@ -3,9 +3,13 @@ package com.bandup.modules.engagement.service.impl;
 import com.bandup.modules.engagement.entity.Activity;
 import com.bandup.modules.engagement.entity.GoalSetting;
 import com.bandup.modules.engagement.enumType.ActivitySource;
+import com.bandup.modules.engagement.policy.XpPolicy;
 import com.bandup.modules.engagement.repository.ActivityRepository;
 import com.bandup.modules.engagement.repository.DailyActivityRepository;
 import com.bandup.modules.engagement.repository.GoalSettingRepository;
+import com.bandup.modules.engagement.repository.XpItemRepository;
+import com.bandup.modules.engagement.repository.XpTotalRepository;
+import com.bandup.modules.engagement.service.AchievementService;
 import com.bandup.modules.engagement.service.ActivityService;
 import com.bandup.modules.identity.api.IdentityApi;
 
@@ -30,17 +34,23 @@ public class ActivityServiceImpl implements ActivityService {
     ActivityRepository activities;
     DailyActivityRepository days;
     GoalSettingRepository settings;
+    XpItemRepository items;
+    XpTotalRepository totals;
+    AchievementService achievements;
     IdentityApi identity;
 
     @Override
     @Transactional
     public void record(ActivitySource source, UUID sourceId, UUID userId, List<Piece> pieces) {
+        var now = Instant.now();
+        // One event of a learner at a time: two on different days could each miss a badge that only
+        // both together reach.
+        totals.insertIfAbsent(userId, now);
+        var total = totals.findLockedByUserId(userId).orElseThrow();
         // Asked first, as another time zone since then would give the same source other days.
         if (activities.existsBySourceAndSourceId(source, sourceId)) return;
-        var now = Instant.now();
         var zone = identity.timeZone(userId);
         var target = settings.findById(userId).map(GoalSetting::getTargetMinutes).orElse(null);
-        // In the order of the days, so two events at once cannot deadlock.
         var byDay =
                 pieces.stream()
                         .collect(
@@ -55,16 +65,21 @@ public class ActivityServiceImpl implements ActivityService {
             int seconds = (int) (some.stream().mapToLong(Piece::millis).sum() / 1000);
             int answers = some.stream().mapToInt(Piece::answers).sum();
             days.insertIfAbsent(userId, day, target, now);
-            // Whoever holds the row sums up everything that is committed.
+            // The learner may be changing the goal of this day.
             var daily = days.findLockedByUserIdAndActivityDate(userId, day).orElseThrow();
             activities.insertIfAbsent(source, sourceId, day, userId, seconds, answers, now);
+            some.forEach(
+                    piece -> items.insertOrRaise(userId, day, source, piece.item(), piece.xp()));
             var all = activities.findByUserIdAndActivityDate(userId, day);
             var words = all.stream().filter(a -> a.getSource() == ActivitySource.WORDS).toList();
             daily.count(
                     all.stream().mapToInt(Activity::getSeconds).sum() / 60,
                     words.stream().mapToInt(Activity::getAnswers).sum(),
                     all.size() - words.size(),
+                    (int) Math.min(XpPolicy.DAY_MAX, items.sum(userId, day)),
                     now);
         });
+        total.count(Math.toIntExact(days.sumXp(userId)), now);
+        achievements.award(userId, LocalDate.ofInstant(now, zone));
     }
 }

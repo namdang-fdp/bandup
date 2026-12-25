@@ -2,6 +2,7 @@ package com.bandup.modules.engagement.event.listener;
 
 import com.bandup.modules.engagement.enumType.ActivitySource;
 import com.bandup.modules.engagement.policy.ActivityPolicy;
+import com.bandup.modules.engagement.policy.XpPolicy;
 import com.bandup.modules.engagement.service.ActivityService;
 import com.bandup.modules.engagement.service.ActivityService.Piece;
 import com.bandup.modules.practice.api.PracticeApi;
@@ -37,7 +38,9 @@ public class StudyListener {
                                 new Piece(
                                         answer.answeredAt(),
                                         ActivityPolicy.word(answer.durationMs()),
-                                        1))
+                                        1,
+                                        answer.itemId().toString(),
+                                        XpPolicy.WORD))
                         .toList());
     }
 
@@ -51,7 +54,10 @@ public class StudyListener {
                         new Piece(
                                 event.practicedAt(),
                                 ActivityPolicy.sentence(event.durationMs()),
-                                1)));
+                                1,
+                                "%s:%d:%s"
+                                        .formatted(event.clipId(), event.sentence(), event.mode()),
+                                XpPolicy.SENTENCE)));
     }
 
     @ApplicationModuleListener
@@ -68,6 +74,8 @@ public class StudyListener {
                         new Piece(
                                 event.submittedAt(),
                                 ActivityPolicy.attemptSeconds(attempt) * 1000L,
-                                answered)));
+                                answered,
+                                attempt.testId().toString(),
+                                XpPolicy.attempt(attempt))));
     }
 }

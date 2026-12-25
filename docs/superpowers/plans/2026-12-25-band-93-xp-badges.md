@@ -14,7 +14,7 @@
 
 ## Task 2: Huy hiệu, kỷ lục và API
 
-- [ ] `Badge`, `LearnerBadge`, `RecordPolicy`, `AchievementService`, `AchievementController`.
+- [ ] `Badge`, `LearnerBadge`, `AchievementService`, `AchievementController`.
 - [ ] Test: đạt đúng mốc, không bị thu lại, hai ngày cùng lúc, kỷ lục, người khác và ẩn danh.
 - [ ] OpenAPI, `schema.d.ts`, Bruno 280, tài liệu database và modules.
 

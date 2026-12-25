@@ -31,6 +31,11 @@ public interface DailyActivityRepository extends JpaRepository<DailyActivity, UU
 
     Optional<DailyActivity> findByUserIdAndActivityDate(UUID userId, LocalDate day);
 
+    List<DailyActivity> findByUserIdOrderByActivityDate(UUID userId);
+
+    @Query("SELECT coalesce(sum(d.xp), 0) FROM DailyActivity d WHERE d.userId = :userId")
+    long sumXp(UUID userId);
+
     /** Every day the learner studied, oldest first. */
     @Query(
             """
