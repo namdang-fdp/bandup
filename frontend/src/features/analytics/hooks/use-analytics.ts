@@ -8,6 +8,7 @@ import {
     confirmConfidence,
     getAnalysis,
     getProgress,
+    reportScores,
     type ProgressFilter,
 } from '../api/analytics';
 
@@ -64,3 +65,12 @@ export const useProgress = (filter: ProgressFilter) =>
         queryFn: () => getProgress(filter),
         placeholderData: keepPreviousData,
     });
+
+export function useReportScores() {
+    const queries = useQueryClient();
+    return useMutation({
+        mutationFn: reportScores,
+        onSuccess: () =>
+            void queries.invalidateQueries({ queryKey: progressKey }),
+    });
+}

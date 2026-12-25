@@ -1,0 +1,20 @@
+meta {
+  name: Start placement
+  type: http
+  seq: 321
+}
+
+post {
+  url: http://localhost:3000/api/v1/placement/{{skill}}/attempts
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Set skill to LISTENING or READING. Needs a session. Gives the open attempt when there is one.
+}

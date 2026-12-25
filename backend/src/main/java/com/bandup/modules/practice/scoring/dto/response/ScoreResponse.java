@@ -18,7 +18,8 @@ public record ScoreResponse(
         BigDecimal maxScore,
         @Schema(
                         types = {"number", "null"},
-                        description = "Null unless every part of the skill was taken")
+                        description =
+                                "Null unless every part of the skill or a placement test was taken")
                 BigDecimal scaledScore,
         @Schema(types = {"string", "null"}) ScoreScale scale,
         @Schema(description = "True when no official formula exists") boolean estimate,

@@ -55,10 +55,9 @@ export function Attempt({
     /** Kept with what the learner does. */
     appVersion?: string;
 }) {
-    const t = useTranslations('practice');
     const attempt = useAttempt(id);
     const paper = usePaper(id);
-    const back = { href: '/practice', text: t('title') };
+    const back = useBack(attempt.data);
     return (
         <OpenPage bare query={attempt} back={back}>
             {(attempt) =>
@@ -83,6 +82,15 @@ export function Attempt({
     );
 }
 
+/** A placement test was opened from its own page, and leads back there. */
+function useBack(attempt?: OpenAttempt) {
+    const practice = useTranslations('practice');
+    const placement = useTranslations('placement');
+    return attempt?.mode === 'PLACEMENT'
+        ? { href: '/placement', text: placement('title') }
+        : { href: '/practice', text: practice('title') };
+}
+
 function ToResult({ id }: { id: string }) {
     const router = useRouter();
     // Replaced, so that going back does not lead here and forward again.
@@ -93,7 +101,21 @@ function ToResult({ id }: { id: string }) {
 function Abandoned({ attempt }: { attempt: OpenAttempt }) {
     const t = useTranslations('practice');
     const message = useErrorMessage();
+    const back = useBack(attempt);
     const { retake, isPending, isSuccess, error } = useRetake(attempt);
+    // Taken again as practice it would no longer say where the learner starts.
+    if (attempt.mode === 'PLACEMENT')
+        return (
+            <StatusScreen
+                mood="sad"
+                title={t('attempt.abandonedTitle')}
+                text={t('attempt.abandonedText')}
+            >
+                <Button asChild>
+                    <Link href={back.href}>{back.text}</Link>
+                </Button>
+            </StatusScreen>
+        );
     return (
         <StatusScreen
             mood="sad"
@@ -133,7 +155,7 @@ function Taking({
     appVersion?: string;
 }) {
     const t = useTranslations('practice.attempt');
-    const practice = useTranslations('practice');
+    const back = useBack(attempt);
     const text = useAttemptText();
     const message = useErrorMessage();
     const router = useRouter();
@@ -200,7 +222,9 @@ function Taking({
             void queries.invalidateQueries({ queryKey: attemptsKey });
             // Asked there before the score is seen, and only this once.
             router.replace(
-                `/attempts/${attempt.id}/result${judged ? '?confirm=1' : ''}`,
+                attempt.mode === 'PLACEMENT'
+                    ? back.href
+                    : `/attempts/${attempt.id}/result${judged ? '?confirm=1' : ''}`,
             );
         },
     });
@@ -253,7 +277,7 @@ function Taking({
                     className="text-brand-text shrink-0"
                     asChild
                 >
-                    <Link href="/practice" aria-label={practice('title')}>
+                    <Link href={back.href} aria-label={back.text}>
                         <ArrowLeft aria-hidden="true" className="size-5" />
                     </Link>
                 </Button>

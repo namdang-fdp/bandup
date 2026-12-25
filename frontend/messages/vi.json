@@ -230,7 +230,10 @@
         "TOO_MANY_EVENTS": "Bài làm này đã ghi đủ dữ liệu thao tác. Bài của bạn không bị ảnh hưởng.",
         "ANALYSIS_NOT_READY": "Bài này chưa được phân tích xong. Thử lại sau ít giây.",
         "PAGE_HIDDEN": "Hãy bật trang công khai trong Cài đặt trước.",
-        "FRIENDS_FULL": "Một trong hai bạn đã có đủ 200 người bạn."
+        "FRIENDS_FULL": "Một trong hai bạn đã có đủ 200 người bạn.",
+        "PLACEMENT_NOT_AVAILABLE": "Phần này hiện chưa có bài kiểm tra nhanh.",
+        "PLACEMENT_TAKEN": "Bạn đã làm đề này rồi nên không làm lại được.",
+        "PLACEMENT_PAPER_UNFIT": "Chỉ chọn được đề VSTEP có đúng một phần của kỹ năng này."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -1928,5 +1931,55 @@
         "keep": "Thôi",
         "failed": "Chưa làm được",
         "gone": "Không còn thấy người này hoặc lời mời này nữa."
+    },
+    "placement": {
+        "title": "Điểm xuất phát",
+        "text": "Biết mình đang ở đâu trước khi luyện. Không bắt buộc, lúc nào làm cũng được.",
+        "skip": "Để sau",
+        "test": {
+            "title": "Làm bài kiểm tra nhanh",
+            "text": "Khoảng {minutes} phút, không tính giờ. Dở giữa chừng thì hôm khác làm tiếp. Mỗi bài chỉ làm một lần.",
+            "about": "{count} câu · khoảng {minutes} phút",
+            "start": "Bắt đầu",
+            "startOne": "Bắt đầu phần {skill}",
+            "resume": "Làm tiếp",
+            "resumeOne": "Làm tiếp phần {skill}",
+            "starting": "Đang mở bài",
+            "score": "{score}/10 ước tính",
+            "look": "Xem lại bài",
+            "lookOne": "Xem lại phần {skill}",
+            "seen": "Bạn đã luyện đề này, nên điểm sẽ không còn đúng."
+        },
+        "scores": {
+            "title": "Mình đã có điểm thi cũ",
+            "text": "Có kỹ năng nào thì điền kỹ năng đó. Lần lưu sau thay cả bộ điểm trước của cùng kỳ thi.",
+            "exam": "Kỳ thi",
+            "date": "Ngày thi",
+            "scale": "Thang điểm từ {min} đến {max}, bước 0,5.",
+            "save": "Lưu điểm",
+            "saving": "Đang lưu",
+            "savedTitle": "Đã lưu điểm xuất phát",
+            "savedText": "Điểm này hiện ở trang Tiến độ.",
+            "errors": {
+                "date": "Chọn ngày thi trong 2 năm gần đây.",
+                "score": "Từ {min} đến {max}, bước 0,5.",
+                "empty": "Điền điểm của ít nhất một kỹ năng."
+            },
+            "chooseDate": "Chọn ngày"
+        },
+        "papers": {
+            "title": "Đề của bài kiểm tra nhanh",
+            "text": "Chọn đề VSTEP một phần đã xuất bản. Đổi đề thì ai làm đề trước rồi cũng làm được đề mới.",
+            "none": "Không dùng"
+        },
+        "start": {
+            "title": "Điểm xuất phát",
+            "from": "Xuất phát",
+            "PLACEMENT": "ước tính từ bài kiểm tra nhanh ngày {date}",
+            "REPORTED": "ước tính từ kỳ thi ngày {date}",
+            "otherExam": "Đây là thang điểm {from}. Không quy đổi sang {to} vì không có bảng chính thức.",
+            "set": "Đặt điểm xuất phát",
+            "change": "Đổi điểm xuất phát"
+        }
     }
 }

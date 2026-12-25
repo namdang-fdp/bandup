@@ -152,3 +152,48 @@ it('says why it cannot be shown', async () => {
     await open();
     expect(text()).toContain(messages.errors.SERVICE_UNAVAILABLE);
 });
+
+it('shows where a learner starts until there is a score', async () => {
+    const start = {
+        exam: 'IELTS' as const,
+        score: 6,
+        source: 'REPORTED' as const,
+        takenOn: '2026-06-01',
+    };
+    get.mockResolvedValue(
+        progress([
+            skill({ points: [], weak: null, start }),
+            skill({ skill: 'SPEAKING', points: [], weak: null, start }),
+        ]),
+    );
+    await open();
+    expect(text()).toContain('IELTS 6.0');
+    expect(text()).toContain('ước tính từ kỳ thi ngày 01/06');
+    expect(text()).toContain('Không quy đổi sang VSTEP');
+    expect(button('Đổi điểm xuất phát')!.getAttribute('href')).toBe(
+        '/placement',
+    );
+    expect(button('Luyện Nghe')).toBeTruthy();
+    expect(button('Luyện Nói')).toBeUndefined();
+});
+
+it('keeps the start beside the scores that came after it', async () => {
+    get.mockResolvedValue(
+        progress([
+            skill({
+                weak: null,
+                start: {
+                    exam: 'VSTEP',
+                    score: 4,
+                    source: 'PLACEMENT',
+                    takenOn: '2026-09-01',
+                },
+            }),
+        ]),
+    );
+    await open();
+    expect(text()).toContain(
+        'Xuất phátVSTEP 4.0, ước tính từ bài kiểm tra nhanh ngày 01/09',
+    );
+    expect(button('điểm xuất phát')).toBeUndefined();
+});

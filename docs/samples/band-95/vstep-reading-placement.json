@@ -1,0 +1,337 @@
+{
+  "examCode": "VSTEP",
+  "kind": "PART",
+  "title": "VSTEP Đọc: Bài kiểm tra nhanh",
+  "description": "Ba đoạn ngắn, khó dần, và mười câu hỏi. Đề tự viết để ước tính điểm xuất phát.",
+  "durationSeconds": 480,
+  "sourceType": "AI_GENERATED",
+  "sourceRef": "Written for BandUp (BAND-95)",
+  "sections": [
+    {
+      "partCode": "READING_PASSAGE_1",
+      "title": "Three short texts",
+      "instructions": "Read the three texts and choose the best answer A, B, C or D for each question.",
+      "durationSeconds": 480,
+      "content": {
+        "passage": "**Text 1**\n\nDear neighbours,\n\nFrom Monday 6 April the lift in Building B will be out of service for about two weeks while we put in a new motor. Please use the stairs, or walk through the garden to the lift in Building A, which stays open all day. If you cannot manage the stairs, call the office on the ground floor. Our staff can carry shopping and parcels up to your door every afternoon between four and six. There is no charge for this. We chose April because many families are away then, and we are sorry for the trouble.\n\n**Text 2**\n\nWhen Minh lost his phone on a beach holiday, he expected the week that followed to be miserable. For the first two days it was. He kept reaching for an empty pocket, and he worried about messages he could not answer. On the third day, however, he noticed that he had read half a novel and could describe every person at his guesthouse. \"It wasn't that I had more time,\" he says. \"I had the same hours, but they came in one piece.\"\n\nBack home he bought a new phone, since his job requires one, but he left most of the old apps off it. He now checks his messages three times a day and has told his friends to ring if something is urgent. Some of them found this annoying at first. Two have since copied him. Minh is careful not to call it a cure for anything. He still loses an evening to videos now and then. The difference, he says, is that he notices it happening.\n\n**Text 3**\n\nCity planners have long assumed that widening a crowded road will relieve it. The evidence is less comforting. When a road is enlarged, journeys do become quicker, but only briefly. Drivers who had been travelling early, taking another route or going by train return to the improved road, and people begin to make trips they would previously have considered not worth the trouble. Within a few years the traffic is often as slow as before, although more vehicles are now stuck in it. Researchers call this induced demand.\n\nIt would be a mistake to conclude that new roads are therefore useless. More people are travelling, and presumably they do so because the journey is of some value to them. What the finding undermines is a narrower claim: that building capacity will, on its own, put an end to queues. Where congestion has fallen and stayed low, some charge for using the road at busy hours has usually been involved, a measure as effective as it is unpopular. Politicians, who must face voters long before the benefits of a charge are felt, tend to **reach for the concrete instead**."
+      },
+      "groups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "What is the notice in Text 1 mainly about?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "A lift that cannot be used for a time"
+                  },
+                  {
+                    "key": "B",
+                    "text": "A new office on the ground floor"
+                  },
+                  {
+                    "key": "C",
+                    "text": "A change in the price of deliveries"
+                  },
+                  {
+                    "key": "D",
+                    "text": "A garden that is closed in April"
+                  }
+                ]
+              },
+              "answers": [
+                "A"
+              ],
+              "explanation": {
+                "vi": "Thư báo thang máy toà B ngừng khoảng hai tuần để thay động cơ. Văn phòng và khu vườn chỉ được nhắc tới khi chỉ cách xoay xở."
+              }
+            },
+            {
+              "number": 2,
+              "prompt": {
+                "text": "What can people who find the stairs difficult do?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Move to Building A for two weeks"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Wait for the lift until the evening"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Ask the staff to bring things up"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Pay a neighbour to help them"
+                  }
+                ]
+              },
+              "answers": [
+                "C"
+              ],
+              "explanation": {
+                "vi": "Người không đi thang bộ được thì gọi văn phòng, nhân viên sẽ mang đồ lên tận cửa, không thu tiền."
+              }
+            },
+            {
+              "number": 3,
+              "prompt": {
+                "text": "Why was April chosen for the work?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "The motor is cheaper then"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Fewer people are at home"
+                  },
+                  {
+                    "key": "C",
+                    "text": "The weather is dry"
+                  },
+                  {
+                    "key": "D",
+                    "text": "The staff have more time"
+                  }
+                ]
+              },
+              "answers": [
+                "B"
+              ],
+              "explanation": {
+                "vi": "\"Many families are away then\": tháng Tư nhiều gia đình đi vắng nên ít người bị phiền."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 4,
+              "prompt": {
+                "text": "What did Minh notice on the third day of his holiday?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "He was paying more attention to things around him"
+                  },
+                  {
+                    "key": "B",
+                    "text": "He had forgotten who he needed to call"
+                  },
+                  {
+                    "key": "C",
+                    "text": "He had more free hours than usual"
+                  },
+                  {
+                    "key": "D",
+                    "text": "He wanted to go home early"
+                  }
+                ]
+              },
+              "answers": [
+                "A"
+              ],
+              "explanation": {
+                "vi": "Anh đọc được nửa cuốn tiểu thuyết và tả được từng người ở nhà nghỉ. Anh nói rõ số giờ vẫn như cũ, nên C sai."
+              }
+            },
+            {
+              "number": 5,
+              "prompt": {
+                "text": "What does Minh mean by \"they came in one piece\"?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "His holiday was shorter than planned"
+                  },
+                  {
+                    "key": "B",
+                    "text": "He spent every hour with the same people"
+                  },
+                  {
+                    "key": "C",
+                    "text": "He finished all of his work at once"
+                  },
+                  {
+                    "key": "D",
+                    "text": "His time was no longer broken up"
+                  }
+                ]
+              },
+              "answers": [
+                "D"
+              ],
+              "explanation": {
+                "vi": "Số giờ không đổi nhưng không còn bị điện thoại cắt vụn."
+              }
+            },
+            {
+              "number": 6,
+              "prompt": {
+                "text": "How does Minh describe the change in his life?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It has solved the problem completely"
+                  },
+                  {
+                    "key": "B",
+                    "text": "It has cost him several friends"
+                  },
+                  {
+                    "key": "C",
+                    "text": "It is limited, but he is more aware of what he does"
+                  },
+                  {
+                    "key": "D",
+                    "text": "It works only when he is on holiday"
+                  }
+                ]
+              },
+              "answers": [
+                "C"
+              ],
+              "explanation": {
+                "vi": "Anh không gọi đó là cách chữa, thỉnh thoảng vẫn mất cả tối xem video, nhưng giờ anh nhận ra lúc nó đang xảy ra."
+              }
+            }
+          ]
+        },
+        {
+          "questionType": "MCQ_SINGLE",
+          "questions": [
+            {
+              "number": 7,
+              "prompt": {
+                "text": "According to Text 3, why do wider roads fill up again?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "The building work takes several years"
+                  },
+                  {
+                    "key": "B",
+                    "text": "They attract trips that were made differently or not at all"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Drivers go more slowly on wide roads"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Trains become too expensive for most people"
+                  }
+                ]
+              },
+              "answers": [
+                "B"
+              ],
+              "explanation": {
+                "vi": "Người từng đi sớm, đi đường khác, đi tàu quay lại con đường mới, và có thêm những chuyến trước đây không ai đi."
+              }
+            },
+            {
+              "number": 8,
+              "prompt": {
+                "text": "What does the writer say about the view that new roads are useless?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It is supported by most of the evidence"
+                  },
+                  {
+                    "key": "B",
+                    "text": "It is held mainly by city planners"
+                  },
+                  {
+                    "key": "C",
+                    "text": "It was true in the past but not now"
+                  },
+                  {
+                    "key": "D",
+                    "text": "It goes further than the evidence allows"
+                  }
+                ]
+              },
+              "answers": [
+                "D"
+              ],
+              "explanation": {
+                "vi": "\"It would be a mistake to conclude\": bằng chứng chỉ bác bỏ ý hẹp hơn, rằng mở đường tự nó sẽ hết tắc."
+              }
+            },
+            {
+              "number": 9,
+              "prompt": {
+                "text": "What does the writer suggest about charging drivers at busy hours?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "It works, but people dislike it"
+                  },
+                  {
+                    "key": "B",
+                    "text": "It is popular where it has been tried"
+                  },
+                  {
+                    "key": "C",
+                    "text": "It has never been tested properly"
+                  },
+                  {
+                    "key": "D",
+                    "text": "It helps only for a short time"
+                  }
+                ]
+              },
+              "answers": [
+                "A"
+              ],
+              "explanation": {
+                "vi": "\"As effective as it is unpopular\": hiệu quả bao nhiêu thì bị ghét bấy nhiêu."
+              }
+            },
+            {
+              "number": 10,
+              "prompt": {
+                "text": "What does \"reach for the concrete instead\" mean in the last sentence?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "Ask for clearer evidence"
+                  },
+                  {
+                    "key": "B",
+                    "text": "Delay the decision until after an election"
+                  },
+                  {
+                    "key": "C",
+                    "text": "Choose to build more roads"
+                  },
+                  {
+                    "key": "D",
+                    "text": "Explain the charge in simple words"
+                  }
+                ]
+              },
+              "answers": [
+                "C"
+              ],
+              "explanation": {
+                "vi": "\"Concrete\" ở đây là bê tông: chính trị gia chọn xây thêm đường thay vì thu phí."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

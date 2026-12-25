@@ -75,6 +75,12 @@ public class AttemptServiceImpl implements AttemptService {
     @Override
     @Transactional
     public AttemptResponse start(UUID actorId, StartAttemptRequest request) {
+        return start(actorId, request, AttemptMode.PRACTICE);
+    }
+
+    @Override
+    @Transactional
+    public AttemptResponse start(UUID actorId, StartAttemptRequest request, AttemptMode mode) {
         limiter.check(START_LIMIT, actorId);
         var outline = content.outline(request.testId());
         if (!outline.open()) throw new ApiException(PracticeError.TEST_NOT_OPEN, null);
@@ -92,7 +98,7 @@ public class AttemptServiceImpl implements AttemptService {
         attempt.setUserId(actorId);
         attempt.setTestId(outline.id());
         attempt.setExamCode(ExamCode.valueOf(outline.examCode()));
-        attempt.setMode(AttemptMode.PRACTICE);
+        attempt.setMode(mode);
         attempt.setTimeLimitSeconds(request.timeLimitSeconds());
         attempt.setStartedAt(now());
         for (var section : chosen) {

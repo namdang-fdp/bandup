@@ -7,6 +7,7 @@ export type Analysis = Schemas['AttemptAnalysisResponse'];
 export type Signal = Schemas['QuestionSignalResponse'];
 export type Progress = Schemas['ProgressResponse'];
 export type SkillProgress = Schemas['SkillProgressResponse'];
+export type StartingPoint = Schemas['StartingPointResponse'];
 export type Point = Schemas['ProgressPointResponse'];
 export type ProgressFilter =
     paths['/api/v1/analytics/progress']['get']['parameters']['query'];
@@ -26,6 +27,10 @@ export const confirmConfidence = (
     apiClient
         .put<{ data: Analysis }>(`${at(id)}/confirmation`, body)
         .then(unwrap);
+
+/** A whole set of scores of one exam. It replaces the set before it. */
+export const reportScores = (body: Schemas['ReportScoresRequest']) =>
+    apiClient.post('/analytics/reported-scores', body);
 
 export const getProgress = (params: ProgressFilter) =>
     apiClient

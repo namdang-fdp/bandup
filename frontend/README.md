@@ -205,6 +205,10 @@ the review have no sidebar, so they live outside `(menu)`.
 - A scaled score is always shown as an estimate, and only when a whole skill was taken. Writing is
   kept but not graded.
 - Tests to try it with are in [docs/samples/band-52](../docs/samples/band-52/README.md).
+- `/placement` tells learners where they start: a short test per skill (`placement.tsx` here) or scores of an
+  earlier exam (`features/analytics/components/old-scores.tsx`). The short test is an attempt with mode
+  `PLACEMENT`: no clock, once per paper, and submitting leads back to `/placement`. Whoever has
+  `content:publish` picks the papers at the bottom of that page.
 
 ## Studying words
 

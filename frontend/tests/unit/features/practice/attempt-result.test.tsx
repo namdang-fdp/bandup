@@ -138,3 +138,18 @@ it('goes back to an attempt that is still open', async () => {
     expect(router.replace).toHaveBeenCalledWith('/attempts/a-1');
     expect(document.querySelector('[role=alert]')).toBeNull();
 });
+
+it('shows a placement test without offering it again', async () => {
+    await open();
+    expect(button(t.again)).toBeTruthy();
+    vi.mocked(api.getAttempt).mockResolvedValue(
+        attempt({ status: 'GRADED', mode: 'PLACEMENT' }),
+    );
+    vi.mocked(api.getResult).mockResolvedValue(
+        result({ scores: [score({ scaledScore: 6, scale: 'VSTEP_10' })] }),
+    );
+    await screen.render(<AttemptResult key="2" id="a-2" />);
+    expect(main()).toContain('6.0/10');
+    expect(text()).toContain(t.estimated);
+    expect(button(t.again)).toBeUndefined();
+});

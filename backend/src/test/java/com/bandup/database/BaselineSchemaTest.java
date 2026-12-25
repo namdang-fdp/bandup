@@ -28,11 +28,11 @@ class BaselineSchemaTest {
                     "content",
                     15,
                     "practice",
-                    8,
+                    9,
                     "vocabulary",
                     7,
                     "analytics",
-                    6,
+                    7,
                     "engagement",
                     8,
                     "room",
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(72);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(74);
     }
 
     @Test
@@ -107,10 +107,11 @@ class BaselineSchemaTest {
                     .isEqualTo(
                             switch (module) {
                                 case "identity" -> List.of("1", "2", "3", "4", "5");
-                                case "practice" -> List.of("1", "2", "3", "4");
-                                case "content", "engagement" -> List.of("1", "2", "3");
+                                // V5 comes with BAND-85.
+                                case "practice" -> List.of("1", "2", "3", "4", "6");
+                                case "content", "engagement", "analytics" -> List.of("1", "2", "3");
                                 case "vocabulary" -> List.of("1", "2", "3", "4");
-                                case "analytics", "billing", "community" -> List.of("1", "2");
+                                case "billing", "community" -> List.of("1", "2");
                                 default -> List.of("1");
                             });
         }

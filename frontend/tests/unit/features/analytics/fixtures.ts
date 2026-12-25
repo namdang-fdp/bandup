@@ -59,6 +59,7 @@ export const skill = (changes: Partial<SkillProgress> = {}): SkillProgress => ({
         moreAttempts: 0,
     },
     readiness: null,
+    start: null,
     ...changes,
 });
 

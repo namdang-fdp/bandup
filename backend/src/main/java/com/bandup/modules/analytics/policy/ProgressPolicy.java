@@ -9,6 +9,7 @@ import com.bandup.modules.analytics.enumType.WeakStatus;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -25,6 +26,8 @@ public final class ProgressPolicy {
     static final BigDecimal WEAK_BELOW = new BigDecimal("0.8");
     static final int READY_TESTS = 3;
     static final BigDecimal READY_SURE = new BigDecimal("0.8");
+
+    private static final BigDecimal STEP = new BigDecimal("0.5");
 
     /** Where the levels start in VstepScoringPolicy. */
     private static final Map<String, BigDecimal> VSTEP =
@@ -62,6 +65,20 @@ public final class ProgressPolicy {
     public static BigDecimal score(ExamCode exam, String target) {
         if (exam == ExamCode.VSTEP) return VSTEP.get(target);
         return target.matches("[1-8]\\.[05]|9\\.0") ? new BigDecimal(target) : null;
+    }
+
+    /** Whether the exam gives this score for one skill. */
+    public static boolean allows(ExamCode exam, BigDecimal score) {
+        var lowest = exam == ExamCode.VSTEP ? BigDecimal.ZERO : BigDecimal.ONE;
+        var highest = exam == ExamCode.VSTEP ? BigDecimal.TEN : BigDecimal.valueOf(9);
+        return score.compareTo(lowest) >= 0
+                && score.compareTo(highest) <= 0
+                && score.remainder(STEP).signum() == 0;
+    }
+
+    /** IELTS results are valid for two years; an older score says little about today. */
+    public static boolean recent(LocalDate takenOn, LocalDate today) {
+        return !takenOn.isAfter(today) && !takenOn.isBefore(today.minusYears(2));
     }
 
     public static Weak weak(Collection<PartMarks> parts) {

@@ -1,0 +1,25 @@
+meta {
+  name: Report old scores
+  type: http
+  seq: 323
+}
+
+post {
+  url: http://localhost:3000/api/v1/analytics/reported-scores
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"exam":"IELTS","takenOn":"2026-06-01","scores":[{"skill":"READING","score":6.5}]}
+}
+
+docs {
+  Needs a session. The whole set replaces the one before it of the same exam.
+}

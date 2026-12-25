@@ -15,6 +15,8 @@ export type ResultQuestion = Schemas['AttemptResultQuestion'];
 export type Score = Schemas['ScoreResponse'];
 export type TestSummary = Schemas['TestSummaryResponse'];
 export type TestOverview = Schemas['TestOverviewResponse'];
+export type Placement = Schemas['PlacementResponse'];
+export type PlacementPart = Schemas['PlacementPart'];
 export type AnswerItem = Schemas['AnswerItemRequest'];
 
 export type TestFilter = NonNullable<
@@ -91,6 +93,25 @@ export const getResult = (id: string) =>
 
 export const abandonAttempt = (id: string) =>
     apiClient.post(`${at(id)}/abandon`);
+
+/** The short tests that tell where a learner starts. */
+export const getPlacement = () =>
+    apiClient.get<{ data: Placement }>('/placement').then(unwrap);
+
+/** Gives the open attempt when there is one. */
+export const startPlacement = (skill: PlacementPart['skill']) =>
+    apiClient
+        .post<{ data: Attempt }>(`/placement/${skill}/attempts`)
+        .then(withClock);
+
+/** Which test stands for a skill. Without one the skill has no short test. */
+export const choosePaper = ({
+    skill,
+    testId,
+}: {
+    skill: PlacementPart['skill'];
+    testId: string | null;
+}) => apiClient.put(`/placement/papers/${skill}`, { testId });
 
 export type ActivityEvent = Schemas['AttemptEventRequest'];
 
