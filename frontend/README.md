@@ -295,6 +295,9 @@ reminder ([design](../docs/superpowers/specs/2026-12-25-band-27-habit-design.md)
 - `/achievements` has XP, personal bests and badges
   ([design](../docs/superpowers/specs/2026-12-25-band-93-xp-badges-design.md)). What studying is worth
   and the list of badges come from Spring; a new kind of badge also needs an icon and two texts.
+- `/league` has the weekly league and the friends board
+  ([design](../docs/superpowers/specs/2026-12-25-band-96-weekly-league-design.md)). Spring decides who
+  is shown, the ranks and who moves. Never rank or filter in the browser.
 
 ## Calling the API
 

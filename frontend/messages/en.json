@@ -2147,6 +2147,62 @@
             "moreAttempts": "{count, plural, one {# more test} other {# more tests}} with {part} needed to tell"
         }
     },
+    "league": {
+        "title": "Weekly league",
+        "until": "This week ends on Sunday, {date}",
+        "settling": "Last week is being settled. Give it a few hours.",
+        "tab": {
+            "label": "Choose a board",
+            "league": "League",
+            "friends": "Friends"
+        },
+        "hidden": {
+            "title": "Other learners cannot see you",
+            "text": "Turn on your public page to see your friends' XP and join the league. Friends then see your XP for this week too.",
+            "open": "Open Settings"
+        },
+        "out": {
+            "title": "Race for XP with other learners",
+            "text": "A new group of up to 30 people every week. The top fifth moves up, the bottom fifth moves down. People in your group see your name, picture, division and XP for this week.",
+            "stay": "You join once for every week. After a week without XP, join again.",
+            "join": "Join"
+        },
+        "waiting": {
+            "title": "You are in",
+            "text": "{count, plural, one {# more person} other {# more people}} needed to open the board."
+        },
+        "placing": {
+            "title": "Finding you a group",
+            "text": "This takes a few minutes. If every group is full, you get one on Monday."
+        },
+        "last": {
+            "UP": "Last week: place {rank}, {xp, number} XP. You moved up to {division}!",
+            "STAY": "Last week: place {rank}, {xp, number} XP. You stay in {division}.",
+            "DOWN": "Last week: place {rank}, {xp, number} XP. You moved down to {division}."
+        },
+        "division": {
+            "BRONZE": "Bronze",
+            "SILVER": "Silver",
+            "GOLD": "Gold"
+        },
+        "yours": "{division} division",
+        "people": "{count, plural, one {# person} other {# people}}",
+        "row": {
+            "me": "You",
+            "xp": "{xp, number} XP",
+            "UP": "Moving up",
+            "DOWN": "Moving down"
+        },
+        "friends": {
+            "title": "Friends this week",
+            "text": "Friends see each other's XP for this week.",
+            "none": "Add friends to see how everyone's week is going.",
+            "find": "Find friends"
+        },
+        "how": "How does XP work?",
+        "leave": "Leave the league",
+        "failed": "That did not work"
+    },
     "community": {
         "title": "Friends",
         "search": {
