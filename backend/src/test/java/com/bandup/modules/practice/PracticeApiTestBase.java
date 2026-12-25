@@ -25,6 +25,9 @@ public abstract class PracticeApiTestBase extends CatalogApiTestBase {
         for (String table :
                 List.of(
                         "dictation_sentence",
+                        "sentence_practice",
+                        "clip_sentence",
+                        "clip",
                         "score_result",
                         "ai_grading",
                         "answer",

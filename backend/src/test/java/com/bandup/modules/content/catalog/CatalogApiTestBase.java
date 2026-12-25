@@ -69,13 +69,16 @@ public abstract class CatalogApiTestBase {
         registry.add("bandup.ai.service-key", () -> AiServer.KEY);
         // Tests end hanging gradings themselves.
         registry.add("bandup.grading.timeout-interval", () -> "P1D");
+        // Tests of sentence practice compare with content themselves.
+        registry.add("bandup.listening.reconcile-interval", () -> "P1D");
         registry.add("jobrunr.background-job-server.poll-interval-in-seconds", () -> "5");
         registry.add("jobrunr.jobs.retry-back-off-time-seed", () -> "1");
     }
 
     @BeforeEach
     void signIn() {
-        for (String table : List.of("media_asset", "question", "question_group", "section"))
+        for (String table :
+                List.of("lesson", "media_asset", "question", "question_group", "section"))
             jdbc.update("DELETE FROM content." + table);
         jdbc.update("UPDATE content.test SET derived_from_test_id = NULL");
         jdbc.update("DELETE FROM content.test");
