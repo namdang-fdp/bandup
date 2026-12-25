@@ -676,7 +676,7 @@
             "cardText": "A small page that introduces you to other learners.",
             "visible": "Let other learners see me",
             "needsHandle": "Pick an address and save it first, then you can turn this on.",
-            "whatShows": "People who are signed in see your name, picture, cover, introduction and the month you joined. Your scores, tests, goal, exam date and email never show.",
+            "whatShows": "People who are signed in see your name, picture, cover, introduction and the month you joined. They can find you by name or address and send you friend requests. Your scores, tests, goal, exam date and email never show.",
             "under16": "Under 16? Ask a parent or guardian before you turn this on.",
             "handle": "Address",
             "handleExample": "minh-anh",
@@ -1265,7 +1265,10 @@
             {
                 "title": "What we keep, and why",
                 "table": {
-                    "head": ["Data", "Why"],
+                    "head": [
+                        "Data",
+                        "Why"
+                    ],
                     "rows": [
                         [
                             "Name, email, password (kept only as a hash that cannot be read back)",
@@ -1319,9 +1322,15 @@
                     "Only the cookies the site needs to work. No advertising or tracking cookies."
                 ],
                 "table": {
-                    "head": ["Purpose", "Kept for"],
+                    "head": [
+                        "Purpose",
+                        "Kept for"
+                    ],
                     "rows": [
-                        ["Keeping you signed in", "30 days"],
+                        [
+                            "Keeping you signed in",
+                            "30 days"
+                        ],
                         [
                             "Recognising a browser you have used, so we can tell you about a sign-in from a new one",
                             "1 year"
@@ -1334,8 +1343,14 @@
                             "Blocking forged requests from other sites",
                             "Until you close the browser"
                         ],
-                        ["Remembering your language", "1 year"],
-                        ["Remembering whether the sidebar is open", "7 days"]
+                        [
+                            "Remembering your language",
+                            "1 year"
+                        ],
+                        [
+                            "Remembering whether the sidebar is open",
+                            "7 days"
+                        ]
                     ]
                 },
                 "after": [
@@ -1354,7 +1369,10 @@
             {
                 "title": "Who receives data",
                 "table": {
-                    "head": ["Who", "What"],
+                    "head": [
+                        "Who",
+                        "What"
+                    ],
                     "rows": [
                         [
                             "Cloudflare",
@@ -1398,7 +1416,9 @@
             {
                 "title": "Deleting your account and data",
                 "id": "delete-data",
-                "text": ["There is no delete-account button yet. To delete:"],
+                "text": [
+                    "There is no delete-account button yet. To delete:"
+                ],
                 "steps": [
                     "From the email you signed up with, write to {email} with the subject “Delete my BandUp data”.",
                     "We reply within 2 working days.",

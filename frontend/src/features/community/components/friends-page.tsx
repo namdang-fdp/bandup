@@ -39,7 +39,7 @@ export function FriendsPage() {
     // The button that was pressed goes away with its row; the keyboard stays in the lists.
     useEffect(() => {
         if (focused.current && document.activeElement === document.body)
-            lists.current?.focus();
+            lists.current?.focus({ preventScroll: true });
     }, [list.data]);
 
     return (
