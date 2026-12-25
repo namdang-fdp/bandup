@@ -15,7 +15,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { submitIdea, type IdeaQuestion, type Ideas } from '../api/ideas';
+import {
+    submitIdea,
+    type IdeaQuestion,
+    type Ideas,
+    type SubmitIdea,
+} from '../api/ideas';
 import { useDeckAction } from '../hooks/use-decks';
 import { useIdeas } from '../hooks/use-ideas';
 import { draftOf, levelOf, levels, nextQuestion } from '../utils/ideas';
@@ -26,23 +31,21 @@ const maxLength = 1500;
 export function IdeaWrite({ id }: { id: string }) {
     const t = useTranslations('ideas');
     const errors = useTranslations('errors');
+    const ideas = useIdeas();
+    const question = ideas.data?.questions.find((item) => item.id === id);
     return (
         <Workspace
             title={t('writeTitle')}
             back={{ href: '/ideas', text: t('title') }}
         >
-            <ListState query={useIdeas()}>
-                {(ideas) => {
-                    const question = ideas.questions.find(
-                        (item) => item.id === id,
-                    );
-                    return question ? (
-                        <Form key={id} ideas={ideas} question={question} />
-                    ) : (
-                        <FormError>{errors('NOT_FOUND')}</FormError>
-                    );
-                }}
-            </ListState>
+            {/* Reading the list again may fail, which must not take the text away. */}
+            {ideas.data && question ? (
+                <Form key={id} ideas={ideas.data} question={question} />
+            ) : (
+                <ListState query={ideas}>
+                    {() => <FormError>{errors('NOT_FOUND')}</FormError>}
+                </ListState>
+            )}
         </Workspace>
     );
 }
@@ -56,7 +59,14 @@ function Form({ ideas, question }: { ideas: Ideas; question: IdeaQuestion }) {
     const draft = draftOf(session.id, question.id);
     const [answer, setAnswer] = useState(draft.read);
     const [targetLevel, setLevel] = useState(() => levelOf(profile));
-    const submit = useDeckAction(submitIdea, ['vocabulary', 'ideas']);
+    const submit = useDeckAction(
+        async (body: SubmitIdea) => {
+            const { id } = await submitIdea(body);
+            draft.write('');
+            router.push(`/ideas/${id}`);
+        },
+        ['vocabulary', 'ideas'],
+    );
     const next = nextQuestion(ideas.questions, question.id);
     const busy = submit.isPending || submit.isSuccess;
     const off = blocked(ideas) !== undefined || !/\p{L}/u.test(answer);
@@ -66,15 +76,7 @@ function Form({ ideas, question }: { ideas: Ideas; question: IdeaQuestion }) {
             onSubmit={(event) => {
                 event.preventDefault();
                 if (off || busy) return;
-                submit.mutate(
-                    { questionId: question.id, targetLevel, answer },
-                    {
-                        onSuccess: ({ id }) => {
-                            draft.write('');
-                            router.push(`/ideas/${id}`);
-                        },
-                    },
-                );
+                submit.mutate({ questionId: question.id, targetLevel, answer });
             }}
         >
             <Card className="gap-2 px-6">
@@ -129,7 +131,7 @@ function Form({ ideas, question }: { ideas: Ideas; question: IdeaQuestion }) {
                     </span>
                 </p>
             </div>
-            <IdeasOff ideas={ideas} />
+            {!busy && <IdeasOff ideas={ideas} />}
             <FormError>{submit.error && message(submit.error)}</FormError>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 {next ? (
@@ -144,7 +146,7 @@ function Form({ ideas, question }: { ideas: Ideas; question: IdeaQuestion }) {
                 <MorphButton
                     type="submit"
                     size="lg"
-                    disabled={off}
+                    disabled={off && !busy}
                     phase={busy ? 'busy' : 'idle'}
                     busyLabel={t('submitting')}
                 >

@@ -217,6 +217,15 @@ it.each([
     },
 );
 
+it('keeps the page when the list cannot be read again', async () => {
+    const client = await screen.render(<IdeaWrite id="q-1" />);
+    await write(box(), answer);
+    api.getIdeas.mockRejectedValue(new ApiError(null, 'NETWORK_ERROR'));
+    await act(() => client.invalidateQueries());
+    await settle();
+    expect(box().value).toBe(answer);
+});
+
 it('says when a question does not exist', async () => {
     await screen.render(<IdeaWrite id="nope" />);
     expect(text()).toContain(messages.errors.NOT_FOUND);

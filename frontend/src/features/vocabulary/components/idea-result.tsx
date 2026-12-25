@@ -13,7 +13,12 @@ import { MorphButton } from '@/components/ui/morph-button';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { submitIdea, type Idea, type IdeaFeedback } from '../api/ideas';
+import {
+    submitIdea,
+    type Idea,
+    type IdeaFeedback,
+    type SubmitIdea,
+} from '../api/ideas';
 import { useDeckAction } from '../hooks/use-decks';
 import { useIdea, useIdeas } from '../hooks/use-ideas';
 import { draftOf, nextQuestion } from '../utils/ideas';
@@ -89,7 +94,11 @@ function Failed({ idea }: { idea: Idea }) {
     const message = useErrorMessage();
     const router = useRouter();
     const { session } = useAccount();
-    const again = useDeckAction(submitIdea, ['vocabulary', 'ideas']);
+    const again = useDeckAction(
+        async (body: SubmitIdea) =>
+            router.replace(`/ideas/${(await submitIdea(body)).id}`),
+        ['vocabulary', 'ideas'],
+    );
     const busy = again.isPending || again.isSuccess;
     return (
         <>
@@ -116,17 +125,11 @@ function Failed({ idea }: { idea: Idea }) {
                         phase={busy ? 'busy' : 'idle'}
                         busyLabel={t('submitting')}
                         onClick={() =>
-                            again.mutate(
-                                {
-                                    questionId: idea.question.id,
-                                    targetLevel: idea.targetLevel,
-                                    answer: idea.answer,
-                                },
-                                {
-                                    onSuccess: ({ id }) =>
-                                        router.replace(`/ideas/${id}`),
-                                },
-                            )
+                            again.mutate({
+                                questionId: idea.question.id,
+                                targetLevel: idea.targetLevel,
+                                answer: idea.answer,
+                            })
                         }
                     >
                         {t('retry')}
