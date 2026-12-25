@@ -34,9 +34,9 @@
 
 **Produces:** `GET /attempts?status=SUBMITTED&status=GRADED`; `ProfileResponse.joinedAt: Instant`.
 
-- [ ] Test: two statuses give the attempts of both, one status behaves as before, an unknown one gives 400.
-- [ ] Test: `joinedAt` equals `identity.app_user.created_at`.
-- [ ] Implement, regenerate the API types, commit.
+- [x] Test: two statuses give the attempts of both, one status behaves as before, an unknown one gives 400.
+- [x] Test: `joinedAt` equals `identity.app_user.created_at`.
+- [x] Implement, regenerate the API types, commit.
 
 ### Task 2: Personal page
 
@@ -44,17 +44,17 @@
 
 **Produces:** `PersonalPage({ results, children })`, `GoalCard()`, `StatTile({ href, icon, value, text })`.
 
-- [ ] Test: counts come from `meta.total` and from the sum of `knownCount`; an empty account sees two invitations and no zero.
-- [ ] Test: one part that fails leaves the others and can be tried again.
-- [ ] Implement, commit.
+- [x] Test: counts come from `meta.total` and from the sum of `knownCount`; an empty account sees two invitations and no zero.
+- [x] Test: one part that fails leaves the others and can be tried again.
+- [x] Implement, commit.
 
 ### Task 3: Settings
 
 **Files:** create `account/settings/page.tsx`, `identity/components/settings-tabs.tsx`; modify `profile-form.tsx`, `security.tsx`, `workspace-sidebar.tsx`, messages.
 
-- [ ] Test: the menu holds the personal page, settings, the other language and sign out; settings is current on `/account/security` too.
-- [ ] Test: saving a name still sends the newest goal.
-- [ ] Implement, commit.
+- [x] Test: the menu holds the personal page, settings, the other language and sign out; settings is current on `/account/security` too.
+- [x] Test: saving a name still sends the newest goal.
+- [x] Implement, commit.
 
 ### Task 4: Avatar
 
@@ -62,11 +62,11 @@
 
 **Frontend files:** create `src/lib/api/storage.ts` with `sendToStorage(form, file, { signal, onProgress })` (moved out of `use-upload.ts`), `identity/components/{user-avatar,avatar-button}.tsx`, `identity/utils/square.ts`; modify the sidebar, the personal page and the privacy page in both languages.
 
-- [ ] Test (backend): attach, replace deletes the old object, delete, another user's key 403, a missing key 404 keeps the current picture, too large 400, no session 401.
-- [ ] Test (frontend): the order form, storage, save; removing; the two link cases above.
-- [ ] Implement, commit.
+- [x] Test (backend): attach, replace deletes the old object, delete, another user's key 403, a missing key 404 keeps the current picture, too large 400, no session 401.
+- [x] Test (frontend): the order form, storage, save; removing; the two link cases above.
+- [x] Implement, commit.
 
 ### Task 5: Prove it
 
-- [ ] `sh mvnw verify`, `check-types`, `lint`, all of vitest, `build`, `test:smoke`.
-- [ ] Real browser: vi and en, 390 px, keyboard, a new account and one with data.
+- [x] `sh mvnw verify`, `check-types`, `lint`, all of vitest, `build`, `test:smoke`.
+- [x] Real browser: vi and en, 390 px, keyboard, a new account and one with data.
