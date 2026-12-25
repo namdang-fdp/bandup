@@ -30,6 +30,7 @@ import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { EarIcon } from '@/components/ui/ear';
 import { HistoryIcon } from '@/components/ui/history';
 import { HomeIcon } from '@/components/ui/home';
+import { TrophyIcon } from '@/components/ui/trophy';
 import { LayersIcon } from '@/components/ui/layers';
 import {
     Sidebar,
@@ -64,6 +65,7 @@ const label =
 export function WorkspaceSidebar() {
     const t = useTranslations('identity');
     const home = useTranslations('home');
+    const league = useTranslations('league');
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
     const { session } = useAccount();
@@ -90,6 +92,7 @@ export function WorkspaceSidebar() {
                     text: t('achievements'),
                     icon: SparklesIcon,
                 },
+                { href: '/league', text: league('title'), icon: TrophyIcon },
                 { href: '/friends', text: t('friends'), icon: UsersRoundIcon },
             ],
         },
