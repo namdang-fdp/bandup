@@ -1,0 +1,2 @@
+# Not a secret: the internal address http://auth:3001/internal/reminder in a test.
+e2e274b1b8aac4babaf16b90f01a510dfd08adcb:auth/tests/integration/auth.test.ts:generic-api-key:660
