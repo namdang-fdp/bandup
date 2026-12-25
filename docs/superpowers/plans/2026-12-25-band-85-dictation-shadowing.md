@@ -245,11 +245,13 @@ Bỏ `/dictations` dời sang việc 6, vì trang danh sách cũ còn đọc nó
 - [x] Gộp 90, rồi 91. Link quay lại trong `dictation.tsx` đổi từ `/dictation` sang `/listening`.
 - [x] Chạy với Azure thật qua cả hệ thống: nháp lời, mốc câu, bản dịch, chấm nói. Người dẫn VOA đọc đúng câu được 95 điểm, đọc nhầm câu khác được 40.
 - [x] Nạp 40 bài VOA trên máy dev bằng Azure thật, đối chiếu lời với phụ đề trong hình, để owner duyệt.
-- [ ] Owner duyệt lời. Sau đó chép chỗ owner sửa vào `tools/voa-lessons/lessons.json`: script nạp bài kèm lời, vì production chưa gọi AI tới BAND-84.
+- [x] So lời trên web thử với `tools/voa-lessons/lessons.json` ngày 25/12/2026: owner không sửa chỗ nào, hai bên khớp cả 40 bài. Script nạp bài kèm lời, vì production chưa gọi AI tới BAND-84.
+- [x] Theo góp ý của owner: chọn cách luyện ở ngoài kho bài, bộ lọc gọn, ẩn ba chủ đề chưa có bài.
 - [x] Trọn luồng (IELTS và VSTEP chỉ qua API): một video VOA, một đề VSTEP, một đề IELTS, chép và nói theo.
-- [ ] Mở một PR cho cả epic.
+- [x] Mở một PR cho cả epic.
 
 **Trước khi deploy**
+- [ ] Chưa ai nghe lại lời của 40 bài VOA. Script chỉ nạp bản nháp, nên owner nghe rồi mới bấm đăng từng bài.
 - [ ] Trình duyệt đọc được file nghe từ kho production bằng `fetch` (CORS cho GET). Không được thì màn nói theo chỉ thiếu dải sóng mẫu.
 - [ ] `practice.dictation_sentence` trên VPS còn trống.
 - [ ] ADR-008 đã có trên `main` (đang ở lane BAND-78), vì code và tài liệu bảng nhắc tới nó.
