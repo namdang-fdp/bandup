@@ -23,7 +23,7 @@ Trần ngày cộng mọi tính năng bắt đầu bằng `test-import-` và `te
 2. **Mỗi trang scan một lời gọi**, thay vì vài trang. Trang không lẫn vào nhau, hỏng một trang chỉ trả tiền lại một trang. Tốn thêm phần chỉ dẫn, khoảng 0,0003 USD một trang. Backend chạy tối đa 3 lời gọi cùng lúc.
 3. **Chữ ẩn vẫn nằm trong chữ gửi cho AI**, và được liệt kê riêng cho người nhập và người duyệt. Bỏ nó đi thì chữ trắng trên nền đậm (tiêu đề bảng) cũng mất. Người đọc luôn thấy đúng thứ AI thấy.
 4. **Không có đoạn đáp án thì code xoá mọi đáp án AI trả về.** Có đoạn đáp án mà không thấy đáp án đó cạnh số câu thì đánh dấu.
-5. **Bảng `content.running_ai_job`**, khoá chính là người dùng: một người một việc, dùng chung cho nhập và sinh. Index trên `import_job` không thấy được `generation_job`.
+5. **Bảng `content.running_ai_work`**, khoá chính là người dùng: một người một việc, dùng chung cho nhập và sinh. Index trên `import_job` không thấy được `generation_job`.
 6. **Xoá nháp không sửa code của `catalog`** (làn B đang sửa): `import_file.import_job_id` thành `ON DELETE SET NULL`, một job mỗi phút xoá object trên MinIO rồi xoá dòng. Job này cũng xoá file quá 30 ngày và xoá chữ khi đề đã xuất bản.
 7. **Thử lại là việc mới** với id mới, nhận lại các file; việc hỏng cũ bị xoá. Bắt đầu một lượt nhập mới cũng xoá việc hỏng cũ, để mỗi người giữ nhiều nhất một bộ file hỏng.
 8. **6 lần bấm mỗi ngày mỗi người**, trừ admin. Hỏng thì trả lượt, nên thiếu trần này một người cố tình làm hỏng có thể đốt hết 2 USD của cả ngày.

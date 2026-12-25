@@ -4,12 +4,15 @@ import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ExamPartResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
+import com.bandup.modules.content.catalog.enumType.ExamCode;
 
 import org.springframework.data.domain.Page;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -22,6 +25,9 @@ public interface TestDraftService {
     static boolean limited(Principal actor) {
         return !actor.permissions().contains("user:manage");
     }
+
+    /** What the exam consists of, in the order of the paper. */
+    List<ExamPartResponse> parts(ExamCode examCode);
 
     UploadResponse createUpload(UUID actorId, CreateUploadRequest request);
 
