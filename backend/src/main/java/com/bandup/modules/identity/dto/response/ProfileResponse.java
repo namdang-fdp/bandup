@@ -18,4 +18,8 @@ public record ProfileResponse(
                 String uiLocale,
         String explanationLocale,
         String timezone,
-        Instant joinedAt) {}
+        Instant joinedAt,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Works for one hour; null without a picture")
+                String avatarUrl) {}

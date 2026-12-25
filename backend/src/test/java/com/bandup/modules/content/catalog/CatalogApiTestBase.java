@@ -80,6 +80,7 @@ public abstract class CatalogApiTestBase {
         jdbc.update("UPDATE content.test SET derived_from_test_id = NULL");
         jdbc.update("DELETE FROM content.test");
         jdbc.update("DELETE FROM identity.user_role");
+        jdbc.update("DELETE FROM identity.learner_profile");
         jdbc.update("DELETE FROM identity.app_user");
         api = new ApiClient(port);
         when(auth.verify(anyString()))

@@ -1,0 +1,25 @@
+meta {
+  name: Save avatar
+  type: http
+  seq: 73
+}
+
+put {
+  url: http://localhost:3000/api/v1/profile/avatar
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"uploadKey":"{{avatarUploadKey}}"}
+}
+
+docs {
+  Needs a session. Set avatarUploadKey to the key of Prepare avatar upload, after the file was posted.
+}

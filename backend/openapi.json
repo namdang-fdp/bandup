@@ -4662,6 +4662,204 @@
         "tags" : [ "Profile" ]
       }
     },
+    "/api/v1/profile/avatar" : {
+      "delete" : {
+        "description" : "Also succeeds without one. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteAvatar",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Remove own picture",
+        "tags" : [ "Profile" ]
+      },
+      "put" : {
+        "description" : "Replaces the one before. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveAvatar",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveAvatarRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Not a JPEG of at most 1 MB"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token, or the upload of someone else"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Nothing was uploaded under this key"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Set own picture",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/avatar/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one JPEG of at most 1 MB straight to storage. At most 10 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createAvatarUpload",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare a picture upload",
+        "tags" : [ "Profile" ]
+      }
+    },
     "/api/v1/profile/ui-locale" : {
       "put" : {
         "description" : "Applies to every device. Needs Origin and X-XSRF-TOKEN.",
@@ -5056,6 +5254,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/AttemptResultResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseAvatarUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AvatarUploadResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -5778,6 +5991,29 @@
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
       },
+      "AvatarUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey when saving the picture"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
       "CreateDeckRequest" : {
         "type" : "object",
         "properties" : {
@@ -6457,6 +6693,10 @@
       "ProfileResponse" : {
         "type" : "object",
         "properties" : {
+          "avatarUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for one hour; null without a picture"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -6486,7 +6726,7 @@
             "description" : "Null until the user picks one; keep the browser's locale."
           }
         },
-        "required" : [ "displayName", "examDate", "explanationLocale", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale" ]
+        "required" : [ "avatarUrl", "displayName", "examDate", "explanationLocale", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale" ]
       },
       "PublishTestRequest" : {
         "type" : "object",
@@ -6618,6 +6858,18 @@
           }
         },
         "required" : [ "answers" ]
+      },
+      "SaveAvatarRequest" : {
+        "type" : "object",
+        "properties" : {
+          "uploadKey" : {
+            "type" : "string",
+            "description" : "The key of the finished upload",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "uploadKey" ]
       },
       "SaveTestRequest" : {
         "type" : "object",

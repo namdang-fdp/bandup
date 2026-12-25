@@ -31,7 +31,7 @@ public class AppUser extends BaseEntity {
     private String authUserId;
 
     @NonNull @Setter private String displayName;
-    private String avatarKey;
+    @Setter private String avatarKey;
 
     @Enumerated(EnumType.STRING)
     private AccountStatus status = AccountStatus.ACTIVE;
