@@ -2,16 +2,8 @@
 
 import { Check, Flame, Moon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { ListState } from '@/components/list-state';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardAction,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Tile } from '@/components/tile';
 import { cn } from '@/lib/utils';
 import type { Habit, HabitDay } from '../api/habit';
 import { useHabit } from '../hooks/use-habit';
@@ -21,25 +13,19 @@ export function TodayCard({ linked = false }: { linked?: boolean }) {
     const t = useTranslations('engagement.today');
     const habit = useTranslations('engagement');
     return (
-        <Card className="enter">
-            <CardHeader>
-                <CardTitle>
-                    <h2 className="text-2xl">{t('title')}</h2>
-                </CardTitle>
-                {linked && (
-                    <CardAction>
-                        <Button variant="link" className="px-0" asChild>
-                            <Link href="/account/habit">{habit('title')}</Link>
-                        </Button>
-                    </CardAction>
-                )}
-            </CardHeader>
-            <CardContent>
-                <ListState query={useHabit()} rows={1}>
-                    {(habit) => <Today habit={habit} />}
-                </ListState>
-            </CardContent>
-        </Card>
+        <Tile
+            look={{ icon: Flame, color: 'bg-warning-soft text-warning' }}
+            title={t('title')}
+            link={
+                linked
+                    ? { href: '/account/habit', text: habit('title') }
+                    : undefined
+            }
+        >
+            <ListState query={useHabit()} rows={1}>
+                {(habit) => <Today habit={habit} />}
+            </ListState>
+        </Tile>
     );
 }
 

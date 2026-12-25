@@ -26,7 +26,6 @@ export function ContinueAttempt() {
                                 : kindLooks.FULL
                         }
                         title={attempt.testTitle}
-                        text={t('open')}
                         href={`/attempts/${attempt.id}`}
                         action={t('resume')}
                     />

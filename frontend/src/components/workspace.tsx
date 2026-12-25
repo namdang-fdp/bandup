@@ -15,6 +15,7 @@ export function Workspace({
     back,
     actions,
     sticky = false,
+    wide = false,
     children,
 }: {
     title: string;
@@ -24,12 +25,19 @@ export function Workspace({
     actions?: ReactNode;
     /** Keeps the title and actions in sight on a long page. Phones have no room for that. */
     sticky?: boolean;
+    /** For a page of many cards. */
+    wide?: boolean;
     children: ReactNode;
 }) {
     const t = useTranslations('identity');
     const { setOpenMobile } = useSidebar();
     return (
-        <div className="mx-auto grid w-full max-w-5xl min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 px-4 py-6 md:px-8 md:py-8">
+        <div
+            className={cn(
+                'mx-auto grid w-full min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6 px-4 py-6 md:px-8 md:py-8',
+                wide ? 'max-w-[90rem]' : 'max-w-5xl',
+            )}
+        >
             <header
                 className={cn(
                     'flex flex-wrap items-center gap-x-2 gap-y-3',

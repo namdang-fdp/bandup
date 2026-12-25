@@ -699,18 +699,24 @@
         "title": "Home",
         "hello": "Hi {name}",
         "tasks": "To do today",
-        "open": "Not finished yet",
         "resume": "Continue",
         "words": "{count, plural, one {# word} other {# words}} to review",
         "review": "Review",
-        "weakest": "Your weakest part",
-        "practise": "Practise",
+        "practise": "Practise your weakest part",
         "anyTest": "Take a test for {exam}",
         "choose": "Choose",
         "scores": "Latest scores",
         "progress": "See progress",
-        "weak": "Weakest: {part}",
-        "all": "See all"
+        "all": "See all",
+        "goal": "Goal: {goal}",
+        "examToday": "Exam today",
+        "placement": "Take the placement test",
+        "start": "start",
+        "weakParts": "What to work on",
+        "weakNone": "Take at least two tests of the same skill to see which part needs work.",
+        "right": "{right}/{total} correct",
+        "weekXp": "XP this week",
+        "nextBadge": "Next badge: {name}"
     },
     "content": {
         "skill": {
@@ -2212,7 +2218,8 @@
         "leave": "Leave the league",
         "failed": "That did not work",
         "open": "See the board",
-        "place": "{rank} of {people}"
+        "place": "{rank} of {people}",
+        "invite": "Compete for XP with other learners every week."
     },
     "community": {
         "title": "Friends",

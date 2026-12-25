@@ -9,7 +9,7 @@ import {
 import { ListState } from '@/components/list-state';
 import { TaskRow } from '@/components/task-row';
 import { useGoalProgress } from '../hooks/use-analytics';
-import { weakestOf } from '../utils/weakest';
+import { weakestFirst } from '../utils/weakest';
 
 /** What to practise next: the weakest part, or any test while that is not known. */
 export function NextPractice() {
@@ -19,12 +19,11 @@ export function NextPractice() {
     return (
         <ListState query={query} rows={1}>
             {({ skills }) => {
-                const weakest = weakestOf(skills);
+                const [weakest] = weakestFirst(skills);
                 return weakest ? (
                     <TaskRow
                         look={skillLooks[weakest.skill]}
                         title={part(weakest.partCode)}
-                        text={t('weakest')}
                         href={`/practice?exam=${exam}&skill=${weakest.skill}`}
                         action={t('practise')}
                     />

@@ -1,40 +1,38 @@
-import type { LucideIcon } from 'lucide-react';
+import { ArrowRight, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { IconTile } from '@/components/exam/exam-labels';
-import { Button } from '@/components/ui/button';
 
-/** One thing to do now, and the way into it. */
+/** One thing to do now. All of it is the way into it. */
 export function TaskRow({
     look,
     title,
-    text,
     href,
     action,
 }: {
     look: { icon: LucideIcon; color: string };
     title: string;
-    text?: string;
     href: string;
     action: string;
 }) {
     return (
-        <div className="flex items-center gap-3 md:gap-4">
+        <Link
+            href={href}
+            aria-label={`${action}: ${title}`}
+            className="group bg-card focus-visible:ring-ring/50 flex items-center gap-3 rounded-2xl p-3 transition-shadow outline-none hover:shadow-md focus-visible:ring-[3px]"
+        >
             <IconTile {...look} />
-            <div className="min-w-0 flex-1">
-                <p className="leading-snug font-extrabold break-words md:text-lg">
-                    {title}
-                </p>
-                {text && (
-                    <p className="text-muted-foreground text-sm font-semibold">
-                        {text}
-                    </p>
-                )}
-            </div>
-            <Button variant="outline" asChild>
-                <Link href={href} aria-label={`${action}: ${title}`}>
+            <span className="min-w-0 flex-1">
+                <span className="text-brand-text block text-sm font-bold">
                     {action}
-                </Link>
-            </Button>
-        </div>
+                </span>
+                <span className="line-clamp-2 leading-snug font-extrabold break-words">
+                    {title}
+                </span>
+            </span>
+            <ArrowRight
+                aria-hidden
+                className="text-brand-text size-5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+            />
+        </Link>
     );
 }

@@ -693,18 +693,24 @@
         "title": "Trang chủ",
         "hello": "Chào {name}",
         "tasks": "Việc hôm nay",
-        "open": "Bài đang làm dở",
         "resume": "Làm tiếp",
         "words": "{count} từ cần ôn",
         "review": "Ôn từ",
-        "weakest": "Phần bạn đang yếu nhất",
-        "practise": "Luyện",
+        "practise": "Luyện phần yếu nhất",
         "anyTest": "Làm một đề {exam}",
         "choose": "Chọn đề",
         "scores": "Điểm gần nhất",
         "progress": "Xem tiến độ",
-        "weak": "Yếu nhất: {part}",
-        "all": "Xem tất cả"
+        "all": "Xem tất cả",
+        "goal": "Mục tiêu {goal}",
+        "examToday": "Thi hôm nay",
+        "placement": "Làm bài đầu vào",
+        "start": "đầu vào",
+        "weakParts": "Cần luyện thêm",
+        "weakNone": "Làm ít nhất hai đề cùng kỹ năng để biết phần nào cần luyện thêm.",
+        "right": "đúng {right}/{total} câu",
+        "weekXp": "XP tuần này",
+        "nextBadge": "Huy hiệu sắp đạt: {name}"
     },
     "content": {
         "skill": {
@@ -2188,7 +2194,8 @@
         "leave": "Rời giải",
         "failed": "Chưa làm được",
         "open": "Xem bảng",
-        "place": "Thứ {rank} trên {people}"
+        "place": "Thứ {rank} trên {people}",
+        "invite": "Đua XP mỗi tuần với người học khác."
     },
     "community": {
         "title": "Bạn bè",

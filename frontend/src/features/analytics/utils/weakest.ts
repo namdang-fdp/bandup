@@ -1,7 +1,7 @@
 import type { SkillProgress } from '../api/analytics';
 
-/** The part with the fewest right answers of all skills. Speaking cannot be practised yet. */
-export const weakestOf = (skills: SkillProgress[]) =>
+/** The weak part of each skill, the fewest right answers first. Speaking cannot be practised yet. */
+export const weakestFirst = (skills: SkillProgress[]) =>
     skills
         .flatMap(({ skill, weak }) =>
             skill !== 'SPEAKING' && weak?.status === 'FOUND' && weak.partCode
@@ -9,10 +9,10 @@ export const weakestOf = (skills: SkillProgress[]) =>
                       {
                           skill,
                           partCode: weak.partCode,
-                          share: weak.right / weak.total,
+                          right: weak.right,
+                          total: weak.total,
                       },
                   ]
                 : [],
         )
-        .sort((a, b) => a.share - b.share)
-        .at(0);
+        .sort((a, b) => a.right / a.total - b.right / b.total);

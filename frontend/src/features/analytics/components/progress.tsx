@@ -22,17 +22,12 @@ import type {
     StartingPoint,
 } from '../api/analytics';
 import { useGoalProgress } from '../hooks/use-analytics';
+import { skillColors } from '../utils/colors';
 import { percent } from '../utils/confidence';
 import { ScoreLine } from './score-line';
 
 /** Speaking cannot be practised yet. */
 const skills: Skill[] = ['LISTENING', 'READING', 'WRITING'];
-const lines = {
-    LISTENING: 'text-skill-listening',
-    READING: 'text-skill-reading',
-    WRITING: 'text-skill-writing',
-    SPEAKING: 'text-skill-speaking',
-};
 const fourWeeksMs = 28 * 864e5;
 type Span = 'month' | 'all';
 
@@ -260,7 +255,7 @@ function SkillCard({
                         points={points}
                         max={exam === 'VSTEP' ? 10 : 9}
                         goal={readiness?.score}
-                        color={lines[skill]}
+                        color={skillColors[skill]}
                         label={t('table', { skill: name })}
                     />
                 ) : start && !progress.points.length ? (

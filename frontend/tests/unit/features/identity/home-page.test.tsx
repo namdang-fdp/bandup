@@ -14,6 +14,7 @@ const api = vi.hoisted(() => ({
     habit: vi.fn(),
     missing: vi.fn(),
     league: vi.fn(),
+    achievements: vi.fn(),
 }));
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
 vi.mock('@/features/practice/api/attempts', () => ({
@@ -29,6 +30,10 @@ vi.mock('@/features/analytics/api/analytics', () => ({
 }));
 vi.mock('@/features/engagement/api/habit', () => ({ getHabit: api.habit }));
 vi.mock('@/features/engagement/api/league', () => ({ getLeague: api.league }));
+
+vi.mock('@/features/engagement/api/achievements', () => ({
+    getAchievements: api.achievements,
+}));
 
 const { render } = setup();
 const goal = { targetExam: 'VSTEP', targetLevel: 'B2', examDate: '2027-03-14' };
@@ -51,6 +56,8 @@ const tasks = () =>
         ])
         .toArray();
 
+const today = '2027-03-04';
+
 beforeEach(() => {
     vi.useFakeTimers({
         now: new Date(2027, 2, 4, 15),
@@ -61,6 +68,18 @@ beforeEach(() => {
     api.progress.mockReset().mockResolvedValue(progress([]));
     api.missing.mockReset().mockResolvedValue(page([]));
     api.league.mockReset().mockResolvedValue({ state: 'OUT', board: [] });
+    api.achievements.mockReset().mockResolvedValue({
+        xpToday: 64,
+        xpThisWeek: 464,
+        xpTotal: 2924,
+        records: {},
+        rules: {},
+        badges: [
+            { code: 'a', kind: 'XP', progress: 1, target: 1, earnedOn: today },
+            { code: 'b', kind: 'STREAK', progress: 3, target: 7 },
+            { code: 'c', kind: 'WORDS', progress: 40, target: 50 },
+        ],
+    });
     api.habit.mockReset().mockResolvedValue({
         goalMinutes: 20,
         today: '2027-03-04',
@@ -73,16 +92,18 @@ beforeEach(() => {
 });
 afterEach(() => void vi.useRealTimers());
 
-it('gives a new learner one thing to do and nothing empty to look at', async () => {
+it('tells a new learner what to do first in every tile', async () => {
     await open({ targetExam: null, targetLevel: null });
     expect(document.querySelector('h1')!.textContent).toBe('Chào An');
     expect(button('Đặt mục tiêu')!.getAttribute('href')).toBe('/account/goal');
     expect(tasks()).toEqual([
         ['Chọn đề: Làm một đề VSTEP', '/practice?exam=VSTEP'],
     ]);
-    expect(text()).not.toContain('Điểm gần nhất');
+    expect(button('Làm bài đầu vào')!.getAttribute('href')).toBe('/placement');
+    expect(button('Tham gia')!.getAttribute('href')).toBe('/league');
+    expect(text()).toContain('Bạn chưa làm bài nào');
+    expect(text()).toContain('Làm ít nhất hai đề cùng kỹ năng');
     expect(text()).not.toContain('Từ bạn còn thiếu');
-    expect(text()).not.toContain('Giải đấu tuần');
 });
 
 it('starts with the open attempt, then the words, then the weakest part', async () => {
@@ -94,11 +115,14 @@ it('starts with the open attempt, then the words, then the weakest part', async 
     };
     api.progress.mockResolvedValue(progress([skill(), skill(reading)]));
     await open();
-    expect(text()).toContain('VSTEP B2 · còn 10 ngày');
+    expect(text()).toMatch(/Mục tiêu VSTEP B2.*còn 10 ngày/);
     expect(tasks()).toEqual([
         ['Làm tiếp: Chuyến tàu sớm', '/attempts/a-1'],
         ['Ôn từ: 15 từ cần ôn', '/review'],
-        ['Luyện: Đọc · Bài đọc 4', '/practice?exam=VSTEP&skill=READING'],
+        [
+            'Luyện phần yếu nhất: Đọc · Bài đọc 4',
+            '/practice?exam=VSTEP&skill=READING',
+        ],
     ]);
     expect(api.attempts).toHaveBeenCalledWith({
         status: ['IN_PROGRESS'],
@@ -110,14 +134,37 @@ it('starts with the open attempt, then the words, then the weakest part', async 
 it('shows the last score of each skill and which has none', async () => {
     api.progress.mockResolvedValue(progress([skill()]));
     await open();
-    const tiles = [
-        ...document.querySelectorAll('section[aria-labelledby] li'),
-    ].map((tile) => tile.textContent);
-    expect(tiles).toEqual([
-        'Nghe5.5Yếu nhất: Phần 2',
+    const figures = [...document.querySelector('dl')!.children];
+    expect(figures.map((figure) => figure.textContent)).toEqual([
+        'Nghe5.5+1.0',
         'ĐọcChưa có điểm',
         'ViếtChưa có điểm',
+        'NóiChưa có điểm',
     ]);
+});
+
+it('lists the weak parts, the fewest right answers first', async () => {
+    api.progress.mockResolvedValue(
+        progress([
+            skill(),
+            skill({ skill: 'READING', weak: weak(5, 'READING_PASSAGE_4') }),
+        ]),
+    );
+    await open();
+    expect(text()).toMatch(/Bài đọc 4đúng 5\/24 câu.*Phần 2đúng 9\/24 câu/);
+});
+
+it('shows the last attempts and the badge that is closest', async () => {
+    api.attempts.mockImplementation(async ({ size }) =>
+        page(size === 3 ? [summary({ status: 'GRADED' })] : []),
+    );
+    await open();
+    expect(
+        document.querySelector('a[href="/attempts/a-1/result"]')!.textContent,
+    ).toContain('Chuyến tàu sớm');
+    expect(text()).toContain('464 XP');
+    expect(text()).toContain('1 trên 3');
+    expect(text()).toContain('Huy hiệu sắp đạt: Từ đã ôn');
 });
 
 it('shows words that were missing once there are some', async () => {
@@ -137,14 +184,31 @@ it('shows words that were missing once there are some', async () => {
 });
 
 it('shows the own place while the league is open', async () => {
-    const row = { rank: 1, xp: 640, me: false, division: 'GOLD' };
+    const row = {
+        id: 'u-1',
+        displayName: 'Bình',
+        rank: 1,
+        xp: 640,
+        me: false,
+        division: 'GOLD',
+    };
     api.league.mockResolvedValue({
         state: 'OPEN',
-        board: [row, { rank: 2, xp: 520, me: true, division: 'SILVER' }],
+        board: [
+            row,
+            {
+                ...row,
+                id: 'u-2',
+                rank: 2,
+                xp: 520,
+                me: true,
+                division: 'SILVER',
+            },
+        ],
     });
     await open();
     expect(text()).toContain('Thứ 2 trên 2');
-    expect(text()).toContain('Hạng Bạc · 520 XP');
+    expect(text()).toMatch(/Hạng Bạc.*Bình640 XP.*Bạn520 XP/);
     expect(button('Xem bảng')!.getAttribute('href')).toBe('/league');
 });
 

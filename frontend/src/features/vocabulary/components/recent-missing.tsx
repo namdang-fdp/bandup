@@ -1,15 +1,8 @@
 'use client';
 
+import { Languages } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardAction,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Tile } from '@/components/tile';
 import { useMissing } from '../hooks/use-ideas';
 import { MissingWord } from './missing-word';
 
@@ -20,24 +13,16 @@ export function RecentMissing() {
     const terms = useMissing({ page: 0, size: 4 }).data?.data;
     if (!terms?.length) return null;
     return (
-        <Card className="enter">
-            <CardHeader>
-                <CardTitle>
-                    <h2 className="text-2xl">{t('missing')}</h2>
-                </CardTitle>
-                <CardAction>
-                    <Button variant="link" className="px-0" asChild>
-                        <Link href="/ideas">{home('all')}</Link>
-                    </Button>
-                </CardAction>
-            </CardHeader>
-            <CardContent>
-                <ul className="grid gap-x-10 sm:grid-cols-2">
-                    {terms.map((term) => (
-                        <MissingWord key={term.id} term={term} />
-                    ))}
-                </ul>
-            </CardContent>
-        </Card>
+        <Tile
+            look={{ icon: Languages, color: 'bg-brand-soft text-brand-text' }}
+            title={t('missing')}
+            link={{ href: '/ideas', text: home('all') }}
+        >
+            <ul className="grid gap-x-10 sm:grid-cols-2">
+                {terms.map((term) => (
+                    <MissingWord key={term.id} term={term} />
+                ))}
+            </ul>
+        </Tile>
     );
 }
