@@ -136,6 +136,17 @@ public abstract class CatalogApiTestBase {
         return id;
     }
 
+    /** Gives {@code user} this many empty drafts, without the API. */
+    protected void addDrafts(String user, int count) {
+        jdbc.update(
+                "INSERT INTO content.test (id, exam_code, kind, title, status, source_type,"
+                        + " created_by, created_at, updated_at)"
+                        + " SELECT gen_random_uuid(), 'VSTEP', 'PART', 'Draft ' || n, 'DRAFT',"
+                        + " 'COMMUNITY', ?::uuid, now(), now() FROM generate_series(1, ?) n",
+                userId(user),
+                count);
+    }
+
     /** Every part of a test, as learners get it. */
     protected JsonNode paper(String id) {
         var sections =

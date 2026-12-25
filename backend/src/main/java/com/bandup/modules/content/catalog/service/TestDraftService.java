@@ -1,5 +1,6 @@
 package com.bandup.modules.content.catalog.service;
 
+import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
@@ -13,15 +14,22 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Authors only reach their own tests: any other id answers NOT_FOUND. Callers check permissions.
+ * Authors only reach their own tests: any other id answers NOT_FOUND. Callers check permissions,
+ * and pass {@code limited} for an author who may keep only so many unpublished tests and files.
  */
 public interface TestDraftService {
+    /** Only administrators may manage users, and they have no limits. */
+    static boolean limited(Principal actor) {
+        return !actor.permissions().contains("user:manage");
+    }
+
     UploadResponse createUpload(UUID actorId, CreateUploadRequest request);
 
-    TestDraftResponse create(UUID actorId, SaveTestRequest request);
+    TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request);
 
     /** Replaces the whole draft, or throws TEST_CHANGED when {@code editVersion} is outdated. */
-    TestDraftResponse replace(UUID actorId, UUID testId, int editVersion, SaveTestRequest request);
+    TestDraftResponse replace(
+            UUID actorId, boolean limited, UUID testId, int editVersion, SaveTestRequest request);
 
     /** Deletes a draft for good, with the files no other version uses. */
     void delete(UUID actorId, UUID testId);

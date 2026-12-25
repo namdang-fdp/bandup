@@ -72,8 +72,11 @@ public class TestDraftServiceImpl implements TestDraftService {
                             Set.of("image/png", "image/jpeg", "image/webp"),
                             5 * MEGABYTE));
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 30);
-    private static final int MAX_UNFINISHED = 10;
+    private static final int MAX_UNFINISHED = 100;
+    private static final Set<TestStatus> UNFINISHED =
+            Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW);
     private static final long MAX_TEST_SIZE = 200L * MEGABYTE;
+    private static final long MAX_UNFINISHED_SIZE = 2048L * MEGABYTE;
     private static final Duration READ_TTL = Duration.ofHours(1);
 
     /** One uploaded file; a request may use it in several places. */
@@ -150,13 +153,14 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public TestDraftResponse create(UUID actorId, SaveTestRequest request) {
+    public TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request) {
         return oneAtATime(
                 actorId,
                 () -> {
-                    requireRoom(actorId);
+                    if (limited) requireRoom(actorId);
                     return save(
                             actorId,
+                            limited,
                             request,
                             () -> {
                                 var test = new ExamTest();
@@ -168,7 +172,7 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public TestDraftResponse replace(
-            UUID actorId, UUID testId, int editVersion, SaveTestRequest request) {
+            UUID actorId, boolean limited, UUID testId, int editVersion, SaveTestRequest request) {
         // One at a time, or parallel saves would each copy up to 200 MB before one of them wins.
         return oneAtATime(
                 actorId,
@@ -177,6 +181,7 @@ public class TestDraftServiceImpl implements TestDraftService {
                     requireVersion(own(tests.findById(testId), actorId), editVersion);
                     return save(
                             actorId,
+                            limited,
                             request,
                             () -> {
                                 var test = own(tests.findLockedById(testId), actorId);
@@ -213,13 +218,17 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public void requireRoom(UUID actorId) {
-        if (tests.countByCreatedByAndStatusIn(
-                        actorId, Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW))
-                >= MAX_UNFINISHED) throw new ApiException(CatalogError.TOO_MANY_DRAFTS, null);
+        if (tests.countByCreatedByAndStatusIn(actorId, UNFINISHED) >= MAX_UNFINISHED)
+            throw new ApiException(CatalogError.TOO_MANY_DRAFTS, null);
+    }
+
+    private void requireMediaRoom(UUID actorId) {
+        if (tests.mediaSize(actorId, UNFINISHED) > MAX_UNFINISHED_SIZE)
+            throw new ApiException(CatalogError.DRAFTS_TOO_LARGE, null);
     }
 
     private TestDraftResponse save(
-            UUID actorId, SaveTestRequest request, Supplier<ExamTest> target) {
+            UUID actorId, boolean limited, SaveTestRequest request, Supplier<ExamTest> target) {
         Map<Upload, StoredObject> stored = new HashMap<>();
         Set<String> replaced = new HashSet<>();
         TestDraftResponse saved;
@@ -236,6 +245,9 @@ public class TestDraftServiceImpl implements TestDraftService {
                     transaction.execute(status -> {
                         var test = target.get();
                         replaced.addAll(rewrite(test, request, stored));
+                        // Without a new file nothing grows. A revision may start above the limit,
+                        // and its author must still be able to edit it.
+                        if (limited && !stored.isEmpty()) requireMediaRoom(actorId);
                         return response(test);
                     });
         } catch (RuntimeException e) {
