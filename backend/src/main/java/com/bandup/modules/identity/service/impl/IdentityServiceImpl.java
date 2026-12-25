@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -81,6 +82,14 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     @Override
     public String explanationLocale(UUID userId) {
         return profiles.findById(userId).map(LearnerProfile::getExplanationLocale).orElse("vi");
+    }
+
+    @Override
+    public ZoneId timeZone(UUID userId) {
+        return ZoneId.of(
+                profiles.findById(userId)
+                        .orElseGet(() -> new LearnerProfile(userId))
+                        .getTimezone());
     }
 
     private Principal principal(AppUser user, BetterAuthAdapter.Result session) {

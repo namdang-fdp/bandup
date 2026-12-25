@@ -1,5 +1,6 @@
 package com.bandup.modules.identity.api;
 
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
@@ -10,4 +11,7 @@ public interface IdentityApi {
 
     /** The language this user wants explanations in: vi, the default, or en. */
     String explanationLocale(UUID userId);
+
+    /** Where the learner's day begins and ends; Vietnam unless they chose another zone. */
+    ZoneId timeZone(UUID userId);
 }
