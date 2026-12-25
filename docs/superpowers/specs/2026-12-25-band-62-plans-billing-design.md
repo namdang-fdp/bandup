@@ -47,6 +47,7 @@ Người học xem được gói, mua được, biết mình còn gì và khi n�
 - `billing:manage` thấy và mua được gói trả tiền cả khi chưa bán (câu 2).
 - Cảnh báo mất lượt chỉ khi đang có gói trả tiền còn hạn **và** còn lượt. Lượt miễn phí không tính là mất, vì hết gói lại dùng được.
 - Khi chưa mở bán: ai đăng nhập cũng vào được "Gói của tôi" để xem lượt còn, nhận lượt miễn phí và liên kết Google. Không có bảng gói, giá hay nút mua. Lịch sử đơn hiện khi người đó có đơn, không phụ thuộc đang bán hay không.
+- Thêm mã `AI_TEST_IMPORT` theo Q2 của [epic Nguồn đề](2026-12-25-epic-exam-sources-design.md): mỗi tháng `FREE` 1, `PRO_LITE` 2, `PRO` 4, `PRO_MAX` 6, `PRO_LIFETIME` 30, trần ngày cho tài khoản miễn phí là 3. Trang gói và cảnh báo mất lượt chỉ hiện tính năng đã có chữ, nên lượt này ẩn tới khi PR của epic đó thêm chữ.
 - Tên gói giữ như DB: Pro Lite, Pro, Pro Max, Pro Lifetime, Free (hiện là "Miễn phí").
 
 ## Màn hình
