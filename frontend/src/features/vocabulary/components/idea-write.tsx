@@ -110,6 +110,8 @@ function Form({ ideas, question }: { ideas: Ideas; question: IdeaQuestion }) {
                     maxLength={maxLength}
                     // Read-only and not disabled, so the keyboard stays where it is.
                     readOnly={busy}
+                    // It would mark the Vietnamese, and show mistakes before submitting.
+                    spellCheck={false}
                     aria-describedby={`${field}-hint`}
                     className="min-h-48"
                     onChange={({ target }) => {
