@@ -61,11 +61,11 @@ const current = () =>
     );
 
 it('marks the open page and keeps the same sidebar between pages', async () => {
-    await open('/account', []);
-    expect(current()).toEqual(['/account']);
+    await open('/practice', []);
+    expect(current()).toEqual(['/practice']);
     const nav = container.querySelector('nav');
-    await open('/account/security', []);
-    expect(current()).toEqual(['/account/security']);
+    await open('/decks', []);
+    expect(current()).toEqual(['/decks']);
     expect(container.querySelector('nav')).toBe(nav);
 });
 
@@ -101,20 +101,51 @@ it('offers tests to authors and the queue to reviewers', async () => {
     expect(links()).toContain('/admin/lessons');
 });
 
-it('marks only the closest item below its page', async () => {
-    await open('/my/tests/abc', ['content:write']);
-    expect(current()).toEqual(['/my/tests']);
-    await open('/account/security', ['content:write']);
-    expect(current()).toEqual(['/account/security']);
+it('keeps the account pages in the menu of the avatar', async () => {
+    await open('/account/security', []);
+    expect(current()).toEqual([]);
+    expect(links()).not.toContain('/account');
+    const trigger = container.querySelector<HTMLElement>(
+        '[data-sidebar=footer] button',
+    )!;
+    expect(trigger.dataset.active).toBe('true');
+    await act(async () =>
+        trigger.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+        ),
+    );
+    const pages = [...document.querySelectorAll('[role=menu] a')];
+    expect(pages.map((page) => page.getAttribute('href'))).toEqual([
+        '/account',
+        '/account/settings',
+    ]);
+    expect(pages.map((page) => page.getAttribute('aria-current'))).toEqual([
+        null,
+        'page',
+    ]);
+    const items = [...document.querySelectorAll('[role=menuitem]')];
+    expect(items.map((item) => item.textContent)).toEqual([
+        'Trang cá nhân',
+        'Cài đặt',
+        'English',
+        'Đăng xuất',
+    ]);
 });
 
-it('starts with practising, for everyone', async () => {
+it('starts with the home page, for everyone', async () => {
     await open('/practice/some-test', []);
-    expect(links().slice(0, 4)).toEqual([
+    expect(links()).toEqual([
+        '/home',
         '/practice',
         '/listening',
         '/attempts',
+        '/progress',
+        '/review',
         '/decks',
+        '/ideas',
+        '/achievements',
+        '/league',
+        '/friends',
     ]);
     expect(current()).toEqual(['/practice']);
     await open('/listening', []);
@@ -125,6 +156,39 @@ it('starts with practising, for everyone', async () => {
 
 it('offers decks to everyone and marks them on every page of a deck', async () => {
     await open('/decks/some-deck/add', []);
-    expect(links()).toContain('/decks');
     expect(current()).toEqual(['/decks']);
+    await open('/review/en-vi', []);
+    expect(current()).toEqual(['/review']);
+});
+
+const groups = () =>
+    [...container.querySelectorAll('nav ul')].map((list) => [
+        document.getElementById(list.getAttribute('aria-labelledby') ?? '')
+            ?.textContent,
+        list.querySelectorAll('a').length,
+    ]);
+const learner = [
+    [undefined, 1],
+    ['Luyện thi', 4],
+    ['Từ vựng', 3],
+    ['Thi đua', 3],
+];
+
+it('groups the menu and leaves out groups with nothing in them', async () => {
+    await open('/practice', []);
+    expect(groups()).toEqual(learner);
+    await open('/practice', ['content:write', 'content:review', 'user:manage']);
+    expect(groups()).toEqual([...learner, ['Soạn đề', 1], ['Quản trị', 3]]);
+});
+
+it('folds a group away and keeps it so on the next page', async () => {
+    await open('/practice', []);
+    const name = () => container.querySelector<HTMLElement>('#menu-words')!;
+    await act(async () => name().click());
+    expect(name().getAttribute('aria-expanded')).toBe('false');
+    await open('/home', []);
+    expect(links()).not.toContain('/decks');
+    expect(links()).toContain('/progress');
+    await act(async () => name().click());
+    expect(links()).toContain('/decks');
 });

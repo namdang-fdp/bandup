@@ -1,0 +1,38 @@
+meta {
+  name: Send attempt events
+  type: http
+  seq: 220
+}
+
+post {
+  url: http://localhost:3000/api/v1/analytics/events
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "attemptId": "{{attemptId}}",
+    "events": [
+      {
+        "id": "0193f2a0-0000-7000-8000-000000000001",
+        "type": "ATTEMPT_OPEN",
+        "schemaVersion": 1,
+        "sessionId": "0193f2a0-0000-7000-8000-000000000000",
+        "seq": 0,
+        "elapsedMs": 0,
+        "clientTs": "2026-12-25T03:00:00Z",
+        "payload": { "device": "desktop", "locale": "vi" }
+      }
+    ]
+  }
+}
+
+docs {
+  Needs a session and an attempt of yours. Sending it again stores nothing new.
+}

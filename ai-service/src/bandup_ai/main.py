@@ -16,6 +16,7 @@ from bandup_ai.budget import AlertFailed, check, send_alert
 from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import RealSettings, Settings
+from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
@@ -69,7 +70,14 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     )
     ledger = Ledger(engine)
     media = MediaStore(settings.media_origin)
-    cases = (SMOKE, WRITING_GRADING, CLIP_PREPARATION, TRANSCRIPT_DRAFT, SPEECH_ASSESSMENT)
+    cases = (
+        SMOKE,
+        WRITING_GRADING,
+        IDEA_FEEDBACK,
+        CLIP_PREPARATION,
+        TRANSCRIPT_DRAFT,
+        SPEECH_ASSESSMENT,
+    )
     targets = {target for case in cases for target in case.targets()}
 
     @asynccontextmanager
@@ -117,6 +125,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         app.add_exception_handler(failure, _ledger_down)
     app.include_router(costs_router())
     app.include_router(writing_router())
+    app.include_router(ideas_router())
     app.include_router(clips_router())
     app.include_router(assessment_router())
     if settings.provider == "fake":

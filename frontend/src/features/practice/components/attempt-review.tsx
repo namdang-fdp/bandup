@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -8,11 +8,6 @@ import { useState } from 'react';
 import { Markdown } from '@/components/markdown';
 import { Segments } from '@/components/segments';
 import { Button } from '@/components/ui/button';
-import {
-    Collapsible,
-    CollapsibleContent,
-    CollapsibleTrigger,
-} from '@/components/ui/collapsible';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAccount } from '@/lib/auth/use-account';
 import { cn } from '@/lib/utils';
@@ -24,20 +19,32 @@ import type {
 } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { setAddress, usePlace } from '../hooks/use-place';
+import { essaysOf, stateOf } from '../utils/gradings';
 import { marksOf, plain, totalOf, type Mark } from '../utils/marks';
 import { questionsOf } from '../utils/questions';
 import { AnswerReview, type Locale } from './answer-review';
-import { PaperSection, QuestionBlock } from './paper-section';
+import { EssayFeedback, MarkedEssay, type Graded } from './essay-feedback';
+import { EssayGrading, GradingNews, GradingUses } from './essay-grading';
+import { Folded, PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar } from './question-bar';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
 
+type Show = 'all' | 'missed' | 'sure';
+
 /** A submitted attempt, question by question. */
-export function AttemptReview({ id }: { id: string }) {
+export function AttemptReview({
+    id,
+    sureWrong = new Set(),
+}: {
+    id: string;
+    /** Questions the learner was sure of and got wrong, which can be shown alone. */
+    sureWrong?: ReadonlySet<string>;
+}) {
     return (
         <Submitted bare id={id}>
-            {(result, paper, renew) => (
-                <Reviewing {...{ result, paper, renew }} />
+            {(result, paper, renew, offline) => (
+                <Reviewing {...{ result, paper, renew, offline, sureWrong }} />
             )}
         </Submitted>
     );
@@ -47,33 +54,40 @@ function Reviewing({
     result,
     paper,
     renew,
+    sureWrong,
+    offline,
 }: {
     result: AttemptResult;
     paper: Paper;
     renew: () => unknown;
+    sureWrong: ReadonlySet<string>;
+    offline: boolean;
 }) {
     const t = useTranslations('practice.review');
     const attempt = useTranslations('practice.attempt');
     const practice = useTranslations('practice');
+    const grading = useTranslations('practice.grading.result');
     const text = useAttemptText();
     const { profile } = useAccount();
     const [locale, setLocale] = useState<Locale>(
         profile?.explanationLocale === 'en' ? 'en' : 'vi',
     );
     const asked = useSearchParams().get('show');
-    const [onlyMissed, setOnlyMissed] = useState(asked === 'missed');
+    const [show, setShow] = useState<Show>(
+        asked === 'missed' || (asked === 'sure' && sureWrong.size)
+            ? asked
+            : 'all',
+    );
 
     const { sections } = paper;
     const marks = marksOf(result);
     const missed = (id: string) =>
-        !['right', 'ungraded'].includes(marks.get(id)!);
+        !['right', 'ungraded', 'graded'].includes(marks.get(id)!);
+    const shows = (id: string, which = show) =>
+        which === 'all' || (which === 'sure' ? sureWrong.has(id) : missed(id));
     const place = usePlace(
         sections,
-        onlyMissed
-            ? sections.find((part) =>
-                  questionsOf(part).some(({ id }) => missed(id)),
-              )
-            : undefined,
+        sections.find((part) => questionsOf(part).some(({ id }) => shows(id))),
     );
     const { section, current } = place;
     const answers = new Map<string, ResultQuestion>(
@@ -84,14 +98,21 @@ function Reviewing({
     );
     const own = result.sections.find((part) => part.sectionId === section.id);
 
-    function filter(missedOnly: boolean) {
-        setOnlyMissed(missedOnly);
-        setAddress('show', missedOnly ? 'missed' : null);
-        const next = questionsOf(section).find(({ id }) => missed(id));
-        if (missedOnly && next && !missed(current)) place.setCurrent(next.id);
+    const essay = essaysOf(result).find(
+        (one) =>
+            stateOf(one) === 'graded' &&
+            questionsOf(section).some(({ id }) => id === one.questionId),
+    );
+    const part = text.part(section.partCode, false);
+
+    function filter(next: Show) {
+        setShow(next);
+        setAddress('show', next === 'all' ? null : next);
+        const first = questionsOf(section).find(({ id }) => shows(id, next));
+        if (first && !shows(current, next)) place.setCurrent(first.id);
     }
     function openQuestion(id: string) {
-        if (!missed(id)) filter(false);
+        if (!shows(id)) filter('all');
         place.openQuestion(id);
     }
 
@@ -134,16 +155,26 @@ function Reviewing({
                 {count > 0 && (
                     <Segments
                         label={t('filter')}
-                        value={onlyMissed ? 'missed' : 'all'}
-                        onChange={(value) => filter(value === 'missed')}
+                        value={show}
+                        onChange={filter}
                         items={[
                             { value: 'all', text: t('all') },
                             {
                                 value: 'missed',
                                 text: t('missed', { count: plain(count) }),
                             },
+                            ...(sureWrong.size
+                                ? [
+                                      {
+                                          value: 'sure' as const,
+                                          text: t('sure', {
+                                              count: sureWrong.size,
+                                          }),
+                                      },
+                                  ]
+                                : []),
                         ]}
-                        className="max-md:order-last max-md:mx-2 max-md:w-[calc(100%-1rem)] max-md:*:flex-1"
+                        className="max-md:order-last max-md:mx-2 max-md:w-[calc(100%-1rem)]"
                     />
                 )}
                 <div className="flex flex-wrap justify-end gap-2 max-md:hidden">
@@ -153,6 +184,7 @@ function Reviewing({
                     />
                 </div>
             </header>
+            <GradingNews result={result} />
             <main
                 className="flex min-h-0 flex-1 flex-col"
                 onFocus={({ target }) => {
@@ -161,7 +193,7 @@ function Reviewing({
                 }}
             >
                 <PaperSection
-                    section={onlyMissed ? keep(section, missed) : section}
+                    section={show === 'all' ? section : keep(section, shows)}
                     renew={renew}
                     target={place.target}
                     header={
@@ -180,6 +212,14 @@ function Reviewing({
                             </Tabs>
                         )
                     }
+                    essay={
+                        essay && (
+                            <MarkedEssay
+                                text={essay.text ?? ''}
+                                grading={essay.grading as Graded}
+                            />
+                        )
+                    }
                     after={<Transcript text={own?.transcript} />}
                     afterGroup={({ id }) => (
                         <Transcript
@@ -191,10 +231,12 @@ function Reviewing({
                     )}
                     empty={
                         <div className="grid justify-items-start gap-3 font-semibold">
-                            <p>{t('nothing')}</p>
+                            <p>
+                                {t(show === 'sure' ? 'nothingSure' : 'nothing')}
+                            </p>
                             <Button
                                 variant="outline"
-                                onClick={() => filter(false)}
+                                onClick={() => filter('all')}
                             >
                                 {t('showAll')}
                             </Button>
@@ -202,11 +244,17 @@ function Reviewing({
                     }
                     renderQuestion={(item) => {
                         const answer = answers.get(item.id)!;
+                        const written = section.skill === 'WRITING';
                         return (
                             <QuestionBlock
                                 key={item.id}
                                 item={item}
                                 renew={renew}
+                                title={
+                                    answer === essay
+                                        ? grading('title')
+                                        : undefined
+                                }
                                 action={
                                     <MarkBadge
                                         mark={marks.get(item.id)!}
@@ -221,7 +269,30 @@ function Reviewing({
                                         result={answer}
                                         locale={locale}
                                         onLocale={setLocale}
-                                    />
+                                        feedback={
+                                            answer === essay && (
+                                                <EssayFeedback
+                                                    text={answer.text ?? ''}
+                                                    grading={
+                                                        answer.grading as Graded
+                                                    }
+                                                    part={part}
+                                                />
+                                            )
+                                        }
+                                    >
+                                        {written && answer !== essay && (
+                                            <div className="grid gap-3">
+                                                <EssayGrading
+                                                    key={item.id}
+                                                    result={result}
+                                                    question={answer}
+                                                    offline={offline}
+                                                />
+                                                <GradingUses result={result} />
+                                            </div>
+                                        )}
+                                    </AnswerReview>
                                 )}
                             </QuestionBlock>
                         );
@@ -233,7 +304,7 @@ function Reviewing({
                 section={section}
                 current={current}
                 looks={marks}
-                skips={onlyMissed ? (id) => !missed(id) : undefined}
+                skips={(id) => !shows(id)}
                 onOpen={openQuestion}
             >
                 {progress}
@@ -253,7 +324,7 @@ const keep = (section: Section, wanted: (id: string) => boolean): Section => ({
         .filter(({ questions }) => questions.length > 0),
 });
 
-const badges: Record<Exclude<Mark, 'ungraded'>, string> = {
+const badges: Record<Exclude<Mark, 'ungraded' | 'graded'>, string> = {
     right: 'bg-success-soft text-success',
     partly: 'bg-warning-soft text-warning',
     wrong: 'bg-destructive-soft text-foreground',
@@ -268,7 +339,7 @@ function MarkBadge({
     answer: ResultQuestion;
 }) {
     const t = useTranslations('practice');
-    if (mark === 'ungraded') return null;
+    if (mark === 'ungraded' || mark === 'graded') return null;
     return (
         <span
             className={cn(
@@ -290,17 +361,8 @@ function Transcript({ text }: { text?: string | null }) {
     const t = useTranslations('practice.review');
     if (!text?.trim()) return null;
     return (
-        <Collapsible className="bg-muted rounded-2xl">
-            <CollapsibleTrigger className="group focus-visible:ring-ring/50 flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl px-4 font-extrabold outline-none focus-visible:ring-[3px]">
-                {t('transcript')}
-                <ChevronDown
-                    aria-hidden="true"
-                    className="size-5 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
-                />
-            </CollapsibleTrigger>
-            <CollapsibleContent className="px-4 pb-4">
-                <Markdown>{text}</Markdown>
-            </CollapsibleContent>
-        </Collapsible>
+        <Folded label={t('transcript')}>
+            <Markdown>{text}</Markdown>
+        </Folded>
     );
 }

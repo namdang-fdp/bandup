@@ -1,10 +1,9 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Peek } from '@doan-labs/peek';
 import { AnimatePresence, motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
-import { useForm, useWatch } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -36,7 +35,8 @@ import { profileSchema } from '../schemas/identity';
 import { toUpdate, toValues } from '../utils/profile';
 import { FormError } from '@/components/form-error';
 import { FieldError, IdentityForm, TextField } from './form-fields';
-import { GoalFields } from './goal-fields';
+import { PublicPageCard } from './public-page-card';
+import { SettingsTabs } from './settings-tabs';
 import { Workspace } from '@/components/workspace';
 
 const zones = [
@@ -63,7 +63,7 @@ const offset = (zone: string) =>
 export function ProfileForm() {
     const t = useTranslations('identity');
     const toast = useToast();
-    const { session, profile } = useAccount();
+    const { profile } = useAccount();
     const message = useErrorMessage();
     const save = useUpdateProfile();
     const form = useForm({
@@ -71,182 +71,129 @@ export function ProfileForm() {
         defaultValues: toValues(profile),
     });
     const { isDirty } = form.formState;
-    const exam = useWatch({ control: form.control, name: 'exam' });
 
     return (
-        <Workspace title={t('profile')}>
+        <Workspace
+            title={t('settings')}
+            back={{ href: '/account', text: t('profile') }}
+        >
+            <SettingsTabs />
             <IdentityForm
                 form={form}
                 className="grid gap-6"
                 onSubmit={(values) =>
-                    save.mutate(toUpdate(values), {
-                        onSuccess: (next) => {
-                            form.reset(toValues(next));
-                            toast.success('profileSaved');
+                    // The goal has its own dialog and may be newer than this form.
+                    save.mutate(
+                        toUpdate({
+                            ...toValues(profile),
+                            name: values.name,
+                            zone: values.zone,
+                            explanation: values.explanation,
+                        }),
+                        {
+                            onSuccess: (next) => {
+                                form.reset(toValues(next));
+                                toast.success('profileSaved');
+                            },
                         },
-                    })
+                    )
                 }
             >
-                <Card className="enter bg-brand border-transparent">
-                    <CardContent className="flex flex-wrap items-center gap-5">
-                        <Peek
-                            // Not the display name: the face should survive a rename.
-                            name={session.id}
-                            size={96}
-                            square={false}
-                            title={false}
-                            expression="happy"
-                            animate
-                            gaze="pointer"
-                            className="shrink-0"
+                <Card className="enter max-w-2xl">
+                    <CardHeader>
+                        <CardTitle>
+                            <h2 className="text-2xl">{t('personalDetails')}</h2>
+                        </CardTitle>
+                        <CardDescription>
+                            {t('personalDetailsText')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-6">
+                        <TextField
+                            name="name"
+                            label={t('displayName')}
+                            placeholder={t('nameExample')}
+                            autoComplete="name"
+                            maxLength={128}
                         />
-                        <div className="min-w-0 flex-1 basis-32">
-                            <h2 className="truncate text-3xl">
-                                {profile.displayName}
-                            </h2>
-                            <p className="font-semibold">
-                                {profile.targetExam
-                                    ? t('goalSummary', {
-                                          exam: profile.targetExam,
-                                          level: profile.targetLevel ?? '',
-                                      })
-                                    : t('noGoal')}
-                            </p>
-                        </div>
+                        <FormField
+                            control={form.control}
+                            name="explanation"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>
+                                        {t('explanationLanguage')}
+                                    </FormLabel>
+                                    <Select
+                                        value={field.value}
+                                        onValueChange={field.onChange}
+                                    >
+                                        <FormControl>
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            <SelectItem value="vi">
+                                                Tiếng Việt
+                                            </SelectItem>
+                                            <SelectItem value="en">
+                                                English
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <FormDescription>
+                                        {t('explanationLanguageText')}
+                                    </FormDescription>
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="zone"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>{t('timeZone')}</FormLabel>
+                                    <Select
+                                        value={field.value}
+                                        onValueChange={field.onChange}
+                                    >
+                                        <FormControl>
+                                            <SelectTrigger className="w-full">
+                                                <SelectValue />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {zones.map((zone) => (
+                                                <SelectItem
+                                                    key={zone}
+                                                    value={zone}
+                                                >
+                                                    {t(`zones.${zone}`)} (
+                                                    {offset(zone)})
+                                                </SelectItem>
+                                            ))}
+                                            {!zones.some(
+                                                (zone) =>
+                                                    zone === profile.timezone,
+                                            ) && (
+                                                <SelectItem
+                                                    value={profile.timezone}
+                                                >
+                                                    {profile.timezone}
+                                                </SelectItem>
+                                            )}
+                                        </SelectContent>
+                                    </Select>
+                                    <FormDescription>
+                                        {t('timeZoneText')}
+                                    </FormDescription>
+                                    <FieldError />
+                                </FormItem>
+                            )}
+                        />
                     </CardContent>
                 </Card>
-                <div className="grid items-start gap-6 lg:grid-cols-2">
-                    <Card className="enter [--i:1]">
-                        <CardHeader>
-                            <CardTitle>
-                                <h2 className="text-2xl">{t('studyGoal')}</h2>
-                            </CardTitle>
-                            <CardDescription>
-                                {t('studyGoalText')}
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="grid gap-4">
-                            <GoalFields />
-                            {exam && (
-                                <Button
-                                    type="button"
-                                    variant="link"
-                                    className="h-auto justify-self-start px-0"
-                                    onClick={() => {
-                                        for (const field of [
-                                            'exam',
-                                            'level',
-                                            'date',
-                                        ] as const)
-                                            form.setValue(field, '', {
-                                                shouldDirty: true,
-                                            });
-                                    }}
-                                >
-                                    {t('clearGoal')}
-                                </Button>
-                            )}
-                        </CardContent>
-                    </Card>
-                    <Card className="enter [--i:2]">
-                        <CardHeader>
-                            <CardTitle>
-                                <h2 className="text-2xl">
-                                    {t('personalDetails')}
-                                </h2>
-                            </CardTitle>
-                            <CardDescription>
-                                {t('personalDetailsText')}
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent className="grid gap-6">
-                            <TextField
-                                name="name"
-                                label={t('displayName')}
-                                placeholder={t('nameExample')}
-                                autoComplete="name"
-                                maxLength={128}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="explanation"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>
-                                            {t('explanationLanguage')}
-                                        </FormLabel>
-                                        <Select
-                                            value={field.value}
-                                            onValueChange={field.onChange}
-                                        >
-                                            <FormControl>
-                                                <SelectTrigger className="w-full">
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="vi">
-                                                    Tiếng Việt
-                                                </SelectItem>
-                                                <SelectItem value="en">
-                                                    English
-                                                </SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <FormDescription>
-                                            {t('explanationLanguageText')}
-                                        </FormDescription>
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="zone"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>{t('timeZone')}</FormLabel>
-                                        <Select
-                                            value={field.value}
-                                            onValueChange={field.onChange}
-                                        >
-                                            <FormControl>
-                                                <SelectTrigger className="w-full">
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                {zones.map((zone) => (
-                                                    <SelectItem
-                                                        key={zone}
-                                                        value={zone}
-                                                    >
-                                                        {t(`zones.${zone}`)} (
-                                                        {offset(zone)})
-                                                    </SelectItem>
-                                                ))}
-                                                {!zones.some(
-                                                    (zone) =>
-                                                        zone ===
-                                                        profile.timezone,
-                                                ) && (
-                                                    <SelectItem
-                                                        value={profile.timezone}
-                                                    >
-                                                        {profile.timezone}
-                                                    </SelectItem>
-                                                )}
-                                            </SelectContent>
-                                        </Select>
-                                        <FormDescription>
-                                            {t('timeZoneText')}
-                                        </FormDescription>
-                                        <FieldError />
-                                    </FormItem>
-                                )}
-                            />
-                        </CardContent>
-                    </Card>
-                </div>
                 <AnimatePresence>
                     {isDirty && (
                         <motion.div
@@ -293,6 +240,7 @@ export function ProfileForm() {
                     )}
                 </AnimatePresence>
             </IdentityForm>
+            <PublicPageCard />
         </Workspace>
     );
 }

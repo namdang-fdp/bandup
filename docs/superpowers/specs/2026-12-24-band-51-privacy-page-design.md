@@ -166,13 +166,7 @@ Các câu cần người có chuyên môn pháp luật xem và các việc vận
 
 Chưa đưa lên trang.
 
-**Khi bật AI thật (BAND-24, BAND-75):**
-
-> Khi bạn dùng tính năng có AI, phần chữ được gửi tới Groq, Cloudflare hoặc Microsoft Azure để tạo câu trả lời. Bản ghi âm chỉ gửi tới Microsoft Azure. Chúng tôi giữ kết quả AI trả về 7 ngày.
-
-Thêm Groq và Azure vào bảng "Gửi cho bên nào". Kiểm lại Zero Data Retention của Groq lúc đó.
-
-**Khi người học bắt đầu dùng lượt AI miễn phí (BAND-24):** mã băm tài khoản Google, để mỗi người chỉ nhận lượt miễn phí một lần; nói rõ mã này có được giữ sau khi xoá tài khoản không. API nhận lượt (`POST /api/v1/billing/free-ai`) đã có trên `main` và lên production ở bản phát hành kế tiếp, nhưng chưa màn hình nào gọi.
+**AI và lượt miễn phí:** đã lên trang ngày 25/12/2026 cùng PR của BAND-78. Groq chưa nhận dữ liệu nào nên không có trong bảng.
 
 **Khi mở bán gói (BAND-62):** thanh toán qua payOS.
 

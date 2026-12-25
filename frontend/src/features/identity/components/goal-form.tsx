@@ -59,7 +59,7 @@ export function GoalForm() {
                         save.mutate(toUpdate(values), {
                             onSuccess: () => {
                                 toast.success('goalSaved');
-                                router.push('/account');
+                                router.push('/home');
                             },
                         })
                     }
@@ -68,7 +68,7 @@ export function GoalForm() {
                     <FormError>{save.error && message(save.error)}</FormError>
                     <div className="flex items-center justify-between gap-4 pt-2">
                         <Button variant="ghost" size="lg" asChild>
-                            <Link href="/account">{t('skip')}</Link>
+                            <Link href="/home">{t('skip')}</Link>
                         </Button>
                         <MorphButton
                             type="submit"

@@ -5,6 +5,8 @@ import {
     useQueryClient,
 } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
+import { planKey } from '@/lib/billing/use-my-plan';
 import {
     getAttempt,
     getPaper,
@@ -12,10 +14,12 @@ import {
     getTest,
     listAttempts,
     listTests,
+    serverNow,
     startAttempt,
     type AttemptFilter,
     type TestFilter,
 } from '../api/attempts';
+import { essaysOf, pollAfter, stateOf } from '../utils/gradings';
 
 export const attemptKey = (id: string) => ['practice', 'attempt', id];
 export const attemptsKey = ['practice', 'attempts'];
@@ -54,8 +58,33 @@ export const usePaper = (id: string) =>
         refetchOnReconnect: false,
     });
 
-export const useResult = (id: string) =>
-    useQuery({ queryKey: resultKey(id), queryFn: () => getResult(id) });
+/** Asks again while AI is grading, as long as the page is open and in sight. */
+export function useResult(id: string) {
+    const queries = useQueryClient();
+    const query = useQuery({
+        queryKey: resultKey(id),
+        queryFn: () => getResult(id),
+        refetchInterval: ({ state }) => pollAfter(state.data, serverNow()),
+    });
+    const waiting = query.data
+        ? essaysOf(query.data).filter((essay) => stateOf(essay) === 'waiting')
+              .length
+        : 0;
+    const before = useRef(waiting);
+    useEffect(() => {
+        const ended = waiting < before.current;
+        before.current = waiting;
+        if (!ended) return;
+        const readPlan = () =>
+            void queries.invalidateQueries({ queryKey: planKey });
+        readPlan();
+        void queries.invalidateQueries({ queryKey: attemptsKey });
+        // A failed grading gives its use back a moment after it says so.
+        const later = setTimeout(readPlan, 3_000);
+        return () => clearTimeout(later);
+    }, [waiting, queries]);
+    return query;
+}
 
 /** Starts an attempt and opens it. */
 export function useStart() {

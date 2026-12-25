@@ -1,6 +1,5 @@
 import type { AxiosResponse } from 'axios';
 import { authClient } from '@/lib/api/client';
-import { toApiError } from '@/lib/api/errors';
 
 // Better Auth is not in Spring's openapi.json, so these follow auth/src by hand.
 export type SignInResult = {
@@ -42,17 +41,6 @@ export const resetPassword = (values: { token: string; newPassword: string }) =>
     authClient.post('/reset-password', values).then(unwrap);
 export const verifyTwoFactor = (code: string) =>
     authClient.post('/two-factor/verify', { code }).then(unwrap);
-
-/** Leaves for the provider. Only the auth service decides where that is. */
-export async function continueWith(provider: string, link = false) {
-    const { url } = await authClient
-        .post<{ url?: string }>(link ? '/link-social' : '/sign-in/social', {
-            provider,
-        })
-        .then(unwrap);
-    if (!url || new URL(url).protocol !== 'https:') throw toApiError(400);
-    window.location.assign(url);
-}
 
 export const getSecurityOverview = () =>
     authClient.post<SecurityOverview>('/manage/list', {}).then(unwrap);

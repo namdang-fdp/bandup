@@ -35,6 +35,8 @@ class ArchitectureRulesTest {
                     "analytics",
                     3,
                     "engagement",
+                    3,
+                    "community",
                     3);
     private static final Map<String, Set<String>> SLICES =
             Map.of(
@@ -83,8 +85,7 @@ class ArchitectureRulesTest {
 
         boolean valid(JavaClass type) {
             if (!business()) return true;
-            if (!LEVEL.containsKey(module) && !Set.of("community", "room").contains(module))
-                return false;
+            if (!LEVEL.containsKey(module) && !module.equals("room")) return false;
             return switch (role) {
                 case "api" -> slice.isEmpty() && type.isInterface();
                 case "api.dto", "event" -> slice.isEmpty() && type.isRecord();

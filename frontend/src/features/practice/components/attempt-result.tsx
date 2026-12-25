@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Bu } from '@/components/bu';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -19,25 +20,50 @@ import {
     marksOf,
     plain,
     totalOf,
+    writingScore,
     type Mark,
 } from '../utils/marks';
+import { essaysOf, stateOf } from '../utils/gradings';
 import { countOf, countWords, questionsOf } from '../utils/questions';
+import { EssayGrading, Grade, GradingNews, GradingUses } from './essay-grading';
 import { lookStyles, Numbers } from './question-bar';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
 
 /** What an attempt scored, and the way to each question of it. */
-export function AttemptResult({ id }: { id: string }) {
+export function AttemptResult({
+    id,
+    children,
+}: {
+    id: string;
+    /** Shown below the scores. */
+    children?: ReactNode;
+}) {
     return (
         <Submitted id={id}>
-            {(result, paper) => <Marked result={result} paper={paper} />}
+            {(result, paper, _renew, offline) => (
+                <Marked result={result} paper={paper} offline={offline}>
+                    {children}
+                </Marked>
+            )}
         </Submitted>
     );
 }
 
-function Marked({ result, paper }: { result: Result; paper: Paper }) {
+function Marked({
+    result,
+    paper,
+    offline,
+    children,
+}: {
+    result: Result;
+    paper: Paper;
+    offline: boolean;
+    children?: ReactNode;
+}) {
     const t = useTranslations('practice.result');
     const identity = useTranslations('identity');
+    const grading = useTranslations('practice.grading');
     const text = useAttemptText();
     const { sections } = paper;
     const marks = marksOf(result);
@@ -47,6 +73,10 @@ function Marked({ result, paper }: { result: Result; paper: Paper }) {
     const scores = result.scores.filter(({ sectionId }) => !sectionId);
     const { missed } = totalOf(result);
     const kinds = new Set(marks.values());
+    const writing = skills.includes('WRITING');
+    const byAi = essaysOf(result).some(
+        (essay) => !['off', 'refused'].includes(stateOf(essay)),
+    );
     return (
         <Workspace
             title={paper.title}
@@ -67,24 +97,39 @@ function Marked({ result, paper }: { result: Result; paper: Paper }) {
             >
                 <Bu className="size-24 shrink-0 max-md:hidden" />
                 <div className="divide-brand-text/15 grid min-w-0 flex-1 gap-4 divide-y *:not-last:pb-4">
-                    {skills.map((skill) => (
-                        <SkillScore
-                            key={skill}
-                            skill={skill}
-                            score={scores.find((one) => one.skill === skill)}
-                            blank={countOf(
-                                sections
-                                    .filter((part) => part.skill === skill)
-                                    .flatMap(questionsOf)
-                                    .filter(
-                                        ({ id }) => marks.get(id) === 'blank',
-                                    ),
-                            )}
-                            named={several}
-                        />
-                    ))}
+                    {skills.map((skill) =>
+                        skill === 'WRITING' ? (
+                            <WritingScore
+                                key={skill}
+                                result={result}
+                                score={scores.find(
+                                    (one) => one.skill === skill,
+                                )}
+                            />
+                        ) : (
+                            <SkillScore
+                                key={skill}
+                                skill={skill}
+                                score={scores.find(
+                                    (one) => one.skill === skill,
+                                )}
+                                blank={countOf(
+                                    sections
+                                        .filter((part) => part.skill === skill)
+                                        .flatMap(questionsOf)
+                                        .filter(
+                                            ({ id }) =>
+                                                marks.get(id) === 'blank',
+                                        ),
+                                )}
+                                named={several}
+                            />
+                        ),
+                    )}
                 </div>
             </section>
+
+            {children}
 
             <Card className="gap-0 px-5 py-1 md:px-7">
                 {sections.map((section) => (
@@ -93,6 +138,7 @@ function Marked({ result, paper }: { result: Result; paper: Paper }) {
                         section={section}
                         name={text.part(section.partCode, several)}
                         result={result}
+                        offline={offline}
                         marks={marks}
                         hrefOf={(question) =>
                             `${review}?part=${section.partCode}#q-${question}`
@@ -100,6 +146,12 @@ function Marked({ result, paper }: { result: Result; paper: Paper }) {
                     />
                 ))}
             </Card>
+            {writing && (
+                <>
+                    <GradingUses result={result} />
+                    <GradingNews result={result} />
+                </>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
                 <Legend
@@ -108,22 +160,90 @@ function Marked({ result, paper }: { result: Result; paper: Paper }) {
                         .filter((mark) => kinds.has(mark))}
                 />
                 <div className="flex flex-1 flex-wrap gap-3 *:max-sm:w-full sm:flex-row-reverse">
-                    <Button asChild>
-                        <Link href={missed ? `${review}?show=missed` : review}>
-                            {missed
-                                ? t('reviewMissed', { count: plain(missed) })
-                                : t('review')}
-                        </Link>
-                    </Button>
+                    {/* Every essay has its own way in above. */}
+                    {(several || !writing) && (
+                        <Button asChild>
+                            <Link
+                                href={missed ? `${review}?show=missed` : review}
+                            >
+                                {missed
+                                    ? t('reviewMissed', {
+                                          count: plain(missed),
+                                      })
+                                    : t('review')}
+                            </Link>
+                        </Button>
+                    )}
                     <RetakeButton id={result.attemptId} label={t('again')} />
                 </div>
             </div>
-            {scores.some(({ scaledScore }) => scaledScore !== null) && (
+            {scores.some(
+                ({ scaledScore, skill }) =>
+                    scaledScore !== null && skill !== 'WRITING',
+            ) && (
                 <p className="text-muted-foreground max-w-prose text-sm font-semibold">
                     {t('estimated')}
                 </p>
             )}
+            {byAi && (
+                <p className="text-muted-foreground max-w-prose text-sm font-semibold">
+                    {grading('disclaimer')}
+                </p>
+            )}
         </Workspace>
+    );
+}
+
+/** Writing has a grade and no right answers. */
+function WritingScore({ result, score }: { result: Result; score?: Score }) {
+    const t = useTranslations('practice.grading.hero');
+    const stored = useTranslations('practice.result');
+    const skill = useTranslations('content')('skill.WRITING');
+    const text = useAttemptText();
+    const parts = result.sections.filter((part) => part.skill === 'WRITING');
+    const essays = essaysOf(result);
+    const states = essays.map(stateOf);
+    const done = states.filter((state) => state === 'graded').length;
+    const unsupported = parts.find((part) =>
+        part.groups.some(({ questions }) =>
+            questions.some(
+                (essay) =>
+                    stateOf(essay) === 'refused' &&
+                    essay.gradingRefusal === 'GRADING_NOT_SUPPORTED',
+            ),
+        ),
+    );
+    const name = (part: Result['sections'][number]) =>
+        text.part(part.partCode, false);
+    const [title, line] = score
+        ? [t('done'), t(parts.length > 1 ? 'weights' : 'doneText')]
+        : states.includes('waiting')
+          ? [t('waiting'), t('waitingText')]
+          : done
+            ? [
+                  t('some', { done, total: essays.length }),
+                  unsupported
+                      ? t('partOnly', { part: name(unsupported) })
+                      : t('someText'),
+              ]
+            : states.some((state) => ['ask', 'failed'].includes(state))
+              ? [t('submitted'), t('submittedText')]
+              : [stored('stored', { skill }), stored('storedText')];
+    return (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="min-w-0 flex-1 basis-56">
+                <h2 className="text-2xl md:text-3xl">{title}</h2>
+                <p className="font-semibold">{line}</p>
+            </div>
+            {score && (
+                <div className="font-bold md:text-right">
+                    <Grade value={writingScore(score)} className="text-5xl" />
+                    {t('score', {
+                        name: parts.length > 1 ? skill : name(parts[0]),
+                    })}
+                </div>
+            )}
+        </div>
     );
 }
 
@@ -141,13 +261,7 @@ function SkillScore({
 }) {
     const t = useTranslations('practice.result');
     const name = useTranslations('content')(`skill.${skill}`);
-    if (!score)
-        return (
-            <div>
-                <h2 className="text-2xl">{t('stored', { skill: name })}</h2>
-                <p className="font-semibold">{t('storedText')}</p>
-            </div>
-        );
+    if (!score) return null;
     const { rawScore, maxScore } = score;
     const wrong = maxScore - rawScore - blank;
     const counts = { right: plain(rawScore), total: plain(maxScore) };
@@ -185,53 +299,79 @@ function PartRow({
     section,
     name,
     result,
+    offline,
     marks,
     hrefOf,
 }: {
     section: PaperSection;
     name: string;
     result: Result;
+    offline: boolean;
     marks: Map<string, Mark>;
     hrefOf: (question: string) => string;
 }) {
     const t = useTranslations('practice');
     const score = result.scores.find((one) => one.sectionId === section.id);
     const items = questionsOf(section);
-    const written = result.sections
-        .find(({ sectionId }) => sectionId === section.id)
-        ?.groups.flatMap(({ questions }) => questions)[0]?.text;
+    if (section.skill === 'WRITING')
+        return <EssayRow {...{ section, name, result, offline, hrefOf }} />;
     return (
-        <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 py-4 not-first:border-t md:grid-cols-[9rem_minmax(0,1fr)_auto]">
+        <section className={cn(row, 'md:grid-cols-[9rem_minmax(0,1fr)_auto]')}>
             <h3 className="font-sans text-base font-extrabold">{name}</h3>
             <div className="max-md:order-last max-md:col-span-2">
-                {section.skill === 'WRITING' ? (
-                    <p className="text-muted-foreground font-semibold">
-                        {t('attempt.words', {
-                            count: countWords(written ?? ''),
-                        })}
-                    </p>
-                ) : (
-                    <Numbers items={items} looks={marks} hrefOf={hrefOf} />
-                )}
+                <Numbers items={items} looks={marks} hrefOf={hrefOf} />
             </div>
-            {section.skill === 'WRITING' ? (
-                <Button variant="secondary" size="sm" asChild>
-                    <Link href={hrefOf(items[0].id)}>{t('result.read')}</Link>
-                </Button>
-            ) : (
-                score && (
-                    <p className="font-extrabold tabular-nums">
-                        {t('marks', {
-                            marks: `${plain(score.rawScore)}/${plain(score.maxScore)}`,
-                        })}
-                    </p>
-                )
+            {score && (
+                <p className="font-extrabold tabular-nums">
+                    {t('marks', {
+                        marks: `${plain(score.rawScore)}/${plain(score.maxScore)}`,
+                    })}
+                </p>
             )}
         </section>
     );
 }
 
-function Legend({ marks }: { marks: Exclude<Mark, 'ungraded'>[] }) {
+const row =
+    'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 py-4 not-first:border-t';
+
+function EssayRow({
+    section,
+    name,
+    result,
+    offline,
+    hrefOf,
+}: {
+    section: PaperSection;
+    name: string;
+    result: Result;
+    offline: boolean;
+    hrefOf: (question: string) => string;
+}) {
+    const t = useTranslations('practice');
+    const type = useTranslations('content.type');
+    const [{ id, group }] = questionsOf(section);
+    const essay = essaysOf(result).find(({ questionId }) => questionId === id)!;
+    const graded = stateOf(essay) === 'graded';
+    const words = t('attempt.words', { count: countWords(essay.text ?? '') });
+    return (
+        <section className={cn(row, 'md:grid-cols-[9rem_minmax(0,1fr)_auto]')}>
+            <h3 className="font-sans text-base font-extrabold">{name}</h3>
+            <p className="text-muted-foreground text-right font-semibold md:text-left">
+                {`${type(group.questionType)} · ${words}`}
+            </p>
+            <EssayGrading result={result} question={essay} offline={offline}>
+                <Button variant={graded ? 'default' : 'secondary'} asChild>
+                    <Link href={hrefOf(id)}>
+                        {t(graded ? 'grading.feedback' : 'result.read')}
+                    </Link>
+                </Button>
+            </EssayGrading>
+        </section>
+    );
+}
+
+function Legend({ marks }: { marks: Exclude<Mark, 'ungraded' | 'graded'>[] }) {
     const t = useTranslations('practice.result.legend');
     if (!marks.length) return null;
     return (

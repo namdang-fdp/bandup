@@ -43,7 +43,7 @@ export function Practice() {
 /** Nothing while it loads or fails: the tests below matter more. */
 function Unfinished() {
     const t = useTranslations('practice');
-    const { data } = useAttempts({ status: 'IN_PROGRESS', size: 1 });
+    const { data } = useAttempts({ status: ['IN_PROGRESS'], size: 1 });
     const attempt = data?.data[0];
     if (!attempt) return null;
     const more = data.meta.total - 1;

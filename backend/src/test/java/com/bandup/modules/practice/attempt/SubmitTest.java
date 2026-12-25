@@ -1,12 +1,16 @@
 package com.bandup.modules.practice.attempt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.common.exception.ApiException;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.practice.PracticeApiTestBase;
+import com.bandup.modules.practice.api.PracticeApi;
+import com.bandup.modules.practice.api.dto.AttemptReport;
 import com.bandup.modules.practice.event.AttemptSubmittedEvent;
 
 import org.junit.jupiter.api.Test;
@@ -26,9 +30,11 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.stream.Stream;
 
 class SubmitTest extends PracticeApiTestBase {
     @Autowired ConfigurableApplicationContext context;
+    @Autowired PracticeApi practice;
 
     /** Right answers worth {@code points} in the parts that start with {@code prefix}. */
     private List<ObjectNode> right(String test, String prefix, int points) {
@@ -139,6 +145,41 @@ class SubmitTest extends PracticeApiTestBase {
         var result = submit("learner", attempt).data();
         assertThat(skills(result)).containsExactly("LISTENING 32/40 7.5", "READING 32/40 7.0");
         assertThat(result.at("/sections/0/transcript").asString()).isEqualTo("Hello, and welcome.");
+    }
+
+    @Test
+    void reportsAnAttemptToOtherModules() {
+        String test = published(vstep(TestKind.SKILL, Skill.READING));
+        String attempt = id(started("learner", test, "READING"));
+        save("learner", attempt, right(test, "READING", 21));
+        var open = practice.attempt(UUID.fromString(attempt));
+        assertThat(open.submittedAt()).isNull();
+        assertThat(open.scores()).isEmpty();
+        assertThat(marked(open).filter(AttemptReport.Question::answered)).hasSize(21);
+        assertThat(marked(open)).allMatch(question -> question.correct() == null);
+
+        submit("learner", attempt);
+        var report = practice.attempt(UUID.fromString(attempt));
+        assertThat(report.userId()).hasToString(userId("learner"));
+        assertThat(report.testId()).hasToString(test);
+        assertThat(report.submittedAt()).isAfterOrEqualTo(report.startedAt());
+        assertThat(report.sections().stream().map(AttemptReport.Section::id))
+                .map(UUID::toString)
+                .containsExactlyElementsOf(parts(test, "READING"));
+        assertThat(marked(report).filter(AttemptReport.Question::correct)).hasSize(21);
+        assertThat(report.scores())
+                .singleElement()
+                .satisfies(score -> {
+                    assertThat(score.skill()).isEqualTo("READING");
+                    assertThat(score.rawScore()).isEqualByComparingTo("21");
+                    assertThat(score.scaledScore()).isNotNull();
+                });
+        assertThatThrownBy(() -> practice.attempt(UUID.randomUUID()))
+                .isInstanceOf(ApiException.class);
+    }
+
+    private static Stream<AttemptReport.Question> marked(AttemptReport report) {
+        return report.sections().stream().flatMap(section -> section.questions().stream());
     }
 
     @Test

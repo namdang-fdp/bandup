@@ -39,9 +39,15 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 **After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
 
-**Let learners use it.** The backend does not call it until `bandup-backend` has `AI_SERVICE_URL: http://bandup-ai:8000` and `AI_SERVICE_KEY`. Do that only together with the AI text on `/privacy`, and check that Zero Data Retention is still on at Groq.
+**Let learners use it.** The backend does not call it until `bandup-backend` has `AI_SERVICE_URL: http://bandup-ai:8000` and `AI_SERVICE_KEY`. The two turn on everything at once: grading, feedback on ideas, shadowing, sentence practice and transcript drafts. Merging that change takes effect in about a minute, so first:
 
-From then on every published listening test and lesson is also prepared for sentence practice, once, with as many seconds of Azure Speech as the recording is long. The free tier has 5 hours a month and takes one call at a time, so scoring a spoken sentence answers "busy" meanwhile. Add up the length of the published recordings first.
+1. The AI text on `/privacy` is live.
+2. Add up the length of the published recordings. Each one is prepared once, with as many seconds of Azure Speech as it is long. The free tier has 5 hours a month and takes one call at a time, so scoring a spoken sentence answers "busy" meanwhile.
+3. The feedback on ideas was measured with the real model. It was on 25 December 2026: five of five answers were usable, in 4 to 10 seconds and for about 0.006 USD each. Run `ai-service/tests/live_ideas.py` again after a change of its prompt or model.
+
+No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` and check that Zero Data Retention is on there.
+
+**Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
 
 ## Set up the release bot
 

@@ -11,6 +11,7 @@ import { ApiError } from '@/lib/api/errors';
 import { useAccount } from '@/lib/auth/use-account';
 import { saveAnswers, type Attempt } from '../api/attempts';
 import {
+    cleanText,
     parseAnswer,
     pendingAnswers,
     type Answer,
@@ -276,11 +277,7 @@ export function useAnswers(opened: Attempt) {
         const raw = store.read().get(questionId);
         const now = raw ? parseAnswer(raw)! : answers.get(questionId);
         const next = { ...blank, ...now, ...patch };
-        store.write(questionId, {
-            ...next,
-            // The server refuses these two, and a cut emoji leaves half a character.
-            text: next.text.replaceAll('\0', '').toWellFormed(),
-        });
+        store.write(questionId, { ...next, text: cleanText(next.text) });
         schedule(1000);
     }
 

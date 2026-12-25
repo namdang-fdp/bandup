@@ -1,7 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import axios from 'axios';
 import { useEffect, useRef, useState } from 'react';
-import { ApiError } from '@/lib/api/errors';
+import { sendToStorage } from '@/lib/api/storage';
 import type { Upload } from '../api/tests';
 
 const megabyte = 2 ** 20;
@@ -50,29 +49,12 @@ export function useUpload<Kind extends FileKind>(
             kind: Kind;
         }) => {
             const { signal } = abort.current!;
-            const { key, url, fields } = await ask(kind, type);
-            const body = new FormData();
-            for (const [name, value] of Object.entries(fields))
-                body.append(name, value);
-            // Storage ignores every field after the file.
-            body.append('file', file);
-            // Not apiClient: storage is another site and must not get our headers.
-            await axios
-                .post(url, body, {
-                    signal,
-                    onUploadProgress: ({ loaded, total }) =>
-                        setProgress(total ? (loaded / total) * 100 : 0),
-                })
-                .catch((error) => {
-                    if (signal.aborted) throw error;
-                    throw axios.isAxiosError(error) && error.response
-                        ? new ApiError(
-                              error.response.status,
-                              'STORAGE_UNAVAILABLE',
-                          )
-                        : new ApiError(null, 'NETWORK_ERROR');
-                });
-            return key;
+            const form = await ask(kind, type);
+            await sendToStorage(form, file, {
+                signal,
+                onProgress: setProgress,
+            });
+            return form.key;
         },
     });
 

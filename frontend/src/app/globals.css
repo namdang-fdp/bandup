@@ -142,11 +142,63 @@
     --sidebar-ring: oklch(0.75 0.11 357);
 }
 
+@theme {
+    --animate-flame: flame 2.6s ease-in-out infinite;
+    --animate-ring: ring-fill 1100ms var(--ease-smooth-out) backwards;
+    --animate-rise: rise 700ms var(--ease-smooth-out) backwards;
+    @keyframes flame {
+        0%,
+        100% {
+            transform: none;
+        }
+        30% {
+            transform: scale(1.03, 1.07) rotate(-2deg);
+        }
+        65% {
+            transform: scale(1.05, 0.96) rotate(2deg);
+        }
+    }
+    @keyframes ring-fill {
+        from {
+            stroke-dasharray: 0 100;
+        }
+    }
+    @keyframes rise {
+        from {
+            transform: translateY(100%);
+        }
+    }
+}
+
 @utility enter {
     animation: enter-up 500ms var(--ease-smooth-out) both;
     animation-delay: calc(var(--i, 0) * 50ms);
     @media (prefers-reduced-motion: reduce) {
         animation: none;
+    }
+}
+
+/* Clips only while it moves: the current item reaches out of the menu. */
+@utility menu-fold {
+    @media (prefers-reduced-motion: no-preference) {
+        &[data-state='open'] {
+            animation: menu-fold 220ms var(--ease-smooth-out);
+        }
+        &[data-state='closed'] {
+            animation: menu-fold 180ms var(--ease-smooth-out) reverse;
+        }
+    }
+}
+
+@keyframes menu-fold {
+    from {
+        height: 0;
+        opacity: 0;
+        overflow: clip;
+    }
+    to {
+        height: var(--radix-collapsible-content-height);
+        overflow: clip;
     }
 }
 

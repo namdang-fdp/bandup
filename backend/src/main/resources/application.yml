@@ -66,6 +66,11 @@ bandup:
     free-ai: # Per day for all free users together, so extra accounts cannot raise the bill.
       writing-per-day: 20
       speaking-per-day: 3
+  reminders:
+    interval: PT5M
+    per-day: 50 # For all learners together: Resend's free plan sends 100 mails a day, sign-up mails included.
+  league:
+    interval: PT5M
   admin:
     initial-email: ${INITIAL_ADMIN_EMAIL:} # Receives ADMIN once, at its first verified request.
     mfa-required: ${ADMIN_MFA_REQUIRED:true} # false only works on a local http origin.

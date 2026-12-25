@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import type { AttemptSummary } from '../api/attempts';
-import { formatScore, rawScore } from '../utils/marks';
+import { formatScore, rawScore, writingScore } from '../utils/marks';
 
 /** The marks of an attempt in a list, one line for each skill. */
 export function AttemptScores({
@@ -16,12 +16,13 @@ export function AttemptScores({
     if (!scores.length) return t('notGraded');
     return scores.map((score) => {
         const marks = t('marks', { marks: rawScore(score) });
-        const scaled = formatScore(score);
+        const written = score.skill === 'WRITING';
+        const scaled = written ? writingScore(score) : formatScore(score);
         return (
             <span key={score.skill} className="block">
                 {scores.length > 1 && `${content(`skill.${score.skill}`)} `}
                 {scaled ? `${scaled} ${t('estimate')}` : marks}
-                {scaled && detailed && (
+                {scaled && detailed && !written && (
                     <>
                         {' '}
                         <span className="text-muted-foreground font-semibold whitespace-nowrap">

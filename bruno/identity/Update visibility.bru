@@ -1,0 +1,25 @@
+meta {
+  name: Update visibility
+  type: http
+  seq: 264
+}
+
+put {
+  url: http://localhost:3000/api/v1/profile/visibility
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"visible":true}
+}
+
+docs {
+  Needs a session and a handle. Applies at once.
+}

@@ -119,6 +119,31 @@ it('shows a score, how far it got, and where it leads', async () => {
     expect(links('Giữa chừng')).toEqual([]);
 });
 
+it('shows a grade of writing as a grade, not as right answers', async () => {
+    const essay = score({ skill: 'WRITING', rawScore: 6, maxScore: 10 });
+    show(
+        summary({
+            id: 'letter',
+            testTitle: 'Thư',
+            status: 'GRADED',
+            partCodes: ['WRITING_TASK_1'],
+            scores: [essay],
+        }),
+        summary({
+            id: 'both',
+            testTitle: 'Đọc với Viết',
+            status: 'GRADED',
+            partCodes: ['READING_PASSAGE_1', 'WRITING_TASK_1'],
+            scores: [score(), essay],
+        }),
+    );
+    await open();
+    expect(row('Thư').textContent).toContain('6.0/10 ước tính');
+    expect(row('Thư').textContent).not.toContain('câu');
+    expect(row('Đọc với Viết').textContent).toContain('Đọc 7/10 câu');
+    expect(row('Đọc với Viết').textContent).toContain('Viết 6.0/10 ước tính');
+});
+
 it('gives an open attempt up from the list', async () => {
     show(summary({ id: 'open' }));
     vi.mocked(api.abandonAttempt).mockResolvedValue({} as never);
@@ -147,11 +172,11 @@ it('filters by state and skill, twenty at a time', async () => {
                 (b) => b.textContent === name,
             )!,
         );
-        expect(list.mock.lastCall![0]).toMatchObject({ status });
+        expect(list.mock.lastCall![0]).toMatchObject({ status: [status] });
     }
     await click('Đọc');
     expect(list.mock.lastCall![0]).toMatchObject({
-        status: 'SUBMITTED',
+        status: ['SUBMITTED'],
         skill: 'READING',
     });
     await click(messages.content.list.next);

@@ -5,6 +5,7 @@ import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
+import com.bandup.modules.practice.scoring.enumType.GradingRefusal;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -55,5 +56,10 @@ public record AttemptResultResponse(
             @Schema(
                             types = {"object", "null"},
                             description = "Null unless AI was asked to grade this essay")
-                    GradingResponse grading) {}
+                    GradingResponse grading,
+            @Schema(
+                            types = {"string", "null"},
+                            description =
+                                    "Why AI cannot grade this essay. Null when it can, and for other skills")
+                    GradingRefusal gradingRefusal) {}
 }

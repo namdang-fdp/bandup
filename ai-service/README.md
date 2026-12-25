@@ -5,8 +5,9 @@ another model when one fails, and records what each call cost in the `ai_cost` s
 
 It runs on free **fake providers** by default, or on **real** ones: GPT-5.4 mini on Microsoft
 Foundry, gpt-oss-120b on Groq and Cloudflare Workers AI, and Azure Speech for transcription with
-pronunciation scores and for speech. Writing grading uses them, see `writing.py`, and so does
-sentence practice, see below. The speaking WebSocket arrives with BAND-76.
+pronunciation scores and for speech. Writing grading (`writing.py`), feedback on short answers
+(`ideas.py`) and sentence practice, see below, use them. The speaking WebSocket arrives with
+BAND-76.
 
 Design, in Vietnamese: [service and ledger](../docs/superpowers/specs/2026-12-22-band-16-ai-service-design.md),
 [Azure](../docs/superpowers/specs/2026-12-23-band-39-foundry-speech-design.md) and
@@ -119,6 +120,7 @@ Tests start PostgreSQL 18 in Docker.
 ```sh
 uv run python tests/live_screening.py  # finds messages to the examiner, about 0.03 USD
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
+uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
 ```
 
 Run both after a change to a prompt of the grading or the screening. Fake providers cannot tell

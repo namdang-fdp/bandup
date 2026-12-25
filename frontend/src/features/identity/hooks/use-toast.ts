@@ -16,6 +16,9 @@ export function useToast() {
                 t(`${name}.title`, values),
                 t(`${name}.text`, values),
             ),
+        /** Something the learner can put right. */
+        refuse: (name: ToastName) =>
+            gooeyToast.error(t(`${name}.title`), t(`${name}.text`)),
         error: (error: unknown) =>
             gooeyToast.error(status('errorTitle'), message(error)),
     };

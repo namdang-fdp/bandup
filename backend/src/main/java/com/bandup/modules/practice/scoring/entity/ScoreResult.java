@@ -48,7 +48,10 @@ public class ScoreResult {
     private BigDecimal rawScore;
     private BigDecimal maxScore;
 
-    /** Only for a complete skill; practising single parts has no place on the exam's scale. */
+    /**
+     * Only for a complete skill or a placement test; practising single parts has no place on the
+     * exam's scale.
+     */
     private BigDecimal scaledScore;
 
     @Enumerated(EnumType.STRING)

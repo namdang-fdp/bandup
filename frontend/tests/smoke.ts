@@ -46,7 +46,7 @@ const threeChunks = process.env.SMOKE_URL
 const checks: Check[] = [
     ...routes.map((path) => ({
         path,
-        status: /^\/(account|admin|my|practice|dictation|listening|attempts|decks)\b/.test(
+        status: /^\/(home|account|ideas|placement|friends|achievements|league|admin|my|practice|attempts|decks|dictation|listening|progress|review|u)\b/.test(
             path,
         )
             ? 307
@@ -112,6 +112,14 @@ const checks: Check[] = [
         status: 200,
         contains: ['href="/privacy"'],
     })),
+    {
+        path: '/reminders/off',
+        status: 200,
+        contains: [
+            `<title>${vi.engagement.off.title}`,
+            'content="noindex, nofollow"',
+        ],
+    },
     {
         path: '/alley',
         status: 200,

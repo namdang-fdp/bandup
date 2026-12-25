@@ -92,6 +92,13 @@ class ArchitectureFixturesTest {
                 field(
                         impl + "RoomServiceImpl",
                         source("modules.room.api.RoomApi", "interface # {}")));
+        String friends = "modules.community.service.impl.";
+        pair(
+                1,
+                field(friends + "ReadServiceImpl", api),
+                field(
+                        friends + "PeerServiceImpl",
+                        source("modules.engagement.api.StreakApi", "interface # {}")));
         String importing = "modules.content.importing.service.impl.";
         String rules = source("modules.content.catalog.policy.ExamPolicy", "class # {}");
         for (String shared :

@@ -81,7 +81,10 @@ it('offers to go on with the newest open attempt', async () => {
         meta: { total: 3 },
     });
     await open();
-    expect(attempts).toHaveBeenCalledWith({ status: 'IN_PROGRESS', size: 1 });
+    expect(attempts).toHaveBeenCalledWith({
+        status: ['IN_PROGRESS'],
+        size: 1,
+    });
     expect(text()).toContain('Phiên chợ');
     expect(button(t.resume)!.getAttribute('href')).toBe('/attempts/a-9');
     expect(links()).toContain('/attempts?status=IN_PROGRESS');

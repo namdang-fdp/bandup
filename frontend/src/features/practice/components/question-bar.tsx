@@ -23,6 +23,7 @@ export const lookStyles: Record<Look, string> = {
     answered: 'border-transparent bg-brand-soft text-brand-text',
     blank: 'bg-card',
     ungraded: 'border-transparent bg-muted text-muted-foreground',
+    graded: 'border-transparent bg-skill-writing-soft text-skill-writing',
     right: 'border-transparent bg-success-soft text-success',
     wrong: 'border-destructive bg-destructive-soft line-through decoration-destructive decoration-2',
     partly: 'border-dashed border-warning bg-warning-soft text-warning',

@@ -1,0 +1,15 @@
+meta {
+  name: Read placement
+  type: http
+  seq: 320
+}
+
+get {
+  url: http://localhost:3000/api/v1/placement
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. A skill without an open paper is left out.
+}

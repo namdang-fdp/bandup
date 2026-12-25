@@ -4,8 +4,7 @@ import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 import { Button } from '@/components/ui/button';
 
-const target = (signedIn: boolean) =>
-    signedIn ? '/account' : '/auth/register';
+const target = (signedIn: boolean) => (signedIn ? '/home' : '/auth/register');
 
 /** An account, or for someone who has one, the way back in. */
 export function AccountLink({

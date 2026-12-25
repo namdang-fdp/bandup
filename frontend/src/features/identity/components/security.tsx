@@ -40,6 +40,7 @@ import {
     RevokeDialog,
     UnlinkDialog,
 } from './security-dialogs';
+import { SettingsTabs } from './settings-tabs';
 import { Workspace } from '@/components/workspace';
 
 const few = 4;
@@ -73,7 +74,11 @@ export function Security({ providers }: { providers: string[] }) {
 
     if (!data)
         return (
-            <Workspace title={t('security')}>
+            <Workspace
+                title={t('settings')}
+                back={{ href: '/account', text: t('profile') }}
+            >
+                <SettingsTabs />
                 {error ? (
                     <FormError>{message(error)}</FormError>
                 ) : (
@@ -95,7 +100,11 @@ export function Security({ providers }: { providers: string[] }) {
             b.createdAt.localeCompare(a.createdAt),
     );
     return (
-        <Workspace title={t('security')}>
+        <Workspace
+            title={t('settings')}
+            back={{ href: '/account', text: t('profile') }}
+        >
+            <SettingsTabs />
             <Card className="enter">
                 <CardHeader>
                     <CardTitle>

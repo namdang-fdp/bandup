@@ -21,7 +21,7 @@ and auth reject writes from any other origin. Set
 `COMPOSE_FILE=compose.yml:compose.dev.yml` in `.env` to drop the `-f` flags.
 
 Open `/auth/login` or `/auth/register` on the proxy. Use Mailpit for local verification
-and password reset. Account settings live under `/account` and `/account/security`.
+and password reset. Signing in leads to `/home`. Account settings live under `/account` and `/account/security`.
 The server checks `user:manage` before rendering `/admin/users` using
 `SPRING_INTERNAL_URL` (default `http://backend:8080`). Set it only to a trusted
 internal Spring origin. The sign-in, sign-up and security pages ask
@@ -43,6 +43,7 @@ Create a folder when it gets its first file.
 | `src/lib/exam/`          | How each exam is built: parts, question types, choices                                     |
 | `src/lib/api/`           | The Axios clients for Spring and auth, `ApiError` and the generated types                  |
 | `src/i18n/`, `messages/` | Locale cookie and the Vietnamese and English text                                          |
+| `src/lib/billing/`       | What the plan of the learner still allows, for every feature that uses AI                  |
 | `src/lib/auth/`          | Server helper that tells whether the browser holds a session cookie                        |
 | `src/lib/stores/`        | Zustand stores shared across features                                                      |
 | `src/lib/`               | Other infrastructure: hooks, sanitizing, helpers                                           |
@@ -211,9 +212,19 @@ the review have no sidebar, so they live outside `(menu)`.
   transcripts reach the browser only after submitting.
 - Links to recordings and pictures expire after an hour. `components/exam/use-renewed-media.ts` asks for
   the paper again and the player goes on from the same second.
-- A scaled score is always shown as an estimate, and only when a whole skill was taken. Writing is
-  kept but not graded.
+- A scaled score is always shown as an estimate, and only when a whole skill was taken.
+- AI grades a letter or an essay when the learner asks for it, from the result or the review
+  ([design](../docs/superpowers/specs/2026-12-24-band-80-writing-grading-screens-design.md)). What
+  can be done with an essay comes from Spring alone: `utils/gradings.ts` reads it from the result.
+  While one is being graded, `useResult` asks for the result again, less often the longer it takes.
+  With AI off (`GRADING_UNAVAILABLE`) nothing about grading is shown.
+- A writing score is a grade, not a number of questions. Never add it to the right answers.
+- What AI says and what the learner wrote are shown as plain text, never as Markdown.
 - Tests to try it with are in [docs/samples/band-52](../docs/samples/band-52/README.md).
+- `/placement` tells learners where they start: a short test per skill (`placement.tsx` here) or scores of an
+  earlier exam (`features/analytics/components/old-scores.tsx`). The short test is an attempt with mode
+  `PLACEMENT`: no clock, once per paper, and submitting leads back to `/placement`. Whoever has
+  `content:publish` picks the papers at the bottom of that page.
 
 ## Listening
 
@@ -267,6 +278,39 @@ sidebar, so those four live outside `(menu)`.
 - Choices need three other cards that differ in both word and meaning (`utils/choices.ts`). A card
   without them is left out, and a deck without any such card has `choice` and `test` closed.
 - `utils/text.ts` cleans text the way Spring does (`VocabItemRequest`). Change both together.
+
+## Turning ideas into sentences
+
+`/ideas` is part of `features/vocabulary/`: questions to answer in English, with Vietnamese where a word
+is missing ([design](../docs/superpowers/specs/2026-12-25-band-82-missing-words-design.md)).
+
+- `/ideas/questions/[id]` is where an answer is written, `/ideas/[id]` is one submitted answer. Nothing
+  before submitting may hint at words, so earlier missing words are not shown on the writing page.
+- What is written stays in `localStorage`, under the user and the question, until Spring has it
+  (`draftOf` in `utils/ideas.ts`).
+- What the AI returns is shown as plain text. Never pass it to `Markdown` or `SafeHtml`.
+
+## Home
+
+`/home` puts cards of several features together, like `/account`: features do not import each other,
+the page does. Each card reads its own data and leaves its place empty when it has nothing to say,
+so one that fails does not take the others with it.
+
+## Study habit
+
+`features/engagement/` has `/account/habit`: today and the streak, the goal of each day and the mail
+reminder ([design](../docs/superpowers/specs/2026-12-25-band-27-habit-design.md)).
+
+- `components/today-card.tsx` reads its own data, so any page can show it.
+- Spring works out the streak, the day and the week. The browser never counts days itself.
+- `/reminders/off#<token>` is the link in the mail and works without a session. The page sends the
+  token by itself; loading the link alone, as mail scanners do, changes nothing.
+- `/achievements` has XP, personal bests and badges
+  ([design](../docs/superpowers/specs/2026-12-25-band-93-xp-badges-design.md)). What studying is worth
+  and the list of badges come from Spring; a new kind of badge also needs an icon and two texts.
+- `/league` has the weekly league and the friends board
+  ([design](../docs/superpowers/specs/2026-12-25-band-96-weekly-league-design.md)). Spring decides who
+  is shown, the ranks and who moves. Never rank or filter in the browser.
 
 ## Calling the API
 

@@ -1,0 +1,15 @@
+meta {
+  name: Count words due today
+  type: http
+  seq: 240
+}
+
+get {
+  url: http://localhost:3000/api/v1/reviews/today
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. EN_VI, then VI_EN. dueCount includes newCount; waitingCount is over the limit of a day. The day is in the learner's time zone.
+}

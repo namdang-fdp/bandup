@@ -87,6 +87,16 @@ class DeckTest extends DeckApiTestBase {
         assertThat(items.at("/1/meaningVi").asString()).isEqualTo("đi lại");
     }
 
+    @Test
+    void sendsAnEmptyListForAWordStoredWithoutCollocations() {
+        var deck = created("learner", deck("Imported", "commute", "đi lại"));
+        jdbc.update("UPDATE vocabulary.vocab_item SET collocations = NULL");
+
+        var item = opened("learner", id(deck)).at("/items/0");
+
+        assertThat(item.path("collocations").toString()).isEqualTo("[]");
+    }
+
     /** What the learner typed, without what the server adds. */
     private static JsonNode fields(JsonNode item) {
         return ((ObjectNode) item.deepCopy())

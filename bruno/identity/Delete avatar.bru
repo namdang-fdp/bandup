@@ -1,0 +1,20 @@
+meta {
+  name: Delete avatar
+  type: http
+  seq: 74
+}
+
+delete {
+  url: http://localhost:3000/api/v1/profile/avatar
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Also succeeds without a picture.
+}

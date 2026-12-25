@@ -7,6 +7,7 @@ import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
+import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.entity.WritingGrade;
 
@@ -17,6 +18,8 @@ import java.util.UUID;
 /** Learners see their own attempts only; any other id is NOT_FOUND. */
 public interface AttemptService {
     AttemptResponse start(UUID actorId, StartAttemptRequest request);
+
+    AttemptResponse start(UUID actorId, StartAttemptRequest request, AttemptMode mode);
 
     AttemptResponse get(UUID actorId, UUID attemptId);
 

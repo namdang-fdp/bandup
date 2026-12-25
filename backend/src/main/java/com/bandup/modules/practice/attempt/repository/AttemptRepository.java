@@ -1,17 +1,21 @@
 package com.bandup.modules.practice.attempt.repository;
 
 import com.bandup.modules.practice.attempt.entity.Attempt;
+import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
 import com.bandup.modules.practice.enumType.Skill;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,12 +23,12 @@ import java.util.UUID;
 public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     Optional<Attempt> findByIdAndUserId(UUID id, UUID userId);
 
-    /** Newest first. Null filters match everything. */
+    /** Newest first. A null testId or skill matches everything. */
     @Query(
             """
             SELECT a FROM Attempt a
             WHERE a.userId = :userId
-              AND (:status IS NULL OR a.status = :status)
+              AND a.status IN :statuses
               AND (:testId IS NULL OR a.testId = :testId)
               AND (:skill IS NULL
                    OR EXISTS (SELECT 1 FROM AttemptSection s
@@ -32,7 +36,16 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
             ORDER BY a.id DESC
             """)
     Page<Attempt> findMine(
-            UUID userId, AttemptStatus status, UUID testId, Skill skill, Pageable page);
+            UUID userId,
+            Collection<AttemptStatus> statuses,
+            UUID testId,
+            Skill skill,
+            Pageable page);
+
+    /** Newest first. */
+    List<Attempt> findByUserIdAndModeOrderByIdDesc(UUID userId, AttemptMode mode);
+
+    boolean existsByUserIdAndTestIdAndSubmittedAtNotNull(UUID userId, UUID testId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);
@@ -40,4 +53,13 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     /** For jobs, which act for nobody. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedById(UUID id);
+
+    @Query(
+            """
+            SELECT a.id FROM Attempt a
+            WHERE a.submittedAt IS NOT NULL
+              AND a.id > :after
+            ORDER BY a.id
+            """)
+    List<UUID> findSubmittedIds(UUID after, Limit limit);
 }

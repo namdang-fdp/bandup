@@ -12,23 +12,23 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Tầng | Module | Trách nhiệm |
 |---|---|---|
 | Quan sát | `analytics` | sự kiện làm bài, suy luận độ tự tin, tiến độ, sẵn sàng, thống kê câu hỏi |
-| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, nhắc học (email/push) |
+| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push) |
 | Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
 | Học | `vocabulary` | kho từ cá nhân, ôn lặp lại ngắt quãng, "biến ý thành câu" |
 | Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
 | Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |
 | (chưa phát triển) | `room` | phòng học, phiên học, task |
-| (chưa phát triển) | `community` | blog, bình luận, bạn bè |
+| Quan sát | `community` | bạn bè; blog và bình luận chưa phát triển |
 
-`room` và `community` là module chính thức: refactor theo đúng cấu trúc chung như các module khác, rồi để đó, tạm thời không phát triển tính năng mới.
-BAND-11 · Owner duyệt giữ hai module này độc lập. Chặn phụ thuộc tới và từ module nghiệp vụ khác, kể cả sự kiện, đến khi cập nhật thiết kế và test khi port.
+`room` là module chính thức nhưng tạm thời không phát triển tính năng mới. BAND-11 chặn phụ thuộc tới và từ module nghiệp vụ khác, kể cả sự kiện, đến khi cập nhật thiết kế và test khi port. `community` đã được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md).
 
 Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter kỹ thuật).
 
 ## 3. Quy tắc giao tiếp
 
 1. **Tầng trên gọi tầng dưới**: gọi đồng bộ, **chỉ qua API công khai** của module (`api/`: interface + DTO record). Không đụng entity/repository của module khác.
+   Khi tầng dưới cần **hỏi** tầng trên trước khi trả lời, nó khai báo interface trong `api/` của mình và tầng trên cài đặt, như `identity.api.PageGuard` do `community` cài đặt (BAND-94). Code vẫn chỉ phụ thuộc một chiều.
 2. **Tầng dưới báo lên, module cùng tầng báo nhau**: **chỉ bằng domain event** (record trong `event/`), nghe bằng `@ApplicationModuleListener` (chạy sau commit). Event publication registry của Spring Modulith lưu trên Postgres để không mất event khi lỗi/sập.
 3. **Không dùng broker.** Không dùng Kafka (`core_kafka` trên VPS). Đường lui khi cần tách service: event externalization của Spring Modulith.
 4. **Event khác job.** Event = chuyện đã xảy ra. Job JobRunr = việc cần làm, có retry, có lịch (gọi ai-service, sinh đề, OCR, nhắc học). Listener có thể tạo job.

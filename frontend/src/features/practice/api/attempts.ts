@@ -12,9 +12,12 @@ export type PaperGroup = Schemas['TestPaperGroup'];
 export type PaperQuestion = Schemas['TestPaperQuestion'];
 export type AttemptResult = Schemas['AttemptResultResponse'];
 export type ResultQuestion = Schemas['AttemptResultQuestion'];
+export type Grading = Schemas['GradingResponse'];
 export type Score = Schemas['ScoreResponse'];
 export type TestSummary = Schemas['TestSummaryResponse'];
 export type TestOverview = Schemas['TestOverviewResponse'];
+export type Placement = Schemas['PlacementResponse'];
+export type PlacementPart = Schemas['PlacementPart'];
 export type AnswerItem = Schemas['AnswerItemRequest'];
 
 export type TestFilter = NonNullable<
@@ -33,7 +36,7 @@ let ahead = 0;
 /** The time on the server, which decides when an attempt is over. */
 export const serverNow = () => Date.now() + ahead;
 
-function withClock(response: AxiosResponse<{ data: Attempt }>) {
+function withClock<T>(response: AxiosResponse<{ data: T }>) {
     // Without the header the clock of this machine has to do.
     ahead = Date.parse(response.headers.date) - Date.now() || 0;
     return unwrap(response);
@@ -55,7 +58,11 @@ export const startAttempt = (body: Schemas['StartAttemptRequest']) =>
 
 export const listAttempts = (params: AttemptFilter) =>
     apiClient
-        .get<Page<AttemptSummary>>('/attempts', { params })
+        .get<Page<AttemptSummary>>('/attempts', {
+            params,
+            // status=A&status=B: Spring does not read the brackets axios adds.
+            paramsSerializer: { indexes: null },
+        })
         .then(({ data }) => data);
 
 export const getAttempt = (id: string) =>
@@ -83,7 +90,46 @@ export const submitAttempt = (id: string) =>
 
 /** Holds the right answers. Fails with ATTEMPT_NOT_SUBMITTED before that. */
 export const getResult = (id: string) =>
-    apiClient.get<{ data: AttemptResult }>(`${at(id)}/result`).then(unwrap);
+    apiClient.get<{ data: AttemptResult }>(`${at(id)}/result`).then(withClock);
+
+/** Takes one use of the plan. The grade appears in the result some seconds later. */
+export const requestGrading = (id: string, questionId: string) =>
+    apiClient
+        .post<{ data: Grading }>(
+            `${at(id)}/answers/${encodeURIComponent(questionId)}/grading`,
+            undefined,
+            { timeout: 30_000 },
+        )
+        .then(unwrap);
 
 export const abandonAttempt = (id: string) =>
     apiClient.post(`${at(id)}/abandon`);
+
+/** The short tests that tell where a learner starts. */
+export const getPlacement = () =>
+    apiClient.get<{ data: Placement }>('/placement').then(unwrap);
+
+/** Gives the open attempt when there is one. */
+export const startPlacement = (skill: PlacementPart['skill']) =>
+    apiClient
+        .post<{ data: Attempt }>(`/placement/${skill}/attempts`)
+        .then(withClock);
+
+/** Which test stands for a skill. Without one the skill has no short test. */
+export const choosePaper = ({
+    skill,
+    testId,
+}: {
+    skill: PlacementPart['skill'];
+    testId: string | null;
+}) => apiClient.put(`/placement/papers/${skill}`, { testId });
+
+export type ActivityEvent = Schemas['AttemptEventRequest'];
+
+/** What the learner did, at most 100 at a time. An id that is sent again counts once. */
+export const reportActivity = (attemptId: string, events: ActivityEvent[]) =>
+    apiClient.post(
+        '/analytics/events',
+        { attemptId, events },
+        { timeout: 30_000 },
+    );

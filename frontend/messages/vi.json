@@ -1,19 +1,14 @@
 {
-    "site": {
-        "description": "Nền tảng ôn thi VSTEP"
-    },
+    "site": { "description": "Nền tảng ôn thi VSTEP" },
     "landing": {
         "title": "BandUp: ôn VSTEP, lên từng bậc",
         "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử.",
-        "news": {
-            "new": "Mới",
-            "text": "Đặt bậc mục tiêu và ngày thi"
-        },
+        "news": { "new": "Mới", "text": "Đặt bậc mục tiêu và ngày thi" },
         "nav": {
             "label": "Điều hướng chính",
-            "words": "Cách nhớ",
-            "daily": "Cách ôn",
-            "exam": "Đề thi",
+            "words": "Từ vựng",
+            "daily": "Luyện 4 kỹ năng",
+            "exam": "Cấu trúc đề VSTEP",
             "signIn": "Đăng nhập",
             "signUp": "Tạo tài khoản",
             "start": "Bắt đầu lên bậc",
@@ -91,22 +86,10 @@
             "lead": "Bốn kỹ năng, làm trên máy trong một buổi.",
             "minutes": "phút",
             "about": "khoảng",
-            "listening": {
-                "name": "Nghe",
-                "text": "3 phần, 35 câu"
-            },
-            "reading": {
-                "name": "Đọc",
-                "text": "4 bài, 40 câu"
-            },
-            "writing": {
-                "name": "Viết",
-                "text": "1 thư, 1 bài luận"
-            },
-            "speaking": {
-                "name": "Nói",
-                "text": "3 phần"
-            },
+            "listening": { "name": "Nghe", "text": "3 phần, 35 câu" },
+            "reading": { "name": "Đọc", "text": "4 bài, 40 câu" },
+            "writing": { "name": "Viết", "text": "1 thư, 1 bài luận" },
+            "speaking": { "name": "Nói", "text": "3 phần" },
             "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn."
         },
         "ending": {
@@ -122,9 +105,7 @@
             "privacy": "Chính sách riêng tư"
         }
     },
-    "locale": {
-        "label": "Ngôn ngữ giao diện"
-    },
+    "locale": { "label": "Ngôn ngữ giao diện" },
     "town": {
         "title": "Hẻm Bậc Thang",
         "loading": "Đang dựng con hẻm…",
@@ -179,6 +160,7 @@
         "NETWORK_ERROR": "Không kết nối được. Kiểm tra mạng rồi thử lại.",
         "SERVICE_UNAVAILABLE": "Hệ thống đang gián đoạn. Vui lòng thử lại sau.",
         "RATE_LIMITED": "Bạn thao tác quá nhanh. Thử lại sau {seconds} giây.",
+        "RATE_LIMITED_MINUTES": "Bạn thao tác quá nhanh. Thử lại sau {minutes} phút.",
         "UNAUTHORIZED": "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.",
         "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
         "INVALID_REQUEST": "Thông tin gửi lên không hợp lệ.",
@@ -192,12 +174,6 @@
         "OWN_TEST": "Đề của bạn cần người khác duyệt.",
         "TEST_TOO_LARGE": "Các file của một đề không được vượt quá 200 MB.",
         "TEST_NOT_OPEN": "Đề này đã bị gỡ hoặc đã có bản mới. Hãy chọn đề khác.",
-        "SPEECH_OFF": "Tính năng chấm nói đang tạm tắt. Bạn vẫn thu và nghe lại được.",
-        "SPEECH_BUSY": "Máy chấm đang bận. Đợi vài giây rồi thử lại nhé.",
-        "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
-        "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
-        "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
-        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt.",
         "SPEAKING_NOT_AVAILABLE": "Chưa luyện được phần Nói. Hãy chọn phần khác.",
         "ATTEMPT_CLOSED": "Bài này đã nộp hoặc đã bỏ nên không sửa được nữa.",
         "PLAN_NOT_FOR_SALE": "Gói này hiện không bán.",
@@ -206,7 +182,7 @@
         "GOOGLE_REQUIRED": "Hãy liên kết tài khoản Google trước khi nhận lượt AI miễn phí.",
         "FREE_AI_TAKEN": "Tài khoản Google này đã nhận lượt AI miễn phí ở một tài khoản khác.",
         "FREE_AI_NOT_CLAIMED": "Bạn chưa nhận lượt AI miễn phí.",
-        "FREE_AI_SOLD_OUT": "Lượt AI miễn phí của hôm nay đã hết. Hãy quay lại vào ngày mai.",
+        "FREE_AI_SOLD_OUT": "Lượt AI miễn phí của hôm nay đã hết. Bạn chưa bị trừ lượt, mai thử lại nhé.",
         "PAYMENT_UNAVAILABLE": "Chưa tạo được thanh toán. Vui lòng thử lại sau.",
         "INVALID_SIGNATURE": "Thông báo thanh toán không hợp lệ.",
         "ORDER_NOT_PAID": "Chỉ hoàn tiền được cho đơn đã thanh toán.",
@@ -230,7 +206,26 @@
         "TARGET_IS_ADMIN": "Người này đang là quản trị viên. Hãy gỡ vai trò đó trước.",
         "EMAIL_MISMATCH": "Email này không phải của người dùng đã chọn.",
         "NO_TWO_FACTOR": "Người này chưa bật xác thực hai bước.",
-        "DRAFT_NOT_SAVED": "Chưa lưu được phần bạn vừa sửa. Mở lại đề để kiểm tra nhé."
+        "DRAFT_NOT_SAVED": "Chưa lưu được phần bạn vừa sửa. Mở lại đề để kiểm tra nhé.",
+        "HANDLE_TAKEN": "Đường dẫn này không dùng được. Bạn thử tên khác nhé.",
+        "HANDLE_LOCKED": "Bạn vừa đổi đường dẫn trong 30 ngày qua nên chưa đổi tiếp được.",
+        "TOO_MANY_EVENTS": "Bài làm này đã ghi đủ dữ liệu thao tác. Bài của bạn không bị ảnh hưởng.",
+        "ANALYSIS_NOT_READY": "Bài này chưa được phân tích xong. Thử lại sau ít giây.",
+        "PAGE_HIDDEN": "Hãy bật trang công khai trong Cài đặt trước.",
+        "FRIENDS_FULL": "Một trong hai bạn đã có đủ 200 người bạn.",
+        "PLACEMENT_NOT_AVAILABLE": "Phần này hiện chưa có bài kiểm tra nhanh.",
+        "PLACEMENT_TAKEN": "Bạn đã làm đề này rồi nên không làm lại được.",
+        "PLACEMENT_PAPER_UNFIT": "Chỉ chọn được đề VSTEP có đúng một phần của kỹ năng này.",
+        "IDEA_UNAVAILABLE": "Bu chưa nhận xét bài được lúc này. Bài của bạn vẫn còn, hãy nộp lại sau.",
+        "IDEA_IN_PROGRESS": "Bu đang đọc một bài khác của bạn. Chờ xong rồi nộp bài này nhé.",
+        "IDEA_LIMIT_REACHED": "Hôm nay bạn đã dùng hết lượt nhận xét. Bài của bạn vẫn còn, mai nộp nhé.",
+        "IDEA_SOLD_OUT": "Hôm nay BandUp đã hết lượt nhận xét cho mọi người. Bài của bạn vẫn còn, mai nộp nhé.",
+        "SPEECH_OFF": "Tính năng chấm nói đang tạm tắt. Bạn vẫn thu và nghe lại được.",
+        "SPEECH_BUSY": "Máy chấm đang bận. Đợi vài giây rồi thử lại nhé.",
+        "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
+        "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
+        "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
+        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -239,6 +234,7 @@
         "errorText": "Bu chưa mở được trang này. Bạn thử lại giúp Bu nhé.",
         "retry": "Thử lại",
         "home": "Về trang chủ",
+        "back": "Quay lại trang trước",
         "loading": "Đang tải…"
     },
     "identity": {
@@ -327,7 +323,9 @@
             "code": "Bạn chưa nhập đủ mã.",
             "zone": "Múi giờ không hợp lệ.",
             "level": "Chọn bậc hoặc điểm bạn muốn đạt nhé.",
-            "reason": "Bạn ghi lý do nhé, tối đa 200 ký tự."
+            "reason": "Bạn ghi lý do nhé, tối đa 200 ký tự.",
+            "handle": "Dùng 3 đến 30 chữ cái không dấu, chữ số hoặc dấu gạch nối ở giữa.",
+            "bio": "Lời giới thiệu tối đa 160 ký tự."
         },
         "checkInbox": "Kiểm tra hộp thư nhé",
         "checkInboxText": "Bấm liên kết trong thư gửi tới <b>{email}</b> là vào học luôn.",
@@ -392,10 +390,7 @@
         "goalQuestion": "Chào {name}, bạn muốn chinh phục kỳ thi nào?",
         "goalHint": "Mình dựa vào đây để soạn bài cho bạn. Đổi lúc nào cũng được nhé.",
         "exam": "Kỳ thi",
-        "examHint": {
-            "VSTEP": "Bậc B1, B2, C1",
-            "IELTS": "Band 1.0 – 9.0"
-        },
+        "examHint": { "VSTEP": "Bậc B1, B2, C1", "IELTS": "Band 1.0 – 9.0" },
         "targetLevel": "Bậc mục tiêu",
         "targetBand": "Điểm mục tiêu",
         "examDate": "Ngày thi dự kiến (không bắt buộc)",
@@ -405,8 +400,13 @@
         "finish": "Xong",
         "studyGoal": "Mục tiêu",
         "studyGoalText": "Kỳ thi và mức điểm bạn muốn đạt.",
+        "changeGoal": "Đổi mục tiêu",
+        "setGoal": "Đặt mục tiêu",
+        "examDay": "Ngày thi",
+        "examToday": "hôm nay",
+        "daysLeft": "còn {days, plural, other {# ngày}}",
+        "examChange": "Trang Luyện đề sẽ chọn sẵn đề {exam}. Bài đã làm và bộ thẻ vẫn còn nguyên. Bạn xem lại ngày thi nhé.",
         "clearGoal": "Bỏ mục tiêu",
-        "goalSummary": "Mục tiêu {exam} {level}",
         "noGoal": "Bạn chưa đặt mục tiêu",
         "personalDetails": "Về bạn",
         "personalDetailsText": "Cách BandUp gọi bạn và giải thích bài cho bạn.",
@@ -428,7 +428,7 @@
         },
         "unsavedChanges": "Bạn có thay đổi chưa lưu",
         "saveChanges": "Lưu thay đổi",
-        "profile": "Hồ sơ",
+        "profile": "Trang cá nhân",
         "security": "Bảo mật",
         "myTests": "Đề của tôi",
         "reviewTests": "Duyệt đề",
@@ -564,7 +564,7 @@
             },
             "goalSaved": {
                 "title": "Đã lưu mục tiêu",
-                "text": "Muốn đổi thì bạn vào Hồ sơ nhé."
+                "text": "Muốn đổi thì bạn vào Trang cá nhân nhé."
             },
             "profileSaved": {
                 "title": "Đã lưu thay đổi",
@@ -617,12 +617,102 @@
             "RESET_TWO_FACTOR": {
                 "title": "Đã đặt lại xác thực hai bước",
                 "text": "{user} sẽ cài lại ở lần đăng nhập sau."
+            },
+            "notAPicture": {
+                "title": "Không đọc được ảnh này",
+                "text": "Bạn thử ảnh JPEG, PNG hoặc WebP khác nhé."
+            },
+            "pageShown": {
+                "title": "Đã hiện trang của bạn",
+                "text": "Người học khác mở được trang này rồi."
+            },
+            "pageHidden": {
+                "title": "Đã ẩn trang của bạn",
+                "text": "Từ giờ không ai mở được trang này nữa."
+            },
+            "takenDown": {
+                "title": "Đã gỡ nội dung",
+                "text": "Trang này không ai mở được nữa."
             }
         },
         "practice": "Luyện đề",
         "history": "Lịch sử làm bài",
+        "progress": "Tiến độ",
+        "review": "Ôn từ vựng",
         "decks": "Bộ thẻ",
-        "privacyLink": "Chính sách riêng tư"
+        "achievements": "Thành tích",
+        "friends": "Bạn bè",
+        "menu": {
+            "label": "Điều hướng chính",
+            "exam": "Luyện thi",
+            "words": "Từ vựng",
+            "together": "Thi đua",
+            "write": "Soạn đề",
+            "manage": "Quản trị"
+        },
+        "privacyLink": "Chính sách riêng tư",
+        "settings": "Cài đặt",
+        "general": "Chung",
+        "results": "Kết quả",
+        "joined": "Tham gia {month}",
+        "avatar": {
+            "change": "Đổi ảnh đại diện",
+            "choose": "Chọn ảnh mới",
+            "remove": "Xoá ảnh",
+            "saving": "Đang lưu ảnh…"
+        },
+        "cover": {
+            "change": "Đổi ảnh bìa",
+            "choose": "Chọn ảnh mới",
+            "remove": "Xoá ảnh bìa",
+            "saving": "Đang lưu ảnh bìa…"
+        },
+        "publicPage": {
+            "title": "Trang của người học",
+            "card": "Trang công khai",
+            "cardText": "Trang nhỏ giới thiệu bạn với những người học khác.",
+            "visible": "Cho người học khác thấy mình",
+            "needsHandle": "Chọn đường dẫn và lưu trước, rồi bạn bật được.",
+            "whatShows": "Người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Điểm, bài làm, mục tiêu, ngày thi và email không bao giờ hiện. Bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, người cùng nhóm cũng thấy.",
+            "under16": "Bạn dưới 16 tuổi? Hỏi cha mẹ hoặc người giám hộ trước khi bật nhé.",
+            "handle": "Đường dẫn",
+            "handleExample": "minh-anh",
+            "handleText": "Gõ nhầm thì sửa lại được ngay một lần. Sau đó 30 ngày đổi được một lần, và đường dẫn cũ không dùng được nữa.",
+            "handleLocked": "Bạn đổi lại được từ {date}.",
+            "bio": "Lời giới thiệu",
+            "bioExample": "Mình học VSTEP vào buổi tối.",
+            "bioText": "Đừng ghi số điện thoại hay địa chỉ nhé. Còn {left} ký tự.",
+            "save": "Lưu trang công khai",
+            "open": "Xem trang công khai",
+            "edit": "Sửa trang này",
+            "report": "Báo trang này",
+            "reportSubject": "Báo trang /u/{handle}",
+            "takeDown": "Gỡ nội dung",
+            "takeDownText": "Trang bị ẩn ngay. Ảnh, bìa, lời giới thiệu và đường dẫn bị xoá, tên trở về “Người học”. Không hoàn tác được. Người này vẫn tạo lại trang được, muốn chặn hẳn thì khoá tài khoản."
+        }
+    },
+    "home": {
+        "title": "Trang chủ",
+        "hello": "Chào {name}",
+        "tasks": "Việc hôm nay",
+        "resume": "Làm tiếp",
+        "words": "{count} từ cần ôn",
+        "review": "Ôn từ",
+        "practise": "Luyện phần yếu nhất",
+        "anyTest": "Làm một đề {exam}",
+        "choose": "Chọn đề",
+        "scores": "Điểm gần nhất",
+        "progress": "Xem tiến độ",
+        "all": "Xem tất cả",
+        "goal": "Mục tiêu {goal}",
+        "examToday": "Thi hôm nay",
+        "placement": "Làm bài đầu vào",
+        "start": "đầu vào",
+        "weakParts": "Cần luyện thêm",
+        "weakNone": "Làm ít nhất hai đề cùng kỹ năng để biết phần nào cần luyện thêm.",
+        "right": "đúng {right}/{total} câu",
+        "weekXp": "XP tuần này",
+        "nextBadge": "Huy hiệu sắp đạt: {name}"
     },
     "content": {
         "skill": {
@@ -793,9 +883,7 @@
             "AI_GENERATED": "AI tạo",
             "CRAWLED": "Thu thập"
         },
-        "validation": {
-            "title": "Tên đề cần từ 1 đến 200 ký tự."
-        },
+        "validation": { "title": "Tên đề cần từ 1 đến 200 ký tự." },
         "new": {
             "title": "Soạn đề mới",
             "progress": "Tiến độ",
@@ -824,10 +912,7 @@
                     "title": "Một kỹ năng",
                     "text": "Đủ các phần của kỹ năng đó"
                 },
-                "PART": {
-                    "title": "Một phần",
-                    "text": "Số câu tuỳ bạn"
-                }
+                "PART": { "title": "Một phần", "text": "Số câu tuỳ bạn" }
             },
             "details": {
                 "title": "Đề này tên là gì?",
@@ -1178,7 +1263,8 @@
                 "right": "đúng",
                 "wrong": "sai",
                 "partly": "đúng một phần",
-                "ungraded": "chưa chấm"
+                "ungraded": "chưa chấm",
+                "graded": "đã chấm"
             },
             "flagged": "đã đánh dấu",
             "ofPart": "{done}/{total} câu phần này",
@@ -1248,7 +1334,9 @@
             "filter": "Lọc câu",
             "all": "Tất cả",
             "missed": "Chưa đúng · {count}",
+            "sure": "Chắc mà sai · {count}",
             "nothing": "Phần này không có câu nào chưa đúng.",
+            "nothingSure": "Phần này không có câu nào chắc mà sai.",
             "showAll": "Xem cả phần",
             "skipped": "Bạn bỏ trống câu này.",
             "chosenWrong": "Bạn chọn",
@@ -1258,6 +1346,80 @@
             "explanation": "Lời giải",
             "language": "Ngôn ngữ lời giải",
             "transcript": "Transcript"
+        },
+        "grading": {
+            "ask": "Chấm bài này",
+            "again": "Chấm lại",
+            "asking": "Đang gửi",
+            "waiting": "Đang chấm",
+            "feedback": "Xem nhận xét",
+            "cost": "Mỗi bài tốn 1 lượt chấm.",
+            "left": "Bạn còn {left} trên {quota} lượt.",
+            "leftUntil": "Bạn còn {left} trên {quota} lượt, làm mới ngày {date}.",
+            "disclaimer": "Điểm Viết do AI chấm là ước tính, không phải điểm thi chính thức.",
+            "failedTitle": "Chưa chấm được bài này",
+            "failedText": "Lượt chấm được trả lại cho bạn.",
+            "slowTitle": "Lần này lâu hơn mọi khi",
+            "slowText": "Bạn cứ rời trang, bài vẫn được chấm. Nếu hỏng, lượt sẽ được trả lại.",
+            "offlineTitle": "Chưa cập nhật được",
+            "offlineText": "Bài vẫn được chấm. Có mạng lại là trang tự cập nhật.",
+            "unknownTitle": "Chưa hiện được kết quả chấm",
+            "unknownText": "Bài viết vẫn được lưu. Bạn tải lại trang để thử lần nữa.",
+            "unsupportedTitle": "AI chưa chấm được dạng bài này",
+            "kept": "Bài viết vẫn được lưu để bạn đọc lại.",
+            "blankTitle": "Bạn bỏ trống bài này",
+            "blankText": "Không có gì để chấm.",
+            "blankZero": "Bài này được tính 0 điểm.",
+            "claimTitle": "Bạn chưa có lượt chấm bài",
+            "claimText": "Nhận lượt chấm miễn phí bằng tài khoản Google đã liên kết. Bài viết vẫn được lưu.",
+            "claim": "Nhận lượt miễn phí",
+            "claiming": "Đang nhận",
+            "linkGoogle": "Liên kết Google",
+            "lockedTitle": "Gói hiện tại chưa có chấm bài Viết",
+            "usedTitle": "Bạn đã dùng hết {quota} lượt",
+            "usedText": "Lượt làm mới ngày {date}. Bài viết vẫn được lưu.",
+            "news": {
+                "waiting": "{part}: đang chấm.",
+                "graded": "{part}: AI ước tính {score}.",
+                "failed": "{part}: chưa chấm được, lượt được trả lại."
+            },
+            "hero": {
+                "submitted": "Bài Viết đã nộp",
+                "submittedText": "AI chấm từng bài, cho điểm và nhận xét.",
+                "waiting": "Đang chấm bài Viết",
+                "waitingText": "Thường mất chưa tới nửa phút. Bạn rời trang này cũng được, bài vẫn được chấm.",
+                "some": "Đã chấm {done} trên {total} bài",
+                "someText": "Chấm nốt bài còn lại để có điểm Viết chung.",
+                "partOnly": "AI chưa chấm được {part} nên chưa có điểm Viết chung.",
+                "done": "Đã chấm xong bài Viết",
+                "weights": "Bài 2 tính gấp đôi Bài 1.",
+                "doneText": "Mở nhận xét để xem chỗ cần sửa.",
+                "score": "điểm {name} ước tính"
+            },
+            "result": {
+                "title": "Nhận xét",
+                "score": "điểm {part}",
+                "estimate": "AI ước tính",
+                "ignoredTitle": "Đoạn AI không chấm",
+                "ignoredText": "Nội dung giống lời nhắn cho người chấm nên không tính vào số từ khi chấm.",
+                "strengths": "Điểm mạnh",
+                "criteria": "Bốn tiêu chí",
+                "TASK": "Hoàn thành yêu cầu",
+                "ORGANISATION": "Tổ chức bài",
+                "VOCABULARY": "Từ vựng",
+                "GRAMMAR": "Ngữ pháp",
+                "corrections": "{count} chỗ cần sửa",
+                "was": "Bài viết ghi",
+                "better": "Sửa thành",
+                "toFix": "Chỗ cần sửa {number}: {quote}",
+                "toEssay": "Chỗ số {number} trong bài viết",
+                "number": "Chỗ số {number}",
+                "upgrade": "Viết lại hay hơn",
+                "toUpgrade": "Xem đoạn viết lại hay hơn",
+                "toPassage": "Tới đoạn này trong bài viết",
+                "phrases": "Cụm từ nên học",
+                "essay": "Bài viết của bạn"
+            }
         },
         "notGradedSkill": "Bài Viết chưa chấm",
         "history": {
@@ -1273,7 +1435,11 @@
             "look": "Xem lại",
             "noMatch": "Không có bài nào khớp bộ lọc.",
             "emptyTitle": "Bạn chưa làm bài nào",
-            "emptyText": "Chọn một đề, làm cả đề hay chỉ một phần đều được. Bài nào bạn làm cũng nằm ở đây."
+            "emptyText": "Chọn một đề, làm cả đề hay chỉ một phần đều được. Bài nào bạn làm cũng nằm ở đây.",
+            "handedIn": "bài đã nộp",
+            "first": "Làm bài đầu tiên",
+            "recent": "Bài làm gần đây",
+            "all": "Xem tất cả"
         },
         "dictation": {
             "title": "Nghe chép",
@@ -1422,9 +1588,9 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 24/12/2026",
+        "updated": "Cập nhật lần cuối: 25/12/2026",
         "summaryLabel": "Tóm tắt:",
-        "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập và học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
+        "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
             {
                 "title": "Ai chịu trách nhiệm",
@@ -1454,6 +1620,10 @@
                             "Hiển thị đúng lộ trình và ngôn ngữ"
                         ],
                         [
+                            "Ảnh đại diện bạn tải lên. Trình duyệt cắt nhỏ ảnh trước khi gửi, nên vị trí chụp trong ảnh gốc không được gửi đi",
+                            "Hiện ở trang cá nhân và thanh bên của bạn. Người học khác chỉ xem được khi bạn bật trang công khai"
+                        ],
+                        [
                             "Đề bạn soạn, file âm thanh và ảnh bạn tải lên",
                             "Duyệt và đăng đề"
                         ],
@@ -1462,8 +1632,56 @@
                             "Cho bạn xem kết quả và tiến bộ"
                         ],
                         [
+                            "Bài viết và câu bạn nhờ AI chấm hay góp ý, cùng điểm, nhận xét và chỗ sửa AI trả về",
+                            "Cho bạn xem lại và biết cần sửa gì"
+                        ],
+                        [
+                            "Khi bạn luyện nói theo: điểm và chỗ phát âm sai của từng câu. Không lưu bản ghi giọng bạn",
+                            "Cho bạn biết âm nào cần luyện"
+                        ],
+                        [
+                            "Mỗi lần dùng AI: tính năng nào, lúc nào, tốn bao nhiêu",
+                            "Đếm lượt và kiểm soát chi phí"
+                        ],
+                        [
+                            "Nếu bạn nhận lượt AI miễn phí: mã băm của tài khoản Google đã liên kết",
+                            "Mỗi tài khoản Google chỉ nhận một lần, nên mã này còn được giữ khi bạn gỡ liên kết Google"
+                        ],
+                        [
                             "Bộ thẻ từ vựng và lịch sử ôn: câu bạn gõ, đúng hay sai, thời gian",
                             "Cho bạn thấy từ nào đã thuộc, từ nào hay quên"
+                        ],
+                        [
+                            "Ảnh bìa, lời giới thiệu và đường dẫn trang của bạn, nếu bạn thêm",
+                            "Hiện trên trang công khai khi bạn bật"
+                        ],
+                        [
+                            "Thao tác khi làm bài: mở câu, đổi đáp án, đánh dấu, rời tab, nghe và tua audio, thời gian, các bản nháp bài viết; loại thiết bị, cỡ màn hình, ngôn ngữ, phiên bản app. Không ghi từng phím",
+                            "Đoán câu nào bạn phân vân, chỉ ra phần yếu và cá nhân hoá việc học"
+                        ],
+                        [
+                            "Điểm thi cũ, nếu bạn nhập: kỳ thi, ngày thi, điểm từng kỹ năng, kể cả những lần nhập trước. Kết quả bài kiểm tra đầu vào được lưu như các bài làm khác",
+                            "Cho bạn biết điểm xuất phát"
+                        ],
+                        [
+                            "Mục tiêu mỗi ngày, số phút và số câu đã học từng ngày",
+                            "Tính tiến độ trong ngày và chuỗi ngày học"
+                        ],
+                        [
+                            "Giờ nhắc học và các thư nhắc đã gửi, nếu bạn bật",
+                            "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
+                        ],
+                        [
+                            "XP mỗi ngày, huy hiệu và kỷ lục; thẻ, câu và đề nào đã được tính XP trong ngày",
+                            "Cho bạn thấy mình đã học được bao nhiêu"
+                        ],
+                        [
+                            "Lời mời kết bạn, danh sách bạn và những người bạn đã chặn",
+                            "Để bạn và bạn bè thấy nhau, và để người bị chặn không thấy bạn"
+                        ],
+                        [
+                            "Hạng của bạn và kết quả từng tuần, nếu bạn tham gia giải đấu",
+                            "Xếp nhóm và tính lên hạng, xuống hạng"
                         ],
                         [
                             "Loại trình duyệt và thiết bị của mỗi phiên đăng nhập",
@@ -1505,7 +1723,7 @@
                     ]
                 },
                 "after": [
-                    "Trình duyệt của bạn cũng tự nhớ vài tuỳ chọn hiển thị. Khi làm bài hoặc ôn từ, câu trả lời chưa gửi được lên máy chủ nằm tạm trong trình duyệt, gửi xong thì xoá."
+                    "Trình duyệt của bạn cũng tự nhớ vài tuỳ chọn hiển thị. Khi làm bài hoặc ôn từ, câu trả lời và thao tác làm bài chưa gửi được lên máy chủ nằm tạm trong trình duyệt, gửi xong thì xoá."
                 ]
             },
             {
@@ -1513,6 +1731,9 @@
                 "list": [
                     "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
+                    "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
+                    "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
+                    "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
                     "Quản trị viên xem được tên, vai trò, trạng thái và ngày tạo tài khoản. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
@@ -1524,7 +1745,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch"
                         ],
                         [
                             "Resend",
@@ -1535,13 +1756,18 @@
                             "Cho thuê máy chủ đặt tại Việt Nam, nơi BandUp lưu dữ liệu"
                         ],
                         [
+                            "Microsoft Azure",
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                        ],
+                        [
                             "Google, Facebook, GitHub",
                             "Chỉ khi bạn chọn đăng nhập bằng họ"
                         ]
                     ]
                 },
                 "after": [
-                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Resend, Google, Facebook và GitHub có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo."
+                    "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Microsoft, Resend, Google, Facebook và GitHub có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo.",
+                    "Đừng ghi thông tin riêng, như số điện thoại hay địa chỉ thật, vào bài bạn nhờ AI chấm."
                 ]
             },
             {
@@ -1549,6 +1775,7 @@
                 "list": [
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Nhật ký bảo mật: 90 ngày.",
+                    "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
                     "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
                     "File âm thanh và ảnh chưa được sao lưu. Bạn nên giữ bản gốc."
@@ -1596,11 +1823,7 @@
             "EN_VI": "Anh → Việt",
             "VI_EN": "Việt → Anh"
         },
-        "status": {
-            "new": "Chưa ôn",
-            "known": "Nhớ",
-            "forgotten": "Quên"
-        },
+        "status": { "new": "Chưa ôn", "known": "Nhớ", "forgotten": "Quên" },
         "list": {
             "create": "Tạo bộ",
             "search": "Tìm theo tên bộ",
@@ -1653,22 +1876,10 @@
             "emptyText": "Thêm vài từ là học được ngay."
         },
         "modes": {
-            "flip": {
-                "name": "Lật thẻ",
-                "text": "Xem, nhớ lại, tự chấm"
-            },
-            "choice": {
-                "name": "Trắc nghiệm",
-                "text": "Sai thì gặp lại"
-            },
-            "type": {
-                "name": "Gõ từ",
-                "text": "Nhìn nghĩa, gõ tiếng Anh"
-            },
-            "test": {
-                "name": "Kiểm tra",
-                "text": "Nộp rồi mới xem điểm"
-            },
+            "flip": { "name": "Lật thẻ", "text": "Xem, nhớ lại, tự chấm" },
+            "choice": { "name": "Trắc nghiệm", "text": "Sai thì gặp lại" },
+            "type": { "name": "Gõ từ", "text": "Nhìn nghĩa, gõ tiếng Anh" },
+            "test": { "name": "Kiểm tra", "text": "Nộp rồi mới xem điểm" },
             "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
         },
         "card": {
@@ -1740,7 +1951,8 @@
             "check": "Kiểm tra",
             "giveUp": "Không nhớ",
             "other": "Từ này cũng đúng nghĩa, nhưng thẻ đang hỏi từ khác. Thử lại nhé.",
-            "answer": "Đáp án: <b>{term}</b>"
+            "answer": "Đáp án: <b>{term}</b>",
+            "near": "Gần đúng, chú ý chính tả nhé"
         },
         "test": {
             "title": "Kiểm tra: {title}",
@@ -1787,6 +1999,490 @@
                 "title": "Bộ thẻ này đã bị xoá",
                 "text": "Vài câu trả lời chưa lưu của bộ đó cũng được bỏ đi."
             }
+        },
+        "stats": {
+            "known": "từ đã thuộc",
+            "decks": "bộ thẻ",
+            "first": "Tạo bộ thẻ đầu tiên"
+        }
+    },
+    "engagement": {
+        "title": "Thói quen học",
+        "description": "Mỗi ngày một chút, đều đặn quan trọng hơn học nhiều.",
+        "today": {
+            "title": "Hôm nay",
+            "minutes": "{minutes} phút",
+            "of": "trên {goal} phút",
+            "met": "Đã đạt mục tiêu",
+            "streak": "Chuỗi {days} ngày",
+            "longest": "Dài nhất: {days} ngày",
+            "none": "Học một bài hôm nay để bắt đầu chuỗi ngày.",
+            "keep": "Học hôm nay là chuỗi lên {days} ngày.",
+            "rested": "Bạn đã dùng ngày nghỉ của tuần này.",
+            "rest": "Mỗi tuần nghỉ một ngày vẫn giữ được chuỗi.",
+            "week": "Tuần này",
+            "now": "hôm nay",
+            "status": {
+                "LEARNED": "đã học",
+                "RESTED": "nghỉ, vẫn giữ chuỗi",
+                "MISSED": "không học",
+                "AHEAD": "chưa học"
+            }
+        },
+        "goal": {
+            "title": "Mỗi ngày bạn học được bao lâu?",
+            "text": "Chọn mức vừa sức thôi. Đổi lúc nào cũng được, tính từ hôm nay.",
+            "minutes": "{minutes} phút",
+            "hint": {
+                "10": "Thong thả",
+                "20": "Đều đặn, nên chọn",
+                "40": "Tăng tốc trước kỳ thi"
+            }
+        },
+        "reminder": {
+            "title": "Nhắc học qua email",
+            "text": "Mỗi ngày nhiều nhất một thư, chỉ khi bạn chưa đạt mục tiêu.",
+            "switch": "Bật nhắc học",
+            "time": "Nhắc lúc",
+            "zone": "Theo giờ {zone}.",
+            "changeZone": "Đổi múi giờ"
+        },
+        "save": "Lưu",
+        "saving": "Đang lưu",
+        "toast": {
+            "saved": {
+                "title": "Đã lưu thói quen học",
+                "text": "Mỗi ngày một chút thôi nhé!"
+            }
+        },
+        "off": {
+            "title": "Tắt email nhắc học",
+            "busy": "Đang tắt email nhắc học…",
+            "done": "Đã tắt email nhắc học",
+            "doneText": "Muốn nhận lại, bạn bật trong Thói quen học nhé.",
+            "broken": "Link này bị thiếu",
+            "brokenText": "Hãy mở lại link trong thư, hoặc đăng nhập và tắt trong Thói quen học.",
+            "failed": "Chưa tắt được",
+            "retry": "Thử lại",
+            "open": "Mở Thói quen học"
+        }
+    },
+    "achievements": {
+        "title": "Thành tích",
+        "description": "Bạn chỉ thi với chính mình.",
+        "xp": {
+            "title": "XP hôm nay",
+            "amount": "{xp, number} XP",
+            "week": "Tuần này",
+            "total": "Tổng cộng",
+            "most": "Mỗi ngày tối đa {xp, number} XP.",
+            "full": "Hôm nay đã đủ XP tối đa. Học thêm vẫn tính vào phút học.",
+            "none": "Ôn vài từ hoặc làm một bài để có XP đầu tiên.",
+            "start": "Vào luyện tập",
+            "how": "XP tính thế nào?",
+            "rule": {
+                "word": "Ôn một thẻ từ",
+                "sentence": "Nghe chép hoặc nói theo một câu",
+                "question": "Trả lời một câu Nghe hoặc Đọc",
+                "essay": "Nộp một bài Viết"
+            },
+            "once": "Mỗi thẻ, mỗi câu và mỗi đề chỉ tính một lần mỗi ngày. Trả lời sai vẫn có XP. Làm lại một đề trong ngày thì lấy lần nhiều XP hơn. Mỗi phút học cho tối đa {xp, number} XP."
+        },
+        "records": {
+            "title": "Kỷ lục của bạn",
+            "dayXp": "Ngày nhiều XP nhất",
+            "weekXp": "Tuần nhiều XP nhất",
+            "weekOf": "Tuần từ {date}",
+            "dayMinutes": "Ngày học lâu nhất",
+            "minutes": "{minutes, number} phút",
+            "streak": "Chuỗi dài nhất",
+            "days": "{days, number} ngày"
+        },
+        "badges": {
+            "go": "Học tiếp",
+            "title": "Huy hiệu",
+            "count": "{earned} trên {all}",
+            "target": "{target, number}",
+            "earned": "đạt ngày {date}",
+            "open": "chưa đạt",
+            "all": "Bạn đã đạt mọi huy hiệu ở đây.",
+            "kind": {
+                "STREAK": "Chuỗi ngày học",
+                "WORDS": "Từ đã ôn",
+                "TESTS": "Đề đã làm",
+                "SENTENCES": "Câu nghe chép, nói theo",
+                "XP": "Tổng XP"
+            },
+            "next": {
+                "STREAK": "{progress, number} trên {target, number} ngày",
+                "WORDS": "{progress, number} trên {target, number} từ",
+                "TESTS": "{progress, number} trên {target, number} đề",
+                "SENTENCES": "{progress, number} trên {target, number} câu",
+                "XP": "{progress, number} trên {target, number} XP"
+            }
+        }
+    },
+    "wordReview": {
+        "title": "Từ vựng",
+        "count": "{count} từ hôm nay",
+        "fresh": "có {count} từ mới",
+        "waiting": "{count} từ nữa để hôm sau",
+        "nothing": "Xong hôm nay",
+        "start": "Ôn ngay",
+        "EN_VI": "Nhìn từ, nhớ nghĩa",
+        "VI_EN": "Nhìn nghĩa, gõ từ",
+        "due": {
+            "today": "Hôm nay",
+            "none": "Chưa ôn",
+            "in": "{days} ngày",
+            "again": "Ôn lại sau {days} ngày.",
+            "after": "Sau {days} ngày"
+        },
+        "list": {
+            "title": "Mọi từ của bạn",
+            "search": "Tìm từ hoặc nghĩa",
+            "filter": "Lọc từ",
+            "ALL": "Tất cả",
+            "DUE": "Đến hạn",
+            "HARD": "Từ khó",
+            "deck": "Bộ thẻ",
+            "noMatch": "Không có từ nào khớp.",
+            "clear": "Bỏ lọc",
+            "emptyTitle": "Chưa có từ nào để ôn",
+            "emptyText": "Thêm từ vào một bộ thẻ. Từ sắp quên sẽ tự quay lại ở đây.",
+            "decks": "Mở bộ thẻ"
+        },
+        "round": {
+            "exit": "Thoát buổi ôn",
+            "back": "Về từ vựng",
+            "emptyTitle": "Hôm nay xong rồi",
+            "emptyText": "Chiều này không còn từ nào đến hạn hôm nay."
+        },
+        "done": {
+            "title": "Xong buổi ôn rồi!",
+            "good": "Nhớ tốt",
+            "soon": "Ôn lại sớm",
+            "missed": "{count} từ còn vấp",
+            "next": "Ôn tiếp {count} từ",
+            "other": "{direction}: {count} từ"
+        }
+    },
+    "analytics": {
+        "confirm": {
+            "title": "Một bước nhỏ trước khi xem điểm",
+            "waiting": "Đang mở kết quả…",
+            "question": "Bạn phân vân ở {count} câu này?",
+            "text": "BandUp đoán từ cách bạn làm bài. Bỏ chọn những câu thật ra bạn đã chắc, rồi bấm xác nhận.",
+            "list": "Các câu đoán là phân vân",
+            "confirm": "Xác nhận {count} câu",
+            "saving": "Đang lưu",
+            "skip": "Bỏ qua, xem điểm luôn",
+            "none": "Mình đều chắc"
+        },
+        "reason": {
+            "changed": "Đổi đáp án {count} lần",
+            "returned": "Quay lại câu này {count} lần",
+            "flagged": "Còn đánh dấu lúc nộp",
+            "slow": "Lâu gấp {times} lần nhịp của bạn"
+        },
+        "feelings": {
+            "title": "Cảm giác làm bài",
+            "sure": "chắc {percent}%",
+            "missing": "Chưa đủ dữ liệu cho bài này.",
+            "sureWrong": "{count} câu chắc mà sai",
+            "sureWrongText": "Bạn chọn dứt khoát nhưng không đúng. Đây là những câu đáng xem lại nhất.",
+            "noSureWrongText": "Câu nào bạn chắc thì đều đúng.",
+            "look": "Xem {count} câu",
+            "sureRight": "chắc và đúng",
+            "unsureRight": "phân vân mà đúng",
+            "unsureWrong": "phân vân và sai",
+            "note": "Đoán từ cách bạn làm bài và những gì bạn xác nhận. Không tính câu bỏ trống."
+        },
+        "goal": {
+            "title": "Mục tiêu {goal}",
+            "noScore": "Chưa có điểm",
+            "needTests": "Cần thêm {moreTests} bài đủ kỹ năng đạt từ {score}",
+            "needSure": "3 bài gần nhất đều từ {score}, nhưng mới chắc {sure}%, cần 80%",
+            "sureUnknown": "3 bài gần nhất đều từ {score}, nhưng chưa đủ dữ liệu để biết bạn chắc tới đâu",
+            "ready": "Đạt: 3 bài gần nhất đều từ {score}",
+            "readySure": "Đạt: 3 bài gần nhất đều từ {score}, chắc {sure}%",
+            "noExam": "Chưa kết luận được cho cả kỳ thi vì chưa có điểm Nói. Chỉ tính những đề bạn làm lần đầu.",
+            "noneTitle": "Bạn chưa đặt mục tiêu",
+            "noneText": "Có mục tiêu thì trang này cho biết từng kỹ năng còn thiếu gì.",
+            "set": "Đặt mục tiêu"
+        },
+        "progress": {
+            "title": "Tiến độ",
+            "exam": "Kỳ thi",
+            "span": "Khoảng thời gian",
+            "month": "4 tuần",
+            "all": "Từ đầu",
+            "estimate": "/{max} ước tính · {date}",
+            "goalLine": "mục tiêu {score}",
+            "tip": {
+                "up": "Tăng {by} so với bài trước",
+                "down": "Giảm {by} so với bài trước",
+                "same": "Bằng bài trước",
+                "reached": "Đã đạt mục tiêu",
+                "short": "Còn thiếu {by} để đạt mục tiêu"
+            },
+            "date": "Ngày",
+            "score": "Điểm ước tính",
+            "sureShare": "Câu chắc",
+            "unknown": "không rõ",
+            "table": "Điểm {skill} qua từng bài",
+            "noScore": "Làm đủ phần của kỹ năng {skill} trong một bài thì có điểm quy đổi.",
+            "noWriting": "Chưa có bài Viết nào được chấm đủ cả hai bài.",
+            "noneLately": "4 tuần qua bạn chưa có bài {skill} nào đủ phần.",
+            "sure": "Câu chắc",
+            "sureMissing": "Chưa đủ dữ liệu",
+            "weakest": "Yếu nhất",
+            "practise": "Luyện {skill}",
+            "emptyTitle": "Chưa có gì để so sánh",
+            "emptyText": "Nộp bài đầu tiên, bạn sẽ thấy điểm từng kỹ năng và phần nên luyện ở đây.",
+            "emptyStart": "Chọn đề để làm"
+        },
+        "weak": {
+            "found": "{part}, đúng {right}/{total} câu",
+            "none": "Không có phần nào dưới 80%",
+            "moreQuestions": "Cần thêm {count} câu ở {part} để biết",
+            "moreAttempts": "Cần thêm {count} bài có {part} để biết"
+        }
+    },
+    "league": {
+        "ladder": "Các hạng",
+        "gap": "Thêm {xp, number} XP là vượt {name}.",
+        "lead": "Bạn đang dẫn đầu nhóm.",
+        "begin": "Học một bài để có XP đầu tiên của tuần.",
+        "line": {
+            "UP": "Phía trên là nhóm lên hạng",
+            "DOWN": "Phía dưới là nhóm xuống hạng"
+        },
+        "title": "Giải đấu tuần",
+        "until": "Tuần này đến hết Chủ nhật {date}",
+        "settling": "Đang chốt tuần trước, chờ thêm vài giờ nhé.",
+        "tab": {
+            "label": "Chọn bảng",
+            "league": "Giải đấu",
+            "friends": "Bạn bè"
+        },
+        "hidden": {
+            "title": "Bạn đang ẩn với người học khác",
+            "text": "Bật trang công khai để xem XP của bạn bè và tham gia giải đấu. Khi đó bạn bè cũng thấy XP tuần này của bạn.",
+            "open": "Mở Cài đặt"
+        },
+        "out": {
+            "title": "Đua XP cùng người học khác",
+            "text": "Mỗi tuần một nhóm tối đa 30 người. Một phần năm đầu nhóm lên hạng, một phần năm cuối xuống hạng. Người trong nhóm thấy tên, ảnh, hạng và XP tuần này của bạn.",
+            "stay": "Bạn tham gia một lần cho mọi tuần. Tuần nào không có XP thì tuần sau bấm lại.",
+            "join": "Tham gia"
+        },
+        "waiting": {
+            "title": "Bạn đã tham gia",
+            "text": "Cần thêm {count} người nữa để mở bảng."
+        },
+        "placing": {
+            "title": "Đang xếp nhóm cho bạn",
+            "text": "Việc này mất vài phút. Nếu mọi nhóm đã đủ người, bạn vào nhóm từ thứ Hai."
+        },
+        "last": {
+            "UP": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn lên hạng {division}!",
+            "STAY": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn ở lại hạng {division}.",
+            "DOWN": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn xuống hạng {division}."
+        },
+        "division": { "BRONZE": "Đồng", "SILVER": "Bạc", "GOLD": "Vàng" },
+        "yours": "Hạng {division}",
+        "row": {
+            "me": "Bạn",
+            "xp": "{xp, number} XP",
+            "UP": "Đang lên hạng",
+            "DOWN": "Đang xuống hạng"
+        },
+        "friends": {
+            "title": "Bạn bè tuần này",
+            "text": "Bạn bè thấy XP tuần này của nhau.",
+            "none": "Kết bạn để xem tuần này mọi người học thế nào.",
+            "find": "Tìm bạn"
+        },
+        "how": "XP tính thế nào?",
+        "leave": "Rời giải",
+        "failed": "Chưa làm được",
+        "open": "Xem bảng",
+        "place": "Thứ {rank} trên {people}",
+        "invite": "Đua XP mỗi tuần với người học khác."
+    },
+    "community": {
+        "title": "Bạn bè",
+        "shared": "Bạn bè thấy XP tuần này của nhau.",
+        "search": {
+            "label": "Tìm người học",
+            "placeholder": "Tên hoặc đường dẫn",
+            "hint": "Gõ ít nhất 3 ký tự. Bạn cũng dán được link trang của người đó.",
+            "found": "Tìm thấy {count} người",
+            "none": "Không thấy ai như vậy. Người đó cần bật trang công khai thì bạn mới tìm được."
+        },
+        "hidden": {
+            "title": "Bạn đang ẩn với người học khác",
+            "text": "Bật trang công khai để tìm bạn, gửi và nhận lời mời. Bạn bè hiện có vẫn được giữ, chỉ là họ chưa thấy bạn.",
+            "open": "Mở Cài đặt",
+            "short": "Bật trang công khai để kết bạn"
+        },
+        "received": "Lời mời kết bạn ({count})",
+        "friends": "Bạn của bạn ({count})",
+        "sent": "Đã gửi ({count})",
+        "blocked": "Đã chặn ({count})",
+        "empty": "Chưa có ai ở đây. Tìm một người bằng tên hoặc đường dẫn, rồi gửi lời mời nhé.",
+        "action": {
+            "request": "Kết bạn",
+            "accept": "Đồng ý",
+            "decline": "Từ chối",
+            "cancel": "Huỷ lời mời",
+            "unfriend": "Huỷ kết bạn",
+            "block": "Chặn",
+            "unblock": "Bỏ chặn",
+            "busy": "Đang lưu"
+        },
+        "about": "{action}: {name}",
+        "unfriend": {
+            "title": "Huỷ kết bạn với {name}?",
+            "text": "Người này không nhận được thông báo. Muốn làm bạn lại thì phải gửi lời mời mới."
+        },
+        "block": {
+            "title": "Chặn {name}?",
+            "text": "Hai bạn không còn là bạn bè. Người này không tìm thấy bạn, không mở được trang của bạn, không mời lại được, và không nhận được thông báo. Bạn bỏ chặn được ở trang Bạn bè."
+        },
+        "keep": "Thôi",
+        "failed": "Chưa làm được",
+        "gone": "Không còn thấy người này hoặc lời mời này nữa."
+    },
+    "placement": {
+        "title": "Điểm xuất phát",
+        "text": "Biết mình đang ở đâu trước khi luyện. Không bắt buộc, lúc nào làm cũng được.",
+        "skip": "Để sau",
+        "test": {
+            "title": "Làm bài kiểm tra nhanh",
+            "text": "Khoảng {minutes} phút, không tính giờ. Dở giữa chừng thì hôm khác làm tiếp. Mỗi bài chỉ làm một lần.",
+            "about": "{count} câu · khoảng {minutes} phút",
+            "start": "Bắt đầu",
+            "startOne": "Bắt đầu phần {skill}",
+            "resume": "Làm tiếp",
+            "resumeOne": "Làm tiếp phần {skill}",
+            "starting": "Đang mở bài",
+            "score": "{score}/10 ước tính",
+            "look": "Xem lại bài",
+            "lookOne": "Xem lại phần {skill}",
+            "seen": "Bạn đã luyện đề này, nên điểm sẽ không còn đúng."
+        },
+        "scores": {
+            "title": "Mình đã có điểm thi cũ",
+            "text": "Có kỹ năng nào thì điền kỹ năng đó. Lần lưu sau thay cả bộ điểm trước của cùng kỳ thi.",
+            "exam": "Kỳ thi",
+            "date": "Ngày thi",
+            "scale": "Thang điểm từ {min} đến {max}, bước 0,5.",
+            "save": "Lưu điểm",
+            "saving": "Đang lưu",
+            "savedTitle": "Đã lưu điểm xuất phát",
+            "savedText": "Điểm này hiện ở trang Tiến độ.",
+            "errors": {
+                "date": "Chọn ngày thi trong 2 năm gần đây.",
+                "score": "Từ {min} đến {max}, bước 0,5.",
+                "empty": "Điền điểm của ít nhất một kỹ năng."
+            },
+            "chooseDate": "Chọn ngày"
+        },
+        "papers": {
+            "title": "Đề của bài kiểm tra nhanh",
+            "text": "Chọn đề VSTEP một phần đã xuất bản. Đổi đề thì ai làm đề trước rồi cũng làm được đề mới.",
+            "none": "Không dùng"
+        },
+        "start": {
+            "title": "Điểm xuất phát",
+            "from": "Xuất phát",
+            "PLACEMENT": "ước tính từ bài kiểm tra nhanh ngày {date}",
+            "REPORTED": "ước tính từ kỳ thi ngày {date}",
+            "otherExam": "Đây là thang điểm {from}. Không quy đổi sang {to} vì không có bảng chính thức.",
+            "set": "Đặt điểm xuất phát",
+            "change": "Đổi điểm xuất phát"
+        }
+    },
+    "ideas": {
+        "title": "Biến ý thành câu",
+        "intro": "Chọn một câu hỏi và trả lời bằng tiếng Anh. Bí từ nào, cứ viết từ đó bằng tiếng Việt.",
+        "left": "Hôm nay còn {count} lượt nhận xét",
+        "questions": "Câu hỏi",
+        "kindLabel": "Kiểu câu hỏi",
+        "topicLabel": "Chủ đề",
+        "allTopics": "Mọi chủ đề",
+        "kindShort": {
+            "ALL": "Tất cả",
+            "SPEAKING_1": "Nói 1",
+            "SPEAKING_3": "Nói 3",
+            "WRITING": "Viết"
+        },
+        "kind": {
+            "SPEAKING_1": "Nói Phần 1",
+            "SPEAKING_3": "Nói Phần 3",
+            "WRITING": "Viết"
+        },
+        "topic": {
+            "ENVIRONMENT": "Môi trường",
+            "EDUCATION": "Giáo dục",
+            "TECHNOLOGY": "Công nghệ",
+            "HEALTH": "Sức khoẻ",
+            "TRAVEL": "Du lịch",
+            "FAMILY": "Gia đình"
+        },
+        "state": {
+            "SUBMITTED": "Bu đang đọc",
+            "FAILED": "Chưa nhận xét được",
+            "FEEDBACK_READY": "Xem lại",
+            "missing": "Xem lại · {count} từ còn thiếu"
+        },
+        "off": {
+            "unavailable": "Bu chưa nhận xét bài được lúc này. Bạn vẫn viết được, bài nằm lại trong trình duyệt này.",
+            "waiting": "Bu đang đọc một bài khác của bạn. Xong bài đó mới nộp được bài mới.",
+            "none": "Hôm nay đã hết lượt nhận xét. Bài đang viết nằm lại trong trình duyệt này, mai nộp nhé.",
+            "open": "Mở bài đó"
+        },
+        "missing": "Từ bạn còn thiếu",
+        "missingNone": "Chỗ nào bạn phải viết tiếng Việt sẽ hiện ở đây.",
+        "missingCount": "{count} từ",
+        "noneMissing": "Bài này bạn viết hết bằng tiếng Anh, không thiếu từ nào.",
+        "save": "Lưu",
+        "saving": "Đang lưu",
+        "saved": "Đã lưu",
+        "saveTerm": "Lưu {term} thành thẻ",
+        "openDeck": "Đã lưu {term}, mở bộ thẻ",
+        "writeTitle": "Viết câu trả lời",
+        "level": "Bậc mục tiêu",
+        "answer": "Câu trả lời của bạn",
+        "answerHint": "Bí từ nào, cứ viết từ đó bằng tiếng Việt.",
+        "length": "{words} từ · {length}/{max} ký tự",
+        "skip": "Bỏ qua câu này",
+        "submit": "Nộp",
+        "submitting": "Đang nộp",
+        "resultTitle": "Nhận xét",
+        "status": {
+            "SUBMITTED": "Bu đang đọc bài của bạn",
+            "FAILED": "Bu chưa nhận xét được bài này",
+            "FEEDBACK_READY": "Đã có nhận xét"
+        },
+        "waitingText": "Thường mất một hai phút. Bạn rời trang này cũng được, nhận xét nằm sẵn ở đây.",
+        "failedText": "Bài của bạn vẫn còn nguyên ở dưới, và lần này không tính vào lượt hôm nay.",
+        "edit": "Sửa bài",
+        "retry": "Thử lại",
+        "yours": "Bài của bạn",
+        "reused": "Lần này bạn không bí nữa:",
+        "sample": "Câu mẫu bậc {level}",
+        "upgrade": "Lên bậc {level}",
+        "again": "Viết lại câu này",
+        "next": "Câu tiếp theo",
+        "all": "Về danh sách câu hỏi",
+        "mark": {
+            "KEEP": "Viết đúng",
+            "GAP": "Viết bằng tiếng Việt",
+            "FIX": "Cần sửa",
+            "new": "Đổi thành"
         }
     }
 }

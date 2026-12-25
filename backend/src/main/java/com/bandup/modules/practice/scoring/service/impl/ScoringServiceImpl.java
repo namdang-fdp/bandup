@@ -6,6 +6,7 @@ import com.bandup.modules.practice.attempt.entity.Answer;
 import com.bandup.modules.practice.attempt.entity.AnswerContent;
 import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.entity.AttemptSection;
+import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.enumType.Skill;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.entity.AnswerMark;
@@ -39,6 +40,9 @@ import java.util.stream.Collectors;
 public class ScoringServiceImpl implements ScoringService {
     private static final AnswerContent BLANK = new AnswerContent(List.of(), null);
 
+    /** The formula of VSTEP on a short paper, which says less than a whole one (ADR-004). */
+    private static final String PLACEMENT_POLICY = "VSTEP_PLACEMENT_V1";
+
     ScoreResultRepository scores;
     List<ScoringPolicy> policies;
     ScoreMapper mapper;
@@ -67,7 +71,10 @@ public class ScoringServiceImpl implements ScoringService {
                 max = max.add(partMax);
             }
             var whole = score(attempt, null, skill, policy, raw, max);
-            if (complete(outline, skill, parts.size())) scale(whole, policy);
+            if (attempt.getMode() == AttemptMode.PLACEMENT) {
+                whole.setScoringPolicy(PLACEMENT_POLICY);
+                scale(whole, policy);
+            } else if (complete(outline, skill, parts.size())) scale(whole, policy);
             scores.save(whole);
         }
         return marks;

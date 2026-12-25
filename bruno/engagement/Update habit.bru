@@ -1,0 +1,25 @@
+meta {
+  name: Update habit
+  type: http
+  seq: 201
+}
+
+put {
+  url: http://localhost:3000/api/v1/habit/settings
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"goalMinutes":20,"reminderEnabled":false,"reminderTime":"20:00"}
+}
+
+docs {
+  Needs a session. The goal is 10, 20 or 40; the time is any half hour from 05:00 to 23:00.
+}

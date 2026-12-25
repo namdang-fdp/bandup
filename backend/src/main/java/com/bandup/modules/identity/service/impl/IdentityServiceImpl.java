@@ -4,7 +4,10 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
+import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.identity.api.dto.LearnerCard;
+import com.bandup.modules.identity.api.dto.MailRecipient;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.entity.Permission;
@@ -25,13 +28,16 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -49,6 +55,7 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     AdminAccessPolicy adminPolicy;
     TransactionTemplate transaction;
     AppUserMapper mapper;
+    ObjectStorage storage;
 
     // Not @Transactional: the HTTP call must not hold a DB connection, and the re-read in
     // provision() needs a transaction of its own after a failed insert.
@@ -79,8 +86,57 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     }
 
     @Override
+    public Map<UUID, LearnerCard> learnerCards(Collection<UUID> userIds) {
+        return users.findAllById(userIds).stream()
+                .filter(user -> user.getStatus() != AccountStatus.DELETED)
+                .collect(Collectors.toMap(AppUser::getId, this::card));
+    }
+
+    @Override
+    public List<LearnerCard> searchLearners(String text, Collection<UUID> except, int limit) {
+        String start = text.replaceAll("[\\\\%_]", "\\\\$0");
+        return users.search(text, start, except, Limit.of(limit)).stream().map(this::card).toList();
+    }
+
+    private LearnerCard card(AppUser user) {
+        if (!user.isPublic()) {
+            return new LearnerCard(user.getId(), user.getDisplayName(), null, null, false);
+        }
+        String picture = user.getAvatarKey();
+        return new LearnerCard(
+                user.getId(),
+                user.getDisplayName(),
+                picture == null
+                        ? null
+                        : storage.presignRead(picture, ProfileServiceImpl.PUBLIC_TTL),
+                user.getHandle(),
+                true);
+    }
+
+    @Override
     public String explanationLocale(UUID userId) {
         return profiles.findById(userId).map(LearnerProfile::getExplanationLocale).orElse("vi");
+    }
+
+    @Override
+    public ZoneId timeZone(UUID userId) {
+        return ZoneId.of(
+                profiles.findById(userId)
+                        .orElseGet(() -> new LearnerProfile(userId))
+                        .getTimezone());
+    }
+
+    @Override
+    public Optional<MailRecipient> mailRecipient(UUID userId) {
+        return users.findById(userId)
+                .filter(user -> user.getStatus() == AccountStatus.ACTIVE)
+                .map(user ->
+                        new MailRecipient(
+                                user.getAuthUserId(),
+                                user.getDisplayName(),
+                                profiles.findById(userId)
+                                        .map(LearnerProfile::getUiLocale)
+                                        .orElse("vi")));
     }
 
     private Principal principal(AppUser user, BetterAuthAdapter.Result session) {
@@ -113,7 +169,7 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
             return transaction.execute(status -> {
                 AppUser user =
                         users.saveAndFlush(
-                                new AppUser(subject, name.isBlank() ? "Người học" : name));
+                                new AppUser(subject, name.isBlank() ? AppUser.DEFAULT_NAME : name));
                 Role learner = roles.findByCode(Role.USER).orElseThrow();
                 userRoles.save(new UserRole(new UserRoleId(user.getId(), learner.getId())));
                 return user;

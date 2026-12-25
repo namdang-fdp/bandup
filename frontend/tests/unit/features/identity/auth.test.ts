@@ -1,13 +1,10 @@
 // @vitest-environment jsdom
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { afterEach, beforeEach, expect, it } from 'vitest';
-import {
-    changePassword,
-    continueWith,
-    signIn,
-} from '@/features/identity/api/auth';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { changePassword, signIn } from '@/features/identity/api/auth';
 import { consumeResetToken } from '@/features/identity/utils/reset-token';
 import { authClient } from '@/lib/api/client';
+import { comeBackHere, continueWith, takeReturn } from '@/lib/auth/social';
 
 const original = authClient.defaults.adapter;
 let requests: InternalAxiosRequestConfig[];
@@ -71,3 +68,29 @@ it.each([{}, { url: 'http://example.test' }])(
         });
     },
 );
+
+it('goes back once to the page that sent the learner to the provider', () => {
+    history.replaceState(null, '', '/attempts/7');
+    comeBackHere();
+    expect(takeReturn()).toBe('/attempts/7');
+    expect(takeReturn()).toBeNull();
+});
+it('forgets a page when the provider was left long ago', () => {
+    vi.useFakeTimers({ now: 0 });
+    comeBackHere();
+    vi.setSystemTime(11 * 60_000);
+    expect(takeReturn()).toBeNull();
+    vi.useRealTimers();
+});
+
+it.each([
+    'broken',
+    '{"path":"//example.test","at":AT}',
+    '{"path":"https://example.test","at":AT}',
+])('ignores a note that is not a page of this site: %s', (note) => {
+    sessionStorage.setItem(
+        'bandup.return',
+        note.replace('AT', String(Date.now())),
+    );
+    expect(takeReturn()).toBeNull();
+});

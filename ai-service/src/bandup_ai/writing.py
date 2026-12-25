@@ -222,7 +222,7 @@ class _Reply(BaseModel):
     phrases: list[Phrase]
 
 
-def _object(**properties: Any) -> dict[str, Any]:
+def object_schema(**properties: Any) -> dict[str, Any]:
     return {
         "type": "object",
         "properties": properties,
@@ -231,22 +231,24 @@ def _object(**properties: Any) -> dict[str, Any]:
     }
 
 
-def _texts(*names: str) -> dict[str, Any]:
-    return _object(**{name: {"type": "string"} for name in names})
+def text_fields(*names: str) -> dict[str, Any]:
+    return object_schema(**{name: {"type": "string"} for name in names})
 
 
 def reply_schema(kind: Kind) -> dict[str, Any]:
-    judged = _object(comment={"type": "string"}, score={"type": "number", "enum": kind.scores})
-    return _object(
+    judged = object_schema(
+        comment={"type": "string"}, score={"type": "number", "enum": kind.scores}
+    )
+    return object_schema(
         task=judged,
         organisation=judged,
         vocabulary=judged,
         grammar=judged,
         summary={"type": "string"},
         strengths={"type": "array", "items": {"type": "string"}},
-        corrections={"type": "array", "items": _texts("quote", "replacement", "explanation")},
-        upgrade={"anyOf": [_texts("quote", "text", "explanation"), {"type": "null"}]},
-        phrases={"type": "array", "items": _texts("phrase", "meaning")},
+        corrections={"type": "array", "items": text_fields("quote", "replacement", "explanation")},
+        upgrade={"anyOf": [text_fields("quote", "text", "explanation"), {"type": "null"}]},
+        phrases={"type": "array", "items": text_fields("phrase", "meaning")},
     )
 
 

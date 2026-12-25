@@ -20,6 +20,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -90,6 +91,13 @@ class ProfileTest {
         assertThat(reply.data().path("timezone").asString()).isEqualTo("Asia/Ho_Chi_Minh");
         for (String unset : new String[] {"uiLocale", "targetExam", "targetLevel", "examDate"})
             assertThat(reply.data().path(unset).isNull()).as(unset).isTrue();
+        assertThat(Instant.parse(reply.data().path("joinedAt").asString()))
+                .isEqualTo(
+                        jdbc.queryForObject(
+                                        "SELECT created_at FROM identity.app_user WHERE auth_user_id = ?",
+                                        Timestamp.class,
+                                        me)
+                                .toInstant());
         assertThat(profiles(me)).isZero();
     }
 

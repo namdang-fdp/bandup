@@ -19,5 +19,16 @@ it('saves a change', () => {
     useWorkspacePreferences.getState().setSidebarCollapsed(false);
     expect(JSON.parse(localStorage.getItem(key)!).state).toEqual({
         sidebarCollapsed: false,
+        closedGroups: [],
     });
+});
+
+it('remembers which groups of the menu are closed', () => {
+    const { toggleGroup } = useWorkspacePreferences.getState();
+    toggleGroup('words');
+    toggleGroup('exam');
+    toggleGroup('words');
+    expect(JSON.parse(localStorage.getItem(key)!).state.closedGroups).toEqual([
+        'exam',
+    ]);
 });

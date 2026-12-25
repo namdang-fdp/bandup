@@ -100,7 +100,7 @@ afterEach(async () => {
     container.remove();
 });
 
-it('sets up a new factor without a password and opens the account', async () => {
+it('sets up a new factor without a password and opens the home page', async () => {
     answer({
         '/manage/enroll': {
             data: { uri: 'otpauth://totp/BandUp:demo?secret=ABCDEFGH' },
@@ -125,7 +125,7 @@ it('sets up a new factor without a password and opens the account', async () => 
         `[role=dialog] button[aria-label="${text.close}"]`,
     );
     await act(async () => (close ?? findClose()).click());
-    expect(router.replace).toHaveBeenCalledWith('/account');
+    expect(router.replace).toHaveBeenCalledWith('/home');
 });
 const findClose = () =>
     [...document.querySelectorAll<HTMLButtonElement>('[role=dialog] button')]

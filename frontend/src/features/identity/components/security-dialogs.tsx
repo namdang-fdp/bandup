@@ -14,10 +14,10 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { MorphButton } from '@/components/ui/morph-button';
+import { continueWith } from '@/lib/auth/social';
 import {
     changeEmail,
     changePassword,
-    continueWith,
     disableTwoFactor,
     enableTwoFactor,
     replaceBackupCodes,

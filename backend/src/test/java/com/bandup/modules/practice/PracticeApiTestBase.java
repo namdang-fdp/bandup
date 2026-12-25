@@ -24,6 +24,7 @@ public abstract class PracticeApiTestBase extends CatalogApiTestBase {
     void clearPractice() {
         for (String table :
                 List.of(
+                        "placement_paper",
                         "sentence_practice",
                         "sentence_try",
                         "clip_sentence",
@@ -113,6 +114,19 @@ public abstract class PracticeApiTestBase extends CatalogApiTestBase {
                         + " WHERE id = ?::uuid",
                 seconds,
                 attempt);
+    }
+
+    /** Makes a test the placement test of a skill, as a reviewer does. */
+    protected Reply choose(String user, String skill, String testId) {
+        return api.send(
+                "PUT",
+                "/placement/papers/" + skill,
+                user,
+                JSON.createObjectNode().put("testId", testId).toString());
+    }
+
+    protected Reply place(String user, String skill) {
+        return api.send("POST", "/placement/" + skill + "/attempts", user, null);
     }
 
     protected int rows(String table) {

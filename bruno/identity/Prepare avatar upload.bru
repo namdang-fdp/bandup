@@ -1,0 +1,20 @@
+meta {
+  name: Prepare avatar upload
+  type: http
+  seq: 72
+}
+
+post {
+  url: http://localhost:3000/api/v1/profile/avatar/uploads
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Post the returned fields and then a JPEG of at most 1 MB to url. Save the picture with the returned key.
+}

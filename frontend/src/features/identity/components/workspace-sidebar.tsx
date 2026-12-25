@@ -1,18 +1,20 @@
 'use client';
 
-import { Peek } from '@doan-labs/peek';
 import {
+    ChevronDown,
     ChevronsUpDown,
     LogOut,
     PanelLeftClose,
     PanelLeftOpen,
+    Settings,
+    UserRound,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,29 +26,44 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { BookTextIcon } from '@/components/ui/book-text';
+import { BrainIcon } from '@/components/ui/brain';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { EarIcon } from '@/components/ui/ear';
 import { HistoryIcon } from '@/components/ui/history';
+import { HomeIcon } from '@/components/ui/home';
+import { TrophyIcon } from '@/components/ui/trophy';
+import { LanguagesIcon } from '@/components/ui/languages';
 import { LayersIcon } from '@/components/ui/layers';
-import { ShieldCheckIcon } from '@/components/ui/shield-check';
 import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
+    SidebarGroup,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { SparklesIcon } from '@/components/ui/sparkles';
 import { SquarePenIcon } from '@/components/ui/square-pen';
-import { UserIcon, type UserIconHandle } from '@/components/ui/user';
+import { TrendingUpIcon } from '@/components/ui/trending-up';
+import type { UserIcon, UserIconHandle } from '@/components/ui/user';
 import { UsersIcon } from '@/components/ui/users';
+import { UsersRoundIcon } from '@/components/ui/users-round';
+import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
 import { cn } from '@/lib/utils';
 import { useAccount } from '@/lib/auth/use-account';
 import { useChangeLocale } from '../hooks/use-change-locale';
 import { useSignOut } from '../hooks/use-sign-out';
-import { LocaleItems } from './locale-switcher';
+import { OtherLocaleItem } from './locale-switcher';
+import { isSettings } from './settings-tabs';
+import { UserAvatar } from './user-avatar';
 
 /** Fades with the width instead of wrapping while the sidebar folds. */
 const label =
@@ -54,72 +71,193 @@ const label =
 
 export function WorkspaceSidebar() {
     const t = useTranslations('identity');
+    const home = useTranslations('home');
+    const league = useTranslations('league');
+    const ideas = useTranslations('ideas');
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
     const { session } = useAccount();
     const path = usePathname();
-    const items = [
-        { href: '/practice', text: t('practice'), icon: BookTextIcon },
-        { href: '/listening', text: library('title'), icon: EarIcon },
-        { href: '/attempts', text: t('history'), icon: HistoryIcon },
-        { href: '/decks', text: t('decks'), icon: LayersIcon },
-        { href: '/account', text: t('profile'), icon: UserIcon },
+    const may = (permission: string) =>
+        session.permissions.includes(permission);
+    const groups = [
         {
-            href: '/account/security',
-            text: t('security'),
-            icon: ShieldCheckIcon,
+            key: null,
+            items: [{ href: '/home', text: home('title'), icon: HomeIcon }],
         },
-        ...(session.permissions.includes('content:write')
-            ? [{ href: '/my/tests', text: t('myTests'), icon: SquarePenIcon }]
-            : []),
-        ...(session.permissions.includes('content:review')
-            ? [
-                  {
-                      href: '/admin/tests',
-                      text: t('reviewTests'),
-                      icon: ClipboardCheckIcon,
-                  },
-                  {
-                      href: '/admin/lessons',
-                      text: lessons('title'),
-                      icon: EarIcon,
-                  },
-              ]
-            : []),
-        ...(session.permissions.includes('user:manage')
-            ? [{ href: '/admin/users', text: t('users'), icon: UsersIcon }]
-            : []),
-    ];
-    // The longest match, or Security would also mark Profile above it.
-    const open = items
-        .filter(({ href }) => path === href || path.startsWith(`${href}/`))
-        .sort((a, b) => b.href.length - a.href.length)[0];
-    const current = open ? items.indexOf(open) : -1;
+        {
+            key: 'exam' as const,
+            items: [
+                { href: '/practice', text: t('practice'), icon: BookTextIcon },
+                { href: '/listening', text: library('title'), icon: EarIcon },
+                { href: '/attempts', text: t('history'), icon: HistoryIcon },
+                {
+                    href: '/progress',
+                    text: t('progress'),
+                    icon: TrendingUpIcon,
+                },
+            ],
+        },
+        {
+            key: 'words' as const,
+            items: [
+                { href: '/review', text: t('review'), icon: BrainIcon },
+                { href: '/decks', text: t('decks'), icon: LayersIcon },
+                { href: '/ideas', text: ideas('title'), icon: LanguagesIcon },
+            ],
+        },
+        {
+            key: 'together' as const,
+            items: [
+                {
+                    href: '/achievements',
+                    text: t('achievements'),
+                    icon: SparklesIcon,
+                },
+                { href: '/league', text: league('title'), icon: TrophyIcon },
+                { href: '/friends', text: t('friends'), icon: UsersRoundIcon },
+            ],
+        },
+        {
+            key: 'write' as const,
+            items: may('content:write')
+                ? [
+                      {
+                          href: '/my/tests',
+                          text: t('myTests'),
+                          icon: SquarePenIcon,
+                      },
+                  ]
+                : [],
+        },
+        {
+            key: 'manage' as const,
+            items: [
+                ...(may('content:review')
+                    ? [
+                          {
+                              href: '/admin/tests',
+                              text: t('reviewTests'),
+                              icon: ClipboardCheckIcon,
+                          },
+                          {
+                              href: '/admin/lessons',
+                              text: lessons('title'),
+                              icon: EarIcon,
+                          },
+                      ]
+                    : []),
+                ...(may('user:manage')
+                    ? [
+                          {
+                              href: '/admin/users',
+                              text: t('users'),
+                              icon: UsersIcon,
+                          },
+                      ]
+                    : []),
+            ],
+        },
+    ].filter(({ items }) => items.length);
+    const open = groups
+        .flatMap(({ items }) => items)
+        .find(({ href }) => path === href || path.startsWith(`${href}/`));
     return (
-        <Sidebar variant="floating" collapsible="icon" label={t('account')}>
+        <Sidebar variant="floating" collapsible="icon" label={t('menu.label')}>
             <SidebarHeader className="p-3 pb-0">
                 <Brand />
             </SidebarHeader>
             <SidebarContent className="[scrollbar-width:none]">
-                <nav aria-label={t('account')} className="py-5 pl-3">
-                    <div className="relative isolate">
-                        {current >= 0 && <Bridge to={current} />}
-                        <SidebarMenu className="gap-2 pr-3">
-                            {items.map((item, index) => (
-                                <NavigationItem
-                                    key={item.href}
-                                    {...item}
-                                    selected={index === current}
-                                />
-                            ))}
-                        </SidebarMenu>
-                    </div>
+                <nav
+                    aria-label={t('menu.label')}
+                    className="relative isolate pt-5 pb-5 pl-3"
+                >
+                    {groups.map(({ key, items }) => {
+                        const list = (
+                            <SidebarMenu
+                                aria-labelledby={
+                                    key ? `menu-${key}` : undefined
+                                }
+                                className="gap-1 pr-3 pb-1"
+                            >
+                                {items.map((item) => (
+                                    <NavigationItem
+                                        key={item.href}
+                                        {...item}
+                                        selected={item === open}
+                                    />
+                                ))}
+                            </SidebarMenu>
+                        );
+                        return key ? (
+                            <Group
+                                key={key}
+                                name={key}
+                                current={items.some((item) => item === open)}
+                            >
+                                {list}
+                            </Group>
+                        ) : (
+                            <SidebarGroup key="home" className="p-0">
+                                {list}
+                            </SidebarGroup>
+                        );
+                    })}
                 </nav>
             </SidebarContent>
             <SidebarFooter className="p-3">
                 <AccountMenu />
             </SidebarFooter>
         </Sidebar>
+    );
+}
+
+/** Links under a name that folds them away. The narrow sidebar has no names, so it shows all. */
+function Group({
+    name,
+    current,
+    children,
+}: {
+    name: 'exam' | 'words' | 'together' | 'write' | 'manage';
+    current: boolean;
+    children: ReactNode;
+}) {
+    const t = useTranslations('identity.menu');
+    const { state, isMobile } = useSidebar();
+    const { closedGroups, toggleGroup } = useWorkspacePreferences();
+    const narrow = state === 'collapsed' && !isMobile;
+    const open = narrow || !closedGroups.includes(name);
+    return (
+        <Collapsible
+            open={open}
+            onOpenChange={() => toggleGroup(name)}
+            className="group/menu"
+        >
+            <CollapsibleTrigger
+                id={`menu-${name}`}
+                disabled={narrow}
+                className={cn(
+                    'focus-visible:ring-ring/50 enabled:hover:bg-sidebar-accent relative flex h-10 w-[calc(100%-0.75rem)] items-center gap-2 rounded-full px-3 text-sm font-bold outline-none focus-visible:ring-[3px]',
+                    // Otherwise nothing would tell where the learner is.
+                    current && !open
+                        ? 'text-sidebar-primary-foreground'
+                        : 'text-muted-foreground',
+                )}
+            >
+                <span className={label}>{t(name)}</span>
+                <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 transition-[rotate,opacity] duration-200 group-data-[collapsible=icon]:opacity-0 group-data-[state=closed]/menu:-rotate-90 motion-reduce:transition-none"
+                />
+                <span
+                    aria-hidden
+                    className="bg-sidebar-border absolute left-3 h-0.5 w-6 rounded-full opacity-0 transition-opacity group-data-[collapsible=icon]:opacity-100"
+                />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="menu-fold">
+                {children}
+            </CollapsibleContent>
+        </Collapsible>
     );
 }
 
@@ -181,6 +319,7 @@ function NavigationItem({
     const rest = () => icon.current?.stopAnimation();
     return (
         <SidebarMenuItem>
+            {selected && <Bridge />}
             <SidebarMenuButton
                 asChild
                 isActive={selected}
@@ -215,23 +354,27 @@ function NavigationItem({
  * Joins the current item to the page: the page colour runs through the sidebar's edge, and the two
  * curves above and below round the corners where they meet. It slides when the page changes.
  * The curves are the solid shadows of two rounded boxes, which also cover the seams between pixels.
- * In rem like the rows, so it still fits when the browser's font size is not 16px.
- * shortcut: counts equal rows of 3rem with 0.5rem between, measure the item once the menu has groups.
  */
-const Bridge = ({ to }: { to: number }) => (
+const Bridge = () => (
     <motion.span
         aria-hidden
-        initial={false}
-        animate={{ y: `${to * 3.5}rem` }}
+        layoutId="sidebar-bridge"
+        layout="position"
         transition={{ type: 'spring', stiffness: 460, damping: 38, mass: 0.85 }}
-        className="bg-background pointer-events-none absolute inset-x-0 top-0 -z-10 h-12 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
+        className="bg-background pointer-events-none absolute -right-3 left-0 -z-10 h-12 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
     />
 );
 
+const accountPages = [
+    { href: '/account', text: 'profile', icon: UserRound },
+    { href: '/account/settings', text: 'settings', icon: Settings },
+] as const;
+
 function AccountMenu() {
     const t = useTranslations('identity');
-    const { session, profile } = useAccount();
-    const { state, isMobile } = useSidebar();
+    const { profile } = useAccount();
+    const { state, isMobile, setOpenMobile } = useSidebar();
+    const path = usePathname();
     const signOut = useSignOut();
     const language = useChangeLocale(true);
     return (
@@ -239,16 +382,11 @@ function AccountMenu() {
             <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                     size="lg"
+                    isActive={path.startsWith('/account')}
                     aria-label={`${profile.displayName}. ${t('accountMenu')}`}
                     className="hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent h-14 gap-3 rounded-full p-1 pr-4 group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:p-1!"
                 >
-                    <Peek
-                        name={session.id}
-                        size={40}
-                        title={false}
-                        square={false}
-                        className="size-10! shrink-0"
-                    />
+                    <UserAvatar size={40} className="size-10! shrink-0" />
                     <span className={cn(label, 'text-[0.9375rem] font-bold')}>
                         {profile.displayName}
                     </span>
@@ -265,8 +403,26 @@ function AccountMenu() {
                     {profile.displayName}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <LocaleItems {...language} />
+                {accountPages.map(({ href, text, icon: Icon }) => (
+                    <DropdownMenuItem key={href} asChild>
+                        <Link
+                            href={href}
+                            aria-current={
+                                path === href ||
+                                (text === 'settings' && isSettings(path))
+                                    ? 'page'
+                                    : undefined
+                            }
+                            className="aria-[current=page]:text-brand-text"
+                            onClick={() => setOpenMobile(false)}
+                        >
+                            <Icon />
+                            {t(text)}
+                        </Link>
+                    </DropdownMenuItem>
+                ))}
                 <DropdownMenuSeparator />
+                <OtherLocaleItem {...language} />
                 <DropdownMenuItem onSelect={() => void signOut()}>
                     <LogOut />
                     {t('signOut')}

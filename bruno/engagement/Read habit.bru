@@ -1,0 +1,15 @@
+meta {
+  name: Read habit
+  type: http
+  seq: 200
+}
+
+get {
+  url: http://localhost:3000/api/v1/habit
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. goalMinutes and reminderTime are null until the learner chose a goal.
+}

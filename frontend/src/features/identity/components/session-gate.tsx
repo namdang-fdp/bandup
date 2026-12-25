@@ -36,8 +36,10 @@ export function SessionGate({ children }: { children: ReactNode }) {
         };
     }, [session, refetch]);
 
+    // Home is the landing page here: everything behind this gate would fail the same way.
     // A later check that fails must not take the page away: someone may be taking a test.
-    if (error && !session) return <ErrorScreen text={message(error)} />;
+    if (error && !session)
+        return <ErrorScreen text={message(error)} home="/" />;
     if (!session) return <Loading />;
     return (
         <WithProfile key={session.id} session={session}>
@@ -55,7 +57,8 @@ function WithProfile({
 }) {
     const { data: profile, error } = useProfile();
     const message = useErrorMessage();
-    if (error && !profile) return <ErrorScreen text={message(error)} />;
+    if (error && !profile)
+        return <ErrorScreen text={message(error)} home="/" />;
     if (!profile) return <Loading />;
     return (
         <AccountContext.Provider value={{ session, profile }}>

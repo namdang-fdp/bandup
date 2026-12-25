@@ -1,0 +1,3 @@
+# Not secrets: the internal address of the auth service, in a test and in an earlier comment here.
+e2e274b1b8aac4babaf16b90f01a510dfd08adcb:auth/tests/integration/auth.test.ts:generic-api-key:660
+7ab75971c72dc80c9840d8e2e9f98fb2efb5b692:.gitleaksignore:generic-api-key:1

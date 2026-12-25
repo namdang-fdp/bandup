@@ -18,5 +18,7 @@ public interface DeckMapper {
     DeckSummaryResponse toSummary(Deck deck, long itemCount, long knownCount, String coverTerm);
 
     @Mapping(target = "reviews", source = "states")
+    // The column may be null, and every reader of a card expects a list.
+    @Mapping(target = "collocations", defaultExpression = "java(List.of())")
     VocabItemResponse toResponse(VocabItem item);
 }

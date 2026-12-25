@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { BackButton } from './back-button';
 import { StatusScreen } from './status-screen';
 import { Button } from './ui/button';
 
@@ -11,11 +12,14 @@ export function ErrorScreen({
     text,
     retry,
     embedded,
+    home = '/home',
 }: {
     text?: string;
     /** Draws the page again, for one that crashed. */
     retry?: () => void;
     embedded?: boolean;
+    /** Where home is. The landing page has its own. */
+    home?: string;
 }) {
     const t = useTranslations('status');
     const queries = useQueryClient();
@@ -35,8 +39,9 @@ export function ErrorScreen({
             <Button size="lg" onClick={tryAgain}>
                 {t('retry')}
             </Button>
-            <Button size="lg" variant="outline" asChild>
-                <Link href="/">{t('home')}</Link>
+            <BackButton home={home} />
+            <Button size="lg" variant="ghost" asChild>
+                <Link href={home}>{t('home')}</Link>
             </Button>
         </StatusScreen>
     );

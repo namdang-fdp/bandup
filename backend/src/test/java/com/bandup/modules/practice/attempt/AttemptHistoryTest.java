@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.attempt;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
@@ -9,11 +10,13 @@ import com.bandup.modules.practice.PracticeApiTestBase;
 import jakarta.persistence.EntityManagerFactory;
 
 import org.hibernate.SessionFactory;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import tools.jackson.databind.JsonNode;
 
+import java.time.Duration;
 import java.util.List;
 
 class AttemptHistoryTest extends PracticeApiTestBase {
@@ -27,6 +30,12 @@ class AttemptHistoryTest extends PracticeApiTestBase {
 
     private List<String> ids(String query) {
         return list(query).path("data").valueStream().map(PracticeApiTestBase::id).toList();
+    }
+
+    /** Tests that publish the same event twice may leave one behind. */
+    @BeforeEach
+    void forgetEventsOfOtherTests() {
+        jdbc.update("DELETE FROM platform.event_publication");
     }
 
     @Test
@@ -43,6 +52,8 @@ class AttemptHistoryTest extends PracticeApiTestBase {
 
         assertThat(ids("")).containsExactly(open, left, done);
         assertThat(ids("?status=IN_PROGRESS")).containsExactly(open);
+        assertThat(ids("?status=IN_PROGRESS&status=GRADED")).containsExactly(open, done);
+        assertThat(ids("?status=")).containsExactly(open, left, done);
         assertThat(ids("?testId=" + full)).containsExactly(open, left);
         assertThat(ids("?skill=READING")).containsExactly(left, done);
         assertThat(ids("?skill=READING&status=GRADED&testId=" + reading)).containsExactly(done);
@@ -57,7 +68,14 @@ class AttemptHistoryTest extends PracticeApiTestBase {
         assertThat(oldest.at("/scores/0/maxScore").asInt()).isEqualTo(10);
         assertThat(list("?status=IN_PROGRESS").at("/data/0/scores").isEmpty()).isTrue();
 
-        for (String bad : List.of("size=101", "size=0", "page=-1", "status=DONE", "testId=x"))
+        for (String bad :
+                List.of(
+                        "size=101",
+                        "size=0",
+                        "page=-1",
+                        "status=DONE",
+                        "status=GRADED&status=DONE",
+                        "testId=x"))
             assertThat(api.send("GET", ATTEMPTS + "?" + bad, "learner", null).status())
                     .as(bad)
                     .isEqualTo(400);
@@ -65,6 +83,15 @@ class AttemptHistoryTest extends PracticeApiTestBase {
     }
 
     private long statements() {
+        // Those of modules that hear of a submitted attempt would be counted too.
+        await().atMost(Duration.ofSeconds(20))
+                .until(() ->
+                        jdbc.queryForObject(
+                                        "SELECT count(*) FROM platform.event_publication"
+                                                + " WHERE status IN ('PUBLISHED', 'PROCESSING')"
+                                                + " AND event_type LIKE '%AttemptSubmittedEvent'",
+                                        Integer.class)
+                                == 0);
         var statistics = factory.unwrap(SessionFactory.class).getStatistics();
         statistics.setStatisticsEnabled(true);
         try {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { handleFormat } from '../utils/handle';
 
 // Messages are keys under identity.validation.
 const email = z.email({ error: 'email' });
@@ -19,6 +20,19 @@ const displayName = z
     .trim()
     .min(1, { error: 'name' })
     .max(128, { error: 'name' });
+
+export const publicPageSchema = z.object({
+    handle: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .regex(handleFormat, { error: 'handle' }),
+    // One paragraph: a pasted line break becomes a space.
+    bio: z
+        .string()
+        .transform((bio) => bio.replace(/\s+/g, ' ').trim())
+        .pipe(z.string().max(160, { error: 'bio' })),
+});
 
 export const emailSchema = z.object({ email });
 export const loginSchema = z.object({

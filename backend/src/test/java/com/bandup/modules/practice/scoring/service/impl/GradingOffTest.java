@@ -68,6 +68,8 @@ class GradingOffTest {
                 .isInstanceOfSatisfying(
                         ApiException.class, e -> error[0] = (GradingError) e.code());
         verifyNoInteractions(billing);
+        assertThat(service.refusals(attempt).get(answer.getQuestionId()).name())
+                .isEqualTo(error[0].name());
         return error[0];
     }
 
@@ -75,6 +77,9 @@ class GradingOffTest {
     void takesNoUseWhenAiIsOffOrNeedsToSeeAPicture() {
         assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", false)))
                 .isEqualTo(GradingError.GRADING_UNAVAILABLE);
+        assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", true)))
+                .isEqualTo(GradingError.GRADING_UNAVAILABLE);
+        when(ai.configured()).thenReturn(true);
         assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", true)))
                 .isEqualTo(GradingError.GRADING_NOT_SUPPORTED);
     }

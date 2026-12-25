@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.CommittedEvents;
 import com.bandup.infrastructure.ai.AiServer;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.practice.PracticeApiTestBase;
+import com.bandup.modules.practice.api.PracticeApi;
+import com.bandup.modules.practice.event.AiGradingFinishedEvent;
 import com.bandup.modules.practice.scoring.job.GradingTimeoutJob;
 import com.bandup.modules.practice.scoring.job.WritingGradingJob;
 
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -40,6 +44,8 @@ class WritingGradingTest extends PracticeApiTestBase {
     private static final String ESSAY = "Dear Lan, secret-essay-text is here.";
 
     @Autowired WritingGradingJob job;
+    @Autowired PracticeApi practice;
+    @Autowired ConfigurableApplicationContext context;
     @Autowired GradingTimeoutJob timeout;
 
     @BeforeEach
@@ -126,14 +132,22 @@ class WritingGradingTest extends PracticeApiTestBase {
     }
 
     private JsonNode grading(JsonNode attempt, int question) {
+        return question(attempt, question).path("grading");
+    }
+
+    /** Null when the essay can be graded. */
+    private String refusal(JsonNode attempt, int question) {
+        return question(attempt, question).path("gradingRefusal").asString(null);
+    }
+
+    private JsonNode question(JsonNode attempt, int question) {
         return result(attempt)
                 .path("sections")
                 .valueStream()
                 .flatMap(section -> section.path("groups").valueStream())
                 .flatMap(group -> group.path("questions").valueStream())
                 .toList()
-                .get(question)
-                .path("grading");
+                .get(question);
     }
 
     private JsonNode ended(JsonNode attempt, int question, String status) {
@@ -210,6 +224,7 @@ class WritingGradingTest extends PracticeApiTestBase {
         var questions = questions(attempt);
         assertThat(grading(attempt, 0).isNull()).isTrue();
 
+        var events = new CommittedEvents<>(context, AiGradingFinishedEvent.class);
         var asked = ask("learner", id(attempt), questions.get(0));
         assertThat(asked.status()).as(asked.body().toString()).isEqualTo(202);
         assertThat(asked.data().path("status").asString()).isEqualTo("QUEUED");
@@ -239,6 +254,19 @@ class WritingGradingTest extends PracticeApiTestBase {
         assertThat(result(attempt).path("status").asString()).isEqualTo("GRADED");
         awaitHolds("COMMITTED", "COMMITTED");
         assertThat(used()).isEqualTo(2);
+
+        var report = practice.attempt(UUID.fromString(id(attempt)));
+        assertThat(report.scores())
+                .singleElement()
+                .satisfies(score -> {
+                    assertThat(score.skill()).isEqualTo("WRITING");
+                    assertThat(score.scaledScore()).isEqualByComparingTo("6.5");
+                });
+        assertThat(events.all())
+                .hasSize(2)
+                .allSatisfy(event -> assertThat(event.attemptId()).isEqualTo(report.id()))
+                .allMatch(AiGradingFinishedEvent::succeeded);
+        events.close();
 
         assertThat(openTransactions).containsExactly(0, 0);
         var sent = AI.calls.getFirst().body();
@@ -388,6 +416,8 @@ class WritingGradingTest extends PracticeApiTestBase {
         var questions = questions(attempt);
         assertThat(ask("learner", id(attempt), questions.get(0)).error())
                 .isEqualTo("WRITING_EMPTY");
+        assertThat(refusal(attempt, 0)).isEqualTo("WRITING_EMPTY");
+        assertThat(refusal(attempt, 1)).isNull();
         ask("learner", id(attempt), questions.get(1));
         ended(attempt, 1, "SUCCEEDED");
         // (0 + 2 x 6) / 3
@@ -404,6 +434,8 @@ class WritingGradingTest extends PracticeApiTestBase {
         var questions = questions(attempt);
         assertThat(ask("learner", id(attempt), questions.get(0)).error())
                 .isEqualTo("GRADING_NOT_SUPPORTED");
+        assertThat(refusal(attempt, 0)).isEqualTo("GRADING_NOT_SUPPORTED");
+        assertThat(refusal(attempt, 1)).isNull();
         ask("learner", id(attempt), questions.get(1));
         assertThat(ended(attempt, 1, "SUCCEEDED").path("maxScore").asInt()).isEqualTo(9);
         assertThat(scores(attempt)).containsExactly("part 6.5/9.0 -");
@@ -432,6 +464,7 @@ class WritingGradingTest extends PracticeApiTestBase {
         var reading = submitted(vstep(TestKind.PART, Skill.READING), "READING");
         assertThat(ask("learner", id(reading), questions(reading).getFirst()).error())
                 .isEqualTo("GRADING_NOT_SUPPORTED");
+        assertThat(refusal(reading, 0)).isNull();
 
         jdbc.update("DELETE FROM billing.subscription");
         assertThat(ask("learner", id(done), question).error()).isEqualTo("FREE_AI_NOT_CLAIMED");

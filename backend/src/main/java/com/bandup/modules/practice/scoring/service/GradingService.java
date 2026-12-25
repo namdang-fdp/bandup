@@ -4,6 +4,7 @@ import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.scoring.dto.response.GradingResponse;
 import com.bandup.modules.practice.scoring.entity.WritingGrade;
 import com.bandup.modules.practice.scoring.entity.WritingWork;
+import com.bandup.modules.practice.scoring.enumType.GradingRefusal;
 
 import java.util.Map;
 import java.util.Optional;
@@ -20,6 +21,9 @@ public interface GradingService {
 
     /** The newest grading of each essay, by question. */
     Map<UUID, GradingResponse> latest(Attempt attempt);
+
+    /** The essays that cannot be graded, by question. What a grading would cost is not checked. */
+    Map<UUID, GradingRefusal> refusals(Attempt attempt);
 
     void enqueue(UUID gradingId);
 

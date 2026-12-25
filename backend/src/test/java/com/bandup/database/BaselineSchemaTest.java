@@ -28,17 +28,17 @@ class BaselineSchemaTest {
                     "content",
                     16,
                     "practice",
-                    11,
+                    12,
                     "vocabulary",
-                    7,
+                    8,
                     "analytics",
-                    5,
+                    7,
                     "engagement",
-                    5,
+                    12,
                     "room",
                     6,
                     "community",
-                    6);
+                    7);
 
     private static DataSource ds;
     private static JdbcTemplate jdbc;
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(71);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(83);
     }
 
     @Test
@@ -106,11 +106,11 @@ class BaselineSchemaTest {
                     .as(module)
                     .isEqualTo(
                             switch (module) {
-                                case "identity" -> List.of("1", "2", "3", "4");
-                                case "practice" -> List.of("1", "2", "3", "4", "5");
-                                case "content" -> List.of("1", "2", "3", "4");
-                                case "vocabulary" -> List.of("1", "2", "3");
-                                case "billing" -> List.of("1", "2");
+                                case "identity", "vocabulary" -> List.of("1", "2", "3", "4", "5");
+                                case "practice" -> List.of("1", "2", "3", "4", "5", "6");
+                                case "content", "engagement" -> List.of("1", "2", "3", "4");
+                                case "analytics" -> List.of("1", "2", "3");
+                                case "billing", "community" -> List.of("1", "2");
                                 default -> List.of("1");
                             });
         }

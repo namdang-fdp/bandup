@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     applySecurityAction,
+    clearPublicPage,
     getUsers,
     grantRole,
     revokeRole,
     type Role,
 } from '../api/admin';
+import { publicPageKey } from './use-identity';
 
 const usersKey = 'users';
 
@@ -31,6 +33,17 @@ export function useChangeRole() {
             ),
         onSuccess: () =>
             void queries.invalidateQueries({ queryKey: [usersKey] }),
+    });
+}
+
+export function useClearPublicPage() {
+    const queries = useQueryClient();
+    return useMutation({
+        mutationFn: clearPublicPage,
+        onSuccess: () => {
+            void queries.invalidateQueries({ queryKey: [usersKey] });
+            void queries.invalidateQueries({ queryKey: [publicPageKey] });
+        },
     });
 }
 

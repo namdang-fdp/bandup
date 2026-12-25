@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { BackButton } from '@/components/back-button';
 import { StatusScreen } from '@/components/status-screen';
 import { Button } from '@/components/ui/button';
 
@@ -19,6 +20,7 @@ export default async function NotFound() {
             <Button size="lg" asChild>
                 <Link href="/">{t('home')}</Link>
             </Button>
+            <BackButton home="/" />
         </StatusScreen>
     );
 }

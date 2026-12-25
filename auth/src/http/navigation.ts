@@ -27,7 +27,7 @@ export async function navigation(
     else if (data.twoFactorSetupRequired) location = "/auth/2fa/setup";
     else if (path === "verify-email")
       location = data.success ? "/account/goal" : verification + "verified";
-    else if (data.success) location = "/account";
+    else if (data.success) location = "/home";
   }
   const headers = new Headers({ Location: location });
   for (const cookie of response.headers.getSetCookie())
