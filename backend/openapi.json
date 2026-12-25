@@ -14,6 +14,9 @@
     "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
     "name" : "Test review"
   }, {
+    "description" : "The signed-in learner's daily goal, streak and reminders",
+    "name" : "Habit"
+  }, {
     "description" : "Word decks. Only their owner sees them.",
     "name" : "Decks"
   }, {
@@ -523,7 +526,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1622,7 +1625,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2495,7 +2498,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -2930,7 +2933,7 @@
       },
       "put" : {
         "description" : "Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_1",
+        "operationId" : "update_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -3646,6 +3649,116 @@
         },
         "summary" : "Check a sentence",
         "tags" : [ "Dictation" ]
+      }
+    },
+    "/api/v1/habit" : {
+      "get" : {
+        "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
+        "operationId" : "read_4",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "Current habit"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read own study habit",
+        "tags" : [ "Habit" ]
+      }
+    },
+    "/api/v1/habit/settings" : {
+      "put" : {
+        "description" : "The goal counts from today; earlier days keep theirs. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "update_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateHabitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "Saved habit"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "A goal or a time that is not offered"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseHabitResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Change own goal and reminders",
+        "tags" : [ "Habit" ]
       }
     },
     "/api/v1/my/tests" : {
@@ -4930,6 +5043,44 @@
         "tags" : [ "Profile" ]
       }
     },
+    "/api/v1/reminders/unsubscribe" : {
+      "post" : {
+        "description" : "No session, Origin or CSRF token: mail programs call it too. The token from the mail can do nothing else. The answer is the same for an unknown token.",
+        "operationId" : "unsubscribe",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "token",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Off, if the token belongs to anyone"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Too many requests from one address"
+          }
+        },
+        "summary" : "Turn reminders off from a mail",
+        "tags" : [ "Habit" ]
+      }
+    },
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
@@ -5329,6 +5480,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/GradingResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseHabitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/HabitResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -6455,6 +6621,71 @@
           }
         },
         "required" : [ "planCode" ]
+      },
+      "HabitDay" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "RESTED was missed but kept the streak. AHEAD also stands for today until something is studied",
+            "enum" : [ "LEARNED", "RESTED", "MISSED", "AHEAD" ]
+          }
+        },
+        "required" : [ "date", "status" ]
+      },
+      "HabitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "goalMet" : {
+            "type" : "boolean"
+          },
+          "goalMinutes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Null until the learner chose a goal"
+          },
+          "longestStreak" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minutesToday" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reminderEnabled" : {
+            "type" : "boolean"
+          },
+          "reminderTime" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null until the learner chose a goal",
+            "example" : "20:00"
+          },
+          "streak" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days studied in a row; one missed day a week does no harm"
+          },
+          "timezone" : {
+            "type" : "string",
+            "description" : "IANA zone id the days are counted in"
+          },
+          "today" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "week" : {
+            "type" : "array",
+            "description" : "This week, Monday first",
+            "items" : {
+              "$ref" : "#/components/schemas/HabitDay"
+            }
+          }
+        },
+        "required" : [ "goalMet", "goalMinutes", "longestStreak", "minutesToday", "reminderEnabled", "reminderTime", "streak", "timezone", "today", "week" ]
       },
       "ImportTestResponse" : {
         "type" : "object",
@@ -7892,6 +8123,27 @@
           }
         },
         "required" : [ "title" ]
+      },
+      "UpdateHabitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "goalMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "10, 20 or 40",
+            "example" : 20
+          },
+          "reminderEnabled" : {
+            "type" : "boolean"
+          },
+          "reminderTime" : {
+            "type" : "string",
+            "description" : "On the learner's clock, every half hour from 05:00 to 23:00",
+            "example" : "20:00",
+            "pattern" : "(0[5-9]|1\\d|2[0-2]):(00|30)|23:00"
+          }
+        },
+        "required" : [ "goalMinutes", "reminderEnabled", "reminderTime" ]
       },
       "UpdateProfileRequest" : {
         "type" : "object",

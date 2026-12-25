@@ -25,6 +25,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
 import tools.jackson.databind.ObjectMapper;
@@ -45,6 +46,14 @@ public class SecurityConfiguration {
             PathPatternRequestMatcher.withDefaults()
                     .matcher(HttpMethod.POST, ApiConfiguration.V1 + "/billing/payos/webhook");
 
+    /** The link and the header in every reminder; the token in the address proves enough. */
+    static final RequestMatcher UNSUBSCRIBE =
+            PathPatternRequestMatcher.withDefaults()
+                    .matcher(HttpMethod.POST, ApiConfiguration.V1 + "/reminders/unsubscribe");
+
+    /** Calls from outside the site that need no session. */
+    static final RequestMatcher PUBLIC_WRITES = new OrRequestMatcher(PAYMENT_WEBHOOK, UNSUBSCRIBE);
+
     ObjectMapper mapper;
 
     @Bean
@@ -57,7 +66,7 @@ public class SecurityConfiguration {
             throws Exception {
         return errors(http)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(PAYMENT_WEBHOOK))
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(PUBLIC_WRITES))
                 .addFilterBefore(
                         new SessionFilter(
                                 authenticator,
@@ -70,7 +79,7 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.GET, "/actuator/health")
                                 .permitAll()
-                                .requestMatchers(PAYMENT_WEBHOOK)
+                                .requestMatchers(PUBLIC_WRITES)
                                 .permitAll()
                                 // @PreAuthorize on each route decides the rest.
                                 .requestMatchers(ApiConfiguration.V1 + "/**")
