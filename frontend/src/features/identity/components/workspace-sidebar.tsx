@@ -37,6 +37,7 @@ import { EarIcon } from '@/components/ui/ear';
 import { HistoryIcon } from '@/components/ui/history';
 import { HomeIcon } from '@/components/ui/home';
 import { TrophyIcon } from '@/components/ui/trophy';
+import { LanguagesIcon } from '@/components/ui/languages';
 import { LayersIcon } from '@/components/ui/layers';
 import {
     Sidebar,
@@ -72,6 +73,7 @@ export function WorkspaceSidebar() {
     const t = useTranslations('identity');
     const home = useTranslations('home');
     const league = useTranslations('league');
+    const ideas = useTranslations('ideas');
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
     const { session } = useAccount();
@@ -101,6 +103,7 @@ export function WorkspaceSidebar() {
             items: [
                 { href: '/review', text: t('review'), icon: BrainIcon },
                 { href: '/decks', text: t('decks'), icon: LayersIcon },
+                { href: '/ideas', text: ideas('title'), icon: LanguagesIcon },
             ],
         },
         {
