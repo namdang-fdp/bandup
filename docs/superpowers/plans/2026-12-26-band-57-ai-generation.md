@@ -22,7 +22,7 @@ Một lần sinh là **một phần** của đề (`kind = PART`). Backend đi�
 2. **Đề mẫu chốt lúc bấm** và ghi id vào `generation_job.spec`. Chạy lại phải gửi đúng nội dung cũ, nếu không ai-service từ chối vì cùng `requestId` mà khác đầu vào. Lấy ngẫu nhiên thì bỏ qua đề `AI_GENERATED`, để AI không học lại chính nó; người dùng tự chọn thì vẫn được.
 3. **`requestId` = `JobIds.stable("content.generation:<bước>:<lượt thử>:<lần viết>", id việc)`.** Thử lại sau khi hỏng giữ nguyên dòng, tăng lượt thử; phần đã đạt và đoạn đã đọc được giữ, nên chỉ trả tiền cho thứ còn thiếu.
 4. **10 lượt mỗi ngày** đếm bằng bảng `content.generation_try`, ghi cùng transaction với `running_ai_work`. Xoá việc hay thử lại không trả lượt. Lượt hỏng cũng tính. Thử lại tính một lượt. Admin không bị đếm.
-5. **Kiểm bằng luật của đề đầy đủ**, không phải của `PART`: số câu và số nhóm phải đúng như trong kỳ thi. Phần không có số câu cố định (Đọc IELTS, Nói) do `GenerationPolicy` chốt khoảng.
+5. **Kiểm bằng luật của đề đầy đủ**, không phải của `PART`: số câu và số nhóm phải đúng như trong kỳ thi. Phần không có số câu cố định (Đọc IELTS, Nói) do `PartPlanPolicy` chốt khoảng.
 6. **Trùng 12 từ liền nhau** với đề mẫu thì viết lại. Không so phần hướng dẫn làm bài, vì câu đó giống nhau ở mọi đề.
 7. **Lời giải nhắc phương án bằng dấu `[[B]]`.** Code đổi dấu thành chữ cái sau khi xáo. Không dò chữ cái trần, vì "A" còn là mạo từ. "Option B", "đáp án B" cũng được đổi, phòng khi model quên dấu.
 8. Chỉ xáo `MCQ_SINGLE` và `MULTI_RESPONSE`. Nối đoạn văn, tiêu đề, tên người thì thứ tự có nghĩa hoặc không lộ đáp án. Xáo theo id việc nên chạy lại ra cùng thứ tự.
@@ -44,11 +44,11 @@ Một lần sinh là **một phần** của đề (`kind = PART`). Backend đi�
 
 ## Tiến độ
 
-- [ ] 1. Dời `AiWorkService`, sửa chữ ba lỗi dùng chung
-- [ ] 2. Nguồn do server giữ, nhãn cho người học
-- [ ] 3. ai-service: viết phần, giải lại, ước tính (Đọc, Viết), provider giả, test
-- [ ] 4. Backend: V9, slice `generation`, test
-- [ ] 5. Giao diện, `/privacy`, Bruno, OpenAPI, tài liệu. **Commit cụm 1**
+- [x] 1. Dời `AiWorkService`, sửa chữ ba lỗi dùng chung
+- [x] 2. Nguồn do server giữ, nhãn cho người học
+- [x] 3. ai-service: viết phần, giải lại, ước tính (Đọc, Viết), provider giả, test
+- [x] 4. Backend: V9, slice `generation`, test
+- [x] 5. Giao diện, `/privacy`, Bruno, OpenAPI, tài liệu. **Commit cụm 1**
 - [ ] 6. ai-service: nhường lượt, đọc đoạn, ghép, đo bộ nhớ
 - [ ] 7. Backend: V10, đọc và ghép, dọn; Nói
 - [ ] 8. Giao diện và tài liệu cụm 2. **Commit cụm 2**

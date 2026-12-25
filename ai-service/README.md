@@ -95,6 +95,21 @@ route to the next and compares every word with the text of the file.
 - **Hidden text**, such as white letters, stays in the text and is listed in `hidden`.
 - **Pictures** are sent to the model with detail `high`, at most 2,500 tiles. `worst_case` counts them.
 
+## Tests written by AI
+
+Shapes are in `generating.py`, samples for both sides in `tests/contract/`. One request is one part of an
+exam. The backend checks the part against the rules of the exam, shuffles the options and asks again.
+
+| Route | What it does | Gives up after |
+|---|---|---|
+| `POST /internal/v1/generation-estimates` | What a part will cost, from the prices of the ledger. Free | at once |
+| `POST /internal/v1/generated-parts` | One part with answers and explanations. Listening comes as a script by speaker | 260 seconds |
+| `POST /internal/v1/part-solutions` | Solves a part. The request has no field for answers. Quotes that are not in the text are dropped | 200 seconds |
+
+- **Samples and topic** are text of users: at most 2 samples of 40,000 characters.
+- **Explanations** name options as `[[A]]`, so that the backend can rename them after it has shuffled.
+- **Estimates** use guesses for the number of tokens (`WRITTEN_TOKENS`, `SOLVED_TOKENS`).
+
 ## Choose a model
 
 | Work | `targets` of the `Route` | Order |
