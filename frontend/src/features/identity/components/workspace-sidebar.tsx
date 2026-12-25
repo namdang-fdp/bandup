@@ -48,7 +48,7 @@ import { cn } from '@/lib/utils';
 import { useAccount } from '@/lib/auth/use-account';
 import { useChangeLocale } from '../hooks/use-change-locale';
 import { useSignOut } from '../hooks/use-sign-out';
-import { LocaleItems } from './locale-switcher';
+import { OtherLocaleItem } from './locale-switcher';
 
 /** Fades with the width instead of wrapping while the sidebar folds. */
 const label =
@@ -327,8 +327,7 @@ function AccountMenu() {
                     </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
-                <LocaleItems {...language} />
-                <DropdownMenuSeparator />
+                <OtherLocaleItem {...language} />
                 <DropdownMenuItem onSelect={() => void signOut()}>
                     <LogOut />
                     {t('signOut')}

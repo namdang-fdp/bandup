@@ -121,6 +121,13 @@ it('keeps the account pages in the menu of the avatar', async () => {
         null,
         'page',
     ]);
+    const items = [...document.querySelectorAll('[role=menuitem]')];
+    expect(items.map((item) => item.textContent)).toEqual([
+        'Hồ sơ',
+        'Bảo mật',
+        'English',
+        'Đăng xuất',
+    ]);
 });
 
 it('starts with practising, for everyone', async () => {

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuItem,
     DropdownMenuRadioGroup,
     DropdownMenuRadioItem,
     DropdownMenuTrigger,
@@ -65,5 +66,20 @@ export function LocaleItems({
                 </DropdownMenuRadioItem>
             ))}
         </DropdownMenuRadioGroup>
+    );
+}
+
+/** One item that names the other language, for a menu that holds more than languages. Same rule as LocaleItems. */
+export function OtherLocaleItem({
+    locale,
+    changeLocale,
+}: Parameters<typeof LocaleItems>[0]) {
+    const other = locale === 'vi' ? 'en' : 'vi';
+    const { name, flag } = languages[other];
+    return (
+        <DropdownMenuItem lang={other} onSelect={() => changeLocale(other)}>
+            <Flag code={flag} />
+            {name}
+        </DropdownMenuItem>
     );
 }
