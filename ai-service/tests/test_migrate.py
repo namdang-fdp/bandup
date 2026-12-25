@@ -9,7 +9,7 @@ from conftest import MIGRATIONS
 
 from bandup_ai.migrate import MigrationError, migrate
 
-FILES = ["001_ledger.sql", "002_azure.sql", "003_groq_cloudflare.sql"]
+FILES = ["001_ledger.sql", "002_azure.sql", "003_groq_cloudflare.sql", "004_pronunciation.sql"]
 
 
 @pytest.fixture
