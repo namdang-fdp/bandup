@@ -825,6 +825,10 @@
             "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live."
         },
         "toast": {
+            "pasted": {
+                "title": "Pasted into the test",
+                "text": "Compare it with the original, then attach audio and pictures if it needs them."
+            },
             "deleted": {
                 "title": "Test deleted",
                 "text": "The test and its files are gone for good."
@@ -855,9 +859,9 @@
             }
         },
         "import": {
-            "open": "Import a file",
+            "open": "Import a test",
             "title": "Import a test",
-            "text": "A .json file laid out like the sample. Attach audio and pictures after importing.",
+            "text": "Bring in a test you already have without typing it. Attach audio and pictures after importing.",
             "choose": "Drop a file here or click to choose",
             "limit": "Up to 5 MB",
             "busy": "Importing",
@@ -875,7 +879,41 @@
                 "title": "needs a title of 1 to 200 characters",
                 "media": "cannot be imported, leave it empty",
                 "characters": "has characters that cannot be stored"
-            }
+            },
+            "ways": "Ways to import",
+            "ai": "With your own AI",
+            "file": "From a .json file"
+        },
+        "paste": {
+            "exam": "Exam",
+            "kind": "This test has",
+            "first": "Part to start with",
+            "others": "Go part by part, so the AI does not cut its answer short. The other parts are set up empty, and you paste them in the editor.",
+            "copyText": "Copy the prompt and send it to ChatGPT, Gemini or any AI you have, with photos of the test pages and the answer key.",
+            "copy": "Copy the prompt",
+            "copied": "Copied",
+            "prompt": "Prompt for the AI",
+            "blocked": "Your browser does not allow copying. Select all the text in this box and copy it.",
+            "answer": "The AI’s answer",
+            "answerExample": "Paste the whole answer here",
+            "create": "Create a draft",
+            "invalid": "Some of the answer does not fit. Correct it in the box above, or ask the AI to:",
+            "refusal": {
+                "prompt": "This is the prompt, not the answer. Send it to the AI, then paste its answer here.",
+                "none": "There is no JSON in this answer. Copy the whole code block the AI gave you.",
+                "cut": "The answer stops halfway. Ask the AI for one part at a time, or for the whole JSON in one reply.",
+                "broken": "The JSON in this answer is damaged. Ask the AI to write it again as valid JSON.",
+                "size": "The answer is larger than 5 MB."
+            },
+            "open": "Paste an AI answer",
+            "title": "Paste into {part}",
+            "text": "The text and answers of this part will be replaced. Audio and pictures stay.",
+            "use": "Paste into this part",
+            "otherPart": "This answer has no questions for {part}. Check that you sent the prompt of this part.",
+            "uploading": "Wait until the file has been uploaded, then paste.",
+            "replaceTitle": "Replace this part?",
+            "replaceText": "The text and answers in this part are gone for good. Audio and pictures stay.",
+            "replace": "Replace"
         },
         "field": {
             "title": "Title",

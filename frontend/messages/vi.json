@@ -819,6 +819,10 @@
             "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang."
         },
         "toast": {
+            "pasted": {
+                "title": "Đã dán vào đề",
+                "text": "Bạn so lại với bản gốc rồi gắn audio, ảnh nếu cần nhé."
+            },
             "deleted": {
                 "title": "Đã xoá đề",
                 "text": "Đề và các file đã được xoá hẳn."
@@ -849,9 +853,9 @@
             }
         },
         "import": {
-            "open": "Nhập từ file",
-            "title": "Nhập đề từ file",
-            "text": "File .json theo cấu trúc của file mẫu. Audio và ảnh thì bạn gắn sau khi nhập.",
+            "open": "Nhập đề",
+            "title": "Nhập đề",
+            "text": "Chép đề có sẵn vào BandUp mà không phải gõ tay. Audio và ảnh thì bạn gắn sau khi nhập.",
             "choose": "Kéo file vào đây hoặc bấm để chọn",
             "limit": "Tối đa 5 MB",
             "busy": "Đang nhập đề",
@@ -869,7 +873,41 @@
                 "title": "cần tên từ 1 đến 200 ký tự",
                 "media": "file nhập không chứa audio hay ảnh, bạn để trống mục này",
                 "characters": "có ký tự không lưu được"
-            }
+            },
+            "ways": "Cách nhập đề",
+            "ai": "Nhờ AI của bạn",
+            "file": "Từ file .json"
+        },
+        "paste": {
+            "exam": "Kỳ thi",
+            "kind": "Đề này có",
+            "first": "Phần làm trước",
+            "others": "Làm từng phần để AI không cắt mất câu trả lời. Các phần còn lại có sẵn khung trống, bạn dán tiếp trong trang soạn đề.",
+            "copyText": "Chép câu lệnh, gửi cho ChatGPT, Gemini hay AI nào bạn có, kèm ảnh trang đề và trang đáp án.",
+            "copy": "Chép câu lệnh",
+            "copied": "Đã chép",
+            "prompt": "Câu lệnh cho AI",
+            "blocked": "Trình duyệt không cho chép tự động. Bạn chọn hết chữ trong ô này rồi chép nhé.",
+            "answer": "Câu trả lời của AI",
+            "answerExample": "Dán nguyên câu trả lời vào đây",
+            "create": "Tạo bản nháp",
+            "invalid": "Câu trả lời có chỗ chưa đúng khuôn. Bạn sửa ngay trong ô trên, hoặc nhờ AI sửa:",
+            "refusal": {
+                "prompt": "Đây là câu lệnh, chưa phải câu trả lời. Bạn gửi nó cho AI rồi dán câu trả lời vào đây nhé.",
+                "none": "Không thấy JSON trong câu trả lời. Bạn chép cả khối mã mà AI trả về nhé.",
+                "cut": "Câu trả lời bị cắt giữa chừng. Bạn nhờ AI làm từng phần một, hoặc viết lại trọn JSON trong một lần trả lời.",
+                "broken": "JSON trong câu trả lời bị hỏng. Bạn nhờ AI viết lại cho đúng JSON nhé.",
+                "size": "Câu trả lời lớn hơn 5 MB."
+            },
+            "open": "Dán kết quả từ AI",
+            "title": "Dán kết quả vào {part}",
+            "text": "Chữ và đáp án của phần này sẽ được thay. Audio và ảnh đã gắn vẫn còn.",
+            "use": "Dán vào phần này",
+            "otherPart": "Câu trả lời này không có câu hỏi của {part}. Bạn xem lại đã gửi đúng câu lệnh của phần này chưa.",
+            "uploading": "Chờ file tải lên xong rồi dán nhé.",
+            "replaceTitle": "Thay nội dung của phần này?",
+            "replaceText": "Chữ và đáp án đang có trong phần này mất hẳn, không lấy lại được. Audio và ảnh đã gắn vẫn còn.",
+            "replace": "Thay"
         },
         "field": {
             "title": "Tên đề",

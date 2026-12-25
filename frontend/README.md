@@ -182,6 +182,13 @@ payments.
   sends the `editVersion` it started from. `TEST_CHANGED` stops it until the author picks a version.
 - A save gives every file a new id. `utils/test-form.ts` puts the new ids in the form without
   touching the texts, so the caret stays where it is.
+- `utils/ai-prompt.ts` writes a prompt for one part, which authors give to an AI of their own together
+  with photos of a book. The answer is pasted when a test is imported, or into an open part. BandUp calls
+  no AI for this. A new kind of question needs a rule there; the test reads every prompt's shape back.
+- `utils/read-answer.ts` finds the JSON in an answer by counting brackets, not by its code fence, and
+  tells one that was cut from one that is damaged. It then goes through `importSchema` like a file.
+- A pasted part keeps the files that were attached (`keepMedia`). When its question numbers jump they are
+  left alone, because the AI has probably skipped a question and the next save says where.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
 
