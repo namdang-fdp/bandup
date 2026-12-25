@@ -6,6 +6,7 @@ import type { Pool } from "pg";
 import type { Config, Send } from "../auth";
 import { administer, refusals } from "../admin/internal";
 import { audit, identify, record } from "../audit";
+import { planEnding } from "../email/plan-ending";
 import { remind } from "../email/reminder";
 import { confirmEmail } from "../account/email-change";
 import { passwordSchema } from "../security/password-policy";
@@ -182,11 +183,11 @@ export function gateway(
       );
     }
   }
-  // Spring decides whom to remind and when; only this side knows the address.
-  async function internalReminder(req: Request) {
+  // Spring decides whom to write to and when; only this side knows the address.
+  async function internalMail(req: Request, deliver: typeof remind) {
     if (!fromSpring(req)) return failure(403);
     try {
-      return (await remind(pool, send, await req.json()))
+      return (await deliver(pool, send, await req.json()))
         ? Response.json({ success: true })
         : Response.json({ error: "NO_RECIPIENT" }, { status: 404 });
     } catch (e) {
@@ -225,7 +226,9 @@ export function gateway(
     if (url.pathname === "/internal/admin" && req.method === "POST")
       return internalAdmin(req);
     if (url.pathname === "/internal/reminder" && req.method === "POST")
-      return internalReminder(req);
+      return internalMail(req, remind);
+    if (url.pathname === "/internal/plan-ending" && req.method === "POST")
+      return internalMail(req, planEnding);
     const path = url.pathname.slice("/api/auth/".length);
     if (
       !url.pathname.startsWith("/api/auth/") ||
