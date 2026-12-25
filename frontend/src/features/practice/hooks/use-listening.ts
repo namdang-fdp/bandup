@@ -6,6 +6,7 @@ import {
     getClip,
     openSentence,
     saveSentence,
+    scoreSpeech,
     type Difficulty,
     type WrittenSentence,
 } from '../api/listening';
@@ -55,6 +56,13 @@ export const useSaveSentence = (clipId: string) =>
             index: number;
             sentence: WrittenSentence;
         }) => saveSentence(clipId, index, sentence),
+    });
+
+export const useScoreSpeech = (clipId: string) =>
+    useMutation({
+        ...write,
+        mutationFn: ({ index, wav }: { index: number; wav: Blob }) =>
+            scoreSpeech(clipId, index, wav),
     });
 
 /** The last choice, on this computer. Read only by screens that wait for data first. */

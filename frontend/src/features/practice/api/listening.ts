@@ -7,6 +7,7 @@ export type ClipDetail = Schemas['ClipDetailResponse'];
 export type OpenSentence = Schemas['OpenSentenceResponse'];
 export type WrittenSentence = Schemas['SentenceDictationRequest'];
 export type SentenceResult = Schemas['SentenceDictationResponse'];
+export type SpokenSentence = Schemas['SentenceShadowingResponse'];
 export type Difficulty = WrittenSentence['difficulty'];
 
 const unwrap = <T>({ data }: AxiosResponse<{ data: T }>) => data.data;
@@ -37,5 +38,15 @@ export const saveSentence = (
             `${at(clipId)}/sentences/${index}/dictation`,
             sentence,
             { timeout: 30_000 },
+        )
+        .then(unwrap);
+
+/** Scores a recording, which nobody keeps. A sentence without speech is not a try. */
+export const scoreSpeech = (clipId: string, index: number, wav: Blob) =>
+    apiClient
+        .post<{ data: SpokenSentence }>(
+            `${at(clipId)}/sentences/${index}/shadowing`,
+            wav,
+            { headers: { 'Content-Type': 'audio/wav' }, timeout: 30_000 },
         )
         .then(unwrap);
