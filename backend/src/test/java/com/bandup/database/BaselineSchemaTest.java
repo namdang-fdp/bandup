@@ -28,11 +28,11 @@ class BaselineSchemaTest {
                     "content",
                     15,
                     "practice",
-                    8,
+                    9,
                     "vocabulary",
                     7,
                     "analytics",
-                    6,
+                    7,
                     "engagement",
                     5,
                     "room",
@@ -51,7 +51,7 @@ class BaselineSchemaTest {
     }
 
     @Test
-    void cleanDatabaseHasExactly68BusinessTablesSplitBySchema() {
+    void cleanDatabaseHasExactly70BusinessTablesSplitBySchema() {
         var perSchema =
                 jdbc
                         .queryForList(
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(68);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(70);
     }
 
     @Test
@@ -107,10 +107,12 @@ class BaselineSchemaTest {
                     .isEqualTo(
                             switch (module) {
                                 case "identity" -> List.of("1", "2", "3", "4", "5");
-                                case "practice" -> List.of("1", "2", "3", "4");
+                                // V5 comes with BAND-85.
+                                case "practice" -> List.of("1", "2", "3", "4", "6");
                                 case "content" -> List.of("1", "2", "3");
                                 case "vocabulary" -> List.of("1", "2", "3", "4");
-                                case "analytics", "billing", "engagement" -> List.of("1", "2");
+                                case "analytics" -> List.of("1", "2", "3");
+                                case "billing", "engagement" -> List.of("1", "2");
                                 default -> List.of("1");
                             });
         }

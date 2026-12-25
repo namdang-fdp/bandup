@@ -60,3 +60,15 @@ CREATE TABLE analytics.question_stat (
   option_distribution  jsonb,
   updated_at           timestamptz NOT NULL
 );
+
+-- Điểm thi cũ do người học nhập (BAND-95). Chỉ thêm dòng, bộ mới nhất của một kỳ thi được dùng.
+CREATE TABLE analytics.reported_score (
+  id            uuid PRIMARY KEY,
+  user_id       uuid NOT NULL,
+  exam_code     text NOT NULL,        -- IELTS | VSTEP
+  skill         text NOT NULL,
+  score         numeric(4,2) NOT NULL,
+  taken_on      date NOT NULL,
+  reported_at   timestamptz NOT NULL,
+  UNIQUE (user_id, exam_code, reported_at, skill)
+);

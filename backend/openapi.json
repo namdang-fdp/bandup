@@ -17,6 +17,9 @@
     "description" : "Write down the listening audio of a published test. Never part of a score.",
     "name" : "Dictation"
   }, {
+    "description" : "Short tests that tell learners where they start",
+    "name" : "Placement"
+  }, {
     "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
     "name" : "Word reviews"
   }, {
@@ -535,7 +538,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_9",
+        "operationId" : "read_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1513,7 +1516,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_8",
+        "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -1760,7 +1763,7 @@
     },
     "/api/v1/analytics/progress" : {
       "get" : {
-        "description" : "Scores, weak part and readiness of each skill for one exam.",
+        "description" : "Scores, weak part, readiness and starting point of each skill for one exam.",
         "operationId" : "progress",
         "parameters" : [ {
           "in" : "query",
@@ -1824,6 +1827,76 @@
           }
         },
         "summary" : "Read my progress",
+        "tags" : [ "Analytics" ]
+      }
+    },
+    "/api/v1/analytics/reported-scores" : {
+      "post" : {
+        "description" : "They become my starting point and replace what I reported for this exam before. Send any of the four skills. At most 10 a minute and 50 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "report",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportScoresRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Stored; there is no data"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "A score this exam does not give, a skill twice, or a date in the future or more than two years ago"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Reported too often"
+          }
+        },
+        "summary" : "Report the scores of an earlier exam",
         "tags" : [ "Analytics" ]
       }
     },
@@ -1930,7 +2003,7 @@
       },
       "post" : {
         "description" : "Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "start",
+        "operationId" : "start_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2020,7 +2093,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_7",
+        "operationId" : "read_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2893,7 +2966,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -4049,7 +4122,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -4159,7 +4232,7 @@
     "/api/v1/learners/{handle}" : {
       "get" : {
         "description" : "A hidden page answers exactly like a handle nobody has, also to its owner.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "handle",
@@ -5118,6 +5191,224 @@
         },
         "summary" : "Submit a draft for review",
         "tags" : [ "Test submission" ]
+      }
+    },
+    "/api/v1/placement" : {
+      "get" : {
+        "description" : "One for each skill that has one now. Empty until a reviewer chose any.",
+        "operationId" : "read_4",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePlacementResponse"
+                }
+              }
+            },
+            "description" : "What there is to take, and what was taken"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePlacementResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePlacementResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my placement tests",
+        "tags" : [ "Placement" ]
+      }
+    },
+    "/api/v1/placement/papers/{skill}" : {
+      "put" : {
+        "description" : "Learners get it from now on; open attempts go on with theirs. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "choose",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "skill",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChoosePaperRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Chosen; data is null"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not listening or reading"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown or unpublished test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN or PLACEMENT_PAPER_UNFIT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Choose the placement test of a skill",
+        "tags" : [ "Placement" ]
+      }
+    },
+    "/api/v1/placement/{skill}/attempts" : {
+      "post" : {
+        "description" : "Answers with the open attempt if there is one. Take and submit it like any attempt. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "start",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "skill",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "The attempt, new or open"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Unknown skill"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "PLACEMENT_NOT_AVAILABLE or PLACEMENT_TAKEN"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptResponse"
+                }
+              }
+            },
+            "description" : "Started too many attempts"
+          }
+        },
+        "summary" : "Start or go on with a placement test",
+        "tags" : [ "Placement" ]
       }
     },
     "/api/v1/profile" : {
@@ -6810,6 +7101,21 @@
           }
         }
       },
+      "ApiResponsePlacementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PlacementResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponsePrincipal" : {
         "type" : "object",
         "properties" : {
@@ -7208,7 +7514,7 @@
           },
           "mode" : {
             "type" : "string",
-            "enum" : [ "PRACTICE", "MOCK_EXAM" ]
+            "enum" : [ "PRACTICE", "MOCK_EXAM", "PLACEMENT" ]
           },
           "sections" : {
             "type" : "array",
@@ -7416,7 +7722,7 @@
           },
           "mode" : {
             "type" : "string",
-            "enum" : [ "PRACTICE", "MOCK_EXAM" ]
+            "enum" : [ "PRACTICE", "MOCK_EXAM", "PLACEMENT" ]
           },
           "partCodes" : {
             "type" : "array",
@@ -7452,6 +7758,16 @@
           }
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
+      },
+      "ChoosePaperRequest" : {
+        "type" : "object",
+        "properties" : {
+          "testId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "A published VSTEP test of one part; null for none"
+          }
+        }
       },
       "ConfirmConfidenceRequest" : {
         "type" : "object",
@@ -8211,6 +8527,54 @@
         },
         "required" : [ "expiresAt", "fields", "key", "url" ]
       },
+      "PlacementPart" : {
+        "type" : "object",
+        "properties" : {
+          "attemptId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "While IN_PROGRESS or DONE"
+          },
+          "durationSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "About how long it takes; no clock runs"
+          },
+          "questionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : [ "number", "null" ],
+            "description" : "An estimate out of ten, once DONE"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "READY", "IN_PROGRESS", "DONE", "SEEN" ]
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "attemptId", "durationSeconds", "questionCount", "score", "skill", "status", "testId" ]
+      },
+      "PlacementResponse" : {
+        "type" : "object",
+        "properties" : {
+          "parts" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlacementPart"
+            }
+          }
+        },
+        "required" : [ "parts" ]
+      },
       "PlanFeature" : {
         "type" : "object",
         "properties" : {
@@ -8374,7 +8738,7 @@
           },
           "exams" : {
             "type" : "array",
-            "description" : "Exams with at least one submitted attempt",
+            "description" : "Exams with at least one submitted attempt or reported score",
             "items" : {
               "type" : "string",
               "enum" : [ "IELTS", "VSTEP" ]
@@ -8522,6 +8886,44 @@
           }
         },
         "required" : [ "attemptId", "events" ]
+      },
+      "ReportScoresRequest" : {
+        "type" : "object",
+        "properties" : {
+          "exam" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "scores" : {
+            "type" : "array",
+            "description" : "Each skill at most once",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportedScoreRequest"
+            },
+            "maxItems" : 4,
+            "minItems" : 0
+          },
+          "takenOn" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Not in the future and at most two years ago"
+          }
+        },
+        "required" : [ "exam", "scores", "takenOn" ]
+      },
+      "ReportedScoreRequest" : {
+        "type" : "object",
+        "properties" : {
+          "score" : {
+            "type" : "number",
+            "description" : "In steps of 0.5. VSTEP: 0 to 10. IELTS: 1 to 9"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        },
+        "required" : [ "score", "skill" ]
       },
       "ReviewItemsRequest" : {
         "type" : "object",
@@ -8776,7 +9178,7 @@
           },
           "scaledScore" : {
             "type" : [ "number", "null" ],
-            "description" : "Null unless every part of the skill was taken"
+            "description" : "Null unless every part of the skill or a placement test was taken"
           },
           "scoringPolicy" : {
             "type" : "string",
@@ -8828,7 +9230,7 @@
         "properties" : {
           "points" : {
             "type" : "array",
-            "description" : "Attempts that took the whole skill, oldest first",
+            "description" : "Attempts that took the whole skill, oldest first; no placement tests",
             "items" : {
               "$ref" : "#/components/schemas/ProgressPointResponse"
             }
@@ -8845,6 +9247,14 @@
             "type" : "string",
             "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
           },
+          "start" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/StartingPointResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until the learner took a placement test or reported a score"
+          },
           "sureRatio" : {
             "type" : [ "number", "null" ],
             "description" : "Share of sure answers in the last five attempts, 0 to 1"
@@ -8855,10 +9265,10 @@
             }, {
               "type" : "null"
             } ],
-            "description" : "Null for writing, which has no right and wrong"
+            "description" : "Null for writing, which has no right and wrong, and before any practice"
           }
         },
-        "required" : [ "points", "readiness", "skill", "sureRatio", "weak" ]
+        "required" : [ "points", "readiness", "skill", "start", "sureRatio", "weak" ]
       },
       "StartAttemptRequest" : {
         "type" : "object",
@@ -8886,6 +9296,27 @@
           }
         },
         "required" : [ "sectionIds", "testId" ]
+      },
+      "StartingPointResponse" : {
+        "type" : "object",
+        "properties" : {
+          "exam" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "score" : {
+            "type" : "number"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "PLACEMENT", "REPORTED" ]
+          },
+          "takenOn" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "exam", "score", "source", "takenOn" ]
       },
       "TestDraftExplanation" : {
         "type" : "object",
