@@ -1710,6 +1710,60 @@
             "open": "Open Study habit"
         }
     },
+    "achievements": {
+        "title": "Achievements",
+        "description": "The only one to beat is you.",
+        "xp": {
+            "title": "XP today",
+            "amount": "{xp, number} XP",
+            "week": "This week",
+            "total": "In total",
+            "most": "Up to {xp, number} XP a day.",
+            "full": "That is all the XP for today. More studying still counts as minutes.",
+            "none": "Review a few words or take a test to get your first XP.",
+            "start": "Go to practice",
+            "how": "How does XP work?",
+            "rule": {
+                "word": "Review a card",
+                "sentence": "Write down or shadow a sentence",
+                "question": "Answer a listening or reading question",
+                "essay": "Hand in an essay"
+            },
+            "once": "Each card, sentence and test counts once a day. Wrong answers earn XP too. If you take a test again on the same day, the higher XP counts."
+        },
+        "records": {
+            "title": "Your personal bests",
+            "dayXp": "Most XP in a day",
+            "weekXp": "Most XP in a week",
+            "weekOf": "Week of {date}",
+            "dayMinutes": "Longest day",
+            "minutes": "{minutes, number} min",
+            "streak": "Longest streak",
+            "days": "{days, plural, one {# day} other {# days}}"
+        },
+        "badges": {
+            "title": "Badges",
+            "count": "{earned} of {all}",
+            "target": "{target, number}",
+            "earned": "earned on {date}",
+            "open": "not earned yet",
+            "all": "You have every badge here.",
+            "kind": {
+                "STREAK": "Study streak",
+                "WORDS": "Words reviewed",
+                "TESTS": "Tests taken",
+                "SENTENCES": "Sentences written or shadowed",
+                "XP": "Total XP"
+            },
+            "next": {
+                "STREAK": "{progress, number} of {target, plural, one {# day} other {# days}}",
+                "WORDS": "{progress, number} of {target, plural, one {# word} other {# words}}",
+                "TESTS": "{progress, number} of {target, plural, one {# test} other {# tests}}",
+                "SENTENCES": "{progress, number} of {target, plural, one {# sentence} other {# sentences}}",
+                "XP": "{progress, number} of {target, number} XP"
+            }
+        }
+    },
     "wordReview": {
         "title": "Words",
         "count": "{count, plural, one {# word} other {# words}} today",

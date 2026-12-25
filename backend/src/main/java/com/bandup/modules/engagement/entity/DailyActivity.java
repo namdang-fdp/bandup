@@ -29,16 +29,20 @@ public class DailyActivity {
     private int reviewsDone;
     private int exercisesDone;
 
+    /** At most what one day can give. */
+    private int xp;
+
     /** The goal of that day; null without one. */
     private Integer targetMinutes;
 
     private boolean goalMet;
     private Instant updatedAt;
 
-    public void count(int minutes, int reviewsDone, int exercisesDone, Instant now) {
+    public void count(int minutes, int reviewsDone, int exercisesDone, int xp, Instant now) {
         this.minutes = minutes;
         this.reviewsDone = reviewsDone;
         this.exercisesDone = exercisesDone;
+        this.xp = xp;
         judge(now);
     }
 

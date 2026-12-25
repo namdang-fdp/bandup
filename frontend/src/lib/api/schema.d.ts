@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read own XP, badges and personal bests
+         * @description Only the learner's own. What was just studied may take a moment to show.
+         */
+        get: operations["read_10"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/billing/orders": {
         parameters: {
             query?: never;
@@ -1384,6 +1404,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AchievementsResponse: {
+            /** @description Every badge there is, lowest first within its kind */
+            badges: components["schemas"]["BadgeProgress"][];
+            records: components["schemas"]["PersonalBests"];
+            rules: components["schemas"]["XpRules"];
+            /**
+             * Format: int32
+             * @description This week, Monday to Sunday
+             */
+            xpThisWeek: number;
+            /** Format: int32 */
+            xpToday: number;
+            /** Format: int32 */
+            xpTotal: number;
+        };
         AddVocabItemsRequest: {
             items: components["schemas"]["VocabItemRequest"][];
         };
@@ -1427,6 +1462,12 @@ export interface components {
             code?: string;
             details?: unknown;
             message?: string;
+        };
+        ApiResponseAchievementsResponse: {
+            data?: components["schemas"]["AchievementsResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
         };
         ApiResponseAdminOrderResponse: {
             data?: components["schemas"]["AdminOrderResponse"];
@@ -1864,6 +1905,24 @@ export interface components {
             testId: string;
             testTitle: string;
         };
+        BadgeProgress: {
+            /** @enum {string} */
+            code: "STREAK_3" | "STREAK_7" | "STREAK_30" | "STREAK_100" | "WORDS_50" | "WORDS_200" | "WORDS_1000" | "TESTS_1" | "TESTS_10" | "TESTS_50" | "SENTENCES_20" | "SENTENCES_100" | "SENTENCES_500" | "XP_500" | "XP_2000" | "XP_10000";
+            /**
+             * Format: date
+             * @description Null until earned; never taken back
+             */
+            earnedOn: string | null;
+            /** @enum {string} */
+            kind: "STREAK" | "WORDS" | "TESTS" | "SENTENCES" | "XP";
+            /**
+             * Format: int32
+             * @description At most the target
+             */
+            progress: number;
+            /** Format: int32 */
+            target: number;
+        };
         ConfirmConfidenceRequest: {
             answers: components["schemas"]["ConfirmedConfidenceRequest"][];
             /** @description The learner did not want to answer; answers are ignored */
@@ -2201,6 +2260,24 @@ export interface components {
              * @enum {string}
              */
             status: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | "FAILED" | "REFUNDED";
+        };
+        PersonalBest: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            value: number;
+        };
+        /** @description The learner's own best. Null until there is one */
+        PersonalBests: {
+            dayMinutes: components["schemas"]["PersonalBest"] | null;
+            dayXp: components["schemas"]["PersonalBest"] | null;
+            /**
+             * Format: int32
+             * @description Days
+             */
+            streak: number | null;
+            /** @description The date is the Monday */
+            weekXp: components["schemas"]["PersonalBest"] | null;
         };
         PictureUploadResponse: {
             /** Format: date-time */
@@ -2925,6 +3002,19 @@ export interface components {
             meaningVi: string;
             term: string;
         };
+        /** @description What studying is worth. A card, sentence or test counts once a day */
+        XpRules: {
+            /** Format: int32 */
+            dayMax: number;
+            /** Format: int32 */
+            essay: number;
+            /** Format: int32 */
+            question: number;
+            /** Format: int32 */
+            sentence: number;
+            /** Format: int32 */
+            word: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -2934,6 +3024,44 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    read_10: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current achievements */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAchievementsResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAchievementsResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAchievementsResponse"];
+                };
+            };
+        };
+    };
     orders: {
         parameters: {
             query?: {

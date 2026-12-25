@@ -234,6 +234,9 @@ reminder ([design](../docs/superpowers/specs/2026-12-25-band-27-habit-design.md)
 - Spring works out the streak, the day and the week. The browser never counts days itself.
 - `/reminders/off#<token>` is the link in the mail and works without a session. The page sends the
   token by itself; loading the link alone, as mail scanners do, changes nothing.
+- `/achievements` has XP, personal bests and badges
+  ([design](../docs/superpowers/specs/2026-12-25-band-93-xp-badges-design.md)). What studying is worth
+  and the list of badges come from Spring; a new kind of badge also needs an icon and two texts.
 
 ## Calling the API
 

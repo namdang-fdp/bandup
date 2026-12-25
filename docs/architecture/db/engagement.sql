@@ -29,8 +29,31 @@ CREATE TABLE engagement.daily_activity (
   reviews_done    int NOT NULL,
   exercises_done  int NOT NULL,
   goal_met        boolean NOT NULL,
+  xp              int NOT NULL,                -- sum of xp_item, up to the most of a day
   target_minutes  int,                         -- the goal on that day
   updated_at      timestamptz NOT NULL
+);
+
+CREATE TABLE engagement.xp_item (
+  user_id        uuid NOT NULL,
+  activity_date  date NOT NULL,
+  source         text NOT NULL,                -- WORDS | SENTENCE | ATTEMPT
+  item           text NOT NULL,                -- the card, sentence or test
+  xp             int NOT NULL,
+  PRIMARY KEY (user_id, activity_date, source, item)
+);
+
+CREATE TABLE engagement.xp_total (
+  user_id     uuid PRIMARY KEY,
+  xp          int NOT NULL,
+  updated_at  timestamptz NOT NULL
+);
+
+CREATE TABLE engagement.badge (
+  user_id    uuid NOT NULL,
+  code       text NOT NULL,                    -- STREAK_3, WORDS_50, ...
+  earned_on  date NOT NULL,
+  PRIMARY KEY (user_id, code)
 );
 
 CREATE TABLE engagement.reminder (

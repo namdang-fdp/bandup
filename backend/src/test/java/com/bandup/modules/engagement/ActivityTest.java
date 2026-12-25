@@ -51,7 +51,8 @@ class ActivityTest extends HabitTestBase {
                 id,
                 learner,
                 IntStream.range(0, minutesAt.length)
-                        .mapToObj(i -> new Piece(Instant.parse(minutesAt[i]), 60_000, 1))
+                        .mapToObj(i ->
+                                new Piece(Instant.parse(minutesAt[i]), 60_000, 1, "card" + i, 1))
                         .toList());
     }
 
