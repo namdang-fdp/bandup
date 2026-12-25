@@ -15,7 +15,7 @@ it.each([
     "/auth/verify-email?result=provider-pending",
   ],
   ["verify-provider", { twoFactorRequired: true }, "/auth/2fa"],
-  ["callback/facebook", { success: true }, "/account"],
+  ["callback/facebook", { success: true }, "/home"],
   ...(["callback/google", "verify-provider", "verify-email"] as const).map(
     (path) =>
       [

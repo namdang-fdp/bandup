@@ -2,7 +2,7 @@ import type { Content, Template, Text } from "../template";
 const reminder = (title: Text, body: Text): Content => ({
   title,
   body,
-  action: { label: ["Học ngay", "Study now"], path: "/account" },
+  action: { label: ["Học ngay", "Study now"], path: "/home" },
   note: [
     "Bạn nhận thư này vì đã bật nhắc học lúc {time}.",
     "You get this mail because you turned on reminders at {time}.",
