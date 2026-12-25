@@ -28,6 +28,7 @@ Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter k�
 ## 3. Quy tắc giao tiếp
 
 1. **Tầng trên gọi tầng dưới**: gọi đồng bộ, **chỉ qua API công khai** của module (`api/`: interface + DTO record). Không đụng entity/repository của module khác.
+   Khi tầng dưới cần **hỏi** tầng trên trước khi trả lời, nó khai báo interface trong `api/` của mình và tầng trên cài đặt, như `identity.api.PageGuard` do `community` cài đặt (BAND-94). Code vẫn chỉ phụ thuộc một chiều.
 2. **Tầng dưới báo lên, module cùng tầng báo nhau**: **chỉ bằng domain event** (record trong `event/`), nghe bằng `@ApplicationModuleListener` (chạy sau commit). Event publication registry của Spring Modulith lưu trên Postgres để không mất event khi lỗi/sập.
 3. **Không dùng broker.** Không dùng Kafka (`core_kafka` trên VPS). Đường lui khi cần tách service: event externalization của Spring Modulith.
 4. **Event khác job.** Event = chuyện đã xảy ra. Job JobRunr = việc cần làm, có retry, có lịch (gọi ai-service, sinh đề, OCR, nhắc học). Listener có thể tạo job.

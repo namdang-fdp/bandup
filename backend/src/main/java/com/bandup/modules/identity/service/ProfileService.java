@@ -1,5 +1,6 @@
 package com.bandup.modules.identity.service;
 
+import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.identity.dto.request.UpdateProfileRequest;
 import com.bandup.modules.identity.dto.request.UpdatePublicPageRequest;
 import com.bandup.modules.identity.dto.response.PictureUploadResponse;
@@ -35,8 +36,11 @@ public interface ProfileService {
     /** Applies to the next request of anybody. */
     ProfileResponse updateVisibility(UUID userId, boolean visible);
 
-    /** Fails in the same way for a hidden, locked, deleted and unknown learner. */
-    PublicPageResponse publicPage(String handle);
+    /**
+     * Fails in the same way for a hidden, locked, deleted and unknown learner, and for one who
+     * blocked the reader. Blocking does not stop administrators, who take pages down.
+     */
+    PublicPageResponse publicPage(String handle, Principal reader);
 
     /** An administrator hides the page and removes everything the learner put on it. */
     void clearPublicPage(UUID actorId, UUID userId);

@@ -5,6 +5,7 @@ import com.bandup.modules.identity.api.dto.MailRecipient;
 
 import java.time.ZoneId;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,6 +18,14 @@ public interface IdentityApi {
      * Cards by user id, for showing learners to each other. Unknown and deleted ids are left out.
      */
     Map<UUID, LearnerCard> learnerCards(Collection<UUID> userIds);
+
+    /**
+     * Visible learners whose handle, or a word of whose name, begins with the text. An exact handle
+     * comes first.
+     *
+     * @param except whom to leave out; never empty
+     */
+    List<LearnerCard> searchLearners(String text, Collection<UUID> except, int limit);
 
     /** The language this user wants explanations in: vi, the default, or en. */
     String explanationLocale(UUID userId);

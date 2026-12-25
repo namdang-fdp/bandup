@@ -1,0 +1,20 @@
+meta {
+  name: Send friend request
+  type: http
+  seq: 303
+}
+
+post {
+  url: http://localhost:3000/api/v1/friends/{{learnerId}}/request
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session and an own visible page. Friends at once when the other one asked before. 20 a day.
+}

@@ -28,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -89,6 +90,12 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
         return users.findAllById(userIds).stream()
                 .filter(user -> user.getStatus() != AccountStatus.DELETED)
                 .collect(Collectors.toMap(AppUser::getId, this::card));
+    }
+
+    @Override
+    public List<LearnerCard> searchLearners(String text, Collection<UUID> except, int limit) {
+        String start = text.replaceAll("[\\\\%_]", "\\\\$0");
+        return users.search(text, start, except, Limit.of(limit)).stream().map(this::card).toList();
     }
 
     private LearnerCard card(AppUser user) {

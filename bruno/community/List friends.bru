@@ -1,0 +1,15 @@
+meta {
+  name: List friends
+  type: http
+  seq: 300
+}
+
+get {
+  url: http://localhost:3000/api/v1/friends
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Friends, requests and blocked learners. Hidden ones are left out.
+}
