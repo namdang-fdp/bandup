@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "BandUp AI service: provider layer and cost ledger"
 requires-python = ">=3.14"
 dependencies = [
+    "av>=19.1.0",
     # Exact: tests/fake_azure.py speaks the private protocol of this version.
     "azure-cognitiveservices-speech==1.53.2",
     "fastapi>=0.168.4",
