@@ -21,7 +21,7 @@ and auth reject writes from any other origin. Set
 `COMPOSE_FILE=compose.yml:compose.dev.yml` in `.env` to drop the `-f` flags.
 
 Open `/auth/login` or `/auth/register` on the proxy. Use Mailpit for local verification
-and password reset. Account settings live under `/account` and `/account/security`.
+and password reset. Signing in leads to `/home`. Account settings live under `/account` and `/account/security`.
 The server checks `user:manage` before rendering `/admin/users` using
 `SPRING_INTERNAL_URL` (default `http://backend:8080`). Set it only to a trusted
 internal Spring origin. The sign-in, sign-up and security pages ask
@@ -282,6 +282,12 @@ is missing ([design](../docs/superpowers/specs/2026-12-25-band-82-missing-words-
 - What is written stays in `localStorage`, under the user and the question, until Spring has it
   (`draftOf` in `utils/ideas.ts`).
 - What the AI returns is shown as plain text. Never pass it to `Markdown` or `SafeHtml`.
+
+## Home
+
+`/home` puts cards of several features together, like `/account`: features do not import each other,
+the page does. Each card reads its own data and leaves its place empty when it has nothing to say,
+so one that fails does not take the others with it.
 
 ## Study habit
 
