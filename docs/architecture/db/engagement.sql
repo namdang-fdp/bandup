@@ -1,12 +1,24 @@
--- Module engagement — schema "engagement".
+-- Module engagement — schema "engagement". The streak has no table: it is worked out from daily_activity.
 CREATE TABLE engagement.goal_setting (
-  user_id           uuid PRIMARY KEY,
-  target_minutes    int NOT NULL,
-  target_reviews    int NOT NULL,
-  reminder_enabled  boolean NOT NULL,
-  reminder_time     time,
-  reminder_channel  text NOT NULL,            -- EMAIL | PUSH
-  updated_at        timestamptz NOT NULL
+  user_id            uuid PRIMARY KEY,
+  target_minutes     int NOT NULL,             -- 10 | 20 | 40
+  reminder_enabled   boolean NOT NULL,
+  reminder_time      time NOT NULL,            -- on the learner's clock
+  reminder_since     timestamptz,
+  next_reminder_at   timestamptz,
+  unsubscribe_token  text NOT NULL UNIQUE,
+  updated_at         timestamptz NOT NULL
+);
+
+CREATE TABLE engagement.activity (
+  source         text NOT NULL,                -- WORDS | SENTENCE | ATTEMPT
+  source_id      uuid NOT NULL,
+  activity_date  date NOT NULL,
+  user_id        uuid NOT NULL,
+  seconds        int NOT NULL,
+  answers        int NOT NULL,
+  received_at    timestamptz NOT NULL,
+  PRIMARY KEY (source, source_id, activity_date)
 );
 
 CREATE TABLE engagement.daily_activity (
@@ -17,29 +29,23 @@ CREATE TABLE engagement.daily_activity (
   reviews_done    int NOT NULL,
   exercises_done  int NOT NULL,
   goal_met        boolean NOT NULL,
+  target_minutes  int,                         -- the goal on that day
   updated_at      timestamptz NOT NULL
 );
 
-CREATE TABLE engagement.streak (
-  user_id           uuid PRIMARY KEY,
-  current_length    int NOT NULL,
-  longest_length    int NOT NULL,
-  last_active_date  date,
-  freeze_count      int NOT NULL,
-  updated_at        timestamptz NOT NULL
-);
-
 CREATE TABLE engagement.reminder (
-  id                   uuid PRIMARY KEY,
-  user_id              uuid NOT NULL,
-  kind                 text NOT NULL,         -- REVIEW_DUE | STREAK_RISK | GOAL_UNMET
-  channel              text NOT NULL,         -- EMAIL | PUSH
-  message_key          text NOT NULL,
-  status               text NOT NULL,         -- SCHEDULED | SENT | SKIPPED | FAILED
-  scheduled_for        timestamptz NOT NULL,
-  sent_at              timestamptz,
-  provider_message_id  text,
-  created_at           timestamptz NOT NULL
+  id              uuid PRIMARY KEY,
+  user_id         uuid NOT NULL,
+  reminder_date   date NOT NULL,               -- UNIQUE (user_id, reminder_date)
+  kind            text NOT NULL,               -- STREAK_RISK | GOAL_UNMET | START | LAST
+  channel         text NOT NULL,               -- EMAIL | PUSH
+  status          text NOT NULL,               -- SCHEDULED | SENT | SKIPPED | FAILED
+  streak          int NOT NULL,
+  minutes         int NOT NULL,
+  target_minutes  int NOT NULL,
+  scheduled_for   timestamptz NOT NULL,
+  sent_at         timestamptz,
+  created_at      timestamptz NOT NULL
 );
 
 CREATE TABLE engagement.push_device (
