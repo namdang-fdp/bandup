@@ -8,23 +8,23 @@
 
 ## Task 1: Siết XP theo thời gian học
 
-- [ ] `V4`: `activity.studied_at`. `ActivityPolicy.seconds`, `XpPolicy.day`, `ActivityServiceImpl`.
-- [ ] `AchievementsResponse.rules.minute` và dòng chữ ở `/achievements`.
-- [ ] Test: bốn dòng ví dụ trong spec, 100 câu trong một phút, trùng và đảo thứ tự.
+- [x] `V4`: `activity.studied_at`. `ActivityPolicy.seconds`, `XpPolicy.day`, `ActivityServiceImpl`.
+- [x] `AchievementsResponse.rules.minute` và dòng chữ ở `/achievements`.
+- [x] Test: bốn dòng ví dụ trong spec, 100 câu trong một phút, trùng và đảo thứ tự.
 
 ## Task 2: Giải đấu ở backend
 
-- [ ] `V4`: `league_week`, `league_member`, `league_place`, `friend_pair`. `BaselineSchemaTest`.
-- [ ] `LeaguePolicy` và test đơn vị: biên tuần, chia nhóm, bằng điểm.
-- [ ] `FriendshipListener`, `LeagueService`, `LeagueJob`, `LeagueController`.
-- [ ] Test theo mục Nghiệm thu của spec.
-- [ ] OpenAPI, `schema.d.ts`, Bruno 360 đến 362, tài liệu database và modules.
+- [x] `V4`: `league_week`, `league_member`, `league_place`, `friend_pair`. `BaselineSchemaTest`.
+- [x] `LeaguePolicy` và test đơn vị: biên tuần, chia nhóm, bằng điểm.
+- [x] `FriendshipListener`, `LeagueService`, `LeagueJob`, `LeagueController`.
+- [x] Test theo mục Nghiệm thu của spec.
+- [x] OpenAPI, `schema.d.ts`, Bruno 360 đến 362, tài liệu database và modules.
 
 ## Task 3: Màn hình
 
-- [ ] `league.tsx`, hook, route, nhóm khoá `league` ở vi và en, test Vitest, `tests/smoke.ts`, README.
+- [x] `league.tsx`, hook, route, nhóm khoá `league` ở vi và en, test Vitest, `tests/smoke.ts`, README.
 
 ## Task 4: Nghiệm thu
 
-- [ ] `mvnw verify`, `lint`, `check-types`, `test`, `build`, `test:smoke`. Việc nặng chạy qua `flock`.
-- [ ] Trình duyệt thật: vi và en, bàn phím, 390 px, tài khoản mới và có dữ liệu. Dọn container.
+- [x] `mvnw verify`, `lint`, `check-types`, `test`, `build`, `test:smoke`. Việc nặng chạy qua `flock`.
+- [x] Trình duyệt thật: vi và en, bàn phím, 390 px, tài khoản mới và có dữ liệu. Dọn container.
