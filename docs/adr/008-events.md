@@ -14,7 +14,7 @@ Domain event nộp bài không thể tái dựng thời gian do dự, số lần
 |---|---|
 | Làm bài | Mở câu, chọn, đổi đáp án (trước và sau), quay lại câu, đánh dấu, rời tab, thời gian từng câu |
 | Nghe | Phát, dừng, tua, tốc độ, số lần nghe lại |
-| Viết | Bản nháp ở mỗi lần tự lưu, khoảng dừng |
+| Viết | Bản nháp cả bài, cách nhau ít nhất 10 giây, cộng một bản khi rời trang hoặc nộp; khoảng dừng (BAND-26) |
 | Từ vựng | Từng câu trả lời, chữ đã gõ, thời gian (`review_log` đã có) |
 | Nghe chép, nói theo | **Mọi lần thử**, không chỉ lần gần nhất: chữ đã gõ, điểm, âm sai |
 | Ngữ cảnh | Loại thiết bị, cỡ màn hình, ngôn ngữ, phiên bản app |

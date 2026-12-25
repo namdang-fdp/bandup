@@ -1,6 +1,6 @@
 # BAND-26: Tiến độ
 
-**Chờ owner duyệt · 25/12/2026** · Kaneo BAND-26 · [Giao việc](../plans/2026-12-25-learner-personalisation.md#band-26) · [ADR-008](../../adr/008-events.md)
+**Owner đã duyệt, Q1–Q7 theo đề xuất · 25/12/2026** · Kaneo BAND-26 · [Giao việc](../plans/2026-12-25-learner-personalisation.md#band-26) · [ADR-008](../../adr/008-events.md)
 
 ## Mục đích
 
@@ -15,12 +15,12 @@ Người học mở `/progress` và biết ba điều: điểm từng kỹ năng
 | Biết đang nhìn câu nào | Cả phần nằm trên một trang cuộn | "Mở câu" là bấm hoặc focus vào câu, hay đi tới từ thanh số câu. Cuộn ngang qua không tính |
 | Ô chuỗi ngày, ô ngày thi, "14 từ mới" | Thuộc BAND-27, trang cá nhân và BAND-82 | Không làm ở đây |
 
-## Cần owner chốt
+## Owner đã chốt
 
-| # | Câu hỏi | Đề xuất | Phương án khác |
+| # | Câu hỏi | Đã chốt | Phương án không chọn |
 |---|---|---|---|
 | Q1 | Xác nhận câu phân vân lúc nào? | **Trước khi xem điểm, như bản vẽ.** Biết đúng sai rồi thì câu trả lời không còn khách quan. Chờ kết quả đoán tối đa 3 giây; chưa có thì vào thẳng trang điểm và không hỏi nữa | Đặt trong trang điểm: đỡ một bước, nhưng nhãn kém tin cậy |
-| Q2 | Lưu bản nháp bài viết dày cỡ nào? ADR-008 ghi "mỗi lần tự lưu", tức mỗi lần ngừng gõ 1 giây | **Cả bài, cách nhau ít nhất 10 giây**, cộng một bản khi rời trang hoặc nộp. Khoảng dừng vẫn ghi đủ. Duyệt thì tôi sửa câu này trong ADR | Đúng từng lần tự lưu: đủ hơn, dung lượng gấp vài lần |
+| Q2 | Lưu bản nháp bài viết dày cỡ nào? ADR-008 ghi "mỗi lần tự lưu", tức mỗi lần ngừng gõ 1 giây | **Cả bài, cách nhau ít nhất 10 giây**, cộng một bản khi rời trang hoặc nộp. Khoảng dừng vẫn ghi đủ. | Đúng từng lần tự lưu: đủ hơn, dung lượng gấp vài lần |
 | Q3 | "Phần yếu" cần bao nhiêu câu? | **Từ 16 câu trong ít nhất 2 bài.** Lấy 5 bài gần nhất có phần đó. Phần yếu là phần có tỉ lệ đúng thấp nhất của kỹ năng và dưới 80%. Câu bỏ trống tính là sai | 30 câu: chắc hơn, nhưng Nghe Phần 1 chỉ 8 câu nên phải làm 4 bài |
 | Q4 | "Sẵn sàng" là gì? | **Xét từng kỹ năng:** 3 bài đủ kỹ năng gần nhất đều đạt điểm mục tiêu. Nghe và Đọc cần thêm tỉ lệ chắc từ 80%. Chưa kết luận cho cả kỳ thi khi chưa có điểm Nói | Kết luận chung từ 3 kỹ năng: dễ hiểu hơn, nhưng là đoán |
 | Q5 | Bài đã nộp trước đây? | **Đưa vào**, có điểm và phần yếu, không có độ tự tin. Cần thêm một lệnh ở `PracticeApi`, xem [Việc ngoài phạm vi](#việc-ngoài-phạm-vi) | Bắt đầu từ bây giờ: không sửa `practice`, nhưng người đã làm nhiều bài thấy trang trống |
@@ -83,7 +83,7 @@ Mỗi sự kiện có `id` (UUID v7), `attemptId`, `sectionId`, `questionId`, `t
 | `ANSWER_CHANGE` | `from`, `to`: `{choices, text}` |
 | `QUESTION_FLAG` | `on` |
 | `AUDIO_PLAY`, `AUDIO_PAUSE` | `mediaId`, `at` (giây) |
-| `AUDIO_SEEK` | `mediaId`, `from`, `to` |
+| `AUDIO_SEEK` | `mediaId`, `at`, `seekTo` |
 | `AUDIO_RATE` | `mediaId`, `at`, `rate` |
 | `WRITING_DRAFT` | `text` |
 | `WRITING_PAUSE` | `ms`, từ 5 giây |
@@ -126,7 +126,7 @@ Câu đã trả lời mà không có sự kiện, hoặc phiên làm bị mất 
 | `POST /events` | Nhận một lô của một bài làm |
 | `GET /attempts/{id}` | Trạng thái `PENDING` hoặc `READY`, tín hiệu từng câu, đã xác nhận hay chưa |
 | `PUT /attempts/{id}/confirmation` | `CONFIRMED` kèm từng câu đã hiện và lựa chọn, hoặc `SKIPPED` |
-| `GET /progress?exam=&target=&since=` | Điểm, tỉ lệ chắc, phần yếu, mức sẵn sàng |
+| `GET /progress?exam=&target=` | Điểm, tỉ lệ chắc, phần yếu, mức sẵn sàng. Trang tự lọc "4 tuần" |
 
 - Bài của người khác và bài không tồn tại đều trả 404. Lô có câu không thuộc bài thì bị từ chối cả lô. `user_id` lấy từ phiên.
 - `target` do trang gửi từ hồ sơ, nên không phải sửa `IdentityApi`. Backend kiểm giá trị này.
@@ -157,9 +157,9 @@ Câu đã trả lời mà không có sự kiện, hoặc phiên làm bị mất 
 
 ## Việc ngoài phạm vi
 
-- **Chỉ khi chọn Q5 theo đề xuất:** thêm vào `PracticeApi` lệnh liệt kê id bài đã nộp theo trang. Một job chạy lúc khởi động đưa bài cũ vào, chạy lại không tạo trùng. Xin phép sửa ở nhánh này, hoặc BAND-78 làm.
+- **Q5, đã duyệt:** thêm vào `PracticeApi` lệnh liệt kê id bài đã nộp theo trang. Một job định kỳ mỗi giờ đưa vào các bài đã nộp mà chưa được tính: bài cũ, và bài có sự kiện bị lỡ. Chạy lại không tạo trùng.
 - **Đề xuất làm sau, thuộc `content`:** lọc danh sách đề theo phần, để "Luyện Nghe Phần 2" tới đúng đề.
-- **Xin sửa kèm:** `docs/architecture/database.md` (số bảng, nhật ký migration), và hai file route kết quả và xem lại trong `src/app` để ghép hai feature.
+- **Sửa kèm, đã duyệt:** `docs/architecture/database.md` (số bảng, nhật ký migration), và hai file route kết quả và xem lại trong `src/app` để ghép hai feature.
 - **BAND-78 gắn:** mục "Tiến độ" ở thanh bên.
 
 **Chữ cho `/privacy`**, để BAND-78 đưa vào trước khi phát hành:
