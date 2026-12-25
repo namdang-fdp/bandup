@@ -39,8 +39,11 @@ Một lần sinh là **một phần** của đề (`kind = PART`). Backend đi�
 16. **Người luyện nói đi trước**: việc sinh đến lượt mà thấy có người chờ thì nhường và xếp lại cuối hàng. Một đoạn bị cắt sau 3,5 giây, ngắn hơn 4 giây người học chờ.
 17. **Giãn 3,2 giây giữa hai đoạn**, vì F0 chỉ cho 20 lần đọc trong 60 giây và không xin tăng được ([quota của Microsoft](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/speech-services-quotas-and-limits)). Một phần Nghe 8.000 ký tự mất khoảng 2 đến 3 phút.
 18. **Transcript do code ghép** từ đúng những chuỗi đã gửi đi đọc, để ở mức phần, nên dùng được cho chép chính tả.
-19. **Dọn**: xoá object trước, xoá dòng sau. Chờ 15 phút sau khi việc kết thúc, vì URL ghi còn sống 10 phút và một lời gọi đến muộn sẽ để lại object mồ côi.
+19. **Dọn**: xoá object trước, xoá dòng sau. Chờ 15 phút kể từ URL ghi cuối cùng, vì URL sống 5 phút và một lời gọi đến muộn sẽ để lại object mồ côi.
 20. **Giá F0 là 0 USD**, nên hôm nay giọng nói có vào sổ nhưng chưa làm đầy trần 2 USD. Lên S0 thì thêm một dòng giá là trần tự tính.
+
+21. **Lời dẫn "Questions 1 to 4." do code thêm**, bằng giọng riêng. Khoảng lặng giữa hai nhóm chỉ 3 giây, ngắn hơn phòng thi; người học tự dừng audio được.
+22. **Ghép hỏng thì đọc lại hết ở lần thử sau**, vì không biết đoạn nào hỏng. Hỏng ở bước đọc thì chỉ đọc đoạn còn thiếu.
 
 ## Tiến độ
 
@@ -49,11 +52,17 @@ Một lần sinh là **một phần** của đề (`kind = PART`). Backend đi�
 - [x] 3. ai-service: viết phần, giải lại, ước tính (Đọc, Viết), provider giả, test
 - [x] 4. Backend: V9, slice `generation`, test
 - [x] 5. Giao diện, `/privacy`, Bruno, OpenAPI, tài liệu. **Commit cụm 1**
-- [ ] 6. ai-service: nhường lượt, đọc đoạn, ghép, đo bộ nhớ
-- [ ] 7. Backend: V10, đọc và ghép, dọn; Nói
-- [ ] 8. Giao diện và tài liệu cụm 2. **Commit cụm 2**
+- [x] 6. ai-service: nhường lượt, đọc đoạn, ghép, đo bộ nhớ
+- [x] 7. Backend: V10, đọc và ghép, dọn; Nói
+- [x] 8. Giao diện và tài liệu cụm 2. **Commit cụm 2**
 - [ ] 9. `tests/live_generation.py`, mọi lệnh kiểm tra, trình duyệt, dọn, báo cáo
 
 ## Số đo
 
-Điền sau khi đo.
+Ghép trong image thật, `--memory 384m --memory-swap 384m`, bằng đoạn MP3 giả:
+
+| Số đoạn | Âm thanh | File | Thời gian ghép | Bộ nhớ cao nhất |
+|---|---|---|---|---|
+| 0 (chỉ mở dịch vụ) | | | | 105 MB |
+| 80 | 727 giây | 8,5 MB | 1,9 giây | 133 MB |
+| 200 (nhiều nhất) | 1.817 giây | 21 MB | 4,9 giây | 158 MB |
