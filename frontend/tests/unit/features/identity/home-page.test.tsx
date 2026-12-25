@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
     progress: vi.fn(),
     habit: vi.fn(),
     missing: vi.fn(),
+    league: vi.fn(),
 }));
 vi.mock('next-intl/server', () => ({ getTranslations: vi.fn() }));
 vi.mock('@/features/practice/api/attempts', () => ({
@@ -27,6 +28,7 @@ vi.mock('@/features/analytics/api/analytics', () => ({
     getProgress: api.progress,
 }));
 vi.mock('@/features/engagement/api/habit', () => ({ getHabit: api.habit }));
+vi.mock('@/features/engagement/api/league', () => ({ getLeague: api.league }));
 
 const { render } = setup();
 const goal = { targetExam: 'VSTEP', targetLevel: 'B2', examDate: '2027-03-14' };
@@ -58,6 +60,7 @@ beforeEach(() => {
     api.today.mockReset().mockResolvedValue([due(0), due(0)]);
     api.progress.mockReset().mockResolvedValue(progress([]));
     api.missing.mockReset().mockResolvedValue(page([]));
+    api.league.mockReset().mockResolvedValue({ state: 'OUT', board: [] });
     api.habit.mockReset().mockResolvedValue({
         goalMinutes: 20,
         today: '2027-03-04',
@@ -79,6 +82,7 @@ it('gives a new learner one thing to do and nothing empty to look at', async () 
     ]);
     expect(text()).not.toContain('Điểm gần nhất');
     expect(text()).not.toContain('Từ bạn còn thiếu');
+    expect(text()).not.toContain('Giải đấu tuần');
 });
 
 it('starts with the open attempt, then the words, then the weakest part', async () => {
@@ -130,6 +134,18 @@ it('shows words that were missing once there are some', async () => {
     );
     await open();
     expect(text()).toContain('a cloth bag');
+});
+
+it('shows the own place while the league is open', async () => {
+    const row = { rank: 1, xp: 640, me: false, division: 'GOLD' };
+    api.league.mockResolvedValue({
+        state: 'OPEN',
+        board: [row, { rank: 2, xp: 520, me: true, division: 'SILVER' }],
+    });
+    await open();
+    expect(text()).toContain('Thứ 2 trên 2');
+    expect(text()).toContain('Hạng Bạc · 520 XP');
+    expect(button('Xem bảng')!.getAttribute('href')).toBe('/league');
 });
 
 it('says nothing about the days of an exam that is over', async () => {

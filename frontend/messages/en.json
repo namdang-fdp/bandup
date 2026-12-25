@@ -691,7 +691,7 @@
             "cardText": "A small page that introduces you to other learners.",
             "visible": "Let other learners see me",
             "needsHandle": "Pick an address and save it first, then you can turn this on.",
-            "whatShows": "People who are signed in see your name, picture, cover, introduction and the month you joined. They can find you by name or address and send you friend requests. Your scores, tests, goal, exam date and email never show.",
+            "whatShows": "People who are signed in see your name, picture, cover, introduction and the month you joined. They can find you by name or address and send you friend requests. Your scores, tests, goal, exam date and email never show. Friends see your XP for this week. If you join the league, people in your group see it too.",
             "under16": "Under 16? Ask a parent or guardian before you turn this on.",
             "handle": "Address",
             "handleExample": "minh-anh",
@@ -2198,10 +2198,13 @@
         },
         "how": "How does XP work?",
         "leave": "Leave the league",
-        "failed": "That did not work"
+        "failed": "That did not work",
+        "open": "See the board",
+        "place": "{rank} of {people}"
     },
     "community": {
         "title": "Friends",
+        "shared": "Friends see each other's XP for this week.",
         "search": {
             "label": "Find learners",
             "placeholder": "Name or address",

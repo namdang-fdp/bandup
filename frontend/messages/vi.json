@@ -691,7 +691,7 @@
             "cardText": "Trang nhỏ giới thiệu bạn với những người học khác.",
             "visible": "Cho người học khác thấy mình",
             "needsHandle": "Chọn đường dẫn và lưu trước, rồi bạn bật được.",
-            "whatShows": "Người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Điểm, bài làm, mục tiêu, ngày thi và email không bao giờ hiện.",
+            "whatShows": "Người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Điểm, bài làm, mục tiêu, ngày thi và email không bao giờ hiện. Bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, người cùng nhóm cũng thấy.",
             "under16": "Bạn dưới 16 tuổi? Hỏi cha mẹ hoặc người giám hộ trước khi bật nhé.",
             "handle": "Đường dẫn",
             "handleExample": "minh-anh",
@@ -2196,10 +2196,13 @@
         },
         "how": "XP tính thế nào?",
         "leave": "Rời giải",
-        "failed": "Chưa làm được"
+        "failed": "Chưa làm được",
+        "open": "Xem bảng",
+        "place": "Thứ {rank} trên {people}"
     },
     "community": {
         "title": "Bạn bè",
+        "shared": "Bạn bè thấy XP tuần này của nhau.",
         "search": {
             "label": "Tìm người học",
             "placeholder": "Tên hoặc đường dẫn",

@@ -43,7 +43,7 @@ export function FriendsPage() {
     }, [list.data]);
 
     return (
-        <Workspace title={t('title')}>
+        <Workspace title={t('title')} description={t('shared')}>
             {profile.visible ? (
                 <Finder />
             ) : (
