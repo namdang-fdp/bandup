@@ -2243,7 +2243,6 @@
             "all": "All time",
             "estimate": "/{max} estimate · {date}",
             "goalLine": "goal {score}",
-            "date": "Date",
             "tip": {
                 "up": "Up {by} from the test before",
                 "down": "Down {by} from the test before",
@@ -2251,6 +2250,7 @@
                 "reached": "Goal reached",
                 "short": "{by} below your goal"
             },
+            "date": "Date",
             "score": "Estimated score",
             "sureShare": "Sure answers",
             "unknown": "unknown",
@@ -2274,6 +2274,14 @@
         }
     },
     "league": {
+        "ladder": "Divisions",
+        "gap": "{xp, number} more XP to pass {name}.",
+        "lead": "You are leading the group.",
+        "begin": "Study once to earn the first XP of the week.",
+        "line": {
+            "UP": "Above here moves up",
+            "DOWN": "Below here moves down"
+        },
         "title": "Weekly league",
         "until": "This week ends on Sunday, {date}",
         "settling": "Last week is being settled. Give it a few hours.",
@@ -2308,7 +2316,6 @@
         },
         "division": { "BRONZE": "Bronze", "SILVER": "Silver", "GOLD": "Gold" },
         "yours": "{division} division",
-        "people": "{count, plural, one {# person} other {# people}}",
         "row": {
             "me": "You",
             "xp": "{xp, number} XP",

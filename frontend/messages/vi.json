@@ -2219,7 +2219,6 @@
             "all": "Từ đầu",
             "estimate": "/{max} ước tính · {date}",
             "goalLine": "mục tiêu {score}",
-            "date": "Ngày",
             "tip": {
                 "up": "Tăng {by} so với bài trước",
                 "down": "Giảm {by} so với bài trước",
@@ -2227,6 +2226,7 @@
                 "reached": "Đã đạt mục tiêu",
                 "short": "Còn thiếu {by} để đạt mục tiêu"
             },
+            "date": "Ngày",
             "score": "Điểm ước tính",
             "sureShare": "Câu chắc",
             "unknown": "không rõ",
@@ -2250,6 +2250,14 @@
         }
     },
     "league": {
+        "ladder": "Các hạng",
+        "gap": "Thêm {xp, number} XP là vượt {name}.",
+        "lead": "Bạn đang dẫn đầu nhóm.",
+        "begin": "Học một bài để có XP đầu tiên của tuần.",
+        "line": {
+            "UP": "Phía trên là nhóm lên hạng",
+            "DOWN": "Phía dưới là nhóm xuống hạng"
+        },
         "title": "Giải đấu tuần",
         "until": "Tuần này đến hết Chủ nhật {date}",
         "settling": "Đang chốt tuần trước, chờ thêm vài giờ nhé.",
@@ -2284,7 +2292,6 @@
         },
         "division": { "BRONZE": "Đồng", "SILVER": "Bạc", "GOLD": "Vàng" },
         "yours": "Hạng {division}",
-        "people": "{count} người",
         "row": {
             "me": "Bạn",
             "xp": "{xp, number} XP",

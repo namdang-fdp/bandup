@@ -111,3 +111,42 @@ it('keeps the page and says why joining failed', async () => {
     );
     expect(button('Tham gia')).toBeDefined();
 });
+
+it('puts the first three on steps and marks who moves', async () => {
+    const rows = [
+        row('a', 1, { division: 'GOLD', outcome: 'STAY' }),
+        row('b', 1, { division: 'SILVER', outcome: 'UP', xp: 99 }),
+        row('c', 3, { division: 'SILVER', outcome: 'STAY' }),
+        row('an', 4, { division: 'BRONZE', outcome: 'STAY', me: true }),
+        row('d', 5, { division: 'BRONZE', outcome: 'STAY' }),
+        row('e', 6, { division: 'SILVER', outcome: 'DOWN' }),
+    ];
+    api.getLeague.mockResolvedValue({ ...open, board: rows });
+    await render(<League />);
+    const [podium, others] = [...document.querySelectorAll('ol')].slice(1);
+    expect(podium.children).toHaveLength(3);
+    // Equal XP stands equally high.
+    expect(podium.textContent!.match(/XP1/g)).toHaveLength(2);
+    expect([...others.children].map((one) => one.textContent)).toEqual([
+        '4BạnĐồng96 XP',
+        '5dĐồng95 XP',
+        'Phía dưới là nhóm xuống hạng',
+        '6eBạcĐang xuống hạng94 XP',
+    ]);
+    expect(text()).toContain('Thêm 2 XP là vượt c.');
+});
+
+it('puts nobody on a step before anyone has XP', async () => {
+    const rows = ['an', 'b', 'c', 'd', 'e'].map((name) =>
+        row(name, 1, {
+            xp: 0,
+            division: 'BRONZE',
+            outcome: 'STAY',
+            me: name === 'an',
+        }),
+    );
+    api.getLeague.mockResolvedValue({ ...open, board: rows });
+    await render(<League />);
+    expect(document.querySelectorAll('ol')).toHaveLength(2);
+    expect(text()).toContain('XP đầu tiên của tuần');
+});
