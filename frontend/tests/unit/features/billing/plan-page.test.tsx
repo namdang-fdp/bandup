@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { PlanPage } from '@/features/billing/components/plan-page';
 import { apiClient } from '@/lib/api/client';
 import messages from '../../../../messages/vi.json';
-import { button, click, setup, text } from '../../render';
+import { button, click, settle, setup, text } from '../../render';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/lib/api/client', () => ({
@@ -186,4 +187,17 @@ it('gives the focus back to the plan when the dialog closes', async () => {
 
     expect(document.querySelector('[role=dialog]')).toBeNull();
     expect(document.activeElement).toBe(opener);
+});
+
+it('orders once for two presses in the same moment', async () => {
+    vi.mocked(apiClient.post).mockReturnValue(new Promise(() => {}));
+    await show();
+    await click(t.plans.upgrade);
+    await act(async () => {
+        pay().click();
+        pay().click();
+    });
+    await settle();
+
+    expect(apiClient.post).toHaveBeenCalledTimes(1);
 });

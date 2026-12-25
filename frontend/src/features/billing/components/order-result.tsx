@@ -92,7 +92,7 @@ function State({ order, checkedAt }: { order: Order; checkedAt: number }) {
                 </Button>
             );
     } else if (status === 'PAID') {
-        body = <Granted />;
+        body = <Granted planCode={order.planCode} />;
         actions = (
             <>
                 <Button asChild>
@@ -138,12 +138,14 @@ function State({ order, checkedAt }: { order: Order; checkedAt: number }) {
 }
 
 /** The plan as it is now, which the payment just changed. */
-function Granted() {
+function Granted({ planCode }: { planCode: string }) {
     const t = useTranslations('billing.order');
     const text = usePlanText();
     const { data, isFetching } = useMyPlan();
     if (!data || isFetching)
         return <Skeleton aria-busy className="h-6 w-64 justify-self-center" />;
+    // An older order, opened from the history: today's plan says nothing about it.
+    if (data.planCode !== planCode) return null;
     const values = {
         plan: text.name(data),
         uses: text.uses(data.features, ({ quota, used }) =>

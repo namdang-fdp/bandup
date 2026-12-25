@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -42,10 +42,14 @@ export function BuyDialog({
     const [opener] = useState(() => document.activeElement as HTMLElement);
     const id = useId();
     const { reset } = buy;
+    // The button only turns busy at the next render, and a second press can come before it.
+    const sent = useRef(false);
     useEffect(() => {
         // The back button can bring this page back as it was left: on the way to payOS.
         const restored = (event: PageTransitionEvent) => {
-            if (event.persisted) reset();
+            if (!event.persisted) return;
+            sent.current = false;
+            reset();
         };
         window.addEventListener('pageshow', restored);
         return () => window.removeEventListener('pageshow', restored);
@@ -152,7 +156,13 @@ export function BuyDialog({
                         phase={busy ? 'busy' : 'idle'}
                         busyLabel={t('paying')}
                         disabled={!data || (lost.length > 0 && !agreed)}
-                        onClick={() => buy.mutate(plan.code)}
+                        onClick={() => {
+                            if (sent.current) return;
+                            sent.current = true;
+                            buy.mutate(plan.code, {
+                                onError: () => (sent.current = false),
+                            });
+                        }}
                     >
                         {t('pay')}
                     </MorphButton>

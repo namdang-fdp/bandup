@@ -12,14 +12,14 @@ vi.mock('@/features/town/fonts', () => ({ signFamily: 'Sign' }));
 const languages = { vi: viMessages, en };
 type Locale = keyof typeof languages;
 
-const page = (locale: Locale, signedIn = false) =>
+const page = (locale: Locale, signedIn = false, selling = false) =>
     renderToStaticMarkup(
         <NextIntlClientProvider
             locale={locale}
             messages={languages[locale]}
             timeZone="Asia/Ho_Chi_Minh"
         >
-            <Landing signedIn={signedIn} language={null} />
+            <Landing signedIn={signedIn} selling={selling} language={null} />
         </NextIntlClientProvider>,
     );
 const words = (html: string) => html.replace(/<[^>]+>/g, '');
@@ -51,6 +51,11 @@ describe.each(['vi', 'en'] as const)('in %s', (locale) => {
             'I’ve got into the habit of carrying a cloth bag',
         ])
             expect(text).toContain(sentence);
+    });
+
+    it('links the purchase policy only while plans are sold', () => {
+        expect(page(locale)).not.toContain('href="/purchase-policy"');
+        expect(page(locale, false, true)).toContain('href="/purchase-policy"');
     });
 
     it('promises nothing that is still to come', () => {

@@ -30,6 +30,7 @@ afterEach(() => {
 const order = (status: string, changes: object = {}) => ({
     id: 'o-1',
     orderCode: 48217730,
+    planCode: 'PRO',
     planName: 'Pro',
     amountVnd: 99000,
     status,
@@ -154,4 +155,12 @@ it('has no page for an order of somebody else', async () => {
     await show().catch(() => {});
     expect(notFound).toHaveBeenCalled();
     quiet.mockRestore();
+});
+
+it('does not describe an older order with the plan of today', async () => {
+    spring(order('PAID', { planCode: 'PRO_LITE' }));
+    await show();
+    await wait(1);
+    expect(text()).toContain(t.PAID);
+    expect(text()).not.toContain('35 lượt');
 });
