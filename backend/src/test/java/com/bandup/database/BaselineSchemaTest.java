@@ -38,7 +38,7 @@ class BaselineSchemaTest {
                     "room",
                     6,
                     "community",
-                    6);
+                    7);
 
     private static DataSource ds;
     private static JdbcTemplate jdbc;
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(71);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(72);
     }
 
     @Test
@@ -110,7 +110,7 @@ class BaselineSchemaTest {
                                 case "practice" -> List.of("1", "2", "3", "4");
                                 case "content", "engagement" -> List.of("1", "2", "3");
                                 case "vocabulary" -> List.of("1", "2", "3", "4");
-                                case "analytics", "billing" -> List.of("1", "2");
+                                case "analytics", "billing", "community" -> List.of("1", "2");
                                 default -> List.of("1");
                             });
         }

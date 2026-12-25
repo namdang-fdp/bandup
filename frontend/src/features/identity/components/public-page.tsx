@@ -3,9 +3,10 @@
 import { EyeOff, Flag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ErrorScreen } from '@/components/error-screen';
 import { FormError } from '@/components/form-error';
+import { LearnerAvatar } from '@/components/learner-avatar';
 import { StatusScreen } from '@/components/status-screen';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,10 +27,16 @@ import { useClearPublicPage } from '../hooks/use-admin';
 import { usePublicPage } from '../hooks/use-identity';
 import { useToast } from '../hooks/use-toast';
 import { ProfileHeader } from './profile-header';
-import { LearnerAvatar } from './user-avatar';
 
 /** What a learner chose to show others. Never their scores, tests, goal or exam date. */
-export function PublicPage({ handle }: { handle: string }) {
+export function PublicPage({
+    handle,
+    friend,
+}: {
+    handle: string;
+    /** What the reader can do about knowing this learner. */
+    friend?: (learner: { id: string }) => ReactNode;
+}) {
     const t = useTranslations('identity.publicPage');
     const status = useTranslations('status');
     const message = useErrorMessage();
@@ -88,6 +95,7 @@ export function PublicPage({ handle }: { handle: string }) {
                         </Button>
                     ) : (
                         <>
+                            {friend?.(page)}
                             <Button variant="outline" asChild>
                                 <a
                                     href={`mailto:${site.email}?subject=${encodeURIComponent(t('reportSubject', { handle: page.handle }))}`}

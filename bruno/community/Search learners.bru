@@ -1,0 +1,19 @@
+meta {
+  name: Search learners
+  type: http
+  seq: 301
+}
+
+get {
+  url: http://localhost:3000/api/v1/friends/search?q=minh
+  body: none
+  auth: none
+}
+
+params:query {
+  q: minh
+}
+
+docs {
+  Needs a session and an own visible page, 409 without. At least 3 characters.
+}

@@ -46,11 +46,20 @@ CREATE TABLE community.comment (
   deleted_at         timestamptz
 );
 
-CREATE TABLE community.friendship (
+CREATE TABLE community.friendship (             -- một dòng mỗi cặp, cũng là khoá của cặp
   id            uuid PRIMARY KEY,
   requester_id  uuid NOT NULL,
   addressee_id  uuid NOT NULL,
-  status        text NOT NULL,                -- PENDING | ACCEPTED | DECLINED | BLOCKED
+  status        text NOT NULL,                -- PENDING | ACCEPTED | DECLINED | ENDED
   requested_at  timestamptz NOT NULL,
-  responded_at  timestamptz
+  responded_at  timestamptz,
+  quiet_until   timestamptz,                  -- lời mời gửi lại trước lúc này không tới nơi
+  revision      integer NOT NULL DEFAULT 0    -- số lần đã phát event về cặp này
+);
+
+CREATE TABLE community.block (                  -- có chiều: chặn nhau là hai dòng
+  blocker_id  uuid NOT NULL,
+  blocked_id  uuid NOT NULL,
+  created_at  timestamptz NOT NULL,
+  PRIMARY KEY (blocker_id, blocked_id)
 );

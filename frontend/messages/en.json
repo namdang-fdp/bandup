@@ -228,7 +228,9 @@
         "HANDLE_TAKEN": "This address cannot be used. Try another one.",
         "HANDLE_LOCKED": "You changed your address less than 30 days ago, so it cannot change yet.",
         "TOO_MANY_EVENTS": "This attempt already holds as much activity as it can. Your answers are not affected.",
-        "ANALYSIS_NOT_READY": "This attempt is still being looked at. Try again in a few seconds."
+        "ANALYSIS_NOT_READY": "This attempt is still being looked at. Try again in a few seconds.",
+        "PAGE_HIDDEN": "Turn on your public page in Settings first.",
+        "FRIENDS_FULL": "One of you already has 200 friends."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -674,7 +676,7 @@
             "cardText": "A small page that introduces you to other learners.",
             "visible": "Let other learners see me",
             "needsHandle": "Pick an address and save it first, then you can turn this on.",
-            "whatShows": "People who are signed in see your name, picture, cover, introduction and the month you joined. Your scores, tests, goal, exam date and email never show.",
+            "whatShows": "People who are signed in see your name, picture, cover, introduction and the month you joined. They can find you by name or address and send you friend requests. Your scores, tests, goal, exam date and email never show.",
             "under16": "Under 16? Ask a parent or guardian before you turn this on.",
             "handle": "Address",
             "handleExample": "minh-anh",
@@ -1883,5 +1885,48 @@
             "moreQuestions": "{count, plural, one {# more question} other {# more questions}} in {part} needed to tell",
             "moreAttempts": "{count, plural, one {# more test} other {# more tests}} with {part} needed to tell"
         }
+    },
+    "community": {
+        "title": "Friends",
+        "search": {
+            "label": "Find learners",
+            "placeholder": "Name or address",
+            "hint": "Type at least 3 characters. You can also paste a link to their page.",
+            "found": "{count} found",
+            "none": "Nobody like that. You can only find people who turned on their public page."
+        },
+        "hidden": {
+            "title": "Other learners cannot see you",
+            "text": "Turn on your public page to find people and to send and accept requests. You keep your friends; they just cannot see you for now.",
+            "open": "Open Settings",
+            "short": "Turn on your public page to add friends"
+        },
+        "received": "Friend requests ({count})",
+        "friends": "Your friends ({count})",
+        "sent": "Sent ({count})",
+        "blocked": "Blocked ({count})",
+        "empty": "Nobody here yet. Find someone by name or address, then send a request.",
+        "action": {
+            "request": "Add friend",
+            "accept": "Accept",
+            "decline": "Decline",
+            "cancel": "Cancel request",
+            "unfriend": "Unfriend",
+            "block": "Block",
+            "unblock": "Unblock",
+            "busy": "Saving"
+        },
+        "about": "{action}: {name}",
+        "unfriend": {
+            "title": "Unfriend {name}?",
+            "text": "They are not told. To be friends again, one of you has to send a new request."
+        },
+        "block": {
+            "title": "Block {name}?",
+            "text": "You are no longer friends. They cannot find you, open your page or send you requests, and they are not told. You can unblock them on the Friends page."
+        },
+        "keep": "Never mind",
+        "failed": "That did not work",
+        "gone": "This person or request is no longer there."
     }
 }

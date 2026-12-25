@@ -2,10 +2,12 @@ package com.bandup.modules.identity.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.infrastructure.storage.UploadPolicy;
+import com.bandup.modules.identity.api.PageGuard;
 import com.bandup.modules.identity.dto.request.UpdateProfileRequest;
 import com.bandup.modules.identity.dto.request.UpdatePublicPageRequest;
 import com.bandup.modules.identity.dto.response.PictureUploadResponse;
@@ -83,6 +85,7 @@ public class ProfileServiceImpl implements ProfileService {
     LearnerProfileRepository profiles;
     ProfileMapper mapper;
     HandlePolicy handles;
+    PageGuard guard;
     ObjectStorage storage;
     RateLimiter limiter;
     TransactionTemplate transaction;
@@ -185,12 +188,15 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     @Transactional(readOnly = true)
-    public PublicPageResponse publicPage(String handle) {
+    public PublicPageResponse publicPage(String handle, Principal reader) {
         String name = handle.toLowerCase(Locale.ROOT);
         if (!handles.isWellFormed(name)) throw notFound();
         AppUser user =
                 users.findByHandle(name)
                         .filter(AppUser::isPublic)
+                        .filter(owner ->
+                                reader.permissions().contains("user:manage")
+                                        || !guard.blocks(owner.getId(), reader.id()))
                         .orElseThrow(ProfileServiceImpl::notFound);
         var zone = ZoneId.of(profileOf(user.getId()).getTimezone());
         return mapper.toPublicPage(

@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { Card } from '@/components/ui/card';
-import { usePicture } from '../hooks/use-picture';
+import { usePicture } from '@/lib/hooks/use-picture';
 
 /** Cover, picture, name and introduction, on the own page and on the one others see. */
 export function ProfileHeader({
