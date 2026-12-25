@@ -709,6 +709,23 @@
             "takeDownText": "The page is hidden at once. Its picture, cover, introduction and address are deleted and the name goes back to “Người học”. This cannot be undone. The learner can set up a page again; lock the account to stop that."
         }
     },
+    "home": {
+        "title": "Home",
+        "hello": "Hi {name}",
+        "tasks": "To do today",
+        "open": "Not finished yet",
+        "resume": "Continue",
+        "words": "{count, plural, one {# word} other {# words}} to review",
+        "review": "Review",
+        "weakest": "Your weakest part",
+        "practise": "Practise",
+        "anyTest": "Take a test for {exam}",
+        "choose": "Choose",
+        "scores": "Latest scores",
+        "progress": "See progress",
+        "weak": "Weakest: {part}",
+        "all": "See all"
+    },
     "content": {
         "skill": {
             "LISTENING": "Listening",
@@ -1526,10 +1543,7 @@
             {
                 "title": "What we keep, and why",
                 "table": {
-                    "head": [
-                        "Data",
-                        "Why"
-                    ],
+                    "head": ["Data", "Why"],
                     "rows": [
                         [
                             "Name, email, password (kept only as a hash that cannot be read back)",
@@ -1583,15 +1597,9 @@
                     "Only the cookies the site needs to work. No advertising or tracking cookies."
                 ],
                 "table": {
-                    "head": [
-                        "Purpose",
-                        "Kept for"
-                    ],
+                    "head": ["Purpose", "Kept for"],
                     "rows": [
-                        [
-                            "Keeping you signed in",
-                            "30 days"
-                        ],
+                        ["Keeping you signed in", "30 days"],
                         [
                             "Recognising a browser you have used, so we can tell you about a sign-in from a new one",
                             "1 year"
@@ -1604,14 +1612,8 @@
                             "Blocking forged requests from other sites",
                             "Until you close the browser"
                         ],
-                        [
-                            "Remembering your language",
-                            "1 year"
-                        ],
-                        [
-                            "Remembering whether the sidebar is open",
-                            "7 days"
-                        ]
+                        ["Remembering your language", "1 year"],
+                        ["Remembering whether the sidebar is open", "7 days"]
                     ]
                 },
                 "after": [
@@ -1630,10 +1632,7 @@
             {
                 "title": "Who receives data",
                 "table": {
-                    "head": [
-                        "Who",
-                        "What"
-                    ],
+                    "head": ["Who", "What"],
                     "rows": [
                         [
                             "Cloudflare",
@@ -1677,9 +1676,7 @@
             {
                 "title": "Deleting your account and data",
                 "id": "delete-data",
-                "text": [
-                    "There is no delete-account button yet. To delete:"
-                ],
+                "text": ["There is no delete-account button yet. To delete:"],
                 "steps": [
                     "From the email you signed up with, write to {email} with the subject “Delete my BandUp data”.",
                     "We reply within 2 working days.",

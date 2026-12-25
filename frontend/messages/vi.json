@@ -709,6 +709,23 @@
             "takeDownText": "Trang bị ẩn ngay. Ảnh, bìa, lời giới thiệu và đường dẫn bị xoá, tên trở về “Người học”. Không hoàn tác được. Người này vẫn tạo lại trang được, muốn chặn hẳn thì khoá tài khoản."
         }
     },
+    "home": {
+        "title": "Trang chủ",
+        "hello": "Chào {name}",
+        "tasks": "Việc hôm nay",
+        "open": "Bài đang làm dở",
+        "resume": "Làm tiếp",
+        "words": "{count} từ cần ôn",
+        "review": "Ôn từ",
+        "weakest": "Phần bạn đang yếu nhất",
+        "practise": "Luyện",
+        "anyTest": "Làm một đề {exam}",
+        "choose": "Chọn đề",
+        "scores": "Điểm gần nhất",
+        "progress": "Xem tiến độ",
+        "weak": "Yếu nhất: {part}",
+        "all": "Xem tất cả"
+    },
     "content": {
         "skill": {
             "LISTENING": "Nghe",
@@ -1526,10 +1543,7 @@
             {
                 "title": "Chúng tôi lưu gì, để làm gì",
                 "table": {
-                    "head": [
-                        "Dữ liệu",
-                        "Để làm gì"
-                    ],
+                    "head": ["Dữ liệu", "Để làm gì"],
                     "rows": [
                         [
                             "Tên, email, mật khẩu (chỉ lưu dạng đã băm, không đọc ngược được)",
@@ -1583,15 +1597,9 @@
                     "Chỉ có cookie cần để trang chạy. Không có cookie quảng cáo hay theo dõi."
                 ],
                 "table": {
-                    "head": [
-                        "Việc",
-                        "Giữ bao lâu"
-                    ],
+                    "head": ["Việc", "Giữ bao lâu"],
                     "rows": [
-                        [
-                            "Giữ bạn đăng nhập",
-                            "30 ngày"
-                        ],
+                        ["Giữ bạn đăng nhập", "30 ngày"],
                         [
                             "Nhận ra trình duyệt bạn đã dùng, để báo khi có đăng nhập từ trình duyệt lạ",
                             "1 năm"
@@ -1604,14 +1612,8 @@
                             "Chống yêu cầu giả mạo từ trang khác",
                             "Đến khi đóng trình duyệt"
                         ],
-                        [
-                            "Nhớ ngôn ngữ",
-                            "1 năm"
-                        ],
-                        [
-                            "Nhớ thanh bên mở hay đóng",
-                            "7 ngày"
-                        ]
+                        ["Nhớ ngôn ngữ", "1 năm"],
+                        ["Nhớ thanh bên mở hay đóng", "7 ngày"]
                     ]
                 },
                 "after": [
@@ -1630,10 +1632,7 @@
             {
                 "title": "Gửi cho bên nào",
                 "table": {
-                    "head": [
-                        "Bên",
-                        "Nhận gì"
-                    ],
+                    "head": ["Bên", "Nhận gì"],
                     "rows": [
                         [
                             "Cloudflare",
@@ -1677,17 +1676,13 @@
             {
                 "title": "Xoá tài khoản và dữ liệu",
                 "id": "delete-data",
-                "text": [
-                    "Hiện chưa có nút xoá tài khoản. Cách làm:"
-                ],
+                "text": ["Hiện chưa có nút xoá tài khoản. Cách làm:"],
                 "steps": [
                     "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
                     "Chúng tôi trả lời trong 2 ngày làm việc.",
                     "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
-                "after": [
-                    "Đề bạn đã đăng công khai cũng được xoá cùng lúc."
-                ]
+                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
             },
             {
                 "title": "Người dưới 16 tuổi",
