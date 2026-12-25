@@ -95,8 +95,10 @@ it('offers tests to authors and the queue to reviewers', async () => {
     await open('/account', ['content:write']);
     expect(links()).toContain('/my/tests');
     expect(links()).not.toContain('/admin/tests');
+    expect(links()).not.toContain('/admin/lessons');
     await open('/account', ['content:review']);
     expect(links()).toContain('/admin/tests');
+    expect(links()).toContain('/admin/lessons');
 });
 
 it('marks only the closest item below its page', async () => {
@@ -110,13 +112,13 @@ it('starts with practising, for everyone', async () => {
     await open('/practice/some-test', []);
     expect(links().slice(0, 4)).toEqual([
         '/practice',
-        '/dictation',
+        '/listening',
         '/attempts',
         '/decks',
     ]);
     expect(current()).toEqual(['/practice']);
-    await open('/dictation', []);
-    expect(current()).toEqual(['/dictation']);
+    await open('/listening', []);
+    expect(current()).toEqual(['/listening']);
     await open('/attempts/some-attempt/result', []);
     expect(current()).toEqual(['/attempts']);
 });

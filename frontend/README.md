@@ -184,6 +184,15 @@ payments.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
 
+`/admin/lessons` has the short lessons of the listening library, for `content:review`. Publishing and
+taking down need `content:publish`.
+
+- A file goes straight to storage when it is chosen (`hooks/use-upload.ts`), and cannot change later.
+- `useLesson` reads again every 3 seconds while a machine writes the transcript, and never otherwise:
+  every read gives new links, and a new link stops what is playing.
+- `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
+- [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
+
 ## Taking a test
 
 `features/practice/` has the list of tests (`/practice`), a test and its parts (`/practice/[testId]`),
@@ -206,11 +215,15 @@ the review have no sidebar, so they live outside `(menu)`.
   kept but not graded.
 - Tests to try it with are in [docs/samples/band-52](../docs/samples/band-52/README.md).
 
-## Dictation
+## Listening
 
-`features/practice/` also has the listening tests to write down (`/dictation`) and a clip, sentence by
-sentence (`/listening/[clipId]`, without the sidebar;
-[design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md)).
+`features/practice/` also has the library of clips (`/listening`: short lessons and the listening parts
+of tests, `components/library.tsx`) and a clip, sentence by sentence (`/listening/[clipId]`, without the
+sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md)).
+`/dictation` was the old list and sends its visitors on, filters included.
+
+- The library hears of a lesson or a test within five minutes of publishing, when Spring compares
+  practice with content.
 
 - `components/exam/use-sentence-player.ts` plays one sentence of a video or audio file and stops at its
   end. `MediaScreen` draws the recording, `SentenceControls` the buttons. It knows nothing of dictation:

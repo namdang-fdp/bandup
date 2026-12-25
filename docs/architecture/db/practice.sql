@@ -108,22 +108,6 @@ CREATE TABLE practice.speaking_session (
   updated_at          timestamptz NOT NULL
 );
 
--- ===== dictation (BAND-22) =====
--- Lần chép gần nhất của mỗi câu, tách khỏi điểm thi.
-CREATE TABLE practice.dictation_sentence (
-  id                  uuid PRIMARY KEY,
-  user_id             uuid NOT NULL,
-  test_id             uuid NOT NULL,
-  clip_id             uuid NOT NULL,            -- section hoặc question_group có audio
-  sentence_index      int NOT NULL,             -- câu đầu là 0
-  response            text NOT NULL,
-  correct_words       int NOT NULL,
-  total_words         int NOT NULL,
-  created_at          timestamptz NOT NULL,
-  updated_at          timestamptz NOT NULL,
-  UNIQUE (user_id, clip_id, sentence_index)
-);
-
 -- ===== listening (BAND-85) =====
 -- Đoạn nghe để chép và nói theo từng câu. id là section, question_group hoặc lesson của content.
 CREATE TABLE practice.clip (

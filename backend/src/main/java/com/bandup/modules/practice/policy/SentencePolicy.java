@@ -10,8 +10,7 @@ import java.util.regex.Pattern;
  * Cuts a transcript into the sentences a learner writes down.
  *
  * <p>shortcut: stored clips are only cut again when content has a new version of them, so a change
- * to these rules must also change practice.clip.source_version. It must delete
- * practice.dictation_sentence too, whose rows point at the position of a sentence.
+ * to these rules must also change practice.clip.source_version.
  */
 public final class SentencePolicy {
     private static final Pattern MARKDOWN = Pattern.compile("[*_#`>]+");

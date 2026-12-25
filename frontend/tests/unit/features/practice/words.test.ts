@@ -9,7 +9,7 @@ import {
 const same = (one: string, other: string) =>
     normalize(one) === normalize(other);
 
-// The examples of AnswerMatchPolicyTest.java and DictationPolicyTest.java.
+// The examples of AnswerMatchPolicyTest.java and TextPolicyTest.java.
 it.each([
     ['the library', ' The  Library '],
     ['1000', '1,000'],

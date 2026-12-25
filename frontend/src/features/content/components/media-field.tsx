@@ -11,7 +11,7 @@ import { Progress } from '@/components/ui/progress';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
-import { getTest, type MediaKind } from '../api/tests';
+import { createUpload, getTest, type MediaKind } from '../api/tests';
 import { useEditor, useValue } from '../hooks/use-editor';
 import { useUpload } from '../hooks/use-upload';
 import { freshUrl, type MediaForm, type TestForm } from '../utils/test-form';
@@ -37,7 +37,7 @@ export function MediaField({
     const { test, error: saveError, hold } = useEditor();
     const { getValues } = useFormContext<TestForm>();
     const [list, change] = useValue(name);
-    const { upload, progress, cancel, error } = useUpload(kind);
+    const { upload, progress, cancel, error } = useUpload([kind], createUpload);
     const [over, setOver] = useState(false);
     const files = list.filter((media) => media.kind === kind);
     const busy = progress !== null;

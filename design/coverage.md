@@ -75,3 +75,15 @@ BAND-77 · 2026-12-24 · Chỗ lệch với design và lý do nằm trong mục 
 |---|---|
 | Danh sách nghe chép | [1440 px](evidence/band-77/list.png), [360 px](evidence/band-77/list-phone.png) |
 | Chép từng câu | [1440 px](evidence/band-77/dictation.png), [360 px, mất mạng](evidence/band-77/offline-phone.png) |
+
+## Màn hình BAND-91
+
+BAND-91 · 2026-12-25 · Kho bài theo hình "Kho bài" của [spec BAND-85](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md). Chưa có dải "Làm tiếp" vì API chưa cho biết bài làm gần nhất. Màn quản lý không có trong design.
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Kho bài | [1280 px, tiếng Anh](evidence/band-91/library.png), [360 px, tiếng Anh](evidence/band-91/library-phone-en.png) |
+| Danh sách bài của người duyệt | [1280 px, tiếng Anh](evidence/band-91/lessons.png) |
+| Thêm bài, đang tải file | [new-lesson-uploading.png](evidence/band-91/new-lesson-uploading.png) |
+| Sửa một bài | [1280 px, tiếng Anh](evidence/band-91/lesson-en.png), [360 px](evidence/band-91/lesson-phone.png) |
+| Cảnh báo trước khi đăng | [lesson-publish-long-sentence.png](evidence/band-91/lesson-publish-long-sentence.png) |

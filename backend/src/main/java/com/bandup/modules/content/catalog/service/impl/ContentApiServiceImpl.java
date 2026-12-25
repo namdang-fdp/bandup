@@ -4,7 +4,6 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.api.ContentApi;
-import com.bandup.modules.content.api.dto.AudioClip;
 import com.bandup.modules.content.api.dto.ClipMedia;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
@@ -117,20 +116,6 @@ public class ContentApiServiceImpl implements ContentApi {
         return tests.findAllById(testIds).stream()
                 .filter(ExamTest::isVisible)
                 .collect(Collectors.toMap(ExamTest::getId, ExamTest::getTitle));
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<AudioClip> clips(UUID testId) {
-        return recordings(visible(testId))
-                .map(clip ->
-                        new AudioClip(
-                                clip.id(),
-                                clip.section().getPartCode(),
-                                clip.section().getTitle(),
-                                clip.transcript(),
-                                clip.objectKeys().stream().map(this::sign).toList()))
-                .toList();
     }
 
     @Override

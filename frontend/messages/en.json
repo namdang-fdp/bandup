@@ -620,7 +620,6 @@
             }
         },
         "practice": "Practice",
-        "dictation": "Dictation",
         "history": "Practice history",
         "decks": "Decks",
         "privacyLink": "Privacy policy"
@@ -977,6 +976,109 @@
             "note": "Reason",
             "noteRequired": "Please give a reason.",
             "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
+        },
+        "lessons": {
+            "title": "Short lessons",
+            "text": "Short videos and recordings in the Listening library.",
+            "new": "Add a lesson",
+            "statusLabel": "Status",
+            "addedOn": "added {date}",
+            "status": {
+                "DRAFT": "Draft",
+                "PUBLISHED": "Published",
+                "ARCHIVED": "Taken down"
+            },
+            "transcriptStatus": {
+                "DRAFTING": "Writing transcript",
+                "FAILED": "Transcript failed"
+            },
+            "empty": {
+                "DRAFT": "No drafts.",
+                "PUBLISHED": "Nothing published yet.",
+                "ARCHIVED": "Nothing taken down."
+            },
+            "file": {
+                "sent": "{name} uploaded",
+                "replace": "Change file",
+                "media": {
+                    "label": "Video or audio",
+                    "choose": "Choose or drop a file",
+                    "limit": "MP4 up to 100 MB, MP3 or M4A up to 50 MB",
+                    "type": "Only MP4, MP3 and M4A files work here.",
+                    "size": "This file is too large: MP4 up to 100 MB, audio up to 50 MB."
+                },
+                "poster": {
+                    "label": "Cover picture (optional)",
+                    "choose": "Choose or drop a picture",
+                    "limit": "PNG, JPEG or WebP, up to 5 MB",
+                    "type": "Only PNG, JPEG and WebP pictures work here.",
+                    "size": "This picture is larger than 5 MB."
+                }
+            },
+            "field": {
+                "title": "Title",
+                "topic": "Topic",
+                "level": "Level",
+                "sourceName": "Source",
+                "sourceUrl": "Original link",
+                "burnedInCaptions": "The picture shows captions. The player covers them until a sentence is written down.",
+                "transcript": "English transcript"
+            },
+            "invalid": {
+                "title": "Enter a title.",
+                "sourceName": "Enter the source to give credit.",
+                "sourceUrl": "The link must start with https://"
+            },
+            "needsMedia": "Upload a video or audio file first.",
+            "create": "Create draft",
+            "creating": "Creating",
+            "recording": "File of this lesson",
+            "details": "About this lesson",
+            "transcriptHint": "Listen and correct every word. End each sentence with a full stop, because learners write one sentence at a time.",
+            "drafting": "The machine is listening and writing. This page updates when it is done, and you can leave meanwhile.",
+            "locked": "This lesson is published, so it cannot be changed. Take it down first.",
+            "failed": "The machine could not write the transcript. Try again or type it yourself.",
+            "tooLong": "Some sentences have more than {max} words, usually because a full stop is missing. Learners cannot save them:",
+            "longSentence": "{start}… ({words} words)",
+            "draft": "Let the machine write it",
+            "asking": "Sending",
+            "save": "Save",
+            "saving": "Saving",
+            "publish": "Publish",
+            "archive": "Take down",
+            "ask": {
+                "draft": {
+                    "title": "Replace the transcript?",
+                    "text": "The machine starts from scratch and the current text is lost.",
+                    "busy": "Sending"
+                },
+                "publish": {
+                    "title": "Publish this lesson?",
+                    "text": "Learners see it within about 5 minutes. Make sure the transcript matches the recording.",
+                    "busy": "Publishing"
+                },
+                "archive": {
+                    "title": "Take this lesson down?",
+                    "text": "It leaves the library within about 5 minutes. Results stay and come back if you publish it again.",
+                    "busy": "Taking down"
+                }
+            },
+            "resultsLater": "If you later change the transcript so that a sentence changes, everyone’s results for this lesson are deleted.",
+            "resultsAgain": "This lesson was published before. If its sentences have changed since, everyone’s results for it are deleted.",
+            "toast": {
+                "saved": {
+                    "title": "Saved",
+                    "text": "Learners see it only after you publish."
+                },
+                "published": {
+                    "title": "Lesson published",
+                    "text": "Learners see it within about 5 minutes."
+                },
+                "archived": {
+                    "title": "Lesson taken down",
+                    "text": "You can change it now."
+                }
+            }
         }
     },
     "practice": {
@@ -1175,17 +1277,7 @@
         },
         "dictation": {
             "title": "Dictation",
-            "text": "Listen to a listening test and write it down, one sentence at a time.",
-            "clip": "{part}, clip {number}",
-            "sentences": "{done}/{total} sentences",
             "triedOf": "{done} of {total} sentences written down",
-            "start": "Start",
-            "resume": "Continue",
-            "again": "Write again",
-            "noClips": "Nothing to write down in this test yet: it has no audio or no transcript.",
-            "emptyTitle": "No listening tests yet",
-            "emptyText": "Every listening test shows up here as soon as it is approved.",
-            "noExam": "No {exam} listening tests yet.",
             "back": "Back to dictation",
             "sentenceOf": "Sentence {number} of {total}",
             "sentence": "Sentence {number}",
@@ -1295,6 +1387,30 @@
                 "missing": "No microphone was found. Connect a microphone or headset and try again. You can still hear the model.",
                 "failed": "Recording did not work. Another app may be using the microphone: close it and try again. You can still hear the model."
             }
+        },
+        "library": {
+            "title": "Listening",
+            "text": "Choose a clip and write it down, one sentence at a time.",
+            "kind": "Kind of clip",
+            "all": "All",
+            "topic": {
+                "IDIOM": "Idioms",
+                "DAILY_LIFE": "Daily life",
+                "FILM": "Film",
+                "SCIENCE": "Science",
+                "GRAMMAR": "Grammar"
+            },
+            "exam": "{exam} tests",
+            "level": "Level",
+            "allLevels": "All levels",
+            "duration": "Length",
+            "untitled": "Clip",
+            "dictation": "Dictation",
+            "shadowing": "Shadowing",
+            "sentences": "{done}/{total} sentences",
+            "noMatch": "No clip matches these filters.",
+            "emptyTitle": "No clips yet",
+            "emptyText": "Every clip shows up here a few minutes after it is published."
         }
     },
     "privacy": {

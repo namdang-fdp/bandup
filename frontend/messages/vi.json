@@ -620,7 +620,6 @@
             }
         },
         "practice": "Luyện đề",
-        "dictation": "Nghe chép",
         "history": "Lịch sử làm bài",
         "decks": "Bộ thẻ",
         "privacyLink": "Chính sách riêng tư"
@@ -977,6 +976,109 @@
             "note": "Lý do",
             "noteRequired": "Bạn viết lý do giúp nhé.",
             "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
+        },
+        "lessons": {
+            "title": "Bài nghe ngắn",
+            "text": "Video và audio ngắn trong kho Luyện nghe.",
+            "new": "Thêm bài",
+            "statusLabel": "Trạng thái",
+            "addedOn": "thêm {date}",
+            "status": {
+                "DRAFT": "Nháp",
+                "PUBLISHED": "Đang đăng",
+                "ARCHIVED": "Đã gỡ"
+            },
+            "transcriptStatus": {
+                "DRAFTING": "Đang viết lời",
+                "FAILED": "Lỗi viết lời"
+            },
+            "empty": {
+                "DRAFT": "Không có bài nháp nào.",
+                "PUBLISHED": "Chưa đăng bài nào.",
+                "ARCHIVED": "Chưa gỡ bài nào."
+            },
+            "file": {
+                "sent": "Đã tải lên {name}",
+                "replace": "Đổi file",
+                "media": {
+                    "label": "Video hoặc audio",
+                    "choose": "Chọn hoặc kéo file vào đây",
+                    "limit": "MP4 tối đa 100 MB, MP3 hoặc M4A tối đa 50 MB",
+                    "type": "Chỉ nhận file MP4, MP3 hoặc M4A.",
+                    "size": "File quá lớn: MP4 tối đa 100 MB, audio tối đa 50 MB."
+                },
+                "poster": {
+                    "label": "Ảnh bìa (không bắt buộc)",
+                    "choose": "Chọn hoặc kéo ảnh vào đây",
+                    "limit": "PNG, JPEG hoặc WebP, tối đa 5 MB",
+                    "type": "Chỉ nhận ảnh PNG, JPEG hoặc WebP.",
+                    "size": "Ảnh lớn hơn 5 MB."
+                }
+            },
+            "field": {
+                "title": "Tên bài",
+                "topic": "Chủ đề",
+                "level": "Bậc",
+                "sourceName": "Tên nguồn",
+                "sourceUrl": "Link gốc",
+                "burnedInCaptions": "Phụ đề in sẵn trong hình. Trình phát sẽ che lại cho tới khi chép xong câu.",
+                "transcript": "Lời tiếng Anh"
+            },
+            "invalid": {
+                "title": "Nhập tên bài.",
+                "sourceName": "Nhập tên nguồn để ghi công.",
+                "sourceUrl": "Link phải bắt đầu bằng https://"
+            },
+            "needsMedia": "Cần tải video hoặc audio lên trước.",
+            "create": "Tạo bài nháp",
+            "creating": "Đang tạo",
+            "recording": "File của bài",
+            "details": "Thông tin bài",
+            "transcriptHint": "Nghe và sửa cho đúng từng từ. Mỗi câu kết thúc bằng dấu chấm, vì người học chép theo câu.",
+            "drafting": "Máy đang nghe và viết lời. Trang tự cập nhật khi xong, bạn có thể rời đi.",
+            "locked": "Bài đang đăng nên không sửa được. Gỡ bài xuống trước.",
+            "failed": "Máy chưa viết được lời. Bạn thử lại hoặc tự gõ.",
+            "tooLong": "Có câu dài quá {max} từ, thường do thiếu dấu chấm. Người học không lưu được câu đó:",
+            "longSentence": "{start}… ({words} từ)",
+            "draft": "Nhờ máy viết lời",
+            "asking": "Đang gửi",
+            "save": "Lưu",
+            "saving": "Đang lưu",
+            "publish": "Đăng bài",
+            "archive": "Gỡ bài",
+            "ask": {
+                "draft": {
+                    "title": "Thay lời đang có?",
+                    "text": "Máy sẽ viết lại từ đầu và lời hiện tại mất hẳn.",
+                    "busy": "Đang gửi"
+                },
+                "publish": {
+                    "title": "Đăng bài này?",
+                    "text": "Người học thấy bài trong khoảng 5 phút. Hãy chắc là lời đã đúng với file.",
+                    "busy": "Đang đăng"
+                },
+                "archive": {
+                    "title": "Gỡ bài này?",
+                    "text": "Bài biến khỏi kho trong khoảng 5 phút. Kết quả luyện vẫn còn, đăng lại là thấy.",
+                    "busy": "Đang gỡ"
+                }
+            },
+            "resultsLater": "Đăng rồi mà sửa lời làm đổi câu thì kết quả luyện của mọi người ở bài này bị xoá.",
+            "resultsAgain": "Bài này từng được đăng. Nếu lời đã sửa làm đổi câu, kết quả luyện của mọi người ở bài này bị xoá.",
+            "toast": {
+                "saved": {
+                    "title": "Đã lưu",
+                    "text": "Người học chỉ thấy sau khi bạn đăng."
+                },
+                "published": {
+                    "title": "Đã đăng bài",
+                    "text": "Người học thấy bài trong khoảng 5 phút."
+                },
+                "archived": {
+                    "title": "Đã gỡ bài",
+                    "text": "Giờ bạn sửa được bài này."
+                }
+            }
         }
     },
     "practice": {
@@ -1175,17 +1277,7 @@
         },
         "dictation": {
             "title": "Nghe chép",
-            "text": "Nghe audio của đề Nghe rồi chép lại từng câu.",
-            "clip": "{part}, đoạn {number}",
-            "sentences": "{done}/{total} câu",
             "triedOf": "Đã chép {done} trên {total} câu",
-            "start": "Bắt đầu",
-            "resume": "Chép tiếp",
-            "again": "Chép lại",
-            "noClips": "Đề này chưa có đoạn nào để chép, vì thiếu audio hoặc lời đọc.",
-            "emptyTitle": "Chưa có đề Nghe nào",
-            "emptyText": "Đề Nghe nào được duyệt là hiện ở đây ngay.",
-            "noExam": "Chưa có đề Nghe {exam} nào.",
             "back": "Về danh sách nghe chép",
             "sentenceOf": "Câu {number} trên {total}",
             "sentence": "Câu {number}",
@@ -1295,6 +1387,30 @@
                 "missing": "Không tìm thấy micro. Cắm micro hoặc tai nghe rồi bấm lại. Bạn vẫn nghe câu mẫu được.",
                 "failed": "Không thu được. Có thể ứng dụng khác đang dùng micro: tắt nó rồi bấm lại. Bạn vẫn nghe câu mẫu được."
             }
+        },
+        "library": {
+            "title": "Luyện nghe",
+            "text": "Chọn một đoạn rồi chép lại từng câu.",
+            "kind": "Loại bài",
+            "all": "Tất cả",
+            "topic": {
+                "IDIOM": "Thành ngữ",
+                "DAILY_LIFE": "Đời sống",
+                "FILM": "Phim ảnh",
+                "SCIENCE": "Khoa học",
+                "GRAMMAR": "Ngữ pháp"
+            },
+            "exam": "Đề {exam}",
+            "level": "Bậc",
+            "allLevels": "Mọi bậc",
+            "duration": "Dài",
+            "untitled": "Bài nghe",
+            "dictation": "Nghe chép",
+            "shadowing": "Nói theo",
+            "sentences": "{done}/{total} câu",
+            "noMatch": "Không có bài nào khớp bộ lọc.",
+            "emptyTitle": "Chưa có bài nghe nào",
+            "emptyText": "Bài nào được đăng là hiện ở đây sau vài phút."
         }
     },
     "privacy": {
