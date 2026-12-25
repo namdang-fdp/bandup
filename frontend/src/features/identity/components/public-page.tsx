@@ -88,7 +88,7 @@ export function PublicPage({ handle }: { handle: string }) {
                         </Button>
                     ) : (
                         <>
-                            <Button variant="ghost" asChild>
+                            <Button variant="outline" asChild>
                                 <a
                                     href={`mailto:${site.email}?subject=${encodeURIComponent(t('reportSubject', { handle: page.handle }))}`}
                                 >

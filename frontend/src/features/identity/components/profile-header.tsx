@@ -67,8 +67,12 @@ export function ProfileHeader({
                         })}
                     </p>
                 </div>
+                {bio && (
+                    <p className="basis-full text-lg break-words md:order-last">
+                        {bio}
+                    </p>
+                )}
                 <div className="flex flex-wrap gap-3">{actions}</div>
-                {bio && <p className="basis-full text-lg break-words">{bio}</p>}
             </div>
         </Card>
     );

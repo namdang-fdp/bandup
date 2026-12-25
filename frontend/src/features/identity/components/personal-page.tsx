@@ -62,7 +62,7 @@ export function PersonalPage({
                 actions={
                     <>
                         {profile.visible && (
-                            <Button variant="ghost" asChild>
+                            <Button variant="outline" asChild>
                                 <Link href={`/u/${profile.handle}`}>
                                     <Eye />
                                     {t('publicPage.open')}
