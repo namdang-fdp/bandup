@@ -1,6 +1,5 @@
 package com.bandup.modules.content.api;
 
-import com.bandup.modules.content.api.dto.AudioClip;
 import com.bandup.modules.content.api.dto.ClipMedia;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
@@ -37,9 +36,6 @@ public interface ContentApi {
 
     /** Unknown ids are absent from the result. */
     Map<UUID, String> titles(Collection<UUID> testIds);
-
-    /** Listening audio that has a transcript, in the order of the paper. */
-    List<AudioClip> clips(UUID testId);
 
     /** Every open test with a listening part and every published lesson. */
     List<ListeningSource> listeningSources();

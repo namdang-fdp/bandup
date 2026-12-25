@@ -27,7 +27,7 @@ Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service r
 
 ## Dữ liệu và migration
 
-Giữ [ranh giới module](modules.md) và [thiết kế 72 bảng](database.md). DDL trong [db/](db/) là đầu vào thiết kế, chưa chạy thẳng trên production.
+Giữ [ranh giới module](modules.md) và [thiết kế 71 bảng](database.md). DDL trong [db/](db/) là đầu vào thiết kế, chưa chạy thẳng trên production.
 
 - Khởi tạo DB sạch. Tạo role và schema trước khi chạy migration. Mỗi module có location Flyway riêng, default schema tương ứng, history riêng và V1 riêng. Chạy đủ chín bộ trước khi Hibernate validate. Lỗi ở bất kỳ schema nào thì dừng khởi động, kiểm tra history từng schema trước khi tiếp tục.
 - Hoàn thiện CHECK, UNIQUE phục vụ idempotency và index FK nội bộ. Không thêm FK xuyên module. Seed dev qua location riêng. Better Auth tự migrate auth, loại auth.sql khỏi Flyway. AI quản lý ai_cost. Tách bảng kỹ thuật của Modulith và JobRunr khỏi 72 bảng và kiểm phiên bản khi nâng thư viện.

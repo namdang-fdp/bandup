@@ -110,3 +110,6 @@ CREATE TABLE practice.sentence_try (
 );
 
 CREATE INDEX ix_sentence_try_clip_id ON practice.sentence_try (clip_id);
+
+-- BAND-22 kept the last try of each sentence here. sentence_practice does that now.
+DROP TABLE practice.dictation_sentence;

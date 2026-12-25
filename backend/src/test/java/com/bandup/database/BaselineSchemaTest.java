@@ -28,7 +28,7 @@ class BaselineSchemaTest {
                     "content",
                     16,
                     "practice",
-                    12,
+                    11,
                     "vocabulary",
                     7,
                     "analytics",
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(72);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(71);
     }
 
     @Test

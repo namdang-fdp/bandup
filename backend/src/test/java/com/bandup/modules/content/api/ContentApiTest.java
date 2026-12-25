@@ -7,7 +7,7 @@ import static org.assertj.core.api.Assertions.tuple;
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
 import com.bandup.infrastructure.storage.StorageStack;
-import com.bandup.modules.content.api.dto.AudioClip;
+import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
@@ -116,8 +116,7 @@ class ContentApiTest extends CatalogApiTestBase {
                     List.<ThrowingCallable>of(
                             () -> content.outline(id),
                             () -> content.paper(id, Set.of()),
-                            () -> content.key(id),
-                            () -> content.clips(id)))
+                            () -> content.key(id)))
                 assertThatThrownBy(read)
                         .isInstanceOf(ApiException.class)
                         .hasMessage("Resource not found");
@@ -156,17 +155,20 @@ class ContentApiTest extends CatalogApiTestBase {
         transcript(parts.get(2), null);
         UUID id = store(request, "PUBLISHED");
 
-        var clips = content.clips(id);
+        var clips = content.listeningClips(id);
         assertThat(clips)
-                .extracting(AudioClip::partCode, AudioClip::transcript)
+                .extracting(ListeningClip::partCode, ListeningClip::transcript)
                 .containsExactly(
                         tuple("LISTENING_PART_1", "First part."),
                         tuple("LISTENING_PART_2", "First talk."),
                         tuple("LISTENING_PART_2", "Third talk."),
                         tuple("LISTENING_PART_3", "Group transcript"));
         assertThat(clips.getFirst().id()).isEqualTo(sections(id).getFirst());
-        assertThat(clips).extracting(AudioClip::id).doesNotHaveDuplicates();
-        assertThat(ObjectStorageTest.get(clips.get(1).audioUrls().getFirst()).text())
+        assertThat(clips).extracting(ListeningClip::id).doesNotHaveDuplicates();
+        assertThat(
+                        ObjectStorageTest.get(
+                                        content.clipMedia(id, clips.get(1).id()).urls().getFirst())
+                                .text())
                 .isEqualTo("sound");
     }
 
