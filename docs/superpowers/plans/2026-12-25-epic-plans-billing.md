@@ -60,9 +60,9 @@ Chỉ chạy sau khi owner duyệt [spec chung](../specs/2026-12-25-band-62-plan
 
 | Đợt | Ai | Việc | Xong khi |
 |---|---|---|---|
-| 1 | Điều phối viên | Khoá hợp đồng: API trong spec, `live-features`, billing `V3`, record event, hợp đồng `/internal/plan-ending`, `openapi.json`, `schema.d.ts`, Bruno 420+ | `mvnw verify` xanh trên nhánh epic |
-| 2a | Con `feature/band-62-screens` | `/account/plan`, hộp xác nhận, trang kết quả, đường vào, `/purchase-policy`, mục `/privacy`, biến `SELLER_*` (BAND-62, 63) | Lint, types, test, build xanh; thử trình duyệt |
-| 2b | Con `feature/band-61-plan-reminder` | Job, `plan_notice`, listener identity, route và mẫu thư ở `auth` (BAND-61) | Test trùng, muộn, sai thứ tự; thư vào Mailpit |
+| 1 | Điều phối viên | Khoá hợp đồng: API trong spec, `live-features`, billing `V3`, identity `V6`, record event, hợp đồng `/internal/plan-ending`, `openapi.json`, `schema.d.ts`, Bruno 420+ | `mvnw verify` xanh trên nhánh epic |
+| 2a | Con `feature/band-63-screens` (N=63) | `/account/plan`, hộp xác nhận, trang kết quả, đường vào, `/purchase-policy`, mục `/privacy`, biến `SELLER_*` (BAND-62, 63) | Lint, types, test, build xanh; thử trình duyệt |
+| 2b | Con `feature/band-61-plan-reminder` (N=61) | Job, `plan_notice`, listener identity, route và mẫu thư ở `auth` (BAND-61) | Test trùng, muộn, sai thứ tự; thư vào Mailpit |
 | 3 | Điều phối viên | `/admin/orders`, cột Gói và hộp cấp gói (BAND-62) | Người không có quyền không thấy, không mở được |
 | 4 | Điều phối viên | Review, gộp, nghiệm thu cả epic, `frontend/README.md`, tài liệu, mở PR | CI xanh, task In Review |
 
