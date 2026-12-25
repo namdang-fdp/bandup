@@ -1870,7 +1870,7 @@
         "off": {
             "unavailable": "Bu chưa nhận xét bài được lúc này. Bạn vẫn viết được, bài nằm lại trong trình duyệt này.",
             "waiting": "Bu đang đọc một bài khác của bạn. Xong bài đó mới nộp được bài mới.",
-            "none": "Hôm nay bạn đã dùng hết lượt nhận xét. Bài đang viết nằm lại trong trình duyệt này, mai nộp nhé.",
+            "none": "Hôm nay đã hết lượt nhận xét. Bài đang viết nằm lại trong trình duyệt này, mai nộp nhé.",
             "open": "Mở bài đó"
         },
         "missing": "Từ bạn còn thiếu",

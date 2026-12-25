@@ -1870,7 +1870,7 @@
         "off": {
             "unavailable": "Bu cannot give feedback right now. You can still write: your text stays in this browser.",
             "waiting": "Bu is reading another answer of yours. You can submit a new one once that is done.",
-            "none": "You have used all feedback for today. What you write stays in this browser, so you can submit it tomorrow.",
+            "none": "There is no feedback left for today. What you write stays in this browser, so you can submit it tomorrow.",
             "open": "Open that answer"
         },
         "missing": "Your missing words",
