@@ -4,6 +4,7 @@ import { site } from '@/config/site';
 import { LocaleSwitcher } from '@/features/identity/components/locale-switcher';
 import { Landing } from '@/features/marketing/components/landing';
 import { hasSessionCookie } from '@/lib/auth/session';
+import { isSelling } from '@/lib/billing/server';
 
 export async function generateMetadata(): Promise<Metadata> {
     const t = await getTranslations('landing');
@@ -31,6 +32,7 @@ export default async function Page() {
     return (
         <Landing
             signedIn={signedIn}
+            selling={await isSelling()}
             language={<LocaleSwitcher signedIn={signedIn} />}
         />
     );

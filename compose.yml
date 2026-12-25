@@ -193,6 +193,10 @@ services:
 
   frontend:
     image: ${REGISTRY}/band-up-frontend:${FRONTEND_TAG}
+    environment:
+      SELLER_NAME: ${SELLER_NAME:-}
+      SELLER_ADDRESS: ${SELLER_ADDRESS:-}
+      SELLER_TAX_CODE: ${SELLER_TAX_CODE:-}
 
 volumes:
   pgdata:
