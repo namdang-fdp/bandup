@@ -1,5 +1,6 @@
 package com.bandup.modules.content.generation.service;
 
+import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.dto.response.TestSampleResponse;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
@@ -60,11 +61,19 @@ public interface TestGenerationService {
     Brief brief(ExamCode examCode, GenerationSpec spec, List<String> problems);
 
     /**
-     * Keeps a part that passed. Returns the one to go on with: a second run may have been first.
+     * Keeps a part that passed, with a place for every sound it needs. Returns the one to go on
+     * with: a second run may have been first.
      */
     GeneratedPart keep(UUID generationId, GeneratedPart part);
 
-    void complete(UUID generationId, SaveTestRequest test, List<ImportMark> marks);
+    /**
+     * @param recording of a listening part, or null
+     */
+    void complete(
+            UUID generationId,
+            SaveTestRequest test,
+            StoredObject recording,
+            List<ImportMark> marks);
 
     void fail(UUID generationId, GenerationFailure error);
 

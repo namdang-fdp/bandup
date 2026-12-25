@@ -8,6 +8,8 @@ import com.bandup.infrastructure.ai.AiUnavailableException;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.dto.response.TestSampleResponse;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
@@ -20,9 +22,11 @@ import com.bandup.modules.content.generation.dto.response.GenerationEstimateResp
 import com.bandup.modules.content.generation.dto.response.GenerationOverviewResponse;
 import com.bandup.modules.content.generation.dto.response.GenerationResponse;
 import com.bandup.modules.content.generation.entity.GeneratedPart;
+import com.bandup.modules.content.generation.entity.GenerationAudio;
 import com.bandup.modules.content.generation.entity.GenerationSpec;
 import com.bandup.modules.content.generation.entity.GenerationTry;
 import com.bandup.modules.content.generation.entity.TestGeneration;
+import com.bandup.modules.content.generation.enumType.GenerationAudioKind;
 import com.bandup.modules.content.generation.enumType.GenerationFailure;
 import com.bandup.modules.content.generation.enumType.GenerationStatus;
 import com.bandup.modules.content.generation.exception.GenerationError;
@@ -30,6 +34,8 @@ import com.bandup.modules.content.generation.job.TestGenerationJob;
 import com.bandup.modules.content.generation.mapper.GenerationMapper;
 import com.bandup.modules.content.generation.policy.PartPlanPolicy;
 import com.bandup.modules.content.generation.policy.SamplePolicy;
+import com.bandup.modules.content.generation.policy.ScriptPolicy;
+import com.bandup.modules.content.generation.repository.GenerationAudioRepository;
 import com.bandup.modules.content.generation.repository.GenerationTryRepository;
 import com.bandup.modules.content.generation.repository.TestGenerationRepository;
 import com.bandup.modules.content.generation.service.TestGenerationService;
@@ -50,6 +56,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -71,6 +78,7 @@ public class TestGenerationServiceImpl implements TestGenerationService {
 
     TestGenerationRepository generations;
     GenerationTryRepository tries;
+    GenerationAudioRepository audio;
     AiWorkService work;
     TestDraftService drafts;
     TestCatalogService catalog;
@@ -152,8 +160,6 @@ public class TestGenerationServiceImpl implements TestGenerationService {
     private PartPlanPolicy requirePart(ExamCode examCode, String partCode) {
         return drafts.parts(examCode).stream()
                 .filter(part -> part.code().equals(partCode))
-                // Listening needs voices, which nothing here has.
-                .filter(part -> !part.code().startsWith("LISTENING"))
                 .findFirst()
                 .map(part -> PartPlanPolicy.of(part, examCode == ExamCode.VSTEP))
                 .orElseThrow(() -> new ApiException(CommonError.INVALID_REQUEST, null));
@@ -253,13 +259,49 @@ public class TestGenerationServiceImpl implements TestGenerationService {
         return transaction.execute(status -> {
             var row = lockedRunning(generationId);
             if (row == null) return part;
-            if (row.getPart() == null) row.setPart(part);
+            if (row.getPart() == null) {
+                row.setPart(part);
+                audio.saveAll(places(generationId, ScriptPolicy.pieces(part)));
+            }
             return row.getPart();
         });
     }
 
+    /** With their keys, so that whatever is stored there has a row to find it by. */
+    private static List<GenerationAudio> places(
+            UUID generationId, List<ScriptPolicy.Piece> pieces) {
+        List<GenerationAudio> places = new ArrayList<>();
+        for (var piece : pieces)
+            places.add(
+                    new GenerationAudio(
+                            generationId,
+                            GenerationAudioKind.PIECE,
+                            places.size(),
+                            piece.speaker(),
+                            piece.text(),
+                            piece.pauseMs(),
+                            ObjectStorage.newKey("generated-speech"),
+                            null));
+        if (!places.isEmpty())
+            places.add(
+                    new GenerationAudio(
+                            generationId,
+                            GenerationAudioKind.JOINED,
+                            0,
+                            null,
+                            null,
+                            0,
+                            ObjectStorage.newKey("content-audio"),
+                            null));
+        return places;
+    }
+
     @Override
-    public void complete(UUID generationId, SaveTestRequest test, List<ImportMark> marks) {
+    public void complete(
+            UUID generationId,
+            SaveTestRequest test,
+            StoredObject recording,
+            List<ImportMark> marks) {
         var actorId =
                 generations.findById(generationId).map(TestGeneration::getRequestedBy).orElse(null);
         if (actorId == null) return;
@@ -269,7 +311,9 @@ public class TestGenerationServiceImpl implements TestGenerationService {
                         transaction.execute(status -> {
                             var row = lockedRunning(generationId);
                             if (row == null) return null;
-                            var draft = drafts.createGenerated(actorId, row.isLimited(), test);
+                            var draft =
+                                    drafts.createGenerated(
+                                            actorId, row.isLimited(), test, recording);
                             row.setTestId(draft.id());
                             row.setMarks(marks);
                             // The draft holds it now.

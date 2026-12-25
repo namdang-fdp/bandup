@@ -1,6 +1,7 @@
 package com.bandup.modules.content.catalog.service;
 
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
@@ -37,8 +38,16 @@ public interface TestDraftService {
     /**
      * Like {@link #create} for a test AI wrote: this is the only way to the source AI_GENERATED,
      * and no later save takes it away.
+     *
+     * @param recording already in its permanent place, and named by its key in the request. Null
+     *     for tests without one. The caller keeps its row until the test has it, and deletes the
+     *     object when it is never used
      */
-    TestDraftResponse createGenerated(UUID actorId, boolean limited, SaveTestRequest request);
+    TestDraftResponse createGenerated(
+            UUID actorId, boolean limited, SaveTestRequest request, StoredObject recording);
+
+    /** Does any test, or a published version of one, have this file? */
+    boolean isUsed(String objectKey);
 
     /**
      * What a whole exam would refuse in this one part, as "path CODE". Missing audio is not a

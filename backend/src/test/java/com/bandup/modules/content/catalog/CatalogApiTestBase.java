@@ -92,6 +92,7 @@ public abstract class CatalogApiTestBase {
                         "section",
                         "running_ai_work",
                         "import_job",
+                        "generation_audio",
                         "generation_job",
                         "generation_try",
                         "import_file")) jdbc.update("DELETE FROM content." + table);

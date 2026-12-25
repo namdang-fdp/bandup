@@ -7,6 +7,8 @@ import static org.awaitility.Awaitility.await;
 import com.bandup.ApiClient.Reply;
 import com.bandup.infrastructure.ai.AiServer;
 import com.bandup.infrastructure.ai.AiUnavailableException;
+import com.bandup.infrastructure.storage.ObjectStorageTest;
+import com.bandup.infrastructure.storage.StorageStack;
 import com.bandup.modules.content.catalog.CatalogApiTestBase;
 import com.bandup.modules.content.catalog.TestFixtures;
 import com.bandup.modules.content.catalog.enumType.Skill;
@@ -16,6 +18,8 @@ import com.bandup.modules.content.generation.job.TestGenerationJob;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import tools.jackson.databind.JsonNode;
@@ -396,7 +400,6 @@ class TestGenerationTest extends CatalogApiTestBase {
         for (var body :
                 List.of(
                         wanted().put("partCode", "READING_PASSAGE_9"),
-                        wanted().put("partCode", "LISTENING_PART_1"),
                         wanted().put("topic", " "),
                         wanted().put("topic", "a\nb"),
                         wanted().put("level", "A1")))
@@ -674,26 +677,235 @@ class TestGenerationTest extends CatalogApiTestBase {
         assertThat(paper(test).toString()).doesNotContain("sourceType", "sourceRef");
     }
 
-    @Test
-    void writingNeedsNoSolver() {
+    /** Parts where nobody can be right: one task that a person marks. */
+    @ParameterizedTest
+    @CsvSource({"WRITING_TASK_1,WRITING_LETTER", "SPEAKING_PART_3,SPEAKING_TOPIC"})
+    void openPartsNeedNoSolverAndNoVoice(String partCode, String type) {
         answers.put(
                 "generated-parts",
                 call -> {
                     var part = written(1);
                     var section = (ObjectNode) part.path("section");
-                    section.put("partCode", "WRITING_TASK_1");
+                    section.put("partCode", partCode);
                     ((ObjectNode) section.path("content")).putNull("passage");
-                    ((ObjectNode) section.at("/groups/0")).put("questionType", "WRITING_LETTER");
+                    ((ObjectNode) section.at("/groups/0")).put("questionType", type);
                     var question = (ObjectNode) section.at("/groups/0/questions/0");
                     question.putArray("answers");
                     question.putNull("explanation");
                     ((ObjectNode) question.path("prompt")).putArray("options");
                     return AiServer.ok(part);
                 });
-        String id = start("reviewer", wanted().put("partCode", "WRITING_TASK_1"));
+        String id = start("reviewer", wanted().put("partCode", partCode));
         String test = ended("reviewer", id, "COMPLETED").path("testId").asString();
         assertThat(read(test).path("problems")).isEmpty();
         assertThat(calls("part-solutions")).isEmpty();
+        assertThat(calls("speech-pieces")).isEmpty();
         assertThat(calls("generated-parts")).hasSize(1);
+        assertThat(count("generation_audio")).isZero();
+    }
+
+    // Listening
+
+    private static final String FIRST = "Rivers move sand. Welcome to day ";
+
+    /** Eight announcements with one question each, and a voice whose sound is its own text. */
+    private void answerWithVoices() {
+        answers.put("generated-parts", call -> AiServer.ok(spoken()));
+        answers.put(
+                "speech-pieces",
+                call -> {
+                    String text = call.body().at("/input/text").asString();
+                    return AiServer.ok(stored(call, text + "|"));
+                });
+        answers.put(
+                "joined-speech",
+                call -> {
+                    var all = new StringBuilder();
+                    for (var piece : call.body().at("/input/pieces"))
+                        all.append(ObjectStorageTest.content(piece.path("url").asString()));
+                    return AiServer.ok(stored(call, all.toString()));
+                });
+    }
+
+    private static Map<String, Object> stored(AiServer.Call call, String sound) {
+        ObjectStorageTest.put(call.body().at("/input/uploadUrl").asString(), sound);
+        return Map.of("sizeBytes", sound.length(), "durationMs", 1000);
+    }
+
+    private static ObjectNode spoken() {
+        var part = written(8);
+        var section = (ObjectNode) part.path("section");
+        section.put("partCode", "LISTENING_PART_1");
+        ((ObjectNode) section.path("content")).putNull("passage");
+        var groups = (ArrayNode) section.path("groups");
+        var sample = (ObjectNode) groups.get(0);
+        var questions = sample.path("questions").deepCopy();
+        groups.removeAll();
+        var scripts = part.putArray("scripts");
+        for (int i = 0; i < 8; i++) {
+            var group = sample.deepCopy();
+            group.putArray("questions").add(questions.get(i));
+            groups.add(group);
+            scripts.addArray().addObject().put("speaker", "WOMAN_1").put("text", FIRST + (i + 1));
+        }
+        return part;
+    }
+
+    private static ObjectNode wantedToHear() {
+        return wanted().put("partCode", "LISTENING_PART_1");
+    }
+
+    private static List<String> soundFiles() {
+        return StorageStack.run(
+                        "sh",
+                        "-c",
+                        "cd /data/bandup-media/media && ls -d generated-speech/* content-audio/*"
+                                + " 2>/dev/null || true")
+                .lines()
+                .toList();
+    }
+
+    @Test
+    void theTranscriptSaysWhatTheVoicesRead() {
+        answerWithVoices();
+        var before = soundFiles();
+        String id = start("reviewer", wantedToHear());
+        String test = ended("reviewer", id, "COMPLETED").path("testId").asString();
+        var draft = read(test);
+        assertThat(draft.path("problems")).as(draft.path("problems").toString()).isEmpty();
+        assertThat(marks("reviewer", test)).isEmpty();
+        var section = draft.at("/sections/0");
+        String transcript = section.at("/content/transcript").asString();
+        assertThat(transcript).startsWith("Question 1.\n" + FIRST + "1\nQuestion 2.\n");
+        assertThat(section.path("media")).hasSize(1);
+        String heard = ObjectStorageTest.content(section.at("/media/0/url").asString());
+        assertThat(heard).isEqualTo(transcript.replace("\n", "|") + "|");
+        // The solver got the same words.
+        assertThat(calls("part-solutions").getFirst().body().at("/input/passage").asString())
+                .isEqualTo(transcript);
+        for (String name : List.of("speech-pieces", "joined-speech"))
+            for (String place : List.of("", "/pieces/0"))
+                assertThat(calls(name).getFirst().body().at("/input" + place).propertyNames())
+                        .containsExactlyInAnyOrderElementsOf(
+                                contract(name).at("/input" + place).propertyNames());
+
+        // The pieces go, once no link to write to them can be open. The recording stays.
+        upkeep.run();
+        assertThat(count("generation_audio")).isEqualTo(17);
+        jdbc.update(
+                "UPDATE content.generation_audio SET updated_at = now() - interval '16 minutes'");
+        upkeep.run();
+        assertThat(count("generation_audio")).isZero();
+        assertThat(soundFiles()).hasSize(before.size() + 1);
+        assertThat(ObjectStorageTest.content(section.at("/media/0/url").asString()))
+                .isEqualTo(heard);
+        api.send("DELETE", TESTS + "/" + test, "reviewer", null);
+        assertThat(soundFiles()).containsExactlyElementsOf(before);
+    }
+
+    @Test
+    void onlyMissingPiecesAreReadAgain() {
+        answerWithVoices();
+        var before = soundFiles();
+        var voice = answers.get("speech-pieces");
+        var broken = new AtomicBoolean(true);
+        answers.put(
+                "speech-pieces",
+                call ->
+                        broken.get() && calls("speech-pieces").size() == 5
+                                ? AiServer.error(422, "AI_FAILED")
+                                : voice.apply(call));
+        String id = start("reviewer", wantedToHear());
+        var failed = ended("reviewer", id, "FAILED");
+        assertThat(failed.path("step").asString()).isEqualTo("SPEAKING");
+        assertThat(calls("speech-pieces")).hasSize(5);
+
+        broken.set(false);
+        api.send("POST", GENERATIONS + "/" + id + "/retry", "reviewer", "{}");
+        ended("reviewer", id, "COMPLETED");
+        // Four of sixteen were there.
+        assertThat(calls("speech-pieces")).hasSize(5 + 12);
+        assertThat(requestIds("speech-pieces")).doesNotHaveDuplicates();
+        assertThat(calls("generated-parts")).hasSize(1);
+        assertThat(soundFiles()).hasSize(before.size() + 17);
+    }
+
+    @Test
+    void aBrokenPieceMeansReadingAllOfThemAgain() {
+        answerWithVoices();
+        var before = soundFiles();
+        var joiner = answers.get("joined-speech");
+        answers.put("joined-speech", call -> AiServer.error(422, "MEDIA_UNREADABLE"));
+        String id = start("reviewer", wantedToHear());
+        assertThat(ended("reviewer", id, "FAILED").path("step").asString()).isEqualTo("JOINING");
+        answers.put("joined-speech", joiner);
+        api.send("POST", GENERATIONS + "/" + id + "/retry", "reviewer", "{}");
+        ended("reviewer", id, "COMPLETED");
+        assertThat(requestIds("speech-pieces")).hasSize(32).doesNotHaveDuplicates();
+
+        // Nobody wants the next one.
+        answers.put("joined-speech", call -> AiServer.error(422, "MEDIA_UNREADABLE"));
+        String second = start("reviewer", wantedToHear());
+        ended("reviewer", second, "FAILED");
+        api.send("DELETE", GENERATIONS + "/" + second, "reviewer", null);
+        jdbc.update(
+                "UPDATE content.generation_audio SET updated_at = now() - interval '16 minutes'");
+        upkeep.run();
+        assertThat(count("generation_audio")).isZero();
+        assertThat(soundFiles()).hasSize(before.size() + 1);
+    }
+
+    @Test
+    void aRecordingOutlivesADraftThatCouldNotBeStored() {
+        answerWithVoices();
+        var joiner = answers.get("joined-speech");
+        answers.put(
+                "joined-speech",
+                call -> {
+                    // Filled up while the voices were reading.
+                    jdbc.update(
+                            """
+                            INSERT INTO content.test
+                              (id, exam_code, kind, title, status, source_type, created_by,
+                               created_at, updated_at)
+                            SELECT gen_random_uuid(), 'VSTEP', 'PART', 'Full', 'DRAFT', 'COMMUNITY',
+                              ?::uuid, now(), now()
+                            FROM generate_series(1, 100)
+                            """,
+                            userId("reviewer"));
+                    return joiner.apply(call);
+                });
+        String id = start("reviewer", wantedToHear());
+        assertThat(ended("reviewer", id, "FAILED").path("error").asString())
+                .isEqualTo("TOO_MANY_DRAFTS");
+        jdbc.update("DELETE FROM content.test WHERE title = 'Full'");
+        int voices = calls("speech-pieces").size();
+        api.send("POST", GENERATIONS + "/" + id + "/retry", "reviewer", "{}");
+        String test = ended("reviewer", id, "COMPLETED").path("testId").asString();
+        assertThat(calls("speech-pieces")).hasSize(voices);
+        assertThat(calls("joined-speech")).hasSize(1);
+        assertThat(ObjectStorageTest.content(read(test).at("/sections/0/media/0/url").asString()))
+                .startsWith("Question 1.|");
+    }
+
+    @Test
+    void twoJobsReadWithTheSameRequests() {
+        answerWithVoices();
+        var both = new CountDownLatch(2);
+        var voice = answers.get("speech-pieces");
+        answers.put(
+                "speech-pieces",
+                call -> {
+                    both.countDown();
+                    waitFor(both);
+                    return voice.apply(call);
+                });
+        String id = start("reviewer", wantedToHear());
+        await().atMost(Duration.ofSeconds(60)).until(() -> both.getCount() == 1);
+        job.run(UUID.fromString(id), false);
+        ended("reviewer", id, "COMPLETED");
+        assertThat(count("test")).isOne();
+        // ai-service pays once for a request id.
+        assertThat(requestIds("speech-pieces").stream().distinct()).hasSize(16);
     }
 }

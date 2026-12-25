@@ -17,6 +17,7 @@ import com.bandup.modules.content.importing.enumType.ImportMarkCode;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -194,5 +195,73 @@ class GenerationPoliciesTest {
         return SolutionPolicy.check(section, List.of(solution)).stream()
                 .map(ImportMark::code)
                 .toList();
+    }
+
+    private static Group group(QuestionType type, int number, List<String> answers) {
+        var question = new Question(number, new Prompt("Which?", OPTIONS), answers, null, null);
+        return new Group(type, null, null, null, List.of(question));
+    }
+
+    private static GeneratedPart heard(List<Group> groups, String... scripts) {
+        return new GeneratedPart(
+                new Section("LISTENING_PART_1", null, null, null, null, null, groups),
+                Arrays.stream(scripts)
+                        .map(text ->
+                                text.isEmpty()
+                                        ? List.<GeneratedPart.Turn>of()
+                                        : List.of(
+                                                new GeneratedPart.Turn("MAN_1", text),
+                                                new GeneratedPart.Turn("WOMAN_1", "Oh -- yes.")))
+                        .toList());
+    }
+
+    @Test
+    void voicesReadShortPiecesAndTheTranscriptHasTheirWords() {
+        var groups =
+                List.of(
+                        group(QuestionType.MCQ_SINGLE, 1, List.of("A")),
+                        group(QuestionType.MULTI_RESPONSE, 2, List.of("A", "B")),
+                        group(QuestionType.MCQ_SINGLE, 4, List.of("A")));
+        String sentence = "One two three four five six seven eight nine ten. ";
+        String text = " Hello,\n " + sentence.repeat(9) + "word ".repeat(60) + "x".repeat(450);
+        var pieces = ScriptPolicy.pieces(heard(groups, text, "", "Good\u00a0bye. \n\t"));
+        assertThat(pieces).allMatch(piece -> piece.text().length() <= 200);
+        assertThat(pieces.get(0))
+                .isEqualTo(new ScriptPolicy.Piece("NARRATOR", "Questions 1 to 3.", 1000));
+        assertThat(pieces.get(1).text()).startsWith("Hello, One").endsWith("ten.");
+        assertThat(pieces.reversed().get(2).text()).isEqualTo("Question 4.");
+        assertThat(pieces.reversed().get(1).text()).isEqualTo("Good bye.");
+        assertThat(pieces.getLast())
+                .isEqualTo(new ScriptPolicy.Piece("WOMAN_1", "Oh -- yes.", 3000));
+
+        String transcript = ScriptPolicy.transcript(pieces);
+        assertThat(transcript.lines()).hasSize(6);
+        // Nothing is lost, except the space that a cut inside a very long word adds.
+        assertThat(transcript.lines().skip(1).findFirst().orElseThrow().replace(" ", ""))
+                .isEqualTo(text.replaceAll("\\s", ""));
+        assertThat(transcript.replace("\n", " "))
+                .isEqualTo(
+                        pieces.stream()
+                                .map(ScriptPolicy.Piece::text)
+                                .collect(Collectors.joining(" ")));
+    }
+
+    @Test
+    void refusesScriptsThatCannotBeRead() {
+        var groups =
+                List.of(
+                        group(QuestionType.MCQ_SINGLE, 1, List.of("A")),
+                        group(QuestionType.MCQ_SINGLE, 2, List.of("A")));
+        assertThat(ScriptPolicy.problems(heard(groups, "", ""), true)).isEmpty();
+        assertThat(ScriptPolicy.problems(heard(groups, "One.", ""), false)).isEmpty();
+        for (var part :
+                List.of(
+                        heard(groups, "One.", ""),
+                        heard(groups, "", "One."),
+                        heard(groups, "One.")))
+            assertThat(ScriptPolicy.problems(part, true)).containsExactly("SCRIPT_MISSING");
+        for (String text : List.of("word ".repeat(2500), "- ".repeat(9) + "One. ".repeat(2400)))
+            assertThat(ScriptPolicy.problems(heard(groups, text, "One."), true))
+                    .containsExactly("SCRIPT_TOO_LONG");
     }
 }

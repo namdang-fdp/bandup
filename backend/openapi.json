@@ -13298,7 +13298,7 @@
           },
           "error" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "BROKE_RULES", "SAMPLE_COPIED", "TOO_MANY_DRAFTS", "AI_FAILED", "TIMEOUT" ]
+            "enum" : [ "BROKE_RULES", "SAMPLE_COPIED", "TOO_MANY_DRAFTS", "DRAFTS_TOO_LARGE", "AI_FAILED", "TIMEOUT" ]
           },
           "examCode" : {
             "type" : "string",

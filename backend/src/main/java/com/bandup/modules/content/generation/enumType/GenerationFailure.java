@@ -7,6 +7,7 @@ public enum GenerationFailure {
     /** The last version had a long run of words from a sample. */
     SAMPLE_COPIED,
     TOO_MANY_DRAFTS,
+    DRAFTS_TOO_LARGE,
     AI_FAILED,
     TIMEOUT
 }
