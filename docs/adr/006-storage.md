@@ -25,6 +25,6 @@ URL còn hiệu lực tới khi hết hạn. Test upload qua proxy, sai owner, s
 - Lifecycle của MinIO xoá `tmp/` sau 1 ngày. MinIO quét nền nên có thể muộn hơn. Bản `media/` mồ côi do process chết trước khi ghi DB thì chấp nhận.
 - Loại file là do client khai, chưa kiểm nội dung thật. Từ BAND-21 mọi tài khoản tải được file cho đề. Tạm chấp nhận vì file chỉ phục vụ đúng loại ảnh hoặc âm thanh đã khai, và người học chỉ thấy sau khi có người duyệt. Xem lại khi nhập đề từ ảnh/PDF.
 - Giới hạn cho đề (BAND-21): 20 lượt xin form mỗi phút, 30 mỗi ngày, 200 MB cho mỗi đề, 10 đề chưa xuất bản cho mỗi người.
-- Chưa có URL cho ai-service: URL ký theo host công khai, BAND-76 bổ sung.
+- ai-service đọc media bằng `presignInternalRead`: URL ký theo host nội bộ, chỉ cho đúng một object, và ai-service chỉ tải từ origin trong `AI_MEDIA_ORIGIN` (BAND-85). Không đưa URL này xuống trình duyệt.
 
 Chi tiết và phần bàn giao cho VPS: [spec BAND-15](../superpowers/specs/2026-12-22-band-15-minio-presign-design.md).

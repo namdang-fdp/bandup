@@ -6,7 +6,9 @@ import static org.assertj.core.api.Assertions.tuple;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.storage.ObjectStorageTest;
-import com.bandup.modules.content.api.dto.AudioClip;
+import com.bandup.infrastructure.storage.StorageStack;
+import com.bandup.modules.content.api.dto.ListeningClip;
+import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.content.api.dto.TestPaper;
@@ -114,8 +116,7 @@ class ContentApiTest extends CatalogApiTestBase {
                     List.<ThrowingCallable>of(
                             () -> content.outline(id),
                             () -> content.paper(id, Set.of()),
-                            () -> content.key(id),
-                            () -> content.clips(id)))
+                            () -> content.key(id)))
                 assertThatThrownBy(read)
                         .isInstanceOf(ApiException.class)
                         .hasMessage("Resource not found");
@@ -154,17 +155,64 @@ class ContentApiTest extends CatalogApiTestBase {
         transcript(parts.get(2), null);
         UUID id = store(request, "PUBLISHED");
 
-        var clips = content.clips(id);
+        var clips = content.listeningClips(id);
         assertThat(clips)
-                .extracting(AudioClip::partCode, AudioClip::transcript)
+                .extracting(ListeningClip::partCode, ListeningClip::transcript)
                 .containsExactly(
                         tuple("LISTENING_PART_1", "First part."),
                         tuple("LISTENING_PART_2", "First talk."),
                         tuple("LISTENING_PART_2", "Third talk."),
                         tuple("LISTENING_PART_3", "Group transcript"));
         assertThat(clips.getFirst().id()).isEqualTo(sections(id).getFirst());
-        assertThat(clips).extracting(AudioClip::id).doesNotHaveDuplicates();
-        assertThat(ObjectStorageTest.get(clips.get(1).audioUrls().getFirst()).text())
+        assertThat(clips).extracting(ListeningClip::id).doesNotHaveDuplicates();
+        assertThat(
+                        ObjectStorageTest.get(
+                                        content.clipMedia(id, clips.get(1).id()).urls().getFirst())
+                                .text())
                 .isEqualTo("sound");
+    }
+
+    @Test
+    void listeningClipsAreOnlyThoseOfOpenTests() throws IOException {
+        var request = vstep(TestKind.PART, Skill.LISTENING).put("title", "Practice test");
+        var part = request.path("sections").get(0);
+        attach(part, "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "sound"));
+        transcript(part, "First part.");
+        UUID id = store(request, "PUBLISHED");
+        store(vstep(TestKind.PART, Skill.READING), "PUBLISHED");
+        store(vstep(TestKind.PART, Skill.LISTENING), "DRAFT");
+
+        assertThat(content.listeningSources()).extracting(ListeningSource::id).containsExactly(id);
+        var clip = content.listeningClips(id).getFirst();
+        assertThat(clip.id()).isEqualTo(sections(id).getFirst());
+        assertThat(clip.source()).isEqualTo("VSTEP");
+        assertThat(clip.testTitle()).isEqualTo("Practice test");
+        assertThat(clip.transcript()).isEqualTo("First part.");
+        assertThat(clip.publishedAt()).isNotNull();
+        var media = content.clipMedia(id, clip.id());
+        assertThat(ObjectStorageTest.get(media.urls().getFirst()).text()).isEqualTo("sound");
+        assertThat(content.clipMediaForAi(id, clip.id()).orElseThrow())
+                .startsWith(StorageStack.endpoint());
+
+        jdbc.update("UPDATE content.test SET status = 'ARCHIVED' WHERE id = ?", id);
+        assertThat(content.listeningSources()).isEmpty();
+        assertThat(content.listeningClips(id)).isEmpty();
+        assertThat(content.clipMediaForAi(id, clip.id())).isEmpty();
+        assertThatThrownBy(() -> content.clipMedia(id, clip.id()))
+                .isInstanceOf(ApiException.class)
+                .hasMessage("Resource not found");
+    }
+
+    @Test
+    void severalFilesHaveNoTimeAxis() throws IOException {
+        var request = vstep(TestKind.PART, Skill.LISTENING);
+        var part = request.path("sections").get(0);
+        for (int i = 0; i < 2; i++)
+            attach(part, "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "sound"));
+        transcript(part, "First part.");
+        UUID id = store(request, "PUBLISHED");
+        UUID clip = content.listeningClips(id).getFirst().id();
+        assertThat(content.clipMedia(id, clip).urls()).hasSize(2);
+        assertThat(content.clipMediaForAi(id, clip)).isEmpty();
     }
 }

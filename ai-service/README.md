@@ -5,8 +5,9 @@ another model when one fails, and records what each call cost in the `ai_cost` s
 
 It runs on free **fake providers** by default, or on **real** ones: GPT-5.4 mini on Microsoft
 Foundry, gpt-oss-120b on Groq and Cloudflare Workers AI, and Azure Speech for transcription with
-pronunciation scores and for speech. Writing grading (`writing.py`) and feedback on short answers
-(`ideas.py`) use them. The speaking WebSocket arrives with BAND-76.
+pronunciation scores and for speech. Writing grading (`writing.py`), feedback on short answers
+(`ideas.py`) and sentence practice, see below, use them. The speaking WebSocket arrives with
+BAND-76.
 
 Design, in Vietnamese: [service and ledger](../docs/superpowers/specs/2026-12-22-band-16-ai-service-design.md),
 [Azure](../docs/superpowers/specs/2026-12-23-band-39-foundry-speech-design.md) and
@@ -29,6 +30,7 @@ from a public proxy.
 | `AI_SERVICE_KEY` | Bearer key for `/internal/*`, at least 32 characters, different from `AUTH_SERVICE_KEY` |
 | `AI_DATABASE_URL` | `postgresql+psycopg://…`, with the `ai_cost` schema created by `auth/provision.sql` |
 | `AI_PROVIDER` | Required: `fake` or `real`. Compose defaults to `fake` |
+| `AI_MEDIA_ORIGIN` | Where media links must point, such as `http://minio:9000`, without a path. Without it the media routes answer 503 `MEDIA_OFF`, and the rest works |
 
 With `real` these are required too, and the service refuses to start without them:
 
@@ -46,6 +48,31 @@ With `real` these are required too, and the service refuses to start without the
 The Foundry deployment must be of type Global Standard and be named exactly `gpt-5.4-mini`.
 
 Production settings are in [deploy/](../deploy/README.md#ai-service).
+
+## Sentence practice
+
+Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
+
+| Route | What it does | Gives up after |
+|---|---|---|
+| `POST /internal/v1/clip-preparations` | Start and end of each sentence, Vietnamese translation, IPA (`clips.py`) | 540 seconds |
+| `POST /internal/v1/transcript-drafts` | A transcript for a person to correct, one sentence per line (`clips.py`) | 540 seconds |
+| `POST /internal/v1/speech-assessments` | Scores for one spoken sentence, down to the single sound (`assessment.py`) | 10 seconds |
+
+- **Media.** Only links to `AI_MEDIA_ORIGIN`, no redirects, at most 100 MB and 10 minutes. Another
+  origin is a 400. A broken, large or long file is a 422 before anything is paid. Storage that does not
+  answer is a 503.
+- **Times.** Under 80% of the words heard means `timed: false`. A sentence with less than half of its
+  words heard has no times of its own.
+- **Translation** only uses the time that is left, in at most 4 calls. What is missing is `null`.
+- **Recordings** are 16 kHz, 16-bit, mono WAV of at most 20 seconds. Anything else is a 400. The audio is
+  neither stored nor logged.
+- **One speech call at a time**, as the free tier of Azure allows no more. An assessment waits up to 4
+  seconds for its turn, then answers 503.
+- **IPA** comes from the [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), commit
+  `74790861`, with its BSD licence next to it in `src/bandup_ai/data/`.
+
+`uv run python tests/live_listening.py --help` checks real clips.
 
 ## Choose a model
 
@@ -136,9 +163,10 @@ applied migration or an existing price: recorded calls point to the price they u
 
 - **Groq or Cloudflare to a paid plan:** first add its price row, listed in
   `migrations/003_groq_cloudflare.sql`, then upgrade. Set a spend limit at Groq.
-- **Azure Speech from F0 to S0:** first add rows for `stt` (277.777778 per million seconds) and
-  `tts-neural` (15 per million characters), then change the key. In the other order the ledger shows
-  paid calls as free.
+- **Azure Speech from F0 to S0:** first add rows for `stt` (277.777778 per million seconds),
+  `pronunciation` (361.111111 per million seconds, with intonation) and `tts-neural` (15 per million
+  characters), then change the key. In the other order the ledger shows paid calls as free. After that
+  the limit of one speech call at a time in `operations.py` can go.
 - **Another deployment type:** Data Zone costs 20% more than Global Standard in `southeastasia`.
 
 ## Resources

@@ -4,7 +4,9 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.api.ContentApi;
-import com.bandup.modules.content.api.dto.AudioClip;
+import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.ListeningClip;
+import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.content.api.dto.TestPaper;
@@ -16,8 +18,10 @@ import com.bandup.modules.content.catalog.entity.QuestionGroup;
 import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
+import com.bandup.modules.content.lesson.service.LessonClipService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +35,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,8 +46,14 @@ import java.util.stream.Stream;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ContentApiServiceImpl implements ContentApi {
     private static final Duration READ_TTL = Duration.ofHours(1);
+    private static final Duration AI_READ_TTL = Duration.ofMinutes(10);
+
+    /** A clip before its files are signed. */
+    private record Recording(
+            UUID id, TestSection section, String transcript, List<String> objectKeys) {}
 
     ExamTestRepository tests;
+    LessonClipService lessons;
     ObjectStorage storage;
     TestMapper mapper;
 
@@ -109,20 +120,91 @@ public class ContentApiServiceImpl implements ContentApi {
 
     @Override
     @Transactional(readOnly = true)
-    public List<AudioClip> clips(UUID testId) {
-        return visible(testId).getSections().stream()
-                .filter(section -> section.getSkill() == Skill.LISTENING)
-                .flatMap(this::clips)
-                .filter(clip -> !clip.audioUrls().isEmpty() && !clip.transcript().isBlank())
+    public List<ListeningSource> listeningSources() {
+        return Stream.concat(
+                        tests.findListeningSources().stream(), lessons.publishedSources().stream())
                 .toList();
     }
 
-    private Stream<AudioClip> clips(TestSection section) {
+    @Override
+    @Transactional(readOnly = true)
+    public List<ListeningClip> listeningClips(UUID sourceId) {
+        var test = open(sourceId);
+        if (test.isEmpty()) return lessons.publishedClip(sourceId).stream().toList();
+        return test.stream()
+                .flatMap(ContentApiServiceImpl::recordings)
+                .map(clip -> listeningClip(test.get(), clip))
+                .toList();
+    }
+
+    private static ListeningClip listeningClip(ExamTest test, Recording clip) {
+        return new ListeningClip(
+                clip.id(),
+                test.getExamCode().name(),
+                clip.section().getTitle(),
+                test.getTitle(),
+                clip.section().getPartCode(),
+                null,
+                null,
+                null,
+                null,
+                MediaKind.AUDIO.name(),
+                false,
+                test.getPublishedAt(),
+                clip.transcript());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ClipMedia clipMedia(UUID sourceId, UUID clipId) {
+        return recording(sourceId, clipId)
+                .map(clip ->
+                        new ClipMedia(clip.objectKeys().stream().map(this::sign).toList(), null))
+                .or(() -> lessons.publishedMedia(clipId))
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<String> clipMediaForAi(UUID sourceId, UUID clipId) {
+        return recording(sourceId, clipId)
+                .map(Recording::objectKeys)
+                .map(keys -> keys.size() == 1 ? keys.getFirst() : null)
+                .or(() -> lessons.publishedMediaKey(clipId))
+                .map(key -> storage.presignInternalRead(key, AI_READ_TTL));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, String> clipPosters(Collection<UUID> clipIds) {
+        return lessons.posters(clipIds);
+    }
+
+    private Optional<ExamTest> open(UUID testId) {
+        return tests.findById(testId).filter(test -> test.getStatus() == TestStatus.PUBLISHED);
+    }
+
+    private Optional<Recording> recording(UUID testId, UUID clipId) {
+        return open(testId).stream()
+                .flatMap(ContentApiServiceImpl::recordings)
+                .filter(clip -> clip.id().equals(clipId))
+                .findFirst();
+    }
+
+    /** Listening audio that has a transcript, in the order of the paper. */
+    private static Stream<Recording> recordings(ExamTest test) {
+        return test.getSections().stream()
+                .filter(section -> section.getSkill() == Skill.LISTENING)
+                .flatMap(ContentApiServiceImpl::recordings)
+                .filter(clip -> !clip.objectKeys().isEmpty() && !clip.transcript().isBlank());
+    }
+
+    private static Stream<Recording> recordings(TestSection section) {
         var audio = audio(section.getMedia());
         if (audio.isEmpty())
             return section.getGroups().stream()
                     .map(group ->
-                            clip(
+                            new Recording(
                                     group.getId(),
                                     section,
                                     transcript(group),
@@ -133,7 +215,7 @@ public class ContentApiServiceImpl implements ContentApi {
                     section.getGroups().stream()
                             .map(ContentApiServiceImpl::transcript)
                             .collect(Collectors.joining("\n"));
-        return Stream.of(clip(section.getId(), section, transcript, audio));
+        return Stream.of(new Recording(section.getId(), section, transcript, audio));
     }
 
     private static String transcript(TestSection section) {
@@ -146,15 +228,10 @@ public class ContentApiServiceImpl implements ContentApi {
         return content == null ? "" : Objects.toString(content.transcript(), "");
     }
 
-    private static AudioClip clip(
-            UUID id, TestSection section, String transcript, List<String> audio) {
-        return new AudioClip(id, section.getPartCode(), section.getTitle(), transcript, audio);
-    }
-
-    private List<String> audio(List<MediaAsset> media) {
+    private static List<String> audio(List<MediaAsset> media) {
         return media.stream()
                 .filter(asset -> asset.getKind() == MediaKind.AUDIO)
-                .map(asset -> sign(asset.getObjectKey()))
+                .map(MediaAsset::getObjectKey)
                 .toList();
     }
 

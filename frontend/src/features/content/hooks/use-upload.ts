@@ -1,16 +1,20 @@
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { sendToStorage } from '@/lib/api/storage';
-import { createUpload, type MediaKind } from '../api/tests';
+import type { Upload } from '../api/tests';
 
 const megabyte = 2 ** 20;
-const maxSize: Record<MediaKind, number> = {
-    AUDIO: 50 * megabyte,
-    IMAGE: 5 * megabyte,
+const kinds = {
+    AUDIO: { type: 'audio/', maxSize: 50 * megabyte },
+    VIDEO: { type: 'video/', maxSize: 100 * megabyte },
+    IMAGE: { type: 'image/', maxSize: 5 * megabyte },
+    POSTER: { type: 'image/', maxSize: 5 * megabyte },
 };
+export type FileKind = keyof typeof kinds;
 const byExtension: Record<string, string> = {
     mp3: 'audio/mpeg',
     m4a: 'audio/mp4',
+    mp4: 'video/mp4',
     png: 'image/png',
     jpg: 'image/jpeg',
     jpeg: 'image/jpeg',
@@ -23,15 +27,29 @@ export function mediaType(file: File): string | null {
     return byExtension[extension] ?? null;
 }
 
-/** Sends one file straight to storage. Leaving the page or `cancel` stops it. */
-export function useUpload(kind: MediaKind) {
+/**
+ * Sends one file straight to storage, with the form that `ask` gets for it. Leaving the page or
+ * `cancel` stops it.
+ */
+export function useUpload<Kind extends FileKind>(
+    allowed: Kind[],
+    ask: (kind: Kind, contentType: string) => Promise<Upload>,
+) {
     const [progress, setProgress] = useState<number | null>(null);
     const [refusal, refuse] = useState<'type' | 'size' | null>(null);
     const abort = useRef<AbortController>(undefined);
     const send = useMutation({
-        mutationFn: async ({ file, type }: { file: File; type: string }) => {
+        mutationFn: async ({
+            file,
+            type,
+            kind,
+        }: {
+            file: File;
+            type: string;
+            kind: Kind;
+        }) => {
             const { signal } = abort.current!;
-            const form = await createUpload(kind, type);
+            const form = await ask(kind, type);
             await sendToStorage(form, file, {
                 signal,
                 onProgress: setProgress,
@@ -43,21 +61,22 @@ export function useUpload(kind: MediaKind) {
     /** The key to save the file with, or null when it was not sent. */
     async function upload(file: File) {
         const type = mediaType(file);
+        const kind = allowed.find((one) => type?.startsWith(kinds[one].type));
         send.reset();
         refuse(null);
-        if (!type?.startsWith(kind.toLowerCase()) || !file.size) {
+        if (!type || !kind || !file.size) {
             refuse('type');
             return null;
         }
         // Checked here as well, because asking for an upload uses up one of 30 a day.
-        if (file.size > maxSize[kind]) {
+        if (file.size > kinds[kind].maxSize) {
             refuse('size');
             return null;
         }
         const own = (abort.current = new AbortController());
         setProgress(0);
         try {
-            const key = await send.mutateAsync({ file, type });
+            const key = await send.mutateAsync({ file, type, kind });
             return own.signal.aborted ? null : key;
         } catch {
             if (own.signal.aborted) send.reset();

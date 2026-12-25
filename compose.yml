@@ -171,6 +171,8 @@ services:
       <<: *ai-db
       AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}
       AI_PROVIDER: ${AI_PROVIDER:-fake}
+      # Media files are read from here only, by both providers.
+      AI_MEDIA_ORIGIN: http://minio:9000
       # Only for real, which refuses to start without them.
       AZURE_FOUNDRY_ENDPOINT: ${AZURE_FOUNDRY_ENDPOINT:-}
       AZURE_FOUNDRY_API_KEY: ${AZURE_FOUNDRY_API_KEY:-}

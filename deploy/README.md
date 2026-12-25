@@ -41,6 +41,8 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 **Let learners use it.** The backend does not call it until `bandup-backend` has `AI_SERVICE_URL: http://bandup-ai:8000` and `AI_SERVICE_KEY`. Do that only together with the AI text on `/privacy`, and check that Zero Data Retention is still on at Groq.
 
+From then on every published listening test and lesson is also prepared for sentence practice, once, with as many seconds of Azure Speech as the recording is long. The free tier has 5 hours a month and takes one call at a time, so scoring a spoken sentence answers "busy" meanwhile. Add up the length of the published recordings first.
+
 ## Set up the release bot
 
 1. Create the GitHub environment `release` and allow only the branch `main`. Do this first: GitHub creates a missing environment without any branch rule.

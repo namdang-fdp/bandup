@@ -1,0 +1,15 @@
+meta {
+  name: Read clip
+  type: http
+  seq: 61
+}
+
+get {
+  url: http://localhost:3000/api/v1/listening/clips/{{clipId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. mediaUrls work for one hour. A sentence shows its text once you have a result for it.
+}

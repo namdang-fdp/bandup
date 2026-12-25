@@ -15,7 +15,7 @@ export interface paths {
          * Read own XP, badges and personal bests
          * @description Only the learner's own. What was just studied may take a moment to show.
          */
-        get: operations["read_13"];
+        get: operations["read_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -108,6 +108,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List lessons
+         * @description Newest first. meta holds page, size, total.
+         */
+        get: operations["list_4"];
+        put?: never;
+        /**
+         * Add a lesson
+         * @description Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["create_3"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lessons/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare a file upload
+         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["createUpload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lessons/{lessonId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a lesson
+         * @description In any status, with a link to its file.
+         */
+        get: operations["read_3"];
+        /**
+         * Change a lesson
+         * @description Everything but its files. A published lesson must be archived first. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["update_3"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lessons/{lessonId}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a lesson down
+         * @description Learners can no longer open it; their results stay. Archiving twice changes nothing. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["archive_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lessons/{lessonId}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a lesson
+         * @description A draft or an archived lesson. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["publish_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/lessons/{lessonId}/transcript-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft the transcript
+         * @description A machine writes down what it hears and replaces the transcript. Read the lesson again until transcriptStatus is no longer DRAFTING. A person must check the text. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["draftTranscript"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/tests": {
         parameters: {
             query?: never;
@@ -119,7 +247,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_7"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -139,7 +267,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_12"];
+        get: operations["read_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -259,7 +387,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_6"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -343,7 +471,7 @@ export interface paths {
          * Read how sure I was
          * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
          */
-        get: operations["read_11"];
+        get: operations["read_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -467,7 +595,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_10"];
+        get: operations["read_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -691,7 +819,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_9"];
+        get: operations["read_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -856,66 +984,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/dictations/{testId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the clips of a test
-         * @description Listening audio that has a transcript, with my progress.
-         */
-        get: operations["clips"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dictations/{testId}/clips/{clipId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read a clip
-         * @description Audio and sentence lengths. A sentence shows its text once it was tried.
-         */
-        get: operations["clip"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dictations/{testId}/clips/{clipId}/sentences/{index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Check a sentence
-         * @description Compares word by word, ignoring case and punctuation, and keeps the last try. Needs Origin and X-XSRF-TOKEN.
-         */
-        post: operations["check"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/friends": {
         parameters: {
             query?: never;
@@ -927,7 +995,7 @@ export interface paths {
          * List friends, requests and blocked learners
          * @description Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.
          */
-        get: operations["list_5"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -967,7 +1035,7 @@ export interface paths {
          * Read the relation with a learner
          * @description For the buttons on a public page.
          */
-        get: operations["read_8"];
+        get: operations["read_10"];
         put?: never;
         post?: never;
         /**
@@ -1055,7 +1123,7 @@ export interface paths {
          * Read own study habit
          * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
          */
-        get: operations["read_7"];
+        get: operations["read_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1139,7 +1207,7 @@ export interface paths {
          * Read my answer
          * @description With its feedback once that is ready.
          */
-        get: operations["read_6"];
+        get: operations["read_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1179,9 +1247,109 @@ export interface paths {
          * Read a public page
          * @description A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.
          */
-        get: operations["read_5"];
+        get: operations["read_7"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listening/clips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List clips
+         * @description Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.
+         */
+        get: operations["list_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listening/clips/{clipId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a clip
+         * @description Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.
+         */
+        get: operations["read_6"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listening/clips/{clipId}/sentences/{index}/dictation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save a written sentence
+         * @description Compares word by word, ignoring case and punctuation. The server decides the score. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["dictation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listening/clips/{clipId}/sentences/{index}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open a sentence
+         * @description What the browser needs to practise one sentence, its text included. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/listening/clips/{clipId}/sentences/{index}/shadowing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Score a spoken sentence
+         * @description Answers within 12 seconds; do not repeat it automatically. The recording is never stored. At most 20 a minute and 150 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["shadowing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1351,7 +1519,7 @@ export interface paths {
          * Read my placement tests
          * @description One for each skill that has one now. Empty until a reviewer chose any.
          */
-        get: operations["read_4"];
+        get: operations["read_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1663,7 +1831,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1683,7 +1851,7 @@ export interface paths {
          * Describe a test
          * @description Parts, times and question counts, never the questions. Replaced versions stay readable.
          */
-        get: operations["read_3"];
+        get: operations["read_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1791,20 +1959,14 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseClipDetailResponse: {
+            data?: components["schemas"]["ClipDetailResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseDeckResponse: {
             data?: components["schemas"]["DeckResponse"];
-            error?: components["schemas"]["ApiError"];
-            meta?: unknown;
-            success?: boolean;
-        };
-        ApiResponseDictationCheckResponse: {
-            data?: components["schemas"]["DictationCheckResponse"];
-            error?: components["schemas"]["ApiError"];
-            meta?: unknown;
-            success?: boolean;
-        };
-        ApiResponseDictationDetailResponse: {
-            data?: components["schemas"]["DictationDetailResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1845,6 +2007,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseLessonResponse: {
+            data?: components["schemas"]["LessonResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListAdminOrderResponse: {
             data?: components["schemas"]["AdminOrderResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -1857,14 +2025,14 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseListDeckSummaryResponse: {
-            data?: components["schemas"]["DeckSummaryResponse"][];
+        ApiResponseListClipResponse: {
+            data?: components["schemas"]["ClipResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseListDictationClipResponse: {
-            data?: components["schemas"]["DictationClipResponse"][];
+        ApiResponseListDeckSummaryResponse: {
+            data?: components["schemas"]["DeckSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1877,6 +2045,12 @@ export interface components {
         };
         ApiResponseListFriendResponse: {
             data?: components["schemas"]["FriendResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListLessonResponse: {
+            data?: components["schemas"]["LessonResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1953,6 +2127,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseOpenSentenceResponse: {
+            data?: components["schemas"]["OpenSentenceResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseOrderResponse: {
             data?: components["schemas"]["OrderResponse"];
             error?: components["schemas"]["ApiError"];
@@ -1991,6 +2171,18 @@ export interface components {
         };
         ApiResponsePublicPageResponse: {
             data?: components["schemas"]["PublicPageResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSentenceDictationResponse: {
+            data?: components["schemas"]["SentenceDictationResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSentenceShadowingResponse: {
+            data?: components["schemas"]["SentenceShadowingResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -2264,6 +2456,89 @@ export interface components {
              */
             testId?: string | null;
         };
+        ClipDetailResponse: {
+            /** @description Cover the lower part of the picture until the sentence is done */
+            burnedInCaptions: boolean;
+            clip: components["schemas"]["ClipResponse"];
+            /** @description Several files play one after the other. Signed; work for one hour */
+            mediaUrls: string[];
+            sentences: components["schemas"]["ClipSentenceResponse"][];
+            /** @description Only for a lesson */
+            sourceName: string | null;
+            /** @description Only for a lesson */
+            sourceUrl: string | null;
+            /** @description False: speech is not scored now; recording and listening back still work */
+            speechScoring: boolean;
+        };
+        ClipResponse: {
+            /**
+             * Format: int32
+             * @description Sentences I wrote down
+             */
+            dictationDone: number;
+            /**
+             * Format: int32
+             * @description Null until the clip is prepared
+             */
+            durationMs: number | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Null when I never practised it
+             */
+            lastPractisedAt: string | null;
+            /** @description Only for a lesson */
+            level: string | null;
+            /** @enum {string} */
+            mediaKind: "AUDIO" | "VIDEO";
+            /** @description Null for a lesson */
+            partCode: string | null;
+            /** @description Signed; works for one hour */
+            posterUrl: string | null;
+            /** Format: int32 */
+            sentenceCount: number;
+            /**
+             * Format: int32
+             * @description Sentences I repeated
+             */
+            shadowingDone: number;
+            /** @enum {string} */
+            source: "VSTEP" | "IELTS" | "LESSON";
+            /** @description Null for a lesson */
+            testTitle: string | null;
+            /** @description False: no times, so only the whole file can be played */
+            timed: boolean;
+            /** @description Null when a part of a test has no name; show partCode */
+            title: string | null;
+            /** @description Only for a lesson */
+            topic: string | null;
+        };
+        ClipSentenceResponse: {
+            /** @description Null until the first try */
+            dictation: components["schemas"]["SentenceProgressResponse"] | null;
+            /**
+             * Format: int32
+             * @description Null when startMs is
+             */
+            endMs: number | null;
+            /**
+             * Format: int32
+             * @description First is 0
+             */
+            index: number;
+            /** @description Null until the first try */
+            shadowing: components["schemas"]["SentenceProgressResponse"] | null;
+            /**
+             * Format: int32
+             * @description Null when nobody could tell
+             */
+            startMs: number | null;
+            /** @description Only once I have a result for this sentence */
+            text: string | null;
+            /** Format: int32 */
+            wordCount: number;
+        };
         ConfirmConfidenceRequest: {
             answers: components["schemas"]["ConfirmedConfidenceRequest"][];
             /** @description The learner did not want to answer; answers are ignored */
@@ -2279,6 +2554,36 @@ export interface components {
             description?: string;
             items?: components["schemas"]["VocabItemRequest"][];
             title: string;
+        };
+        CreateLessonRequest: {
+            /** @description The picture shows the words, so the player covers them */
+            burnedInCaptions: boolean;
+            /** @enum {string} */
+            level: "A2" | "B1" | "B2" | "C1";
+            /** @enum {string} */
+            mediaKind: "AUDIO" | "VIDEO";
+            /** @description The key of a finished upload; the file cannot change later */
+            mediaUploadKey: string;
+            /** @description The key of a finished POSTER upload */
+            posterUploadKey?: string | null;
+            /** @example VOA Learning English */
+            sourceName: string;
+            /** @description Where the original is */
+            sourceUrl: string;
+            title: string;
+            /** @enum {string} */
+            topic: "IDIOM" | "DAILY_LIFE" | "FILM" | "SCIENCE" | "GRAMMAR";
+            /** @description May be empty until publishing */
+            transcript: string;
+        };
+        CreateLessonUploadRequest: {
+            /**
+             * @description VIDEO: video/mp4, up to 100 MB. AUDIO: audio/mpeg or audio/mp4, up to 50 MB. POSTER: image/png, image/jpeg or image/webp, up to 5 MB.
+             * @example video/mp4
+             */
+            contentType: string;
+            /** @enum {string} */
+            kind: "AUDIO" | "VIDEO" | "POSTER";
         };
         CreateOrderRequest: {
             /** @example PRO */
@@ -2319,68 +2624,6 @@ export interface components {
              */
             knownCount: number;
             title: string;
-        };
-        DictationCheckResponse: {
-            /** Format: int32 */
-            correctWords: number;
-            /**
-             * Format: int32
-             * @description First is 0
-             */
-            index: number;
-            /** @description What was said */
-            sentence: string;
-            /** Format: int32 */
-            totalWords: number;
-            typed: string;
-            words: components["schemas"]["DictationWord"][];
-        };
-        DictationClipResponse: {
-            /**
-             * Format: int32
-             * @description Right words in the last try of those sentences
-             */
-            correctWords: number;
-            /** Format: uuid */
-            id: string;
-            partCode: string;
-            /** Format: int32 */
-            sentenceCount: number;
-            title: string | null;
-            /**
-             * Format: int32
-             * @description All words of those sentences
-             */
-            totalWords: number;
-            /**
-             * Format: int32
-             * @description Sentences the learner tried
-             */
-            triedCount: number;
-        };
-        DictationDetailResponse: {
-            /** @description The whole clip. Signed; works for one hour */
-            audioUrls: string[];
-            /** Format: uuid */
-            id: string;
-            partCode: string;
-            title: string | null;
-            /** @description The last try of each sentence tried; the others stay hidden */
-            tried: components["schemas"]["DictationCheckResponse"][];
-            /** @description Words of every sentence, in order */
-            wordCounts: number[];
-        };
-        DictationRequest: {
-            /** @description What the learner heard; empty to give up and see it */
-            text: string;
-        };
-        DictationWord: {
-            /** @description Null for an extra word */
-            expected: string | null;
-            /** @enum {string} */
-            status: "CORRECT" | "WRONG" | "MISSING" | "EXTRA";
-            /** @description Null for a missing word */
-            typed: string | null;
         };
         DueWordResponse: {
             card: components["schemas"]["VocabItemResponse"];
@@ -2641,6 +2884,36 @@ export interface components {
             createdAt: string;
             note: string | null;
         };
+        LessonResponse: {
+            burnedInCaptions: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            level: "A2" | "B1" | "B2" | "C1";
+            /** @enum {string} */
+            mediaKind: "AUDIO" | "VIDEO";
+            /** @description Signed; works for one hour */
+            mediaUrl: string;
+            /** @description Signed; works for one hour */
+            posterUrl: string | null;
+            /** Format: date-time */
+            publishedAt: string | null;
+            sourceName: string;
+            sourceUrl: string;
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            title: string;
+            /** @enum {string} */
+            topic: "IDIOM" | "DAILY_LIFE" | "FILM" | "SCIENCE" | "GRAMMAR";
+            transcript: string;
+            /**
+             * @description DRAFTING while the machine listens; FAILED when it could not
+             * @enum {string}
+             */
+            transcriptStatus: "IDLE" | "DRAFTING" | "FAILED";
+        };
         ManagedTestResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -2696,6 +2969,22 @@ export interface components {
              */
             startsAt: string | null;
         };
+        OpenSentenceResponse: {
+            /** @description Positions of the words given on EASY */
+            givenOnEasy: number[];
+            /** @description Positions of the words given on MEDIUM */
+            givenOnMedium: number[];
+            /**
+             * Format: int32
+             * @description First is 0
+             */
+            index: number;
+            text: string;
+            /** @description Vietnamese; null when there is none yet */
+            translation: string | null;
+            /** @description The boxes to fill in, in order */
+            words: components["schemas"]["SentenceWordResponse"][];
+        };
         OrderResponse: {
             /**
              * Format: int64
@@ -2738,6 +3027,17 @@ export interface components {
             streak: number | null;
             /** @description The date is the Monday */
             weekXp: components["schemas"]["PersonalBest"] | null;
+        };
+        PhonemeResponse: {
+            /** @description The sound that was heard instead; null when this one was fine */
+            heard: string | null;
+            /** @description In the International Phonetic Alphabet */
+            ipa: string;
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            score: number;
         };
         PictureUploadResponse: {
             /** Format: date-time */
@@ -3080,6 +3380,94 @@ export interface components {
             /** @description Kept in the audit log */
             reason: string;
         };
+        SentenceDictationRequest: {
+            /** @enum {string} */
+            difficulty: "EASY" | "MEDIUM" | "HARD";
+            /** @description Positions of the words the learner had shown; first is 0 */
+            revealed: number[];
+            /** @description One entry per word of the sentence, empty when nothing was typed. Entries of given words are ignored. */
+            words: string[];
+        };
+        SentenceDictationResponse: {
+            /**
+             * Format: int32
+             * @description My best result for this sentence
+             */
+            bestScore: number;
+            /** Format: int32 */
+            correctWords: number;
+            /**
+             * Format: int32
+             * @description Right words out of the scored ones, 0 to 100
+             */
+            score: number;
+            /**
+             * Format: int32
+             * @description Words that were not given
+             */
+            scoredWords: number;
+            /** @description One per word of the sentence, in order */
+            words: ("CORRECT" | "WRONG" | "GIVEN" | "REVEALED")[];
+        };
+        SentenceProgressResponse: {
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            bestScore: number;
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            lastScore: number;
+            /** Format: date-time */
+            practisedAt: string;
+            /** Format: int32 */
+            tries: number;
+        };
+        SentenceShadowingResponse: {
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            accuracy: number | null;
+            /**
+             * Format: int32
+             * @description My best result for this sentence; null without any
+             */
+            bestScore: number | null;
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            completeness: number | null;
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            fluency: number | null;
+            /** @description False: no speech in the recording. Then nothing is saved, every score is null and words is empty */
+            heard: boolean;
+            /**
+             * Format: int32
+             * @description Rhythm and intonation, 0 to 100
+             */
+            prosody: number | null;
+            /**
+             * Format: int32
+             * @description 0 to 100
+             */
+            score: number | null;
+            /** @description The one sound to work on first; null when nothing stands out */
+            soundToFix: components["schemas"]["SoundToFixResponse"] | null;
+            words: components["schemas"]["SpokenWordResponse"][];
+        };
+        SentenceWordResponse: {
+            /** @description Null when the dictionary does not have it */
+            ipa: string | null;
+            /** @description As written, with its punctuation */
+            text: string;
+        };
         SkillProgressResponse: {
             /** @description Attempts that took the whole skill, oldest first; no placement tests */
             points: components["schemas"]["ProgressPointResponse"][];
@@ -3093,6 +3481,44 @@ export interface components {
             sureRatio: number | null;
             /** @description Null for writing, which has no right and wrong, and before any practice */
             weak: components["schemas"]["WeakPartResponse"] | null;
+        };
+        SoundToFixResponse: {
+            /**
+             * Format: int32
+             * @description Position of the sound in the phonemes of that word, first is 0
+             */
+            phonemeIndex: number;
+            /**
+             * Format: int32
+             * @description Position of the word in the sentence, first is 0
+             */
+            wordIndex: number;
+        };
+        SpokenWordResponse: {
+            /**
+             * Format: int32
+             * @description Null when startMs is
+             */
+            endMs: number | null;
+            /**
+             * Format: int32
+             * @description Position in the sentence, first is 0; null for an INSERTED word
+             */
+            index: number | null;
+            phonemes: components["schemas"]["PhonemeResponse"][];
+            /**
+             * Format: int32
+             * @description 0 to 100; null for an OMITTED word
+             */
+            score: number | null;
+            /**
+             * Format: int32
+             * @description Within the recording; null for an OMITTED word
+             */
+            startMs: number | null;
+            /** @enum {string} */
+            status: "CORRECT" | "MISPRONOUNCED" | "OMITTED" | "INSERTED";
+            text: string;
         };
         StartAttemptRequest: {
             /** @description Parts of the test to take, in any order */
@@ -3412,6 +3838,21 @@ export interface components {
              */
             reminderTime: string;
         };
+        UpdateLessonRequest: {
+            /** @description The picture shows the words, so the player covers them */
+            burnedInCaptions: boolean;
+            /** @enum {string} */
+            level: "A2" | "B1" | "B2" | "C1";
+            /** @example VOA Learning English */
+            sourceName: string;
+            /** @description Where the original is */
+            sourceUrl: string;
+            title: string;
+            /** @enum {string} */
+            topic: "IDIOM" | "DAILY_LIFE" | "FILM" | "SCIENCE" | "GRAMMAR";
+            /** @description May be empty until publishing */
+            transcript: string;
+        };
         UpdateProfileRequest: {
             displayName: string;
             /** Format: date */
@@ -3545,7 +3986,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    read_13: {
+    read_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -3872,7 +4313,609 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_4: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of lessons */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLessonResponse"];
+                };
+            };
+            /** @description Invalid filter, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLessonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLessonResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLessonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLessonResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListLessonResponse"];
+                };
+            };
+        };
+    };
+    create_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLessonRequest"];
+            };
+        };
+        responses: {
+            /** @description The draft */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid field or upload key */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Missing permission, a file of someone else, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description The file was never uploaded */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+        };
+    };
+    createUpload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLessonUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Unsupported kind or content type */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseUploadResponse"];
+                };
+            };
+        };
+    };
+    read_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Unknown lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+        };
+    };
+    update_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLessonRequest"];
+            };
+        };
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid field */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Unknown lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description LESSON_PUBLISHED or LESSON_DRAFTING */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+        };
+    };
+    archive_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Unknown lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description LESSON_DRAFTING */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+        };
+    };
+    publish_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lesson */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Unknown lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description LESSON_PUBLISHED, LESSON_DRAFTING or LESSON_INCOMPLETE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+        };
+    };
+    draftTranscript: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lessonId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The lesson, now DRAFTING */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description Unknown lesson */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description LESSON_PUBLISHED or LESSON_DRAFTING */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+            /** @description DRAFTING_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+        };
+    };
+    list_9: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -3937,7 +4980,7 @@ export interface operations {
             };
         };
     };
-    read_12: {
+    read_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -4387,7 +5430,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_8: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -4732,7 +5775,7 @@ export interface operations {
             };
         };
     };
-    read_11: {
+    read_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -5185,7 +6228,7 @@ export interface operations {
             };
         };
     };
-    read_10: {
+    read_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -5920,7 +6963,7 @@ export interface operations {
             };
         };
     };
-    read_9: {
+    read_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -6641,207 +7684,7 @@ export interface operations {
             };
         };
     };
-    clips: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                testId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The clips; empty when nothing has a transcript */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
-                };
-            };
-            /** @description Unknown or unpublished test */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
-                };
-            };
-            /** @description TEST_NOT_OPEN: withdrawn or replaced */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListDictationClipResponse"];
-                };
-            };
-        };
-    };
-    clip: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                testId: string;
-                clipId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The clip */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
-                };
-            };
-            /** @description Unknown test or clip */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
-                };
-            };
-            /** @description TEST_NOT_OPEN: withdrawn or replaced */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationDetailResponse"];
-                };
-            };
-        };
-    };
-    check: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                testId: string;
-                clipId: string;
-                /** @description First is 0 */
-                index: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DictationRequest"];
-            };
-        };
-        responses: {
-            /** @description The sentence and the comparison */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
-                };
-            };
-            /** @description Invalid body */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
-                };
-            };
-            /** @description Wrong Origin or CSRF token */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
-                };
-            };
-            /** @description Unknown test, clip or sentence */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
-                };
-            };
-            /** @description TEST_NOT_OPEN: withdrawn or replaced */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDictationCheckResponse"];
-                };
-            };
-        };
-    };
-    list_5: {
+    list_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -6938,7 +7781,7 @@ export interface operations {
             };
         };
     };
-    read_8: {
+    read_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -7268,7 +8111,7 @@ export interface operations {
             };
         };
     };
-    read_7: {
+    read_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -7543,7 +8386,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -7660,7 +8503,7 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -7705,6 +8548,337 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePublicPageResponse"];
+                };
+            };
+        };
+    };
+    list_6: {
+        parameters: {
+            query?: {
+                source?: "VSTEP" | "IELTS" | "LESSON";
+                /** @description Only lessons have one, for example DAILY_LIFE */
+                topic?: string;
+                /** @description Only lessons have one: A2, B1, B2 or C1 */
+                level?: string;
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of clips */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClipResponse"];
+                };
+            };
+            /** @description Invalid filter, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClipResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClipResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListClipResponse"];
+                };
+            };
+        };
+    };
+    read_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The clip */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClipDetailResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClipDetailResponse"];
+                };
+            };
+            /** @description Unknown clip, or its test or lesson was taken down */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClipDetailResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClipDetailResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseClipDetailResponse"];
+                };
+            };
+        };
+    };
+    dictation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clipId: string;
+                /** @description First is 0 */
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SentenceDictationRequest"];
+            };
+        };
+        responses: {
+            /** @description The result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceDictationResponse"];
+                };
+            };
+            /** @description Invalid body, or not one entry per word */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceDictationResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceDictationResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceDictationResponse"];
+                };
+            };
+            /** @description Unknown clip or sentence, or its test or lesson was taken down */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceDictationResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceDictationResponse"];
+                };
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clipId: string;
+                /** @description First is 0 */
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The sentence */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOpenSentenceResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOpenSentenceResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOpenSentenceResponse"];
+                };
+            };
+            /** @description Unknown clip or sentence, or its test or lesson was taken down */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOpenSentenceResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOpenSentenceResponse"];
+                };
+            };
+        };
+    };
+    shadowing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clipId: string;
+                /** @description First is 0 */
+                index: number;
+            };
+            cookie?: never;
+        };
+        /** @description PCM WAV: 16 kHz, 16-bit, mono, at most 20 seconds */
+        requestBody: {
+            content: {
+                "audio/wav": string;
+            };
+        };
+        responses: {
+            /** @description The result */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
+                };
+            };
+            /** @description Not a 16 kHz, 16-bit, mono WAV of at most 20 seconds */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
+                };
+            };
+            /** @description Unknown clip or sentence, or its test or lesson was taken down */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
+                };
+            };
+            /** @description SPEECH_OFF: scoring is turned off. SPEECH_BUSY: try again */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentenceShadowingResponse"];
                 };
             };
         };
@@ -8452,7 +9626,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -9462,7 +10636,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";
@@ -9520,7 +10694,7 @@ export interface operations {
             };
         };
     };
-    read_3: {
+    read_4: {
         parameters: {
             query?: never;
             header?: never;

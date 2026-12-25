@@ -9,6 +9,7 @@ import type {
     ResultQuestion,
     Score,
 } from '@/features/practice/api/attempts';
+import type { Clip } from '@/features/practice/api/library';
 
 const options = (texts: Record<string, string>) =>
     Object.entries(texts).map(([key, text]) => ({ key, text }));
@@ -226,5 +227,25 @@ export const result = (
             ),
         })),
     })),
+    ...changes,
+});
+
+/** A lesson of the library that nobody practised yet. */
+export const clip = (id: string, changes: Partial<Clip> = {}): Clip => ({
+    id,
+    source: 'LESSON',
+    title: 'A Clean Slate',
+    testTitle: null,
+    partCode: null,
+    topic: 'IDIOM',
+    level: 'B1',
+    mediaKind: 'VIDEO',
+    posterUrl: null,
+    durationMs: 60_000,
+    timed: true,
+    sentenceCount: 12,
+    dictationDone: 0,
+    shadowingDone: 0,
+    lastPractisedAt: null,
     ...changes,
 });

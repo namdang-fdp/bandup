@@ -127,6 +127,9 @@ public class ObjectStorageTest {
         var url = storage.presignRead(stored.key(), Duration.ofMinutes(1));
         assertThat(url).startsWith(StorageStack.publicUrl() + "/bandup-media/" + stored.key());
         assertThat(get(url)).isEqualTo(new Reply(200, "0123456789"));
+        var internal = storage.presignInternalRead(stored.key(), Duration.ofMinutes(1));
+        assertThat(internal).startsWith(StorageStack.endpoint() + "/bandup-media/" + stored.key());
+        assertThat(get(internal)).isEqualTo(new Reply(200, "0123456789"));
         var part = new Request.Builder().url(url).header("Range", "bytes=0-1").build();
         assertThat(send(part)).isEqualTo(new Reply(206, "01"));
     }

@@ -1,0 +1,20 @@
+meta {
+  name: Publish lesson
+  type: http
+  seq: 76
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/lessons/{{lessonId}}/publish
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:publish and a transcript.
+}

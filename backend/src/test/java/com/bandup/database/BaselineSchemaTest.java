@@ -26,9 +26,9 @@ class BaselineSchemaTest {
                     "billing",
                     9,
                     "content",
-                    15,
+                    16,
                     "practice",
-                    9,
+                    12,
                     "vocabulary",
                     8,
                     "analytics",
@@ -51,7 +51,7 @@ class BaselineSchemaTest {
     }
 
     @Test
-    void cleanDatabaseHasExactly75BusinessTablesSplitBySchema() {
+    void cleanDatabaseHasExactlyTheBusinessTablesSplitBySchema() {
         var perSchema =
                 jdbc
                         .queryForList(
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(75);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(79);
     }
 
     @Test
@@ -106,11 +106,10 @@ class BaselineSchemaTest {
                     .as(module)
                     .isEqualTo(
                             switch (module) {
-                                case "identity" -> List.of("1", "2", "3", "4", "5");
-                                // V5 comes with BAND-85.
-                                case "practice" -> List.of("1", "2", "3", "4", "6");
-                                case "content", "engagement", "analytics" -> List.of("1", "2", "3");
-                                case "vocabulary" -> List.of("1", "2", "3", "4", "5");
+                                case "identity", "vocabulary" -> List.of("1", "2", "3", "4", "5");
+                                case "practice" -> List.of("1", "2", "3", "4", "5", "6");
+                                case "content" -> List.of("1", "2", "3", "4");
+                                case "engagement", "analytics" -> List.of("1", "2", "3");
                                 case "billing", "community" -> List.of("1", "2");
                                 default -> List.of("1");
                             });

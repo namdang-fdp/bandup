@@ -1,5 +1,7 @@
+import io
 import json
 import pkgutil
+from base64 import b64encode
 from importlib import import_module
 from typing import Any
 from uuid import uuid4
@@ -8,15 +10,23 @@ import pytest
 from pydantic import BaseModel
 
 import bandup_ai
+from bandup_ai.azure_speech import _wav
 from bandup_ai.content import DATA_RULE, MAX_SEGMENT_WORDS, Passage, Untrusted, message
 from bandup_ai.ideas import IdeaInput
 from bandup_ai.ledger import Ledger
+from bandup_ai.listening import (
+    ClipPreparationInput,
+    SpeechAssessmentInput,
+    TranscriptDraftInput,
+)
+from bandup_ai.media import MediaStore, decode
 from bandup_ai.operations import OperationRunner, UseCase
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmReply, LlmRequest
 from bandup_ai.routes import SmokeText
 from bandup_ai.writing import WritingInput
 
 MARK = "canary-of-a-user"
+SOUND = _wav(b"\1\0" * 16_000)
 # Feature to an input with the mark in every text that a user can write.
 SAMPLES: dict[str, BaseModel] = {
     "smoke": SmokeText(text=MARK),
@@ -26,7 +36,24 @@ SAMPLES: dict[str, BaseModel] = {
     "idea-feedback": IdeaInput(
         question=f"What about {MARK}?", answer=f"I like {MARK} túi vải.", level="B2", language="vi"
     ),
+    "clip-preparation": ClipPreparationInput.model_validate(
+        {"mediaUrl": "http://x/y", "sentences": [{"text": f"Say {MARK}.", "words": ["Say", MARK]}]}
+    ),
+    "transcript-draft": TranscriptDraftInput.model_validate({"mediaUrl": "http://x/y"}),
+    "speech-assessment": SpeechAssessmentInput.model_validate(
+        {
+            "sentence": {"text": f"Say {MARK}.", "words": ["Say", MARK]},
+            "audio": b64encode(SOUND).decode(),
+        }
+    ),
 }
+# These send text to speech recognition only, never to a language model.
+WITHOUT_MODEL = {"transcript-draft", "speech-assessment"}
+
+
+class LocalMedia(MediaStore):
+    async def audio(self, url: str) -> bytes:
+        return decode(io.BytesIO(SOUND))
 
 
 class Watched(FakeLlm):
@@ -58,9 +85,14 @@ async def test_users_never_write_instructions(ledger: Ledger, feature: str) -> N
     llm = Watched()
     case = use_cases()[feature]
     names = {target.split(":")[0] for target in case.targets()}
-    runner = OperationRunner(ledger, dict.fromkeys(names, llm), {"azure-speech": FakeSpeech()})
+    runner = OperationRunner(
+        ledger,
+        dict.fromkeys(names, llm),
+        {"azure-speech": FakeSpeech()},
+        LocalMedia("http://x"),
+    )
     await runner.run(case, uuid4(), uuid4(), SAMPLES[feature])
-    assert llm.requests
+    assert bool(llm.requests) == (feature not in WITHOUT_MODEL)
     for request in llm.requests:
         assert MARK not in request.system + json.dumps(request.schema)
         assert request.system.endswith(DATA_RULE)

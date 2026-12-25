@@ -1,0 +1,25 @@
+meta {
+  name: Score spoken sentence
+  type: http
+  seq: 64
+}
+
+post {
+  url: http://localhost:3000/api/v1/listening/clips/{{clipId}}/sentences/{{index}}/shadowing
+  body: file
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: audio/wav
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:file {
+  file: @file(sentence.wav) @contentType(audio/wav)
+}
+
+docs {
+  Needs a session. Choose a 16 kHz, 16-bit, mono WAV of at most 20 seconds. It is not stored.
+}

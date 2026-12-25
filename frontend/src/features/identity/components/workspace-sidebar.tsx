@@ -27,6 +27,7 @@ import {
 import { BookTextIcon } from '@/components/ui/book-text';
 import { BrainIcon } from '@/components/ui/brain';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
+import { EarIcon } from '@/components/ui/ear';
 import { HistoryIcon } from '@/components/ui/history';
 import { LayersIcon } from '@/components/ui/layers';
 import {
@@ -61,6 +62,8 @@ const label =
 
 export function WorkspaceSidebar() {
     const t = useTranslations('identity');
+    const library = useTranslations('practice.library');
+    const lessons = useTranslations('content.lessons');
     const { session } = useAccount();
     const path = usePathname();
     const may = (permission: string) =>
@@ -70,6 +73,7 @@ export function WorkspaceSidebar() {
             key: 'learn' as const,
             items: [
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
+                { href: '/listening', text: library('title'), icon: EarIcon },
                 { href: '/attempts', text: t('history'), icon: HistoryIcon },
                 {
                     href: '/progress',
@@ -107,6 +111,11 @@ export function WorkspaceSidebar() {
                               href: '/admin/tests',
                               text: t('reviewTests'),
                               icon: ClipboardCheckIcon,
+                          },
+                          {
+                              href: '/admin/lessons',
+                              text: lessons('title'),
+                              icon: EarIcon,
                           },
                       ]
                     : []),

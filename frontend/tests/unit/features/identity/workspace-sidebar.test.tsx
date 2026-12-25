@@ -95,8 +95,10 @@ it('offers tests to authors and the queue to reviewers', async () => {
     await open('/account', ['content:write']);
     expect(links()).toContain('/my/tests');
     expect(links()).not.toContain('/admin/tests');
+    expect(links()).not.toContain('/admin/lessons');
     await open('/account', ['content:review']);
     expect(links()).toContain('/admin/tests');
+    expect(links()).toContain('/admin/lessons');
 });
 
 it('keeps the account pages in the menu of the avatar', async () => {
@@ -134,6 +136,7 @@ it('starts with practising, for everyone', async () => {
     await open('/practice/some-test', []);
     expect(links()).toEqual([
         '/practice',
+        '/listening',
         '/attempts',
         '/progress',
         '/review',
@@ -142,6 +145,8 @@ it('starts with practising, for everyone', async () => {
         '/friends',
     ]);
     expect(current()).toEqual(['/practice']);
+    await open('/listening', []);
+    expect(current()).toEqual(['/listening']);
     await open('/attempts/some-attempt/result', []);
     expect(current()).toEqual(['/attempts']);
 });
@@ -161,11 +166,11 @@ it('groups the menu and leaves out groups with nothing in them', async () => {
             list.querySelectorAll('a').length,
         ]);
     await open('/practice', []);
-    expect(groups()).toEqual([['Học tập', 7]]);
+    expect(groups()).toEqual([['Học tập', 8]]);
     await open('/practice', ['content:write', 'content:review', 'user:manage']);
     expect(groups()).toEqual([
-        ['Học tập', 7],
+        ['Học tập', 8],
         ['Soạn đề', 1],
-        ['Quản trị', 2],
+        ['Quản trị', 3],
     ]);
 });

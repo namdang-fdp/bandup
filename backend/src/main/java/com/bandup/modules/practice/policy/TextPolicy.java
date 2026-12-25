@@ -1,11 +1,20 @@
 package com.bandup.modules.practice.policy;
 
 import java.text.Normalizer;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 /** When two typed texts count as the same: case, accents, punctuation and spacing do not matter. */
 public final class TextPolicy {
     private TextPolicy() {}
+
+    /** Hyphens separate words, so well-known equals well known. */
+    public static List<String> words(String text) {
+        return Arrays.stream(text.split("[\\s\\p{Z}\\p{Pd}]+"))
+                .filter(word -> !normalize(word).isEmpty())
+                .toList();
+    }
 
     /** Empty when nothing but punctuation is left. */
     public static String normalize(String text) {

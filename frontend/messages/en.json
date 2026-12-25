@@ -237,7 +237,13 @@
         "IDEA_UNAVAILABLE": "Bu cannot give feedback right now. Your text is safe, so submit it again later.",
         "IDEA_IN_PROGRESS": "Bu is reading another answer of yours. Wait for that one, then submit this.",
         "IDEA_LIMIT_REACHED": "You have used all feedback for today. Your text is safe, so submit it tomorrow.",
-        "IDEA_SOLD_OUT": "BandUp has given all its feedback for today. Your text is safe, so submit it tomorrow."
+        "IDEA_SOLD_OUT": "BandUp has given all its feedback for today. Your text is safe, so submit it tomorrow.",
+        "SPEECH_OFF": "Speech scoring is turned off for now. You can still record and listen back.",
+        "SPEECH_BUSY": "Scoring is busy. Wait a few seconds, then try again.",
+        "LESSON_PUBLISHED": "This lesson is published. Take it down before changing it.",
+        "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
+        "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
+        "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -1055,6 +1061,109 @@
             "note": "Reason",
             "noteRequired": "Please give a reason.",
             "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
+        },
+        "lessons": {
+            "title": "Short lessons",
+            "text": "Short videos and recordings in the Listening library.",
+            "new": "Add a lesson",
+            "statusLabel": "Status",
+            "addedOn": "added {date}",
+            "status": {
+                "DRAFT": "Draft",
+                "PUBLISHED": "Published",
+                "ARCHIVED": "Taken down"
+            },
+            "transcriptStatus": {
+                "DRAFTING": "Writing transcript",
+                "FAILED": "Transcript failed"
+            },
+            "empty": {
+                "DRAFT": "No drafts.",
+                "PUBLISHED": "Nothing published yet.",
+                "ARCHIVED": "Nothing taken down."
+            },
+            "file": {
+                "sent": "{name} uploaded",
+                "replace": "Change file",
+                "media": {
+                    "label": "Video or audio",
+                    "choose": "Choose or drop a file",
+                    "limit": "MP4 up to 100 MB, MP3 or M4A up to 50 MB",
+                    "type": "Only MP4, MP3 and M4A files work here.",
+                    "size": "This file is too large: MP4 up to 100 MB, audio up to 50 MB."
+                },
+                "poster": {
+                    "label": "Cover picture (optional)",
+                    "choose": "Choose or drop a picture",
+                    "limit": "PNG, JPEG or WebP, up to 5 MB",
+                    "type": "Only PNG, JPEG and WebP pictures work here.",
+                    "size": "This picture is larger than 5 MB."
+                }
+            },
+            "field": {
+                "title": "Title",
+                "topic": "Topic",
+                "level": "Level",
+                "sourceName": "Source",
+                "sourceUrl": "Original link",
+                "burnedInCaptions": "The picture shows captions. The player covers them until a sentence is written down.",
+                "transcript": "English transcript"
+            },
+            "invalid": {
+                "title": "Enter a title.",
+                "sourceName": "Enter the source to give credit.",
+                "sourceUrl": "The link must start with https://"
+            },
+            "needsMedia": "Upload a video or audio file first.",
+            "create": "Create draft",
+            "creating": "Creating",
+            "recording": "File of this lesson",
+            "details": "About this lesson",
+            "transcriptHint": "Listen and correct every word. End each sentence with a full stop, because learners write one sentence at a time.",
+            "drafting": "The machine is listening and writing. This page updates when it is done, and you can leave meanwhile.",
+            "locked": "This lesson is published, so it cannot be changed. Take it down first.",
+            "failed": "The machine could not write the transcript. Try again or type it yourself.",
+            "tooLong": "Some sentences have more than {max} words, usually because a full stop is missing. Learners cannot save them:",
+            "longSentence": "{start}… ({words} words)",
+            "draft": "Let the machine write it",
+            "asking": "Sending",
+            "save": "Save",
+            "saving": "Saving",
+            "publish": "Publish",
+            "archive": "Take down",
+            "ask": {
+                "draft": {
+                    "title": "Replace the transcript?",
+                    "text": "The machine starts from scratch and the current text is lost.",
+                    "busy": "Sending"
+                },
+                "publish": {
+                    "title": "Publish this lesson?",
+                    "text": "Learners see it within about 5 minutes. Make sure the transcript matches the recording.",
+                    "busy": "Publishing"
+                },
+                "archive": {
+                    "title": "Take this lesson down?",
+                    "text": "It leaves the library within about 5 minutes. Results stay and come back if you publish it again.",
+                    "busy": "Taking down"
+                }
+            },
+            "resultsLater": "If you later change the transcript so that a sentence changes, everyone’s results for this lesson are deleted.",
+            "resultsAgain": "This lesson was published before. If its sentences have changed since, everyone’s results for it are deleted.",
+            "toast": {
+                "saved": {
+                    "title": "Saved",
+                    "text": "Learners see it only after you publish."
+                },
+                "published": {
+                    "title": "Lesson published",
+                    "text": "Learners see it within about 5 minutes."
+                },
+                "archived": {
+                    "title": "Lesson taken down",
+                    "text": "You can change it now."
+                }
+            }
         }
     },
     "practice": {
@@ -1256,6 +1365,149 @@
             "first": "Take your first test",
             "recent": "Recent attempts",
             "all": "See all"
+        },
+        "dictation": {
+            "title": "Dictation",
+            "triedOf": "{done} of {total} sentences written down",
+            "back": "Back to listening",
+            "sentenceOf": "Sentence {number} of {total}",
+            "sentence": "Sentence {number}",
+            "words": "{count, plural, one {# word} other {# words}}",
+            "audio": "Audio {number}",
+            "listTitle": "Sentences",
+            "listHint": "The text shows once written",
+            "notDone": "not written yet",
+            "difficulty": "Difficulty",
+            "EASY": "Easy",
+            "MEDIUM": "Medium",
+            "HARD": "Hard",
+            "box": "Word {number} of {total}",
+            "CORRECT": "right",
+            "WRONG": "wrong",
+            "GIVEN": "given",
+            "REVEALED": "shown",
+            "status": "Word {number}: {status}",
+            "youTyped": "you typed:",
+            "empty": "left empty",
+            "reveal": "Show a word",
+            "revealNote": "A word you had shown does not count as right",
+            "finish": "Finish this sentence",
+            "saving": "Saving",
+            "blankTitle": "{count, plural, one {# word is} other {# words are}} still empty",
+            "blankText": "Empty words count as wrong, and the text of the sentence will show. You can write it again afterwards.",
+            "blankCancel": "Keep writing",
+            "score": "{correct}/{total} words right",
+            "last": "Last time: {score}%",
+            "best": "Best: {score}%",
+            "percent": "{score}%",
+            "source": "Source: {name}",
+            "keyNext": "next word",
+            "keyReplay": "hear it again",
+            "keyReveal": "show a word",
+            "keySpace": "Space",
+            "next": "Next sentence",
+            "redo": "Write it again",
+            "others": "Choose another clip",
+            "allDone": "You have written down this whole clip"
+        },
+        "player": {
+            "label": "Sentence player",
+            "previous": "Previous sentence",
+            "replay": "Hear this sentence again",
+            "next": "Following sentence",
+            "covered": "The words in the picture are covered",
+            "broken": "The recording did not load."
+        },
+        "shadowing": {
+            "title": "Shadowing",
+            "pageTitle": "Dictation and shadowing",
+            "triedOf": "{done} of {total} sentences repeated",
+            "allDone": "You have repeated this whole clip",
+            "listHint": "The text and an estimated score show once repeated",
+            "notDone": "not repeated yet",
+            "hint": "Hear the sentence, then press the microphone and repeat it",
+            "speak": "Speak",
+            "again": "Say it again",
+            "stop": "Stop",
+            "asking": "Opening the microphone",
+            "scoring": "Scoring",
+            "score": "Score this recording",
+            "listening": "Listening to you. It stops by itself when you are quiet.",
+            "model": "Model",
+            "mine": "You",
+            "playModel": "Play the model",
+            "playMine": "Play your recording",
+            "playWord": "Hear how you said this word",
+            "scored": "Estimated score: {score} out of 100",
+            "estimate": "estimate",
+            "last": "Last time: {score} (estimate)",
+            "best": "Best: {score} (estimate)",
+            "accuracy": "Pronunciation",
+            "fluency": "Fluency",
+            "prosody": "Intonation",
+            "completeness": "Completeness",
+            "marks": {
+                "GOOD": "said well",
+                "FAIR": "nearly right",
+                "MISPRONOUNCED": "a sound was wrong",
+                "REPLACED": "said as another word",
+                "OMITTED": "not heard"
+            },
+            "instead": "heard as:",
+            "extra": "Words that are not in the sentence:",
+            "fix": "The sound to work on",
+            "youSaid": "you said",
+            "shouldBe": "it should be",
+            "tips": {
+                "th": "Put the tip of your tongue between your teeth and blow, without your voice. It is not a “t”.",
+                "dh": "Put the tip of your tongue between your teeth and use your voice, so your throat buzzes. It is not a “d”.",
+                "sh": "Push your lips forward, pull your tongue back a little and let out a long breath, as when you ask for silence.",
+                "longI": "This sound is long: spread your lips as if you smile, and hold it a little longer.",
+                "shortI": "This sound is short and loose: open your mouth a little more than for “ee”, and let go quickly.",
+                "ending": "This consonant ends the word, so do not swallow it. After the vowel, move your mouth into place and let out a little air.",
+                "other": "Hear the model again and listen for this sound. Say the word slowly before you say the whole sentence."
+            },
+            "silent": "No voice was picked up. Play your recording to check, then move closer to the microphone and say it again.",
+            "unheard": "We could not hear you speak, so there is no score yet. Move closer to the microphone and say it again.",
+            "off": "Speech scoring is off, so there is no score. You can still record and compare. Recordings stay on this device.",
+            "limited": "You have used up your scoring for now. It is back at {time}. You can still record and compare, and recordings stay on this device.",
+            "busy": "Scoring is busy. Your recording is still here: wait a few seconds, then press “Score this recording”.",
+            "mic": {
+                "denied": "Your browser is blocking the microphone. Press the icon next to the address, allow the microphone and try again. You can still hear the model.",
+                "missing": "No microphone was found. Connect a microphone or headset and try again. You can still hear the model.",
+                "failed": "Recording did not work. Another app may be using the microphone: close it and try again. You can still hear the model."
+            }
+        },
+        "library": {
+            "title": "Listening",
+            "text": "Choose a clip, then write it down or repeat it, one sentence at a time.",
+            "kind": "Kind of clip",
+            "all": "All clips",
+            "topics": "Topics",
+            "tests": "Tests",
+            "topic": {
+                "IDIOM": "Idioms",
+                "DAILY_LIFE": "Daily life",
+                "FILM": "Film",
+                "SCIENCE": "Science",
+                "GRAMMAR": "Grammar"
+            },
+            "exam": "{exam} tests",
+            "level": "Level",
+            "allLevels": "All levels",
+            "duration": "Length",
+            "untitled": "Clip",
+            "dictation": "Dictation",
+            "shadowing": "Shadowing",
+            "choose": "How do you want to practise?",
+            "dictationText": "Listen to each sentence and type exactly what you hear.",
+            "shadowingText": "Listen to the model, then say it yourself to get used to the sounds and the rhythm.",
+            "done": "Done",
+            "close": "Close",
+            "sentences": "{done}/{total} sentences",
+            "noMatch": "No clip matches these filters.",
+            "emptyTitle": "No clips yet",
+            "emptyText": "Every clip shows up here a few minutes after it is published."
         }
     },
     "privacy": {

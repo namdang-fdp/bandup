@@ -1,0 +1,25 @@
+meta {
+  name: Create lesson upload
+  type: http
+  seq: 71
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/lessons/uploads
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"kind":"VIDEO","contentType":"video/mp4"}
+}
+
+docs {
+  Needs content:review. kind is VIDEO, AUDIO or POSTER. Post the returned fields and the file to url, then use key when adding the lesson.
+}

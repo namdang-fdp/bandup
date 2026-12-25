@@ -237,7 +237,13 @@
         "IDEA_UNAVAILABLE": "Bu chưa nhận xét bài được lúc này. Bài của bạn vẫn còn, hãy nộp lại sau.",
         "IDEA_IN_PROGRESS": "Bu đang đọc một bài khác của bạn. Chờ xong rồi nộp bài này nhé.",
         "IDEA_LIMIT_REACHED": "Hôm nay bạn đã dùng hết lượt nhận xét. Bài của bạn vẫn còn, mai nộp nhé.",
-        "IDEA_SOLD_OUT": "Hôm nay BandUp đã hết lượt nhận xét cho mọi người. Bài của bạn vẫn còn, mai nộp nhé."
+        "IDEA_SOLD_OUT": "Hôm nay BandUp đã hết lượt nhận xét cho mọi người. Bài của bạn vẫn còn, mai nộp nhé.",
+        "SPEECH_OFF": "Tính năng chấm nói đang tạm tắt. Bạn vẫn thu và nghe lại được.",
+        "SPEECH_BUSY": "Máy chấm đang bận. Đợi vài giây rồi thử lại nhé.",
+        "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
+        "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
+        "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
+        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -1055,6 +1061,109 @@
             "note": "Lý do",
             "noteRequired": "Bạn viết lý do giúp nhé.",
             "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
+        },
+        "lessons": {
+            "title": "Bài nghe ngắn",
+            "text": "Video và audio ngắn trong kho Luyện nghe.",
+            "new": "Thêm bài",
+            "statusLabel": "Trạng thái",
+            "addedOn": "thêm {date}",
+            "status": {
+                "DRAFT": "Nháp",
+                "PUBLISHED": "Đang đăng",
+                "ARCHIVED": "Đã gỡ"
+            },
+            "transcriptStatus": {
+                "DRAFTING": "Đang viết lời",
+                "FAILED": "Lỗi viết lời"
+            },
+            "empty": {
+                "DRAFT": "Không có bài nháp nào.",
+                "PUBLISHED": "Chưa đăng bài nào.",
+                "ARCHIVED": "Chưa gỡ bài nào."
+            },
+            "file": {
+                "sent": "Đã tải lên {name}",
+                "replace": "Đổi file",
+                "media": {
+                    "label": "Video hoặc audio",
+                    "choose": "Chọn hoặc kéo file vào đây",
+                    "limit": "MP4 tối đa 100 MB, MP3 hoặc M4A tối đa 50 MB",
+                    "type": "Chỉ nhận file MP4, MP3 hoặc M4A.",
+                    "size": "File quá lớn: MP4 tối đa 100 MB, audio tối đa 50 MB."
+                },
+                "poster": {
+                    "label": "Ảnh bìa (không bắt buộc)",
+                    "choose": "Chọn hoặc kéo ảnh vào đây",
+                    "limit": "PNG, JPEG hoặc WebP, tối đa 5 MB",
+                    "type": "Chỉ nhận ảnh PNG, JPEG hoặc WebP.",
+                    "size": "Ảnh lớn hơn 5 MB."
+                }
+            },
+            "field": {
+                "title": "Tên bài",
+                "topic": "Chủ đề",
+                "level": "Bậc",
+                "sourceName": "Tên nguồn",
+                "sourceUrl": "Link gốc",
+                "burnedInCaptions": "Phụ đề in sẵn trong hình. Trình phát sẽ che lại cho tới khi chép xong câu.",
+                "transcript": "Lời tiếng Anh"
+            },
+            "invalid": {
+                "title": "Nhập tên bài.",
+                "sourceName": "Nhập tên nguồn để ghi công.",
+                "sourceUrl": "Link phải bắt đầu bằng https://"
+            },
+            "needsMedia": "Cần tải video hoặc audio lên trước.",
+            "create": "Tạo bài nháp",
+            "creating": "Đang tạo",
+            "recording": "File của bài",
+            "details": "Thông tin bài",
+            "transcriptHint": "Nghe và sửa cho đúng từng từ. Mỗi câu kết thúc bằng dấu chấm, vì người học chép theo câu.",
+            "drafting": "Máy đang nghe và viết lời. Trang tự cập nhật khi xong, bạn có thể rời đi.",
+            "locked": "Bài đang đăng nên không sửa được. Gỡ bài xuống trước.",
+            "failed": "Máy chưa viết được lời. Bạn thử lại hoặc tự gõ.",
+            "tooLong": "Có câu dài quá {max} từ, thường do thiếu dấu chấm. Người học không lưu được câu đó:",
+            "longSentence": "{start}… ({words} từ)",
+            "draft": "Nhờ máy viết lời",
+            "asking": "Đang gửi",
+            "save": "Lưu",
+            "saving": "Đang lưu",
+            "publish": "Đăng bài",
+            "archive": "Gỡ bài",
+            "ask": {
+                "draft": {
+                    "title": "Thay lời đang có?",
+                    "text": "Máy sẽ viết lại từ đầu và lời hiện tại mất hẳn.",
+                    "busy": "Đang gửi"
+                },
+                "publish": {
+                    "title": "Đăng bài này?",
+                    "text": "Người học thấy bài trong khoảng 5 phút. Hãy chắc là lời đã đúng với file.",
+                    "busy": "Đang đăng"
+                },
+                "archive": {
+                    "title": "Gỡ bài này?",
+                    "text": "Bài biến khỏi kho trong khoảng 5 phút. Kết quả luyện vẫn còn, đăng lại là thấy.",
+                    "busy": "Đang gỡ"
+                }
+            },
+            "resultsLater": "Đăng rồi mà sửa lời làm đổi câu thì kết quả luyện của mọi người ở bài này bị xoá.",
+            "resultsAgain": "Bài này từng được đăng. Nếu lời đã sửa làm đổi câu, kết quả luyện của mọi người ở bài này bị xoá.",
+            "toast": {
+                "saved": {
+                    "title": "Đã lưu",
+                    "text": "Người học chỉ thấy sau khi bạn đăng."
+                },
+                "published": {
+                    "title": "Đã đăng bài",
+                    "text": "Người học thấy bài trong khoảng 5 phút."
+                },
+                "archived": {
+                    "title": "Đã gỡ bài",
+                    "text": "Giờ bạn sửa được bài này."
+                }
+            }
         }
     },
     "practice": {
@@ -1256,6 +1365,149 @@
             "first": "Làm bài đầu tiên",
             "recent": "Bài làm gần đây",
             "all": "Xem tất cả"
+        },
+        "dictation": {
+            "title": "Nghe chép",
+            "triedOf": "Đã chép {done} trên {total} câu",
+            "back": "Về trang luyện nghe",
+            "sentenceOf": "Câu {number} trên {total}",
+            "sentence": "Câu {number}",
+            "words": "{count} từ",
+            "audio": "Audio {number}",
+            "listTitle": "Từng câu",
+            "listHint": "Lời hiện sau khi chép",
+            "notDone": "chưa chép",
+            "difficulty": "Độ khó",
+            "EASY": "Dễ",
+            "MEDIUM": "Vừa",
+            "HARD": "Khó",
+            "box": "Từ {number} trên {total}",
+            "CORRECT": "đúng",
+            "WRONG": "sai",
+            "GIVEN": "cho sẵn",
+            "REVEALED": "đã mở",
+            "status": "Từ {number}: {status}",
+            "youTyped": "bạn gõ:",
+            "empty": "bỏ trống",
+            "reveal": "Mở một từ",
+            "revealNote": "Từ đã mở không tính là đúng",
+            "finish": "Xong câu này",
+            "saving": "Đang lưu",
+            "blankTitle": "Còn {count} từ trống",
+            "blankText": "Từ trống tính là sai, và lời của câu sẽ hiện ra. Bạn vẫn chép lại được.",
+            "blankCancel": "Chép tiếp",
+            "score": "Đúng {correct}/{total} từ",
+            "last": "Lần gần nhất: {score}%",
+            "best": "Cao nhất: {score}%",
+            "percent": "{score}%",
+            "source": "Nguồn: {name}",
+            "keyNext": "từ kế",
+            "keyReplay": "nghe lại",
+            "keyReveal": "mở một từ",
+            "keySpace": "Phím cách",
+            "next": "Câu tiếp",
+            "redo": "Chép lại câu này",
+            "others": "Chọn đoạn khác",
+            "allDone": "Bạn đã chép hết đoạn này"
+        },
+        "player": {
+            "label": "Nghe từng câu",
+            "previous": "Câu trước",
+            "replay": "Nghe lại câu này",
+            "next": "Câu kế",
+            "covered": "Đã che phụ đề trong hình",
+            "broken": "Không tải được bản ghi."
+        },
+        "shadowing": {
+            "title": "Nói theo",
+            "pageTitle": "Nghe chép và nói theo",
+            "triedOf": "Đã nói {done} trên {total} câu",
+            "allDone": "Bạn đã nói hết đoạn này",
+            "listHint": "Lời và điểm ước tính hiện sau khi nói",
+            "notDone": "chưa nói",
+            "hint": "Nghe câu mẫu, rồi bấm micro và nói theo",
+            "speak": "Nói",
+            "again": "Nói lại",
+            "stop": "Dừng",
+            "asking": "Đang mở micro",
+            "scoring": "Đang chấm",
+            "score": "Chấm bản ghi này",
+            "listening": "Đang nghe bạn nói. Bạn im lặng là máy tự dừng.",
+            "model": "Mẫu",
+            "mine": "Bạn",
+            "playModel": "Nghe câu mẫu",
+            "playMine": "Nghe bản ghi của bạn",
+            "playWord": "Nghe bạn đọc từ này",
+            "scored": "Điểm ước tính: {score} trên 100",
+            "estimate": "ước tính",
+            "last": "Lần gần nhất: {score} (ước tính)",
+            "best": "Cao nhất: {score} (ước tính)",
+            "accuracy": "Phát âm",
+            "fluency": "Trôi chảy",
+            "prosody": "Ngữ điệu",
+            "completeness": "Đủ từ",
+            "marks": {
+                "GOOD": "đọc tốt",
+                "FAIR": "gần đúng",
+                "MISPRONOUNCED": "đọc sai âm",
+                "REPLACED": "đọc thành từ khác",
+                "OMITTED": "chưa nghe thấy"
+            },
+            "instead": "nghe thành:",
+            "extra": "Từ không có trong câu:",
+            "fix": "Âm cần sửa",
+            "youSaid": "bạn đọc",
+            "shouldBe": "cần",
+            "tips": {
+                "th": "Đặt đầu lưỡi giữa hai hàm răng rồi thổi hơi ra, cổ họng không rung. Đừng đọc thành “th” hay “t” tiếng Việt.",
+                "dh": "Đặt đầu lưỡi giữa hai hàm răng và cho cổ họng rung. Đừng đọc thành “đ” hay “d”.",
+                "sh": "Chu môi ra trước, lưỡi lùi về sau một chút rồi thổi hơi dài, như khi ra hiệu cho ai đó im lặng.",
+                "longI": "Âm này dài: kéo môi sang hai bên như đang cười, giữ thêm một nhịp.",
+                "shortI": "Âm này ngắn và lỏng: miệng mở hơn “i” tiếng Việt một chút, đọc nhanh rồi buông.",
+                "ending": "Đây là phụ âm cuối, đừng nuốt nó. Đọc xong nguyên âm, đưa miệng tới đúng vị trí rồi bật hơi nhẹ.",
+                "other": "Nghe lại câu mẫu, để ý riêng âm này, rồi đọc chậm cả từ trước khi nói cả câu."
+            },
+            "silent": "Máy chưa nghe thấy giọng bạn. Nghe lại bản ghi thử, rồi lại gần micro và nói lại nhé.",
+            "unheard": "Chưa nghe thấy bạn nói, nên câu này chưa có điểm. Lại gần micro rồi nói lại nhé.",
+            "off": "Chấm nói đang tắt nên chưa có điểm. Bạn vẫn thu và nghe so được. Bản ghi chỉ nằm trên máy này.",
+            "limited": "Bạn đã hết lượt chấm, chấm lại được lúc {time}. Trong lúc đó bạn vẫn thu và nghe so được, bản ghi chỉ nằm trên máy này.",
+            "busy": "Máy chấm đang bận. Bản ghi của bạn vẫn còn đây: đợi vài giây rồi bấm “Chấm bản ghi này”.",
+            "mic": {
+                "denied": "Trình duyệt đang chặn micro. Bấm biểu tượng cạnh địa chỉ trang, cho phép micro rồi bấm lại. Bạn vẫn nghe câu mẫu được.",
+                "missing": "Không tìm thấy micro. Cắm micro hoặc tai nghe rồi bấm lại. Bạn vẫn nghe câu mẫu được.",
+                "failed": "Không thu được. Có thể ứng dụng khác đang dùng micro: tắt nó rồi bấm lại. Bạn vẫn nghe câu mẫu được."
+            }
+        },
+        "library": {
+            "title": "Luyện nghe",
+            "text": "Chọn một đoạn rồi chép lại hoặc nói theo từng câu.",
+            "kind": "Loại bài",
+            "all": "Mọi bài",
+            "topics": "Chủ đề",
+            "tests": "Đề thi",
+            "topic": {
+                "IDIOM": "Thành ngữ",
+                "DAILY_LIFE": "Đời sống",
+                "FILM": "Phim ảnh",
+                "SCIENCE": "Khoa học",
+                "GRAMMAR": "Ngữ pháp"
+            },
+            "exam": "Đề {exam}",
+            "level": "Bậc",
+            "allLevels": "Mọi bậc",
+            "duration": "Dài",
+            "untitled": "Bài nghe",
+            "dictation": "Nghe chép",
+            "shadowing": "Nói theo",
+            "choose": "Bạn muốn luyện cách nào?",
+            "dictationText": "Nghe từng câu rồi gõ lại đúng những gì bạn nghe được.",
+            "shadowingText": "Nghe câu mẫu rồi nói lại, để quen miệng và quen ngữ điệu.",
+            "done": "Đã làm",
+            "close": "Đóng",
+            "sentences": "{done}/{total} câu",
+            "noMatch": "Không có bài nào khớp bộ lọc.",
+            "emptyTitle": "Chưa có bài nghe nào",
+            "emptyText": "Bài nào được đăng là hiện ở đây sau vài phút."
         }
     },
     "privacy": {

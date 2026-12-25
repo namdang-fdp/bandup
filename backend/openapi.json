@@ -5,8 +5,14 @@
     "version" : "v0"
   },
   "tags" : [ {
+    "description" : "Short videos and recordings to practise sentence by sentence. Needs content:review; publishing and archiving need content:publish.",
+    "name" : "Admin lessons"
+  }, {
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
+  }, {
+    "description" : "Write down or repeat a clip sentence by sentence. Never part of an exam score.",
+    "name" : "Listening practice"
   }, {
     "description" : "What learners chose to show each other",
     "name" : "Learners"
@@ -19,9 +25,6 @@
   }, {
     "description" : "How learners work and progress. They see their own only.",
     "name" : "Analytics"
-  }, {
-    "description" : "Write down the listening audio of a published test. Never part of a score.",
-    "name" : "Dictation"
   }, {
     "description" : "Short tests that tell learners where they start",
     "name" : "Placement"
@@ -72,7 +75,7 @@
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
-        "operationId" : "read_13",
+        "operationId" : "read_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -474,10 +477,732 @@
         "tags" : [ "Admin billing" ]
       }
     },
+    "/api/v1/admin/lessons" : {
+      "get" : {
+        "description" : "Newest first. meta holds page, size, total.",
+        "operationId" : "list_4",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListLessonResponse"
+                }
+              }
+            },
+            "description" : "One page of lessons"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListLessonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListLessonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListLessonResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "List lessons",
+        "tags" : [ "Admin lessons" ]
+      },
+      "post" : {
+        "description" : "Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "create_3",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "The draft"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid field or upload key"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, a file of someone else, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "The file was never uploaded"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Add a lesson",
+        "tags" : [ "Admin lessons" ]
+      }
+    },
+    "/api/v1/admin/lessons/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createUpload_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateLessonUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Unsupported kind or content type"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare a file upload",
+        "tags" : [ "Admin lessons" ]
+      }
+    },
+    "/api/v1/admin/lessons/{lessonId}" : {
+      "get" : {
+        "description" : "In any status, with a link to its file.",
+        "operationId" : "read_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lessonId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Unknown lesson"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Read a lesson",
+        "tags" : [ "Admin lessons" ]
+      },
+      "put" : {
+        "description" : "Everything but its files. A published lesson must be archived first. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "update_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lessonId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid field"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Unknown lesson"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "LESSON_PUBLISHED or LESSON_DRAFTING"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Change a lesson",
+        "tags" : [ "Admin lessons" ]
+      }
+    },
+    "/api/v1/admin/lessons/{lessonId}/archive" : {
+      "post" : {
+        "description" : "Learners can no longer open it; their results stay. Archiving twice changes nothing. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "archive_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lessonId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Unknown lesson"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "LESSON_DRAFTING"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Take a lesson down",
+        "tags" : [ "Admin lessons" ]
+      }
+    },
+    "/api/v1/admin/lessons/{lessonId}/publish" : {
+      "post" : {
+        "description" : "A draft or an archived lesson. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "publish_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lessonId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Unknown lesson"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "LESSON_PUBLISHED, LESSON_DRAFTING or LESSON_INCOMPLETE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Publish a lesson",
+        "tags" : [ "Admin lessons" ]
+      }
+    },
+    "/api/v1/admin/lessons/{lessonId}/transcript-draft" : {
+      "post" : {
+        "description" : "A machine writes down what it hears and replaces the transcript. Read the lesson again until transcriptStatus is no longer DRAFTING. A person must check the text. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "draftTranscript",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lessonId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "The lesson, now DRAFTING"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "Unknown lesson"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "LESSON_PUBLISHED or LESSON_DRAFTING"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLessonResponse"
+                }
+              }
+            },
+            "description" : "DRAFTING_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Draft the transcript",
+        "tags" : [ "Admin lessons" ]
+      }
+    },
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_7",
+        "operationId" : "list_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -587,7 +1312,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_12",
+        "operationId" : "read_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1131,7 +1856,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_6",
+        "operationId" : "list_8",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -1565,7 +2290,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_11",
+        "operationId" : "read_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2142,7 +2867,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_10",
+        "operationId" : "read_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3015,7 +3740,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_9",
+        "operationId" : "read_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -3906,272 +4631,10 @@
         "tags" : [ "Decks" ]
       }
     },
-    "/api/v1/dictations/{testId}" : {
-      "get" : {
-        "description" : "Listening audio that has a transcript, with my progress.",
-        "operationId" : "clips",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "testId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
-                }
-              }
-            },
-            "description" : "The clips; empty when nothing has a transcript"
-          },
-          "401" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
-                }
-              }
-            },
-            "description" : "Invalid session"
-          },
-          "404" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
-                }
-              }
-            },
-            "description" : "Unknown or unpublished test"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
-                }
-              }
-            },
-            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
-          },
-          "429" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListDictationClipResponse"
-                }
-              }
-            },
-            "description" : "RATE_LIMITED with details.retryAfterSeconds"
-          }
-        },
-        "summary" : "List the clips of a test",
-        "tags" : [ "Dictation" ]
-      }
-    },
-    "/api/v1/dictations/{testId}/clips/{clipId}" : {
-      "get" : {
-        "description" : "Audio and sentence lengths. A sentence shows its text once it was tried.",
-        "operationId" : "clip",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "testId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "clipId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
-                }
-              }
-            },
-            "description" : "The clip"
-          },
-          "401" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
-                }
-              }
-            },
-            "description" : "Invalid session"
-          },
-          "404" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
-                }
-              }
-            },
-            "description" : "Unknown test or clip"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
-                }
-              }
-            },
-            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
-          },
-          "429" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationDetailResponse"
-                }
-              }
-            },
-            "description" : "RATE_LIMITED with details.retryAfterSeconds"
-          }
-        },
-        "summary" : "Read a clip",
-        "tags" : [ "Dictation" ]
-      }
-    },
-    "/api/v1/dictations/{testId}/clips/{clipId}/sentences/{index}" : {
-      "post" : {
-        "description" : "Compares word by word, ignoring case and punctuation, and keeps the last try. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "check",
-        "parameters" : [ {
-          "in" : "path",
-          "name" : "testId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "in" : "path",
-          "name" : "clipId",
-          "required" : true,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        }, {
-          "description" : "First is 0",
-          "in" : "path",
-          "name" : "index",
-          "required" : true,
-          "schema" : {
-            "type" : "integer",
-            "format" : "int32"
-          }
-        } ],
-        "requestBody" : {
-          "content" : {
-            "application/json" : {
-              "schema" : {
-                "$ref" : "#/components/schemas/DictationRequest"
-              }
-            }
-          },
-          "required" : true
-        },
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
-                }
-              }
-            },
-            "description" : "The sentence and the comparison"
-          },
-          "400" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
-                }
-              }
-            },
-            "description" : "Invalid body"
-          },
-          "401" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
-                }
-              }
-            },
-            "description" : "Invalid session"
-          },
-          "403" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
-                }
-              }
-            },
-            "description" : "Wrong Origin or CSRF token"
-          },
-          "404" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
-                }
-              }
-            },
-            "description" : "Unknown test, clip or sentence"
-          },
-          "409" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
-                }
-              }
-            },
-            "description" : "TEST_NOT_OPEN: withdrawn or replaced"
-          },
-          "429" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseDictationCheckResponse"
-                }
-              }
-            },
-            "description" : "RATE_LIMITED with details.retryAfterSeconds"
-          }
-        },
-        "summary" : "Check a sentence",
-        "tags" : [ "Dictation" ]
-      }
-    },
     "/api/v1/friends" : {
       "get" : {
         "description" : "Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.",
-        "operationId" : "list_5",
+        "operationId" : "list_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -4340,7 +4803,7 @@
       },
       "get" : {
         "description" : "For the buttons on a public page.",
-        "operationId" : "read_8",
+        "operationId" : "read_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -4673,7 +5136,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_7",
+        "operationId" : "read_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -4994,7 +5457,7 @@
     "/api/v1/ideas/{ideaId}" : {
       "get" : {
         "description" : "With its feedback once that is ready.",
-        "operationId" : "read_6",
+        "operationId" : "read_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -5140,7 +5603,7 @@
     "/api/v1/learners/{handle}" : {
       "get" : {
         "description" : "A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.",
-        "operationId" : "read_5",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "handle",
@@ -5193,6 +5656,460 @@
         },
         "summary" : "Read a public page",
         "tags" : [ "Learners" ]
+      }
+    },
+    "/api/v1/listening/clips" : {
+      "get" : {
+        "description" : "Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.",
+        "operationId" : "list_6",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "source",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "VSTEP", "IELTS", "LESSON" ]
+          }
+        }, {
+          "description" : "Only lessons have one, for example DAILY_LIFE",
+          "in" : "query",
+          "name" : "topic",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "[A-Z_]{1,30}"
+          }
+        }, {
+          "description" : "Only lessons have one: A2, B1, B2 or C1",
+          "in" : "query",
+          "name" : "level",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "pattern" : "[A-C][12]"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListClipResponse"
+                }
+              }
+            },
+            "description" : "One page of clips"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListClipResponse"
+                }
+              }
+            },
+            "description" : "Invalid filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListClipResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListClipResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List clips",
+        "tags" : [ "Listening practice" ]
+      }
+    },
+    "/api/v1/listening/clips/{clipId}" : {
+      "get" : {
+        "description" : "Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.",
+        "operationId" : "read_6",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClipDetailResponse"
+                }
+              }
+            },
+            "description" : "The clip"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClipDetailResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClipDetailResponse"
+                }
+              }
+            },
+            "description" : "Unknown clip, or its test or lesson was taken down"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClipDetailResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClipDetailResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Read a clip",
+        "tags" : [ "Listening practice" ]
+      }
+    },
+    "/api/v1/listening/clips/{clipId}/sentences/{index}/dictation" : {
+      "post" : {
+        "description" : "Compares word by word, ignoring case and punctuation. The server decides the score. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "dictation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "First is 0",
+          "in" : "path",
+          "name" : "index",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SentenceDictationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceDictationResponse"
+                }
+              }
+            },
+            "description" : "The result"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceDictationResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or not one entry per word"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceDictationResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceDictationResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceDictationResponse"
+                }
+              }
+            },
+            "description" : "Unknown clip or sentence, or its test or lesson was taken down"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceDictationResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Save a written sentence",
+        "tags" : [ "Listening practice" ]
+      }
+    },
+    "/api/v1/listening/clips/{clipId}/sentences/{index}/open" : {
+      "post" : {
+        "description" : "What the browser needs to practise one sentence, its text included. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "open",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "First is 0",
+          "in" : "path",
+          "name" : "index",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOpenSentenceResponse"
+                }
+              }
+            },
+            "description" : "The sentence"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOpenSentenceResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOpenSentenceResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOpenSentenceResponse"
+                }
+              }
+            },
+            "description" : "Unknown clip or sentence, or its test or lesson was taken down"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseOpenSentenceResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Open a sentence",
+        "tags" : [ "Listening practice" ]
+      }
+    },
+    "/api/v1/listening/clips/{clipId}/sentences/{index}/shadowing" : {
+      "post" : {
+        "description" : "Answers within 12 seconds; do not repeat it automatically. The recording is never stored. At most 20 a minute and 150 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "shadowing",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "clipId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "First is 0",
+          "in" : "path",
+          "name" : "index",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "audio/wav" : {
+              "schema" : {
+                "type" : "string",
+                "format" : "binary"
+              }
+            }
+          },
+          "description" : "PCM WAV: 16 kHz, 16-bit, mono, at most 20 seconds",
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceShadowingResponse"
+                }
+              }
+            },
+            "description" : "The result"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceShadowingResponse"
+                }
+              }
+            },
+            "description" : "Not a 16 kHz, 16-bit, mono WAV of at most 20 seconds"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceShadowingResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceShadowingResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceShadowingResponse"
+                }
+              }
+            },
+            "description" : "Unknown clip or sentence, or its test or lesson was taken down"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceShadowingResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentenceShadowingResponse"
+                }
+              }
+            },
+            "description" : "SPEECH_OFF: scoring is turned off. SPEECH_BUSY: try again"
+          }
+        },
+        "summary" : "Score a spoken sentence",
+        "tags" : [ "Listening practice" ]
       }
     },
     "/api/v1/my/tests" : {
@@ -6104,7 +7021,7 @@
     "/api/v1/placement" : {
       "get" : {
         "description" : "One for each skill that has one now. Empty until a reviewer chose any.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "responses" : {
           "200" : {
             "content" : {
@@ -7276,7 +8193,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_4",
+        "operationId" : "list_5",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -7385,7 +8302,7 @@
     "/api/v1/tests/{testId}" : {
       "get" : {
         "description" : "Parts, times and question counts, never the questions. Replaced versions stay readable.",
-        "operationId" : "read_3",
+        "operationId" : "read_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -7669,41 +8586,26 @@
           }
         }
       },
+      "ApiResponseClipDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ClipDetailResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseDeckResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/DeckResponse"
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          },
-          "meta" : { },
-          "success" : {
-            "type" : "boolean"
-          }
-        }
-      },
-      "ApiResponseDictationCheckResponse" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/DictationCheckResponse"
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          },
-          "meta" : { },
-          "success" : {
-            "type" : "boolean"
-          }
-        }
-      },
-      "ApiResponseDictationDetailResponse" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/DictationDetailResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -7804,6 +8706,21 @@
           }
         }
       },
+      "ApiResponseLessonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/LessonResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListAdminOrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -7840,13 +8757,13 @@
           }
         }
       },
-      "ApiResponseListDeckSummaryResponse" : {
+      "ApiResponseListClipResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/DeckSummaryResponse"
+              "$ref" : "#/components/schemas/ClipResponse"
             }
           },
           "error" : {
@@ -7858,13 +8775,13 @@
           }
         }
       },
-      "ApiResponseListDictationClipResponse" : {
+      "ApiResponseListDeckSummaryResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "type" : "array",
             "items" : {
-              "$ref" : "#/components/schemas/DictationClipResponse"
+              "$ref" : "#/components/schemas/DeckSummaryResponse"
             }
           },
           "error" : {
@@ -7901,6 +8818,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/FriendResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListLessonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LessonResponse"
             }
           },
           "error" : {
@@ -8122,6 +9057,21 @@
           }
         }
       },
+      "ApiResponseOpenSentenceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/OpenSentenceResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseOrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -8217,6 +9167,36 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/PublicPageResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSentenceDictationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SentenceDictationResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSentenceShadowingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SentenceShadowingResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -8848,6 +9828,159 @@
           }
         }
       },
+      "ClipDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "burnedInCaptions" : {
+            "type" : "boolean",
+            "description" : "Cover the lower part of the picture until the sentence is done"
+          },
+          "clip" : {
+            "$ref" : "#/components/schemas/ClipResponse"
+          },
+          "mediaUrls" : {
+            "type" : "array",
+            "description" : "Several files play one after the other. Signed; work for one hour",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sentences" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClipSentenceResponse"
+            }
+          },
+          "sourceName" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only for a lesson"
+          },
+          "sourceUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only for a lesson"
+          },
+          "speechScoring" : {
+            "type" : "boolean",
+            "description" : "False: speech is not scored now; recording and listening back still work"
+          }
+        },
+        "required" : [ "burnedInCaptions", "clip", "mediaUrls", "sentences", "sourceName", "sourceUrl", "speechScoring" ]
+      },
+      "ClipResponse" : {
+        "type" : "object",
+        "properties" : {
+          "dictationDone" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Sentences I wrote down"
+          },
+          "durationMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Null until the clip is prepared"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastPractisedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null when I never practised it"
+          },
+          "level" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only for a lesson"
+          },
+          "mediaKind" : {
+            "type" : "string",
+            "enum" : [ "AUDIO", "VIDEO" ]
+          },
+          "partCode" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for a lesson"
+          },
+          "posterUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Signed; works for one hour"
+          },
+          "sentenceCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "shadowingDone" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Sentences I repeated"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "VSTEP", "IELTS", "LESSON" ]
+          },
+          "testTitle" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null for a lesson"
+          },
+          "timed" : {
+            "type" : "boolean",
+            "description" : "False: no times, so only the whole file can be played"
+          },
+          "title" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when a part of a test has no name; show partCode"
+          },
+          "topic" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only for a lesson"
+          }
+        },
+        "required" : [ "dictationDone", "durationMs", "id", "lastPractisedAt", "level", "mediaKind", "partCode", "posterUrl", "sentenceCount", "shadowingDone", "source", "testTitle", "timed", "title", "topic" ]
+      },
+      "ClipSentenceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "dictation" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SentenceProgressResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until the first try"
+          },
+          "endMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Null when startMs is"
+          },
+          "index" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First is 0"
+          },
+          "shadowing" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SentenceProgressResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until the first try"
+          },
+          "startMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Null when nobody could tell"
+          },
+          "text" : {
+            "type" : [ "string", "null" ],
+            "description" : "Only once I have a result for this sentence"
+          },
+          "wordCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "dictation", "endMs", "index", "shadowing", "startMs", "text", "wordCount" ]
+      },
       "ConfirmConfidenceRequest" : {
         "type" : "object",
         "properties" : {
@@ -8905,6 +10038,84 @@
           }
         },
         "required" : [ "title" ]
+      },
+      "CreateLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "burnedInCaptions" : {
+            "type" : "boolean",
+            "description" : "The picture shows the words, so the player covers them"
+          },
+          "level" : {
+            "type" : "string",
+            "enum" : [ "A2", "B1", "B2", "C1" ]
+          },
+          "mediaKind" : {
+            "type" : "string",
+            "enum" : [ "AUDIO", "VIDEO" ]
+          },
+          "mediaUploadKey" : {
+            "type" : "string",
+            "description" : "The key of a finished upload; the file cannot change later",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "posterUploadKey" : {
+            "type" : [ "string", "null" ],
+            "description" : "The key of a finished POSTER upload",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "sourceName" : {
+            "type" : "string",
+            "example" : "VOA Learning English",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "description" : "Where the original is",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "https://[^\\s\\x00\\p{Cs}]+"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "enum" : [ "IDIOM", "DAILY_LIFE", "FILM", "SCIENCE", "GRAMMAR" ]
+          },
+          "transcript" : {
+            "type" : "string",
+            "description" : "May be empty until publishing",
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "burnedInCaptions", "level", "mediaKind", "mediaUploadKey", "sourceName", "sourceUrl", "title", "topic", "transcript" ]
+      },
+      "CreateLessonUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "description" : "VIDEO: video/mp4, up to 100 MB. AUDIO: audio/mpeg or audio/mp4, up to 50 MB. POSTER: image/png, image/jpeg or image/webp, up to 5 MB.",
+            "example" : "video/mp4",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "AUDIO", "VIDEO", "POSTER" ]
+          }
+        },
+        "required" : [ "contentType", "kind" ]
       },
       "CreateOrderRequest" : {
         "type" : "object",
@@ -8993,142 +10204,6 @@
           }
         },
         "required" : [ "coverTerm", "createdAt", "description", "id", "itemCount", "knownCount", "title" ]
-      },
-      "DictationCheckResponse" : {
-        "type" : "object",
-        "properties" : {
-          "correctWords" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "index" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "First is 0"
-          },
-          "sentence" : {
-            "type" : "string",
-            "description" : "What was said"
-          },
-          "totalWords" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "typed" : {
-            "type" : "string"
-          },
-          "words" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/DictationWord"
-            }
-          }
-        },
-        "required" : [ "correctWords", "index", "sentence", "totalWords", "typed", "words" ]
-      },
-      "DictationClipResponse" : {
-        "type" : "object",
-        "properties" : {
-          "correctWords" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "Right words in the last try of those sentences"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "partCode" : {
-            "type" : "string"
-          },
-          "sentenceCount" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "title" : {
-            "type" : [ "string", "null" ]
-          },
-          "totalWords" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "All words of those sentences"
-          },
-          "triedCount" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "Sentences the learner tried"
-          }
-        },
-        "required" : [ "correctWords", "id", "partCode", "sentenceCount", "title", "totalWords", "triedCount" ]
-      },
-      "DictationDetailResponse" : {
-        "type" : "object",
-        "properties" : {
-          "audioUrls" : {
-            "type" : "array",
-            "description" : "The whole clip. Signed; works for one hour",
-            "items" : {
-              "type" : "string"
-            }
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "partCode" : {
-            "type" : "string"
-          },
-          "title" : {
-            "type" : [ "string", "null" ]
-          },
-          "tried" : {
-            "type" : "array",
-            "description" : "The last try of each sentence tried; the others stay hidden",
-            "items" : {
-              "$ref" : "#/components/schemas/DictationCheckResponse"
-            }
-          },
-          "wordCounts" : {
-            "type" : "array",
-            "description" : "Words of every sentence, in order",
-            "items" : {
-              "type" : "integer",
-              "format" : "int32"
-            }
-          }
-        },
-        "required" : [ "audioUrls", "id", "partCode", "title", "tried", "wordCounts" ]
-      },
-      "DictationRequest" : {
-        "type" : "object",
-        "properties" : {
-          "text" : {
-            "type" : "string",
-            "description" : "What the learner heard; empty to give up and see it",
-            "maxLength" : 2000,
-            "minLength" : 0,
-            "pattern" : "[^\\x00\\p{Cs}]*"
-          }
-        },
-        "required" : [ "text" ]
-      },
-      "DictationWord" : {
-        "type" : "object",
-        "properties" : {
-          "expected" : {
-            "type" : [ "string", "null" ],
-            "description" : "Null for an extra word"
-          },
-          "status" : {
-            "type" : "string",
-            "enum" : [ "CORRECT", "WRONG", "MISSING", "EXTRA" ]
-          },
-          "typed" : {
-            "type" : [ "string", "null" ],
-            "description" : "Null for a missing word"
-          }
-        },
-        "required" : [ "expected", "status", "typed" ]
       },
       "DueWordResponse" : {
         "type" : "object",
@@ -9687,6 +10762,68 @@
         },
         "required" : [ "action", "createdAt", "note" ]
       },
+      "LessonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "burnedInCaptions" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "level" : {
+            "type" : "string",
+            "enum" : [ "A2", "B1", "B2", "C1" ]
+          },
+          "mediaKind" : {
+            "type" : "string",
+            "enum" : [ "AUDIO", "VIDEO" ]
+          },
+          "mediaUrl" : {
+            "type" : "string",
+            "description" : "Signed; works for one hour"
+          },
+          "posterUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Signed; works for one hour"
+          },
+          "publishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "sourceName" : {
+            "type" : "string"
+          },
+          "sourceUrl" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "ARCHIVED" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "topic" : {
+            "type" : "string",
+            "enum" : [ "IDIOM", "DAILY_LIFE", "FILM", "SCIENCE", "GRAMMAR" ]
+          },
+          "transcript" : {
+            "type" : "string"
+          },
+          "transcriptStatus" : {
+            "type" : "string",
+            "description" : "DRAFTING while the machine listens; FAILED when it could not",
+            "enum" : [ "IDLE", "DRAFTING", "FAILED" ]
+          }
+        },
+        "required" : [ "burnedInCaptions", "createdAt", "id", "level", "mediaKind", "mediaUrl", "posterUrl", "publishedAt", "sourceName", "sourceUrl", "status", "title", "topic", "transcript", "transcriptStatus" ]
+      },
       "ManagedTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -9805,6 +10942,47 @@
         },
         "required" : [ "endsAt", "features", "planCode", "planName", "startsAt" ]
       },
+      "OpenSentenceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "givenOnEasy" : {
+            "type" : "array",
+            "description" : "Positions of the words given on EASY",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "givenOnMedium" : {
+            "type" : "array",
+            "description" : "Positions of the words given on MEDIUM",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "index" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First is 0"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "translation" : {
+            "type" : [ "string", "null" ],
+            "description" : "Vietnamese; null when there is none yet"
+          },
+          "words" : {
+            "type" : "array",
+            "description" : "The boxes to fill in, in order",
+            "items" : {
+              "$ref" : "#/components/schemas/SentenceWordResponse"
+            }
+          }
+        },
+        "required" : [ "givenOnEasy", "givenOnMedium", "index", "text", "translation", "words" ]
+      },
       "OrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -9895,6 +11073,25 @@
           }
         },
         "required" : [ "dayMinutes", "dayXp", "streak", "weekXp" ]
+      },
+      "PhonemeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "heard" : {
+            "type" : [ "string", "null" ],
+            "description" : "The sound that was heard instead; null when this one was fine"
+          },
+          "ipa" : {
+            "type" : "string",
+            "description" : "In the International Phonetic Alphabet"
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 to 100"
+          }
+        },
+        "required" : [ "heard", "ipa", "score" ]
       },
       "PictureUploadResponse" : {
         "type" : "object",
@@ -10617,6 +11814,164 @@
         },
         "required" : [ "action", "code", "reason" ]
       },
+      "SentenceDictationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "difficulty" : {
+            "type" : "string",
+            "enum" : [ "EASY", "MEDIUM", "HARD" ]
+          },
+          "revealed" : {
+            "type" : "array",
+            "description" : "Positions of the words the learner had shown; first is 0",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32",
+              "minimum" : 0
+            },
+            "maxItems" : 300,
+            "minItems" : 0
+          },
+          "words" : {
+            "type" : "array",
+            "description" : "One entry per word of the sentence, empty when nothing was typed. Entries of given words are ignored.",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 100,
+              "minLength" : 0,
+              "pattern" : "[^\\x00\\p{Cs}]*"
+            },
+            "maxItems" : 300,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "difficulty", "revealed", "words" ]
+      },
+      "SentenceDictationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bestScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "My best result for this sentence"
+          },
+          "correctWords" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Right words out of the scored ones, 0 to 100"
+          },
+          "scoredWords" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Words that were not given"
+          },
+          "words" : {
+            "type" : "array",
+            "description" : "One per word of the sentence, in order",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "CORRECT", "WRONG", "GIVEN", "REVEALED" ]
+            }
+          }
+        },
+        "required" : [ "bestScore", "correctWords", "score", "scoredWords", "words" ]
+      },
+      "SentenceProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bestScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "lastScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "practisedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "tries" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "bestScore", "lastScore", "practisedAt", "tries" ]
+      },
+      "SentenceShadowingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accuracy" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "bestScore" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "My best result for this sentence; null without any"
+          },
+          "completeness" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "fluency" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "heard" : {
+            "type" : "boolean",
+            "description" : "False: no speech in the recording. Then nothing is saved, every score is null and words is empty"
+          },
+          "prosody" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Rhythm and intonation, 0 to 100"
+          },
+          "score" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 to 100"
+          },
+          "soundToFix" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SoundToFixResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The one sound to work on first; null when nothing stands out"
+          },
+          "words" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpokenWordResponse"
+            }
+          }
+        },
+        "required" : [ "accuracy", "bestScore", "completeness", "fluency", "heard", "prosody", "score", "soundToFix", "words" ]
+      },
+      "SentenceWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "ipa" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when the dictionary does not have it"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "As written, with its punctuation"
+          }
+        },
+        "required" : [ "ipa", "text" ]
+      },
       "SkillProgressResponse" : {
         "type" : "object",
         "properties" : {
@@ -10661,6 +12016,61 @@
           }
         },
         "required" : [ "points", "readiness", "skill", "start", "sureRatio", "weak" ]
+      },
+      "SoundToFixResponse" : {
+        "type" : "object",
+        "properties" : {
+          "phonemeIndex" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Position of the sound in the phonemes of that word, first is 0"
+          },
+          "wordIndex" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Position of the word in the sentence, first is 0"
+          }
+        },
+        "required" : [ "phonemeIndex", "wordIndex" ]
+      },
+      "SpokenWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "endMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Null when startMs is"
+          },
+          "index" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Position in the sentence, first is 0; null for an INSERTED word"
+          },
+          "phonemes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PhonemeResponse"
+            }
+          },
+          "score" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 to 100; null for an OMITTED word"
+          },
+          "startMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Within the recording; null for an OMITTED word"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CORRECT", "MISPRONOUNCED", "OMITTED", "INSERTED" ]
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "endMs", "index", "phonemes", "score", "startMs", "status", "text" ]
       },
       "StartAttemptRequest" : {
         "type" : "object",
@@ -11595,6 +13005,51 @@
           }
         },
         "required" : [ "goalMinutes", "reminderEnabled", "reminderTime" ]
+      },
+      "UpdateLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "burnedInCaptions" : {
+            "type" : "boolean",
+            "description" : "The picture shows the words, so the player covers them"
+          },
+          "level" : {
+            "type" : "string",
+            "enum" : [ "A2", "B1", "B2", "C1" ]
+          },
+          "sourceName" : {
+            "type" : "string",
+            "example" : "VOA Learning English",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "sourceUrl" : {
+            "type" : "string",
+            "description" : "Where the original is",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "https://[^\\s\\x00\\p{Cs}]+"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "enum" : [ "IDIOM", "DAILY_LIFE", "FILM", "SCIENCE", "GRAMMAR" ]
+          },
+          "transcript" : {
+            "type" : "string",
+            "description" : "May be empty until publishing",
+            "maxLength" : 20000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "burnedInCaptions", "level", "sourceName", "sourceUrl", "title", "topic", "transcript" ]
       },
       "UpdateProfileRequest" : {
         "type" : "object",
