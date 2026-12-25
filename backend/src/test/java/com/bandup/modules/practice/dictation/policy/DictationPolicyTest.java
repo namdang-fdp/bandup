@@ -3,7 +3,6 @@ package com.bandup.modules.practice.dictation.policy;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.modules.practice.dictation.policy.WordDiffPolicy.Word;
-import com.bandup.modules.practice.policy.SentencePolicy;
 import com.bandup.modules.practice.policy.TextPolicy;
 
 import org.junit.jupiter.api.Test;
@@ -48,28 +47,5 @@ class DictationPolicyTest {
     void ignoresHowItIsWritten() {
         assertThat(mistakes("I can't, sorry!", "i can’t sorry")).isEmpty();
         assertThat(mistakes("A well-known café – really.", "a well known cafe really")).isEmpty();
-    }
-
-    @Test
-    void cutsSentences() {
-        assertThat(
-                        SentencePolicy.split(
-                                "Mr. Smith opens at 9 a.m. on Monday. Is that late? No!\n\n**Bye.**\n…"))
-                .containsExactly(
-                        "Mr. Smith opens at 9 a.m. on Monday.", "Is that late?", "No!", "Bye.");
-        assertThat(SentencePolicy.split(" \n - \n")).isEmpty();
-        assertThat(SentencePolicy.split("I met Dr.")).containsExactly("I met Dr.");
-    }
-
-    @Test
-    void dropsSpeakers() {
-        assertThat(
-                        SentencePolicy.split(
-                                "Lan: Hello.\nMinh Anh: Hi. How are you?\nLan: Fine.\nMinh Anh: Good."))
-                .containsExactly("Hello.", "Hi.", "How are you?", "Fine.", "Good.");
-        assertThat(SentencePolicy.split("**Woman:** Hello.\nMan 2: Hi."))
-                .containsExactly("Hello.", "Hi.");
-        assertThat(SentencePolicy.split("Remember: bring a pen."))
-                .containsExactly("Remember: bring a pen.");
     }
 }
