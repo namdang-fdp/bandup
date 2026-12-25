@@ -296,6 +296,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/tests/{testId}/previous": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read what a submitted test can be compared with
+         * @description The submission before this one, and for a new version the test it replaces. Answers and signed links included.
+         */
+        get: operations["previous"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/tests/{testId}/publish": {
         parameters: {
             query?: never;
@@ -2221,6 +2241,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponsePreviousTestResponse: {
+            data?: components["schemas"]["PreviousTestResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponsePrincipal: {
             data?: components["schemas"]["Principal"];
             error?: components["schemas"]["ApiError"];
@@ -3234,6 +3260,31 @@ export interface components {
              * @example 99000
              */
             priceVnd: number;
+        };
+        PreviousTestResponse: {
+            /** @description The published test this one is a new version of */
+            original: components["schemas"]["PreviousTestVersion"] | null;
+            /** @description The submission before this one, only while the test is in review. Null when it was submitted before BandUp kept them */
+            submission: components["schemas"]["PreviousTestVersion"] | null;
+        };
+        PreviousTestVersion: {
+            /**
+             * Format: date-time
+             * @description When it was submitted, or published for the original
+             */
+            at: string;
+            description: string | null;
+            /** Format: int32 */
+            durationSeconds: number | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** @enum {string} */
+            kind: "FULL" | "SKILL" | "PART";
+            sections: components["schemas"]["TestDraftSection"][];
+            sourceRef: string | null;
+            /** @enum {string} */
+            sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            title: string;
         };
         Principal: {
             /** @enum {string} */
@@ -5277,6 +5328,73 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+        };
+    };
+    previous: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Earlier versions; both null when there is none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description Unknown test, or a draft */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
                 };
             };
         };

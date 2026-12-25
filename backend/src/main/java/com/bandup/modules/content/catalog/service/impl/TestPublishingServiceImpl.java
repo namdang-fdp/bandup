@@ -10,6 +10,7 @@ import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
+import com.bandup.modules.content.catalog.service.TestSnapshotService;
 import com.bandup.modules.content.review.enumType.ReviewAction;
 
 import lombok.AccessLevel;
@@ -32,6 +33,7 @@ import java.util.function.Predicate;
 public class TestPublishingServiceImpl implements TestPublishingService {
     ExamTestRepository tests;
     TestDraftService drafts;
+    TestSnapshotService snapshots;
     List<ExamPolicy> policies;
     TransactionTemplate transaction;
 
@@ -43,6 +45,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         requireStatus(test, TestStatus.DRAFT);
         requireValid(test);
         test.setStatus(TestStatus.IN_REVIEW);
+        snapshots.take(test);
     }
 
     @Override
@@ -52,6 +55,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         if (!test.getCreatedBy().equals(actorId)) throw notFound();
         requireStatus(test, TestStatus.IN_REVIEW);
         test.setStatus(TestStatus.DRAFT);
+        snapshots.discardWithdrawn(testId);
     }
 
     @Override
@@ -87,6 +91,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         }
         test.setStatus(TestStatus.PUBLISHED);
         test.setPublishedAt(Instant.now());
+        snapshots.clear(testId);
     }
 
     @Override

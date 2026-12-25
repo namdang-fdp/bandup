@@ -24,6 +24,7 @@ import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
+import com.bandup.modules.content.catalog.repository.TestSnapshotRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.review.entity.TestReview;
 import com.bandup.modules.identity.api.IdentityApi;
@@ -81,6 +82,7 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     ExamTestRepository tests;
     MediaAssetRepository media;
+    TestSnapshotRepository snapshots;
     ObjectStorage storage;
     RateLimiter limiter;
     IdentityApi identity;
@@ -194,6 +196,8 @@ public class TestDraftServiceImpl implements TestDraftService {
                     var test = requireDraft(own(tests.findLockedById(testId), actorId));
                     Set<String> keys =
                             media(test).map(MediaAsset::getObjectKey).collect(Collectors.toSet());
+                    // The database deletes the snapshots together with the test.
+                    keys.addAll(snapshots.findObjectKeys(testId));
                     tests.delete(test);
                     return keys;
                 });
@@ -307,11 +311,13 @@ public class TestDraftServiceImpl implements TestDraftService {
         return kept.copy();
     }
 
-    /** Versions share files, so an object goes only with its last row. */
-    private void deleteUnused(Collection<String> keys) {
+    /** Versions and snapshots share files, so an object goes only with its last row. */
+    @Override
+    public void deleteUnused(Collection<String> keys) {
         for (String key : keys) {
             try {
-                if (!media.existsByObjectKey(key)) storage.delete(key);
+                if (!media.existsByObjectKey(key) && !snapshots.existsByObjectKey(key))
+                    storage.delete(key);
             } catch (RuntimeException e) {
                 // The save already succeeded or failed on its own; an orphan only costs space.
                 log.warn("Could not delete an unused media object: {}", e.getClass().getName());

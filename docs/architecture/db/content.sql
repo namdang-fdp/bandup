@@ -74,6 +74,19 @@ CREATE TABLE content.media_asset (
   -- CHECK (num_nonnulls(section_id, group_id, question_id) = 1)
 );
 
+CREATE TABLE content.test_snapshot (             -- hai lần gửi duyệt gần nhất
+  id          uuid PRIMARY KEY,
+  test_id     uuid NOT NULL REFERENCES content.test(id) ON DELETE CASCADE,
+  content     jsonb NOT NULL,
+  created_at  timestamptz NOT NULL
+);
+
+CREATE TABLE content.test_snapshot_file (
+  snapshot_id  uuid NOT NULL REFERENCES content.test_snapshot(id) ON DELETE CASCADE,
+  object_key   text NOT NULL,
+  PRIMARY KEY (snapshot_id, object_key)
+);
+
 -- ===== review =====
 CREATE TABLE content.test_review (
   id          uuid PRIMARY KEY,
