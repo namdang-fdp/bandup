@@ -4,7 +4,6 @@ import com.bandup.modules.practice.dictation.enumType.WordStatus;
 import com.bandup.modules.practice.policy.TextPolicy;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -25,17 +24,10 @@ public final class WordDiffPolicy {
                             description = "Null for a missing word")
                     String typed) {}
 
-    /** Hyphens separate words, so well-known equals well known. */
-    public static List<String> words(String text) {
-        return Arrays.stream(text.split("[\\s\\p{Z}\\p{Pd}]+"))
-                .filter(word -> !TextPolicy.normalize(word).isEmpty())
-                .toList();
-    }
-
     /** Keeps the longest common run of words; what differs between two of them is paired up. */
     public static List<Word> compare(String expected, String typed) {
-        var said = words(expected);
-        var heard = words(typed);
+        var said = TextPolicy.words(expected);
+        var heard = TextPolicy.words(typed);
         var saidKeys = said.stream().map(TextPolicy::normalize).toList();
         var heardKeys = heard.stream().map(TextPolicy::normalize).toList();
         int[][] common = new int[said.size() + 1][heard.size() + 1];

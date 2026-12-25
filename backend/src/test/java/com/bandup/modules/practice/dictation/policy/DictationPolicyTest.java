@@ -3,6 +3,8 @@ package com.bandup.modules.practice.dictation.policy;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.modules.practice.dictation.policy.WordDiffPolicy.Word;
+import com.bandup.modules.practice.policy.SentencePolicy;
+import com.bandup.modules.practice.policy.TextPolicy;
 
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +34,7 @@ class DictationPolicyTest {
                                 said,
                                 "my brother take bus to the old library every day after his class"))
                 .containsExactly("WRONG takes/take", "MISSING a/null");
-        assertThat(WordDiffPolicy.words(said)).hasSize(14);
+        assertThat(TextPolicy.words(said)).hasSize(14);
         assertThat(mistakes("The red car.", "the very red car now"))
                 .containsExactly("EXTRA null/very", "EXTRA null/now");
         assertThat(compare("The red car.", "a b c"))

@@ -10,11 +10,12 @@ import com.bandup.modules.practice.dictation.dto.response.DictationClipResponse;
 import com.bandup.modules.practice.dictation.dto.response.DictationDetailResponse;
 import com.bandup.modules.practice.dictation.entity.DictationSentence;
 import com.bandup.modules.practice.dictation.enumType.WordStatus;
-import com.bandup.modules.practice.dictation.policy.SentencePolicy;
 import com.bandup.modules.practice.dictation.policy.WordDiffPolicy;
 import com.bandup.modules.practice.dictation.repository.DictationSentenceRepository;
 import com.bandup.modules.practice.dictation.service.DictationService;
 import com.bandup.modules.practice.exception.PracticeError;
+import com.bandup.modules.practice.policy.SentencePolicy;
+import com.bandup.modules.practice.policy.TextPolicy;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -79,7 +80,7 @@ public class DictationServiceImpl implements DictationService {
                 clip.partCode(),
                 clip.title(),
                 clip.audioUrls(),
-                sentences.stream().map(sentence -> WordDiffPolicy.words(sentence).size()).toList(),
+                sentences.stream().map(sentence -> TextPolicy.words(sentence).size()).toList(),
                 tried);
     }
 
@@ -122,7 +123,7 @@ public class DictationServiceImpl implements DictationService {
         int correct =
                 (int) words.stream().filter(word -> word.status() == WordStatus.CORRECT).count();
         return new DictationCheckResponse(
-                index, sentence, typed, correct, WordDiffPolicy.words(sentence).size(), words);
+                index, sentence, typed, correct, TextPolicy.words(sentence).size(), words);
     }
 
     private List<AudioClip> open(UUID testId) {

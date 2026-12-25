@@ -1,6 +1,4 @@
-package com.bandup.modules.practice.dictation.policy;
-
-import com.bandup.modules.practice.policy.TextPolicy;
+package com.bandup.modules.practice.policy;
 
 import java.text.BreakIterator;
 import java.util.ArrayList;
