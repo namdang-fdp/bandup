@@ -182,6 +182,13 @@ it('makes photos smaller first and sorts them by name', async () => {
     expect(vi.mocked(storage.sendToStorage).mock.calls[0][1].size).toBe(5);
 });
 
+it('names the test after its file, not after the answers', async () => {
+    await open();
+    await attach(input(), pdf('answers.pdf'), pdf('De_so_3.pdf'));
+    await click(t.start);
+    expect(vi.mocked(api.startAiImport).mock.calls[0][0].title).toBe('De so 3');
+});
+
 it('says how many pictures AI has read', async () => {
     overview(running({ step: 'TRANSCRIBING', stepsDone: 4, stepsTotal: 9 }));
     vi.mocked(api.getAiImport).mockResolvedValue(

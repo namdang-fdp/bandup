@@ -199,8 +199,9 @@ function Start({ enabled, counted }: { enabled: boolean; counted: boolean }) {
         );
     if (counted && uses && uses.status !== 'AVAILABLE') return <Spent />;
 
-    // Named like the first file until somebody types.
-    const name = title ?? (files[0] ? titleOf(files[0].file.name) : '');
+    // Named like the first file with a test until somebody types.
+    const first = files.find(({ role }) => role === 'TEST') ?? files[0];
+    const name = title ?? (first ? titleOf(first.file.name) : '');
 
     function submit(event: FormEvent) {
         event.preventDefault();

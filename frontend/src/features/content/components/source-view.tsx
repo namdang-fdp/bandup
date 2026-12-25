@@ -30,7 +30,14 @@ export function SourceView({
     className?: string;
 }) {
     const t = useTranslations('content.origin');
-    const [chosen, choose] = useState('0');
+    const [chosen, choose] = useState(() =>
+        String(
+            Math.max(
+                0,
+                source.files.findIndex(({ role }) => role === 'TEST'),
+            ),
+        ),
+    );
     const nameOf = ({ name, role }: SourceFile) =>
         name || t(role === 'TEST' ? 'pasted' : 'pastedAnswers');
     const file = source.files[Number(chosen)];
