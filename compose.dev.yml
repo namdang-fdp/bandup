@@ -6,6 +6,21 @@ services:
     environment:
       # Passed on only when set, to point local payments at tools/fake-payos.ts.
       BANDUP_PAYOS_BASE_URL:
+
+  # Stands in for payOS in the browser: docker compose --profile payos up -d fake-payos
+  fake-payos:
+    profiles: [payos]
+    image: oven/bun:1.4.5
+    volumes:
+      - ./tools:/tools:ro
+    command: ["bun", "/tools/fake-payos.ts"]
+    environment:
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+      FAKE_PAYOS_HOST: 0.0.0.0
+      FAKE_PAYOS_PUBLIC_URL: http://localhost:${FAKE_PAYOS_PORT:-36309}
+      FAKE_PAYOS_WEBHOOK_URL: http://backend:8080/api/v1/billing/payos/webhook
+    ports:
+      - "127.0.0.1:${FAKE_PAYOS_PORT:-36309}:36309"
   frontend:
     image: node:24-bookworm-slim
     # Files the dev server writes stay owned by you. Export UID and GID if yours are not 1000.

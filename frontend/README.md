@@ -187,8 +187,15 @@ payments.
   Next.js server; without all three it is left out.
 
 To try a payment there is no payOS test mode: use made-up `PAYOS_*` keys that start with `fake`,
-run `bun tools/fake-payos.ts` from the repository root and start the backend with
-`BANDUP_PAYOS_BASE_URL=http://172.17.0.1:36309` (see the top of that file). Open a sale in the
+and from the repository root, with `compose.dev.yml` in use:
+
+```bash
+export BANDUP_PAYOS_BASE_URL=http://fake-payos:36309
+docker compose --profile payos up -d fake-payos backend
+```
+
+The payment page of `tools/fake-payos.ts` can pay, cancel, pay without a webhook or let an order
+expire; `http://localhost:36309/control` makes it fail or answer late. Open a sale in the
 development database with `UPDATE billing.plan SET is_active = true WHERE period = 'MONTH';`.
 
 ## Writing and reviewing tests
