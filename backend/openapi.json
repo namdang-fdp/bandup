@@ -6336,6 +6336,13 @@
               "$ref" : "#/components/schemas/GradingCorrection"
             }
           },
+          "ignored" : {
+            "type" : "array",
+            "description" : "Exact pieces of the essay that were not graded or counted, as they read like messages to the examiner",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "phrases" : {
             "type" : "array",
             "items" : {
@@ -6359,7 +6366,7 @@
             } ]
           }
         },
-        "required" : [ "corrections", "phrases", "strengths", "summary", "upgrade" ]
+        "required" : [ "corrections", "ignored", "phrases", "strengths", "summary", "upgrade" ]
       },
       "GradingPhrase" : {
         "type" : "object",

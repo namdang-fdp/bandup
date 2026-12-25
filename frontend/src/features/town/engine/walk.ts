@@ -44,6 +44,26 @@ export type Use = { x: number; z: number; face: number } & (
     | { kind: 'tile'; note: number }
 );
 
+type Spot = readonly [x: number, z: number];
+/** Where a guest walks, always in straight lines, and where you work for them. */
+export type Bar = {
+    /** Behind the door, out of sight. */
+    door: Spot;
+    entry: Spot;
+    till: Spot;
+    /** The way round the stools. */
+    aisle: Spot;
+    /** Where they get their drink. */
+    pickup: Spot;
+    /** For you. */
+    brew: Spot;
+    serve: Spot;
+    /** The board on the wall. */
+    menu: Spot;
+    /** Standing here means you are at work. */
+    behind: { x0: number; x1: number; z0: number; z1: number };
+};
+
 /** What a map says about its ground, in metres. */
 export type Place = {
     spawn: Arrival;
@@ -59,6 +79,8 @@ export type Place = {
     groundAt(x: number, z: number): number;
     /** Indoors: the camera may step out through the walls, which are then hidden. */
     room?: Room;
+    /** Where guests come to order. */
+    bar?: Bar;
 };
 
 /** Radius of the walker. */

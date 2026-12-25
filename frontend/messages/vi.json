@@ -142,11 +142,36 @@
         "mute": "Tắt tiếng",
         "unmute": "Bật tiếng",
         "keys": "<k>WASD</k> đi <k>Chuột</k> nhìn <k>Shift</k> chạy <k>Space</k> nhảy <k>E</k> ngồi <k>1–4</k> đổi trời <k>M</k> tiếng <k>Esc</k> thả chuột",
+        "keysAtWork": "<k>WASD</k> đi <k>Chuột</k> nhìn <k>1–3</k> chọn <k>E</k> làm <k>M</k> tiếng <k>Esc</k> thả chuột",
         "offers": {
             "sit": "<k>E</k> ngồi xuống",
             "stand": "<k>E</k> đứng dậy",
             "enter": "<k>E</k> vào quán Mây",
-            "leave": "<k>E</k> ra hẻm"
+            "leave": "<k>E</k> ra hẻm",
+            "brew": "<k>E</k> pha món",
+            "remake": "<k>E</k> pha lại, hoặc mang ly tới cho Tom",
+            "serve": "<k>E</k> đưa ly cho Tom",
+            "toBrew": "Pha món ở máy cà phê màu đỏ",
+            "toServe": "Mang ly tới chỗ Tom đứng",
+            "drop": "<k>E</k> bỏ, làm lại"
+        },
+        "talk": {
+            "title": "Nói chuyện với Tom",
+            "you": "Bạn",
+            "replies": "Bạn trả lời"
+        },
+        "brewing": {
+            "title": "Pha món",
+            "base": "Chọn nền",
+            "milk": "Chọn sữa",
+            "ice": "Chọn đá",
+            "coffee": "Cà phê",
+            "tea": "Trà",
+            "none": "Không sữa",
+            "little": "Ít sữa",
+            "lots": "Nhiều sữa",
+            "true": "Có đá",
+            "false": "Không đá"
         }
     },
     "errors": {

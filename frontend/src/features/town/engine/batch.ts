@@ -3,22 +3,13 @@ import {
     mergeGeometries,
     mergeVertices,
 } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Random } from './random';
 
-export type Random = (min?: number, max?: number) => number;
+export { createRandom, type Random } from './random';
+
 type Vec = readonly [x: number, y: number, z: number];
 type Part = { pos?: Vec; rot?: Vec; scale?: Vec; id?: number };
 type Shape = Omit<Part, 'pos'> & { sides?: number };
-
-/** Mulberry32: neighbouring seeds give unrelated numbers. */
-export function createRandom(seed: number): Random {
-    let state = seed;
-    return (min = 0, max = 1) => {
-        state = (state + 0x6d2b79f5) | 0;
-        let t = Math.imul(state ^ (state >>> 15), 1 | state);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return min + (((t ^ (t >>> 14)) >>> 0) / 2 ** 32) * (max - min);
-    };
-}
 
 let lastId = 0;
 /**

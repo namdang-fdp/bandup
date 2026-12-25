@@ -1554,6 +1554,8 @@ export interface components {
         GradingFeedback: {
             /** @description In the order of the essay */
             corrections: components["schemas"]["GradingCorrection"][];
+            /** @description Exact pieces of the essay that were not graded or counted, as they read like messages to the examiner */
+            ignored: string[];
             phrases: components["schemas"]["GradingPhrase"][];
             strengths: string[];
             summary: string;
