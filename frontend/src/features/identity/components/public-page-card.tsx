@@ -54,7 +54,6 @@ export function PublicPageCard() {
             bio: profile.bio ?? '',
         },
     });
-    const { isDirty } = form.formState;
     const until = profile.handleChangeableAt;
     // The choice shows at once; the profile follows when the server agreed.
     const visible = show.isPending ? show.variables : profile.visible;
@@ -183,8 +182,6 @@ export function PublicPageCard() {
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <MorphButton
                             type="submit"
-                            // The suggested address is not saved yet, though nobody typed it.
-                            disabled={!!profile.handle && !isDirty}
                             phase={save.isPending ? 'busy' : 'idle'}
                             busyLabel={common('saving')}
                         >
