@@ -1,0 +1,70 @@
+{
+  "path": "/internal/v1/generated-parts",
+  "input": {
+    "examCode": "VSTEP",
+    "part": "READING_PASSAGE_1",
+    "questionTypes": [
+      "MCQ_SINGLE"
+    ],
+    "minQuestions": 10,
+    "maxQuestions": 10,
+    "level": "B2",
+    "topic": "Rivers",
+    "samples": [
+      "Hills are old."
+    ],
+    "problems": [
+      "groups[0].questions[1] OPTIONS"
+    ]
+  },
+  "result": {
+    "section": {
+      "partCode": "READING_PASSAGE_1",
+      "title": "Rivers",
+      "instructions": "Read the passage.",
+      "content": {
+        "passage": "Rivers move sand.",
+        "transcript": null
+      },
+      "groups": [
+        {
+          "questionType": "MCQ_SINGLE",
+          "instructions": "Choose A, B, C or D.",
+          "content": {
+            "text": null,
+            "options": [],
+            "transcript": null
+          },
+          "questions": [
+            {
+              "number": 1,
+              "prompt": {
+                "text": "What do rivers move?",
+                "options": [
+                  {
+                    "key": "A",
+                    "text": "sand"
+                  },
+                  {
+                    "key": "B",
+                    "text": "trees"
+                  }
+                ]
+              },
+              "answers": [
+                "A"
+              ],
+              "explanation": {
+                "vi": "Chọn [[A]] vì sông mang cát.",
+                "en": "[[A]] is right."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "scripts": [
+      []
+    ]
+  }
+}
