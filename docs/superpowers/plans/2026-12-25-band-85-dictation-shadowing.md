@@ -235,8 +235,8 @@ Session ở worktree BAND-77 làm, review từng nhánh trước khi gộp.
 - [x] Gộp theo thứ tự 86, 87, 88, 89.
 - [x] Sinh lại `openapi.json`. `schema.d.ts` không đổi.
 - [x] Giữ mọi lần thử trong `practice.sentence_try` và phát `SentencePracticedEvent`, theo ADR-008 của lane BAND-78.
-- [ ] Chạy trọn luồng thật qua proxy: đăng bài, đợi mốc câu, chép, mở lại.
-- [ ] Mở đợt 2.
+- [x] Chạy trọn luồng qua proxy với AI giả: viết nháp lời, đăng, có mốc câu, chép, nói theo, mở lại. Cả bài ngắn và đề VSTEP.
+- [x] Mở đợt 2.
 
 Bỏ `/dictations` dời sang việc 6, vì trang danh sách cũ còn đọc nó. Tới lúc đó, **tiến độ trên trang danh sách cũ đứng yên**: kết quả mới nằm ở `sentence_practice`.
 
