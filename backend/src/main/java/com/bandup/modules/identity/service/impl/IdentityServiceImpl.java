@@ -4,7 +4,9 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
+import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.identity.api.dto.LearnerCard;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.entity.Permission;
@@ -50,6 +52,7 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     AdminAccessPolicy adminPolicy;
     TransactionTemplate transaction;
     AppUserMapper mapper;
+    ObjectStorage storage;
 
     // Not @Transactional: the HTTP call must not hold a DB connection, and the re-read in
     // provision() needs a transaction of its own after a failed insert.
@@ -77,6 +80,28 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     public Map<UUID, String> displayNames(Collection<UUID> userIds) {
         return users.findAllById(userIds).stream()
                 .collect(Collectors.toMap(AppUser::getId, AppUser::getDisplayName));
+    }
+
+    @Override
+    public Map<UUID, LearnerCard> learnerCards(Collection<UUID> userIds) {
+        return users.findAllById(userIds).stream()
+                .filter(user -> user.getStatus() != AccountStatus.DELETED)
+                .collect(Collectors.toMap(AppUser::getId, this::card));
+    }
+
+    private LearnerCard card(AppUser user) {
+        if (!user.isPublic()) {
+            return new LearnerCard(user.getId(), user.getDisplayName(), null, null, false);
+        }
+        String picture = user.getAvatarKey();
+        return new LearnerCard(
+                user.getId(),
+                user.getDisplayName(),
+                picture == null
+                        ? null
+                        : storage.presignRead(picture, ProfileServiceImpl.PUBLIC_TTL),
+                user.getHandle(),
+                true);
     }
 
     @Override
@@ -122,7 +147,7 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
             return transaction.execute(status -> {
                 AppUser user =
                         users.saveAndFlush(
-                                new AppUser(subject, name.isBlank() ? "Người học" : name));
+                                new AppUser(subject, name.isBlank() ? AppUser.DEFAULT_NAME : name));
                 Role learner = roles.findByCode(Role.USER).orElseThrow();
                 userRoles.save(new UserRole(new UserRoleId(user.getId(), learner.getId())));
                 return user;

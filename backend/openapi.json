@@ -8,6 +8,9 @@
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
   }, {
+    "description" : "What learners chose to show each other",
+    "name" : "Learners"
+  }, {
     "description" : "Write down the listening audio of a published test. Never part of a score.",
     "name" : "Dictation"
   }, {
@@ -523,7 +526,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -1148,6 +1151,75 @@
         "tags" : [ "Admin users" ]
       }
     },
+    "/api/v1/admin/users/{userId}/public-page" : {
+      "delete" : {
+        "description" : "Hides it, deletes the picture, the cover, the introduction and the handle, and resets the name. The learner may start again; lock the account to stop that. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "clearPublicPage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Taken down, also when there was nothing"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown or deleted user"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take down a public page",
+        "tags" : [ "Admin users" ]
+      }
+    },
     "/api/v1/admin/users/{userId}/roles/{role}" : {
       "delete" : {
         "description" : "Applies to the user's next request. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.",
@@ -1622,7 +1694,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2495,7 +2567,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -3648,6 +3720,64 @@
         "tags" : [ "Dictation" ]
       }
     },
+    "/api/v1/learners/{handle}" : {
+      "get" : {
+        "description" : "A hidden page answers exactly like a handle nobody has, also to its owner.",
+        "operationId" : "read_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "handle",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "Public page"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "Hidden, locked, deleted or never existed"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublicPageResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read a public page",
+        "tags" : [ "Learners" ]
+      }
+    },
     "/api/v1/my/tests" : {
       "get" : {
         "description" : "Any status, newest first. meta holds page, size, total.",
@@ -4718,7 +4848,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/SaveAvatarRequest"
+                "$ref" : "#/components/schemas/SavePictureRequest"
               }
             }
           },
@@ -4809,7 +4939,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4819,7 +4949,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4829,7 +4959,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4839,7 +4969,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4849,7 +4979,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseAvatarUploadResponse"
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
                 }
               }
             },
@@ -4857,6 +4987,284 @@
           }
         },
         "summary" : "Prepare a picture upload",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/cover" : {
+      "delete" : {
+        "description" : "Also succeeds without one. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteCover",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Remove own cover",
+        "tags" : [ "Profile" ]
+      },
+      "put" : {
+        "description" : "Replaces the one before. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveCover",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SavePictureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Not a JPEG of at most 1 MB"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token, or the upload of someone else"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Nothing was uploaded under this key"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Set own cover",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/cover/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one JPEG of at most 1 MB straight to storage. At most 10 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createCoverUpload",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePictureUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare a cover upload",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/public-page" : {
+      "put" : {
+        "description" : "Does not show the page to anybody. The first change of a handle is free, later ones wait 30 days. At most 10 tries a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "updatePublicPage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePublicPageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "HANDLE_TAKEN, also for reserved names, or HANDLE_LOCKED with details.changeableAt"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Set the address and the introduction of own public page",
         "tags" : [ "Profile" ]
       }
     },
@@ -4927,6 +5335,76 @@
           }
         },
         "summary" : "Change own UI locale",
+        "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/profile/visibility" : {
+      "put" : {
+        "description" : "Applies at once. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "updateVisibility",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateVisibilityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, or INVALID_PROFILE with details.field handle when none was picked yet"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Show or hide own public page",
         "tags" : [ "Profile" ]
       }
     },
@@ -5264,21 +5742,6 @@
           }
         }
       },
-      "ApiResponseAvatarUploadResponse" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/AvatarUploadResponse"
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          },
-          "meta" : { },
-          "success" : {
-            "type" : "boolean"
-          }
-        }
-      },
       "ApiResponseDeckResponse" : {
         "type" : "object",
         "properties" : {
@@ -5582,6 +6045,21 @@
           }
         }
       },
+      "ApiResponsePictureUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PictureUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponsePrincipal" : {
         "type" : "object",
         "properties" : {
@@ -5602,6 +6080,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/ProfileResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePublicPageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PublicPageResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -5990,29 +6483,6 @@
           }
         },
         "required" : [ "deadlineAt", "examCode", "id", "mode", "partCodes", "scores", "startedAt", "status", "submittedAt", "testId", "testTitle" ]
-      },
-      "AvatarUploadResponse" : {
-        "type" : "object",
-        "properties" : {
-          "expiresAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "fields" : {
-            "type" : "object",
-            "additionalProperties" : {
-              "type" : "string"
-            }
-          },
-          "key" : {
-            "type" : "string",
-            "description" : "Send it back as uploadKey when saving the picture"
-          },
-          "url" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "expiresAt", "fields", "key", "url" ]
       },
       "CreateDeckRequest" : {
         "type" : "object",
@@ -6621,6 +7091,29 @@
         },
         "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "paidAt", "planCode", "planName", "status" ]
       },
+      "PictureUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey when saving the picture"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
       "PlanFeature" : {
         "type" : "object",
         "properties" : {
@@ -6704,6 +7197,13 @@
             "type" : [ "string", "null" ],
             "description" : "Works for one hour; null without a picture"
           },
+          "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for one hour; null without a cover"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -6713,6 +7213,15 @@
           },
           "explanationLocale" : {
             "type" : "string"
+          },
+          "handle" : {
+            "type" : [ "string", "null" ],
+            "description" : "The address of the public page; null until one is picked"
+          },
+          "handleChangeableAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null when the handle can change now"
           },
           "joinedAt" : {
             "type" : "string",
@@ -6731,9 +7240,45 @@
           "uiLocale" : {
             "type" : [ "string", "null" ],
             "description" : "Null until the user picks one; keep the browser's locale."
+          },
+          "visible" : {
+            "type" : "boolean",
+            "description" : "Whether other learners see the public page"
           }
         },
-        "required" : [ "avatarUrl", "displayName", "examDate", "explanationLocale", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale" ]
+        "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "examDate", "explanationLocale", "handle", "handleChangeableAt", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale", "visible" ]
+      },
+      "PublicPageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for five minutes; null without a picture"
+          },
+          "bio" : {
+            "type" : [ "string", "null" ]
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for five minutes; null without a cover"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "handle" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joinedMonth" : {
+            "type" : "string",
+            "description" : "Year and month only",
+            "example" : "2026-12"
+          }
+        },
+        "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "handle", "id", "joinedMonth" ]
       },
       "PublishTestRequest" : {
         "type" : "object",
@@ -6866,7 +7411,7 @@
         },
         "required" : [ "answers" ]
       },
-      "SaveAvatarRequest" : {
+      "SavePictureRequest" : {
         "type" : "object",
         "properties" : {
           "uploadKey" : {
@@ -7927,6 +8472,25 @@
         },
         "required" : [ "displayName", "explanationLocale", "timezone" ]
       },
+      "UpdatePublicPageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bio" : {
+            "type" : [ "string", "null" ],
+            "description" : "One paragraph of plain text",
+            "maxLength" : 160,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "handle" : {
+            "type" : "string",
+            "description" : "3 to 30 of a-z and 0-9, with single hyphens in between. Capitals become small.",
+            "example" : "minh-anh",
+            "pattern" : "(?=.{3,30}$)[a-z0-9]+(-[a-z0-9]+)*"
+          }
+        },
+        "required" : [ "handle" ]
+      },
       "UpdateUiLocaleRequest" : {
         "type" : "object",
         "properties" : {
@@ -7936,6 +8500,15 @@
           }
         },
         "required" : [ "uiLocale" ]
+      },
+      "UpdateVisibilityRequest" : {
+        "type" : "object",
+        "properties" : {
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "visible" ]
       },
       "UploadResponse" : {
         "type" : "object",

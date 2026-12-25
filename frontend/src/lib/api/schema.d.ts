@@ -119,7 +119,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_6"];
+        get: operations["read_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -248,6 +248,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{userId}/public-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Take down a public page
+         * @description Hides it, deletes the picture, the cover, the introduction and the handle, and resets the name. The learner may start again; lock the account to stop that. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["clearPublicPage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{userId}/roles/{role}": {
         parameters: {
             query?: never;
@@ -327,7 +347,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_5"];
+        get: operations["read_6"];
         put?: never;
         post?: never;
         delete?: never;
@@ -551,7 +571,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_4"];
+        get: operations["read_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -770,6 +790,26 @@ export interface paths {
          * @description Compares word by word, ignoring case and punctuation, and keeps the last try. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learners/{handle}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a public page
+         * @description A hidden page answers exactly like a handle nobody has, also to its owner.
+         */
+        get: operations["read_4"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -996,6 +1036,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set own cover
+         * @description Replaces the one before. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["saveCover"];
+        post?: never;
+        /**
+         * Remove own cover
+         * @description Also succeeds without one. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["deleteCover"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/cover/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare a cover upload
+         * @description Returns a form, valid for 10 minutes, that posts one JPEG of at most 1 MB straight to storage. At most 10 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["createCoverUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/public-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the address and the introduction of own public page
+         * @description Does not show the page to anybody. The first change of a handle is free, later ones wait 30 days. At most 10 tries a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["updatePublicPage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile/ui-locale": {
         parameters: {
             query?: never;
@@ -1009,6 +1113,26 @@ export interface paths {
          * @description Applies to every device. Needs Origin and X-XSRF-TOKEN.
          */
         put: operations["updateUiLocale"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show or hide own public page
+         * @description Applies at once. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["updateVisibility"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1128,12 +1252,6 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseAvatarUploadResponse: {
-            data?: components["schemas"]["AvatarUploadResponse"];
-            error?: components["schemas"]["ApiError"];
-            meta?: unknown;
-            success?: boolean;
-        };
         ApiResponseDeckResponse: {
             data?: components["schemas"]["DeckResponse"];
             error?: components["schemas"]["ApiError"];
@@ -1242,6 +1360,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponsePictureUploadResponse: {
+            data?: components["schemas"]["PictureUploadResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponsePrincipal: {
             data?: components["schemas"]["Principal"];
             error?: components["schemas"]["ApiError"];
@@ -1250,6 +1374,12 @@ export interface components {
         };
         ApiResponseProfileResponse: {
             data?: components["schemas"]["ProfileResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponsePublicPageResponse: {
+            data?: components["schemas"]["PublicPageResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1399,16 +1529,6 @@ export interface components {
             /** Format: uuid */
             testId: string;
             testTitle: string;
-        };
-        AvatarUploadResponse: {
-            /** Format: date-time */
-            expiresAt: string;
-            fields: {
-                [key: string]: string;
-            };
-            /** @description Send it back as uploadKey when saving the picture */
-            key: string;
-            url: string;
         };
         CreateDeckRequest: {
             description?: string;
@@ -1679,6 +1799,16 @@ export interface components {
              */
             status: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | "FAILED" | "REFUNDED";
         };
+        PictureUploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Send it back as uploadKey when saving the picture */
+            key: string;
+            url: string;
+        };
         PlanFeature: {
             /** @example AI_WRITING_GRADING */
             feature: string;
@@ -1715,10 +1845,20 @@ export interface components {
         ProfileResponse: {
             /** @description Works for one hour; null without a picture */
             avatarUrl: string | null;
+            bio: string | null;
+            /** @description Works for one hour; null without a cover */
+            coverUrl: string | null;
             displayName: string;
             /** Format: date */
             examDate: string | null;
             explanationLocale: string;
+            /** @description The address of the public page; null until one is picked */
+            handle: string | null;
+            /**
+             * Format: date-time
+             * @description Null when the handle can change now
+             */
+            handleChangeableAt: string | null;
             /** Format: date-time */
             joinedAt: string;
             /** @enum {string|null} */
@@ -1727,6 +1867,24 @@ export interface components {
             timezone: string;
             /** @description Null until the user picks one; keep the browser's locale. */
             uiLocale: string | null;
+            /** @description Whether other learners see the public page */
+            visible: boolean;
+        };
+        PublicPageResponse: {
+            /** @description Works for five minutes; null without a picture */
+            avatarUrl: string | null;
+            bio: string | null;
+            /** @description Works for five minutes; null without a cover */
+            coverUrl: string | null;
+            displayName: string;
+            handle: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description Year and month only
+             * @example 2026-12
+             */
+            joinedMonth: string;
         };
         PublishTestRequest: {
             /**
@@ -1800,7 +1958,7 @@ export interface components {
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
         };
-        SaveAvatarRequest: {
+        SavePictureRequest: {
             /** @description The key of the finished upload */
             uploadKey: string;
         };
@@ -2167,8 +2325,20 @@ export interface components {
              */
             timezone: string;
         };
+        UpdatePublicPageRequest: {
+            /** @description One paragraph of plain text */
+            bio?: string | null;
+            /**
+             * @description 3 to 30 of a-z and 0-9, with single hyphens in between. Capitals become small.
+             * @example minh-anh
+             */
+            handle: string;
+        };
         UpdateUiLocaleRequest: {
             uiLocale: string;
+        };
+        UpdateVisibilityRequest: {
+            visible: boolean;
         };
         UploadResponse: {
             /** Format: date-time */
@@ -2577,7 +2747,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3087,6 +3257,64 @@ export interface operations {
             };
         };
     };
+    clearPublicPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Taken down, also when there was nothing */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown or deleted user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
     grant: {
         parameters: {
             query?: never;
@@ -3449,7 +3677,7 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    read_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -4184,7 +4412,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -5105,6 +5333,55 @@ export interface operations {
             };
         };
     };
+    read_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                handle: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Public page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePublicPageResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePublicPageResponse"];
+                };
+            };
+            /** @description Hidden, locked, deleted or never existed */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePublicPageResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePublicPageResponse"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: {
@@ -5955,7 +6232,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SaveAvatarRequest"];
+                "application/json": components["schemas"]["SavePictureRequest"];
             };
         };
         responses: {
@@ -6086,7 +6363,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseAvatarUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
                 };
             };
             /** @description Invalid session */
@@ -6095,7 +6372,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseAvatarUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
                 };
             };
             /** @description Wrong Origin or CSRF token */
@@ -6104,7 +6381,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseAvatarUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
                 };
             };
             /** @description RATE_LIMITED with details.retryAfterSeconds */
@@ -6113,7 +6390,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseAvatarUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
                 };
             };
             /** @description STORAGE_UNAVAILABLE */
@@ -6122,7 +6399,257 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseAvatarUploadResponse"];
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
+                };
+            };
+        };
+    };
+    saveCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePictureRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Not a JPEG of at most 1 MB */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token, or the upload of someone else */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Nothing was uploaded under this key */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+        };
+    };
+    deleteCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+        };
+    };
+    createCoverUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Signed form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
+                };
+            };
+        };
+    };
+    updatePublicPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePublicPageRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description HANDLE_TAKEN, also for reserved names, or HANDLE_LOCKED with details.changeableAt */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
                 };
             };
         };
@@ -6150,6 +6677,66 @@ export interface operations {
                 };
             };
             /** @description Locale is not vi or en */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+        };
+    };
+    updateVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateVisibilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST, or INVALID_PROFILE with details.field handle when none was picked yet */
             400: {
                 headers: {
                     [name: string]: unknown;

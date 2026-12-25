@@ -1,6 +1,6 @@
 # BAND-92: Kế hoạch
 
-Thiết kế: [spec](../specs/2026-12-25-band-92-public-page-design.md). Mỗi bước là một commit.
+Thiết kế: [spec](../specs/2026-12-25-band-92-public-page-design.md).
 
 - [ ] Backend, trang công khai: V5, `HandlePolicy`, bốn route đọc, lưu, bật tắt, gỡ. Test `PublicPageTest`
 - [ ] Backend, ảnh bìa: dùng chung code với ảnh đại diện. Test `AvatarTest`

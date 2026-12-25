@@ -21,7 +21,7 @@ Người học cho người học khác thấy mình là ai: ảnh, bìa, vài d
 | Q5 | Tiểu sử? | **160 ký tự**, một đoạn chữ thường. Link và HTML hiện ra dạng chữ | Dài hơn, cho link |
 | Q6 | Nội dung xấu? | Người xem bấm **Báo trang này**, mở email gửi BandUp. **Admin gỡ** ngay trên trang đó | Hàng đợi báo cáo trong app |
 
-**Tên cấm:** chứa `bandup`, hoặc có một phần là `admin`, `mod`, `support`, `official`, `quantri` và các từ tương tự. `admin-nam` bị cấm, `badminton` thì không.
+**Tên cấm:** chứa `bandup`, hoặc có một phần là `admin`, `mod`, `support`, `official`, `quantri` và các từ tương tự. `admin-nam` bị cấm, `badminton` thì không. Vài tên như `me`, `settings` chỉ cấm khi đứng một mình.
 
 ## Màn hình
 
@@ -61,7 +61,8 @@ Người học cho người học khác thấy mình là ai: ảnh, bìa, vài d
 
 ## Điều cần biết
 
-- Tên đã có người dùng và tên cấm trả cùng một lỗi. Người dò vẫn biết tên đó không lấy được, nhưng không biết là do tài khoản ẩn hay tên cấm. Có giới hạn 10 lần mỗi phút, 30 lần mỗi ngày.
+- **Dò được tên của tài khoản đang ẩn.** Thử lấy một tên mà bị từ chối, trong khi `/u/{tên}` là 404, thì biết có người đang giữ tên đó. Không biết là ai. Đây là cái giá của việc cho tự chọn đường dẫn (Q1). Mỗi người chỉ thử được 10 lần mỗi phút, 30 lần mỗi ngày.
+- Tài khoản đã xoá vẫn giữ đường dẫn. BAND-79 phải trả lại tên và xoá file ảnh bìa.
 - Link ảnh đã ký vẫn mở được tối đa **5 phút** sau khi tắt. Admin gỡ thì file bị xoá, link hỏng ngay.
 - `id` trong phản hồi là UUID v7, giải ra được thời điểm tạo tài khoản. BAND-94 cần id này để mời.
 - Mã HTTP của trang web `/u/...` là 200 trong mọi trường hợp, chỉ API trả 404. Next gửi khung trang trước khi có dữ liệu.

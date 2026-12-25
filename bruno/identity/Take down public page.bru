@@ -1,0 +1,20 @@
+meta {
+  name: Take down public page
+  type: http
+  seq: 266
+}
+
+delete {
+  url: http://localhost:3000/api/v1/admin/users/{{userId}}/public-page
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs user:manage. Hides the page, deletes its pictures, introduction and handle, and resets the name.
+}

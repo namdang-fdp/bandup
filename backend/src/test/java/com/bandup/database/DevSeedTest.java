@@ -72,7 +72,7 @@ class DevSeedTest {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM identity.flyway_schema_history WHERE version IS NOT NULL",
                                 Integer.class))
-                .isEqualTo(4);
+                .isEqualTo(5);
     }
 
     // ---- through the real application: the profile is the only switch --------------------------

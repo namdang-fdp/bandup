@@ -1,0 +1,25 @@
+meta {
+  name: Save cover
+  type: http
+  seq: 261
+}
+
+put {
+  url: http://localhost:3000/api/v1/profile/cover
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"uploadKey":"{{coverUploadKey}}"}
+}
+
+docs {
+  Needs a session. Set coverUploadKey to the key of Prepare cover upload, after the file was posted.
+}
