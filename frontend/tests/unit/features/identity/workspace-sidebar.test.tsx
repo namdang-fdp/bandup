@@ -132,9 +132,10 @@ it('keeps the account pages in the menu of the avatar', async () => {
     ]);
 });
 
-it('starts with practising, for everyone', async () => {
+it('starts with the home page, for everyone', async () => {
     await open('/practice/some-test', []);
     expect(links()).toEqual([
+        '/home',
         '/practice',
         '/listening',
         '/attempts',
@@ -166,10 +167,10 @@ it('groups the menu and leaves out groups with nothing in them', async () => {
             list.querySelectorAll('a').length,
         ]);
     await open('/practice', []);
-    expect(groups()).toEqual([['Học tập', 8]]);
+    expect(groups()).toEqual([['Học tập', 9]]);
     await open('/practice', ['content:write', 'content:review', 'user:manage']);
     expect(groups()).toEqual([
-        ['Học tập', 8],
+        ['Học tập', 9],
         ['Soạn đề', 1],
         ['Quản trị', 3],
     ]);

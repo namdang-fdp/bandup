@@ -29,6 +29,7 @@ import { BrainIcon } from '@/components/ui/brain';
 import { ClipboardCheckIcon } from '@/components/ui/clipboard-check';
 import { EarIcon } from '@/components/ui/ear';
 import { HistoryIcon } from '@/components/ui/history';
+import { HomeIcon } from '@/components/ui/home';
 import { LayersIcon } from '@/components/ui/layers';
 import {
     Sidebar,
@@ -62,6 +63,7 @@ const label =
 
 export function WorkspaceSidebar() {
     const t = useTranslations('identity');
+    const home = useTranslations('home');
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
     const { session } = useAccount();
@@ -72,6 +74,7 @@ export function WorkspaceSidebar() {
         {
             key: 'learn' as const,
             items: [
+                { href: '/home', text: home('title'), icon: HomeIcon },
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
                 { href: '/listening', text: library('title'), icon: EarIcon },
                 { href: '/attempts', text: t('history'), icon: HistoryIcon },
