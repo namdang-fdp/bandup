@@ -4,6 +4,7 @@ import { EyeOff, Flag } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { BackButton } from '@/components/back-button';
 import { ErrorScreen } from '@/components/error-screen';
 import { FormError } from '@/components/form-error';
 import { LearnerAvatar } from '@/components/learner-avatar';
@@ -54,8 +55,9 @@ export function PublicPage({
                 embedded
             >
                 <Button size="lg" asChild>
-                    <Link href="/">{status('home')}</Link>
+                    <Link href="/home">{status('home')}</Link>
                 </Button>
+                <BackButton home="/home" />
             </StatusScreen>
         );
     if (error && !page) return <ErrorScreen text={message(error)} embedded />;

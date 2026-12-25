@@ -240,6 +240,7 @@
         "errorText": "Bu couldn’t open this page. Please try again.",
         "retry": "Try again",
         "home": "Go home",
+        "back": "Back to previous page",
         "loading": "Loading…"
     },
     "identity": {

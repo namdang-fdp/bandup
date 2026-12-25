@@ -112,3 +112,17 @@ it('drops what the crashed page had loaded before trying again', async () => {
     await act(async () => container.querySelector('button')!.click());
     expect(retry).toHaveReturnedWith(undefined);
 });
+
+it('leads back to the page before, and home to the workspace', async () => {
+    const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+    history.pushState(null, '', '/review/en-vi');
+    await render(<ErrorScreen />);
+    const [home] = container.querySelectorAll('a[href="/home"]');
+    expect(home.textContent).toBe(messages.status.home);
+    const button = [...container.querySelectorAll('button')].find(
+        ({ textContent }) => textContent === messages.status.back,
+    );
+    await act(async () => button!.click());
+    expect(back).toHaveBeenCalledOnce();
+    back.mockRestore();
+});
