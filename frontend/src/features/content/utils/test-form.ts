@@ -339,7 +339,7 @@ function mapMedia(
 }
 
 /** The part of a signed URL that names the file. The rest changes with every answer. */
-const file = (url: string) => url.split('?')[0];
+export const file = (url: string) => url.split('?')[0];
 
 /**
  * A save gives every file a new id, and the old ones stop working. `saved` is the form that was

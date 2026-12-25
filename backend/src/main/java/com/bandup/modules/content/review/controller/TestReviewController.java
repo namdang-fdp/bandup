@@ -4,6 +4,7 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.review.dto.request.PublishTestRequest;
+import com.bandup.modules.content.review.dto.request.RequestChangesRequest;
 import com.bandup.modules.content.review.dto.request.ReviewNoteRequest;
 import com.bandup.modules.content.review.dto.response.TestReviewResponse;
 import com.bandup.modules.content.review.service.TestReviewService;
@@ -46,14 +47,15 @@ public class TestReviewController {
     @PostMapping("/{testId}/request-changes")
     @Operation(
             summary = "Return a test to its author",
-            description = "The test becomes a draft again. Needs a note, Origin and X-XSRF-TOKEN.")
+            description =
+                    "The test becomes a draft again. Needs a note, the submission you read, Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
                 description = "The recorded step"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "400",
-                description = "Missing or too long note"),
+                description = "Missing submissionId, missing or too long note"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
@@ -65,13 +67,15 @@ public class TestReviewController {
                 description = "Unknown test"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "TEST_NOT_EDITABLE: the test is not in review")
+                description =
+                        "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. SUBMISSION_OUTDATED: a newer submission exists")
     })
     public ApiResponse<TestReviewResponse> requestChanges(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId,
-            @Valid @RequestBody ReviewNoteRequest request) {
-        return ApiResponse.ok(reviews.requestChanges(actor.id(), testId, request.note()));
+            @Valid @RequestBody RequestChangesRequest request) {
+        return ApiResponse.ok(
+                reviews.requestChanges(actor.id(), testId, request.submissionId(), request.note()));
     }
 
     @PostMapping("/{testId}/publish")
@@ -79,7 +83,7 @@ public class TestReviewController {
     @Operation(
             summary = "Publish a test",
             description =
-                    "Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.")
+                    "Learners see it at once. A new version archives the one it replaces. Administrators may publish their own tests. Needs content:publish, Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -99,7 +103,7 @@ public class TestReviewController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
                 description =
-                        "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"),
+                        "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it and are not an administrator. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "422",
                 description = "TEST_INVALID with details.problems")
@@ -108,7 +112,7 @@ public class TestReviewController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId,
             @Valid @RequestBody PublishTestRequest request) {
-        return ApiResponse.ok(reviews.publish(actor.id(), testId, request.submissionId()));
+        return ApiResponse.ok(reviews.publish(actor, testId, request.submissionId()));
     }
 
     @PostMapping("/{testId}/archive")

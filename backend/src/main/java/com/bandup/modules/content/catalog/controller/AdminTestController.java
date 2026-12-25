@@ -6,9 +6,11 @@ import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
+import com.bandup.modules.content.catalog.dto.response.PreviousTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
+import com.bandup.modules.content.catalog.service.TestSnapshotService;
 
 import jakarta.validation.Valid;
 
@@ -47,6 +49,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class AdminTestController {
     TestDraftService drafts;
     TestPublishingService publishing;
+    TestSnapshotService snapshots;
 
     @GetMapping
     @Operation(
@@ -97,6 +100,32 @@ public class AdminTestController {
     })
     public ApiResponse<TestDraftResponse> read(@PathVariable UUID testId) {
         return ApiResponse.ok(drafts.getSubmitted(testId));
+    }
+
+    @GetMapping("/{testId}/previous")
+    @Operation(
+            summary = "Read what a submitted test can be compared with",
+            description =
+                    "The submission before this one, and for a new version the test it replaces. Answers and signed links included.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Earlier versions; both null when there is none"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test, or a draft"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "STORAGE_UNAVAILABLE")
+    })
+    public ApiResponse<PreviousTestResponse> previous(@PathVariable UUID testId) {
+        return ApiResponse.ok(snapshots.previous(testId));
     }
 
     @PostMapping("/{testId}/revisions")

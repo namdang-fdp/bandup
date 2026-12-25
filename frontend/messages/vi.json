@@ -167,10 +167,11 @@
         "NOT_FOUND": "Không tìm thấy nội dung này.",
         "AUTH_UNAVAILABLE": "Chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại sau.",
         "TEST_CHANGED": "Đề vừa được sửa ở một tab khác.",
+        "TEST_WITHDRAWN": "Người đăng vừa rút đề này lại.",
         "TEST_NOT_EDITABLE": "Đề này không còn ở trạng thái cho phép thao tác đó.",
         "TEST_OUTDATED": "Đề gốc đã được thay bằng phiên bản khác hoặc đã bị gỡ.",
         "TOO_MANY_DRAFTS": "Bạn đang có 100 đề nháp hoặc chờ duyệt. Hoàn thành hoặc xoá bớt một đề rồi thử lại.",
-        "SUBMISSION_OUTDATED": "Người đăng vừa gửi bản mới hơn. Hãy đọc lại đề trước khi xuất bản.",
+        "SUBMISSION_OUTDATED": "Người đăng vừa gửi bản mới hơn. Hãy đọc lại đề trước khi quyết định.",
         "OWN_TEST": "Đề của bạn cần người khác duyệt.",
         "DRAFTS_TOO_LARGE": "Các file trong đề nháp và đề chờ duyệt của bạn đã đến 2 GB. Xoá bớt file hoặc đề nháp rồi thử lại.",
         "TEST_TOO_LARGE": "Các file của một đề không được vượt quá 200 MB.",
@@ -821,7 +822,11 @@
             "deleteTitle": "Xoá đề này?",
             "deleteText": "Đề “{title}” và các file trong đề sẽ mất hẳn, không lấy lại được.",
             "emptyTitle": "Soạn đề đầu tiên của bạn",
-            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang."
+            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang.",
+            "withdraw": "Rút lại",
+            "withdrawing": "Đang rút",
+            "withdrawTitle": "Rút đề này khỏi hàng chờ duyệt?",
+            "withdrawText": "Đề “{title}” trở về nháp để bạn sửa. Sửa xong bạn gửi duyệt lại nhé."
         },
         "toast": {
             "pasted": {
@@ -842,7 +847,7 @@
             },
             "submitted": {
                 "title": "Đã gửi duyệt",
-                "text": "Một người khác sẽ đọc đề của bạn."
+                "text": "Đề của bạn đang chờ duyệt."
             },
             "published": {
                 "title": "Đã xuất bản",
@@ -855,6 +860,10 @@
             "archived": {
                 "title": "Đã gỡ đề",
                 "text": "Đề không còn trong danh sách của người học."
+            },
+            "withdrawn": {
+                "title": "Đã rút lại đề",
+                "text": "Đề là bản nháp rồi, bạn sửa được ngay."
             }
         },
         "import": {
@@ -1202,7 +1211,8 @@
             "SUBMIT": "{name} gửi duyệt",
             "REQUEST_CHANGES": "{name} trả về",
             "PUBLISH": "{name} xuất bản",
-            "ARCHIVE": "{name} gỡ đề"
+            "ARCHIVE": "{name} gỡ đề",
+            "WITHDRAW": "{name} rút lại"
         },
         "review": {
             "title": "Duyệt đề",
@@ -1224,7 +1234,10 @@
             "archiveText": "Người học không thấy đề nữa. Người đăng đọc được lý do.",
             "note": "Lý do",
             "noteRequired": "Bạn viết lý do giúp nhé.",
-            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
+            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé.",
+            "withdrawn": "Người đăng vừa rút đề này lại",
+            "withdrawnText": "Họ muốn sửa thêm nên quyết định của bạn chưa được ghi. Khi họ gửi lại, đề sẽ có trong hàng chờ.",
+            "toQueue": "Về hàng chờ duyệt"
         },
         "lessons": {
             "title": "Bài nghe ngắn",
@@ -1327,6 +1340,64 @@
                     "title": "Đã gỡ bài",
                     "text": "Giờ bạn sửa được bài này."
                 }
+            }
+        },
+        "changes": {
+            "views": "Cách xem đề",
+            "tab": "Chỗ đã đổi ({count})",
+            "whole": "Cả đề",
+            "compareWith": "So với",
+            "submission": "Lần gửi trước",
+            "original": "Đề gốc",
+            "since": {
+                "submission": "{count, plural, other {# chỗ}} khác so với lần gửi {date} lúc {time}.",
+                "original": "{count, plural, other {# chỗ}} khác so với đề gốc, xuất bản {date}."
+            },
+            "none": {
+                "submission": "Không có gì thay đổi so với lần gửi {date} lúc {time}.",
+                "original": "Không có gì thay đổi so với đề gốc, xuất bản {date}."
+            },
+            "notKept": "Nội dung lần gửi trước không được lưu lại nên không so được. Bạn đọc cả đề giúp nhé.",
+            "reason": "Lý do trả về lần trước:",
+            "jump": "Đi tới chỗ đã đổi",
+            "open": "Xem trong đề",
+            "openAt": "Xem trong đề: {place}",
+            "movedFrom": "Trước ở: {place}",
+            "kind": {
+                "ADDED": "Thêm",
+                "REMOVED": "Xoá",
+                "CHANGED": "Sửa",
+                "MOVED": "Chuyển chỗ"
+            },
+            "info": "Thông tin đề",
+            "question": "{part}, câu {number}",
+            "range": "{part}, câu {from} đến {to}",
+            "before": "Trước",
+            "after": "Bây giờ",
+            "noFile": "Không có file",
+            "removed": "Đã bỏ:",
+            "added": "Mới:",
+            "scope": {
+                "FULL": "cả đề",
+                "SKILL": "một kỹ năng",
+                "PART": "một phần"
+            },
+            "field": {
+                "title": "Tên",
+                "description": "Mô tả",
+                "minutes": "Thời gian, phút",
+                "exam": "Kỳ thi",
+                "source": "Nguồn",
+                "instructions": "Hướng dẫn",
+                "passage": "Bài đọc",
+                "transcript": "Transcript",
+                "type": "Dạng câu hỏi",
+                "text": "Nội dung",
+                "options": "Lựa chọn",
+                "answers": "Đáp án",
+                "explanationVi": "Lời giải tiếng Việt",
+                "explanationEn": "Lời giải tiếng Anh",
+                "media": "Audio và ảnh"
             }
         }
     },

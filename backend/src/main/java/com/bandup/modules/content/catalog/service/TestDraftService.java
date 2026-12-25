@@ -12,6 +12,7 @@ import com.bandup.modules.content.catalog.enumType.ExamCode;
 
 import org.springframework.data.domain.Page;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -51,6 +52,12 @@ public interface TestDraftService {
      * inside {@link #oneAtATime}.
      */
     void requireRoom(UUID actorId);
+
+    /**
+     * Deletes stored files that no test and no snapshot uses any more. Call it after the change
+     * that dropped them has committed. Never throws: a file left behind only costs space.
+     */
+    void deleteUnused(Collection<String> objectKeys);
 
     TestDraftResponse get(UUID actorId, UUID testId);
 

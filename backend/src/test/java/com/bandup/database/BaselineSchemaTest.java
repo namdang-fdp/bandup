@@ -26,7 +26,7 @@ class BaselineSchemaTest {
                     "billing",
                     10,
                     "content",
-                    17,
+                    19,
                     "practice",
                     12,
                     "vocabulary",
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(85);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(87);
     }
 
     @Test
@@ -108,9 +108,9 @@ class BaselineSchemaTest {
                             switch (module) {
                                 case "identity", "vocabulary" -> List.of("1", "2", "3", "4", "5");
                                 case "practice" -> List.of("1", "2", "3", "4", "5", "6");
+                                // V7 belongs to another task of the epic.
+                                case "content" -> List.of("1", "2", "3", "4", "5", "6", "8");
                                 case "engagement" -> List.of("1", "2", "3", "4");
-                                // Other tasks of the epic hold the numbers between.
-                                case "content" -> List.of("1", "2", "3", "4", "8");
                                 case "analytics" -> List.of("1", "2", "3");
                                 case "billing" -> List.of("1", "2", "3", "4");
                                 case "community" -> List.of("1", "2");

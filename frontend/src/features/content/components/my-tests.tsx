@@ -1,6 +1,6 @@
 'use client';
 
-import { Copy, Ellipsis, Eye, Plus, Trash2 } from 'lucide-react';
+import { Copy, Ellipsis, Eye, Plus, Trash2, Undo2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -34,6 +34,7 @@ import { ImportTestDialog } from './import-test-dialog';
 import { AiImportStatus } from './read-for-me';
 import { isReturned } from './test-labels';
 import { pageSize, TestList } from './test-list';
+import { WithdrawDialog } from './withdraw-dialog';
 
 export function MyTests() {
     const t = useTranslations('content');
@@ -41,6 +42,7 @@ export function MyTests() {
     const toast = useToast();
     const message = useErrorMessage();
     const [doomed, doom] = useState<ManagedTest | null>(null);
+    const [withdrawn, withdraw] = useState<ManagedTest | null>(null);
     const revise = useTestAction((id: string) => reviseTest('my', id));
     const remove = useTestAction(deleteTest);
     // Shares its request with the list while no filter is set.
@@ -110,6 +112,14 @@ export function MyTests() {
                                         </Link>
                                     </DropdownMenuItem>
                                 )}
+                                {test.status === 'IN_REVIEW' && (
+                                    <DropdownMenuItem
+                                        onSelect={() => withdraw(test)}
+                                    >
+                                        <Undo2 />
+                                        {t('mine.withdraw')}
+                                    </DropdownMenuItem>
+                                )}
                                 {test.status === 'PUBLISHED' && (
                                     <DropdownMenuItem
                                         disabled={revise.isPending}
@@ -149,6 +159,7 @@ export function MyTests() {
                     </Card>
                 }
             />
+            <WithdrawDialog test={withdrawn} onClose={() => withdraw(null)} />
             <AlertDialog
                 open={!!doomed}
                 onOpenChange={(open) =>

@@ -336,6 +336,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/tests/{testId}/previous": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read what a submitted test can be compared with
+         * @description The submission before this one, and for a new version the test it replaces. Answers and signed links included.
+         */
+        get: operations["previous"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/tests/{testId}/publish": {
         parameters: {
             query?: never;
@@ -347,7 +367,7 @@ export interface paths {
         put?: never;
         /**
          * Publish a test
-         * @description Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.
+         * @description Learners see it at once. A new version archives the one it replaces. Administrators may publish their own tests. Needs content:publish, Origin and X-XSRF-TOKEN.
          */
         post: operations["publish"];
         delete?: never;
@@ -367,7 +387,7 @@ export interface paths {
         put?: never;
         /**
          * Return a test to its author
-         * @description The test becomes a draft again. Needs a note, Origin and X-XSRF-TOKEN.
+         * @description The test becomes a draft again. Needs a note, the submission you read, Origin and X-XSRF-TOKEN.
          */
         post: operations["requestChanges"];
         delete?: never;
@@ -1760,6 +1780,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my/tests/{testId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take a test back from review
+         * @description It becomes a draft you can change and submit again. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/placement": {
         parameters: {
             query?: never;
@@ -2483,6 +2523,12 @@ export interface components {
         };
         ApiResponsePlacementResponse: {
             data?: components["schemas"]["PlacementResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponsePreviousTestResponse: {
+            data?: components["schemas"]["PreviousTestResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3239,7 +3285,7 @@ export interface components {
         };
         LastReviewResponse: {
             /** @enum {string} */
-            action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
+            action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE" | "WITHDRAW";
             /** Format: date-time */
             createdAt: string;
             note: string | null;
@@ -3560,6 +3606,31 @@ export interface components {
              */
             priceVnd: number;
         };
+        PreviousTestResponse: {
+            /** @description The published test this one is a new version of */
+            original: components["schemas"]["PreviousTestVersion"] | null;
+            /** @description The submission before this one, only while the test is in review. Null when it was submitted before BandUp kept them */
+            submission: components["schemas"]["PreviousTestVersion"] | null;
+        };
+        PreviousTestVersion: {
+            /**
+             * Format: date-time
+             * @description When it was submitted, or published for the original
+             */
+            at: string;
+            description: string | null;
+            /** Format: int32 */
+            durationSeconds: number | null;
+            /** @enum {string} */
+            examCode: "IELTS" | "VSTEP";
+            /** @enum {string} */
+            kind: "FULL" | "SKILL" | "PART";
+            sections: components["schemas"]["TestDraftSection"][];
+            sourceRef: string | null;
+            /** @enum {string} */
+            sourceType: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            title: string;
+        };
         Principal: {
             /** @enum {string} */
             adminAccess: "NONE" | "MFA_REQUIRED" | "REAUTH_REQUIRED" | "GRANTED";
@@ -3712,6 +3783,15 @@ export interface components {
             score: number;
             /** @enum {string} */
             skill: "LISTENING" | "READING" | "WRITING" | "SPEAKING";
+        };
+        RequestChangesRequest: {
+            /** @description Tells the author why */
+            note: string;
+            /**
+             * Format: uuid
+             * @description Id of the SUBMIT step you read, as when publishing
+             */
+            submissionId: string;
         };
         ReviewItemsRequest: {
             reviews: components["schemas"]["ReviewRequest"][];
@@ -4271,7 +4351,7 @@ export interface components {
         };
         TestReviewResponse: {
             /** @enum {string} */
-            action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE";
+            action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE" | "WITHDRAW";
             /** Format: uuid */
             actorId: string;
             /** @description Only in the history reviewers read */
@@ -5808,6 +5888,73 @@ export interface operations {
             };
         };
     };
+    previous: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Earlier versions; both null when there is none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description Unknown test, or a draft */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePreviousTestResponse"];
+                };
+            };
+        };
+    };
     publish: {
         parameters: {
             query?: never;
@@ -5868,7 +6015,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived */
+            /** @description TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it and are not an administrator. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5908,7 +6055,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReviewNoteRequest"];
+                "application/json": components["schemas"]["RequestChangesRequest"];
             };
         };
         responses: {
@@ -5921,7 +6068,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description Missing or too long note */
+            /** @description Missing submissionId, missing or too long note */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -5957,7 +6104,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
                 };
             };
-            /** @description TEST_NOT_EDITABLE: the test is not in review */
+            /** @description TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. SUBMISSION_OUTDATED: a newer submission exists */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11083,6 +11230,73 @@ export interface operations {
             };
             /** @description TEST_INVALID with details.problems */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+        };
+    };
+    withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded step */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseTestReviewResponse"];
+                };
+            };
+            /** @description TEST_NOT_EDITABLE: the test is not in review */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

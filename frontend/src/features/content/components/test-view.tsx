@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MediaPlayer } from '@/components/exam/media-player';
 import { Markdown } from '@/components/markdown';
 import { Card } from '@/components/ui/card';
@@ -15,9 +15,19 @@ type Section = TestDraft['sections'][number];
 type Group = Section['groups'][number];
 type Question = Group['questions'][number];
 type Renew = { renew: () => void };
+/** A part of the test, and the id of a group or question in it. */
+export type Spot = { section: number; id: string };
 
 /** The whole test to read, with its answers. For the author and for reviewers. */
-export function TestView({ test, renew }: { test: TestDraft } & Renew) {
+export function TestView({
+    test,
+    renew,
+    start,
+}: {
+    test: TestDraft;
+    /** Where to begin reading. */
+    start?: Spot;
+} & Renew) {
     return (
         <div className="grid min-w-0 gap-4">
             {test.description?.trim() && (
@@ -25,24 +35,37 @@ export function TestView({ test, renew }: { test: TestDraft } & Renew) {
                     <Markdown>{test.description}</Markdown>
                 </Card>
             )}
-            <Sections test={test} renew={renew} />
+            <Sections test={test} renew={renew} start={start} />
         </div>
     );
 }
 
-function Sections({ test, renew }: { test: TestDraft } & Renew) {
+function Sections({
+    test,
+    renew,
+    start,
+}: { test: TestDraft; start?: Spot } & Renew) {
     const t = useTranslations('content');
     const text = useTestText();
-    const [chosen, choose] = useState('0');
+    const [chosen, choose] = useState(String(start?.section ?? 0));
+    const parts = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!start) return;
+        const spot = document.getElementById(start.id) ?? parts.current;
+        spot?.focus({ preventScroll: true });
+        spot?.scrollIntoView();
+    }, [start]);
     const several = new Set(test.sections.map((s) => s.skill)).size > 1;
     if (!test.sections.length)
         return <Card className="px-6">{t('view.empty')}</Card>;
     return (
         <Tabs
+            ref={parts}
+            tabIndex={-1}
             // A newer version may have fewer parts.
             value={test.sections[Number(chosen)] ? chosen : '0'}
             onValueChange={choose}
-            className="min-w-0 gap-4"
+            className="min-w-0 gap-4 outline-none"
         >
             {test.sections.length > 1 && (
                 <TabsList aria-label={t('editor.parts')}>
@@ -102,7 +125,11 @@ function GroupView({ group, renew }: { group: Group } & Renew) {
     const t = useTranslations('content.view');
     const { instructions, content, media, questions } = group;
     return (
-        <Card className="gap-5 px-5 py-6 md:px-7">
+        <Card
+            id={group.id}
+            tabIndex={-1}
+            className="scroll-mt-6 gap-5 px-5 py-6 focus-visible:outline-2 md:px-7"
+        >
             {(instructions ||
                 content.text ||
                 content.transcript ||
@@ -168,7 +195,11 @@ function QuestionView({
         return text ? `${answer}. ${text}` : answer;
     };
     return (
-        <div className="grid min-w-0 gap-3 not-first:border-t not-first:pt-5">
+        <div
+            id={question.id}
+            tabIndex={-1}
+            className="grid min-w-0 scroll-mt-6 gap-3 rounded-lg outline-offset-4 not-first:border-t not-first:pt-5 focus-visible:outline-2"
+        >
             <h3 className="sr-only">{t('editor.question', { number })}</h3>
             <div className="flex min-w-0 gap-2 text-[1.0625rem] font-bold">
                 <span aria-hidden className="shrink-0 font-extrabold">

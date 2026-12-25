@@ -47,6 +47,9 @@
     "description" : "Write down or repeat a clip sentence by sentence. Never part of an exam score.",
     "name" : "Listening practice"
   }, {
+    "description" : "Hand in your own tests, take them back and read what reviewers said. Needs content:write.",
+    "name" : "Test submission"
+  }, {
     "description" : "What learners chose to show each other",
     "name" : "Learners"
   }, {
@@ -73,9 +76,6 @@
   }, {
     "description" : "What AI read a test from, to check the copy against.",
     "name" : "Test source"
-  }, {
-    "description" : "Hand in your own tests and read what reviewers said. Needs content:write.",
-    "name" : "Test submission"
   }, {
     "description" : "Create a draft from a JSON file. Needs content:write.",
     "name" : "Test import"
@@ -1659,9 +1659,88 @@
         "tags" : [ "Test review" ]
       }
     },
+    "/api/v1/admin/tests/{testId}/previous" : {
+      "get" : {
+        "description" : "The submission before this one, and for a new version the test it replaces. Answers and signed links included.",
+        "operationId" : "previous",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePreviousTestResponse"
+                }
+              }
+            },
+            "description" : "Earlier versions; both null when there is none"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePreviousTestResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePreviousTestResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePreviousTestResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or a draft"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePreviousTestResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePreviousTestResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Read what a submitted test can be compared with",
+        "tags" : [ "Admin tests" ]
+      }
+    },
     "/api/v1/admin/tests/{testId}/publish" : {
       "post" : {
-        "description" : "Learners see it at once. A new version archives the one it replaces. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "description" : "Learners see it at once. A new version archives the one it replaces. Administrators may publish their own tests. Needs content:publish, Origin and X-XSRF-TOKEN.",
         "operationId" : "publish",
         "parameters" : [ {
           "in" : "path",
@@ -1741,7 +1820,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"
+            "description" : "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it and are not an administrator. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"
           },
           "422" : {
             "content" : {
@@ -1770,7 +1849,7 @@
     },
     "/api/v1/admin/tests/{testId}/request-changes" : {
       "post" : {
-        "description" : "The test becomes a draft again. Needs a note, Origin and X-XSRF-TOKEN.",
+        "description" : "The test becomes a draft again. Needs a note, the submission you read, Origin and X-XSRF-TOKEN.",
         "operationId" : "requestChanges",
         "parameters" : [ {
           "in" : "path",
@@ -1785,7 +1864,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ReviewNoteRequest"
+                "$ref" : "#/components/schemas/RequestChangesRequest"
               }
             }
           },
@@ -1810,7 +1889,7 @@
                 }
               }
             },
-            "description" : "Missing or too long note"
+            "description" : "Missing submissionId, missing or too long note"
           },
           "401" : {
             "content" : {
@@ -1850,7 +1929,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: the test is not in review"
+            "description" : "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. SUBMISSION_OUTDATED: a newer submission exists"
           },
           "429" : {
             "content" : {
@@ -8080,6 +8159,85 @@
         "tags" : [ "Test submission" ]
       }
     },
+    "/api/v1/my/tests/{testId}/withdraw" : {
+      "post" : {
+        "description" : "It becomes a draft you can change and submit again. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "withdraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "The recorded step"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: the test is not in review"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take a test back from review",
+        "tags" : [ "Test submission" ]
+      }
+    },
     "/api/v1/placement" : {
       "get" : {
         "description" : "One for each skill that has one now. Empty until a reviewer chose any.",
@@ -10370,6 +10528,21 @@
           }
         }
       },
+      "ApiResponsePreviousTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PreviousTestResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponsePrincipal" : {
         "type" : "object",
         "properties" : {
@@ -12051,7 +12224,7 @@
         "properties" : {
           "action" : {
             "type" : "string",
-            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE" ]
+            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE", "WITHDRAW" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -12681,6 +12854,70 @@
         },
         "required" : [ "code", "features", "name", "priceVnd" ]
       },
+      "PreviousTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "original" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PreviousTestVersion"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The published test this one is a new version of"
+          },
+          "submission" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PreviousTestVersion"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The submission before this one, only while the test is in review. Null when it was submitted before BandUp kept them"
+          }
+        },
+        "required" : [ "original", "submission" ]
+      },
+      "PreviousTestVersion" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it was submitted, or published for the original"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "durationSeconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "FULL", "SKILL", "PART" ]
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestDraftSection"
+            }
+          },
+          "sourceRef" : {
+            "type" : [ "string", "null" ]
+          },
+          "sourceType" : {
+            "type" : "string",
+            "enum" : [ "OFFICIAL_SAMPLE", "BOOK", "COMMUNITY", "AI_GENERATED", "CRAWLED" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "description", "durationSeconds", "examCode", "kind", "sections", "sourceRef", "sourceType", "title" ]
+      },
       "Principal" : {
         "type" : "object",
         "properties" : {
@@ -13010,6 +13247,24 @@
           }
         },
         "required" : [ "score", "skill" ]
+      },
+      "RequestChangesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "description" : "Tells the author why",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "submissionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Id of the SUBMIT step you read, as when publishing"
+          }
+        },
+        "required" : [ "note", "submissionId" ]
       },
       "ReviewItemsRequest" : {
         "type" : "object",
@@ -14386,7 +14641,7 @@
         "properties" : {
           "action" : {
             "type" : "string",
-            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE" ]
+            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE", "WITHDRAW" ]
           },
           "actorId" : {
             "type" : "string",
