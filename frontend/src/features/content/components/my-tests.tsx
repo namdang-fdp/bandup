@@ -31,6 +31,7 @@ import { deleteTest, reviseTest, type ManagedTest } from '../api/tests';
 import { useTestAction, useTests } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
 import { ImportTestDialog } from './import-test-dialog';
+import { AiImportStatus } from './read-for-me';
 import { isReturned } from './test-labels';
 import { pageSize, TestList } from './test-list';
 
@@ -60,6 +61,7 @@ export function MyTests() {
             title={t('mine.title')}
             actions={all.data?.meta.total !== 0 && start}
         >
+            <AiImportStatus />
             <TestList
                 scope="my"
                 statuses={['DRAFT', 'IN_REVIEW', 'PUBLISHED', 'ARCHIVED']}

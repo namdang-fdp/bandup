@@ -1,14 +1,11 @@
-import { useMutation } from '@tanstack/react-query';
-import { CircleAlert, Info, LoaderCircle, WifiOff } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ClaimFreeAi } from '@/components/claim-free-ai';
 import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Note } from '@/components/note';
 import { MorphButton } from '@/components/ui/morph-button';
-import { ApiError } from '@/lib/api/errors';
-import { comeBackHere, continueWith, stayHere } from '@/lib/auth/social';
-import { useClaimFreeAi } from '@/lib/billing/use-my-plan';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import {
@@ -188,7 +185,14 @@ export function GradingUses({ result }: { result: AttemptResult }) {
     }, [known]);
     if (!shown) return null;
     if (asking && uses?.status === 'CLAIM_REQUIRED')
-        return <ClaimUses onClaim={() => (claimed.current = true)} />;
+        return (
+            <ClaimFreeAi
+                title={t('claimTitle')}
+                onClaim={() => (claimed.current = true)}
+            >
+                {t('claimText')}
+            </ClaimFreeAi>
+        );
     if (asking && uses && uses.status !== 'AVAILABLE')
         return (
             <Note
@@ -253,101 +257,5 @@ export function GradingNews({ result }: { result: AttemptResult }) {
                 .filter(Boolean)
                 .join(' ')}
         </p>
-    );
-}
-
-const tones = {
-    info: { icon: Info, className: 'bg-info-soft [&>svg]:text-info' },
-    warning: {
-        icon: CircleAlert,
-        className: 'bg-warning-soft [&>svg]:text-warning',
-    },
-    offline: {
-        icon: WifiOff,
-        className: 'bg-warning-soft [&>svg]:text-warning',
-    },
-    quiet: { icon: Info, className: 'bg-muted' },
-};
-
-export function Note({
-    tone = 'info',
-    title,
-    children,
-}: {
-    tone?: keyof typeof tones;
-    title: string;
-    children: ReactNode;
-}) {
-    const { icon: Icon, className } = tones[tone];
-    return (
-        <Alert
-            // GradingNews speaks for it.
-            role="note"
-            className={cn('border-transparent [&>svg]:size-5', className)}
-        >
-            <Icon aria-hidden="true" />
-            <AlertTitle className="line-clamp-none pl-1 font-extrabold tracking-normal">
-                {title}
-            </AlertTitle>
-            <AlertDescription className="text-foreground pl-1">
-                {children}
-            </AlertDescription>
-        </Alert>
-    );
-}
-
-/** The free uses are given once for each Google account, so without one the way there is shown. */
-function ClaimUses({ onClaim }: { onClaim: () => void }) {
-    const t = useTranslations('practice.grading');
-    const message = useErrorMessage();
-    const claim = useClaimFreeAi();
-    const link = useMutation({
-        mutationFn: async () => {
-            comeBackHere();
-            await continueWith('google', true);
-        },
-        onError: stayHere,
-    });
-    const { reset } = link;
-    useEffect(() => {
-        // The back button can bring this page back as it was left: on the way to Google.
-        const restored = (event: PageTransitionEvent) => {
-            if (!event.persisted) return;
-            stayHere();
-            reset();
-        };
-        stayHere();
-        window.addEventListener('pageshow', restored);
-        return () => window.removeEventListener('pageshow', restored);
-    }, [reset]);
-    const error = link.error ?? claim.error;
-    const unlinked =
-        claim.error instanceof ApiError &&
-        claim.error.code === 'GOOGLE_REQUIRED';
-    return (
-        <div className="grid justify-items-start gap-3">
-            <Note title={t('claimTitle')}>{t('claimText')}</Note>
-            {!!error && <FormError>{message(error)}</FormError>}
-            {unlinked ? (
-                <MorphButton
-                    phase={link.isIdle || link.isError ? 'idle' : 'busy'}
-                    busyLabel={t('linkGoogle')}
-                    onClick={() => link.mutate()}
-                >
-                    {t('linkGoogle')}
-                </MorphButton>
-            ) : (
-                <MorphButton
-                    phase={claim.isPending ? 'busy' : 'idle'}
-                    busyLabel={t('claiming')}
-                    onClick={() => {
-                        onClaim();
-                        claim.mutate();
-                    }}
-                >
-                    {t('claim')}
-                </MorphButton>
-            )}
-        </div>
     );
 }

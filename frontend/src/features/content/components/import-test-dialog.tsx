@@ -4,7 +4,7 @@ import { FileJson, FileUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
-import { chip, useExamText } from '@/components/exam/exam-labels';
+import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +25,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { partsOf, skeleton } from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
@@ -36,7 +35,9 @@ import type { ImportIssue } from '../schemas/test';
 import { aiPrompt, type PromptChoice } from '../utils/ai-prompt';
 import { toTest } from '../utils/read-answer';
 import { withBlankParts } from '../utils/test-form';
+import { Choices } from './choices';
 import { Issues, maxSize, PasteAnswer } from './paste-answer';
+import { ReadForMe } from './read-for-me';
 
 export function ImportTestDialog() {
     const t = useTranslations('content');
@@ -78,12 +79,18 @@ export function ImportTestDialog() {
                 >
                     <TabsList aria-label={t('import.ways')}>
                         <TabsTrigger value="ai">{t('import.ai')}</TabsTrigger>
+                        <TabsTrigger value="read">
+                            {t('import.read')}
+                        </TabsTrigger>
                         <TabsTrigger value="file">
                             {t('import.file')}
                         </TabsTrigger>
                     </TabsList>
                     <TabsContent value="ai" className="min-w-0">
                         <FromAi {...importing} />
+                    </TabsContent>
+                    <TabsContent value="read" className="min-w-0">
+                        <ReadForMe />
                     </TabsContent>
                     <TabsContent value="file" className="grid min-w-0 gap-4">
                         <FromFile {...importing} />
@@ -173,38 +180,6 @@ function FromAi({ busy, error, reset, create }: Importing) {
                 onChange={reset}
                 onAnswer={(test) => create(withBlankParts(test))}
             />
-        </div>
-    );
-}
-
-function Choices<Code extends string>({
-    label,
-    value,
-    options,
-    onChange,
-}: {
-    label: string;
-    value: Code;
-    options: Record<Code, string>;
-    onChange: (code: Code) => void;
-}) {
-    const id = useId();
-    return (
-        <div className="grid gap-2">
-            <Label id={id}>{label}</Label>
-            <ToggleGroup
-                type="single"
-                aria-labelledby={id}
-                value={value}
-                onValueChange={(next) => next && onChange(next as Code)}
-                className="flex-wrap gap-2"
-            >
-                {(Object.keys(options) as Code[]).map((code) => (
-                    <ToggleGroupItem key={code} value={code} className={chip}>
-                        {options[code]}
-                    </ToggleGroupItem>
-                ))}
-            </ToggleGroup>
         </div>
     );
 }

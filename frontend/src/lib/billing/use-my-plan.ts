@@ -17,6 +17,21 @@ export const useMyPlan = (enabled = true) =>
         enabled,
     });
 
+/** What is left of one feature. `uses` is undefined until that is known. */
+export function useFeatureUses(feature: string, enabled = true) {
+    const { data, isPending } = useMyPlan(enabled);
+    const access = data?.features.find((one) => one.feature === feature);
+    return {
+        loading: enabled && isPending,
+        uses: data && {
+            status: access?.status ?? 'LOCKED',
+            quota: access?.quota ?? 0,
+            left: access ? Math.max(0, access.quota - access.used) : 0,
+            resetsAt: access?.resetsAt ?? null,
+        },
+    };
+}
+
 /** Claims the free AI uses. Asking twice is safe: Spring answers with the plan as it is. */
 export function useClaimFreeAi() {
     const queries = useQueryClient();
