@@ -188,7 +188,7 @@ Thời gian chờ. SDK của Azure gửi audio chậm: 60 giây audio mất kho�
 **Điều việc 1 đã thấy với Azure thật**
 - Nói nhầm hẳn sang từ khác có thể về thành một từ `OMITTED` cộng một từ `INSERTED` (`index` trống), không có âm sai nào. Đừng hiện như hai lỗi rời rạc.
 - Ký hiệu của Azure khác phiên âm trong từ điển: `ɹ` và `r`, `ɛ` và `e`, `i` và `iː`. Đổi về một kiểu trước khi hiện cạnh nhau.
-- Chấm mất 0,4 tới 4,3 giây. Câu gần 20 giây có thể quá giờ.
+- Chấm mất 0,4 tới 4,3 giây. Câu gần 20 giây có thể quá giờ, khi đó backend trả `SPEECH_BUSY`.
 
 **Nghiệm thu**
 - `bun run lint`, `check-types`, `test`, `build`, `test:smoke`.
@@ -214,6 +214,7 @@ Thời gian chờ. SDK của Azure gửi audio chậm: 60 giây audio mất kho�
 - **Màn quản lý ở `/admin/lessons`** cho người có quyền duyệt đề:
   - Danh sách theo trạng thái. Thêm bài: tải video hoặc MP3, ảnh, điền thông tin. Tiến độ tải lên nhìn thấy được.
   - Bấm viết nháp lời, đợi trong lúc `DRAFTING`, sửa lời bên cạnh trình phát, lưu, đăng, gỡ. Mỗi mã lỗi có câu báo riêng.
+  - Câu dài quá 300 từ (thường do lời thiếu dấu chấm) thì báo trước khi đăng, vì người học không lưu được câu đó.
   - Nói rõ trước khi đăng: sửa lời làm đổi câu thì kết quả luyện của mọi người ở bài đó bị xoá.
 - **Script `tools/voa-lessons/`**: danh sách bài trong repo (tên, chủ đề, bậc, link gốc, link file), và một script tải file, đăng nhập bằng tài khoản truyền qua biến môi trường, tạo bài rồi xin nháp lời. Chạy lại không tạo trùng. Không tự đăng: owner bấm đăng.
   - Danh sách đủ **40 bài**, chủ yếu "English in a Minute". Mỗi bài phải mở trang gốc để kiểm: của VOA, không có hình hay tiếng của AP, Reuters, AFP. Ghi link trang điều khoản của VOA.
@@ -249,5 +250,5 @@ Bỏ `/dictations` dời sang việc 6, vì trang danh sách cũ còn đọc nó
 **Trước khi deploy**
 - [ ] `practice.dictation_sentence` trên VPS còn trống.
 - [ ] ADR-008 đã có trên `main` (đang ở lane BAND-78), vì code và tài liệu bảng nhắc tới nó.
-- [ ] `/privacy` nói rõ hai việc: giữ mọi lần thử nghe chép kèm chữ đã gõ (ADR-008), và gửi giọng nói tới Azure (BAND-84).
+- `/privacy` **không sửa trong epic này**. Owner quyết ngày 25/12/2026: phát hành trước, rồi sửa trang một lần cho mọi thay đổi. Lần sửa đó phải có việc giữ mọi lần thử nghe chép kèm chữ đã gõ. Việc gửi giọng nói tới Azure vẫn chờ BAND-84 bật AI.
 - [ ] Cộng thời lượng các đề nghe đã đăng, so với 5 giờ miễn phí mỗi tháng, trước khi cho backend gọi ai-service. Xem [deploy/README.md](../../../deploy/README.md#ai-service).

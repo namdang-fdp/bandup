@@ -135,7 +135,7 @@ Báo khi Azure ghi lỗi từ, hoặc khi âm cần đọc được dưới 20 �
 
 ## Riêng tư, chi phí, giới hạn
 
-- **Bản ghi không được lưu** ở backend, ai-service hay log. Backend lưu điểm, âm sai và chữ đã gõ của **mọi** lần thử. `/privacy` phải ghi việc này ở đúng bản phát hành đầu tiên có màn nghe chép mới. ai-service giữ kết quả chấm 7 ngày như mọi lời gọi khác, trong đó không có âm thanh. `/privacy` phải ghi việc gửi giọng nói tới Azure trước khi bật, làm chung với BAND-84.
+- **Bản ghi không được lưu** ở backend, ai-service hay log. Backend lưu điểm, âm sai và chữ đã gõ của **mọi** lần thử. Owner quyết ngày 25/12/2026: phát hành trước, sửa `/privacy` một lần sau đó. ai-service giữ kết quả chấm 7 ngày như mọi lời gọi khác, trong đó không có âm thanh. `/privacy` phải ghi việc gửi giọng nói tới Azure trước khi bật, làm chung với BAND-84.
 - **Gói miễn phí của Azure:** 5 giờ mỗi tháng và **chỉ một lượt cùng lúc**. Chưa rõ chấm phát âm có được tính trong 5 giờ đó không. Lúc máy đang chuẩn bị một bài mới (khoảng nửa thời lượng bài) thì chấm nói báo bận. Đợt 40 bài tốn khoảng 1,5 giờ.
 - **Mở cho nhiều người thì nên lên gói trả tiền:** 1,3 USD mỗi giờ audio kể cả ngữ điệu, khoảng 1,8 USD cho 1.000 câu dài 5 giây.
 - Chưa bật AI trên production thì đề và bài mới chưa có mốc câu.
