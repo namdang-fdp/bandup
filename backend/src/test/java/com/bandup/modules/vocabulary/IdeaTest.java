@@ -239,9 +239,13 @@ class IdeaTest extends DeckApiTestBase {
                             userId(learner));
                     return AiServer.error(503, "AI_UNAVAILABLE");
                 };
-        ended(QUESTION, ANSWER, "FEEDBACK_READY");
+        var idea = ended(QUESTION, ANSWER, "FEEDBACK_READY");
         assertThat(tries).hasSize(2);
         assertThat(tries.get(1)).isEqualTo(tries.get(0));
+        // The deck is named in the language that the learner has now.
+        save(learner, idea, 0);
+        assertThat(opened(learner, deckOf(idea, 0)).path("title").asString())
+                .isEqualTo("Missing words");
     }
 
     @Test
