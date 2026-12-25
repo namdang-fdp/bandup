@@ -173,7 +173,7 @@ Thời gian chờ. SDK của Azure gửi audio chậm: 60 giây audio mất kho�
 
 **BAND-90 · frontend: màn nói theo.** Hình mẫu và hành vi ở mục "Màn hình" của [spec](../specs/2026-12-25-band-85-dictation-shadowing-design.md). API chấm câu đã chạy được với provider giả.
 
-**Được sửa:** `components/exam/`, `features/practice/components/dictation.tsx`, trang `listening/[clipId]`, `hooks/use-listening.ts`, `api/listening.ts`, file mới của màn này, test của chúng. Chữ mới trong `messages/*.json` nằm ở nhóm riêng `practice.shadowing`. **Không đụng** backend, ai-service, trang danh sách, thanh bên: việc 6 đang sửa.
+**Được sửa:** `components/exam/`, `features/practice/components/dictation.tsx`, trang `listening/[clipId]`, `hooks/use-listening.ts`, `api/listening.ts`, file mới của màn này, test của chúng. Dữ liệu mẫu cho test đặt ở file mới, vì `tests/unit/features/practice/fixtures.ts` thuộc việc 6. Chữ mới trong `messages/*.json` nằm ở nhóm riêng `practice.shadowing`. **Không đụng** backend, ai-service, trang danh sách, thanh bên: việc 6 đang sửa.
 
 **Làm gì**
 - **Đổi giữa Nghe chép và Nói theo** ngay trên đầu trang `/listening/[clipId]`, giữ nguyên câu đang luyện. Chế độ nằm trên URL để tải lại không mất. Chữ đang gõ dở không mất khi đổi qua lại.
@@ -202,7 +202,7 @@ Thời gian chờ. SDK của Azure gửi audio chậm: 60 giây audio mất kho�
 
 **BAND-91 · kho bài, màn quản lý, script tải VOA, và bỏ `/dictations`.** Hình mẫu "Kho bài" ở spec.
 
-**Được sửa:** trang danh sách, `features/content/` cho màn quản lý, `workspace-sidebar.tsx` (chỉ các dòng cần cho hai trang này), `modules/practice/dictation/**`, `bruno/`, migration `V5` của practice, `openapi.json`, `schema.d.ts`, tài liệu bảng, thư mục mới `tools/voa-lessons/`. Chữ mới nằm ở nhóm riêng `practice.library` và `content.lessons`. **Không đụng** `components/exam/`, `dictation.tsx`, trang `listening/[clipId]`: việc 5 đang sửa.
+**Được sửa:** trang danh sách, `features/content/` cho màn quản lý, `workspace-sidebar.tsx` (chỉ các dòng cần cho hai trang này), `modules/practice/dictation/**`, `bruno/`, migration `V5` của practice, `openapi.json`, `schema.d.ts`, tài liệu bảng, thư mục mới `tools/voa-lessons/`. Chữ mới nằm ở nhóm riêng `practice.library` và `content.lessons`. Lời gọi `GET /listening/clips` và hook của nó đặt ở file mới (`api/library.ts`, `hooks/use-library.ts`). **Không đụng** `components/exam/`, `dictation.tsx`, trang `listening/[clipId]`, `api/listening.ts`, `hooks/use-listening.ts`: việc 5 đang sửa.
 
 **Làm gì**
 - **Kho bài ở `/listening`**, thay trang danh sách của BAND-77. `/dictation` chuyển hướng sang đó, giữ cả tham số.
@@ -248,5 +248,6 @@ Bỏ `/dictations` dời sang việc 6, vì trang danh sách cũ còn đọc nó
 
 **Trước khi deploy**
 - [ ] `practice.dictation_sentence` trên VPS còn trống.
+- [ ] ADR-008 đã có trên `main` (đang ở lane BAND-78), vì code và tài liệu bảng nhắc tới nó.
 - [ ] `/privacy` nói rõ hai việc: giữ mọi lần thử nghe chép kèm chữ đã gõ (ADR-008), và gửi giọng nói tới Azure (BAND-84).
 - [ ] Cộng thời lượng các đề nghe đã đăng, so với 5 giờ miễn phí mỗi tháng, trước khi cho backend gọi ai-service. Xem [deploy/README.md](../../../deploy/README.md#ai-service).
