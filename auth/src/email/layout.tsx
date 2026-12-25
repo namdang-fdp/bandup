@@ -21,6 +21,7 @@ export type LayoutProps = {
   /** Label and value pairs, for example when it happened. */
   details: [string, string][];
   note: string;
+  links?: { label: string; url: string }[];
   footer: string;
   mascot?: boolean;
 };
@@ -166,6 +167,14 @@ export function Layout(p: LayoutProps) {
                           }}
                         >
                           {p.note}
+                          {p.links?.map(({ label, url }, i) => (
+                            <span key={url}>
+                              {i ? " · " : <br />}
+                              <a href={url} style={{ color: color.deep }}>
+                                {label}
+                              </a>
+                            </span>
+                          ))}
                         </p>
                       </td>
                     </tr>

@@ -18,7 +18,23 @@ const server = Bun.serve({
     const locale = searchParams.get("lang") === "en" ? "en" : "vi";
     const mail = (event: string) =>
       template(
-        { event, locale, agent, provider: "google", url: origin + "/" },
+        {
+          event,
+          locale,
+          agent,
+          provider: "google",
+          url: origin + "/",
+          values: {
+            name: "Ngân",
+            streak: 7,
+            next: 8,
+            minutes: 12,
+            target: 20,
+            left: 8,
+            time: "20:00",
+          },
+          unsubscribe: "preview",
+        },
         origin,
       );
     if (folder === "mail" && Object.hasOwn(templates, name ?? ""))

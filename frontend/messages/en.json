@@ -1576,5 +1576,66 @@
             "decks": "decks",
             "first": "Create your first deck"
         }
+    },
+    "engagement": {
+        "title": "Study habit",
+        "description": "A little every day beats a lot now and then.",
+        "today": {
+            "title": "Today",
+            "minutes": "{minutes} min",
+            "of": "of {goal} min",
+            "met": "Goal reached",
+            "streak": "{days}-day streak",
+            "longest": "Longest: {days, plural, one {# day} other {# days}}",
+            "none": "Study something today to start a streak.",
+            "keep": "Study today and your streak grows to {days, plural, one {# day} other {# days}}.",
+            "rested": "You have used this week's day off.",
+            "rest": "One day off a week does not break your streak.",
+            "week": "This week",
+            "now": "today",
+            "status": {
+                "LEARNED": "studied",
+                "RESTED": "day off, streak kept",
+                "MISSED": "not studied",
+                "AHEAD": "not studied yet"
+            }
+        },
+        "goal": {
+            "title": "How long can you study each day?",
+            "text": "Pick what feels easy. You can change it any time, starting from today.",
+            "minutes": "{minutes} min",
+            "hint": {
+                "10": "Relaxed",
+                "20": "Steady, a good start",
+                "40": "Full speed before the exam"
+            }
+        },
+        "reminder": {
+            "title": "Email reminders",
+            "text": "At most one a day, and only while your goal is not reached.",
+            "switch": "Turn reminders on",
+            "time": "Remind me at",
+            "zone": "In the time of {zone}.",
+            "changeZone": "Change time zone"
+        },
+        "save": "Save",
+        "saving": "Saving",
+        "toast": {
+            "saved": {
+                "title": "Study habit saved",
+                "text": "Just a little every day!"
+            }
+        },
+        "off": {
+            "title": "Turn reminders off",
+            "busy": "Turning your reminders off…",
+            "done": "Reminders are off",
+            "doneText": "To get them again, turn them on in Study habit.",
+            "broken": "This link is incomplete",
+            "brokenText": "Open the link in the mail again, or sign in and turn reminders off in Study habit.",
+            "failed": "Not turned off yet",
+            "retry": "Try again",
+            "open": "Open Study habit"
+        }
     }
 }

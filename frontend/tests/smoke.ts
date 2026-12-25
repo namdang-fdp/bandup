@@ -111,6 +111,14 @@ const checks: Check[] = [
         contains: ['href="/privacy"'],
     })),
     {
+        path: '/reminders/off',
+        status: 200,
+        contains: [
+            `<title>${vi.engagement.off.title}`,
+            'content="noindex, nofollow"',
+        ],
+    },
+    {
         path: '/alley',
         status: 200,
         contains: [vi.town.title, 'content="noindex, nofollow"'],

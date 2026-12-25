@@ -5,6 +5,7 @@ import { deviceName } from "./device";
 import { Layout } from "./layout";
 import type { Template, Text } from "./template";
 import { confirmEmailChange } from "./templates/confirm-email";
+import { reminders } from "./templates/reminder";
 import { resetPassword } from "./templates/reset-password";
 import { securityNotice } from "./templates/security-notice";
 import { verifyEmail } from "./templates/verify";
@@ -13,6 +14,7 @@ export const templates: Template = {
   ...confirmEmailChange,
   ...resetPassword,
   ...securityNotice,
+  ...reminders,
 };
 const providers: Record<string, string> = {
   google: "Google",
@@ -26,14 +28,23 @@ export async function template(
     locale,
     provider = "",
     agent,
+    values,
+    unsubscribe = "",
   }: Omit<Parameters<Send>[0], "email">,
   origin: string,
 ) {
   const content = templates[event];
   if (!content) throw Error("Unknown email: " + event);
   const en = locale === "en";
-  const say = (text: Text) =>
-    text[en ? 1 : 0].replace("{provider}", providers[provider] ?? provider);
+  const gaps: Record<string, string | number> = {
+    ...values,
+    provider: providers[provider] ?? provider,
+    unsubscribe,
+  };
+  // In one pass, so a name with braces stays a name.
+  const fill = (text: string) =>
+    text.replace(/\{(\w+)\}/g, (_, gap) => String(gaps[gap] ?? ""));
+  const say = (text: Text) => fill(text[en ? 1 : 0]);
   const { action } = content;
   const href = action?.path ? origin + action.path : url;
   const details: [string, string][] = [];
@@ -60,6 +71,10 @@ export async function template(
       action && href ? { label: say(action.label), url: href } : undefined,
     details,
     note: say(content.note),
+    links: content.links?.map(({ label, path }) => ({
+      label: say(label),
+      url: origin + fill(path),
+    })),
     footer: say([
       "BandUp gửi email này tự động, bạn không cần trả lời.",
       "BandUp sent this email automatically. No reply is needed.",

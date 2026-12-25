@@ -1574,5 +1574,66 @@
             "decks": "bộ thẻ",
             "first": "Tạo bộ thẻ đầu tiên"
         }
+    },
+    "engagement": {
+        "title": "Thói quen học",
+        "description": "Mỗi ngày một chút, đều đặn quan trọng hơn học nhiều.",
+        "today": {
+            "title": "Hôm nay",
+            "minutes": "{minutes} phút",
+            "of": "trên {goal} phút",
+            "met": "Đã đạt mục tiêu",
+            "streak": "Chuỗi {days} ngày",
+            "longest": "Dài nhất: {days} ngày",
+            "none": "Học một bài hôm nay để bắt đầu chuỗi ngày.",
+            "keep": "Học hôm nay là chuỗi lên {days} ngày.",
+            "rested": "Bạn đã dùng ngày nghỉ của tuần này.",
+            "rest": "Mỗi tuần nghỉ một ngày vẫn giữ được chuỗi.",
+            "week": "Tuần này",
+            "now": "hôm nay",
+            "status": {
+                "LEARNED": "đã học",
+                "RESTED": "nghỉ, vẫn giữ chuỗi",
+                "MISSED": "không học",
+                "AHEAD": "chưa học"
+            }
+        },
+        "goal": {
+            "title": "Mỗi ngày bạn học được bao lâu?",
+            "text": "Chọn mức vừa sức thôi. Đổi lúc nào cũng được, tính từ hôm nay.",
+            "minutes": "{minutes} phút",
+            "hint": {
+                "10": "Thong thả",
+                "20": "Đều đặn, nên chọn",
+                "40": "Tăng tốc trước kỳ thi"
+            }
+        },
+        "reminder": {
+            "title": "Nhắc học qua email",
+            "text": "Mỗi ngày nhiều nhất một thư, chỉ khi bạn chưa đạt mục tiêu.",
+            "switch": "Bật nhắc học",
+            "time": "Nhắc lúc",
+            "zone": "Theo giờ {zone}.",
+            "changeZone": "Đổi múi giờ"
+        },
+        "save": "Lưu",
+        "saving": "Đang lưu",
+        "toast": {
+            "saved": {
+                "title": "Đã lưu thói quen học",
+                "text": "Mỗi ngày một chút thôi nhé!"
+            }
+        },
+        "off": {
+            "title": "Tắt email nhắc học",
+            "busy": "Đang tắt email nhắc học…",
+            "done": "Đã tắt email nhắc học",
+            "doneText": "Muốn nhận lại, bạn bật trong Thói quen học nhé.",
+            "broken": "Link này bị thiếu",
+            "brokenText": "Hãy mở lại link trong thư, hoặc đăng nhập và tắt trong Thói quen học.",
+            "failed": "Chưa tắt được",
+            "retry": "Thử lại",
+            "open": "Mở Thói quen học"
+        }
     }
 }

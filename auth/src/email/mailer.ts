@@ -1,6 +1,7 @@
 // Mailpit locally, Resend in production.
 import { createTransport } from "nodemailer";
 import type { Send } from "../auth";
+import { unsubscribeHeaders } from "./reminder";
 import { template } from "./render";
 export function mailer(origin: string): Send {
   const local = origin.startsWith("http:");
@@ -15,13 +16,16 @@ export function mailer(origin: string): Send {
         connectionTimeout: 5000,
       })
     : null;
-  return async ({ email, ...content }) => {
+  return async ({ email, key: once, ...content }) => {
     if (content.url && new URL(content.url).origin !== origin)
       throw Error("Invalid email link");
     const message = {
       from,
       to: email,
       ...(await template(content, origin)),
+      ...(content.unsubscribe && {
+        headers: unsubscribeHeaders(origin, content.unsubscribe),
+      }),
     };
     if (smtp) {
       await smtp.sendMail(message);
@@ -32,10 +36,20 @@ export function mailer(origin: string): Send {
       headers: {
         Authorization: "Bearer " + key,
         "Content-Type": "application/json",
+        ...(once && { "Idempotency-Key": once }),
       },
       body: JSON.stringify(message),
       signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) throw Error("Email delivery failed");
+    if (res.ok) return;
+    // This key delivered a mail before; only the words changed since, for example the name.
+    if (
+      once &&
+      res.status === 409 &&
+      ((await res.json().catch(() => null)) as { name?: string } | null)
+        ?.name === "invalid_idempotent_request"
+    )
+      return;
+    throw Error("Email delivery failed");
   };
 }

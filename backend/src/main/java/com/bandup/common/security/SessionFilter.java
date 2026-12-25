@@ -47,7 +47,7 @@ class SessionFilter extends OncePerRequestFilter {
         // is a session. Only looking first would let parallel requests through.
         String address = clientAddress(request);
         if (address != null && refused(response, anonymousLimit, address)) return;
-        if (SecurityConfiguration.PAYMENT_WEBHOOK.matches(request)) {
+        if (SecurityConfiguration.PUBLIC_WRITES.matches(request)) {
             chain.doFilter(request, response);
             return;
         }

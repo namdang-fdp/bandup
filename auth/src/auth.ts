@@ -25,6 +25,12 @@ export type Send = (msg: {
   provider?: string;
   /** User agent of the browser that caused it. */
   agent?: string;
+  /** Fills the {gaps} of the text. */
+  values?: Record<string, string | number>;
+  /** The mail service delivers one mail per key within a day. */
+  key?: string;
+  /** Proof that turns this kind of mail off without signing in. */
+  unsubscribe?: string;
 }) => Promise<void>;
 export function createService(c: Config, pool: Pool, send: Send) {
   const hooks = emailHooks(pool, c, send);

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.database.PostgresTestBase;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.identity.api.dto.MailRecipient;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.repository.AppUserRepository;
@@ -48,5 +49,22 @@ class IdentityApiTest {
         profile.setTimezone("Europe/Paris");
         profiles.save(profile);
         assertThat(identity.timeZone(an.getId())).isEqualTo(ZoneId.of("Europe/Paris"));
+    }
+
+    @Test
+    void knowsWhomToWriteTo() {
+        var an = users.save(new AppUser(UUID.randomUUID().toString(), "An"));
+        assertThat(identity.mailRecipient(an.getId()))
+                .contains(new MailRecipient(an.getAuthUserId(), "An", "vi"));
+        var profile = new LearnerProfile(an.getId());
+        profiles.save(profile);
+        assertThat(identity.mailRecipient(an.getId()).orElseThrow().locale()).isEqualTo("vi");
+        profile.setUiLocale("en");
+        profiles.save(profile);
+        assertThat(identity.mailRecipient(an.getId()).orElseThrow().locale()).isEqualTo("en");
+        an.suspend();
+        users.save(an);
+        assertThat(identity.mailRecipient(an.getId())).isEmpty();
+        assertThat(identity.mailRecipient(UUID.randomUUID())).isEmpty();
     }
 }
