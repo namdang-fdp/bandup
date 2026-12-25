@@ -23,7 +23,9 @@ import {
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/practice/api/attempts');
-vi.mock('@/lib/api/client', () => ({ apiClient: { get: vi.fn() } }));
+vi.mock('@/lib/api/client', () => ({
+    apiClient: { get: vi.fn(), post: vi.fn() },
+}));
 
 const t = messages.practice.grading;
 const screen = setup();
@@ -245,6 +247,51 @@ it.each([
     expect(text().split(title)).toHaveLength(2);
     expect(button('Chấm')).toBeUndefined();
     if ('resetsAt' in access) expect(text()).toContain('24/01/2027');
+});
+
+it('claims the free uses once and can grade right away', async () => {
+    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
+    await open();
+    expect(button(t.ask)).toBeUndefined();
+    let answer!: () => void;
+    vi.mocked(apiClient.post).mockReturnValue(
+        new Promise((done) => {
+            const features = [
+                {
+                    feature: 'AI_WRITING_GRADING',
+                    status: 'AVAILABLE',
+                    quota: 2,
+                    used: 0,
+                    resetsAt: null,
+                },
+            ];
+            answer = () => done({ data: { data: { features } } });
+        }),
+    );
+    await click(t.claim);
+    await click(t.claiming);
+    expect(vi.mocked(apiClient.post).mock.calls).toEqual([
+        ['/billing/free-ai'],
+    ]);
+    await act(async () => answer());
+    await settle();
+    expect(button(t.claim)).toBeUndefined();
+    expect(button(t.ask)).toBeDefined();
+    expect(focused()!.textContent).toContain('Bạn còn 2 trên 2 lượt.');
+});
+
+it.each([
+    ['GOOGLE_REQUIRED', true],
+    ['FREE_AI_TAKEN', false],
+] as const)('says why nothing was claimed: %s', async (code, link) => {
+    plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
+    vi.mocked(apiClient.post).mockRejectedValue(new ApiError(409, code));
+    await open();
+    await click(t.claim);
+    expect(text()).toContain(messages.errors[code]);
+    const way = document.querySelector('a[href="/account/security"]');
+    expect(way?.textContent).toBe(link ? t.linkGoogle : undefined);
+    expect(!!button(t.claim)).toBe(!link);
 });
 
 it('lets Spring decide when the plan cannot be read', async () => {

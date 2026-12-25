@@ -1,10 +1,14 @@
 import { CircleAlert, Info, LoaderCircle, WifiOff } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { MorphButton } from '@/components/ui/morph-button';
+import { ApiError } from '@/lib/api/errors';
+import { useClaimFreeAi } from '@/lib/billing/use-my-plan';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import {
@@ -174,16 +178,24 @@ export function GradingUses({ result }: { result: AttemptResult }) {
     const asking = states.some(askable);
     const shown = asking || states.includes('waiting');
     const { uses } = useGradingUses(shown);
+    // The button goes away once it worked, and the focus must not go with it.
+    const claimed = useRef(false);
+    const known = uses?.status === 'AVAILABLE' || uses?.status === 'EXHAUSTED';
+    const line = useRef<HTMLParagraphElement>(null);
+    useEffect(() => {
+        if (known && claimed.current) line.current?.focus();
+        if (known) claimed.current = false;
+    }, [known]);
     if (!shown) return null;
+    if (asking && uses?.status === 'CLAIM_REQUIRED')
+        return <ClaimUses onClaim={() => (claimed.current = true)} />;
     if (asking && uses && uses.status !== 'AVAILABLE')
         return (
             <Note
                 title={
-                    uses.status === 'CLAIM_REQUIRED'
-                        ? t('claimTitle')
-                        : uses.status === 'EXHAUSTED'
-                          ? t('usedTitle', { quota: uses.quota })
-                          : t('lockedTitle')
+                    uses.status === 'EXHAUSTED'
+                        ? t('usedTitle', { quota: uses.quota })
+                        : t('lockedTitle')
                 }
             >
                 {uses.status === 'EXHAUSTED' && uses.resetsAt
@@ -191,9 +203,12 @@ export function GradingUses({ result }: { result: AttemptResult }) {
                     : t('kept')}
             </Note>
         );
-    const known = uses?.status === 'AVAILABLE' || uses?.status === 'EXHAUSTED';
     return (
-        <p className="text-muted-foreground font-semibold empty:hidden">
+        <p
+            ref={line}
+            tabIndex={-1}
+            className="text-muted-foreground font-semibold outline-none empty:hidden"
+        >
             {[
                 asking && t('cost'),
                 known &&
@@ -278,5 +293,37 @@ export function Note({
                 {children}
             </AlertDescription>
         </Alert>
+    );
+}
+
+/** The free uses are given once for each Google account, so without one the way there is shown. */
+function ClaimUses({ onClaim }: { onClaim: () => void }) {
+    const t = useTranslations('practice.grading');
+    const message = useErrorMessage();
+    const claim = useClaimFreeAi();
+    const { error } = claim;
+    const unlinked =
+        error instanceof ApiError && error.code === 'GOOGLE_REQUIRED';
+    return (
+        <div className="grid justify-items-start gap-3">
+            <Note title={t('claimTitle')}>{t('claimText')}</Note>
+            {!!error && <FormError>{message(error)}</FormError>}
+            {unlinked ? (
+                <Button asChild>
+                    <Link href="/account/security">{t('linkGoogle')}</Link>
+                </Button>
+            ) : (
+                <MorphButton
+                    phase={claim.isPending ? 'busy' : 'idle'}
+                    busyLabel={t('claiming')}
+                    onClick={() => {
+                        onClaim();
+                        claim.mutate();
+                    }}
+                >
+                    {t('claim')}
+                </MorphButton>
+            )}
+        </div>
     );
 }

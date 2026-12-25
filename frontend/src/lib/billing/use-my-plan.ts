@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 
@@ -16,3 +16,16 @@ export const useMyPlan = (enabled = true) =>
                 .then(({ data }) => data.data),
         enabled,
     });
+
+/** Claims the free AI uses. Asking twice is safe: Spring answers with the plan as it is. */
+export function useClaimFreeAi() {
+    const queries = useQueryClient();
+    return useMutation({
+        networkMode: 'always',
+        mutationFn: () =>
+            apiClient
+                .post<{ data: Plan }>('/billing/free-ai')
+                .then(({ data }) => data.data),
+        onSuccess: (plan) => queries.setQueryData(planKey, plan),
+    });
+}
