@@ -8,8 +8,11 @@ import {
     Raycaster,
     Texture,
     Vector3,
+    type BufferGeometry,
 } from 'three';
 import { expect, it, vi } from 'vitest';
+import { buildBody, TOM } from '@/features/town/engine/body';
+import { buildGlass } from '@/features/town/engine/glass';
 import { createPlayer } from '@/features/town/engine/player';
 import { createView } from '@/features/town/engine/view';
 import {
@@ -346,6 +349,15 @@ it('looks out of the window from a seat, with nothing in between', () => {
     expect([...inTheWay]).toEqual([]);
 });
 
-it('stays light enough to draw', () => {
-    expect(trianglesOf(cafeMap)).toBeLessThan(40_000);
+it('stays light enough to draw, with Tom, his glass and yours in it', () => {
+    const size = ({ attributes }: BufferGeometry) =>
+        attributes.position.count / 3;
+    const { torso, head, leg, arm } = buildBody(TOM);
+    const glass = buildGlass({ base: 'coffee', milk: 'lots', ice: true });
+    const guest = [torso, head, leg, leg, arm, arm, glass, glass].reduce(
+        (sum, part) => sum + size(part),
+        0,
+    );
+    expect(guest).toBeLessThan(6_000);
+    expect(trianglesOf(cafeMap) + guest).toBeLessThan(40_000);
 });

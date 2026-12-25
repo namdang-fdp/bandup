@@ -27,6 +27,8 @@ const DOOR = -3.56;
 const COUNTER = room.z0 + 2.05;
 /** The way behind the counter. */
 const PASS = room.z0 + 1.14;
+/** Along the counter: where orders are taken, drinks are made and handed over. */
+const [ORDER, BREW, SERVE] = [-4.2, -7.5, -9.4];
 const byWindow = [-7, room.z1 - 1.5] as const;
 const byWall = [-10.3, room.z1 - 2.3] as const;
 const inCorner = [-13.6, room.z1 - 3.6] as const;
@@ -80,10 +82,10 @@ export const cafeMap: readonly Placed[] = [
     },
     { piece: 'fridge', side: 'back', at: [-2.7, room.z0] },
     { piece: 'counter', at: [-6.9, COUNTER], options: { w: 7.2 } },
-    { piece: 'post', at: [-9.4, PASS], options: { name: 'serve', face: 0 } },
+    { piece: 'post', at: [SERVE, PASS], options: { name: 'serve', face: 0 } },
     {
         piece: 'post',
-        at: [-7.5, PASS],
+        at: [BREW, PASS],
         options: { name: 'brew', face: Math.PI },
     },
     {
@@ -91,7 +93,7 @@ export const cafeMap: readonly Placed[] = [
         at: [-5.4, PASS],
         options: { name: 'sink', face: Math.PI },
     },
-    { piece: 'post', at: [-4.2, PASS], options: { name: 'order', face: 0 } },
+    { piece: 'post', at: [ORDER, PASS], options: { name: 'order', face: 0 } },
 
     // Where it is drunk
     ...[-8.6, -7.6, -6.6].map((at): Placed => ({
@@ -172,4 +174,16 @@ export const cafe: Place = {
         yaw: 0.35,
     }),
     room,
+    bar: {
+        door: [DOOR, room.z1 + 0.35],
+        entry: [DOOR, room.z1 - 0.9],
+        // A little to the side, or your own head would hide them.
+        till: [ORDER + 0.4, COUNTER + 0.75],
+        aisle: [SERVE, COUNTER + 2],
+        pickup: [SERVE - 0.4, COUNTER + 0.75],
+        brew: [BREW, PASS],
+        serve: [SERVE, PASS],
+        menu: [-8.5, room.z0],
+        behind: { x0: -10.5, x1: -3.3, z0: room.z0, z1: COUNTER },
+    },
 };
