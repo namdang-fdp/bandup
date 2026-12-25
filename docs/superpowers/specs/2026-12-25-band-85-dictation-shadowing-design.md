@@ -1,6 +1,6 @@
 # BAND-85 — Nghe chép và nói theo
 
-**Chờ owner duyệt · 25/12/2026** · Kaneo BAND-85 · Nối tiếp BAND-77 · Bật cho người học thật qua BAND-84
+**Đã duyệt · 25/12/2026** · Kaneo BAND-85 · Nối tiếp BAND-77 · Bật cho người học thật qua BAND-84
 
 ## Task này làm gì
 
@@ -24,7 +24,7 @@ Mục tiêu là tốt hơn parroto.app cả tính năng lẫn giao diện. Tôi 
 - Trình duyệt nhận sẵn lời của câu đang luyện. Lúc thi thử thì khoá cả hai chế độ (BAND-53).
 - Nhiều worktree làm song song, gom vào **một PR duy nhất**.
 
-## Cần owner chọn
+## Owner duyệt cả ba đề xuất (25/12/2026)
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
@@ -142,7 +142,7 @@ Báo khi Azure ghi lỗi từ, hoặc khi âm cần đọc được dưới 20 �
 
 ## Chia việc
 
-Tôi viết trước phần hợp đồng: migration, `ContentApi`, kiểu dữ liệu API, model của ai-service, giao diện bộ phát. Các file dùng chung (`openapi.json`, `schema.d.ts`, file ngôn ngữ, thanh bên) chỉ mình tôi sửa. Sau đó 4 worktree con chạy cùng lúc, việc thứ 5 bắt đầu khi có một việc xong, vì máy chỉ có 14 GB RAM.
+Tôi viết trước phần hợp đồng: migration, `ContentApi`, kiểu dữ liệu API, model của ai-service, giao diện bộ phát. Các file dùng chung (`openapi.json`, `schema.d.ts`, file ngôn ngữ, thanh bên) chỉ mình tôi sửa. Sau đó mở worktree hai đợt, mỗi lúc tối đa 4 cái vì máy chỉ có 14 GB RAM: đợt đầu việc 1–4, đợt sau việc 5 và 6.
 
 | Worktree | Việc | Xong khi |
 |---|---|---|
@@ -150,7 +150,8 @@ Tôi viết trước phần hợp đồng: migration, `ContentApi`, kiểu dữ 
 | 2 · content | Bảng `lesson`, API admin, upload video | `mvnw verify`, đủ test quyền |
 | 3 · practice | Bài, câu, tiến độ, hai API luyện, job | `mvnw verify`, chạy lại job không sinh trùng |
 | 4 · nghe chép | Bộ phát từng câu, màn nghe chép | Test, dùng được chỉ với bàn phím, 360 px |
-| 5 · nói theo và kho | Thu âm, chấm, kho bài, màn admin, script VOA | Test, từ chối micro vẫn dùng được |
+| 5 · nói theo | Thu âm, so sóng, điểm và âm cần sửa. Cần bộ phát của việc 4 | Test, từ chối micro vẫn dùng được |
+| 6 · kho bài | Trang kho, màn admin, script tải VOA. Cần API của việc 2 | Test, chạy thử script với 3 bài |
 
 Tôi review từng nhánh rồi gộp vào `feature/band-85-dictation-shadowing`. Sau đó tôi nạp 40 bài trên máy dev, chạy trọn luồng thật qua proxy và mở PR. Test nặng của các worktree xếp hàng chạy lần lượt.
 
