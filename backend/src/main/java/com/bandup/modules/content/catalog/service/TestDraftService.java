@@ -34,6 +34,18 @@ public interface TestDraftService {
 
     TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request);
 
+    /**
+     * Like {@link #create} for a test AI wrote: this is the only way to the source AI_GENERATED,
+     * and no later save takes it away.
+     */
+    TestDraftResponse createGenerated(UUID actorId, boolean limited, SaveTestRequest request);
+
+    /**
+     * What a whole exam would refuse in this one part, as "path CODE". Missing audio is not a
+     * problem yet.
+     */
+    List<String> problems(SaveTestRequest part);
+
     /** Replaces the whole draft, or throws TEST_CHANGED when {@code editVersion} is outdated. */
     TestDraftResponse replace(
             UUID actorId, boolean limited, UUID testId, int editVersion, SaveTestRequest request);

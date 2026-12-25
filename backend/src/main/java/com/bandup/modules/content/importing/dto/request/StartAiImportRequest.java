@@ -56,6 +56,14 @@ public record StartAiImportRequest(
         }
     }
 
+    /** Before anything is paid for: the draft would be refused. */
+    @JsonIgnore
+    @AssertTrue
+    @Schema(hidden = true)
+    public boolean isSourceNotOurs() {
+        return sourceType != SourceType.AI_GENERATED;
+    }
+
     @JsonIgnore
     @AssertTrue
     @Schema(hidden = true)

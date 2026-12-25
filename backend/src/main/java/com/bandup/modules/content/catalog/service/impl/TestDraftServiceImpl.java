@@ -20,6 +20,8 @@ import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.exception.CatalogError;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
@@ -163,6 +165,34 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request) {
+        return create(actorId, limited, request, new ExamTest());
+    }
+
+    @Override
+    public TestDraftResponse createGenerated(
+            UUID actorId, boolean limited, SaveTestRequest request) {
+        var test = new ExamTest();
+        test.setSourceType(SourceType.AI_GENERATED);
+        return create(actorId, limited, request, test);
+    }
+
+    @Override
+    public List<String> problems(SaveTestRequest part) {
+        var test = new ExamTest();
+        mapper.update(test, part);
+        // The rules of part practice are weaker, so take those of a paper without its other parts.
+        test.setKind(TestKind.FULL);
+        test.replaceSections(
+                part.sections().stream().map(s -> section(s, Map.of(), Map.of())).toList());
+        return ExamPolicy.of(policies, part.examCode()).validate(test).stream()
+                .filter(problem -> problem.path().startsWith("sections["))
+                .filter(problem -> !problem.code().equals("AUDIO_MISSING"))
+                .map(problem -> problem.path() + " " + problem.code())
+                .toList();
+    }
+
+    private TestDraftResponse create(
+            UUID actorId, boolean limited, SaveTestRequest request, ExamTest test) {
         return oneAtATime(
                 actorId,
                 () -> {
@@ -172,7 +202,6 @@ public class TestDraftServiceImpl implements TestDraftService {
                             limited,
                             request,
                             () -> {
-                                var test = new ExamTest();
                                 test.setCreatedBy(actorId);
                                 return test;
                             });
@@ -275,7 +304,11 @@ public class TestDraftServiceImpl implements TestDraftService {
         Map<UUID, MediaAsset> current =
                 media(test).collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
         var sections = request.sections().stream().map(s -> section(s, current, stored)).toList();
+        boolean generated = test.isAiGenerated();
+        // Nobody else may say that AI wrote a test, and nobody can hide it.
+        if (!generated && request.sourceType() == SourceType.AI_GENERATED) throw invalid();
         mapper.update(test, request);
+        if (generated) test.setSourceType(SourceType.AI_GENERATED);
         test.replaceSections(List.of());
         tests.saveAndFlush(test);
         test.replaceSections(sections);
