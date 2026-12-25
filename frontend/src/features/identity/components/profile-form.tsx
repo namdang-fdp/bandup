@@ -72,7 +72,10 @@ export function ProfileForm() {
     const { isDirty } = form.formState;
 
     return (
-        <Workspace title={t('settings')}>
+        <Workspace
+            title={t('settings')}
+            back={{ href: '/account', text: t('profile') }}
+        >
             <SettingsTabs />
             <IdentityForm
                 form={form}

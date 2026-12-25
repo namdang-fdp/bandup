@@ -74,7 +74,10 @@ export function Security({ providers }: { providers: string[] }) {
 
     if (!data)
         return (
-            <Workspace title={t('settings')}>
+            <Workspace
+                title={t('settings')}
+                back={{ href: '/account', text: t('profile') }}
+            >
                 <SettingsTabs />
                 {error ? (
                     <FormError>{message(error)}</FormError>
@@ -97,7 +100,10 @@ export function Security({ providers }: { providers: string[] }) {
             b.createdAt.localeCompare(a.createdAt),
     );
     return (
-        <Workspace title={t('settings')}>
+        <Workspace
+            title={t('settings')}
+            back={{ href: '/account', text: t('profile') }}
+        >
             <SettingsTabs />
             <Card className="enter">
                 <CardHeader>

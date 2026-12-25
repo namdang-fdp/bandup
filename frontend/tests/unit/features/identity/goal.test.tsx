@@ -83,3 +83,8 @@ it('counts no days for an exam that is over, and offers a first goal', async () 
     });
     expect(button('Đặt mục tiêu')).toBeDefined();
 });
+
+it('leads from the settings back to the personal page', async () => {
+    await render(<ProfileForm />, { profile: saved });
+    expect(button('Trang cá nhân')!.getAttribute('href')).toBe('/account');
+});
