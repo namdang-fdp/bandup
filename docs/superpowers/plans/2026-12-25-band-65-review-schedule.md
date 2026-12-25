@@ -8,28 +8,28 @@
 
 ## Task 1: Hàm tính lịch
 
-- [ ] `policy/Schedule.java`, `policy/SchedulePolicy.java`: FSRS-6, làm tròn 4 chữ số mỗi bước, không ngẫu nhiên.
-- [ ] `policy/DailyLimitPolicy.java`: ranh giới ngày theo múi giờ, mức 100 và 10.
-- [ ] Test: số đối chiếu từ py-fsrs, giãn ra và gần lại, trắc nghiệm chậm hơn gõ, đồng hồ lùi, 12 giờ, nửa đêm, dồn từ.
+- [x] `policy/Schedule.java`, `policy/SchedulePolicy.java`: FSRS-6, làm tròn 4 chữ số mỗi bước, không ngẫu nhiên.
+- [x] `policy/DailyLimitPolicy.java`: ranh giới ngày theo múi giờ, mức 100 và 10.
+- [x] Test: số đối chiếu từ py-fsrs, giãn ra và gần lại, trắc nghiệm chậm hơn gõ, đồng hồ lùi, 12 giờ, nửa đêm, dồn từ.
 
 ## Task 2: Ghi lịch và tính lại lịch sử
 
-- [ ] `V4__review_schedule.sql`, entity, `ReviewStateRepository`, `ReviewService.rebuild`.
-- [ ] `DeckServiceImpl.review` dùng `SchedulePolicy`, ghi dự đoán vào `review_log`.
-- [ ] Test: log cũ tính lại ra đúng lịch, chạy lại không đổi, gói muộn, câu trùng, hai chiều độc lập.
+- [x] `V4__review_schedule.sql`, entity, `ReviewStateRepository`, `ReviewService.rebuild`.
+- [x] `DeckServiceImpl.review` dùng `SchedulePolicy`, ghi dự đoán vào `review_log`.
+- [x] Test: log cũ tính lại ra đúng lịch, chạy lại không đổi, gói muộn, câu trùng, hai chiều độc lập.
 
 ## Task 3: API đọc
 
-- [ ] `ReviewController`: `/reviews/today`, `/reviews/due`, `/reviews/words`. DTO, OpenAPI, Bruno 240 đến 242.
-- [ ] Test: đếm và giới hạn, thứ tự, lọc và tìm, người khác và ẩn danh.
+- [x] `ReviewController`: `/reviews/today`, `/reviews/due`, `/reviews/words`. DTO, OpenAPI, Bruno 240 đến 242.
+- [x] Test: đếm và giới hạn, thứ tự, lọc và tìm, người khác và ẩn danh.
 
 ## Task 4: Màn hình
 
-- [ ] `utils/text.ts`: gần đúng. `useRound` nhận sẵn danh sách thẻ. `StudyFrame` nhận đường thoát.
-- [ ] `review-page.tsx`, `review-round.tsx`, ba route, nhóm khoá `wordReview` ở vi và en.
-- [ ] Test Vitest, thêm `review` vào `tests/smoke.ts`.
+- [x] `utils/text.ts`: gần đúng. `useRound` nhận sẵn danh sách thẻ. `StudyFrame` nhận đường thoát.
+- [x] `review-page.tsx`, `review-round.tsx`, ba route, nhóm khoá `wordReview` ở vi và en.
+- [x] Test Vitest, thêm `review` vào `tests/smoke.ts`.
 
 ## Task 5: Nghiệm thu
 
-- [ ] `mvnw verify`, `lint`, `check-types`, `test`, `build`, `test:smoke`. Việc nặng chạy qua `flock`.
-- [ ] Trình duyệt thật theo spec. Dọn container và file nháp.
+- [x] `mvnw verify`, `lint`, `check-types`, `test`, `build`, `test:smoke`. Việc nặng chạy qua `flock`.
+- [x] Trình duyệt thật theo spec. Dọn container và file nháp.
