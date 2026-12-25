@@ -183,7 +183,9 @@ function Plans({
                         <li key={plan.code} className="grid">
                             <Card className="content-start gap-4 px-5">
                                 <div>
-                                    <h3 className="text-lg">{plan.name}</h3>
+                                    <h3 className="text-lg font-bold">
+                                        {plan.name}
+                                    </h3>
                                     <p className="font-heading text-3xl font-extrabold">
                                         {t('plans.price', {
                                             price: plan.priceVnd,

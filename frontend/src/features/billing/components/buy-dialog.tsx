@@ -38,6 +38,8 @@ export function BuyDialog({
     const preview = usePreview(plan.code);
     const buy = useBuy();
     const [agreed, setAgreed] = useState(false);
+    // There is no DialogTrigger, so Radix does not know where the focus goes back to.
+    const [opener] = useState(() => document.activeElement as HTMLElement);
     const id = useId();
     const { reset } = buy;
     useEffect(() => {
@@ -55,7 +57,13 @@ export function BuyDialog({
     const error = buy.error ?? preview.error;
     return (
         <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
-            <DialogContent closeLabel={t('close')}>
+            <DialogContent
+                closeLabel={t('close')}
+                onCloseAutoFocus={(event) => {
+                    event.preventDefault();
+                    opener.focus();
+                }}
+            >
                 <DialogHeader>
                     <DialogTitle>
                         {t(

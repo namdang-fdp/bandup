@@ -176,3 +176,14 @@ it('lists orders with their number once there are any', async () => {
     expect(text()).toContain(t.status.REFUNDED);
     expect(text()).toContain('12/3/2027');
 });
+
+it('gives the focus back to the plan when the dialog closes', async () => {
+    await show();
+    const opener = button(t.plans.upgrade)!;
+    opener.focus();
+    await click(opener);
+    await click(t.buy.later);
+
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    expect(document.activeElement).toBe(opener);
+});

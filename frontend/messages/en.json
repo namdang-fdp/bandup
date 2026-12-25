@@ -2532,7 +2532,7 @@
             "AI_SPEAKING_TRIAL": {
                 "name": "4-minute speaking trial",
                 "count": "{count} speaking trial",
-                "claim": "{count} 4-minute speaking part"
+                "claim": "{count} speaking part of 4 minutes"
             }
         },
         "claim": {
