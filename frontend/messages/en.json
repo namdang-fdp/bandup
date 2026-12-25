@@ -193,7 +193,7 @@
         "TEST_TOO_LARGE": "The files of one test cannot exceed 200 MB.",
         "TEST_NOT_OPEN": "This test was withdrawn or replaced. Choose another one.",
         "SPEECH_OFF": "Speech scoring is turned off for now. You can still record and listen back.",
-        "SPEECH_BUSY": "Scoring is busy. Wait a few seconds, then say it again.",
+        "SPEECH_BUSY": "Scoring is busy. Wait a few seconds, then try again.",
         "LESSON_PUBLISHED": "This lesson is published. Take it down before changing it.",
         "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
@@ -1390,7 +1390,7 @@
         },
         "library": {
             "title": "Listening",
-            "text": "Choose a clip and write it down, one sentence at a time.",
+            "text": "Choose a clip, then write it down or repeat it, one sentence at a time.",
             "kind": "Kind of clip",
             "all": "All",
             "topic": {

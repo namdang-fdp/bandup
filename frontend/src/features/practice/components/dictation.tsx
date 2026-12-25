@@ -71,7 +71,7 @@ export function Dictation({ clipId }: { clipId: string }) {
     const params = new URLSearchParams(useSearchParams());
     params.delete('mode');
     const filters = String(params);
-    const list = `/dictation${filters && '?'}${filters}`;
+    const list = `/listening${filters && '?'}${filters}`;
     return (
         <OpenPage bare query={clip} back={{ href: list, text: t('back') }}>
             {(detail) => (

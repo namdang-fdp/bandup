@@ -189,7 +189,7 @@ it('changes between writing and speaking at the same sentence, and keeps what wa
     expect(text()).not.toContain(player.covered);
     // The list is found again without the mode, which it does not know.
     expect(button(written.back)?.getAttribute('href')).toBe(
-        '/dictation?exam=ALL',
+        '/listening?exam=ALL',
     );
     await click(written.title);
     expect(location.search).toBe('?exam=ALL');

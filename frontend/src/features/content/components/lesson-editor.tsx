@@ -74,7 +74,7 @@ export function LessonEditor({ id }: { id: string }) {
                         <div className="grid items-start gap-5 lg:grid-cols-2">
                             {/* shortcut: the player measures the window, not this column, so its slider
                                 gets the row it has on a phone from here. Give AudioPlayer a narrow
-                                layout when BAND-90 is done with it. */}
+                                layout when a second page needs it. */}
                             <div className="min-w-0 lg:sticky lg:top-6 [&>[role=group]>:nth-child(3)]:order-2 [&>[role=group]>:nth-child(3)]:basis-[calc(100%-4rem)] [&>[role=group]>:nth-child(4)]:order-3">
                                 <AudioPlayer
                                     kind={lesson.mediaKind}

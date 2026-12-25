@@ -417,10 +417,10 @@ it('comes back to skipped sentences, then leads to the other clips', async () =>
     expect(text()).toContain(t.allDone);
     await click(row(2));
     expect(button(t.others)?.getAttribute('href')).toBe(
-        '/dictation?exam=ALL&test=t-1',
+        '/listening?exam=ALL&test=t-1',
     );
     expect(button(t.back)?.getAttribute('href')).toBe(
-        '/dictation?exam=ALL&test=t-1',
+        '/listening?exam=ALL&test=t-1',
     );
 });
 
@@ -473,7 +473,7 @@ it('leaves a way back when the clip was taken down', async () => {
     getClip.mockRejectedValue(new ApiError(404, 'NOT_FOUND'));
     await open();
     expect(text()).toContain(messages.status.notFoundTitle);
-    expect(button(t.back)?.getAttribute('href')).toBe('/dictation');
+    expect(button(t.back)?.getAttribute('href')).toBe('/listening');
 });
 
 it('covers a whole video until every sentence is done', async () => {

@@ -193,7 +193,7 @@
         "TEST_TOO_LARGE": "Các file của một đề không được vượt quá 200 MB.",
         "TEST_NOT_OPEN": "Đề này đã bị gỡ hoặc đã có bản mới. Hãy chọn đề khác.",
         "SPEECH_OFF": "Tính năng chấm nói đang tạm tắt. Bạn vẫn thu và nghe lại được.",
-        "SPEECH_BUSY": "Máy chấm đang bận. Đợi vài giây rồi nói lại nhé.",
+        "SPEECH_BUSY": "Máy chấm đang bận. Đợi vài giây rồi thử lại nhé.",
         "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
         "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
         "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
@@ -1390,7 +1390,7 @@
         },
         "library": {
             "title": "Luyện nghe",
-            "text": "Chọn một đoạn rồi chép lại từng câu.",
+            "text": "Chọn một đoạn rồi chép lại hoặc nói theo từng câu.",
             "kind": "Loại bài",
             "all": "Tất cả",
             "topic": {
