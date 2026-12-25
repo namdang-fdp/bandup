@@ -1214,6 +1214,14 @@
             "redo": "Write it again",
             "others": "Choose another clip",
             "allDone": "You have written down this whole clip"
+        },
+        "player": {
+            "label": "Sentence player",
+            "previous": "Previous sentence",
+            "replay": "Hear this sentence again",
+            "next": "Following sentence",
+            "covered": "The words in the picture are covered",
+            "broken": "The recording did not load."
         }
     },
     "privacy": {

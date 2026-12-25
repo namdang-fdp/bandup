@@ -1214,6 +1214,14 @@
             "redo": "Chép lại câu này",
             "others": "Chọn đoạn khác",
             "allDone": "Bạn đã chép hết đoạn này"
+        },
+        "player": {
+            "label": "Nghe từng câu",
+            "previous": "Câu trước",
+            "replay": "Nghe lại câu này",
+            "next": "Câu kế",
+            "covered": "Đã che phụ đề trong hình",
+            "broken": "Không tải được bản ghi."
         }
     },
     "privacy": {
