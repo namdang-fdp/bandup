@@ -5,6 +5,7 @@ import { deviceName } from "./device";
 import { Layout } from "./layout";
 import type { Template, Text } from "./template";
 import { confirmEmailChange } from "./templates/confirm-email";
+import { planEndings } from "./templates/plan-ending";
 import { reminders } from "./templates/reminder";
 import { resetPassword } from "./templates/reset-password";
 import { securityNotice } from "./templates/security-notice";
@@ -15,6 +16,7 @@ export const templates: Template = {
   ...resetPassword,
   ...securityNotice,
   ...reminders,
+  ...planEndings,
 };
 const providers: Record<string, string> = {
   google: "Google",

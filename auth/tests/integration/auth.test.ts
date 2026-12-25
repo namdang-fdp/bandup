@@ -714,6 +714,73 @@ it("sends a reminder only to an open, verified account that Spring names", async
   await nobody();
   expect(mail).toHaveLength(1);
 });
+it("sends a plan notice only to an open, verified account that Spring names", async () => {
+  const { email } = await signup();
+  const { id: subject } = await person(email);
+  const id = randomUUID();
+  const body = {
+    id,
+    subject,
+    name: "An",
+    locale: "en",
+    plan: "Pro",
+    endsAt: "2026-03-04T17:30:00Z",
+    lastDay: false,
+  };
+  const notify = (
+    change: object = {},
+    key: string | null = config.serviceKey,
+    service = app,
+  ) =>
+    service(
+      new Request("http://auth:3001/internal/plan-ending", {
+        method: "POST",
+        headers: key ? { "x-auth-service": key } : {},
+        body: JSON.stringify({ ...body, ...change }),
+      }),
+    );
+  mail.length = 0;
+  expect((await notify({}, null)).status).toBe(403);
+  expect((await notify({}, "wrong")).status).toBe(403);
+  for (const bad of [
+    { id: "1" },
+    { locale: "xx" },
+    { plan: "" },
+    { endsAt: "tomorrow" },
+    { lastDay: "no" },
+  ])
+    expect((await notify(bad)).status).toBe(400);
+  expect((await request("internal/plan-ending", body)).status).toBe(404);
+  expect(mail).toEqual([]);
+
+  expect((await notify()).status).toBe(200);
+  expect(mail).toEqual([
+    {
+      email,
+      event: "PLAN_ENDING",
+      locale: "en",
+      values: { name: "An", plan: "Pro", ends: "5 March 2026 at 00:30" },
+      key: "plan-ending/" + id,
+    },
+  ]);
+  const down = createService(config, db, () => Promise.reject(Error("down")));
+  expect((await notify({}, config.serviceKey, down)).status).toBe(503);
+
+  const nobody = async (change?: object) => {
+    const res = await notify(change);
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "NO_RECIPIENT" });
+  };
+  await nobody({ subject: "nobody" });
+  await db.query('update "user" set locked=true where id=$1', [subject]);
+  await nobody();
+  await db.query(
+    'update "user" set locked=false,"emailVerified"=false where id=$1',
+    [subject],
+  );
+  await nobody();
+  expect(mail).toHaveLength(1);
+});
 const live = async (cookie: string) =>
   (await (await request("get-session", undefined, cookie)).json()) !== null;
 it("keeps the admin route to the service key, POST and valid input", async () => {
