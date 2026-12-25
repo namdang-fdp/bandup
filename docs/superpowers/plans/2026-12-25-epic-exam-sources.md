@@ -70,4 +70,4 @@ $ORCA_CLI_COMMAND orchestration worker-start --environment local --worktree path
 
 ## Spec và đợt
 
-[Spec chung](../specs/2026-12-25-epic-exam-sources-design.md): câu cần owner chốt, thiết kế, chia đợt. Chưa duyệt thì chưa mở worktree con.
+[Spec chung](../specs/2026-12-25-epic-exam-sources-design.md): câu cần owner chốt, thiết kế, chia hai làn. Agent con chạy Opus 5.6 (owner chọn 25/12/2026). Chưa duyệt thì chưa mở worktree con.
