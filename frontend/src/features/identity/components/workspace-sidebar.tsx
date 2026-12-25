@@ -54,11 +54,12 @@ const label =
 
 export function WorkspaceSidebar() {
     const t = useTranslations('identity');
+    const library = useTranslations('practice.library');
     const { session } = useAccount();
     const path = usePathname();
     const items = [
         { href: '/practice', text: t('practice'), icon: BookTextIcon },
-        { href: '/dictation', text: t('dictation'), icon: EarIcon },
+        { href: '/listening', text: library('title'), icon: EarIcon },
         { href: '/attempts', text: t('history'), icon: HistoryIcon },
         { href: '/decks', text: t('decks'), icon: LayersIcon },
         { href: '/account', text: t('profile'), icon: UserIcon },

@@ -620,7 +620,6 @@
             }
         },
         "practice": "Practice",
-        "dictation": "Dictation",
         "history": "Practice history",
         "decks": "Decks",
         "privacyLink": "Privacy policy"
@@ -1175,17 +1174,7 @@
         },
         "dictation": {
             "title": "Dictation",
-            "text": "Listen to a listening test and write it down, one sentence at a time.",
-            "clip": "{part}, clip {number}",
-            "sentences": "{done}/{total} sentences",
             "triedOf": "{done} of {total} sentences written down",
-            "start": "Start",
-            "resume": "Continue",
-            "again": "Write again",
-            "noClips": "Nothing to write down in this test yet: it has no audio or no transcript.",
-            "emptyTitle": "No listening tests yet",
-            "emptyText": "Every listening test shows up here as soon as it is approved.",
-            "noExam": "No {exam} listening tests yet.",
             "back": "Back to dictation",
             "sentenceOf": "Sentence {number} of {total}",
             "sentence": "Sentence {number}",
@@ -1234,6 +1223,30 @@
             "next": "Following sentence",
             "covered": "The words in the picture are covered",
             "broken": "The recording did not load."
+        },
+        "library": {
+            "title": "Listening",
+            "text": "Choose a clip and write it down, one sentence at a time.",
+            "kind": "Kind of clip",
+            "all": "All",
+            "topic": {
+                "IDIOM": "Idioms",
+                "DAILY_LIFE": "Daily life",
+                "FILM": "Film",
+                "SCIENCE": "Science",
+                "GRAMMAR": "Grammar"
+            },
+            "exam": "{exam} tests",
+            "level": "Level",
+            "allLevels": "All levels",
+            "duration": "Length",
+            "untitled": "Clip",
+            "dictation": "Dictation",
+            "shadowing": "Shadowing",
+            "sentences": "{done}/{total} sentences",
+            "noMatch": "No clip matches these filters.",
+            "emptyTitle": "No clips yet",
+            "emptyText": "Every clip shows up here a few minutes after it is published."
         }
     },
     "privacy": {

@@ -620,7 +620,6 @@
             }
         },
         "practice": "Luyện đề",
-        "dictation": "Nghe chép",
         "history": "Lịch sử làm bài",
         "decks": "Bộ thẻ",
         "privacyLink": "Chính sách riêng tư"
@@ -1175,17 +1174,7 @@
         },
         "dictation": {
             "title": "Nghe chép",
-            "text": "Nghe audio của đề Nghe rồi chép lại từng câu.",
-            "clip": "{part}, đoạn {number}",
-            "sentences": "{done}/{total} câu",
             "triedOf": "Đã chép {done} trên {total} câu",
-            "start": "Bắt đầu",
-            "resume": "Chép tiếp",
-            "again": "Chép lại",
-            "noClips": "Đề này chưa có đoạn nào để chép, vì thiếu audio hoặc lời đọc.",
-            "emptyTitle": "Chưa có đề Nghe nào",
-            "emptyText": "Đề Nghe nào được duyệt là hiện ở đây ngay.",
-            "noExam": "Chưa có đề Nghe {exam} nào.",
             "back": "Về danh sách nghe chép",
             "sentenceOf": "Câu {number} trên {total}",
             "sentence": "Câu {number}",
@@ -1234,6 +1223,30 @@
             "next": "Câu kế",
             "covered": "Đã che phụ đề trong hình",
             "broken": "Không tải được bản ghi."
+        },
+        "library": {
+            "title": "Luyện nghe",
+            "text": "Chọn một đoạn rồi chép lại từng câu.",
+            "kind": "Loại bài",
+            "all": "Tất cả",
+            "topic": {
+                "IDIOM": "Thành ngữ",
+                "DAILY_LIFE": "Đời sống",
+                "FILM": "Phim ảnh",
+                "SCIENCE": "Khoa học",
+                "GRAMMAR": "Ngữ pháp"
+            },
+            "exam": "Đề {exam}",
+            "level": "Bậc",
+            "allLevels": "Mọi bậc",
+            "duration": "Dài",
+            "untitled": "Bài nghe",
+            "dictation": "Nghe chép",
+            "shadowing": "Nói theo",
+            "sentences": "{done}/{total} câu",
+            "noMatch": "Không có bài nào khớp bộ lọc.",
+            "emptyTitle": "Chưa có bài nghe nào",
+            "emptyText": "Bài nào được đăng là hiện ở đây sau vài phút."
         }
     },
     "privacy": {
