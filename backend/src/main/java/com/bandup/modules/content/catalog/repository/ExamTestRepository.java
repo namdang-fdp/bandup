@@ -54,6 +54,19 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
 
     long countByCreatedByAndStatusIn(UUID createdBy, Collection<TestStatus> statuses);
 
+    /** Bytes of all files in these tests. Versions share files, and a shared one counts once. */
+    @Query(
+            """
+            SELECT COALESCE(SUM(f.size), 0)
+            FROM (SELECT DISTINCT m.objectKey AS objectKey, m.sizeBytes AS size
+                  FROM TestSection s
+                  LEFT JOIN s.groups g
+                  LEFT JOIN g.questions q
+                  JOIN MediaAsset m ON m.section = s OR m.group = g OR m.question = q
+                  WHERE s.test.createdBy = :createdBy AND s.test.status IN :statuses) f
+            """)
+    long mediaSize(UUID createdBy, Collection<TestStatus> statuses);
+
     /** All tests of one author, or without an author everything that is no longer a draft. */
     @Query(
             """

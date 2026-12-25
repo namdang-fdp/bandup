@@ -9272,7 +9272,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TOO_MANY_DRAFTS: at most 10 drafts and tests in review */
+            /** @description TOO_MANY_DRAFTS: at most 100 drafts and tests in review */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9281,7 +9281,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TEST_TOO_LARGE: more than 200 MB of files */
+            /** @description TEST_TOO_LARGE: more than 200 MB of files. DRAFTS_TOO_LARGE: more than 2 GB in all unpublished tests of the author */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -9359,7 +9359,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseImportTestResponse"];
                 };
             };
-            /** @description TOO_MANY_DRAFTS: at most 10 drafts and tests in review */
+            /** @description TOO_MANY_DRAFTS: at most 100 drafts and tests in review */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9586,7 +9586,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseTestDraftResponse"];
                 };
             };
-            /** @description TEST_TOO_LARGE: more than 200 MB of files */
+            /** @description TEST_TOO_LARGE: more than 200 MB of files. DRAFTS_TOO_LARGE: more than 2 GB in all unpublished tests of the author */
             422: {
                 headers: {
                     [name: string]: unknown;

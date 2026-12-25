@@ -5,6 +5,7 @@ import {
     Check,
     ChevronRight,
     CircleCheck,
+    ClipboardPaste,
     Ellipsis,
     MessageCircle,
     Plus,
@@ -42,6 +43,14 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -83,18 +92,28 @@ import {
     getReviews,
     submitTest,
     type Problem,
+    type SaveTest,
     type TestDraft,
 } from '../api/tests';
 import { useAutosave } from '../hooks/use-autosave';
-import { EditorContext, useEditor, useValue } from '../hooks/use-editor';
+import {
+    EditorContext,
+    useEditor,
+    useValue,
+    type Question,
+} from '../hooks/use-editor';
 import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
 import { titleSchema } from '../schemas/test';
+import { aiPrompt } from '../utils/ai-prompt';
 import { locate } from '../utils/problems';
 import {
     addOption,
+    hasWords,
+    keepMedia,
     removeOption,
     renumber,
+    renumberPasted,
     retype,
     slots,
     toForm,
@@ -102,10 +121,12 @@ import {
     toQuestion,
     toSection,
     type QuestionForm,
+    type SectionForm,
     type TestForm,
 } from '../utils/test-form';
 import { MarkdownField } from './markdown-field';
 import { MediaField } from './media-field';
+import { PasteAnswer } from './paste-answer';
 import { useTestText } from './test-labels';
 
 const info = 'info';
@@ -152,7 +173,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
     const [chosen, choose] = useState(test.sections.length ? '0' : info);
     const [target, aim] = useState<{ path: string }>();
     const [held, setHeld] = useState<string[]>([]);
-    const [question, ask] = useState<{ title: string; run: () => void }>();
+    const [question, ask] = useState<Question>();
     const [sending, setSending] = useState(false);
     const panels = useRef<HTMLDivElement>(null);
     const active = sections.fields[Number(chosen)] ? chosen : info;
@@ -194,9 +215,8 @@ export function TestEditor({ test }: { test: TestDraft }) {
             panels.current!.scrollIntoView();
     }
 
-    function countAgain() {
-        const before = form.getValues();
-        renumber(before).sections.forEach((section, i) =>
+    function countAgain(counted = renumber(form.getValues())) {
+        counted.sections.forEach((section, i) =>
             section.groups.forEach((group, j) =>
                 group.questions.forEach(({ number }, k) => {
                     const path =
@@ -390,6 +410,18 @@ export function TestEditor({ test }: { test: TestDraft }) {
                                 >
                                     <SectionEditor
                                         path={`sections.${i}`}
+                                        uploading={held.includes(rowKey)}
+                                        onPaste={(pasted) => {
+                                            sections.update(i, pasted);
+                                            countAgain(
+                                                renumberPasted(
+                                                    form.getValues(),
+                                                    pasted,
+                                                ),
+                                            );
+                                            reveal(`sections.${i}`);
+                                            toast.success('pasted');
+                                        }}
                                         onRemove={() => {
                                             sections.remove(i);
                                             countAgain();
@@ -431,7 +463,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
                     <AlertDialogHeader>
                         <AlertDialogTitle>{question?.title}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            {t('editor.removeText')}
+                            {question?.text ?? t('editor.removeText')}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -443,7 +475,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
                                 ask(undefined);
                             }}
                         >
-                            {t('editor.delete')}
+                            {question?.action ?? t('editor.delete')}
                         </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -800,10 +832,15 @@ function NumberInput({
 
 function SectionEditor({
     path,
+    uploading,
+    onPaste,
     onRemove,
     onSort,
 }: {
     path: SectionPath;
+    /** A file is on its way to this part. */
+    uploading: boolean;
+    onPaste: (section: SectionForm) => void;
     onRemove: () => void;
     onSort: () => void;
 }) {
@@ -828,9 +865,19 @@ function SectionEditor({
     );
     return (
         <div className="grid gap-4">
-            <h2 id={path} tabIndex={-1} className={cn('text-2xl', heading)}>
-                {text.part(partCode)}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id={path} tabIndex={-1} className={cn('text-2xl', heading)}>
+                    {text.part(partCode)}
+                </h2>
+                {typesOf(test.examCode, partCode).length > 0 && (
+                    <PastePart
+                        path={path}
+                        partCode={partCode}
+                        uploading={uploading}
+                        onPaste={onPaste}
+                    />
+                )}
+            </div>
             <Problems path={path} />
             {(misplaced || codes.includes('PART_ORDER')) && (
                 <div className="flex flex-wrap gap-2">
@@ -959,6 +1006,78 @@ function SectionEditor({
                 {t('addGroup')}
             </Button>
         </div>
+    );
+}
+
+/** Fills this part with what the author's own AI read from a book. */
+function PastePart({
+    path,
+    partCode,
+    uploading,
+    onPaste,
+}: {
+    path: SectionPath;
+    partCode: string;
+    uploading: boolean;
+    onPaste: (section: SectionForm) => void;
+}) {
+    const t = useTranslations('content');
+    const text = useTestText();
+    const { test, confirm } = useEditor();
+    const { getValues } = useFormContext<TestForm>();
+    const [misfit, setMisfit] = useState(false);
+    const part = text.part(partCode);
+
+    function take({ examCode, sections = [] }: SaveTest) {
+        const found =
+            examCode === test.examCode &&
+            sections.find((section) => section.partCode === partCode);
+        if (!found || !found.groups?.some((group) => group.questions?.length))
+            return setMisfit(true);
+        const run = () => {
+            const old = getValues(path);
+            const next = keepMedia(old, toSection(found));
+            next.durationSeconds ??= old.durationSeconds;
+            onPaste(next);
+        };
+        if (!hasWords(getValues(path))) run();
+        else
+            confirm({
+                title: t('paste.replaceTitle'),
+                text: t('paste.replaceText'),
+                action: t('paste.replace'),
+                run,
+            });
+    }
+
+    return (
+        <Dialog onOpenChange={() => setMisfit(false)}>
+            <DialogTrigger asChild>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    // The file would arrive at a place that is gone.
+                    disabled={uploading}
+                    title={uploading ? t('paste.uploading') : undefined}
+                >
+                    <ClipboardPaste />
+                    {t('paste.open')}
+                </Button>
+            </DialogTrigger>
+            <DialogContent closeLabel={t('close')} className="sm:max-w-xl">
+                <DialogHeader>
+                    <DialogTitle>{t('paste.title', { part })}</DialogTitle>
+                    <DialogDescription>{t('paste.text')}</DialogDescription>
+                </DialogHeader>
+                <PasteAnswer
+                    prompt={aiPrompt({ ...test, partCode })}
+                    action={t('paste.use')}
+                    error={misfit && t('paste.otherPart', { part })}
+                    onChange={() => setMisfit(false)}
+                    onAnswer={take}
+                />
+            </DialogContent>
+        </Dialog>
     );
 }
 

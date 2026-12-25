@@ -5,7 +5,7 @@ import * as api from '@/features/content/api/tests';
 import { TestEditor } from '@/features/content/components/test-editor';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
-import { draft } from './fixtures';
+import { draft, media } from './fixtures';
 import { button, click, settle, setup, text, write } from '../../render';
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
@@ -364,4 +364,123 @@ it('shows why a reviewer sent the test back', async () => {
     await screen.render(<TestEditor test={two()} />);
     await settle();
     expect(text()).toContain('Câu 2 <b>sai</b>');
+});
+
+const p = c.paste;
+const paste = async (answer: object) => {
+    await click(p.open);
+    await write(
+        document.querySelector<HTMLTextAreaElement>('[role=dialog] textarea')!,
+        '```json\n' + JSON.stringify(answer) + '\n```',
+    );
+    await click(p.use);
+};
+/** An answer for the first passage of an IELTS test. */
+const passage = (numbers: number[], changes: object = {}) => ({
+    examCode: 'IELTS',
+    kind: 'SKILL',
+    title: 'Not the title of the test',
+    sourceType: 'BOOK',
+    sections: [
+        {
+            partCode: 'READING_PASSAGE_1',
+            content: { passage: 'New <b>words</b>' },
+            groups: [
+                {
+                    questionType: 'SHORT_ANSWER',
+                    questions: numbers.map((number) => ({
+                        number,
+                        prompt: { text: `Pasted ${number}` },
+                        answers: number === 1 ? ['one'] : [],
+                    })),
+                },
+            ],
+        },
+    ],
+    ...changes,
+});
+
+it('pastes into an empty part at once, and saves it', async () => {
+    const blank = question(1, own);
+    blank.prompt = { text: '', options: [] };
+    await screen.render(
+        <TestEditor
+            test={test([
+                section('READING_PASSAGE_1', [group('SHORT_ANSWER', [blank])]),
+                section('READING_PASSAGE_2', [
+                    group('MCQ_SINGLE', [question(2)]),
+                ]),
+            ])}
+        />,
+    );
+    await paste(passage([1, 2, 3]));
+    expect(text()).not.toContain(p.replaceTitle);
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    const body = await saved();
+    expect(body.title).toBe('A test');
+    expect(body.sections![0].content!.passage).toBe('New <b>words</b>');
+    // The next part counts on from here.
+    expect(questions(body).map((q) => [q.number, q.answers])).toEqual([
+        [1, ['one']],
+        [2, []],
+        [3, []],
+        [4, ['A']],
+    ]);
+    expect(document.querySelector('b')).toBeNull();
+});
+
+it('asks before it replaces words, and keeps every file', async () => {
+    const file = (id: string, kind: 'AUDIO' | 'IMAGE' = 'IMAGE') =>
+        media(id, id, kind);
+    const old = section('READING_PASSAGE_1', [
+        {
+            ...group('MCQ_SINGLE', [
+                question(1, { media: [file('q1')] }),
+                question(2),
+            ]),
+            media: [file('g')],
+        },
+        group('MCQ_SINGLE', [question(3, { media: [file('q3')] })]),
+    ]);
+    old.media = [file('s')];
+    await screen.render(<TestEditor test={test([old])} />);
+    await paste(passage([1, 2]));
+    expect(text()).toContain(p.replaceTitle);
+    await click(c.cancel);
+    expect(field(c.editor.passage).value).toBe('');
+    // The answer is still there.
+    await click(p.use);
+    await click(p.replace);
+    expect(field(c.editor.passage).value).toBe('New <b>words</b>');
+    const [pasted] = (await saved()).sections!;
+    const ids = (owner: { media?: { id?: string }[] }) =>
+        owner.media!.map(({ id }) => id);
+    expect(ids(pasted.groups![0].questions![0])).toEqual(['q1']);
+    expect(ids(pasted.groups![0])).toEqual(['g']);
+    // Question 3 is gone, its picture is not.
+    expect(ids(pasted)).toEqual(['s', 'q3']);
+});
+
+it('leaves a jump in the numbers for the next save to report', async () => {
+    await screen.render(<TestEditor test={two()} />);
+    await paste(passage([1, 2, 4]));
+    await click(p.replace);
+    expect(
+        questions(await saved())
+            .slice(0, 3)
+            .map((q) => q.number),
+    ).toEqual([1, 2, 4]);
+});
+
+it('refuses the answer of another part or exam', async () => {
+    await screen.render(<TestEditor test={two()} />);
+    const misfit = p.otherPart.replace('{part}', 'Đọc · Bài đọc 1');
+    await paste(passage([1], { examCode: 'VSTEP' }));
+    expect(text()).toContain(misfit);
+    await click(c.close);
+    await paste(
+        passage([1], { sections: [{ partCode: 'READING_PASSAGE_2' }] }),
+    );
+    expect(text()).toContain(misfit);
+    expect(save).not.toHaveBeenCalled();
 });

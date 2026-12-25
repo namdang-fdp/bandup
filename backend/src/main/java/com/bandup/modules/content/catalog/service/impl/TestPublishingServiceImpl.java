@@ -80,27 +80,30 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     }
 
     @Override
-    public TestDraftResponse createRevision(UUID actorId, UUID testId) {
-        return revise(actorId, testId, test -> test.getCreatedBy().equals(actorId));
+    public TestDraftResponse createRevision(UUID actorId, boolean limited, UUID testId) {
+        return revise(actorId, limited, testId, test -> test.getCreatedBy().equals(actorId));
     }
 
     @Override
-    public TestDraftResponse reviseAny(UUID actorId, UUID testId) {
-        return revise(actorId, testId, test -> test.getStatus() != TestStatus.DRAFT);
+    public TestDraftResponse reviseAny(UUID actorId, boolean limited, UUID testId) {
+        return revise(actorId, limited, testId, test -> test.getStatus() != TestStatus.DRAFT);
     }
 
-    private TestDraftResponse revise(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+    private TestDraftResponse revise(
+            UUID actorId, boolean limited, UUID testId, Predicate<ExamTest> visible) {
         return drafts.oneAtATime(
-                actorId, () -> transaction.execute(status -> copy(actorId, testId, visible)));
+                actorId,
+                () -> transaction.execute(status -> copy(actorId, limited, testId, visible)));
     }
 
-    private TestDraftResponse copy(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+    private TestDraftResponse copy(
+            UUID actorId, boolean limited, UUID testId, Predicate<ExamTest> visible) {
         var original =
                 tests.findById(testId)
                         .filter(visible)
                         .orElseThrow(TestPublishingServiceImpl::notFound);
         requireStatus(original, TestStatus.PUBLISHED);
-        drafts.requireRoom(actorId);
+        if (limited) drafts.requireRoom(actorId);
         return drafts.get(actorId, tests.saveAndFlush(original.revise(actorId)).getId());
     }
 

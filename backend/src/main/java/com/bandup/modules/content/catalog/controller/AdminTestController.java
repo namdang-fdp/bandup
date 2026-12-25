@@ -129,6 +129,7 @@ public class AdminTestController {
     public ApiResponse<TestDraftResponse> createRevision(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId) {
-        return ApiResponse.ok(publishing.reviseAny(actor.id(), testId));
+        return ApiResponse.ok(
+                publishing.reviseAny(actor.id(), TestDraftService.limited(actor), testId));
     }
 }

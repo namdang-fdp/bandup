@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /**
  * Callers check permissions: content:write to revise your own, content:review to revise any test,
- * content:publish to publish.
+ * content:publish to publish. {@code limited} is explained in {@link TestDraftService}.
  */
 public interface TestPublishingService {
     /** The author hands in a complete draft; from now on it cannot change. */
@@ -25,8 +25,8 @@ public interface TestPublishingService {
     void archive(UUID testId);
 
     /** Copies the caller's own published test into a new draft. */
-    TestDraftResponse createRevision(UUID actorId, UUID testId);
+    TestDraftResponse createRevision(UUID actorId, boolean limited, UUID testId);
 
     /** Copies any published test into a new draft of the caller. */
-    TestDraftResponse reviseAny(UUID actorId, UUID testId);
+    TestDraftResponse reviseAny(UUID actorId, boolean limited, UUID testId);
 }

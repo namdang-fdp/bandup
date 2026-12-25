@@ -6444,7 +6444,7 @@
                 }
               }
             },
-            "description" : "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"
+            "description" : "TOO_MANY_DRAFTS: at most 100 drafts and tests in review"
           },
           "422" : {
             "content" : {
@@ -6454,7 +6454,7 @@
                 }
               }
             },
-            "description" : "TEST_TOO_LARGE: more than 200 MB of files"
+            "description" : "TEST_TOO_LARGE: more than 200 MB of files. DRAFTS_TOO_LARGE: more than 2 GB in all unpublished tests of the author"
           },
           "429" : {
             "content" : {
@@ -6544,7 +6544,7 @@
                 }
               }
             },
-            "description" : "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"
+            "description" : "TOO_MANY_DRAFTS: at most 100 drafts and tests in review"
           },
           "429" : {
             "content" : {
@@ -6895,7 +6895,7 @@
                 }
               }
             },
-            "description" : "TEST_TOO_LARGE: more than 200 MB of files"
+            "description" : "TEST_TOO_LARGE: more than 200 MB of files. DRAFTS_TOO_LARGE: more than 2 GB in all unpublished tests of the author"
           },
           "429" : {
             "content" : {
