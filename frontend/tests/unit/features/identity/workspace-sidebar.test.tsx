@@ -138,6 +138,8 @@ it('starts with practising, for everyone', async () => {
         '/progress',
         '/review',
         '/decks',
+        '/achievements',
+        '/friends',
     ]);
     expect(current()).toEqual(['/practice']);
     await open('/attempts/some-attempt/result', []);
@@ -159,10 +161,10 @@ it('groups the menu and leaves out groups with nothing in them', async () => {
             list.querySelectorAll('a').length,
         ]);
     await open('/practice', []);
-    expect(groups()).toEqual([['Học tập', 5]]);
+    expect(groups()).toEqual([['Học tập', 7]]);
     await open('/practice', ['content:write', 'content:review', 'user:manage']);
     expect(groups()).toEqual([
-        ['Học tập', 5],
+        ['Học tập', 7],
         ['Soạn đề', 1],
         ['Quản trị', 2],
     ]);

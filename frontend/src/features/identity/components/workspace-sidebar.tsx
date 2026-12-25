@@ -41,10 +41,12 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
+import { SparklesIcon } from '@/components/ui/sparkles';
 import { SquarePenIcon } from '@/components/ui/square-pen';
 import { TrendingUpIcon } from '@/components/ui/trending-up';
 import type { UserIcon, UserIconHandle } from '@/components/ui/user';
 import { UsersIcon } from '@/components/ui/users';
+import { UsersRoundIcon } from '@/components/ui/users-round';
 import { cn } from '@/lib/utils';
 import { useAccount } from '@/lib/auth/use-account';
 import { useChangeLocale } from '../hooks/use-change-locale';
@@ -76,6 +78,12 @@ export function WorkspaceSidebar() {
                 },
                 { href: '/review', text: t('review'), icon: BrainIcon },
                 { href: '/decks', text: t('decks'), icon: LayersIcon },
+                {
+                    href: '/achievements',
+                    text: t('achievements'),
+                    icon: SparklesIcon,
+                },
+                { href: '/friends', text: t('friends'), icon: UsersRoundIcon },
             ],
         },
         {

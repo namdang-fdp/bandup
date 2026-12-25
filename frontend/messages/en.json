@@ -654,6 +654,8 @@
         "progress": "Progress",
         "review": "Word review",
         "decks": "Decks",
+        "achievements": "Achievements",
+        "friends": "Friends",
         "menu": {
             "label": "Main navigation",
             "learn": "Learn",
