@@ -2,7 +2,7 @@
 
 import { Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { known, Pager, useListFilters } from '@/components/list-filters';
 import { ListState } from '@/components/list-state';
 import { Badge } from '@/components/ui/badge';
@@ -66,6 +66,8 @@ export function AdminOrders() {
         session.permissions.includes('user:manage'),
     );
     const [refunding, refund] = useState<AdminOrder | null>(null);
+    // There is no DialogTrigger, so Radix does not know where the focus goes back to.
+    const opener = useRef<HTMLElement>(null);
     const name = (order: AdminOrder) =>
         buyers.data?.get(order.userId) ??
         (buyers.isPending ? '…' : t('unknownBuyer'));
@@ -98,7 +100,7 @@ export function AdminOrders() {
                 </Select>
                 <div
                     role="search"
-                    className="bg-card focus-within:ring-ring/50 flex h-11 min-w-0 flex-1 items-center rounded-full pl-4 shadow-sm focus-within:ring-[3px] md:max-w-xs"
+                    className="bg-card focus-within:ring-ring/50 flex h-11 min-w-64 flex-1 items-center rounded-full pl-4 shadow-sm focus-within:ring-[3px] md:max-w-xs"
                 >
                     <Search
                         aria-hidden
@@ -125,7 +127,11 @@ export function AdminOrders() {
                                     <Orders
                                         orders={orders}
                                         name={name}
-                                        onRefund={refund}
+                                        onRefund={(order) => {
+                                            opener.current =
+                                                document.activeElement as HTMLElement;
+                                            refund(order);
+                                        }}
                                     />
                                 </CardContent>
                             </Card>
@@ -152,7 +158,13 @@ export function AdminOrders() {
                 open={!!refunding}
                 onOpenChange={(open) => !open && refund(null)}
             >
-                <DialogContent closeLabel={t('close')}>
+                <DialogContent
+                    closeLabel={t('close')}
+                    onCloseAutoFocus={(event) => {
+                        event.preventDefault();
+                        opener.current?.focus();
+                    }}
+                >
                     {refunding && (
                         <RefundDialog
                             order={refunding}

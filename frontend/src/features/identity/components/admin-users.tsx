@@ -201,80 +201,96 @@ export function AdminUsers() {
                                         </time>
                                     </TableCell>
                                     <TableCell>
-                                        {user.id === session.id && t('you')}
-                                        {(user.id !== session.id ||
-                                            plans.data?.has(user.id)) && (
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        aria-label={`${t('actions')}: ${user.displayName}`}
+                                        <span className="flex items-center gap-1">
+                                            {user.id === session.id && t('you')}
+                                            {(user.id !== session.id ||
+                                                plans.data?.has(user.id)) && (
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger
+                                                        asChild
                                                     >
-                                                        <Ellipsis />
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
-                                                    {plans.data?.has(
-                                                        user.id,
-                                                    ) && (
-                                                        <DropdownMenuItem
-                                                            onSelect={() =>
-                                                                plan({
-                                                                    user,
-                                                                    plan: plans.data.get(
-                                                                        user.id,
-                                                                    )!,
-                                                                })
-                                                            }
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            aria-label={`${t('actions')}: ${user.displayName}`}
                                                         >
-                                                            {billing(
-                                                                'editPlan',
-                                                            )}
-                                                        </DropdownMenuItem>
-                                                    )}
-                                                    {user.id !== session.id && (
-                                                        <>
+                                                            <Ellipsis />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        {plans.data?.has(
+                                                            user.id,
+                                                        ) && (
                                                             <DropdownMenuItem
-                                                                onSelect={() => {
-                                                                    pick(
-                                                                        'CONTENT_REVIEWER',
-                                                                    );
-                                                                    change.reset();
-                                                                    select(
+                                                                onSelect={() =>
+                                                                    plan({
                                                                         user,
-                                                                    );
-                                                                }}
+                                                                        plan: plans.data.get(
+                                                                            user.id,
+                                                                        )!,
+                                                                    })
+                                                                }
                                                             >
-                                                                {t('editRoles')}
+                                                                {billing(
+                                                                    'editPlan',
+                                                                )}
                                                             </DropdownMenuItem>
-                                                            {securityActions(
-                                                                user,
-                                                            ).length > 0 && (
-                                                                <DropdownMenuSeparator />
-                                                            )}
-                                                            {securityActions(
-                                                                user,
-                                                            ).map((action) => (
+                                                        )}
+                                                        {user.id !==
+                                                            session.id && (
+                                                            <>
                                                                 <DropdownMenuItem
-                                                                    key={action}
-                                                                    onSelect={() =>
-                                                                        secure({
+                                                                    onSelect={() => {
+                                                                        pick(
+                                                                            'CONTENT_REVIEWER',
+                                                                        );
+                                                                        change.reset();
+                                                                        select(
                                                                             user,
-                                                                            action,
-                                                                        })
-                                                                    }
+                                                                        );
+                                                                    }}
                                                                 >
                                                                     {t(
-                                                                        `securityActions.${action}.title`,
+                                                                        'editRoles',
                                                                     )}
                                                                 </DropdownMenuItem>
-                                                            ))}
-                                                        </>
-                                                    )}
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        )}
+                                                                {securityActions(
+                                                                    user,
+                                                                ).length >
+                                                                    0 && (
+                                                                    <DropdownMenuSeparator />
+                                                                )}
+                                                                {securityActions(
+                                                                    user,
+                                                                ).map(
+                                                                    (
+                                                                        action,
+                                                                    ) => (
+                                                                        <DropdownMenuItem
+                                                                            key={
+                                                                                action
+                                                                            }
+                                                                            onSelect={() =>
+                                                                                secure(
+                                                                                    {
+                                                                                        user,
+                                                                                        action,
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            {t(
+                                                                                `securityActions.${action}.title`,
+                                                                            )}
+                                                                        </DropdownMenuItem>
+                                                                    ),
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            )}
+                                        </span>
                                     </TableCell>
                                 </TableRow>
                             ))}

@@ -56,7 +56,8 @@ export const useBuyers = (ids: string[], enabled: boolean) =>
 
 export const useRefundCheck = (orderId: string) =>
     useQuery({
-        queryKey: [ordersKey, 'refund-check', orderId],
+        // Not under the orders: after a refund there is nothing left to check.
+        queryKey: ['adminRefundCheck', orderId],
         // Uses go on while the list is open, so every dialog asks again.
         staleTime: 0,
         queryFn: () =>
