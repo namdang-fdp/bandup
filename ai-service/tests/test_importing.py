@@ -226,7 +226,8 @@ def program(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: str) -> Media
 async def test_a_parser_that_goes_wrong(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, code: str, refusal: str
 ) -> None:
-    monkeypatch.setattr(media, "READ_SECONDS", 0.5)
+    # A crash can take longer than that on a busy machine that keeps core dumps.
+    monkeypatch.setattr(media, "READ_SECONDS", 0.5 if refusal == "FILE_TOO_SLOW" else 10)
     monkeypatch.setenv("AI_SERVICE_KEY", "secret")
     reader = program(monkeypatch, tmp_path, code)
     with pytest.raises(ProviderRejected, match=refusal):
