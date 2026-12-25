@@ -9,15 +9,31 @@ import java.util.regex.Pattern;
 /**
  * Cuts a transcript into the sentences a learner writes down.
  *
- * <p>shortcut: saved progress points at the position of a sentence, so a change to these rules must
- * delete practice.dictation_sentence.
+ * <p>shortcut: stored clips are only cut again when content has a new version of them, so a change
+ * to these rules must also change practice.clip.source_version. It must delete
+ * practice.dictation_sentence too, whose rows point at the position of a sentence.
  */
 public final class SentencePolicy {
     private static final Pattern MARKDOWN = Pattern.compile("[*_#`>]+");
     private static final Pattern LABEL =
-            Pattern.compile("^(\\p{Lu}[\\p{L}\\p{N} .'’-]{0,30}):\\s+");
+            Pattern.compile("^(\\p{Lu}[\\p{L}\\p{N} .'’–-]{0,30}):\\s+");
     private static final Pattern SPEAKER =
             Pattern.compile("(Man|Woman|Boy|Girl|Speaker|Narrator|Teacher|Student)( \\w+)?");
+    private static final String NUMBER =
+            "(?:\\d+|(?:twenty|thirty|forty)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?"
+                    + "|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen"
+                    + "|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)";
+
+    /** Says which questions come next, for example "Questions 1 to 5." */
+    private static final Pattern HEADING =
+            Pattern.compile(
+                    "(?:question|part|section)s? "
+                            + NUMBER
+                            + "(?: ?(?:to|and|through|[,–-]) ?"
+                            + NUMBER
+                            + ")*[.:]?",
+                    Pattern.CASE_INSENSITIVE);
+
     private static final Pattern TITLE = Pattern.compile("\\b(Mr|Mrs|Ms|Dr|Prof)\\.$");
 
     private SentencePolicy() {}
@@ -29,11 +45,12 @@ public final class SentencePolicy {
         for (int i = 0; i < lines.size(); i++) {
             String label = labels.get(i);
             // One capitalised word and a colon may just be a sentence; a speaker comes back.
-            boolean speaker =
+            boolean dropped =
                     label != null
                             && (SPEAKER.matcher(label).matches()
+                                    || HEADING.matcher(label).matches()
                                     || labels.stream().filter(label::equals).count() > 1);
-            split(speaker ? lines.get(i).substring(label.length() + 1) : lines.get(i), sentences);
+            split(dropped ? lines.get(i).substring(label.length() + 1) : lines.get(i), sentences);
         }
         return sentences;
     }
@@ -51,7 +68,8 @@ public final class SentencePolicy {
             String sentence = line.substring(start, end).strip();
             if (end < line.length() && TITLE.matcher(sentence).find()) continue;
             start = end;
-            if (!TextPolicy.normalize(sentence).isEmpty()) sentences.add(sentence);
+            if (!TextPolicy.normalize(sentence).isEmpty() && !HEADING.matcher(sentence).matches())
+                sentences.add(sentence);
         }
     }
 }
