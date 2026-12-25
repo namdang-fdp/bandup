@@ -120,6 +120,7 @@ Tests start PostgreSQL 18 in Docker.
 ```sh
 uv run python tests/live_screening.py  # finds messages to the examiner, about 0.03 USD
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
+uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
 ```
 
 Run both after a change to a prompt of the grading or the screening. Fake providers cannot tell

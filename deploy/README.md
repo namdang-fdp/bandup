@@ -43,7 +43,7 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 1. The AI text on `/privacy` is live.
 2. Add up the length of the published recordings. Each one is prepared once, with as many seconds of Azure Speech as it is long. The free tier has 5 hours a month and takes one call at a time, so scoring a spoken sentence answers "busy" meanwhile.
-3. The feedback on ideas was measured with the real model. It was not on 25 December 2026.
+3. The feedback on ideas was measured with the real model. It was on 25 December 2026: five of five answers were usable, in 4 to 10 seconds and for about 0.006 USD each. Run `ai-service/tests/live_ideas.py` again after a change of its prompt or model.
 
 No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` and check that Zero Data Retention is on there.
 
