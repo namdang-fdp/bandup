@@ -652,6 +652,7 @@
         },
         "privacyLink": "Chính sách riêng tư",
         "settings": "Cài đặt",
+        "plan": "Gói của tôi",
         "general": "Chung",
         "results": "Kết quả",
         "joined": "Tham gia {month}",
@@ -1372,10 +1373,8 @@
             "blankZero": "Bài này được tính 0 điểm.",
             "claimTitle": "Bạn chưa có lượt chấm bài",
             "claimText": "Nhận lượt chấm miễn phí bằng tài khoản Google đã liên kết. Bài viết vẫn được lưu.",
-            "claim": "Nhận lượt miễn phí",
-            "claiming": "Đang nhận",
-            "linkGoogle": "Liên kết Google",
             "lockedTitle": "Gói hiện tại chưa có chấm bài Viết",
+            "myPlan": "Xem Gói của tôi",
             "usedTitle": "Bạn đã dùng hết {quota} lượt",
             "usedText": "Lượt làm mới ngày {date}. Bài viết vẫn được lưu.",
             "news": {
@@ -2483,6 +2482,98 @@
             "GAP": "Viết bằng tiếng Việt",
             "FIX": "Cần sửa",
             "new": "Đổi thành"
+        }
+    },
+    "billing": {
+        "title": "Gói của tôi",
+        "free": "Miễn phí",
+        "active": "Đang dùng",
+        "until": "{plan} · đến {date}",
+        "leftOf": "còn {left}/{quota}",
+        "resets": "Làm mới ngày {date}.",
+        "noRenewal": "Không tự gia hạn, không tự trừ tiền.",
+        "features": {
+            "AI_WRITING_GRADING": {
+                "name": "Chấm Viết",
+                "count": "{count} lượt chấm Viết",
+                "claim": "{count} lượt AI chấm Viết mỗi tháng"
+            },
+            "AI_SPEAKING_LIVE": {
+                "name": "Buổi Nói 12 phút",
+                "count": "{count} buổi Nói",
+                "claim": "{count} buổi Nói 12 phút mỗi tháng"
+            },
+            "AI_SPEAKING_TRIAL": {
+                "name": "Phần Nói thử 4 phút",
+                "count": "{count} phần Nói thử",
+                "claim": "{count} phần Nói 4 phút"
+            }
+        },
+        "claim": {
+            "text": "Nhận {uses}. Cần liên kết Google.",
+            "claim": "Nhận lượt miễn phí",
+            "claiming": "Đang nhận",
+            "linkGoogle": "Liên kết Google"
+        },
+        "plans": {
+            "title": "Các gói",
+            "price": "{price, number}đ",
+            "month": "một tháng",
+            "buy": "Mua gói này",
+            "renew": "Mua thêm tháng",
+            "upgrade": "Lên gói",
+            "lower": "Thấp hơn gói đang dùng"
+        },
+        "buy": {
+            "buyTitle": "Mua {plan} · {price, number}đ",
+            "renewTitle": "Mua thêm {plan} · {price, number}đ",
+            "upgradeTitle": "Lên {plan} · {price, number}đ",
+            "end": "Hạn mới <b>{date}</b>: một tháng kể từ hôm nay.",
+            "endKept": "Hạn mới <b>{date}</b>: một tháng, cộng {days} ngày còn lại.",
+            "endConverted": "Hạn mới <b>{date}</b>: một tháng, cộng {kept} ngày quy đổi từ {days} ngày {plan} còn lại.",
+            "lost": "Bạn sẽ mất {uses} chưa dùng.",
+            "noCarry": "Lượt không cộng dồn.",
+            "agree": "Mình hiểu và vẫn muốn mua",
+            "once": "Trả một lần qua payOS, không tự trừ tiền.",
+            "policy": "Chính sách mua gói và hoàn tiền",
+            "later": "Để sau",
+            "pay": "Sang trang thanh toán",
+            "paying": "Đang mở trang thanh toán",
+            "close": "Đóng",
+            "loading": "Đang tính"
+        },
+        "orders": {
+            "title": "Đơn của tôi",
+            "order": "Đơn",
+            "amount": "Số tiền",
+            "status": "Trạng thái",
+            "refunded": "Hoàn ngày {date}"
+        },
+        "status": {
+            "PENDING": "Đang chờ",
+            "PAID": "Đã trả",
+            "CANCELLED": "Đã huỷ",
+            "EXPIRED": "Hết hạn",
+            "FAILED": "Lỗi",
+            "REFUNDED": "Đã hoàn"
+        },
+        "order": {
+            "title": "Đơn mua gói",
+            "summary": "Đơn {code} · {plan} · {price, number}đ",
+            "PENDING": "Đang chờ ngân hàng báo về",
+            "pendingText": "Đã chuyển tiền rồi thì chờ một, hai phút. Bạn đóng trang cũng được, gói vẫn được cấp.",
+            "reopen": "Mở lại trang thanh toán",
+            "PAID": "Xong rồi!",
+            "paidText": "Gói {plan} đến {date}, đủ {uses}.",
+            "paidForever": "Gói {plan}, đủ {uses}.",
+            "write": "Đi viết bài",
+            "CANCELLED": "Bạn đã huỷ đơn",
+            "EXPIRED": "Đơn đã hết hạn",
+            "FAILED": "Thanh toán không thành công",
+            "stillGranted": "Nếu bạn đã chuyển tiền thì gói vẫn được cấp. Chờ vài phút chưa thấy thì gửi thư tới <mail>{email}</mail> kèm mã đơn.",
+            "REFUNDED": "Đơn đã được hoàn tiền",
+            "refundedText": "Ghi nhận ngày {date}. Thời gian đã mua được trừ lại.",
+            "back": "Về Gói của tôi"
         }
     }
 }

@@ -658,6 +658,7 @@
         },
         "privacyLink": "Privacy policy",
         "settings": "Settings",
+        "plan": "My plan",
         "general": "General",
         "results": "Results",
         "joined": "Joined {month}",
@@ -1381,10 +1382,8 @@
             "blankZero": "It counts as 0.",
             "claimTitle": "You have no grading uses",
             "claimText": "Claim free grading uses with your linked Google account. Your writing is saved either way.",
-            "claim": "Claim free uses",
-            "claiming": "Claiming",
-            "linkGoogle": "Link Google",
             "lockedTitle": "Your plan does not include Writing grading",
+            "myPlan": "See My plan",
             "usedTitle": "You have used all {quota}",
             "usedText": "They renew on {date}. Your writing is saved.",
             "news": {
@@ -2507,6 +2506,98 @@
             "GAP": "Written in Vietnamese",
             "FIX": "To fix",
             "new": "Changed to"
+        }
+    },
+    "billing": {
+        "title": "My plan",
+        "free": "Free",
+        "active": "Active",
+        "until": "{plan} · until {date}",
+        "leftOf": "{left}/{quota} left",
+        "resets": "Renews on {date}.",
+        "noRenewal": "It does not renew by itself and nothing is charged automatically.",
+        "features": {
+            "AI_WRITING_GRADING": {
+                "name": "Writing grading",
+                "count": "{count} writing gradings",
+                "claim": "{count} AI writing gradings a month"
+            },
+            "AI_SPEAKING_LIVE": {
+                "name": "12-minute speaking sessions",
+                "count": "{count} speaking sessions",
+                "claim": "{count} 12-minute speaking sessions a month"
+            },
+            "AI_SPEAKING_TRIAL": {
+                "name": "4-minute speaking trial",
+                "count": "{count} speaking trial",
+                "claim": "{count} 4-minute speaking part"
+            }
+        },
+        "claim": {
+            "text": "Get {uses}. A linked Google account is needed.",
+            "claim": "Claim free uses",
+            "claiming": "Claiming",
+            "linkGoogle": "Link Google"
+        },
+        "plans": {
+            "title": "Plans",
+            "price": "{price, number} VND",
+            "month": "one month",
+            "buy": "Buy this plan",
+            "renew": "Buy another month",
+            "upgrade": "Upgrade",
+            "lower": "Lower than your plan"
+        },
+        "buy": {
+            "buyTitle": "Buy {plan} · {price, number} VND",
+            "renewTitle": "Another month of {plan} · {price, number} VND",
+            "upgradeTitle": "Upgrade to {plan} · {price, number} VND",
+            "end": "New end date <b>{date}</b>: one month from today.",
+            "endKept": "New end date <b>{date}</b>: one month plus your {days} remaining days.",
+            "endConverted": "New end date <b>{date}</b>: one month plus {kept} days converted from your {days} remaining {plan} days.",
+            "lost": "You will lose {uses} you have not used.",
+            "noCarry": "Uses do not carry over.",
+            "agree": "I understand and still want to buy",
+            "once": "One payment through payOS, nothing is charged automatically.",
+            "policy": "Purchase and refund policy",
+            "later": "Not now",
+            "pay": "Go to payment",
+            "paying": "Opening the payment page",
+            "close": "Close",
+            "loading": "Working it out"
+        },
+        "orders": {
+            "title": "My orders",
+            "order": "Order",
+            "amount": "Amount",
+            "status": "Status",
+            "refunded": "Refunded on {date}"
+        },
+        "status": {
+            "PENDING": "Waiting",
+            "PAID": "Paid",
+            "CANCELLED": "Cancelled",
+            "EXPIRED": "Expired",
+            "FAILED": "Failed",
+            "REFUNDED": "Refunded"
+        },
+        "order": {
+            "title": "Plan order",
+            "summary": "Order {code} · {plan} · {price, number} VND",
+            "PENDING": "Waiting to hear from the bank",
+            "pendingText": "If you have transferred the money, give it a minute or two. You can close this page; your plan is still granted.",
+            "reopen": "Open the payment page again",
+            "PAID": "All done!",
+            "paidText": "{plan} until {date}, with {uses}.",
+            "paidForever": "{plan}, with {uses}.",
+            "write": "Go write",
+            "CANCELLED": "You cancelled the order",
+            "EXPIRED": "The order has expired",
+            "FAILED": "The payment did not go through",
+            "stillGranted": "If you have transferred the money, your plan is still granted. If it does not show after a few minutes, email <mail>{email}</mail> with the order number.",
+            "REFUNDED": "This order was refunded",
+            "refundedText": "Recorded on {date}. The time you bought was taken back.",
+            "back": "Back to My plan"
         }
     }
 }

@@ -118,15 +118,18 @@ it('keeps the account pages in the menu of the avatar', async () => {
     expect(pages.map((page) => page.getAttribute('href'))).toEqual([
         '/account',
         '/account/settings',
+        '/account/plan',
     ]);
     expect(pages.map((page) => page.getAttribute('aria-current'))).toEqual([
         null,
         'page',
+        null,
     ]);
     const items = [...document.querySelectorAll('[role=menuitem]')];
     expect(items.map((item) => item.textContent)).toEqual([
         'Trang cá nhân',
         'Cài đặt',
+        'Gói của tôi',
         'English',
         'Đăng xuất',
     ]);
