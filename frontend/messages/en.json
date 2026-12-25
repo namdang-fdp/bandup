@@ -2430,7 +2430,7 @@
         }
     },
     "ideas": {
-        "title": "Turn ideas into sentences",
+        "title": "Ideas into sentences",
         "intro": "Pick a question and answer it in English. Where a word is missing, just write that word in Vietnamese.",
         "left": "{count, plural, one {# answer} other {# answers}} left for feedback today",
         "questions": "Questions",
