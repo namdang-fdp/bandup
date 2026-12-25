@@ -51,6 +51,7 @@ abstract class BillingTestBase {
         registry.add("bandup.payos.base-url", PAYOS::url);
         // Tests start the job themselves.
         registry.add("bandup.billing.reconcile-interval", () -> "P1D");
+        registry.add("bandup.billing.plan-notice-interval", () -> "P1D");
     }
 
     /** Cookies look like "name", "name.nomfa" or "name.old"; the name is the Better Auth id. */
