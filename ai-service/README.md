@@ -166,10 +166,13 @@ uv run python tests/live_screening.py  # finds messages to the examiner, about 0
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
 uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
 uv run python tests/live_import.py     # reads one test from a photo, about 0.05 USD
+uv run python tests/live_generation.py # writes and solves one reading part, about 0.07 USD
 ```
 
 Run the first two after a change to a prompt of the grading or the screening, and `live_import.py` after
-a change to `importing.py`: it takes a file of your own and prints the cost before and after. Fake providers cannot tell
+a change to `importing.py`: it takes a file of your own and prints the cost before and after. `live_generation.py` does the same for
+`generating.py` and says on how many questions the solver disagreed. With `--voices` it also saves every
+voice of a listening part to `voices.mp3`. Fake providers cannot tell
 whether a model is fooled.
 
 ## Text of users
