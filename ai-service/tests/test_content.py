@@ -13,6 +13,7 @@ import bandup_ai
 from bandup_ai.azure_speech import _wav
 from bandup_ai.content import DATA_RULE, MAX_SEGMENT_WORDS, Passage, Untrusted, message
 from bandup_ai.ideas import IdeaInput
+from bandup_ai.importing import OutlineInput, PartInput
 from bandup_ai.ledger import Ledger
 from bandup_ai.listening import (
     ClipPreparationInput,
@@ -44,6 +45,18 @@ SAMPLES: dict[str, BaseModel] = {
         {
             "sentence": {"text": f"Say {MARK}.", "words": ["Say", MARK]},
             "audio": b64encode(SOUND).decode(),
+        }
+    ),
+    "test-import-outline": OutlineInput.model_validate(
+        {"examCode": "VSTEP", "parts": ["READING_PASSAGE_1"], "lines": [MARK, f"Answers {MARK}"]}
+    ),
+    "test-import-part": PartInput.model_validate(
+        {
+            "examCode": "VSTEP",
+            "part": "READING_PASSAGE_1",
+            "questionTypes": ["MCQ_SINGLE"],
+            "text": f"{MARK}\n1. Is it {MARK}?",
+            "answers": f"1 {MARK}",
         }
     ),
 }

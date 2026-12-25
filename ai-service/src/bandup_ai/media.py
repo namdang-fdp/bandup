@@ -40,21 +40,25 @@ class MediaStore:
 
     async def audio(self, url: str) -> bytes:
         """Raises ProviderRejected for a file that can never work."""
-        if not self.owns(url):
-            raise ProviderRejected("MEDIA_ORIGIN")
         # On disk: a video may be larger than the memory of the container.
         with TemporaryFile() as file:
-            try:
-                async with asyncio.timeout(DOWNLOAD_SECONDS):
-                    await self._download(url, file)
-            except TimeoutError:
-                raise ProviderUnavailable("MEDIA_TIMEOUT") from None
-            except httpx2.HTTPError, httpx2.InvalidURL:  # The message would quote the link.
-                raise ProviderUnavailable("MEDIA_CONNECTION") from None
-            file.seek(0)
+            await self.fetch(url, file, MAX_FILE_BYTES)
             return await asyncio.to_thread(decode, file)
 
-    async def _download(self, url: str, file: IO[bytes]) -> None:
+    async def fetch(self, url: str, file: IO[bytes], limit: int) -> None:
+        """Leaves the file at its start. Raises ProviderRejected when it can never work."""
+        if not self.owns(url):
+            raise ProviderRejected("MEDIA_ORIGIN")
+        try:
+            async with asyncio.timeout(DOWNLOAD_SECONDS):
+                await self._download(url, file, limit)
+        except TimeoutError:
+            raise ProviderUnavailable("MEDIA_TIMEOUT") from None
+        except httpx2.HTTPError, httpx2.InvalidURL:  # The message would quote the link.
+            raise ProviderUnavailable("MEDIA_CONNECTION") from None
+        file.seek(0)
+
+    async def _download(self, url: str, file: IO[bytes], limit: int) -> None:
         async with self._client.stream("GET", url) as response:
             if response.status_code != 200:
                 # Even 403 and 404: the next try comes with a new link.
@@ -62,7 +66,7 @@ class MediaStore:
             size = 0
             async for chunk in response.aiter_raw():
                 size += len(chunk)
-                if size > MAX_FILE_BYTES:
+                if size > limit:
                     raise ProviderRejected("MEDIA_TOO_LARGE")
                 file.write(chunk)
 
