@@ -17,6 +17,7 @@ from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from bandup_ai.api import ApiError
+from bandup_ai.content import Content, instructions, message
 from bandup_ai.ledger import (
     AttemptsExhausted,
     Claim,
@@ -153,6 +154,7 @@ class Steps:
         self._speech = speech
         self.prices: Mapping[str, Price] = {}
         self._claim = claim
+        self.request_id = claim.request_id
         self._routes = routes
         self._open: tuple[str, int] | None = None
         self._started = 0.0
@@ -162,14 +164,24 @@ class Steps:
         self,
         step: str,
         system: str,
-        user: str,
+        content: Content,
         parse: Callable[[str], T],
         schema: Mapping[str, Any] | None = None,
         example: str | None = None,
     ) -> T:
-        """Give an example with a schema: the fake provider cannot make up a valid reply."""
+        """The instructions are ours alone. Everything from a user goes in the content.
+
+        Give an example with a schema: the fake provider cannot make up a valid reply.
+        """
         route = self._routes[step]
-        request = LlmRequest(system, user, route.max_output_tokens, schema, route.effort, example)
+        request = LlmRequest(
+            instructions(system),
+            message(content),
+            route.max_output_tokens,
+            schema,
+            route.effort,
+            example,
+        )
 
         def accept(reply: LlmReply) -> T:
             if reply.problem is not None:

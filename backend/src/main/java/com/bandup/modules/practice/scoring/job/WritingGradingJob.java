@@ -23,7 +23,7 @@ import java.util.UUID;
 public class WritingGradingJob {
     public static final String KIND = "practice.writing-grading";
 
-    /** The service gives up after 100 seconds and may need more to store its answer. */
+    /** The service gives up after 110 seconds and may need more to store its answer. */
     private static final Duration TIMEOUT = Duration.ofSeconds(130);
 
     GradingService gradings;

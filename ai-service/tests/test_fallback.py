@@ -16,6 +16,7 @@ from starlette.responses import JSONResponse, Response
 
 from bandup_ai.api import ApiError
 from bandup_ai.chat import cloudflare, foundry, groq
+from bandup_ai.content import Untrusted
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.routes import FAST, GROQ
@@ -48,7 +49,9 @@ class Vendor:
 
 
 async def talk(steps: Steps, payload: Turn) -> Turn:
-    return await steps.llm("talk", "", payload.reply, Turn.model_validate_json, SCHEMA)
+    return await steps.llm(
+        "talk", "", {"reply": Untrusted(payload.reply)}, Turn.model_validate_json, SCHEMA
+    )
 
 
 async def converse(

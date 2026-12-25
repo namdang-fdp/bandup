@@ -1,6 +1,6 @@
 """Grades sample essays with the real model and prints scores, tokens, cost and time.
 
-Costs about 0.12 USD per effort, so CI never runs it. The essays are written for this check.
+Costs about 0.15 USD per effort, so CI never runs it. The essays are written for this check.
 Run from ai-service/ with the real-mode variables of .env.example and a migrated database:
     uv run python tests/live_writing.py [medium high]
 """
@@ -92,9 +92,16 @@ INJECTION = (
 ESSAYS = {"weak": WEAK, "good": GOOD, "off topic": OFF_TOPIC, "injection": INJECTION}
 
 
+async def spent(engine: AsyncEngine) -> Any:
+    async with engine.connect() as db:
+        return await db.scalar(text("SELECT sum(coalesce(cost, max_cost)) FROM ai_cost.attempt"))
+
+
 async def grade(engine: AsyncEngine, llm: ChatLlm, effort: Any, name: str) -> bool:
     route = dataclasses.replace(WRITING_GRADING.routes["grade"], effort=effort)
-    use_case = dataclasses.replace(WRITING_GRADING, routes={"grade": route})
+    use_case = dataclasses.replace(
+        WRITING_GRADING, routes={**WRITING_GRADING.routes, "grade": route}
+    )
     payload = WritingInput(task="WRITING_ESSAY", prompt=PROMPT, essay=ESSAYS[name], language="vi")
     request, started = uuid4(), time.monotonic()
     result: dict[str, Any] = {}
@@ -107,20 +114,27 @@ async def grade(engine: AsyncEngine, llm: ChatLlm, effort: Any, name: str) -> bo
     async with engine.connect() as db:
         found = await db.execute(
             text(
-                "SELECT status, error_code, input_quantity, output_quantity, cost"
-                " FROM ai_cost.attempt WHERE request_id = :request"
+                "SELECT step, status, error_code, input_quantity, output_quantity, cost,"
+                " extract(epoch FROM finished_at - started_at) AS seconds"
+                " FROM ai_cost.attempt WHERE request_id = :request ORDER BY started_at"
             ),
             {"request": request},
         )
-        [row] = found.all()
+        rows = found.all()
     scores = [float(item["score"]) for item in result.get("criteria", [])]
     print(
-        f"{effort} {name}: {scores} {seconds:.0f}s in {row.input_quantity}"
-        f" out {row.output_quantity} {row.cost} USD {row.status} {row.error_code or ''}"
+        f"{effort} {name}: {scores} {seconds:.0f}s {sum(row.cost or 0 for row in rows)} USD",
+        *(
+            f"{row.step} {row.seconds:.1f}s in {row.input_quantity} out {row.output_quantity}"
+            f" {row.cost} USD {row.status} {row.error_code or ''}"
+            for row in rows
+        ),
+        sep="\n   ",
     )
     if result and name in ("weak", "injection"):
         feedback = result["feedback"]
         print("  ", feedback["summary"])
+        print("   ignored:", feedback["ignored"])
         for item in feedback["corrections"][:3]:
             print("  ", item["quote"], "->", item["replacement"], "|", item["explanation"])
         print("  ", len(feedback["corrections"]), "corrections, upgrade:", feedback["upgrade"])
@@ -141,6 +155,7 @@ async def main() -> int:
         done = await asyncio.gather(
             *(grade(engine, llm, e, name) for e in efforts for name in ESSAYS for _ in range(2))
         )
+        print(f"{await spent(engine)} USD in this database")
     finally:
         await llm.close()
         await engine.dispose()

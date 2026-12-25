@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from bandup_ai.azure_speech import AzureSpeech
 from bandup_ai.chat import ChatLlm, foundry
 from bandup_ai.config import Settings
+from bandup_ai.content import Untrusted
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import (
@@ -103,7 +104,7 @@ async def converse(steps: Steps, payload: Input) -> Heard:
     answer = await steps.llm(
         "think",
         "Summarise the text in one short sentence.",
-        payload.text,
+        {"text": Untrusted(payload.text)},
         Summary.model_validate_json,
         SCHEMA,
     )

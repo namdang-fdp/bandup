@@ -11,6 +11,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from bandup_ai.api import ApiError, internal_router, ok
+from bandup_ai.content import Untrusted
 from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 
@@ -44,7 +45,13 @@ class SmokeRequest(UserRequest):
 
 
 async def _echo(steps: Steps, payload: SmokeText) -> SmokeText:
-    return await steps.llm("echo", "", payload.text, lambda reply: SmokeText(text=reply))
+    return await steps.llm(
+        "echo",
+        "",
+        {"text": Untrusted(payload.text)},
+        lambda reply: SmokeText(text=reply),
+        example=payload.text,
+    )
 
 
 SMOKE = UseCase(
