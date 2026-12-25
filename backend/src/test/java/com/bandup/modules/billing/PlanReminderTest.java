@@ -274,7 +274,7 @@ class PlanReminderTest extends BillingTestBase {
         order(buyer, "PRO", "PAID");
         var before =
                 jdbc.queryForList(
-                        "SELECT s.status, s.ends_at, s.updated_at, o.status, o.updated_at"
+                        "SELECT s.status AS plan_status, s.ends_at, s.updated_at AS plan_updated, o.status AS order_status, o.updated_at AS order_updated"
                                 + " FROM billing.subscription s, billing.payment_order o");
         doThrow(new IllegalStateException("down")).when(auth).planEnding(any());
         var event = ending(buyer, Duration.ofDays(2), false);
@@ -289,7 +289,7 @@ class PlanReminderTest extends BillingTestBase {
         assertThat(sent(event.noticeId())).hasSize(1);
         assertThat(
                         jdbc.queryForList(
-                                "SELECT s.status, s.ends_at, s.updated_at, o.status, o.updated_at"
+                                "SELECT s.status AS plan_status, s.ends_at, s.updated_at AS plan_updated, o.status AS order_status, o.updated_at AS order_updated"
                                         + " FROM billing.subscription s, billing.payment_order o"))
                 .isEqualTo(before);
     }
