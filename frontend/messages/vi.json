@@ -2099,6 +2099,7 @@
             "days": "{days, number} ngày"
         },
         "badges": {
+            "go": "Học tiếp",
             "title": "Huy hiệu",
             "count": "{earned} trên {all}",
             "target": "{target, number}",

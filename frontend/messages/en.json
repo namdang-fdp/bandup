@@ -2123,6 +2123,7 @@
             "days": "{days, plural, one {# day} other {# days}}"
         },
         "badges": {
+            "go": "Keep going",
             "title": "Badges",
             "count": "{earned} of {all}",
             "target": "{target, number}",

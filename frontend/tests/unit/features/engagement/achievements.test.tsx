@@ -78,6 +78,8 @@ it('shows XP, the own best and how far the next badge is', async () => {
     expect(text()).toContain('7: chưa đạt');
     expect(text()).toContain('Bạn đã đạt mọi huy hiệu ở đây.');
     expect(button('Vào luyện tập')).toBeUndefined();
+    expect(text()).toContain('Huy hiệu sắp đạt: Chuỗi ngày học');
+    expect(button('Học tiếp')!.getAttribute('href')).toBe('/practice');
 });
 
 it('explains XP with the numbers of the server', async () => {
