@@ -21,6 +21,7 @@ Mục này thay quy định "một task một PR" của `AGENTS.md`, vì owner m
 - Commit nhỏ, tiếng Anh, có mã task của mình. Tài liệu trong `docs/` viết tiếng Việt.
 - **Hợp đồng đã khoá:** đường dẫn, DTO, mã lỗi, `backend/openapi.json`, `schema.d.ts`, `bruno/`, migration V4 của content và V5 của practice, `listening.py` và `ai-service/tests/contract/`. Thấy sai hoặc thiếu thì dừng và báo owner, kèm đề xuất. Không tự sửa, vì worktree khác đang dựa vào nó.
 - Ngoài cột "Được sửa", chỉ chạm file khác khi phần việc bên dưới có ghi.
+- Phần dọn bảng mới trong hai lớp test dùng chung đã có sẵn.
 - Theo [backend/AGENTS.md](../../../backend/AGENTS.md), [README frontend](../../../frontend/README.md), [README ai-service](../../../ai-service/README.md). JPA, không SQL thô trong code.
 - **Việc nặng xếp hàng.** Máy có 14 GB RAM. Chạy `mvnw verify`, cả bộ `pytest`, `next build`, `docker compose build` qua `flock ~/.cache/bandup-heavy.lock <lệnh>`. Test lẻ thì chạy tự do.
 - `.env` đã có sẵn cổng riêng (`30000 + 100 × số task`). `AI_PROVIDER=fake`. **Chỉ việc 1 được dùng khoá Azure thật**, vì gói F0 chỉ nhận một lượt cùng lúc.
@@ -42,11 +43,11 @@ Mục này thay quy định "một task một PR" của `AGENTS.md`, vì owner m
 | Link media cho ai-service | `ContentApi.clipMediaForAi`, host nội bộ, sống 10 phút. Link đổi ở mỗi lần thử lại nên không nằm trong fingerprint |
 | Khuôn JSON với ai-service | `ai-service/tests/contract/*.json`. Test của **cả hai phía** đọc cùng file |
 
-Thời gian chờ:
+Thời gian chờ. SDK của Azure gửi audio chậm: 60 giây audio mất khoảng 30 tới 40 giây, nên đoạn 10 phút cần tới 400 giây.
 
 | Lời gọi | ai-service bỏ cuộc | Backend chờ |
 |---|---|---|
-| `clip-preparations`, `transcript-drafts` | 360 giây | 380 giây, trong job |
+| `clip-preparations`, `transcript-drafts` | 540 giây, riêng bước chép lời tối đa 450 giây | 560 giây, trong job |
 | `speech-assessments` | 10 giây, gồm tối đa 4 giây xếp hàng | 12 giây, trong request |
 
 ---
@@ -56,12 +57,12 @@ Thời gian chờ:
 **BAND-86 · ai-service: mốc từng câu, nháp lời, chấm câu nói.** Khuôn vào ra ở `ai-service/src/bandup_ai/listening.py`.
 
 **Làm gì**
-- **Tải media.** Chỉ nhận link có origin đúng bằng biến mới `AI_MEDIA_ORIGIN` (compose: `http://minio:9000`), không theo redirect, tối đa 100 MB, có giới hạn thời gian. Giải mã sang PCM 16 kHz, 16-bit, mono. Tối đa 10 phút, dài hơn thì từ chối bằng mã lỗi rõ. Gói `av` (PyAV) cài được trên Python 3.14 và mang sẵn FFmpeg, thêm khoảng 100 MB vào image.
+- **Tải media.** Chỉ nhận link có origin đúng bằng biến mới `AI_MEDIA_ORIGIN` (compose: `http://minio:9000`), không theo redirect, tối đa 100 MB, có giới hạn thời gian. Giải mã sang PCM 16 kHz, 16-bit, mono. Tối đa 10 phút. Dài hơn hoặc file hỏng thì từ chối hẳn bằng 422, trước khi gọi Azure, để backend không thử lại và tốn thêm phút miễn phí. Gói `av` (PyAV) cài được trên Python 3.14 và mang sẵn FFmpeg, thêm khoảng 100 MB vào image.
 - **`POST /clip-preparations`.** Chép lời bằng Azure, khớp với `words` đã cho, trả mốc từng câu:
   - Từ đầu hoặc cuối câu không khớp thì lấy mốc từ từ nghe được liền trước hoặc liền sau.
   - Hai câu không được chồng nhau, `endMs > startMs`.
   - Dưới 80% số từ khớp thì `timed = false` và mọi mốc trống.
-  - Dịch sang tiếng Việt bằng route `SMALL`, nhiều câu mỗi lượt. Dịch hỏng thì trả `null`, không làm hỏng mốc câu.
+  - Dịch sang tiếng Việt bằng route `SMALL`, nhiều câu mỗi lượt. Dịch chỉ dùng thời gian còn lại. Dịch hỏng hay hết giờ thì trả `null`, không làm hỏng mốc câu.
   - Phiên âm tra từ CMUdict, đổi sang IPA. Đưa file dữ liệu và giấy phép BSD của nó vào repo. Kiểm giấy phép trước khi dùng gói Python bọc sẵn.
 - **`POST /transcript-drafts`.** Chép lời, mỗi câu một dòng.
 - **`POST /speech-assessments`.** Gọi REST của Azure với lời mẫu, độ chi tiết tới từng âm, IPA, 3 âm gần nhất, ngữ điệu:
@@ -98,7 +99,6 @@ Thời gian chờ:
   - Hai người bấm cùng lúc: khoá dòng khi đổi trạng thái.
 - **Viết nháp lời.** Job gọi `/internal/v1/transcript-drafts`, theo mẫu `WritingGradingJob`: không giữ transaction khi gọi, chạy lại không ghi đè lời người đã sửa, hỏng thì `FAILED`. Phải có đường thoát khi job chết hẳn, để bài không kẹt mãi ở `DRAFTING`. AI chưa cấu hình thì `DRAFTING_UNAVAILABLE`.
 - **`LessonClipService`.** Chỉ trả bài đang đăng. `id` của đoạn nghe là `id` của bài. `version` là `updatedAt`.
-- Test dùng chung: thêm bảng `lesson` vào phần dọn của `CatalogApiTestBase`.
 
 **Nghiệm thu**
 - `sh mvnw verify` xanh.
@@ -113,7 +113,7 @@ Thời gian chờ:
 
 **Làm gì**
 - Entity theo `V5__listening.sql`, repository, mapper, service.
-- **Đối chiếu mỗi 5 phút** bằng job lặp, khoảng cách nằm trong cấu hình `bandup.listening.reconcile-interval` để test tự gọi (đặt `P1D` trong `CatalogApiTestBase`):
+- **Đối chiếu mỗi 5 phút** bằng job lặp, khoảng cách nằm trong cấu hình `bandup.listening.reconcile-interval` để test tự gọi (`CatalogApiTestBase` đã đặt sẵn `P1D`):
   - So `ContentApi.listeningSources()` với `clip.source_version`, chỉ đọc lại nguồn mới hoặc đã đổi. Nguồn không còn mở thì `open = false`, giữ kết quả cũ.
   - Lưu câu ngay với mốc trống, để chép được khi chưa có AI.
   - Lời đổi thì thay câu, xoá kết quả của đoạn đó và cấp `preparation_id` mới. Lời không đổi thì không đụng.
@@ -128,7 +128,6 @@ Thời gian chờ:
   - Gọi ai-service ngoài transaction, `requestId` mới mỗi lần, không thử lại. Không ghi bản ghi vào DB hay log.
   - `soundToFix`: chọn một âm có `heard`, ưu tiên các âm người Việt hay sai (âm cuối, /θ/, /ð/, /ʃ/, /iː/ và /ɪ/), rồi tới điểm thấp nhất. Là policy thuần, có test.
 - Danh sách kho không gọi content cho từng dòng, chỉ một lần `clipPosters` mỗi trang.
-- Test dùng chung: thêm ba bảng mới vào phần dọn của `PracticeApiTestBase`.
 
 **Không làm:** xoá `/dictations` và bảng `dictation_sentence`. Việc đó sửa hợp đồng nên làm ở lượt gộp.
 
