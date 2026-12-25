@@ -1,13 +1,14 @@
 'use client';
 
-import { CalendarDays } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Bu } from '@/components/bu';
+import { Sticker } from '@/components/sticker';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
+import { takeReturn } from '@/lib/auth/social';
 import { useAccount } from '@/lib/auth/use-account';
 import { daysUntil, fromIsoDate } from '../utils/date';
 
@@ -35,16 +36,16 @@ export function HomePage({
     const t = useTranslations('home');
     const identity = useTranslations('identity');
     const { displayName, targetExam, targetLevel } = useAccount().profile;
+    useEffect(() => {
+        const page = takeReturn();
+        if (page) location.replace(page);
+    }, []);
     return (
         <Workspace
             wide
             title={t('hello', { name: displayName })}
             description={
-                targetExam ? (
-                    t('goal', {
-                        goal: `${targetExam} ${targetLevel ?? ''}`.trim(),
-                    })
-                ) : (
+                !targetExam && (
                     <Link
                         href="/account/goal"
                         className="text-brand-text underline-offset-4 hover:underline"
@@ -54,14 +55,14 @@ export function HomePage({
                 )
             }
             actions={
-                <>
-                    <Countdown />
-                    <Button asChild>
-                        <Link href="/practice">{identity('practice')}</Link>
-                    </Button>
-                </>
+                <Button size="lg" asChild>
+                    <Link href="/practice">{identity('practice')}</Link>
+                </Button>
             }
         >
+            {targetExam && (
+                <Goal goal={`${targetExam} ${targetLevel ?? ''}`.trim()} />
+            )}
             <div className="@container">
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-5 @2xl:grid-cols-2 @4xl:grid-cols-6">
                     <div className="@container @2xl:col-span-2 @4xl:col-span-4">
@@ -92,16 +93,26 @@ export function HomePage({
     );
 }
 
-function Countdown() {
-    const t = useTranslations('identity');
-    const home = useTranslations('home');
+/** What all of it is for, and how long there is left. It leads to where it can be changed. */
+function Goal({ goal }: { goal: string }) {
+    const t = useTranslations('home');
+    const identity = useTranslations('identity');
     const date = fromIsoDate(useAccount().profile.examDate ?? '');
     const days = date ? daysUntil(date) : -1;
-    if (days < 0) return null;
     return (
-        <p className="bg-brand-soft text-brand-text flex h-11 items-center gap-2 rounded-full px-4 font-extrabold tabular-nums">
-            <CalendarDays aria-hidden className="size-5" />
-            {days ? t('daysLeft', { days }) : home('examToday')}
-        </p>
+        <Link
+            href="/account/goal"
+            className="bg-primary text-primary-foreground focus-visible:ring-ring/50 -mt-3 flex max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl py-2 pr-5 pl-3 transition-transform duration-200 outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] motion-reduce:transform-none sm:justify-self-start"
+        >
+            <Sticker name="target" className="size-10" />
+            <span className="font-heading text-lg font-extrabold sm:text-2xl">
+                {t('goal', { goal })}
+            </span>
+            {days >= 0 && (
+                <span className="text-sm font-bold tabular-nums before:mr-3 before:border-l-2 before:border-current/40 sm:text-base">
+                    {days ? identity('daysLeft', { days }) : t('examToday')}
+                </span>
+            )}
+        </Link>
     );
 }

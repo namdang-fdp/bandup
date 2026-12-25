@@ -1,6 +1,5 @@
 'use client';
 
-import { Target } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useExamText } from '@/components/exam/exam-labels';
@@ -17,10 +16,7 @@ export function WeakParts() {
     const { part } = useExamText();
     const { exam, query } = useGoalProgress();
     return (
-        <Tile
-            look={{ icon: Target, color: 'bg-warning-soft text-warning' }}
-            title={t('weakParts')}
-        >
+        <Tile sticker="target" title={t('weakParts')}>
             <ListState query={query} rows={1}>
                 {({ skills }) => {
                     const weak = weakestFirst(skills);

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChartLine, TrendingDown, TrendingUp } from 'lucide-react';
+import { TrendingDown, TrendingUp } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { ListState } from '@/components/list-state';
 import { Tile, TileEmpty } from '@/components/tile';
@@ -20,7 +20,7 @@ export function SkillScores() {
     const { exam, query } = useGoalProgress();
     return (
         <Tile
-            look={{ icon: ChartLine, color: 'bg-success-soft text-success' }}
+            sticker="chart"
             title={t('scores')}
             link={{ href: '/progress', text: t('progress') }}
         >
@@ -50,7 +50,15 @@ export function SkillScores() {
                                 ))}
                             </dl>
                             {scored.length > 0 && (
-                                <ScoreChart exam={exam} skills={scored} />
+                                <ScoreChart
+                                    exam={exam}
+                                    skills={scored}
+                                    goal={
+                                        known.find(({ readiness }) => readiness)
+                                            ?.readiness?.score
+                                    }
+                                    className="flex-1"
+                                />
                             )}
                         </>
                     );

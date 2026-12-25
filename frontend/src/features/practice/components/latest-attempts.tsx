@@ -1,6 +1,5 @@
 'use client';
 
-import { History } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { IconTile, kindLooks, skillLooks } from '@/components/exam/exam-labels';
@@ -22,7 +21,7 @@ export function LatestAttempts() {
     });
     return (
         <Tile
-            look={{ icon: History, color: 'bg-info-soft text-info' }}
+            sticker="clock"
             title={t('recent')}
             link={{ href: '/attempts', text: t('all') }}
         >

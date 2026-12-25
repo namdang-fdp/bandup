@@ -1,6 +1,5 @@
 'use client';
 
-import { Languages } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Tile } from '@/components/tile';
 import { useMissing } from '../hooks/use-ideas';
@@ -14,7 +13,7 @@ export function RecentMissing() {
     if (!terms?.length) return null;
     return (
         <Tile
-            look={{ icon: Languages, color: 'bg-brand-soft text-brand-text' }}
+            sticker="cards"
             title={t('missing')}
             link={{ href: '/ideas', text: home('all') }}
         >
