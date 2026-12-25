@@ -27,7 +27,7 @@ export function TwoFactorForm() {
         refused: t('wrongCode'),
         onSuccess: () => {
             toast.success('signedIn');
-            enter('/account');
+            enter('/home');
         },
         onError: () => form.resetField('code'),
     });

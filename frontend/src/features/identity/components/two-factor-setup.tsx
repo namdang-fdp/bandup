@@ -20,7 +20,7 @@ export function TwoFactorSetup() {
     const [showsCodes, setShowsCodes] = useState(false);
     function finish() {
         toast.success('twoFactorOn');
-        enter('/account');
+        enter('/home');
     }
     return (
         <AuthScreen

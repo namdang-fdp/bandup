@@ -38,7 +38,7 @@ export function LoginForm({
         onSuccess: ({ twoFactorRequired, twoFactorSetupRequired }) => {
             if (twoFactorSetupRequired) return enter('/auth/2fa/setup');
             if (!twoFactorRequired) toast.success('signedIn');
-            enter(twoFactorRequired ? '/auth/2fa' : '/account');
+            enter(twoFactorRequired ? '/auth/2fa' : '/home');
         },
     });
     return (
