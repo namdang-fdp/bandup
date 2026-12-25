@@ -1,5 +1,6 @@
 package com.bandup.modules.content.catalog.repository;
 
+import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.TestSkill;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
@@ -42,6 +43,14 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             """)
     Page<ExamTest> findPublished(
             ExamCode examCode, TestKind kind, Skill skill, String title, Pageable page);
+
+    @Query(
+            """
+            SELECT t.id, t.publishedAt FROM ExamTest t
+            WHERE t.status = PUBLISHED
+              AND EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.skill = LISTENING)
+            """)
+    List<ListeningSource> findListeningSources();
 
     long countByCreatedByAndStatusIn(UUID createdBy, Collection<TestStatus> statuses);
 

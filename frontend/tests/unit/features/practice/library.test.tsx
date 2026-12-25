@@ -1,0 +1,163 @@
+// @vitest-environment jsdom
+import { beforeEach, expect, it, vi } from 'vitest';
+import * as api from '@/features/practice/api/library';
+import { Library } from '@/features/practice/components/library';
+import { ApiError } from '@/lib/api/errors';
+import messages from '../../../../messages/vi.json';
+import { button, click, setup, text } from '../../render';
+import { clip } from './fixtures';
+
+vi.mock('next/navigation', () => import('../../navigation'));
+vi.mock('@/features/practice/api/library');
+
+const t = messages.practice.library;
+const screen = setup();
+const listClips = vi.mocked(api.listClips);
+const answer = (...clips: api.Clip[]) =>
+    listClips.mockResolvedValue({ data: clips, meta: { total: clips.length } });
+const open = (address = '/listening') => {
+    history.replaceState(null, '', address);
+    return screen.render(<Library />);
+};
+const links = () =>
+    [...document.querySelectorAll('[role=dialog] a')].map((link) =>
+        link.getAttribute('href'),
+    );
+const card = () => document.querySelector<HTMLElement>('ul button')!;
+/** Opens a filter and picks one of its choices. */
+async function pick(filter: string, choice: string) {
+    await click(
+        document.querySelector<HTMLElement>(
+            `[role=combobox][aria-label="${filter}"]`,
+        )!,
+    );
+    await click(
+        [...document.querySelectorAll<HTMLElement>('[role=option]')].find(
+            ({ textContent }) => textContent === choice,
+        )!,
+    );
+}
+
+beforeEach(() => {
+    vi.resetAllMocks();
+    answer(clip('c-1'));
+});
+
+it('reads the filters of the address and keeps them for the way back', async () => {
+    await open('/listening?topic=IDIOM&level=B1&page=2');
+    expect(listClips).toHaveBeenLastCalledWith({
+        source: undefined,
+        topic: 'IDIOM',
+        level: 'B1',
+        page: 1,
+        size: 24,
+    });
+    await click(card());
+    expect(links()).toEqual([
+        '/listening/c-1?topic=IDIOM&level=B1&page=2',
+        '/listening/c-1?topic=IDIOM&level=B1&page=2&mode=shadowing',
+    ]);
+});
+
+it('ignores filters it does not know, such as those of the old list', async () => {
+    await open('/listening?exam=VSTEP&test=t-1&topic=NOPE&level=Z9');
+    expect(listClips).toHaveBeenLastCalledWith({ page: 0, size: 24 });
+});
+
+it('drops topic and level for a test, which has neither', async () => {
+    await open('/listening?topic=IDIOM&level=B1&page=2');
+    await pick(t.kind, 'Đề IELTS');
+    expect(location.search).toBe('?source=IELTS');
+    expect(document.querySelectorAll('[role=combobox]')).toHaveLength(1);
+    await pick(t.kind, t.topic.GRAMMAR);
+    await pick(t.level, 'B2');
+    expect(location.search).toBe('?topic=GRAMMAR&level=B2');
+    await pick(t.kind, t.all);
+    expect(location.search).toBe('?level=B2');
+});
+
+it('filters only by topics that have lessons', async () => {
+    await open('/listening?topic=FILM');
+    expect(listClips).toHaveBeenLastCalledWith({ page: 0, size: 24 });
+    await click(document.querySelector<HTMLElement>('[role=combobox]')!);
+    expect(
+        [...document.querySelectorAll('[role=option]')].map(
+            (option) => option.textContent,
+        ),
+    ).toEqual([t.all, t.topic.IDIOM, t.topic.GRAMMAR, 'Đề VSTEP', 'Đề IELTS']);
+});
+
+it('shows a lesson with its length and my progress', async () => {
+    answer(clip('c-1', { dictationDone: 3, durationMs: 60_400 }));
+    await open();
+    for (const part of ['B1', t.topic.IDIOM, 'A Clean Slate', '1:00', '3/12'])
+        expect(text()).toContain(part);
+    expect(text()).not.toContain(t.shadowing);
+});
+
+it('asks how to practise before it opens a clip', async () => {
+    answer(clip('c-1', { shadowingDone: 2 }));
+    await open();
+    expect(links()).toEqual([]);
+    await click(card());
+    const dialog = document.querySelector('[role=dialog]')!.textContent;
+    for (const part of [t.choose, t.dictation, t.shadowing, '2/12'])
+        expect(dialog).toContain(part);
+    expect(dialog).not.toContain('0/12');
+    expect(links()).toEqual([
+        '/listening/c-1',
+        '/listening/c-1?mode=shadowing',
+    ]);
+    expect(document.activeElement?.getAttribute('href')).toBe('/listening/c-1');
+    await click(t.close);
+    expect(links()).toEqual([]);
+});
+
+it('shows shadowing only once there is a result', async () => {
+    answer(clip('c-1', { shadowingDone: 2 }));
+    await open();
+    expect(text()).toContain(t.shadowing);
+    expect(text()).toContain('2/12');
+});
+
+it('opens a part of a test that is not prepared and has no name', async () => {
+    answer(
+        clip('c-1', {
+            source: 'VSTEP',
+            title: null,
+            testTitle: 'Ga tàu buổi sáng',
+            partCode: 'LISTENING_PART_2',
+            topic: null,
+            level: null,
+            mediaKind: 'AUDIO',
+            durationMs: null,
+            timed: false,
+            sentenceCount: 0,
+        }),
+    );
+    await open();
+    expect(card().textContent).toContain('Ga tàu buổi sáng');
+    expect(card().textContent).toContain('VSTEP · Phần 2');
+    expect(text()).not.toContain('NaN');
+    await click(card());
+    expect(links()[0]).toBe('/listening/c-1');
+});
+
+it('tells an empty library from filters that match nothing', async () => {
+    answer();
+    await open('/listening?source=VSTEP');
+    expect(text()).toContain(t.noMatch);
+    await click(messages.content.list.clear);
+    expect(location.search).toBe('');
+    expect(text()).toContain(t.emptyTitle);
+});
+
+it('says when the list cannot load and tries again', async () => {
+    listClips.mockRejectedValueOnce(new ApiError(null, 'NETWORK_ERROR'));
+    await open();
+    expect(text()).toContain(messages.errors.NETWORK_ERROR);
+    expect(text()).not.toContain(t.emptyTitle);
+    await click(messages.content.retry);
+    expect(text()).toContain('A Clean Slate');
+    expect(button(messages.content.retry)).toBeUndefined();
+});

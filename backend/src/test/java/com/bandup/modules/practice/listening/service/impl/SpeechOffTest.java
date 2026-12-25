@@ -1,0 +1,78 @@
+package com.bandup.modules.practice.listening.service.impl;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.practice.exception.PracticeError;
+import com.bandup.modules.practice.listening.Recordings;
+import com.bandup.modules.practice.listening.entity.Clip;
+import com.bandup.modules.practice.listening.entity.ClipSentence;
+import com.bandup.modules.practice.listening.mapper.ListeningMapper;
+import com.bandup.modules.practice.listening.repository.ClipRepository;
+import com.bandup.modules.practice.listening.repository.ClipSentenceRepository;
+import com.bandup.modules.practice.listening.repository.SentencePracticeRepository;
+
+import org.jobrunr.scheduling.JobScheduler;
+import org.junit.jupiter.api.Test;
+import org.mapstruct.factory.Mappers;
+
+import java.io.ByteArrayInputStream;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** What the running application cannot show without a second context. */
+class SpeechOffTest {
+    private final UUID id = UUID.randomUUID();
+    private final ClipRepository clips = mock();
+    private final ClipSentenceRepository sentences = mock();
+    private final ContentApi content = mock();
+    private final RateLimiter limiter = mock();
+    private final JobScheduler jobs = mock();
+
+    /** A mock says that it is not configured. */
+    private final AiServiceAdapter ai = mock();
+
+    @Test
+    void saysSoAndTakesNoTurn() {
+        var sentence = new ClipSentence();
+        sentence.setText("Hello.");
+        when(clips.findByIdAndOpenTrue(id)).thenReturn(Optional.of(new Clip(id)));
+        when(sentences.findByClipIdAndSentenceIndex(id, 0)).thenReturn(Optional.of(sentence));
+        when(content.clipMedia(any(), any())).thenReturn(new ClipMedia(List.of(), null));
+        var service =
+                new ListeningServiceImpl(
+                        clips,
+                        sentences,
+                        mock(SentencePracticeRepository.class),
+                        null,
+                        content,
+                        ai,
+                        limiter,
+                        Mappers.getMapper(ListeningMapper.class),
+                        null,
+                        null);
+        assertThatThrownBy(() ->
+                        service.shadowing(id, id, 0, new ByteArrayInputStream(Recordings.wav(1))))
+                .isInstanceOfSatisfying(
+                        ApiException.class,
+                        e -> assertThat(e.code()).isEqualTo(PracticeError.SPEECH_OFF));
+        verifyNoInteractions(limiter);
+        assertThat(service.get(id, id).speechScoring()).isFalse();
+    }
+
+    @Test
+    void preparesNothing() {
+        new ClipServiceImpl(clips, sentences, null, content, ai, jobs, null, null).enqueueWaiting();
+        verifyNoInteractions(clips, jobs);
+    }
+}

@@ -95,8 +95,10 @@ it('offers tests to authors and the queue to reviewers', async () => {
     await open('/account', ['content:write']);
     expect(links()).toContain('/my/tests');
     expect(links()).not.toContain('/admin/tests');
+    expect(links()).not.toContain('/admin/lessons');
     await open('/account', ['content:review']);
     expect(links()).toContain('/admin/tests');
+    expect(links()).toContain('/admin/lessons');
 });
 
 it('marks only the closest item below its page', async () => {
@@ -108,14 +110,21 @@ it('marks only the closest item below its page', async () => {
 
 it('starts with practising, for everyone', async () => {
     await open('/practice/some-test', []);
-    expect(links().slice(0, 2)).toEqual(['/practice', '/attempts']);
+    expect(links().slice(0, 4)).toEqual([
+        '/practice',
+        '/listening',
+        '/attempts',
+        '/decks',
+    ]);
     expect(current()).toEqual(['/practice']);
+    await open('/listening', []);
+    expect(current()).toEqual(['/listening']);
     await open('/attempts/some-attempt/result', []);
     expect(current()).toEqual(['/attempts']);
 });
 
 it('offers decks to everyone and marks them on every page of a deck', async () => {
     await open('/decks/some-deck/add', []);
-    expect(links()[2]).toBe('/decks');
+    expect(links()).toContain('/decks');
     expect(current()).toEqual(['/decks']);
 });

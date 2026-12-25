@@ -66,3 +66,38 @@ BAND-51 · 2026-12-24 · Design không có màn chính sách, trang dựng theo 
 |---|---|
 | Chính sách riêng tư | [1440 px](evidence/band-51/privacy.png), [360 px](evidence/band-51/privacy-phone.png) |
 | Link ở đăng ký | [register.png](evidence/band-51/register.png) |
+
+## Màn hình BAND-77
+
+BAND-77 · 2026-12-24 · Chỗ lệch với design và lý do nằm trong mục "Nghe chép" của [spec BAND-52](../docs/superpowers/specs/2026-12-24-band-52-exam-screens-design.md).
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Danh sách nghe chép | [1440 px](evidence/band-77/list.png), [360 px](evidence/band-77/list-phone.png) |
+| Chép từng câu | [1440 px](evidence/band-77/dictation.png), [360 px, mất mạng](evidence/band-77/offline-phone.png) |
+
+## Màn hình BAND-90
+
+BAND-90 · 2026-12-25 · Nói theo, cùng trang với nghe chép, theo [spec BAND-85](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md). Khác hình mẫu: âm cần sửa nằm trên hai dải sóng, hàng nút dính ở đáy màn hình, điểm không có dấu % vì chỉ là ước tính.
+
+| Màn hình | Ảnh chụp Chrome qua proxy, AI giả |
+|---|---|
+| Đang thu | [recording.png](evidence/band-90/recording.png), [360 px, tiếng Anh](evidence/band-90/phone-360-recording-en.png) |
+| Kết quả | [result.png](evidence/band-90/result.png), [360 px, tiếng Anh](evidence/band-90/phone-360-result-en.png) |
+| Máy chấm bận | [360 px, tiếng Anh](evidence/band-90/phone-360-busy-en.png) |
+| Chặn micro | [denied.png](evidence/band-90/denied.png) |
+| Chấm nói đang tắt | [scoring-off.png](evidence/band-90/scoring-off.png) |
+| Đoạn không có mốc câu | [untimed.png](evidence/band-90/untimed.png) |
+
+## Màn hình BAND-91
+
+BAND-91 · 2026-12-25 · Kho bài theo hình "Kho bài" của [spec BAND-85](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowing-design.md). Bộ lọc và hộp chọn cách luyện làm theo góp ý của owner ngày 25/12/2026, nên khác hình trong spec. Ảnh BAND-90 chụp trước đó, còn nút chuyển trên đầu trang. Chưa có dải "Làm tiếp" vì API chưa cho biết bài làm gần nhất. Màn quản lý không có trong design.
+
+| Màn hình | Ảnh chụp Chrome qua proxy |
+|---|---|
+| Kho bài, bộ lọc gọn | [1280 px](evidence/band-91/library.png) |
+| Chọn cách luyện | [1280 px](evidence/band-91/library-choose.png), [360 px](evidence/band-91/library-choose-phone.png) |
+| Danh sách bài của người duyệt | [1280 px, tiếng Anh](evidence/band-91/lessons.png) |
+| Thêm bài, đang tải file | [new-lesson-uploading.png](evidence/band-91/new-lesson-uploading.png) |
+| Sửa một bài | [1280 px, tiếng Anh](evidence/band-91/lesson-en.png), [360 px](evidence/band-91/lesson-phone.png) |
+| Cảnh báo trước khi đăng | [lesson-publish-long-sentence.png](evidence/band-91/lesson-publish-long-sentence.png) |

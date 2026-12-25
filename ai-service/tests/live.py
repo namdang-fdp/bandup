@@ -8,7 +8,7 @@ import asyncio
 import os
 import sys
 import time
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Callable
 from typing import Any
 from uuid import uuid4
 
@@ -24,6 +24,7 @@ from bandup_ai.ledger import Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import (
     PCM_BYTES_PER_SECOND,
+    Assessment,
     LlmReply,
     LlmRequest,
     Segment,
@@ -93,7 +94,14 @@ class Watched:
         self.usage.append((billable_characters(speech.text), None, None))
         return audio
 
-    async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
+    async def assess(
+        self, pcm: bytes, text: str, example: Callable[[], Assessment]
+    ) -> Assessment | None:
+        return await self._speech.assess(pcm, text, example)
+
+    async def transcribe(
+        self, pcm: bytes, example: Callable[[], tuple[Segment, ...]] | None = None
+    ) -> tuple[Segment, ...]:
         print(f"listen: {audio_seconds(pcm)}s of audio")
         segments = await self._timed("listen", self._speech.transcribe(pcm))
         self.usage.append((audio_seconds(pcm), None, None))

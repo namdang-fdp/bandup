@@ -1,0 +1,15 @@
+meta {
+  name: List clips
+  type: http
+  seq: 60
+}
+
+get {
+  url: http://localhost:3000/api/v1/listening/clips?source=LESSON
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. source, topic, level, page and size are optional.
+}

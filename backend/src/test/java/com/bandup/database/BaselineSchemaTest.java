@@ -26,9 +26,9 @@ class BaselineSchemaTest {
                     "billing",
                     9,
                     "content",
-                    15,
+                    16,
                     "practice",
-                    8,
+                    11,
                     "vocabulary",
                     7,
                     "analytics",
@@ -51,7 +51,7 @@ class BaselineSchemaTest {
     }
 
     @Test
-    void cleanDatabaseHasExactly67BusinessTablesSplitBySchema() {
+    void cleanDatabaseHasExactlyTheBusinessTablesSplitBySchema() {
         var perSchema =
                 jdbc
                         .queryForList(
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(67);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(71);
     }
 
     @Test
@@ -107,8 +107,8 @@ class BaselineSchemaTest {
                     .isEqualTo(
                             switch (module) {
                                 case "identity" -> List.of("1", "2", "3", "4");
-                                case "practice" -> List.of("1", "2", "3", "4");
-                                case "content" -> List.of("1", "2", "3");
+                                case "practice" -> List.of("1", "2", "3", "4", "5");
+                                case "content" -> List.of("1", "2", "3", "4");
                                 case "vocabulary" -> List.of("1", "2", "3");
                                 case "billing" -> List.of("1", "2");
                                 default -> List.of("1");

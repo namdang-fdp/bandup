@@ -1,0 +1,20 @@
+meta {
+  name: Open sentence
+  type: http
+  seq: 62
+}
+
+post {
+  url: http://localhost:3000/api/v1/listening/clips/{{clipId}}/sentences/{{index}}/open
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. The first sentence is 0.
+}

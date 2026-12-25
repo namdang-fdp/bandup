@@ -1,11 +1,14 @@
-"""Azure Speech: speech to text through the Speech SDK, text to speech over REST.
+"""Azure Speech: speech to text through the Speech SDK, the rest over REST.
 
 Only the SDK scores pronunciation in answers longer than 30 seconds.
 """
 
 import asyncio
+import base64
+import io
 import json
 import threading
+import wave
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor, wait
 from contextlib import suppress
@@ -16,17 +19,22 @@ import azure.cognitiveservices.speech as sdk
 import httpx2
 
 from bandup_ai.providers import (
+    AssessedWord,
+    Assessment,
     ProviderError,
     ProviderRejected,
     ProviderUnavailable,
     ProviderUnclear,
     Segment,
+    Sound,
     SpeechText,
     Word,
     http_error,
     post,
 )
 
+# A recording without speech is an answer, not a failure.
+NO_SPEECH = {"NoMatch", "InitialSilenceTimeout", "BabbleTimeout"}
 FORMATS = {"mp3": "audio-24khz-96kbitrate-mono-mp3", "pcm": "raw-16khz-16bit-mono-pcm"}
 
 
@@ -38,7 +46,13 @@ class Recognition(NamedTuple):
 
 class AzureSpeech:
     def __init__(
-        self, region: str, key: str, *, tts_url: str | None = None, stt_url: str | None = None
+        self,
+        region: str,
+        key: str,
+        *,
+        tts_url: str | None = None,
+        stt_url: str | None = None,
+        assess_url: str | None = None,
     ) -> None:
         self._config = (
             sdk.SpeechConfig(endpoint=stt_url, subscription=key)
@@ -50,6 +64,7 @@ class AzureSpeech:
         # Not the default pool: calls that hang would hold up its host name lookups.
         self._threads = ThreadPoolExecutor(32, "speech")
         self._tts_url = tts_url or f"https://{region}.tts.speech.microsoft.com"
+        self._assess_url = assess_url or f"https://{region}.stt.speech.microsoft.com"
         self._client = httpx2.AsyncClient(
             headers={"Ocp-Apim-Subscription-Key": key},
             # The operation runner limits the whole call.
@@ -60,7 +75,9 @@ class AzureSpeech:
         await self._client.aclose()
         await asyncio.to_thread(self._threads.shutdown)
 
-    async def transcribe(self, pcm: bytes) -> tuple[Segment, ...]:
+    async def transcribe(
+        self, pcm: bytes, example: Callable[[], tuple[Segment, ...]] | None = None
+    ) -> tuple[Segment, ...]:
         error, phrases = await self._recognize(pcm)
         if error is not None:
             raise error
@@ -152,6 +169,41 @@ class AzureSpeech:
             raise ProviderUnclear("EMPTY")
         return response.content
 
+    async def assess(
+        self, pcm: bytes, text: str, example: Callable[[], Assessment]
+    ) -> Assessment | None:
+        """At most 30 seconds, the limit of this API."""
+        options = {
+            "ReferenceText": text,
+            "GradingSystem": "HundredMark",
+            "Granularity": "Phoneme",
+            "Dimension": "Comprehensive",
+            "EnableMiscue": "True",
+            "EnableProsodyAssessment": "True",
+            "PhonemeAlphabet": "IPA",
+            "NBestPhonemeCount": 3,
+        }
+        response = await post(
+            self._client,
+            f"{self._assess_url}/speech/recognition/conversation/cognitiveservices/v1",
+            params={"language": "en-US", "format": "detailed"},
+            content=_wav(pcm),
+            headers={
+                "Accept": "application/json",
+                "Content-Type": "audio/wav; codecs=audio/pcm; samplerate=16000",
+                "Pronunciation-Assessment": base64.b64encode(json.dumps(options).encode()).decode(),
+            },
+        )
+        if response.status_code != 200:
+            raise http_error(response.status_code)
+        try:
+            body = response.json()
+            if body["RecognitionStatus"] in NO_SPEECH:
+                return None
+            return _assessment(body["NBest"][0])
+        except Exception:  # The message could quote the learner.
+            raise ProviderUnclear("UNREADABLE") from None
+
 
 def _destroy(held: list[Recognition], starting: Future[None]) -> None:
     """Runs in a worker thread: with a service that hangs it takes 10 seconds.
@@ -209,6 +261,42 @@ def _word(word: dict[str, Any]) -> Word:
         scores.get("AccuracyScore"),
         None if error == "None" else error,
     )
+
+
+def _wav(pcm: bytes) -> bytes:
+    file = io.BytesIO()
+    with wave.open(file, "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(16000)
+        audio.writeframes(pcm)
+    return file.getvalue()
+
+
+def _assessment(best: dict[str, Any]) -> Assessment:
+    """Over REST the scores are not in an object of their own, as they are in the SDK."""
+    return Assessment(
+        best["PronScore"],
+        best["AccuracyScore"],
+        best["FluencyScore"],
+        best["CompletenessScore"],
+        best.get("ProsodyScore"),
+        tuple(
+            AssessedWord(
+                word["Word"],
+                *_span(word),
+                word["AccuracyScore"],
+                None if word["ErrorType"] == "None" else word["ErrorType"],
+                tuple(_sound(sound) for sound in word.get("Phonemes", [])),
+            )
+            for word in best["Words"]
+        ),
+    )
+
+
+def _sound(sound: dict[str, Any]) -> Sound:
+    candidates = tuple((c["Phoneme"], c["Score"]) for c in sound.get("NBestPhonemes", []))
+    return Sound(sound["Phoneme"], sound["AccuracyScore"], candidates)
 
 
 def _span(item: dict[str, Any]) -> tuple[int, int]:
