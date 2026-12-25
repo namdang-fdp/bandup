@@ -22,7 +22,8 @@ class PlanTest extends BillingTestBase {
         var trial = feature(plan, "AI_SPEAKING_TRIAL");
         assertThat(trial.path("quota").asInt()).isEqualTo(1);
         assertThat(trial.path("resetsAt").isNull()).isTrue();
-        assertThat(plan.path("features").size()).isEqualTo(2);
+        assertThat(plan.path("features").size()).isEqualTo(3);
+        assertThat(feature(plan, "AI_TEST_IMPORT").path("quota").asInt()).isEqualTo(1);
     }
 
     @Test
@@ -74,7 +75,21 @@ class PlanTest extends BillingTestBase {
 
     @Test
     void guestsSeeNothing() {
-        for (String path : List.of("/billing/plans", "/billing/me"))
+        for (String path : List.of("/billing/me", "/billing/orders"))
             assertThat(api.send("GET", path, null, null).status()).as(path).isEqualTo(401);
+    }
+
+    @Test
+    void anyoneSeesWhatIsOnSaleAndAdministratorsSeeTheRest() {
+        signUp("admin", "ADMIN");
+        signUp("learner");
+        assertThat(api.send("GET", "/billing/plans", null, null).data().size()).isEqualTo(3);
+        jdbc.update("UPDATE billing.plan SET is_active = false");
+        for (String visitor : new String[] {null, "learner", "admin.nomfa"})
+            assertThat(api.send("GET", "/billing/plans", visitor, null).data().size()).isZero();
+        var all = api.send("GET", "/billing/plans", "admin", null).data();
+        assertThat(all.size()).isEqualTo(3);
+        assertThat(all.at("/0/code").asString()).isEqualTo("PRO_LITE");
+        assertThat(api.send("POST", "/billing/plans", null, null).status()).isNotEqualTo(200);
     }
 }

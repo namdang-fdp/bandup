@@ -12,6 +12,7 @@ public record AdminOrderResponse(
         UUID userId,
         @Schema(description = "The number payOS shows") long orderCode,
         @Schema(example = "PRO") String planCode,
+        String planName,
         @Schema(example = "99000") long amountVnd,
         OrderStatus status,
         Instant createdAt,

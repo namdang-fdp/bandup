@@ -1,0 +1,20 @@
+meta {
+  name: Check my order
+  type: http
+  seq: 421
+}
+
+post {
+  url: http://localhost:3000/api/v1/billing/orders/{{orderId}}/check
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Asks payOS now instead of waiting for the webhook.
+}

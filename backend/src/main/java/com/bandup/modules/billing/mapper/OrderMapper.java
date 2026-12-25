@@ -14,5 +14,6 @@ public interface OrderMapper {
     OrderResponse toResponse(PaymentOrder order);
 
     @Mapping(target = "planCode", source = "plan.code")
+    @Mapping(target = "planName", source = "plan.name")
     AdminOrderResponse toAdminResponse(PaymentOrder order);
 }

@@ -90,3 +90,12 @@ CREATE TABLE billing.free_ai_day (
   used_count    int NOT NULL,                 -- mọi tài khoản miễn phí cộng lại
   PRIMARY KEY (day, feature_code)
 );
+
+CREATE TABLE billing.plan_notice (
+  id               uuid PRIMARY KEY,
+  subscription_id  uuid NOT NULL REFERENCES billing.subscription(id),
+  stage            text NOT NULL,             -- THREE_DAYS | LAST_DAY
+  ends_at          timestamptz NOT NULL,      -- hoàn tiền có thể đổi hạn, khi đó nhắc theo hạn mới
+  created_at       timestamptz NOT NULL,
+  UNIQUE (subscription_id, stage, ends_at)
+);

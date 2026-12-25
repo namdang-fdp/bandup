@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 public record OrderResponse(
         UUID id,
+        @Schema(description = "The number payOS shows; support asks for it") long orderCode,
         @Schema(example = "PRO") String planCode,
         String planName,
         @Schema(example = "99000") long amountVnd,
@@ -19,4 +20,5 @@ public record OrderResponse(
                 String checkoutUrl,
         Instant expiresAt,
         @Schema(types = {"string", "null"}) Instant paidAt,
+        @Schema(types = {"string", "null"}) Instant refundedAt,
         Instant createdAt) {}
