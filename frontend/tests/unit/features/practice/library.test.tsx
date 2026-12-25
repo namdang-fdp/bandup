@@ -69,11 +69,22 @@ it('drops topic and level for a test, which has neither', async () => {
     await pick(t.kind, 'Đề IELTS');
     expect(location.search).toBe('?source=IELTS');
     expect(document.querySelectorAll('[role=combobox]')).toHaveLength(1);
-    await pick(t.kind, t.topic.FILM);
+    await pick(t.kind, t.topic.GRAMMAR);
     await pick(t.level, 'B2');
-    expect(location.search).toBe('?topic=FILM&level=B2');
+    expect(location.search).toBe('?topic=GRAMMAR&level=B2');
     await pick(t.kind, t.all);
     expect(location.search).toBe('?level=B2');
+});
+
+it('filters only by topics that have lessons', async () => {
+    await open('/listening?topic=FILM');
+    expect(listClips).toHaveBeenLastCalledWith({ page: 0, size: 24 });
+    await click(document.querySelector<HTMLElement>('[role=combobox]')!);
+    expect(
+        [...document.querySelectorAll('[role=option]')].map(
+            (option) => option.textContent,
+        ),
+    ).toEqual([t.all, t.topic.IDIOM, t.topic.GRAMMAR, 'Đề VSTEP', 'Đề IELTS']);
 });
 
 it('shows a lesson with its length and my progress', async () => {

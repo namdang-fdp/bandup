@@ -38,6 +38,8 @@ import { clipNames } from '../utils/clip-names';
 /** Fills rows of two and of three. */
 const pageSize = 24;
 const topics = ['IDIOM', 'DAILY_LIFE', 'FILM', 'SCIENCE', 'GRAMMAR'] as const;
+/** Those to filter by. shortcut: a list by hand, add a topic with its first lesson. */
+const filledTopics = ['IDIOM', 'GRAMMAR'] as const;
 const levels = ['A2', 'B1', 'B2', 'C1'] as const;
 /** One part of the bar of filters. */
 const filterLook =
@@ -49,7 +51,7 @@ export function Library() {
     const list = useTranslations('content.list');
     const filters = useListFilters();
     const { params, page, filter } = filters;
-    const topic = known(params.get('topic'), [...topics]);
+    const topic = known(params.get('topic'), [...filledTopics]);
     // Tests have no topic and no level, so one choice drops the other.
     const source = topic ? undefined : known(params.get('source'), exams);
     const level = source ? undefined : known(params.get('level'), [...levels]);
@@ -57,7 +59,7 @@ export function Library() {
     const choose = (value: string) => {
         const exam = known(value, exams);
         filter({
-            topic: known(value, [...topics]),
+            topic: known(value, [...filledTopics]),
             source: exam,
             ...(exam && { level: undefined }),
         });
@@ -84,7 +86,7 @@ export function Library() {
                                 <SelectLabel className="px-3">
                                     {t('topics')}
                                 </SelectLabel>
-                                {topics.map((code) => (
+                                {filledTopics.map((code) => (
                                     <SelectItem key={code} value={code}>
                                         {t(`topic.${code}`)}
                                     </SelectItem>

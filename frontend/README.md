@@ -224,6 +224,8 @@ sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowi
 
 - A clip of the library opens a dialog to choose between dictation and shadowing (`?mode=shadowing`).
   The clip itself has no switch: each screen has one task.
+- The filter shows only topics that have lessons (`filledTopics` in `library.tsx`). Add a topic there
+  together with its first lesson.
 - The library hears of a lesson or a test within five minutes of publishing, when Spring compares
   practice with content.
 - `components/exam/use-sentence-player.ts` plays one sentence of a video or audio file and stops at its
