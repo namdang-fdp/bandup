@@ -56,6 +56,36 @@ CREATE TABLE engagement.badge (
   PRIMARY KEY (user_id, code)
 );
 
+CREATE TABLE engagement.league_week (
+  monday     date PRIMARY KEY,
+  closed_at  timestamptz                       -- null for the one open week
+);
+
+CREATE TABLE engagement.league_member (
+  user_id    uuid PRIMARY KEY,
+  division   text NOT NULL,                    -- BRONZE | SILVER | GOLD
+  joined_at  timestamptz                       -- null while not taking part
+);
+
+CREATE TABLE engagement.league_place (
+  user_id   uuid NOT NULL,
+  monday    date NOT NULL REFERENCES engagement.league_week (monday),
+  group_no  int NOT NULL,
+  xp        int,                               -- set with rank and outcome when the week closes
+  rank      int,
+  outcome   text,                              -- UP | STAY | DOWN
+  PRIMARY KEY (user_id, monday)
+);
+
+CREATE TABLE engagement.friend_pair (
+  user_id   uuid NOT NULL,                     -- the smaller id
+  other_id  uuid NOT NULL,
+  friends   boolean NOT NULL,
+  blocked   boolean NOT NULL,
+  revision  int NOT NULL,
+  PRIMARY KEY (user_id, other_id)
+);
+
 CREATE TABLE engagement.reminder (
   id              uuid PRIMARY KEY,
   user_id         uuid NOT NULL,

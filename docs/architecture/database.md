@@ -19,7 +19,7 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 79 bảng
+## Tổng quan: 9 module, 83 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -29,11 +29,11 @@
 | practice | 12 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 8 | deck, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
-| engagement | 8 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, reminder, push_device |
+| engagement | 12 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 7 | post, tag, post_tag, post_reaction, comment, friendship, block |
 
-Không tính trong 79 bảng:
+Không tính trong 83 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -60,6 +60,7 @@ Không tính trong 79 bảng:
 - V3 của identity (BAND-21) thêm quyền `content:write` cho role `USER`.
 - V2 của engagement (BAND-27) thêm `activity`: mỗi nguồn học trong một ngày là một dòng, nên event đến hai lần không bị cộng đôi. `daily_activity` là tổng của ngày và giữ mục tiêu của ngày đó. Bảng `streak` bị bỏ vì chuỗi ngày được tính khi đọc. `reminder` có tối đa một dòng cho mỗi người mỗi ngày.
 - V3 của engagement (BAND-93) thêm `xp_item`: XP của một thẻ, câu hoặc đề trong một ngày, khoá chính bảo đảm mỗi thứ chỉ tính một lần mỗi ngày. `daily_activity.xp` là tổng của ngày sau khi áp trần. `xp_total` là tổng của người học, đồng thời là dòng bị khoá khi ghi hoạt động. `badge` chỉ thêm, không thu lại. Huy hiệu mới thêm giá trị vào `CHECK` của `code`.
+- V4 của engagement (BAND-96) thêm giải đấu tuần. `league_week` có tối đa một dòng đang mở, và đó là dòng bị khoá khi xếp nhóm hay chốt tuần. `league_place` giữ nhóm, rồi XP, thứ hạng và kết quả khi chốt; sau đó không đổi dù XP đến muộn. `league_member` giữ hạng cả khi người học đã rời. `friend_pair` là bản sao từ `FriendshipChangedEvent`, chỉ nhận `revision` lớn hơn. `activity.studied_at` chỉ có ở câu nghe chép và nói theo, để mỗi phút đồng hồ không tính quá một phút học.
 - V2 của content (BAND-21) thêm `import_job.content_hash`, `UNIQUE (requested_by, content_hash)`: mỗi người nhập cùng một nội dung chỉ ra một đề. Có index cho `test.created_by`. FK từ `test_review` và `import_job` tới `test` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`. Hai bảng chỉ là sổ ghi của một đề và thuộc mảng con khác, nên `catalog` không tự xoá chúng được. Chỉ bản nháp mới xoá được, nên lịch sử của đề đã xuất bản không mất.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, V5 đã xoá.
 - V4 của content và V5 của practice (BAND-85) thêm bài ngắn và luyện từng câu. `content.lesson` không phải đề thi nên đứng riêng, một dòng một file nghe. `practice.clip` chép tên và lời từ content, `id` là ID của section, question_group hoặc lesson. Mốc câu trống khi chưa có AI. `clip.preparation_id` là khoá yêu cầu gửi ai-service. `sentence_practice.last_result` giữ chữ đã gõ hoặc điểm từng âm, không bao giờ có âm thanh. `sentence_try` giữ mọi lần thử, chỉ thêm không sửa, theo ADR-008. Mỗi dòng phát một `SentencePracticedEvent` cùng `id`. Lời đổi thì `sentence_practice` bị xoá, `sentence_try` thì không. V5 xoá bảng `dictation_sentence` mà không chép dữ liệu sang: trước khi deploy phải kiểm bảng này trên VPS còn trống.

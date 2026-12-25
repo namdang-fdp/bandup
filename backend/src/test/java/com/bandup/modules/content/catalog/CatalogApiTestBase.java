@@ -67,9 +67,10 @@ public abstract class CatalogApiTestBase {
         registry.add("STORAGE_SECRET_KEY", () -> StorageStack.SECRET_KEY);
         registry.add("bandup.ai.url", AI::url);
         registry.add("bandup.ai.service-key", () -> AiServer.KEY);
-        // Tests end hanging gradings and send reminders themselves.
+        // Tests end hanging gradings, send reminders and end league weeks themselves.
         registry.add("bandup.grading.timeout-interval", () -> "P1D");
         registry.add("bandup.reminders.interval", () -> "P1D");
+        registry.add("bandup.league.interval", () -> "P1D");
         // Tests of sentence practice compare with content themselves.
         registry.add("bandup.listening.reconcile-interval", () -> "P1D");
         registry.add("jobrunr.background-job-server.poll-interval-in-seconds", () -> "5");
