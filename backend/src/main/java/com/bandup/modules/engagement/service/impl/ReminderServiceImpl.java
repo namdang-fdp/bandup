@@ -101,9 +101,10 @@ public class ReminderServiceImpl implements ReminderService {
         reminders.save(reminder);
     }
 
-    // No transaction is open while the auth service sends.
+    // No transaction is open while the auth service sends. JobRunr may start two runs together.
+    // A lock in memory is enough to send once, as only one backend runs (ADR-010).
     @Override
-    public void send(Instant now) {
+    public synchronized void send(Instant now) {
         for (var reminder : reminders.findByStatusOrderByScheduledFor(ReminderStatus.SCHEDULED)) {
             try {
                 var end = send(reminder, now);

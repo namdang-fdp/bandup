@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 class ReminderTest extends HabitTestBase {
     /** 20:02 on a Wednesday in Vietnam. */
@@ -91,6 +92,23 @@ class ReminderTest extends HabitTestBase {
         run(NOW.plusSeconds(86_400));
         assertThat(sent).hasSize(2);
         assertThat(sent.get(1).id()).isNotEqualTo(mail.id());
+    }
+
+    /** JobRunr starts two runs together when it catches up. */
+    @Test
+    void twoRunsAtOnceSendOneMail() {
+        reset(auth);
+        when(auth.remind(any()))
+                .thenAnswer(call -> {
+                    Thread.sleep(300);
+                    return sent.add(call.getArgument(0));
+                });
+        reminders.prepare(NOW);
+        CompletableFuture.allOf(
+                        CompletableFuture.runAsync(() -> reminders.send(NOW)),
+                        CompletableFuture.runAsync(() -> reminders.send(NOW)))
+                .join();
+        assertThat(sent).hasSize(1);
     }
 
     @Test
