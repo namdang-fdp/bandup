@@ -137,6 +137,8 @@ it.each([
     ['ʃ i p', 0, 's', 'sh'],
     ['ʃ i p', 1, 'ɪ', 'longI'],
     ['ʃ ɪ p', 1, 'i', 'shortI'],
+    ['s i', 1, 'ɪ', 'longI'],
+    ['h æ p i', 3, 'ɪ', 'other'],
     ['k oʊ s t', 2, 't', 'ending'],
     ['k oʊ s t', 0, 'p', 'other'],
     ['k oʊ s t', 1, 'ɔ', 'other'],
@@ -147,5 +149,6 @@ it.each([
 
 it('never says that a sound was heard as itself', () => {
     expect(fix('s i', 1, 'iː')).toMatchObject({ ipa: 'iː', heard: null });
+    expect(fix('h æ p i', 3, 'iː')).toMatchObject({ ipa: 'i', heard: null });
     expect(soundToFix({ ...result, soundToFix: null })).toBeNull();
 });

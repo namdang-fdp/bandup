@@ -83,8 +83,15 @@ export function soundToFix({ soundToFix, words }: SpokenSentence) {
     const phonemes = words.find(({ index }) => index === wordIndex)?.phonemes;
     const sound = phonemes?.[phonemeIndex];
     if (!phonemes || !sound) return null;
-    const ipa = sameIpa(sound.ipa);
-    const heard = sound.heard && sameIpa(sound.heard);
+    // Azure writes the end of "happy" like the vowel of "sheep", but nobody has to hold it.
+    const isWeakI =
+        sound.ipa === 'i' &&
+        phonemeIndex === phonemes.length - 1 &&
+        phonemes.slice(0, -1).some((one) => vowel.test(one.ipa));
+    const same = (symbol: string) =>
+        isWeakI && sameIpa(symbol) === 'iː' ? 'i' : sameIpa(symbol);
+    const ipa = same(sound.ipa);
+    const heard = sound.heard && same(sound.heard);
     const isLast = !phonemes
         .slice(phonemeIndex)
         .some((one) => vowel.test(one.ipa));
