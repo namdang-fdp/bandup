@@ -2,6 +2,8 @@
 
 **Owner đã duyệt, Q1 và Q2 theo đề xuất · 25/12/2026** · Kaneo BAND-78 · [Kế hoạch](../plans/2026-12-25-band-78-personal-page.md)
 
+> **Mở lại phạm vi · 25/12/2026.** Bản này mô tả đúng phần đã làm. Sau đó owner mở thêm trang công khai, ảnh bìa, tiểu sử, bạn bè, huy hiệu, chuỗi ngày và bảng xếp hạng, nên Q1, Q2 và mục "Không làm" không còn là giới hạn cho các đợt sau. Xem [kế hoạch tổng](2026-12-25-learner-personalisation-roadmap.md).
+
 ## Mục đích
 
 `/account` hiện là một form cài đặt. Owner muốn nó thành trang cá nhân kiểu Facebook: mở ra thấy mình là ai, đang nhắm gì, đã học được đến đâu. Người học cũng chưa đổi được ảnh đại diện.
