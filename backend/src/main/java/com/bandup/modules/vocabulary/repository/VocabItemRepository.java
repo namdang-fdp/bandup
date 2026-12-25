@@ -4,10 +4,13 @@ import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.DeckCover;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -55,4 +58,38 @@ public interface VocabItemRepository extends JpaRepository<VocabItem, UUID> {
                            GROUP BY first.deck.id)
             """)
     List<DeckCover> findCovers(Collection<UUID> deckIds);
+
+    @EntityGraph(attributePaths = "states")
+    List<VocabItem> findByIdIn(Collection<UUID> ids);
+
+    /** Give the meanings in lower case. */
+    @Query(
+            "SELECT i FROM VocabItem i WHERE i.ownerId = :ownerId AND LOWER(i.meaningVi) IN :meanings")
+    List<VocabItem> findByMeanings(UUID ownerId, Collection<String> meanings);
+
+    /** Newest first. {@code pattern} is for LIKE, with a backslash as escape. */
+    @EntityGraph(attributePaths = "deck")
+    @Query(
+            """
+            SELECT i
+            FROM VocabItem i
+            WHERE i.ownerId = :ownerId
+              AND (LOWER(i.term) LIKE LOWER(:pattern) ESCAPE '\\'
+                   OR LOWER(i.meaningVi) LIKE LOWER(:pattern) ESCAPE '\\')
+              AND (:dueOnly = FALSE
+                   OR EXISTS (SELECT 1 FROM ReviewState s
+                              WHERE s.item = i AND s.state <> NEW AND s.dueAt < :end))
+              AND (:hardOnly = FALSE
+                   OR EXISTS (SELECT 1 FROM ReviewState s
+                              WHERE s.item = i
+                                AND (s.state IN (LEARNING, RELEARNING) OR s.lapses >= 2)))
+            ORDER BY i.id DESC
+            """)
+    Page<VocabItem> search(
+            UUID ownerId,
+            String pattern,
+            boolean dueOnly,
+            boolean hardOnly,
+            Instant end,
+            Pageable page);
 }

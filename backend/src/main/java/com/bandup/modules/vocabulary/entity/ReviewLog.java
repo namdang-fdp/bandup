@@ -18,6 +18,7 @@ import lombok.Setter;
 
 import org.hibernate.annotations.UuidGenerator;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -56,4 +57,14 @@ public class ReviewLog {
 
     private Integer durationMs;
     private Instant reviewedAt;
+
+    /** The rules at that moment and what they said. Empty for answers older than the schedule. */
+    private Integer scheduleVersion;
+
+    /** The chance to remember just before the answer; null for the first one. */
+    private BigDecimal predictedRecall;
+
+    private BigDecimal stability;
+    private BigDecimal difficulty;
+    private Instant dueAt;
 }

@@ -12,4 +12,7 @@ import java.util.UUID;
 public interface ReviewLogRepository extends JpaRepository<ReviewLog, UUID> {
     List<ReviewLog> findByReviewStateInAndAnswerIdIn(
             Collection<ReviewState> states, Collection<UUID> answerIds);
+
+    /** In the order in which they were counted. */
+    List<ReviewLog> findByReviewStateInOrderById(Collection<ReviewState> states);
 }

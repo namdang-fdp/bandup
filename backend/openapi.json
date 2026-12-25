@@ -11,6 +11,9 @@
     "description" : "Write down the listening audio of a published test. Never part of a score.",
     "name" : "Dictation"
   }, {
+    "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
+    "name" : "Word reviews"
+  }, {
     "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
     "name" : "Test review"
   }, {
@@ -4930,6 +4933,198 @@
         "tags" : [ "Profile" ]
       }
     },
+    "/api/v1/reviews/due" : {
+      "get" : {
+        "description" : "Up to 20: the ones due for the longest time, then new ones. Empty when today is done.",
+        "operationId" : "due",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "direction",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "The words, in the order to ask them"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "Missing or unknown direction"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDueWordResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the next words to review",
+        "tags" : [ "Word reviews" ]
+      }
+    },
+    "/api/v1/reviews/today" : {
+      "get" : {
+        "description" : "EN_VI, then VI_EN. The day is the learner's own. Each direction asks for up to 100 words a day, 10 of them new.",
+        "operationId" : "today",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewTodayResponse"
+                }
+              }
+            },
+            "description" : "Both directions"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewTodayResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewTodayResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Count today's words",
+        "tags" : [ "Word reviews" ]
+      }
+    },
+    "/api/v1/reviews/words" : {
+      "get" : {
+        "description" : "From all my decks, newest first. meta holds page, size, total.",
+        "operationId" : "words",
+        "parameters" : [ {
+          "description" : "Part of the word or its meaning, in any case",
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        }, {
+          "description" : "Default ALL. DUE is due today, HARD was wrong last time or forgotten twice",
+          "in" : "query",
+          "name" : "filter",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ALL", "DUE", "HARD" ]
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "One page of words"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid query, filter, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListWordResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List my words",
+        "tags" : [ "Word reviews" ]
+      }
+    },
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
@@ -5426,6 +5621,24 @@
           }
         }
       },
+      "ApiResponseListDueWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DueWordResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListManagedTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -5469,6 +5682,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/PlanResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListReviewTodayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewTodayResponse"
             }
           },
           "error" : {
@@ -5541,6 +5772,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/VocabItemResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WordResponse"
             }
           },
           "error" : {
@@ -6264,6 +6513,37 @@
         },
         "required" : [ "expected", "status", "typed" ]
       },
+      "DueWordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "card" : {
+            "$ref" : "#/components/schemas/VocabItemResponse"
+          },
+          "deckId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Where to send the answer"
+          },
+          "goodDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days until it comes back after GOOD"
+          },
+          "hardDays" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Days until it comes back after HARD"
+          },
+          "sameMeaning" : {
+            "type" : "array",
+            "description" : "My other words with the same meaning, from any deck. Only for VI_EN, where one of them may be typed",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "card", "deckId", "goodDays", "hardDays", "sameMeaning" ]
+      },
       "FeatureAccess" : {
         "type" : "object",
         "properties" : {
@@ -6851,6 +7131,31 @@
           }
         },
         "required" : [ "activity", "answerId", "direction", "itemId", "rating" ]
+      },
+      "ReviewTodayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          },
+          "dueCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Words to review today, new ones included"
+          },
+          "newCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many of them are new"
+          },
+          "waitingCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Due as well, but over the limit of a day, so they wait"
+          }
+        },
+        "required" : [ "direction", "dueCount", "newCount", "waitingCount" ]
       },
       "SaveAnswersRequest" : {
         "type" : "object",
@@ -8082,6 +8387,54 @@
           }
         },
         "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
+      },
+      "WordDue" : {
+        "type" : "object",
+        "properties" : {
+          "direction" : {
+            "type" : "string",
+            "enum" : [ "EN_VI", "VI_EN" ]
+          },
+          "dueInDays" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "0 is today or overdue; null until the first answer"
+          }
+        },
+        "required" : [ "direction", "dueInDays" ]
+      },
+      "WordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deckId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "deckTitle" : {
+            "type" : "string"
+          },
+          "directions" : {
+            "type" : "array",
+            "description" : "EN_VI, then VI_EN",
+            "items" : {
+              "$ref" : "#/components/schemas/WordDue"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ipa" : {
+            "type" : [ "string", "null" ]
+          },
+          "meaningVi" : {
+            "type" : "string"
+          },
+          "term" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deckId", "deckTitle", "directions", "id", "ipa", "meaningVi", "term" ]
       }
     }
   }

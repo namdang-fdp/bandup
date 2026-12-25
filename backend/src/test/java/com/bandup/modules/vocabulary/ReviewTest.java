@@ -447,17 +447,11 @@ class ReviewTest extends DeckApiTestBase {
         assertThat(opened("learner", id(deck))).isEqualTo(deck);
     }
 
+    /** Dates belong to /reviews, which knows the learner's day. */
     @Test
-    void hasNoScheduleYet() {
+    void keepsTheScheduleOutOfTheDeck() {
         var deck = created("learner", deck("Mine", "commute", "đi lại"));
         var reply = reviewed(deck, answer(item(deck, 0), "EN_VI", "GOOD"));
         assertThat(reply.toString()).doesNotContain("dueAt", "stability", "difficulty");
-        assertThat(
-                        jdbc.queryForObject(
-                                "SELECT count(*) FROM vocabulary.review_state"
-                                        + " WHERE due_at = last_reviewed_at"
-                                        + " AND stability IS NULL AND difficulty IS NULL",
-                                Integer.class))
-                .isEqualTo(1);
     }
 }

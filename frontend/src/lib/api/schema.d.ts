@@ -1016,6 +1016,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the next words to review
+         * @description Up to 20: the ones due for the longest time, then new ones. Empty when today is done.
+         */
+        get: operations["due"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Count today's words
+         * @description EN_VI, then VI_EN. The day is the learner's own. Each direction asks for up to 100 words a day, 10 of them new.
+         */
+        get: operations["today"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reviews/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List my words
+         * @description From all my decks, newest first. meta holds page, size, total.
+         */
+        get: operations["words"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tests": {
         parameters: {
             query?: never;
@@ -1188,6 +1248,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListDueWordResponse: {
+            data?: components["schemas"]["DueWordResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListManagedTestResponse: {
             data?: components["schemas"]["ManagedTestResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -1202,6 +1268,12 @@ export interface components {
         };
         ApiResponseListPlanResponse: {
             data?: components["schemas"]["PlanResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListReviewTodayResponse: {
+            data?: components["schemas"]["ReviewTodayResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1226,6 +1298,12 @@ export interface components {
         };
         ApiResponseListVocabItemResponse: {
             data?: components["schemas"]["VocabItemResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListWordResponse: {
+            data?: components["schemas"]["WordResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -1517,6 +1595,26 @@ export interface components {
             /** @description Null for a missing word */
             typed: string | null;
         };
+        DueWordResponse: {
+            card: components["schemas"]["VocabItemResponse"];
+            /**
+             * Format: uuid
+             * @description Where to send the answer
+             */
+            deckId: string;
+            /**
+             * Format: int32
+             * @description Days until it comes back after GOOD
+             */
+            goodDays: number;
+            /**
+             * Format: int32
+             * @description Days until it comes back after HARD
+             */
+            hardDays: number;
+            /** @description My other words with the same meaning, from any deck. Only for VI_EN, where one of them may be typed */
+            sameMeaning: string[];
+        };
         FeatureAccess: {
             /** @example AI_WRITING_GRADING */
             feature: string;
@@ -1796,6 +1894,25 @@ export interface components {
             rating: "AGAIN" | "HARD" | "GOOD" | "EASY";
             /** @description What was typed, right or wrong; only for TYPING */
             typedAnswer?: string;
+        };
+        ReviewTodayResponse: {
+            /** @enum {string} */
+            direction: "EN_VI" | "VI_EN";
+            /**
+             * Format: int32
+             * @description Words to review today, new ones included
+             */
+            dueCount: number;
+            /**
+             * Format: int32
+             * @description How many of them are new
+             */
+            newCount: number;
+            /**
+             * Format: int64
+             * @description Due as well, but over the limit of a day, so they wait
+             */
+            waitingCount: number;
         };
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
@@ -2212,6 +2329,27 @@ export interface components {
             partOfSpeech: string | null;
             /** @description EN_VI, then VI_EN */
             reviews: components["schemas"]["ReviewProgress"][];
+            term: string;
+        };
+        WordDue: {
+            /** @enum {string} */
+            direction: "EN_VI" | "VI_EN";
+            /**
+             * Format: int32
+             * @description 0 is today or overdue; null until the first answer
+             */
+            dueInDays: number | null;
+        };
+        WordResponse: {
+            /** Format: uuid */
+            deckId: string;
+            deckTitle: string;
+            /** @description EN_VI, then VI_EN */
+            directions: components["schemas"]["WordDue"][];
+            /** Format: uuid */
+            id: string;
+            ipa: string | null;
+            meaningVi: string;
             term: string;
         };
     };
@@ -6183,6 +6321,149 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+        };
+    };
+    due: {
+        parameters: {
+            query: {
+                direction: "EN_VI" | "VI_EN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The words, in the order to ask them */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDueWordResponse"];
+                };
+            };
+            /** @description Missing or unknown direction */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDueWordResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDueWordResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListDueWordResponse"];
+                };
+            };
+        };
+    };
+    today: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Both directions */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewTodayResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewTodayResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewTodayResponse"];
+                };
+            };
+        };
+    };
+    words: {
+        parameters: {
+            query?: {
+                /** @description Part of the word or its meaning, in any case */
+                query?: string;
+                /** @description Default ALL. DUE is due today, HARD was wrong last time or forgotten twice */
+                filter?: "ALL" | "DUE" | "HARD";
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of words */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWordResponse"];
+                };
+            };
+            /** @description Invalid query, filter, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWordResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWordResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListWordResponse"];
                 };
             };
         };
