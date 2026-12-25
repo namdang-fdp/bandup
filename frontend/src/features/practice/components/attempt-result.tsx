@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Bu } from '@/components/bu';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -27,15 +28,34 @@ import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
 
 /** What an attempt scored, and the way to each question of it. */
-export function AttemptResult({ id }: { id: string }) {
+export function AttemptResult({
+    id,
+    children,
+}: {
+    id: string;
+    /** Shown below the scores. */
+    children?: ReactNode;
+}) {
     return (
         <Submitted id={id}>
-            {(result, paper) => <Marked result={result} paper={paper} />}
+            {(result, paper) => (
+                <Marked result={result} paper={paper}>
+                    {children}
+                </Marked>
+            )}
         </Submitted>
     );
 }
 
-function Marked({ result, paper }: { result: Result; paper: Paper }) {
+function Marked({
+    result,
+    paper,
+    children,
+}: {
+    result: Result;
+    paper: Paper;
+    children?: ReactNode;
+}) {
     const t = useTranslations('practice.result');
     const identity = useTranslations('identity');
     const text = useAttemptText();
@@ -85,6 +105,8 @@ function Marked({ result, paper }: { result: Result; paper: Paper }) {
                     ))}
                 </div>
             </section>
+
+            {children}
 
             <Card className="gap-0 px-5 py-1 md:px-7">
                 {sections.map((section) => (

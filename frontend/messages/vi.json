@@ -224,7 +224,9 @@
         "TARGET_IS_ADMIN": "Người này đang là quản trị viên. Hãy gỡ vai trò đó trước.",
         "EMAIL_MISMATCH": "Email này không phải của người dùng đã chọn.",
         "NO_TWO_FACTOR": "Người này chưa bật xác thực hai bước.",
-        "DRAFT_NOT_SAVED": "Chưa lưu được phần bạn vừa sửa. Mở lại đề để kiểm tra nhé."
+        "DRAFT_NOT_SAVED": "Chưa lưu được phần bạn vừa sửa. Mở lại đề để kiểm tra nhé.",
+        "TOO_MANY_EVENTS": "Bài làm này đã ghi đủ dữ liệu thao tác. Bài của bạn không bị ảnh hưởng.",
+        "ANALYSIS_NOT_READY": "Bài này chưa được phân tích xong. Thử lại sau ít giây."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -1164,7 +1166,9 @@
             "filter": "Lọc câu",
             "all": "Tất cả",
             "missed": "Chưa đúng · {count}",
+            "sure": "Chắc mà sai · {count}",
             "nothing": "Phần này không có câu nào chưa đúng.",
+            "nothingSure": "Phần này không có câu nào chắc mà sai.",
             "showAll": "Xem cả phần",
             "skipped": "Bạn bỏ trống câu này.",
             "chosenWrong": "Bạn chọn",
@@ -1573,6 +1577,80 @@
             "known": "từ đã thuộc",
             "decks": "bộ thẻ",
             "first": "Tạo bộ thẻ đầu tiên"
+        }
+    },
+    "analytics": {
+        "confirm": {
+            "title": "Một bước nhỏ trước khi xem điểm",
+            "waiting": "Đang mở kết quả…",
+            "question": "Bạn phân vân ở {count} câu này?",
+            "text": "BandUp đoán từ cách bạn làm bài. Bỏ chọn những câu thật ra bạn đã chắc, rồi bấm xác nhận.",
+            "list": "Các câu đoán là phân vân",
+            "confirm": "Xác nhận {count} câu",
+            "saving": "Đang lưu",
+            "skip": "Bỏ qua, xem điểm luôn",
+            "none": "Mình đều chắc"
+        },
+        "reason": {
+            "changed": "Đổi đáp án {count} lần",
+            "returned": "Quay lại câu này {count} lần",
+            "flagged": "Còn đánh dấu lúc nộp",
+            "slow": "Lâu gấp {times} lần nhịp của bạn"
+        },
+        "feelings": {
+            "title": "Cảm giác làm bài",
+            "sure": "chắc {percent}%",
+            "missing": "Chưa đủ dữ liệu cho bài này.",
+            "sureWrong": "{count} câu chắc mà sai",
+            "sureWrongText": "Bạn chọn dứt khoát nhưng không đúng. Đây là những câu đáng xem lại nhất.",
+            "noSureWrongText": "Câu nào bạn chắc thì đều đúng.",
+            "look": "Xem {count} câu",
+            "sureRight": "chắc và đúng",
+            "unsureRight": "phân vân mà đúng",
+            "unsureWrong": "phân vân và sai",
+            "note": "Đoán từ cách bạn làm bài và những gì bạn xác nhận. Không tính câu bỏ trống."
+        },
+        "goal": {
+            "title": "Mục tiêu {goal}",
+            "noScore": "Chưa có điểm",
+            "needTests": "Cần thêm {moreTests} bài đủ kỹ năng đạt từ {score}",
+            "needSure": "3 bài gần nhất đều từ {score}, nhưng mới chắc {sure}%, cần 80%",
+            "sureUnknown": "3 bài gần nhất đều từ {score}, nhưng chưa đủ dữ liệu để biết bạn chắc tới đâu",
+            "ready": "Đạt: 3 bài gần nhất đều từ {score}",
+            "readySure": "Đạt: 3 bài gần nhất đều từ {score}, chắc {sure}%",
+            "noExam": "Chưa kết luận được cho cả kỳ thi vì chưa có điểm Nói. Chỉ tính những đề bạn làm lần đầu.",
+            "noneTitle": "Bạn chưa đặt mục tiêu",
+            "noneText": "Có mục tiêu thì trang này cho biết từng kỹ năng còn thiếu gì.",
+            "set": "Đặt mục tiêu"
+        },
+        "progress": {
+            "title": "Tiến độ",
+            "exam": "Kỳ thi",
+            "span": "Khoảng thời gian",
+            "month": "4 tuần",
+            "all": "Từ đầu",
+            "estimate": "/{max} ước tính · {date}",
+            "goalLine": "mục tiêu {score}",
+            "date": "Ngày",
+            "score": "Điểm ước tính",
+            "sureShare": "Câu chắc",
+            "unknown": "không rõ",
+            "table": "Điểm {skill} qua từng bài",
+            "noScore": "Làm đủ phần của kỹ năng {skill} trong một bài thì có điểm quy đổi.",
+            "noneLately": "4 tuần qua bạn chưa có bài {skill} nào đủ phần.",
+            "sure": "Câu chắc",
+            "sureMissing": "Chưa đủ dữ liệu",
+            "weakest": "Yếu nhất",
+            "practise": "Luyện {skill}",
+            "emptyTitle": "Chưa có gì để so sánh",
+            "emptyText": "Nộp bài đầu tiên, bạn sẽ thấy điểm từng kỹ năng và phần nên luyện ở đây.",
+            "emptyStart": "Chọn đề để làm"
+        },
+        "weak": {
+            "found": "{part}, đúng {right}/{total} câu",
+            "none": "Không có phần nào dưới 80%",
+            "moreQuestions": "Cần thêm {count} câu ở {part} để biết",
+            "moreAttempts": "Cần thêm {count} bài có {part} để biết"
         }
     }
 }
