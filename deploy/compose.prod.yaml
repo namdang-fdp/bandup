@@ -53,6 +53,9 @@ services:
       PAYOS_CLIENT_ID: "${PAYOS_CLIENT_ID:?Required}"
       PAYOS_API_KEY: "${PAYOS_API_KEY:?Required}"
       PAYOS_CHECKSUM_KEY: "${PAYOS_CHECKSUM_KEY:?Required}"
+      # Without this address every AI feature is off for learners.
+      AI_SERVICE_URL: http://bandup-ai:8000
+      AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
     networks: [infrastructure]
     # MinIO rejects a Host header with an underscore, so core_minio needs an alias.
