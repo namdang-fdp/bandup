@@ -10,6 +10,7 @@ import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
+import com.bandup.modules.content.review.enumType.ReviewAction;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -46,9 +47,18 @@ public class TestPublishingServiceImpl implements TestPublishingService {
 
     @Override
     @Transactional
+    public void withdraw(UUID actorId, UUID testId) {
+        var test = lock(testId);
+        if (!test.getCreatedBy().equals(actorId)) throw notFound();
+        requireStatus(test, TestStatus.IN_REVIEW);
+        test.setStatus(TestStatus.DRAFT);
+    }
+
+    @Override
+    @Transactional
     public void returnToDraft(UUID testId) {
         var test = lock(testId);
-        requireStatus(test, TestStatus.IN_REVIEW);
+        requireInReview(test);
         test.setStatus(TestStatus.DRAFT);
     }
 
@@ -65,7 +75,7 @@ public class TestPublishingServiceImpl implements TestPublishingService {
     public void publish(UUID actorId, UUID testId) {
         // Always lock the new version before the old one, so two publications cannot deadlock.
         var test = lock(testId);
-        requireStatus(test, TestStatus.IN_REVIEW);
+        requireInReview(test);
         if (test.getCreatedBy().equals(actorId))
             throw new ApiException(CatalogError.OWN_TEST, null);
         requireValid(test);
@@ -106,6 +116,15 @@ public class TestPublishingServiceImpl implements TestPublishingService {
 
     private ExamTest lock(UUID testId) {
         return tests.findLockedById(testId).orElseThrow(TestPublishingServiceImpl::notFound);
+    }
+
+    /** Tells a reviewer who still has the test open why it is gone. */
+    private void requireInReview(ExamTest test) {
+        if (test.getStatus() == TestStatus.DRAFT
+                && tests.findLastReviews(List.of(test.getId())).stream()
+                        .anyMatch(last -> last.getAction() == ReviewAction.WITHDRAW))
+            throw new ApiException(CatalogError.TEST_WITHDRAWN, null);
+        requireStatus(test, TestStatus.IN_REVIEW);
     }
 
     private static void requireStatus(ExamTest test, TestStatus expected) {

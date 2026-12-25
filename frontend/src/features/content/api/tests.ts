@@ -72,14 +72,25 @@ export const createUpload = (kind: MediaKind, contentType: string) =>
 export const submitTest = (id: string) =>
     apiClient.post(`${at('my', id)}/submit`);
 
+/** Takes a test that waits for review back into a draft. */
+export const withdrawTest = (id: string) =>
+    apiClient.post(`${at('my', id)}/withdraw`);
+
 /** Copies a published test into a new draft of the caller. */
 export const reviseTest = (scope: Scope, id: string) =>
     apiClient
         .post<{ data: TestDraft }>(`${at(scope, id)}/revisions`)
         .then(unwrap);
 
-export const requestChanges = (id: string, note: string) =>
-    apiClient.post(`${at('admin', id)}/request-changes`, { note });
+export const requestChanges = (
+    id: string,
+    submissionId: string,
+    note: string,
+) =>
+    apiClient.post(`${at('admin', id)}/request-changes`, {
+        submissionId,
+        note,
+    });
 
 export const publishTest = (id: string, submissionId: string) =>
     apiClient.post(`${at('admin', id)}/publish`, { submissionId });

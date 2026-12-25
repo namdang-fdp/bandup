@@ -133,11 +133,11 @@ it('offers only what the account may do', async () => {
 });
 
 it.each([
-    ['IN_REVIEW', c.review.return, 'requestChanges'],
-    ['PUBLISHED', c.review.archive, 'archiveTest'],
+    ['IN_REVIEW', c.review.return, 'requestChanges', ['s-2']],
+    ['PUBLISHED', c.review.archive, 'archiveTest', []],
 ] as const)(
     'needs a reason of up to 1,000 characters: %s',
-    async (status, label, call) => {
+    async (status, label, call, submission) => {
         vi.mocked(api[call]).mockResolvedValue({} as never);
         read.mockResolvedValue({ ...draft(), status });
         await open();
@@ -156,9 +156,72 @@ it.each([
         expect(api[call]).not.toHaveBeenCalled();
         await write(note(), ' Sửa câu 11 ');
         await click(confirm());
-        expect(api[call]).toHaveBeenCalledWith('test-1', 'Sửa câu 11');
+        expect(api[call]).toHaveBeenCalledWith(
+            'test-1',
+            ...submission,
+            'Sửa câu 11',
+        );
     },
 );
+
+const sendBack = async (note: string) => {
+    await click(c.review.return);
+    await write(document.querySelector('textarea')!, note);
+    await click(
+        [
+            ...document.querySelectorAll<HTMLElement>('[role=dialog] button'),
+        ].find((b) => b.textContent === c.review.return)!,
+    );
+    await settle();
+};
+
+it('says that the author withdrew the test, whatever the reviewer decides', async () => {
+    const error = new ApiError(409, 'TEST_WITHDRAWN');
+    vi.mocked(api.publishTest).mockRejectedValue(error);
+    await open();
+    await click(c.review.publish);
+    expect(text()).toContain(c.review.withdrawn);
+    expect(read).toHaveBeenCalledTimes(1);
+
+    vi.mocked(api.requestChanges).mockRejectedValue(error);
+    await screen.render(<TestReview key="2" id="test-1" />, reviewer);
+    await sendBack('Sửa câu 11');
+    expect(text()).toContain(c.review.withdrawn);
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+});
+
+it('does not send back a version that was not read, and keeps the reason', async () => {
+    vi.mocked(api.requestChanges).mockRejectedValue(
+        new ApiError(409, 'SUBMISSION_OUTDATED'),
+    );
+    await open();
+    history.mockResolvedValue([step('s-1', 'SUBMIT'), step('s-3', 'SUBMIT')]);
+    await sendBack('Sửa câu 11');
+    expect(text()).toContain(c.review.changed);
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    await click(c.review.return);
+    expect(document.querySelector('textarea')!.value).toBe('Sửa câu 11');
+});
+
+it('lets the author withdraw a test that waits, after asking', async () => {
+    history.mockResolvedValue([step('s-1', 'SUBMIT'), step('w-1', 'WITHDRAW')]);
+    vi.mocked(api.withdrawTest).mockResolvedValue({} as never);
+    await screen.render(<MyTest id="test-1" />);
+    expect(text()).toContain('Bạn rút lại');
+    await click(c.mine.withdraw);
+    expect(api.withdrawTest).not.toHaveBeenCalled();
+    read.mockResolvedValue(draft());
+    await click(
+        [
+            ...document.querySelectorAll<HTMLElement>(
+                '[role=alertdialog] button',
+            ),
+        ].find((b) => b.textContent === c.mine.withdraw)!,
+    );
+    await settle();
+    expect(vi.mocked(api.withdrawTest).mock.lastCall![0]).toBe('test-1');
+    expect(button(c.editor.submit)).toBeDefined();
+});
 
 it('does not say whether a test it may not show exists', async () => {
     history.mockRejectedValue(new ApiError(404, 'NOT_FOUND'));

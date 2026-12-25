@@ -173,10 +173,11 @@
         "NOT_FOUND": "This content could not be found.",
         "AUTH_UNAVAILABLE": "Could not check your session. Please try again later.",
         "TEST_CHANGED": "This test was just changed in another tab.",
+        "TEST_WITHDRAWN": "The author has just withdrawn this test.",
         "TEST_NOT_EDITABLE": "This test is no longer in a state that allows that change.",
         "TEST_OUTDATED": "The original test was already replaced or archived.",
         "TOO_MANY_DRAFTS": "You already have 10 drafts or tests in review. Finish or delete one, then try again.",
-        "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before publishing.",
+        "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before you decide.",
         "OWN_TEST": "Someone else must review and publish your test.",
         "TEST_TOO_LARGE": "The files of one test cannot exceed 200 MB.",
         "TEST_NOT_OPEN": "This test was withdrawn or replaced. Choose another one.",
@@ -821,7 +822,11 @@
             "deleteTitle": "Delete this test?",
             "deleteText": "“{title}” and its files will be gone for good.",
             "emptyTitle": "Write your first test",
-            "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live."
+            "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live.",
+            "withdraw": "Withdraw",
+            "withdrawing": "Withdrawing",
+            "withdrawTitle": "Take this test back from review?",
+            "withdrawText": "“{title}” becomes a draft again so you can change it. Submit it again when you are done."
         },
         "toast": {
             "deleted": {
@@ -851,6 +856,10 @@
             "archived": {
                 "title": "Taken down",
                 "text": "Learners no longer find the test in the list."
+            },
+            "withdrawn": {
+                "title": "Test withdrawn",
+                "text": "It is a draft again, ready to change."
             }
         },
         "import": {
@@ -1047,7 +1056,8 @@
             "SUBMIT": "{name} submitted it",
             "REQUEST_CHANGES": "{name} sent it back",
             "PUBLISH": "{name} published it",
-            "ARCHIVE": "{name} took it down"
+            "ARCHIVE": "{name} took it down",
+            "WITHDRAW": "{name} withdrew it"
         },
         "review": {
             "title": "Review tests",
@@ -1069,7 +1079,10 @@
             "archiveText": "Learners no longer see the test. Its author can read the reason.",
             "note": "Reason",
             "noteRequired": "Please give a reason.",
-            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
+            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide.",
+            "withdrawn": "The author has just withdrawn this test",
+            "withdrawnText": "They want to change it, so your decision was not recorded. It returns to the queue when they submit it again.",
+            "toQueue": "Back to the queue"
         },
         "lessons": {
             "title": "Short lessons",

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -87,6 +88,7 @@ export function TestReview({ id }: { id: string }) {
     const { session } = useAccount();
     const { query, reload } = useReviewedTest(id);
     const [changed, setChanged] = useState(false);
+    const [withdrawn, setWithdrawn] = useState(false);
     // No useTestAction: it would read this test again, which is gone once it is sent back.
     const publish = useMutation({
         mutationFn: (submissionId: string) => publishTest(id, submissionId),
@@ -107,6 +109,18 @@ export function TestReview({ id }: { id: string }) {
         }
     }
 
+    /** True when the page itself says what happened, so no message is needed next to the button. */
+    function refused(error: unknown) {
+        if (!(error instanceof ApiError)) return false;
+        if (error.code === 'TEST_WITHDRAWN') {
+            setWithdrawn(true);
+            return true;
+        }
+        // Somebody decided or submitted meanwhile.
+        if ([404, 409].includes(error.status!)) void refresh();
+        return error.code === 'SUBMISSION_OUTDATED';
+    }
+
     const decide = (submissionId: string) =>
         publish.mutate(submissionId, {
             onSuccess: () => {
@@ -114,14 +128,27 @@ export function TestReview({ id }: { id: string }) {
                 router.push(back.href);
             },
             onError: (error) => {
-                if (!(error instanceof ApiError)) return;
-                // The notice on the page says it already.
-                if (error.code === 'SUBMISSION_OUTDATED') publish.reset();
-                // Somebody decided or submitted meanwhile.
-                if ([404, 409].includes(error.status!)) void refresh();
+                if (refused(error)) publish.reset();
             },
         });
 
+    if (withdrawn)
+        return (
+            <Workspace title={query.data?.test.title ?? ''} back={back}>
+                <Card
+                    role="alert"
+                    className="enter items-center gap-4 px-6 py-14 text-center"
+                >
+                    <h2 className="text-2xl">{t('review.withdrawn')}</h2>
+                    <p className="text-muted-foreground max-w-[52ch] text-pretty">
+                        {t('review.withdrawnText')}
+                    </p>
+                    <Button asChild>
+                        <Link href={back.href}>{t('review.toQueue')}</Link>
+                    </Button>
+                </Card>
+            </Workspace>
+        );
     return (
         <OpenPage query={query} back={back}>
             {({ test, reviews, submissionId }) => {
@@ -209,9 +236,15 @@ export function TestReview({ id }: { id: string }) {
                                             </MorphButton>
                                         )}
                                         <Decide
-                                            id={id}
                                             action="return"
-                                            send={requestChanges}
+                                            send={(note) =>
+                                                requestChanges(
+                                                    id,
+                                                    submissionId!,
+                                                    note,
+                                                )
+                                            }
+                                            refused={refused}
                                         />
                                         {may('content:publish') && (
                                             <p className="text-muted-foreground text-sm font-semibold">
@@ -245,9 +278,10 @@ export function TestReview({ id }: { id: string }) {
                                         </MorphButton>
                                         {may('content:publish') && (
                                             <Decide
-                                                id={id}
                                                 action="archive"
-                                                send={archiveTest}
+                                                send={(note) =>
+                                                    archiveTest(id, note)
+                                                }
                                             />
                                         )}
                                     </div>
@@ -267,29 +301,35 @@ const schema = z.object({ note: z.string().trim().min(1).max(1000) });
 
 /** A decision that needs a reason. */
 function Decide({
-    id,
     action,
     send,
+    refused,
 }: {
-    id: string;
     action: 'return' | 'archive';
-    send: (id: string, note: string) => Promise<unknown>;
+    send: (note: string) => Promise<unknown>;
+    /** Says whether the page explains the error itself. The dialog closes and keeps the reason. */
+    refused?: (error: unknown) => boolean;
 }) {
     const t = useTranslations('content');
     const field = useId();
     const router = useRouter();
     const toast = useToast();
     const message = useErrorMessage();
-    const decide = useMutation({
-        mutationFn: (note: string) => send(id, note),
-    });
+    const [open, setOpen] = useState(false);
+    const decide = useMutation({ mutationFn: send });
     const form = useForm({
         resolver: zodResolver(schema),
         defaultValues: { note: '' },
     });
     const wrong = form.formState.errors.note;
     return (
-        <Dialog onOpenChange={(open) => open && decide.reset()}>
+        <Dialog
+            open={open}
+            onOpenChange={(next) => {
+                if (next) decide.reset();
+                setOpen(next);
+            }}
+        >
             <DialogTrigger asChild>
                 <Button variant="outline">{t(`review.${action}`)}</Button>
             </DialogTrigger>
@@ -312,6 +352,9 @@ function Decide({
                                         : 'archived',
                                 );
                                 router.push('/admin/tests');
+                            },
+                            onError: (error) => {
+                                if (refused?.(error)) setOpen(false);
                             },
                         }),
                     )}

@@ -78,7 +78,7 @@ CREATE TABLE content.media_asset (
 CREATE TABLE content.test_review (
   id          uuid PRIMARY KEY,
   test_id     uuid NOT NULL REFERENCES content.test(id),
-  action      text NOT NULL,                    -- SUBMIT | APPROVE | REQUEST_CHANGES | PUBLISH | ARCHIVE
+  action      text NOT NULL,                    -- SUBMIT | APPROVE | REQUEST_CHANGES | PUBLISH | ARCHIVE | WITHDRAW
   actor_id    uuid NOT NULL,
   note        text,
   created_at  timestamptz NOT NULL

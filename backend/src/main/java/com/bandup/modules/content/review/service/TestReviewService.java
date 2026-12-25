@@ -13,7 +13,13 @@ import java.util.UUID;
 public interface TestReviewService {
     TestReviewResponse submit(UUID actorId, UUID testId);
 
-    TestReviewResponse requestChanges(UUID actorId, UUID testId, String note);
+    /** The author takes back a test nobody decided about yet. */
+    TestReviewResponse withdraw(UUID actorId, UUID testId);
+
+    /**
+     * @param submissionId the SUBMIT step the reviewer read, as in {@link #publish}
+     */
+    TestReviewResponse requestChanges(UUID actorId, UUID testId, UUID submissionId, String note);
 
     /**
      * @param submissionId the SUBMIT step the reviewer read; a newer one answers

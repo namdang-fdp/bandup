@@ -12,7 +12,13 @@ public interface TestPublishingService {
     /** The author hands in a complete draft; from now on it cannot change. */
     void submit(UUID actorId, UUID testId);
 
-    /** Gives a test in review back to its author. */
+    /** The author takes a test in review back, to change it. */
+    void withdraw(UUID actorId, UUID testId);
+
+    /**
+     * Gives a test in review back to its author. TEST_WITHDRAWN when the author was faster, here
+     * and in {@link #publish}.
+     */
     void returnToDraft(UUID testId);
 
     /**

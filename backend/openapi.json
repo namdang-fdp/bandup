@@ -17,6 +17,9 @@
     "description" : "Write down or repeat a clip sentence by sentence. Never part of an exam score.",
     "name" : "Listening practice"
   }, {
+    "description" : "Hand in your own tests, take them back and read what reviewers said. Needs content:write.",
+    "name" : "Test submission"
+  }, {
     "description" : "What learners chose to show each other",
     "name" : "Learners"
   }, {
@@ -67,9 +70,6 @@
   }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
-  }, {
-    "description" : "Hand in your own tests and read what reviewers said. Needs content:write.",
-    "name" : "Test submission"
   }, {
     "description" : "Create a draft from a JSON file. Needs content:write.",
     "name" : "Test import"
@@ -1572,7 +1572,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: not in review. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"
+            "description" : "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. OWN_TEST: you wrote it. SUBMISSION_OUTDATED: a newer submission exists. TEST_OUTDATED: the original was replaced or archived"
           },
           "422" : {
             "content" : {
@@ -1601,7 +1601,7 @@
     },
     "/api/v1/admin/tests/{testId}/request-changes" : {
       "post" : {
-        "description" : "The test becomes a draft again. Needs a note, Origin and X-XSRF-TOKEN.",
+        "description" : "The test becomes a draft again. Needs a note, the submission you read, Origin and X-XSRF-TOKEN.",
         "operationId" : "requestChanges",
         "parameters" : [ {
           "in" : "path",
@@ -1616,7 +1616,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/ReviewNoteRequest"
+                "$ref" : "#/components/schemas/RequestChangesRequest"
               }
             }
           },
@@ -1641,7 +1641,7 @@
                 }
               }
             },
-            "description" : "Missing or too long note"
+            "description" : "Missing submissionId, missing or too long note"
           },
           "401" : {
             "content" : {
@@ -1681,7 +1681,7 @@
                 }
               }
             },
-            "description" : "TEST_NOT_EDITABLE: the test is not in review"
+            "description" : "TEST_NOT_EDITABLE: not in review. TEST_WITHDRAWN: the author took it back. SUBMISSION_OUTDATED: a newer submission exists"
           },
           "429" : {
             "content" : {
@@ -7169,6 +7169,85 @@
         "tags" : [ "Test submission" ]
       }
     },
+    "/api/v1/my/tests/{testId}/withdraw" : {
+      "post" : {
+        "description" : "It becomes a draft you can change and submit again. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "withdraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "The recorded step"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_EDITABLE: the test is not in review"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestReviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take a test back from review",
+        "tags" : [ "Test submission" ]
+      }
+    },
     "/api/v1/placement" : {
       "get" : {
         "description" : "One for each skill that has one now. Empty until a reviewer chose any.",
@@ -10921,7 +11000,7 @@
         "properties" : {
           "action" : {
             "type" : "string",
-            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE" ]
+            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE", "WITHDRAW" ]
           },
           "createdAt" : {
             "type" : "string",
@@ -11797,6 +11876,24 @@
           }
         },
         "required" : [ "score", "skill" ]
+      },
+      "RequestChangesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "description" : "Tells the author why",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "submissionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Id of the SUBMIT step you read, as when publishing"
+          }
+        },
+        "required" : [ "note", "submissionId" ]
       },
       "ReviewItemsRequest" : {
         "type" : "object",
@@ -13125,7 +13222,7 @@
         "properties" : {
           "action" : {
             "type" : "string",
-            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE" ]
+            "enum" : [ "SUBMIT", "REQUEST_CHANGES", "PUBLISH", "ARCHIVE", "WITHDRAW" ]
           },
           "actorId" : {
             "type" : "string",

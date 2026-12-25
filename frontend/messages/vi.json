@@ -167,10 +167,11 @@
         "NOT_FOUND": "Không tìm thấy nội dung này.",
         "AUTH_UNAVAILABLE": "Chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại sau.",
         "TEST_CHANGED": "Đề vừa được sửa ở một tab khác.",
+        "TEST_WITHDRAWN": "Người đăng vừa rút đề này lại.",
         "TEST_NOT_EDITABLE": "Đề này không còn ở trạng thái cho phép thao tác đó.",
         "TEST_OUTDATED": "Đề gốc đã được thay bằng phiên bản khác hoặc đã bị gỡ.",
         "TOO_MANY_DRAFTS": "Bạn đang có 10 đề nháp hoặc chờ duyệt. Hoàn thành hoặc xoá bớt một đề rồi thử lại.",
-        "SUBMISSION_OUTDATED": "Người đăng vừa gửi bản mới hơn. Hãy đọc lại đề trước khi xuất bản.",
+        "SUBMISSION_OUTDATED": "Người đăng vừa gửi bản mới hơn. Hãy đọc lại đề trước khi quyết định.",
         "OWN_TEST": "Đề của bạn cần người khác duyệt.",
         "TEST_TOO_LARGE": "Các file của một đề không được vượt quá 200 MB.",
         "TEST_NOT_OPEN": "Đề này đã bị gỡ hoặc đã có bản mới. Hãy chọn đề khác.",
@@ -815,7 +816,11 @@
             "deleteTitle": "Xoá đề này?",
             "deleteText": "Đề “{title}” và các file trong đề sẽ mất hẳn, không lấy lại được.",
             "emptyTitle": "Soạn đề đầu tiên của bạn",
-            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang."
+            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang.",
+            "withdraw": "Rút lại",
+            "withdrawing": "Đang rút",
+            "withdrawTitle": "Rút đề này khỏi hàng chờ duyệt?",
+            "withdrawText": "Đề “{title}” trở về nháp để bạn sửa. Sửa xong bạn gửi duyệt lại nhé."
         },
         "toast": {
             "deleted": {
@@ -845,6 +850,10 @@
             "archived": {
                 "title": "Đã gỡ đề",
                 "text": "Đề không còn trong danh sách của người học."
+            },
+            "withdrawn": {
+                "title": "Đã rút lại đề",
+                "text": "Đề là bản nháp rồi, bạn sửa được ngay."
             }
         },
         "import": {
@@ -1038,7 +1047,8 @@
             "SUBMIT": "{name} gửi duyệt",
             "REQUEST_CHANGES": "{name} trả về",
             "PUBLISH": "{name} xuất bản",
-            "ARCHIVE": "{name} gỡ đề"
+            "ARCHIVE": "{name} gỡ đề",
+            "WITHDRAW": "{name} rút lại"
         },
         "review": {
             "title": "Duyệt đề",
@@ -1060,7 +1070,10 @@
             "archiveText": "Người học không thấy đề nữa. Người đăng đọc được lý do.",
             "note": "Lý do",
             "noteRequired": "Bạn viết lý do giúp nhé.",
-            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
+            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé.",
+            "withdrawn": "Người đăng vừa rút đề này lại",
+            "withdrawnText": "Họ muốn sửa thêm nên quyết định của bạn chưa được ghi. Khi họ gửi lại, đề sẽ có trong hàng chờ.",
+            "toQueue": "Về hàng chờ duyệt"
         },
         "lessons": {
             "title": "Bài nghe ngắn",

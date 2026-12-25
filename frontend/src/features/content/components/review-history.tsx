@@ -26,7 +26,8 @@ export function ReviewHistory({
                                 name: !mine
                                     ? (actorName ?? t('unknownUser'))
                                     : t(
-                                          action === 'SUBMIT'
+                                          action === 'SUBMIT' ||
+                                              action === 'WITHDRAW'
                                               ? 'history.author'
                                               : 'history.someone',
                                       ),

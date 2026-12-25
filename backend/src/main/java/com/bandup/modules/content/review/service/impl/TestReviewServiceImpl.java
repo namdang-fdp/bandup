@@ -41,8 +41,17 @@ public class TestReviewServiceImpl implements TestReviewService {
 
     @Override
     @Transactional
-    public TestReviewResponse requestChanges(UUID actorId, UUID testId, String note) {
+    public TestReviewResponse withdraw(UUID actorId, UUID testId) {
+        publishing.withdraw(actorId, testId);
+        return record(testId, ReviewAction.WITHDRAW, actorId, null);
+    }
+
+    @Override
+    @Transactional
+    public TestReviewResponse requestChanges(
+            UUID actorId, UUID testId, UUID submissionId, String note) {
         publishing.returnToDraft(testId);
+        requireNewest(testId, submissionId);
         return record(testId, ReviewAction.REQUEST_CHANGES, actorId, note);
     }
 
@@ -50,11 +59,7 @@ public class TestReviewServiceImpl implements TestReviewService {
     @Transactional
     public TestReviewResponse publish(UUID actorId, UUID testId, UUID submissionId) {
         publishing.publish(actorId, testId);
-        // The test is locked now, so no newer submission can appear; throwing undoes the step
-        // above.
-        reviews.findFirstByTestIdAndActionOrderByIdDesc(testId, ReviewAction.SUBMIT)
-                .filter(last -> last.getId().equals(submissionId))
-                .orElseThrow(() -> new ApiException(ReviewError.SUBMISSION_OUTDATED, null));
+        requireNewest(testId, submissionId);
         return record(testId, ReviewAction.PUBLISH, actorId, null);
     }
 
@@ -84,6 +89,16 @@ public class TestReviewServiceImpl implements TestReviewService {
         return steps.stream()
                 .map(step -> mapper.toResponse(step, names.get(step.getActorId())))
                 .toList();
+    }
+
+    /**
+     * Call it after the step that locks the test, so no newer submission can appear; throwing
+     * undoes that step.
+     */
+    private void requireNewest(UUID testId, UUID submissionId) {
+        reviews.findFirstByTestIdAndActionOrderByIdDesc(testId, ReviewAction.SUBMIT)
+                .filter(last -> last.getId().equals(submissionId))
+                .orElseThrow(() -> new ApiException(ReviewError.SUBMISSION_OUTDATED, null));
     }
 
     private TestReviewResponse record(UUID testId, ReviewAction action, UUID actorId, String note) {

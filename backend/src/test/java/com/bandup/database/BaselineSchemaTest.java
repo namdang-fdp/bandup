@@ -108,7 +108,8 @@ class BaselineSchemaTest {
                             switch (module) {
                                 case "identity", "vocabulary" -> List.of("1", "2", "3", "4", "5");
                                 case "practice" -> List.of("1", "2", "3", "4", "5", "6");
-                                case "content", "engagement" -> List.of("1", "2", "3", "4");
+                                case "content" -> List.of("1", "2", "3", "4", "5");
+                                case "engagement" -> List.of("1", "2", "3", "4");
                                 case "analytics" -> List.of("1", "2", "3");
                                 case "billing", "community" -> List.of("1", "2");
                                 default -> List.of("1");
