@@ -15,7 +15,10 @@ import { AudioPlayer } from '@/components/exam/audio-player';
 import { useExamText } from '@/components/exam/exam-labels';
 import { MediaScreen } from '@/components/exam/media-screen';
 import { SentenceControls } from '@/components/exam/sentence-controls';
-import { useSentencePlayer } from '@/components/exam/use-sentence-player';
+import {
+    spanOf,
+    useSentencePlayer,
+} from '@/components/exam/use-sentence-player';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
 import { Segments } from '@/components/segments';
@@ -48,7 +51,11 @@ import {
     useSaveSentence,
     useSentence,
 } from '../hooks/use-listening';
+import { setAddress } from '../hooks/use-place';
+import { useTakes } from '../hooks/use-takes';
 import { normalize } from '../utils/words';
+import { scoreLook, SentenceTitle } from './sentence-title';
+import { Shadowing } from './shadowing';
 import { WordBoxes, WordTile } from './word-boxes';
 
 /** What is being typed in one sentence, and the words the learner had shown. */
@@ -56,17 +63,19 @@ type Draft = { typed: string[]; revealed: number[] };
 /** A sentence written down during this visit. */
 type Saved = { text: string; typed: string[]; result: SentenceResult };
 
-/** One clip, written down sentence by sentence. */
+/** One clip, written down or repeated sentence by sentence. */
 export function Dictation({ clipId }: { clipId: string }) {
     const t = useTranslations('practice.dictation');
     const clip = useClip(clipId);
     // The address still holds the filters of the list this was opened from.
-    const filters = String(useSearchParams());
+    const params = new URLSearchParams(useSearchParams());
+    params.delete('mode');
+    const filters = String(params);
     const list = `/dictation${filters && '?'}${filters}`;
     return (
         <OpenPage bare query={clip} back={{ href: list, text: t('back') }}>
             {(detail) => (
-                <Writing
+                <Sentences
                     clipId={clipId}
                     detail={detail}
                     list={list}
@@ -77,7 +86,9 @@ export function Dictation({ clipId }: { clipId: string }) {
     );
 }
 
-function Writing({
+type Mode = 'dictation' | 'shadowing';
+
+function Sentences({
     clipId,
     detail: { clip, mediaUrls, sentences, burnedInCaptions, ...detail },
     list,
@@ -92,13 +103,30 @@ function Writing({
     const content = useTranslations('content');
     const message = useErrorMessage();
     const examText = useExamText();
+    const speaking = useTranslations('practice.shadowing');
     const save = useSaveSentence(clipId);
+    const takes = useTakes(clipId, detail.speechScoring);
+    const { phase, cancel } = takes.recorder;
+    const asked = useSearchParams().get('mode');
+    const [mode, setMode] = useState<Mode>(
+        asked === 'shadowing' ? asked : 'dictation',
+    );
+    const speaks = mode === 'shadowing';
+    const text = speaks ? speaking : t;
 
     // What was saved in this visit wins over a clip that was asked for again meanwhile.
     const [saved, setSaved] = useState<Record<number, Saved | undefined>>({});
     /** By sentence. One with a result has a draft only while it is done again. */
     const [drafts, setDrafts] = useState<Record<number, Draft | undefined>>({});
-    const isDone = (i: number) => !!(saved[i] ?? sentences[i].dictation);
+    const isWritten = (i: number) => !!(saved[i] ?? sentences[i].dictation);
+    const isSpoken = (i: number) =>
+        !!(
+            takes.takes[i]?.result?.heard ||
+            // Without scores, having said it is all there is.
+            (takes.off && takes.takes[i]) ||
+            sentences[i].shadowing
+        );
+    const isDone = speaks ? isSpoken : isWritten;
     const total = sentences.length;
     const done = sentences.filter((_, i) => isDone(i)).length;
     const firstOpen = sentences.findIndex((_, i) => !isDone(i));
@@ -106,7 +134,7 @@ function Writing({
     // A clip asked for again may have become shorter.
     const index = Math.min(wanted, total - 1);
     const draft = drafts[index];
-    const editing = !isDone(index) || !!draft;
+    const editing = !isWritten(index) || !!draft;
     const open = useSentence(clipId, index);
 
     // Not when the page opens on a phone: the keyboard would cover it.
@@ -125,9 +153,17 @@ function Writing({
         setDrafts((all) => ({ ...all, [index]: value }));
     function go(next: number) {
         save.reset();
+        cancel();
         setFocus(true);
         setWanted(next);
         if (timed) player.play(next);
+    }
+    function change(next: Mode) {
+        cancel();
+        // The focus stays on the switch.
+        setFocus(false);
+        setMode(next);
+        setAddress('mode', next === 'shadowing' ? next : null);
     }
     function send(sentence: OpenSentence, { typed, revealed }: Draft) {
         if (save.isPending) return;
@@ -158,6 +194,7 @@ function Writing({
     const onKey = useEffectEvent((event: KeyboardEvent) => {
         if (
             !timed ||
+            phase !== 'idle' ||
             event.key !== 'Enter' ||
             !event.shiftKey ||
             event.isComposing ||
@@ -178,7 +215,9 @@ function Writing({
         (clip.partCode ? examText.part(clip.partCode, false) : t('title'));
     const busy = save.isPending;
     // The whole recording runs on into sentences that are still to be written.
-    const covered = burnedInCaptions && (editing || (!timed && done < total));
+    // Who repeats a sentence may read it.
+    const covered =
+        burnedInCaptions && !speaks && (editing || (!timed && done < total));
     const picture = {
         kind: clip.mediaKind,
         poster: clip.posterUrl ?? undefined,
@@ -194,7 +233,7 @@ function Writing({
 
     return (
         <div className="flex min-h-dvh flex-col">
-            <header className="bg-card flex items-center gap-2 border-b px-2 py-2 md:gap-4 md:px-4">
+            <header className="bg-card flex flex-wrap items-center gap-2 border-b px-2 py-2 md:gap-4 md:px-4">
                 <Button
                     variant="ghost"
                     size="icon"
@@ -229,6 +268,16 @@ function Writing({
                         )}
                     </p>
                 </div>
+                <Segments
+                    label={speaking('modes')}
+                    value={mode}
+                    onChange={change}
+                    items={[
+                        { value: 'dictation', text: t('title') },
+                        { value: 'shadowing', text: speaking('title') },
+                    ]}
+                    className="max-md:order-last max-md:basis-full"
+                />
                 <div className="grid shrink-0 items-center gap-x-4 gap-y-1 pr-2 md:grid-flow-col">
                     <p
                         aria-live="polite"
@@ -238,57 +287,84 @@ function Writing({
                     </p>
                     <Progress
                         value={(done / total) * 100}
-                        aria-label={t('triedOf', { done, total })}
+                        aria-label={text('triedOf', { done, total })}
                         className="md:w-40"
                     />
                 </div>
             </header>
             <main className="mx-auto grid w-full max-w-7xl items-start gap-5 px-4 py-5 md:px-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 <div className="grid min-w-0 gap-4">
-                    {timed ? (
-                        <>
-                            <MediaScreen {...player.media} {...picture} />
-                            {/* Still in reach when the keyboard of a phone takes half the screen. */}
-                            <div className="bg-background z-10 -my-2 py-2 max-md:sticky max-md:top-0">
-                                <SentenceControls
-                                    player={player}
-                                    replayKeys="Shift+Enter"
-                                    onPrevious={
-                                        index > 0 && !busy
-                                            ? () => go(index - 1)
-                                            : undefined
-                                    }
-                                    onNext={
-                                        index + 1 < total && !busy
-                                            ? () => go(index + 1)
-                                            : undefined
-                                    }
+                    {/* The microphone would hear it. */}
+                    <div
+                        inert={phase !== 'idle'}
+                        className="contents inert:*:opacity-50"
+                    >
+                        {timed ? (
+                            <>
+                                <MediaScreen {...player.media} {...picture} />
+                                {/* Still in reach when the keyboard of a phone takes half the screen. */}
+                                <div className="bg-background z-10 -my-2 py-2 max-md:sticky max-md:top-0">
+                                    <SentenceControls
+                                        player={player}
+                                        replayKeys="Shift+Enter"
+                                        onPrevious={
+                                            index > 0 && !busy
+                                                ? () => go(index - 1)
+                                                : undefined
+                                        }
+                                        onNext={
+                                            index + 1 < total && !busy
+                                                ? () => go(index + 1)
+                                                : undefined
+                                        }
+                                    />
+                                </div>
+                            </>
+                        ) : (
+                            mediaUrls.map((url, i) => (
+                                <AudioPlayer
+                                    // By place: a new link to the same recording goes on where it was.
+                                    key={i}
+                                    {...picture}
+                                    url={url}
+                                    label={t('audio', { number: i + 1 })}
+                                    renew={renew}
                                 />
-                            </div>
-                        </>
-                    ) : (
-                        mediaUrls.map((url, i) => (
-                            <AudioPlayer
-                                // By place: a new link to the same recording goes on where it was.
-                                key={i}
-                                {...picture}
-                                url={url}
-                                label={t('audio', { number: i + 1 })}
-                                renew={renew}
-                            />
-                        ))
-                    )}
+                            ))
+                        )}
+                    </div>
                     {done === total && (
                         <p
                             role="status"
                             className="bg-success-soft enter rounded-2xl px-4 py-3 font-bold"
                         >
-                            {t('allDone')}
+                            {text('allDone')}
                         </p>
                     )}
                     <Card className="gap-4 px-4 py-5 md:px-6">
                         {open.data ? (
-                            editing ? (
+                            speaks ? (
+                                <Shadowing
+                                    key={index}
+                                    sentence={open.data}
+                                    earlier={sentences[index].shadowing}
+                                    takes={takes}
+                                    model={timed ? player : undefined}
+                                    sound={{
+                                        clipId,
+                                        url: mediaUrls[0],
+                                        durationMs: clip.durationMs,
+                                        ...spanOf(sentences, index),
+                                    }}
+                                    autoFocus={focus}
+                                    onNext={
+                                        after === undefined
+                                            ? undefined
+                                            : () => go(after)
+                                    }
+                                    list={list}
+                                />
+                            ) : editing ? (
                                 <Sentence
                                     // The boxes of another sentence start afresh.
                                     key={index}
@@ -300,7 +376,7 @@ function Writing({
                                     busy={busy}
                                     error={save.error && message(save.error)}
                                     onCancel={
-                                        isDone(index)
+                                        isWritten(index)
                                             ? () => {
                                                   save.reset();
                                                   setDraft(undefined);
@@ -336,7 +412,7 @@ function Writing({
                             )
                         ) : (
                             <>
-                                <Title
+                                <SentenceTitle
                                     index={index}
                                     count={sentences[index].wordCount}
                                 />
@@ -366,40 +442,39 @@ function Writing({
                     index={index}
                     disabled={busy}
                     onOpen={go}
-                    rows={sentences.map(
-                        ({ wordCount, text, dictation }, i) => ({
-                            wordCount,
-                            // It may have a text from speaking alone. Then it is still to be written.
-                            text: saved[i]?.text ?? (dictation ? text : null),
-                            score:
-                                saved[i]?.result.score ?? dictation?.lastScore,
-                        }),
-                    )}
+                    hint={text('listHint')}
+                    notDone={text('notDone')}
+                    // An estimate is no share of anything.
+                    format={(score) =>
+                        speaks ? score : t('percent', { score })
+                    }
+                    rows={sentences.map((sentence, i) => {
+                        const { wordCount, dictation, shadowing } = sentence;
+                        const take = takes.takes[i];
+                        return speaks
+                            ? {
+                                  wordCount,
+                                  text:
+                                      take?.text ??
+                                      saved[i]?.text ??
+                                      sentence.text,
+                                  score:
+                                      take?.result?.score ??
+                                      shadowing?.lastScore,
+                              }
+                            : {
+                                  wordCount,
+                                  // It may have a text from speaking alone. Then it is still to be written.
+                                  text:
+                                      saved[i]?.text ??
+                                      (dictation ? sentence.text : null),
+                                  score:
+                                      saved[i]?.result.score ??
+                                      dictation?.lastScore,
+                              };
+                    })}
                 />
             </main>
-        </div>
-    );
-}
-
-function Title({
-    index,
-    count,
-    children,
-}: {
-    index: number;
-    count: number;
-    children?: ReactNode;
-}) {
-    const t = useTranslations('practice.dictation');
-    return (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h2 id="sentence" className="text-2xl">
-                {t('sentence', { number: index + 1 })}
-            </h2>
-            <p className="text-muted-foreground text-sm font-semibold">
-                {t('words', { count })}
-            </p>
-            {children}
         </div>
     );
 }
@@ -488,7 +563,7 @@ function Sentence({
 
     return (
         <>
-            <Title index={index} count={words.length}>
+            <SentenceTitle index={index} count={words.length}>
                 <Segments
                     label={t('difficulty')}
                     value={difficulty}
@@ -499,7 +574,7 @@ function Sentence({
                     }))}
                     className="ml-auto"
                 />
-            </Title>
+            </SentenceTitle>
             <div role="group" aria-labelledby="sentence">
                 <WordBoxes
                     words={words}
@@ -613,11 +688,6 @@ function Sentence({
     );
 }
 
-const scoreLook = (score: number) =>
-    score >= 80
-        ? 'bg-success-soft text-success'
-        : 'bg-warning-soft text-warning';
-
 function Result({
     sentence: { index, words, translation },
     saved,
@@ -646,7 +716,7 @@ function Result({
     const best = saved?.result.bestScore ?? earlier!.bestScore;
     return (
         <>
-            <Title index={index} count={words.length}>
+            <SentenceTitle index={index} count={words.length}>
                 <p role="status" className="ml-auto flex flex-wrap gap-2">
                     <span
                         className={cn(
@@ -667,7 +737,7 @@ function Result({
                         </span>
                     )}
                 </p>
-            </Title>
+            </SentenceTitle>
             <ul className="flex flex-wrap gap-2">
                 {words.map(({ text, ipa }, i) => {
                     const status = saved?.result.words[i];
@@ -734,10 +804,16 @@ function Result({
 
 function SentenceList({
     rows,
+    hint,
+    notDone,
+    format,
     index,
     disabled,
     onOpen,
 }: {
+    hint: string;
+    notDone: string;
+    format: (score: number) => ReactNode;
     rows: { wordCount: number; text: string | null; score?: number }[];
     index: number;
     disabled: boolean;
@@ -755,7 +831,7 @@ function SentenceList({
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-3">
                 <h2 className="text-lg">{t('listTitle')}</h2>
                 <p className="text-muted-foreground text-sm font-semibold">
-                    {t('listHint')}
+                    {hint}
                 </p>
             </div>
             <ol
@@ -782,7 +858,7 @@ function SentenceList({
                                 <span className="text-muted-foreground">
                                     <span className="sr-only">
                                         {t('words', { count: wordCount })},{' '}
-                                        {t('notDone')}
+                                        {notDone}
                                     </span>
                                     <span
                                         aria-hidden="true"
@@ -799,7 +875,7 @@ function SentenceList({
                                         scoreLook(score),
                                     )}
                                 >
-                                    {t('percent', { score })}
+                                    {format(score)}
                                 </span>
                             )}
                         </button>

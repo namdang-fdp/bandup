@@ -45,10 +45,13 @@ export function useSentencePlayer({
     sentences,
     index,
     renew,
+    startRate = lastRate,
 }: {
     url: string;
     sentences: Marks[];
     index: number;
+    /** The speed at first. Without it, the one chosen last. */
+    startRate?: number;
     /** Asks for new links: they stop working after an hour. */
     renew: () => unknown;
 }) {
@@ -57,7 +60,7 @@ export function useSentencePlayer({
     const span = useRef(first);
     // The browser forgets the place and the speed when it loads a new link.
     const place = useRef(first.start);
-    const [rate, setRate] = useState(lastRate);
+    const [rate, setRate] = useState(startRate);
     const [playing, setPlaying] = useState(false);
     const { broken, retry, onError } = useRenewedMedia(url, renew);
 
@@ -74,8 +77,10 @@ export function useSentencePlayer({
         place.current = seconds;
         ref.current!.currentTime = seconds;
     }
-    function play(which = index) {
-        span.current = spanOf(sentences, which);
+    /** Another sentence, or any other part of the recording. */
+    function play(which: number | ReturnType<typeof spanOf> = index) {
+        span.current =
+            typeof which === 'number' ? spanOf(sentences, which) : which;
         seek(span.current.start);
         resume();
     }
