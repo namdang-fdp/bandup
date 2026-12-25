@@ -47,7 +47,14 @@ import { SubmitDialog } from './submit-dialog';
 import { TimeUpDialog } from './time-up-dialog';
 
 /** Taking a test, one part at a time. */
-export function Attempt({ id }: { id: string }) {
+export function Attempt({
+    id,
+    appVersion,
+}: {
+    id: string;
+    /** Kept with what the learner does. */
+    appVersion?: string;
+}) {
     const t = useTranslations('practice');
     const attempt = useAttempt(id);
     const paper = usePaper(id);
@@ -66,6 +73,7 @@ export function Attempt({ id }: { id: string }) {
                                 attempt={attempt}
                                 paper={data}
                                 renew={() => paper.refetch()}
+                                appVersion={appVersion}
                             />
                         )}
                     </OpenPage>
@@ -117,10 +125,12 @@ function Taking({
     attempt,
     paper,
     renew,
+    appVersion,
 }: {
     attempt: OpenAttempt;
     paper: Paper;
     renew: () => unknown;
+    appVersion?: string;
 }) {
     const t = useTranslations('practice.attempt');
     const practice = useTranslations('practice');
@@ -135,7 +145,7 @@ function Taking({
     const { sections } = paper;
     const { section, target, current, setCurrent, openPart, ...place } =
         usePlace(sections);
-    const activity = useActivityLog(attempt.id, paper, section);
+    const activity = useActivityLog(attempt.id, paper, section, appVersion);
     function change(id: string, patch: Parameters<typeof saving.change>[1]) {
         saving.change(id, patch);
         activity.change(id, answers.get(id), patch);

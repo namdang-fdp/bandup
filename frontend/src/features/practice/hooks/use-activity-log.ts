@@ -12,7 +12,6 @@ import type { Paper, PaperSection } from '../api/attempts';
 import { activityLog, rememberSending, sendKept } from '../utils/activity';
 import { cleanText, type Answer } from '../utils/pending-answers';
 import { questionsOf } from '../utils/questions';
-import { version } from '../../../../package.json';
 
 const typingEndsMs = 2_000;
 const draftEveryMs = 10_000;
@@ -239,6 +238,7 @@ export function useActivityLog(
     attemptId: string,
     paper: Paper,
     section: PaperSection,
+    appVersion?: string,
 ) {
     const userId = useAccount().session.id;
     const locale = useLocale();
@@ -272,7 +272,7 @@ export function useActivityLog(
                 viewportWidth: innerWidth,
                 viewportHeight: innerHeight,
                 locale,
-                appVersion: version,
+                appVersion,
             },
         );
     });
