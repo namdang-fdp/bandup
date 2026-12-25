@@ -2,15 +2,15 @@
 import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/identity/api/identity';
-import { AvatarButton } from '@/features/identity/components/avatar-button';
+import { PictureButton } from '@/features/identity/components/picture-button';
 import { UserAvatar } from '@/features/identity/components/user-avatar';
-import { toSquare } from '@/features/identity/utils/square';
+import { toPicture } from '@/features/identity/utils/picture';
 import { sendToStorage } from '@/lib/api/storage';
-import { attach, click, settle, setup } from '../../render';
+import { attach, button, click, settle, setup } from '../../render';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/features/identity/api/identity');
-vi.mock('@/features/identity/utils/square');
+vi.mock('@/features/identity/utils/picture');
 vi.mock('@/lib/api/storage');
 vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 
@@ -44,43 +44,64 @@ beforeEach(() => {
 
 it('sends the small square, then saves it', async () => {
     const square = new Blob(['small']);
-    vi.mocked(toSquare).mockResolvedValue(square);
-    vi.mocked(api.createAvatarUpload).mockResolvedValue(form);
-    vi.mocked(api.saveAvatar).mockResolvedValue(at('new', 1));
-    await render(<AvatarButton />, { profile: { avatarUrl: null } });
+    vi.mocked(toPicture).mockResolvedValue(square);
+    vi.mocked(api.createUpload).mockResolvedValue(form);
+    vi.mocked(api.savePicture).mockResolvedValue(at('new', 1));
+    await render(<PictureButton kind="avatar" />, {
+        profile: { avatarUrl: null },
+    });
     await attach(input(), photo);
     expect(sendToStorage).toHaveBeenCalledWith(form, square);
-    expect(api.saveAvatar).toHaveBeenCalledWith('tmp/avatar/1');
+    expect(api.savePicture).toHaveBeenCalledWith('avatar', 'tmp/avatar/1');
     expect(toast.success).toHaveBeenCalledOnce();
 });
 
+it('sends a cover to the place of covers', async () => {
+    vi.mocked(toPicture).mockResolvedValue(new Blob());
+    vi.mocked(api.createUpload).mockResolvedValue(form);
+    vi.mocked(api.savePicture).mockResolvedValue({} as api.Profile);
+    await render(<PictureButton kind="cover" />, {
+        profile: { avatarUrl: 'https://files.test/a', coverUrl: null },
+    });
+    await attach(input(), photo);
+    expect(toPicture).toHaveBeenCalledWith(photo, 'cover');
+    expect(api.createUpload).toHaveBeenCalledWith('cover');
+    expect(api.savePicture).toHaveBeenCalledWith('cover', form.key);
+    await click('Đổi ảnh bìa');
+    expect(button('Xoá ảnh bìa')).toBeUndefined();
+});
+
 it('refuses a file that is no picture, and sends nothing', async () => {
-    vi.mocked(toSquare).mockRejectedValue(new Error());
-    await render(<AvatarButton />, { profile: { avatarUrl: null } });
+    vi.mocked(toPicture).mockRejectedValue(new Error());
+    await render(<PictureButton kind="avatar" />, {
+        profile: { avatarUrl: null },
+    });
     await attach(input(), photo);
     expect(toast.error).toHaveBeenCalledWith(
         'Không đọc được ảnh này',
         expect.any(String),
     );
-    expect(api.createAvatarUpload).not.toHaveBeenCalled();
+    expect(api.createUpload).not.toHaveBeenCalled();
 });
 
 it('does not save a file that storage refused', async () => {
-    vi.mocked(toSquare).mockResolvedValue(new Blob());
-    vi.mocked(api.createAvatarUpload).mockResolvedValue(form);
+    vi.mocked(toPicture).mockResolvedValue(new Blob());
+    vi.mocked(api.createUpload).mockResolvedValue(form);
     vi.mocked(sendToStorage).mockRejectedValue(new Error());
-    await render(<AvatarButton />, { profile: { avatarUrl: null } });
+    await render(<PictureButton kind="avatar" />, {
+        profile: { avatarUrl: null },
+    });
     await attach(input(), photo);
-    expect(api.saveAvatar).not.toHaveBeenCalled();
+    expect(api.savePicture).not.toHaveBeenCalled();
     expect(toast.error).toHaveBeenCalledOnce();
 });
 
 it('removes the picture', async () => {
-    vi.mocked(api.deleteAvatar).mockResolvedValue({} as api.Profile);
-    await render(<AvatarButton />, { profile: at('a', 1) });
+    vi.mocked(api.deletePicture).mockResolvedValue({} as api.Profile);
+    await render(<PictureButton kind="avatar" />, { profile: at('a', 1) });
     await click('Đổi ảnh đại diện');
     await click('Xoá ảnh');
-    expect(api.deleteAvatar).toHaveBeenCalledOnce();
+    expect(api.deletePicture).toHaveBeenCalledOnce();
 });
 
 it('keeps the link it has while the file is the same', async () => {

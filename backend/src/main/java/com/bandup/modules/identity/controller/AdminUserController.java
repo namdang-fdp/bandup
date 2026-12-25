@@ -5,6 +5,7 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.identity.dto.response.UserResponse;
+import com.bandup.modules.identity.service.ProfileService;
 import com.bandup.modules.identity.service.RoleService;
 
 import jakarta.validation.constraints.Max;
@@ -42,6 +43,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AdminUserController {
     RoleService roles;
+    ProfileService profiles;
 
     @GetMapping
     @Operation(summary = "List users", description = "Newest first. meta holds page, size, total.")
@@ -127,5 +129,31 @@ public class AdminUserController {
             @PathVariable UUID userId,
             @Parameter(description = "ADMIN, CONTENT_REVIEWER or USER") @PathVariable String role) {
         return ApiResponse.ok(roles.revoke(actor.id(), userId, role));
+    }
+
+    @DeleteMapping("/{userId}/public-page")
+    @Operation(
+            summary = "Take down a public page",
+            description =
+                    "Hides it, deletes the picture, the cover, the introduction and the handle, and resets the name. The learner may start again; lock the account to stop that. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Taken down, also when there was nothing"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown or deleted user")
+    })
+    public ApiResponse<Void> clearPublicPage(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID userId) {
+        profiles.clearPublicPage(actor.id(), userId);
+        return ApiResponse.ok(null);
     }
 }

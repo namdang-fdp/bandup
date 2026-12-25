@@ -11,18 +11,24 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAccount } from '@/lib/auth/use-account';
-import { useDeleteAvatar, useSaveAvatar } from '../hooks/use-identity';
+import { useDeletePicture, useSavePicture } from '../hooks/use-identity';
 import { useToast } from '../hooks/use-toast';
-import { toSquare } from '../utils/square';
+import { toPicture, type PictureKind } from '../utils/picture';
 
-/** Sits on the picture and changes it. */
-export function AvatarButton({ className }: { className?: string }) {
-    const t = useTranslations('identity.avatar');
+/** Sits on the own picture or cover and changes it. */
+export function PictureButton({
+    kind,
+    className,
+}: {
+    kind: PictureKind;
+    className?: string;
+}) {
+    const t = useTranslations(`identity.${kind}`);
     const toast = useToast();
     const { profile } = useAccount();
     const input = useRef<HTMLInputElement>(null);
-    const save = useSaveAvatar();
-    const remove = useDeleteAvatar();
+    const save = useSavePicture(kind);
+    const remove = useDeletePicture(kind);
     const busy = save.isPending || remove.isPending;
     const options = {
         onSuccess: () => toast.success('profileSaved'),
@@ -31,7 +37,7 @@ export function AvatarButton({ className }: { className?: string }) {
 
     async function send(file: File | undefined) {
         if (!file) return;
-        const picture = await toSquare(file).catch(() => null);
+        const picture = await toPicture(file, kind).catch(() => null);
         if (picture) save.mutate(picture, options);
         else toast.refuse('notAPicture');
     }
@@ -76,7 +82,7 @@ export function AvatarButton({ className }: { className?: string }) {
                         <ImageUp />
                         {t('choose')}
                     </DropdownMenuItem>
-                    {profile.avatarUrl && (
+                    {profile[`${kind}Url`] && (
                         <DropdownMenuItem
                             disabled={busy}
                             onSelect={() => remove.mutate(undefined, options)}

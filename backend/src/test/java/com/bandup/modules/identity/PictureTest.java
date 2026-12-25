@@ -15,11 +15,16 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Shares the catalog tests' application, which already runs with real storage. */
-class AvatarTest extends CatalogApiTestBase {
+class PictureTest extends CatalogApiTestBase {
     private static final String AVATAR = "/profile/avatar";
+    private static final String COVER = "/profile/cover";
 
     private ObjectStorage.Upload form(String user) {
-        var reply = api.send("POST", AVATAR + "/uploads", user, null);
+        return form(user, AVATAR);
+    }
+
+    private ObjectStorage.Upload form(String user, String picture) {
+        var reply = api.send("POST", picture + "/uploads", user, null);
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
         Map<String, String> fields = new HashMap<>();
         reply.data()
@@ -77,6 +82,41 @@ class AvatarTest extends CatalogApiTestBase {
             assertThat(removed.data().path("avatarUrl").isNull()).isTrue();
         }
         assertThat(ObjectStorageTest.get(second).status()).isEqualTo(404);
+    }
+
+    @Test
+    void coverIsAPictureOfItsOwn() throws IOException {
+        assertThat(save("an", uploaded("an", "face"))).isEqualTo(200);
+        assertThat(saveCover("an", form("an").key())).as("uploaded as an avatar").isEqualTo(403);
+        assertThat(saveCover("an", uploadedCover("binh", "theirs"))).isEqualTo(403);
+
+        assertThat(saveCover("an", uploadedCover("an", "first"))).isEqualTo(200);
+        String first = coverUrl("an");
+        assertThat(first).contains("/media/cover/");
+        assertThat(saveCover("an", uploadedCover("an", "second"))).isEqualTo(200);
+        String second = coverUrl("an");
+        assertThat(ObjectStorageTest.get(second).text()).isEqualTo("second");
+        assertThat(ObjectStorageTest.get(first).status()).isEqualTo(404);
+
+        for (int i = 0; i < 2; i++)
+            assertThat(api.send("DELETE", COVER, "an", null).status()).isEqualTo(200);
+        assertThat(coverUrl("an")).isNull();
+        assertThat(ObjectStorageTest.get(second).status()).isEqualTo(404);
+        assertThat(ObjectStorageTest.get(url("an")).text()).isEqualTo("face");
+    }
+
+    private String uploadedCover(String user, String text) throws IOException {
+        var form = form(user, COVER);
+        assertThat(ObjectStorageTest.post(form, text.getBytes()).status()).isEqualTo(204);
+        return form.key();
+    }
+
+    private int saveCover(String user, String uploadKey) {
+        return api.send("PUT", COVER, user, "{\"uploadKey\":\"" + uploadKey + "\"}").status();
+    }
+
+    private String coverUrl(String user) {
+        return api.send("GET", "/profile", user, null).data().path("coverUrl").asString(null);
     }
 
     @Test

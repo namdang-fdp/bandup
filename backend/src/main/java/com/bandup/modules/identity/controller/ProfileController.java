@@ -3,10 +3,12 @@ package com.bandup.modules.identity.controller;
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
-import com.bandup.modules.identity.dto.request.SaveAvatarRequest;
+import com.bandup.modules.identity.dto.request.SavePictureRequest;
 import com.bandup.modules.identity.dto.request.UpdateProfileRequest;
+import com.bandup.modules.identity.dto.request.UpdatePublicPageRequest;
 import com.bandup.modules.identity.dto.request.UpdateUiLocaleRequest;
-import com.bandup.modules.identity.dto.response.AvatarUploadResponse;
+import com.bandup.modules.identity.dto.request.UpdateVisibilityRequest;
+import com.bandup.modules.identity.dto.response.PictureUploadResponse;
 import com.bandup.modules.identity.dto.response.ProfileResponse;
 import com.bandup.modules.identity.service.ProfileService;
 
@@ -128,7 +130,7 @@ public class ProfileController {
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
     })
-    public ApiResponse<AvatarUploadResponse> createAvatarUpload(
+    public ApiResponse<PictureUploadResponse> createAvatarUpload(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user) {
         return ApiResponse.ok(profiles.createAvatarUpload(user.id()));
     }
@@ -159,7 +161,7 @@ public class ProfileController {
     })
     public ApiResponse<ProfileResponse> saveAvatar(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
-            @Valid @RequestBody SaveAvatarRequest request) {
+            @Valid @RequestBody SavePictureRequest request) {
         return ApiResponse.ok(profiles.saveAvatar(user.id(), request.uploadKey()));
     }
 
@@ -181,5 +183,139 @@ public class ProfileController {
     public ApiResponse<ProfileResponse> deleteAvatar(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user) {
         return ApiResponse.ok(profiles.deleteAvatar(user.id()));
+    }
+
+    @PostMapping("/cover/uploads")
+    @Operation(
+            summary = "Prepare a cover upload",
+            description =
+                    "Returns a form, valid for 10 minutes, that posts one JPEG of at most 1 MB straight to storage. At most 10 a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Signed form"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED with details.retryAfterSeconds"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "STORAGE_UNAVAILABLE")
+    })
+    public ApiResponse<PictureUploadResponse> createCoverUpload(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user) {
+        return ApiResponse.ok(profiles.createCoverUpload(user.id()));
+    }
+
+    @PutMapping("/cover")
+    @Operation(
+            summary = "Set own cover",
+            description = "Replaces the one before. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Saved profile"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Not a JPEG of at most 1 MB"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token, or the upload of someone else"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Nothing was uploaded under this key"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "STORAGE_UNAVAILABLE")
+    })
+    public ApiResponse<ProfileResponse> saveCover(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
+            @Valid @RequestBody SavePictureRequest request) {
+        return ApiResponse.ok(profiles.saveCover(user.id(), request.uploadKey()));
+    }
+
+    @DeleteMapping("/cover")
+    @Operation(
+            summary = "Remove own cover",
+            description = "Also succeeds without one. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Saved profile"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token")
+    })
+    public ApiResponse<ProfileResponse> deleteCover(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user) {
+        return ApiResponse.ok(profiles.deleteCover(user.id()));
+    }
+
+    @PutMapping("/public-page")
+    @Operation(
+            summary = "Set the address and the introduction of own public page",
+            description =
+                    "Does not show the page to anybody. The first change of a handle is free, later ones wait 30 days. At most 10 tries a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Saved profile"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "INVALID_REQUEST"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description =
+                        "HANDLE_TAKEN, also for reserved names, or HANDLE_LOCKED with details.changeableAt"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED with details.retryAfterSeconds")
+    })
+    public ApiResponse<ProfileResponse> updatePublicPage(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
+            @Valid @RequestBody UpdatePublicPageRequest request) {
+        return ApiResponse.ok(profiles.updatePublicPage(user.id(), request));
+    }
+
+    @PutMapping("/visibility")
+    @Operation(
+            summary = "Show or hide own public page",
+            description = "Applies at once. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Saved profile"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description =
+                        "INVALID_REQUEST, or INVALID_PROFILE with details.field handle when none was picked yet"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token")
+    })
+    public ApiResponse<ProfileResponse> updateVisibility(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
+            @Valid @RequestBody UpdateVisibilityRequest request) {
+        return ApiResponse.ok(profiles.updateVisibility(user.id(), request.visible()));
     }
 }

@@ -22,4 +22,18 @@ public record ProfileResponse(
         @Schema(
                         types = {"string", "null"},
                         description = "Works for one hour; null without a picture")
-                String avatarUrl) {}
+                String avatarUrl,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Works for one hour; null without a cover")
+                String coverUrl,
+        @Schema(types = {"string", "null"}) String bio,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The address of the public page; null until one is picked")
+                String handle,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Null when the handle can change now")
+                Instant handleChangeableAt,
+        @Schema(description = "Whether other learners see the public page") boolean visible) {}

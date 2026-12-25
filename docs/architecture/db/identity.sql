@@ -7,7 +7,12 @@ CREATE TABLE identity.app_user (
   status        text NOT NULL,                -- ACTIVE | SUSPENDED | DELETED
   created_at    timestamptz NOT NULL,
   updated_at    timestamptz NOT NULL,
-  deleted_at    timestamptz
+  deleted_at    timestamptz,
+  handle             text UNIQUE,             -- đường dẫn /u/{handle}, chữ thường, trống khi chưa chọn
+  handle_changed_at  timestamptz,             -- trống tới lần đổi đầu tiên
+  bio                text,                    -- tối đa 160 ký tự, chữ thường
+  cover_key          text,
+  visible            boolean NOT NULL DEFAULT false  -- người học khác có thấy trang công khai không
 );
 
 CREATE TABLE identity.learner_profile (

@@ -1,0 +1,25 @@
+meta {
+  name: Update public page
+  type: http
+  seq: 263
+}
+
+put {
+  url: http://localhost:3000/api/v1/profile/public-page
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"handle":"minh-anh","bio":"I study for VSTEP in the evening."}
+}
+
+docs {
+  Needs a session. Does not show the page to anybody. The first change of a handle is free, later ones wait 30 days.
+}

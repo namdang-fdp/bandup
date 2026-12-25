@@ -3,15 +3,19 @@ import { ApiError } from '@/lib/api/errors';
 import { sessionKey } from '@/providers/query-client';
 import { sendToStorage } from '@/lib/api/storage';
 import {
-    createAvatarUpload,
-    deleteAvatar,
+    createUpload,
+    deletePicture,
     getProfile,
+    getPublicPage,
     getSession,
-    saveAvatar,
+    savePicture,
     updateProfile,
+    updatePublicPage,
     updateUiLocale,
+    updateVisibility,
     type Profile,
 } from '../api/identity';
+import type { PictureKind } from '../utils/picture';
 
 const profileKey = ['profile'];
 
@@ -60,10 +64,22 @@ function useProfileMutation<T>(mutationFn: (value: T) => Promise<Profile>) {
 
 export const useUpdateProfile = () => useProfileMutation(updateProfile);
 export const useUpdateUiLocale = () => useProfileMutation(updateUiLocale);
-export const useDeleteAvatar = () => useProfileMutation<void>(deleteAvatar);
-export const useSaveAvatar = () =>
+export const useUpdatePublicPage = () => useProfileMutation(updatePublicPage);
+export const useUpdateVisibility = () => useProfileMutation(updateVisibility);
+export const useDeletePicture = (kind: PictureKind) =>
+    useProfileMutation<void>(() => deletePicture(kind));
+export const useSavePicture = (kind: PictureKind) =>
     useProfileMutation(async (picture: Blob) => {
-        const form = await createAvatarUpload();
+        const form = await createUpload(kind);
         await sendToStorage(form, picture);
-        return saveAvatar(form.key);
+        return savePicture(kind, form.key);
     });
+
+export const publicPageKey = 'public-page';
+
+export function usePublicPage(handle: string) {
+    return useQuery({
+        queryKey: [publicPageKey, handle],
+        queryFn: () => getPublicPage(handle),
+    });
+}

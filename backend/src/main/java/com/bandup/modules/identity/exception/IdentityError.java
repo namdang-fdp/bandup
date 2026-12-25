@@ -9,6 +9,9 @@ import org.springframework.http.HttpStatus;
 @RequiredArgsConstructor
 public enum IdentityError implements ErrorCode {
     INVALID_PROFILE(HttpStatus.BAD_REQUEST, "Invalid profile value"),
+    // One answer for both, so it does not tell whether a hidden account has the name.
+    HANDLE_TAKEN(HttpStatus.CONFLICT, "This address is taken or reserved"),
+    HANDLE_LOCKED(HttpStatus.CONFLICT, "The address changed less than 30 days ago"),
     OWN_ROLE_CHANGE(HttpStatus.CONFLICT, "Administrators cannot change their own roles"),
     // Not 401: the web app would take that for the end of the administrator's session.
     INVALID_CODE(HttpStatus.FORBIDDEN, "Wrong or used verification code"),

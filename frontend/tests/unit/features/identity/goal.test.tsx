@@ -5,7 +5,11 @@ import { ProfileForm } from '@/features/identity/components/profile-form';
 import { button, click, setup, text, write } from '../../render';
 
 const update = vi.hoisted(() => vi.fn());
-vi.mock('@/features/identity/api/identity', () => ({ updateProfile: update }));
+vi.mock('@/features/identity/api/identity', () => ({
+    updateProfile: update,
+    updatePublicPage: vi.fn(),
+    updateVisibility: vi.fn(),
+}));
 vi.mock('@/components/ui/goey-toaster', () => ({
     gooeyToast: { success() {}, error() {} },
 }));

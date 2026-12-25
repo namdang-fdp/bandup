@@ -83,7 +83,17 @@ class OpenApiSpecTest {
         assertThat(profile.path("required").valueStream().map(JsonNode::asString))
                 .containsExactlyInAnyOrderElementsOf(profile.path("properties").propertyNames());
         for (var field :
-                new String[] {"uiLocale", "targetExam", "targetLevel", "examDate", "avatarUrl"})
+                new String[] {
+                    "uiLocale",
+                    "targetExam",
+                    "targetLevel",
+                    "examDate",
+                    "avatarUrl",
+                    "coverUrl",
+                    "bio",
+                    "handle",
+                    "handleChangeableAt"
+                })
             assertThat(profile.at("/properties/" + field + "/type").toString())
                     .as(field)
                     .contains("\"null\"");

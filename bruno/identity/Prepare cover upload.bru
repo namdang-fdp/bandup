@@ -1,0 +1,20 @@
+meta {
+  name: Prepare cover upload
+  type: http
+  seq: 260
+}
+
+post {
+  url: http://localhost:3000/api/v1/profile/cover/uploads
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Post the returned fields and then a JPEG of at most 1 MB to url. Save the cover with the returned key.
+}

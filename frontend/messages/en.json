@@ -224,7 +224,9 @@
         "TARGET_IS_ADMIN": "This person is an administrator. Revoke that role first.",
         "EMAIL_MISMATCH": "This is not the email of the user you chose.",
         "NO_TWO_FACTOR": "This person has not turned on two-step verification.",
-        "DRAFT_NOT_SAVED": "Your last changes were not saved. Open the test again to check it."
+        "DRAFT_NOT_SAVED": "Your last changes were not saved. Open the test again to check it.",
+        "HANDLE_TAKEN": "This address cannot be used. Try another one.",
+        "HANDLE_LOCKED": "You changed your address less than 30 days ago, so it cannot change yet."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -321,7 +323,9 @@
             "code": "Enter the whole code.",
             "zone": "Invalid time zone.",
             "level": "Choose the level or band you want.",
-            "reason": "Write a reason, up to 200 characters."
+            "reason": "Write a reason, up to 200 characters.",
+            "handle": "Use 3 to 30 unaccented letters, digits or single hyphens in between.",
+            "bio": "An introduction has at most 160 characters."
         },
         "checkInbox": "Check your inbox",
         "checkInboxText": "Open the link we sent to <b>{email}</b> and you’re in.",
@@ -620,6 +624,18 @@
             "notAPicture": {
                 "title": "That picture could not be read",
                 "text": "Try another JPEG, PNG or WebP picture."
+            },
+            "pageShown": {
+                "title": "Your page is visible",
+                "text": "Other learners can open it now."
+            },
+            "pageHidden": {
+                "title": "Your page is hidden",
+                "text": "Nobody can open it any more."
+            },
+            "takenDown": {
+                "title": "Taken down",
+                "text": "Nobody can open this page any more."
             }
         },
         "practice": "Practice",
@@ -641,6 +657,35 @@
             "choose": "Choose a new picture",
             "remove": "Remove picture",
             "saving": "Saving your picture…"
+        },
+        "cover": {
+            "change": "Change cover",
+            "choose": "Choose a new picture",
+            "remove": "Remove cover",
+            "saving": "Saving the cover…"
+        },
+        "publicPage": {
+            "title": "Learner page",
+            "card": "Public page",
+            "cardText": "A small page that introduces you to other learners.",
+            "visible": "Let other learners see me",
+            "needsHandle": "Pick an address and save it first, then you can turn this on.",
+            "whatShows": "People who are signed in see your name, picture, cover, introduction and the month you joined. Your scores, tests, goal, exam date and email never show.",
+            "under16": "Under 16? Ask a parent or guardian before you turn this on.",
+            "handle": "Address",
+            "handleExample": "minh-anh",
+            "handleText": "You can fix a typo once right away. After that it changes once every 30 days, and the old address stops working.",
+            "handleLocked": "You can change it again from {date}.",
+            "bio": "Introduction",
+            "bioExample": "I study for VSTEP in the evening.",
+            "bioText": "Leave out phone numbers and addresses. {left} characters left.",
+            "save": "Save public page",
+            "open": "View public page",
+            "edit": "Edit this page",
+            "report": "Report this page",
+            "reportSubject": "Report of the page /u/{handle}",
+            "takeDown": "Take down",
+            "takeDownText": "The page is hidden at once. Its picture, cover, introduction and address are deleted and the name goes back to “Người học”. This cannot be undone. The learner can set up a page again; lock the account to stop that."
         }
     },
     "content": {
