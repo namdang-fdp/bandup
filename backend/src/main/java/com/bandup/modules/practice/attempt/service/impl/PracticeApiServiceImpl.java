@@ -12,6 +12,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,5 +35,11 @@ public class PracticeApiServiceImpl implements PracticeApi {
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
         var scores = scoring.skillScores(List.of(attemptId)).getOrDefault(attemptId, List.of());
         return mapper.toReport(attempt, scores);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> submittedAttempts(UUID after, int limit) {
+        return attempts.findSubmittedIds(after, Limit.of(limit));
     }
 }

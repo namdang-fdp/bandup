@@ -2,6 +2,7 @@ package com.bandup.modules.practice.api;
 
 import com.bandup.modules.practice.api.dto.AttemptReport;
 
+import java.util.List;
 import java.util.UUID;
 
 /** Learners' work for the modules that observe it. */
@@ -11,4 +12,7 @@ public interface PracticeApi {
      * compares the {@code userId}. An unknown id is NOT_FOUND.
      */
     AttemptReport attempt(UUID attemptId);
+
+    /** Submitted attempts of everyone with an id above {@code after}, lowest first. For jobs. */
+    List<UUID> submittedAttempts(UUID after, int limit);
 }
