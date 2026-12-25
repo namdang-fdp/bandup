@@ -11,6 +11,7 @@ import { useAccount } from '@/lib/auth/use-account';
 import { sendAnswers, type Answer, type Deck } from '../api/decks';
 import { answerStore, type PendingAnswer } from '../utils/answer-store';
 import { deckKey, decksKey } from './use-decks';
+import { reviewsKey } from './use-reviews';
 import { useToast } from './use-toast';
 
 export type QueueState =
@@ -115,6 +116,7 @@ export function useAnswerQueue() {
                 );
             }
             void queries.invalidateQueries({ queryKey: decksKey });
+            void queries.invalidateQueries({ queryKey: reviewsKey });
             store.remove(batch);
         }
         /** Drops what is about these cards. False when that changed nothing. */
