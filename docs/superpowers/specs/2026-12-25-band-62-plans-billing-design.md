@@ -1,6 +1,6 @@
-# Epic Gói và thanh toán: BAND-62, BAND-63, BAND-61
+# Epic Gói và thanh toán: BAND-62, BAND-99, BAND-63, BAND-61
 
-**Chờ owner duyệt · 25/12/2026** · [Giao việc và chia đợt](../plans/2026-12-25-epic-plans-billing.md) · Nền: [spec BAND-23](2026-12-24-band-23-billing-payos-design.md)
+**Owner duyệt 25/12/2026** · [Giao việc và chia đợt](../plans/2026-12-25-epic-plans-billing.md) · Nền: [spec BAND-23](2026-12-24-band-23-billing-payos-design.md)
 
 ## Mục đích
 
@@ -15,10 +15,12 @@ Người học xem được gói, mua được, biết mình còn gì và khi n�
 | Nút nhận lượt miễn phí ở màn chấm Viết (PR #73) | Bảng gói, gói của tôi, kết quả thanh toán |
 | Email nhắc học đi qua `auth` | Đường đó chỉ nhận nội dung nhắc học, không dùng lại được cho gói |
 
-Hai phát hiện đổi phạm vi:
+Đọc lại đối chiếu với code, các chỗ API hiện tại chưa đủ cho màn hình:
 
-1. **Chưa có gì dùng lượt Nói.** Chỉ chấm Viết gọi `billing.hold`. Phòng nói đang hoãn, nên bán "5 đến 10 buổi Nói" là bán thứ chưa chạy (câu 1).
-2. **[Nghị định 248/2026/NĐ-CP](https://congbaocdn.chinhphu.vn/180507251028987904/2026/7/18/469983-1784195076_v1_1784336573_signed.pdf) Điều 23:** nền tảng bán trực tiếp có đặt hàng trực tuyến "phải được xác nhận thông báo trước khi vận hành". Định nghĩa nền tảng nằm ở Luật 122/2025 mà tôi chưa đọc, nên **có thể** áp dụng cho BandUp; cần người có chuyên môn xác nhận (câu 5).
+1. **Bỏ ngang rồi mua lại thì kẹt.** Người mua bấm huỷ ở payOS nhưng đơn còn `PENDING` tới một, hai phút, chờ job đối soát. Đặt lại trong lúc đó thì nhận đúng link đã huỷ. Cần cho trang quay về hỏi payOS ngay.
+2. **Người mua không thấy mã đơn.** `OrderResponse` không có `orderCode`, mà chính sách bảo họ gửi mã đơn.
+3. **"Chưa dùng lượt nào từ lúc trả" chưa đếm được.** Số lượt của gói hiện tại sai khi người mua đã lên gói sau đơn đó. Phải đếm `feature_hold` từ `paid_at`.
+4. **Ngừng bán không được giấu chính sách** với người đã mua.
 
 ## Phương án
 
@@ -41,10 +43,10 @@ Hai phát hiện đổi phạm vi:
 ## Quyết định kỹ thuật
 
 - Frontend không tự tính tiền hay ngày. Thêm API xem trước, dùng chung `PlanPolicy` với lúc cấp gói (BAND-62 đề xuất).
-- Cấu hình `bandup.billing.live-features`, hiện là `AI_WRITING_GRADING`. `PlanResponse`, `MyPlanResponse` và xem trước chỉ trả tính năng đang chạy. Khi phòng nói xong thì thêm vào.
+- Hiện đủ lượt Viết và Nói như trong bảng gói (owner chốt). Phòng nói chưa chạy khi viết spec này, owner chỉ mở bán khi đã có.
 - `billing:manage` thấy và mua được gói trả tiền cả khi chưa bán (câu 2).
 - Cảnh báo mất lượt chỉ khi đang có gói trả tiền còn hạn **và** còn lượt. Lượt miễn phí không tính là mất, vì hết gói lại dùng được.
-- Khi chưa mở bán: ai đăng nhập cũng vào được "Gói của tôi" để xem lượt còn, nhận lượt miễn phí và liên kết Google (phạm vi BAND-62). Không có bảng gói, giá, lịch sử đơn hay nút mua.
+- Khi chưa mở bán: ai đăng nhập cũng vào được "Gói của tôi" để xem lượt còn, nhận lượt miễn phí và liên kết Google. Không có bảng gói, giá hay nút mua. Lịch sử đơn hiện khi người đó có đơn, không phụ thuộc đang bán hay không.
 - Tên gói giữ như DB: Pro Lite, Pro, Pro Max, Pro Lifetime, Free (hiện là "Miễn phí").
 
 ## Màn hình
@@ -57,26 +59,29 @@ Phác thảo để chốt bố cục và chữ. Bản thật dùng shadcn và to
 
 | Trang | Ai | Nội dung |
 |---|---|---|
-| `/account/plan` | Đã đăng nhập | Gói hiện tại, ngày hết hạn, lượt còn, ngày làm mới. Gói miễn phí: nút nhận lượt, liên kết Google. Khi đang bán: bảng gói, lịch sử đơn |
+| `/account/plan` | Đã đăng nhập | Gói hiện tại, ngày hết hạn, lượt còn, ngày làm mới. Gói miễn phí: nút nhận lượt, liên kết Google. Bảng gói khi đang bán. Lịch sử đơn khi có đơn |
 | Hộp xác nhận trước khi trả | Người mua | Giá, hạn mới, ngày được giữ, lượt sẽ mất (ô phải tự đánh dấu), đường dẫn chính sách, "không tự trừ tiền" |
-| `/account/plan/orders/{id}` | Chủ đơn | Đang chờ, đã trả, huỷ, hết hạn, lỗi. Hỏi backend mỗi 3 giây, sau 2 phút thì mỗi 15 giây. Không đọc tham số URL |
+| `/account/plan/orders/{id}` | Chủ đơn | Mã đơn và trạng thái: đang chờ, đã trả, huỷ, hết hạn, lỗi, đã hoàn. Mở trang thì gọi `check` một lần, rồi hỏi backend mỗi 3 giây, sau 2 phút thì mỗi 15 giây. Không đọc tham số URL |
 | `/admin/orders` | `billing:manage` | Lọc trạng thái, tìm theo mã đơn, ghi nhận hoàn tiền |
 | `/admin/users` | `billing:manage` | Thêm cột Gói, hộp cấp và thu gói |
-| `/purchase-policy` | Công khai | Chính sách, chỉ hiện khi đang bán (hoặc người xem là admin) |
+| `/purchase-policy` | Công khai | Chính sách, hiện khi đang bán, hoặc khi người xem là admin hay đã có đơn. Còn lại 404 |
 
-- Hộp hoàn tiền ghi rõ: **nút này không chuyển tiền**. Hiện số ngày từ lúc trả và số lượt đã dùng, cảnh báo khi ngoài điều kiện, vẫn cho ghi nhận.
-- Đường vào "Gói của tôi": mục ở thanh bên và chip gói, cho mọi người đã đăng nhập. Màn chấm Viết hết lượt hoặc bị khoá dẫn tới đó khi đang bán. Chữ cũ "Chưa mở nạp tiền" trong design không dùng.
+- Hộp hoàn tiền ghi rõ: **nút này không chuyển tiền**. Hiện số ngày từ lúc trả và số lượt đã dùng từ lúc đó, cảnh báo khi ngoài điều kiện, vẫn cho ghi nhận.
+- Đường vào "Gói của tôi": một mục trong menu tài khoản ở thanh bên, cho mọi người đã đăng nhập. Màn chấm Viết hết lượt hoặc bị khoá dẫn tới đó khi đang bán. Chữ cũ "Chưa mở nạp tiền" trong design không dùng.
 - Footer trang chủ thêm đường dẫn chính sách khi đang bán.
 
 ## Hợp đồng API
 
 | Thay đổi | Chi tiết |
 |---|---|
-| `GET /billing/plans` | Công khai. Trả gói đang bán; thêm gói chưa bán nếu người gọi có `billing:manage` |
-| `POST /billing/orders` | Bỏ qua `PLAN_NOT_FOR_SALE` cho người có `billing:manage` với gói trả tiền; xem trước cũng vậy |
-| `GET /billing/orders/preview?planCode=` | Mới. `{planCode, priceVnd, endsAt, keptDays, lostUses:[{feature,left}]}`. Lỗi giống đặt đơn |
-| `GET /admin/billing/orders` | Thêm lọc `orderCode` |
-| `GET /admin/billing/plans?userIds=` | Mới. `[{userId, planCode, planName, endsAt}]`, tối đa 100 |
+| `GET /billing/plans` | Công khai. Trả gói đang bán; thêm gói tháng chưa bán nếu người gọi có `billing:manage` |
+| `POST /billing/orders` | Người có `billing:manage` đặt được gói tháng chưa bán |
+| `GET /billing/orders/preview?planCode=` | Mới. `{planCode, planName, priceVnd, endsAt, daysLeft, daysKept, lostUses:[{feature,left}]}`. `daysLeft` là ngày còn của gói cũ, `daysKept` là sau quy đổi. Lỗi giống đặt đơn |
+| `POST /billing/orders/{id}/check` | Mới, chủ đơn. Đơn đang chờ thì hỏi payOS ngay, dùng chung code với job đối soát. payOS lỗi thì trả đơn như cũ. Tối đa 10 lần mỗi phút |
+| `OrderResponse` | Thêm `orderCode`, `refundedAt` |
+| `GET /admin/billing/orders` | Thêm lọc `orderCode`; `AdminOrderResponse` thêm `planName` |
+| `GET /admin/billing/orders/{id}/refund-check` | Mới. `{daysSincePaid, usesSincePaid, withinPolicy}`. Lượt đã trả lại không tính |
+| `GET /admin/billing/plans?userIds=` | Mới. `[{userId, planCode, planName, endsAt}]`, tối đa 100. Người dùng miễn phí cũng có dòng |
 | `GET /admin/users?ids=` | Thêm lọc, để màn đơn hiện tên. Vẫn cần `user:manage` |
 
 Không thêm mã lỗi. Bruno từ 420.
@@ -93,23 +98,23 @@ flowchart TD
 ```
 
 - Hai lần: khi còn dưới 3 ngày, và khi còn dưới 24 giờ. Nếu job lỡ lần đầu mà đã còn dưới 24 giờ thì chỉ gửi lần sau.
-- Billing `V3`: bảng `plan_notice`, duy nhất theo `(subscription_id, stage, ends_at)`. Chạy lại không gửi trùng. Hoàn tiền làm đổi hạn thì tính theo hạn mới.
+- Billing `V3`: index cho `feature_hold` theo người dùng, và bảng `plan_notice`, duy nhất theo `(subscription_id, stage, ends_at)`. Chạy lại không gửi trùng. Hoàn tiền làm đổi hạn thì tính theo hạn mới.
 - Mua lại, lên gói, thu gói đóng dòng cũ, nên dòng cũ không còn được nhắc.
-- Identity `V6`: bảng `plan_mail` có trạng thái, là chốt chống gửi trùng thật (khoá chống trùng của Resend chỉ giữ 24 giờ). Job bỏ qua nếu hạn đã qua.
-- Email vi và en theo ngôn ngữ người dùng, giờ Việt Nam. Có nút mua lại nếu đang bán, không thì dẫn về "Gói của tôi".
+- Identity `V6`: bảng `plan_mail` có trạng thái, là chốt chống gửi trùng thật (khoá chống trùng của Resend chỉ giữ 24 giờ). Khoá chính là mã của `plan_notice`, nên event đến hai lần không tạo hai thư. Job bỏ qua nếu hạn đã qua, và bỏ thư "3 ngày" nếu chỉ còn dưới 24 giờ.
+- Email vi và en theo ngôn ngữ người dùng, giờ Việt Nam. Một nút dẫn tới "Gói của tôi", nơi có nút mua khi đang bán.
 - **Giới hạn biết trước:** nếu `auth` hỏng đúng lúc và người học mua lại trước khi job thử lại, họ có thể nhận một thư theo hạn cũ.
 - Gửi mail lỗi không chạm gói hay đơn. Thư tính chung hạn 100 thư/ngày của Resend; số thư gói rất nhỏ so với trần 50 của nhắc học.
 - Test event đến hai lần, muộn, sai thứ tự.
 
 ## Trang chính sách (BAND-63)
 
-Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không chép vào trang. Bản en dịch từ bản vi dưới đây sau khi được duyệt. `{...}` là chỗ lấy từ cấu hình.
+Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không chép vào trang. Bản en dịch từ bản vi dưới đây. `{...}` là chỗ lấy từ cấu hình; thiếu biến `SELLER_*` thì không hiện dòng người bán.
 
 > ### Chính sách mua gói và hoàn tiền
 >
 > **Người bán.** {SELLER_NAME} · {SELLER_ADDRESS} · mã số thuế {SELLER_TAX_CODE} · {email}
 >
-> **Bạn mua gì.** Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại.
+> **Bạn mua gì.** Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết và luyện Nói. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại.
 >
 > **Thanh toán.** Chuyển khoản bằng mã QR qua payOS. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, **không tự gia hạn, không tự trừ tiền**. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút.
 >
@@ -117,7 +122,7 @@ Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không ch
 >
 > **Mua lại và đổi gói.** Ngày còn lại được giữ. Ví dụ: ngày 10/3 bạn mua Pro, hạn đến 10/4. Ngày 1/4 bạn mua Pro lần nữa thì hạn mới là 10/5 (một tháng từ 1/4, cộng 9 ngày còn lại), và bạn có đủ lượt ngay, nhưng lượt cũ chưa dùng thì mất. Lên gói cao hơn thì ngày còn lại được quy đổi theo giá, nên ít ngày hơn. Không chuyển xuống gói thấp khi gói cao còn hạn.
 >
-> **Hoàn tiền.** Trong **7 ngày** kể từ lúc trả, nếu bạn **chưa dùng lượt AI nào** kể từ lúc đó. Ví dụ trả ngày 10/3 thì yêu cầu trước hết ngày 17/3. Gửi thư tới {email} kèm mã đơn. Chúng tôi trả lời trong 2 ngày làm việc và chuyển khoản tay trong 7 ngày làm việc sau khi nhận số tài khoản. Hoàn xong, thời gian đã mua được trừ lại.
+> **Hoàn tiền.** Trong **7 ngày** kể từ lúc trả, nếu bạn **chưa dùng lượt AI nào** kể từ lúc đó. Ví dụ trả ngày 10/3 thì yêu cầu trước hết ngày 17/3. Gửi thư tới {email} kèm mã đơn (xem ở Gói của tôi). Chúng tôi trả lời trong 2 ngày làm việc và chuyển khoản tay trong 7 ngày làm việc sau khi nhận số tài khoản. Hoàn xong, thời gian đã mua được trừ lại.
 >
 > **Trả tiền mà chưa thấy gói, hoặc chuyển sai số tiền.** Chờ vài phút rồi xem lại đơn. Vẫn chưa được thì gửi {email} kèm mã đơn và ảnh giao dịch. Chúng tôi cấp gói hoặc hoàn lại số tiền đã nhận.
 >
@@ -127,7 +132,7 @@ Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không ch
 >
 > **Người dưới 18 tuổi** cần được cha mẹ hoặc người giám hộ đồng ý trước khi mua.
 >
-> **Ngừng dùng và khiếu nại.** Bạn không cần huỷ gì, vì không có gì tự trừ. Muốn chấm dứt sớm, gửi thư tới {email}; hợp đồng chấm dứt khi chúng tôi nhận thư. Khiếu nại cũng gửi tới đó: trả lời trong 2 ngày làm việc (như ở trang quyền riêng tư), giải quyết trong 15 ngày.
+> **Ngừng dùng và khiếu nại.** Bạn không cần huỷ gì, vì không có gì tự trừ. Muốn chấm dứt sớm, gửi thư tới {email}; hợp đồng chấm dứt khi chúng tôi nhận thư, tiền chỉ được hoàn theo hai mục trên. Khiếu nại cũng gửi tới đó: trả lời trong 2 ngày làm việc (như ở trang quyền riêng tư), giải quyết trong 15 ngày.
 >
 > **Lượt AI miễn phí.** Cần liên kết Google, mỗi tài khoản Google nhận một lần, có giới hạn mỗi ngày cho cả hệ thống.
 
@@ -143,9 +148,9 @@ Phụ lục của BAND-51 chỉ có một dòng "thanh toán qua payOS", chưa c
 
 **Đi cùng PR mở bán** (đổi ngày cập nhật):
 
-> **Khi bạn mua gói.** BandUp lưu gói, số tiền, mã đơn, mã giao dịch, thời điểm và trạng thái, để cấp gói, đối soát và hoàn tiền. BandUp gửi cho payOS mã đơn và số tiền, không gửi tên hay email của bạn. Bạn trả tiền trên trang của payOS và ngân hàng; BandUp không lưu tên và số tài khoản người chuyển. Hồ sơ giao dịch được giữ theo thời hạn pháp luật kế toán và thuế yêu cầu.
+> **Khi bạn mua gói.** BandUp lưu gói, số tiền, mã đơn, mã giao dịch, thời điểm và trạng thái, để cấp gói, đối soát và hoàn tiền. BandUp gửi cho payOS mã đơn và số tiền, không gửi tên hay email của bạn. Bạn trả tiền trên trang của payOS và ngân hàng; BandUp không lưu tên và số tài khoản người chuyển. Hồ sơ giao dịch được giữ để đối soát và giải quyết hoàn tiền.
 
-Câu cuối về thời hạn lưu hồ sơ chưa tra nguồn. Giao dịch thử của admin trước ngày mở bán chỉ thu dữ liệu của chính admin.
+Giao dịch thử của admin trước ngày mở bán chỉ thu dữ liệu của chính admin.
 
 ## Pháp lý: đã đọc tới đâu
 
@@ -161,6 +166,8 @@ Câu cuối về thời hạn lưu hồ sơ chưa tra nguồn. Giao dịch thử
 `/privacy` cũng nên đối chiếu Đ.5 của NĐ 248 trước khi mở bán.
 
 ## Các bước mở bán (owner làm, sau khi PR được merge)
+
+Hiện chỉ owner và vợ dùng, chưa bán công khai. Owner làm các bước này khi bán thật. Bước 3 đến 5 làm được trước để thử thanh toán.
 
 1. Hỏi người có chuyên môn về đăng ký kinh doanh và thuế.
 2. Gửi thông báo nền tảng cho Bộ Công Thương và chờ xác nhận (NĐ 248 Đ.23, 24). Nơi nộp có lẽ là [online.gov.vn](https://online.gov.vn), tôi chưa kiểm.
@@ -181,15 +188,13 @@ Theo luật chung của [file giao việc](../plans/2026-12-25-epic-plans-billin
 
 Đổi giá hoặc số lượt bằng giao diện, mã giảm giá, hoá đơn, nút huỷ đơn, tự gia hạn, thông báo trong web (BAND-55), điều khoản sử dụng chung, hoàn tiền tự động, trang giá cho khách chưa đăng nhập.
 
-## Câu owner cần chốt
+## Owner đã chốt (25/12/2026)
 
-| # | Câu hỏi | Đề xuất |
+| # | Việc | Chốt |
 |---|---|---|
-| 1 | Lượt Nói chưa có gì dùng. Bán gì? | Ẩn mọi thứ về Nói, chỉ hiện Viết. **Chờ phòng nói chạy rồi mới mở bán**; nếu muốn bán sớm thì gói chỉ có lượt Viết, và nên xem lại giá |
-| 2 | Cho admin thấy và mua gói khi chưa bán, để thử tiền thật trên production? | Có |
-| 3 | Luật hoàn tiền như bản nháp: liên hệ qua địa chỉ đang ghi ở `/privacy`, trả lời 2 ngày làm việc, 7 ngày và chưa dùng lượt, lỗi quá 3 ngày hoặc ngừng bán thì hoàn theo ngày còn lại, không giảm lượt giữa kỳ? | Duyệt như bản nháp |
-| 4 | Nhắc hết hạn: còn 3 ngày và còn 24 giờ, chỉ email, gồm cả gói admin cấp, không thư sau khi hết, không nút tắt? Chấp nhận là hiếm khi (`auth` lỗi rồi người học mua lại ngay) vẫn lọt một thư theo hạn cũ, khác một dòng nghiệm thu của BAND-61? | Đồng ý cả hai |
-| 5 | NĐ 248 Đ.4 đòi công khai **tên, địa chỉ cư trú và mã số thuế của bạn** trên trang. Bạn chấp nhận và sẽ thông báo nền tảng trước khi bán? Ba giá trị để ở biến môi trường, không vào Git | Hỏi người có chuyên môn (gồm việc đăng ký hộ kinh doanh) rồi mới mở bán |
-| 6 | Người dưới 18 tuổi (`/privacy` hiện dùng mốc 16 cho việc tạo tài khoản) | Mua gói thì cần cha mẹ đồng ý, không thu ngày sinh |
-
-Đã làm theo đề xuất ghi trong task, nói nếu bạn muốn khác: thêm API xem trước; ẩn phần mua khi chưa bán; `GET /plans` thành công khai; trang chính sách chỉ hiện khi đang bán; không có bảng gói cho khách chưa đăng nhập; mở bán không nằm trong epic.
+| 1 | Lượt Nói chưa có gì dùng | Cứ ghi đủ Viết và Nói. Đây là dự án riêng, chưa bán công khai; thủ tục làm khi bán thật |
+| 2 | Admin mua thử khi chưa bán | Có |
+| 3 | Luật hoàn tiền như bản nháp | Có, thêm task riêng BAND-99: owner tự chuyển khoản, hệ thống ghi nhận |
+| 4 | Nhắc khi còn 3 ngày và 24 giờ, chỉ email, gồm gói admin cấp, không nút tắt, chấp nhận hiếm khi lọt thư theo hạn cũ | Đồng ý |
+| 5 | Thông tin người bán ở biến môi trường, thông báo nền tảng trước khi bán | Đồng ý |
+| 6 | Người dưới 18 tuổi | Theo đề xuất: ghi cần cha mẹ đồng ý, không thu ngày sinh |

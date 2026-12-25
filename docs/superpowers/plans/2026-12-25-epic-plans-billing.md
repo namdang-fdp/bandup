@@ -7,6 +7,7 @@
 | Task | Việc |
 |---|---|
 | BAND-62 | Màn hình mua gói, gói của tôi, quản lý đơn, cấp và thu gói |
+| BAND-99 | Ghi nhận hoàn tiền, tách từ BAND-62 theo yêu cầu của owner |
 | BAND-63 | Trang chính sách mua gói và hoàn tiền |
 | BAND-61 | Nhắc khi gói sắp hết hạn |
 
@@ -56,14 +57,14 @@ $ORCA_CLI_COMMAND orchestration worker-start --environment local --worktree path
 
 ## Chia đợt
 
-Chỉ chạy sau khi owner duyệt [spec chung](../specs/2026-12-25-band-62-plans-billing-design.md).
+Owner duyệt ngày 25/12/2026: [spec chung](../specs/2026-12-25-band-62-plans-billing-design.md).
 
 | Đợt | Ai | Việc | Xong khi |
 |---|---|---|---|
-| 1 | Điều phối viên | Khoá hợp đồng: API trong spec, `live-features`, billing `V3`, identity `V6`, record event, hợp đồng `/internal/plan-ending`, `openapi.json`, `schema.d.ts`, Bruno 420+ | `mvnw verify` xanh trên nhánh epic |
+| 1 | Điều phối viên | Khoá hợp đồng: API trong spec, billing `V3`, record event, hợp đồng `/internal/plan-ending`, `openapi.json`, `schema.d.ts`, Bruno 420+ | `mvnw verify` xanh trên nhánh epic |
 | 2a | Con `feature/band-63-screens` (N=63) | `/account/plan`, hộp xác nhận, trang kết quả, đường vào, `/purchase-policy`, mục `/privacy`, biến `SELLER_*` (BAND-62, 63) | Lint, types, test, build xanh; thử trình duyệt |
-| 2b | Con `feature/band-61-plan-reminder` (N=61) | Job, `plan_notice`, listener identity, route và mẫu thư ở `auth` (BAND-61) | Test trùng, muộn, sai thứ tự; thư vào Mailpit |
-| 3 | Điều phối viên | `/admin/orders`, cột Gói và hộp cấp gói (BAND-62) | Người không có quyền không thấy, không mở được |
+| 2b | Con `feature/band-61-plan-reminder` (N=61) | Job, `plan_notice`, listener identity và bảng `plan_mail` (identity `V6`), route và mẫu thư ở `auth` (BAND-61) | Test trùng, muộn, sai thứ tự; thư vào Mailpit |
+| 3 | Điều phối viên | `/admin/orders`, hoàn tiền (BAND-99), cột Gói và hộp cấp gói (BAND-62) | Người không có quyền không thấy, không mở được |
 | 4 | Điều phối viên | Review, gộp, nghiệm thu cả epic, `frontend/README.md`, tài liệu, mở PR | CI xanh, task In Review |
 
 ## Ranh giới với epic kia
