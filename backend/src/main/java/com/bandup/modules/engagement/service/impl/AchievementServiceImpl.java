@@ -58,8 +58,9 @@ public class AchievementServiceImpl implements AchievementService {
             xpByWeek.merge(StreakPolicy.monday(day.getActivityDate()), day.getXp(), Integer::sum);
             minutesByDay.put(day.getActivityDate(), day.getMinutes());
         }
-        var reached = reached(userId, today);
-        int streak = reached.get(BadgeKind.STREAK);
+        var streak = StreakPolicy.of(days.days(userId, today), today);
+        // A longer streak that broke is no part of the way to the next badge.
+        var reached = reached(userId, streak.current());
         return new AchievementsResponse(
                 xpByDay.getOrDefault(today, 0),
                 xpByWeek.getOrDefault(StreakPolicy.monday(today), 0),
@@ -74,7 +75,7 @@ public class AchievementServiceImpl implements AchievementService {
                         best(xpByDay),
                         best(xpByWeek),
                         best(minutesByDay),
-                        streak == 0 ? null : streak),
+                        streak.longest() == 0 ? null : streak.longest()),
                 badges(userId, reached));
     }
 
@@ -82,7 +83,8 @@ public class AchievementServiceImpl implements AchievementService {
     @Transactional
     public void award(UUID userId, LocalDate today) {
         var earned = earned(userId);
-        var reached = reached(userId, today);
+        int longest = StreakPolicy.of(days.days(userId, today), today).longest();
+        var reached = reached(userId, longest);
         for (var badge : Badge.values())
             if (!earned.containsKey(badge) && reached.get(badge.getKind()) >= badge.getTarget())
                 badges.insertIfAbsent(userId, badge, today);
@@ -106,10 +108,10 @@ public class AchievementServiceImpl implements AchievementService {
                 .collect(Collectors.toMap(LearnerBadge::getCode, LearnerBadge::getEarnedOn));
     }
 
-    private Map<BadgeKind, Integer> reached(UUID userId, LocalDate today) {
+    private Map<BadgeKind, Integer> reached(UUID userId, int streak) {
         return Map.of(
                 BadgeKind.STREAK,
-                StreakPolicy.of(days.days(userId, today), today).longest(),
+                streak,
                 BadgeKind.WORDS,
                 items.practised(userId, ActivitySource.WORDS),
                 BadgeKind.TESTS,

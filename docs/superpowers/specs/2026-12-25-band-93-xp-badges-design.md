@@ -38,7 +38,7 @@ Người học thấy công sức của mình: hôm nay được bao nhiêu XP, 
 
 | Nhóm | Mốc | Đếm gì |
 |---|---|---|
-| Chuỗi ngày | 3, 7, 30, 100 | Chuỗi dài nhất từng có |
+| Chuỗi ngày | 3, 7, 30, 100 | Chuỗi dài nhất từng có. Thanh tiến độ hiện chuỗi hiện tại |
 | Từ vựng | 50, 200, 1000 | Số thẻ khác nhau đã ôn |
 | Bài luyện | 1, 10, 50 | Số đề khác nhau đã nộp |
 | Nghe chép, nói theo | 20, 100, 500 | Số câu khác nhau đã luyện |

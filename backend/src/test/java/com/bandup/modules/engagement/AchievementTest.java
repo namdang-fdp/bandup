@@ -246,6 +246,16 @@ class AchievementTest extends HabitTestBase {
     }
 
     @Test
+    void aBrokenStreakStartsOverOnTheWayToTheNextBadge() {
+        for (int back = 30; back < 35; back++) studied(TODAY.minusDays(back), 5, 20);
+        cards(Instant.now().toString(), 0, 1);
+        var mine = achievements("learner");
+        assertThat(mine.path("records").path("streak").asInt()).isEqualTo(5);
+        assertThat(badge(mine, Badge.STREAK_3).path("earnedOn").isNull()).isFalse();
+        assertThat(badge(mine, Badge.STREAK_7).path("progress").asInt()).isEqualTo(1);
+    }
+
+    @Test
     void isEmptyForANewLearnerAndClosedToOthers() {
         cards(NOON, 0, 60);
         var other = achievements("stranger");
