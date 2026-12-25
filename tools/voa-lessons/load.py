@@ -52,6 +52,20 @@ def form(fields, name, content_type, data):
     return b"".join([*parts, data, f"\r\n--{edge}--\r\n".encode()]), edge
 
 
+def problem(text, header=None):
+    """The code of a refusal and the seconds to wait. Spring answers {error: {code, details}}, the
+    auth gateway {error: "CODE"}, Better Auth {code}, a proxy may answer HTML."""
+    try:
+        body = json.loads(text)
+    except ValueError:
+        return text[:200].decode(errors="replace"), 0
+    error = body.get("error") or body
+    if isinstance(error, str):
+        error = {"code": error}
+    wait = (error.get("details") or {}).get("retryAfterSeconds") or header or 0
+    return error.get("code"), int(wait) if str(wait).isdigit() else 0
+
+
 def download(url):
     # The site refuses Python's own name.
     request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
@@ -78,18 +92,12 @@ class BandUp:
                 with self.opener.open(request, timeout=120) as answer:
                     return json.load(answer)
             except urllib.error.HTTPError as error:
-                text = error.read()
-                try:
-                    problem = json.loads(text)
-                except ValueError:
-                    problem = {"code": text[:200].decode(errors="replace")}
-                wait = (problem.get("details") or {}).get("retryAfterSeconds", 0)
+                code, wait = problem(error.read(), error.headers.get("Retry-After"))
                 # Longer than this is the limit of a day.
                 if error.code == 429 and 0 < wait <= 120:
                     print(f"  bị giới hạn tốc độ, chờ {wait} giây")
                     time.sleep(wait)
                     continue
-                code = problem.get("code")
                 raise Refused(f"{error.code} {code}") from None
 
     def api(self, method, path, body=None):

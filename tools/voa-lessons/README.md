@@ -17,7 +17,7 @@ python3 tools/voa-lessons/load.py --limit 3   # bỏ --limit để nạp cả 40
 - Bài đã có lời thì được giữ nguyên. Chỉ bài còn trống lời mới được xin nháp lại.
 - 40 video chiếm khoảng 375 MB trong kho file. Video và ảnh không nằm trong Git.
 - Với `AI_PROVIDER=azure`, 40 bài dùng khoảng 50 phút nhận giọng nói. Với `AI_PROVIDER=fake`, lời là chữ giả, không được đăng.
-- `python3 tools/voa-lessons/load.py --check` chỉ kiểm danh sách.
+- `python3 tools/voa-lessons/load.py --check` chỉ kiểm danh sách. `python3 -m unittest discover tools/voa-lessons` chạy test của script.
 
 ## Bản quyền
 
@@ -29,6 +29,6 @@ Ngày 25/12/2026, với từng bài trong danh sách:
 - Đã xem ảnh bìa và 12 khung hình cách đều của video: chỉ có người dẫn của VOA, hình minh hoạ và ảnh kho, không thấy logo hay dòng ghi nguồn của hãng tin.
 - Chưa nghe phần tiếng. Người duyệt nghe khi kiểm lời, và không đăng nếu thấy tiếng của hãng tin.
 
-Không lấy "English @ the Movies" vì có cảnh phim của hãng phim, và các bản tin vì hay dùng hình của hãng tin. Vì vậy hai chủ đề phim và khoa học chưa có bài.
+Không lấy "English @ the Movies" vì có cảnh phim của hãng phim, và các bản tin vì hay dùng hình của hãng tin. Danh sách chỉ có thành ngữ và ngữ pháp, nên ba chủ đề đời sống, phim ảnh và khoa học chưa có bài.
 
 Trình độ (`level`) là ước lượng của BandUp, VOA không ghi.
