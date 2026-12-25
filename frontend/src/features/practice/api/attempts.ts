@@ -18,6 +18,7 @@ export type TestSummary = Schemas['TestSummaryResponse'];
 export type TestOverview = Schemas['TestOverviewResponse'];
 export type Placement = Schemas['PlacementResponse'];
 export type PlacementPart = Schemas['PlacementPart'];
+export type FlagReason = Schemas['FlagTestRequest']['reason'];
 export type AnswerItem = Schemas['AnswerItemRequest'];
 
 export type TestFilter = NonNullable<
@@ -101,6 +102,10 @@ export const requestGrading = (id: string, questionId: string) =>
             { timeout: 30_000 },
         )
         .then(unwrap);
+
+/** Sent again while it is open, it gives the first report back. */
+export const reportTest = (id: string, body: Schemas['FlagTestRequest']) =>
+    apiClient.post(`${at(id)}/flags`, body);
 
 export const abandonAttempt = (id: string) =>
     apiClient.post(`${at(id)}/abandon`);

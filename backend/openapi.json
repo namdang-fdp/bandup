@@ -8,11 +8,47 @@
     "description" : "This week's XP of the learner's group and friends",
     "name" : "League"
   }, {
-    "description" : "Short videos and recordings to practise sentence by sentence. Needs content:review; publishing and archiving need content:publish.",
-    "name" : "Admin lessons"
-  }, {
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
+  }, {
+    "description" : "Answer a question in English, with Vietnamese where a word is missing. AI fills the gaps in, and the missing words can become cards.",
+    "name" : "Ideas"
+  }, {
+    "description" : "Who the signed-in learner knows, asked and blocked",
+    "name" : "Friends"
+  }, {
+    "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
+    "name" : "Test review"
+  }, {
+    "description" : "The signed-in learner's daily goal, streak and reminders",
+    "name" : "Habit"
+  }, {
+    "description" : "Published exam tests. Questions come with an attempt.",
+    "name" : "Tests"
+  }, {
+    "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
+    "name" : "My tests"
+  }, {
+    "description" : "Needs billing:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
+    "name" : "Admin billing"
+  }, {
+    "description" : "What learners reported about published tests. Needs content:review.",
+    "name" : "Test reports"
+  }, {
+    "description" : "Take a published test. Learners see their own only.",
+    "name" : "Attempts"
+  }, {
+    "description" : "The signed-in learner's own profile",
+    "name" : "Profile"
+  }, {
+    "description" : "What happened to the learner's own tests and plan. Kept for 90 days.",
+    "name" : "Notifications"
+  }, {
+    "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
+    "name" : "Admin users"
+  }, {
+    "description" : "Short videos and recordings to practise sentence by sentence. Needs content:review; publishing and archiving need content:publish.",
+    "name" : "Admin lessons"
   }, {
     "description" : "Write down or repeat a clip sentence by sentence. Never part of an exam score.",
     "name" : "Listening practice"
@@ -26,9 +62,6 @@
     "description" : "The signed-in learner's XP, badges and personal bests",
     "name" : "Achievements"
   }, {
-    "description" : "Answer a question in English, with Vietnamese where a word is missing. AI fills the gaps in, and the missing words can become cards.",
-    "name" : "Ideas"
-  }, {
     "description" : "How learners work and progress. They see their own only.",
     "name" : "Analytics"
   }, {
@@ -38,41 +71,11 @@
     "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
     "name" : "Word reviews"
   }, {
-    "description" : "Who the signed-in learner knows, asked and blocked",
-    "name" : "Friends"
-  }, {
-    "description" : "Decide on submitted tests. Needs content:review; publishing and archiving need content:publish.",
-    "name" : "Test review"
-  }, {
-    "description" : "The signed-in learner's daily goal, streak and reminders",
-    "name" : "Habit"
-  }, {
     "description" : "Word decks. Only their owner sees them.",
     "name" : "Decks"
   }, {
-    "description" : "Published exam tests. Questions come with an attempt.",
-    "name" : "Tests"
-  }, {
-    "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
-    "name" : "My tests"
-  }, {
-    "description" : "Needs billing:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
-    "name" : "Admin billing"
-  }, {
-    "description" : "Take a published test. Learners see their own only.",
-    "name" : "Attempts"
-  }, {
-    "description" : "The signed-in learner's own profile",
-    "name" : "Profile"
-  }, {
     "description" : "Plans, AI quotas and payments of the caller",
     "name" : "Billing"
-  }, {
-    "description" : "What happened to the learner's own tests and plan. Kept for 90 days.",
-    "name" : "Notifications"
-  }, {
-    "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
-    "name" : "Admin users"
   }, {
     "description" : "Create a draft from a JSON file. Needs content:write.",
     "name" : "Test import"
@@ -644,6 +647,247 @@
         },
         "summary" : "Grant a plan",
         "tags" : [ "Admin billing" ]
+      }
+    },
+    "/api/v1/admin/flags" : {
+      "get" : {
+        "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
+        "operationId" : "list_11",
+        "parameters" : [ {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFlagResponse"
+                }
+              }
+            },
+            "description" : "One page of reports"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFlagResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFlagResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFlagResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListFlagResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List open reports",
+        "tags" : [ "Test reports" ]
+      }
+    },
+    "/api/v1/admin/flags/{flagId}/dismiss" : {
+      "post" : {
+        "description" : "There is nothing to fix. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "dismiss",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "flagId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Closed; data is null"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown report"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "OWN_FLAG: you wrote the test and are not an administrator. FLAG_CLOSED: somebody was faster"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Dismiss a report",
+        "tags" : [ "Test reports" ]
+      }
+    },
+    "/api/v1/admin/flags/{flagId}/resolve" : {
+      "post" : {
+        "description" : "The mistake was real and is dealt with. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "resolve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "flagId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Closed; data is null"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown report"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "OWN_FLAG: you wrote the test and are not an administrator. FLAG_CLOSED: somebody was faster"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Mark a report as handled",
+        "tags" : [ "Test reports" ]
       }
     },
     "/api/v1/admin/lessons" : {
@@ -3458,6 +3702,105 @@
           }
         },
         "summary" : "Ask AI to grade one essay",
+        "tags" : [ "Attempts" ]
+      }
+    },
+    "/api/v1/attempts/{attemptId}/flags" : {
+      "post" : {
+        "description" : "About one question of this attempt, or without questionId the whole test. WRONG_ANSWER needs a question and a submitted attempt. Sending an open report again gives the first one back. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "flag",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "attemptId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FlagTestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptFlagResponse"
+                }
+              }
+            },
+            "description" : "The open report"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptFlagResponse"
+                }
+              }
+            },
+            "description" : "Unknown reason, too long note, or a question outside of this attempt"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptFlagResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptFlagResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptFlagResponse"
+                }
+              }
+            },
+            "description" : "Unknown attempt, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptFlagResponse"
+                }
+              }
+            },
+            "description" : "ATTEMPT_NOT_SUBMITTED: WRONG_ANSWER opens after submitting"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAttemptFlagResponse"
+                }
+              }
+            },
+            "description" : "Reported too often"
+          }
+        },
+        "summary" : "Report a mistake in the test",
         "tags" : [ "Attempts" ]
       }
     },
@@ -7320,6 +7663,75 @@
         "tags" : [ "My tests" ]
       }
     },
+    "/api/v1/my/tests/{testId}/flags" : {
+      "get" : {
+        "description" : "Open reports only: which question and why, once each. Never the note or who sent it.",
+        "operationId" : "flags",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyTestFlagResponse"
+                }
+              }
+            },
+            "description" : "Reported questions, in the order of the paper"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyTestFlagResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyTestFlagResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyTestFlagResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyTestFlagResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read what learners reported about my test",
+        "tags" : [ "Test submission" ]
+      }
+    },
     "/api/v1/my/tests/{testId}/reviews" : {
       "get" : {
         "description" : "Oldest first, with the notes of reviewers.",
@@ -9403,6 +9815,21 @@
           }
         }
       },
+      "ApiResponseAttemptFlagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AttemptFlagResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseAttemptPaperResponse" : {
         "type" : "object",
         "properties" : {
@@ -9688,6 +10115,24 @@
           }
         }
       },
+      "ApiResponseListFlagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FlagResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListFriendResponse" : {
         "type" : "object",
         "properties" : {
@@ -9749,6 +10194,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/MissingTermResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListMyTestFlagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MyTestFlagResponse"
             }
           },
           "error" : {
@@ -10486,6 +10949,29 @@
           }
         },
         "required" : [ "clientTs", "elapsedMs", "id", "payload", "schemaVersion", "seq", "sessionId", "type" ]
+      },
+      "AttemptFlagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "questionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Null when the whole test is meant"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "WRONG_ANSWER", "TYPO", "BROKEN_MEDIA", "COPYRIGHT", "INAPPROPRIATE" ]
+          }
+        },
+        "required" : [ "createdAt", "id", "questionId", "reason" ]
       },
       "AttemptPaperResponse" : {
         "type" : "object",
@@ -11242,6 +11728,82 @@
           }
         },
         "required" : [ "feature", "quota", "resetsAt", "status", "used" ]
+      },
+      "FlagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "Plain text of a learner. Null on a test you wrote yourself"
+          },
+          "partCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "questionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Null when the whole test is meant"
+          },
+          "questionNumber" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "WRONG_ANSWER", "TYPO", "BROKEN_MEDIA", "COPYRIGHT", "INAPPROPRIATE" ]
+          },
+          "replaced" : {
+            "type" : "boolean",
+            "description" : "A newer version of the test was published"
+          },
+          "testCreatedBy" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The author of the test"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testStatus" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED" ]
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "note", "partCode", "questionId", "questionNumber", "reason", "replaced", "testCreatedBy", "testId", "testStatus", "testTitle" ]
+      },
+      "FlagTestRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "description" : "Only reviewers read it",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "questionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Leave it out to report the whole test"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "WRONG_ANSWER", "TYPO", "BROKEN_MEDIA", "COPYRIGHT", "INAPPROPRIATE" ]
+          }
+        },
+        "required" : [ "reason" ]
       },
       "FriendResponse" : {
         "type" : "object",
@@ -12046,6 +12608,28 @@
           }
         },
         "required" : [ "endsAt", "features", "planCode", "planName", "startsAt" ]
+      },
+      "MyTestFlagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "partCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "questionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Null when the whole test is meant"
+          },
+          "questionNumber" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "WRONG_ANSWER", "TYPO", "BROKEN_MEDIA", "COPYRIGHT", "INAPPROPRIATE" ]
+          }
+        },
+        "required" : [ "partCode", "questionId", "questionNumber", "reason" ]
       },
       "NotificationResponse" : {
         "type" : "object",

@@ -4,9 +4,11 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.practice.attempt.dto.request.FlagTestRequest;
 import com.bandup.modules.practice.attempt.dto.request.ListAttemptsRequest;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.attempt.dto.request.StartAttemptRequest;
+import com.bandup.modules.practice.attempt.dto.response.AttemptFlagResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
@@ -270,6 +272,42 @@ public class AttemptController {
             @PathVariable UUID attemptId,
             @PathVariable UUID questionId) {
         return ApiResponse.ok(attempts.requestGrading(actor.id(), attemptId, questionId));
+    }
+
+    @PostMapping("/{attemptId}/flags")
+    @Operation(
+            summary = "Report a mistake in the test",
+            description =
+                    "About one question of this attempt, or without questionId the whole test. WRONG_ANSWER needs a question and a submitted attempt. Sending an open report again gives the first one back. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The open report"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description =
+                        "Unknown reason, too long note, or a question outside of this attempt"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown attempt, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "ATTEMPT_NOT_SUBMITTED: WRONG_ANSWER opens after submitting"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "Reported too often")
+    })
+    public ApiResponse<AttemptFlagResponse> flag(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID attemptId,
+            @Valid @RequestBody FlagTestRequest request) {
+        return ApiResponse.ok(attempts.flag(actor.id(), attemptId, request));
     }
 
     @PostMapping("/{attemptId}/abandon")

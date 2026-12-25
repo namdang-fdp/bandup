@@ -99,14 +99,19 @@ CREATE TABLE content.test_review (
 
 CREATE TABLE content.question_flag (
   id           uuid PRIMARY KEY,
-  question_id  uuid NOT NULL REFERENCES content.question(id),
-  reason       text NOT NULL,                   -- LOW_CORRECT_RATE | HIGH_CORRECT_RATE | DISTRACTOR_TRAP | USER_REPORT
+  test_id      uuid NOT NULL REFERENCES content.test(id),
+  question_id  uuid REFERENCES content.question(id),   -- trống: báo cả đề
+  reporter_id  uuid,                            -- bắt buộc với lý do của người học
+  reason       text NOT NULL,                   -- người học: WRONG_ANSWER | TYPO | BROKEN_MEDIA | COPYRIGHT | INAPPROPRIATE
+                                                -- tự động: LOW_CORRECT_RATE | HIGH_CORRECT_RATE | DISTRACTOR_TRAP | USER_REPORT
+  note         text,                            -- tối đa 500 ký tự, chỉ người duyệt đọc
   detail       jsonb,
   status       text NOT NULL,                   -- OPEN | RESOLVED | DISMISSED
   resolved_by  uuid,
   resolved_at  timestamptz,
   created_at   timestamptz NOT NULL
 );
+-- UNIQUE (reporter_id, test_id, question_id, reason) NULLS NOT DISTINCT, chỉ với dòng OPEN có người báo
 
 -- ===== importing =====
 CREATE TABLE content.import_job (

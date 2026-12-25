@@ -233,7 +233,9 @@
         "LESSON_PUBLISHED": "This lesson is published. Take it down before changing it.",
         "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
-        "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now."
+        "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
+        "OWN_FLAG": "This is your test, so someone else must handle its reports.",
+        "FLAG_CLOSED": "Someone else has just handled this report."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -867,6 +869,14 @@
             "withdrawn": {
                 "title": "Test withdrawn",
                 "text": "It is a draft again, ready to change."
+            },
+            "resolved": {
+                "title": "Report closed",
+                "text": "It is recorded as resolved."
+            },
+            "dismissed": {
+                "title": "Report dismissed",
+                "text": "The test stays as it is."
             }
         },
         "import": {
@@ -1285,6 +1295,28 @@
                 "explanationEn": "English explanation",
                 "media": "Audio and pictures"
             }
+        },
+        "flags": {
+            "title": "Reported mistakes",
+            "count": "{count, plural, one {# open report} other {# open reports}}",
+            "empty": "No open reports",
+            "emptyText": "When learners find a mistake in a test, their reports appear here.",
+            "reasons": {
+                "WRONG_ANSWER": "Wrong answer",
+                "TYPO": "Typo",
+                "BROKEN_MEDIA": "Broken audio or image",
+                "COPYRIGHT": "Copyright violation",
+                "INAPPROPRIATE": "Inappropriate content"
+            },
+            "urgent": "Look first",
+            "replaced": "a newer version exists",
+            "whole": "Whole test",
+            "resolve": "Mark resolved",
+            "dismiss": "Dismiss",
+            "closing": "Saving",
+            "own": "This is your test, so someone else will handle it.",
+            "mine": "Reported by learners",
+            "mineText": "Reviewers see these reports too. To fix something, start a new version."
         }
     },
     "practice": {
@@ -1423,6 +1455,10 @@
             "timeUp": {
                 "title": "Time is up, test submitted",
                 "text": "All your answers have been sent."
+            },
+            "reported": {
+                "title": "Report sent",
+                "text": "Thank you for pointing it out."
             }
         },
         "result": {
@@ -1446,7 +1482,8 @@
                 "partly": "Partly correct",
                 "wrong": "Wrong",
                 "blank": "Left blank"
-            }
+            },
+            "report": "Report a mistake"
         },
         "review": {
             "title": "Review",
@@ -1704,6 +1741,28 @@
             "noMatch": "No clip matches these filters.",
             "emptyTitle": "No clips yet",
             "emptyText": "Every clip shows up here a few minutes after it is published."
+        },
+        "report": {
+            "one": "Report question {label}",
+            "title": "Report a mistake",
+            "text": "Reviewers will read this report. Your answers and score do not change.",
+            "about": "Report about",
+            "question": "Question {label}",
+            "test": "Whole test",
+            "reason": "What is wrong?",
+            "reasons": {
+                "WRONG_ANSWER": "Wrong answer",
+                "TYPO": "Typo",
+                "BROKEN_MEDIA": "Broken audio or image",
+                "COPYRIGHT": "Copyright violation",
+                "INAPPROPRIATE": "Inappropriate content"
+            },
+            "later": "If you think an answer is wrong, you can report it after you submit.",
+            "missing": "Please choose a reason.",
+            "note": "Note (optional)",
+            "noteHint": "Only reviewers read it, without your name. Up to 500 characters.",
+            "send": "Send report",
+            "sending": "Sending"
         }
     },
     "privacy": {
@@ -1751,6 +1810,10 @@
                         [
                             "Your attempts: answers, scores, time taken",
                             "To show you results and progress"
+                        ],
+                        [
+                            "Mistakes you report in a test: the test, the question, the reason, your note, the account that sent it and what the reviewer decided",
+                            "So reviewers can check and fix the test, and to stop repeated or abusive reports"
                         ],
                         [
                             "Writing and sentences you ask AI to grade or comment on, with the scores, comments and corrections it returns",
@@ -1856,6 +1919,7 @@
                 "list": [
                     "Tests you submit for review: reviewers see the test and your name.",
                     "Published tests: signed-in users can take them, and do not see your name.",
+                    "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",

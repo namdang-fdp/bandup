@@ -6,12 +6,25 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
+import { useFlags } from '../hooks/use-flags';
 import { TestList } from './test-list';
 
 export function ReviewQueue() {
     const t = useTranslations('content');
+    const flags = useFlags(0, 1).data?.meta.total;
     return (
-        <Workspace title={t('review.title')}>
+        <Workspace
+            title={t('review.title')}
+            actions={
+                <Button variant="outline" asChild>
+                    <Link href="/admin/tests/flags">
+                        {flags
+                            ? t('flags.count', { count: flags })
+                            : t('flags.title')}
+                    </Link>
+                </Button>
+            }
+        >
             <TestList
                 scope="admin"
                 statuses={['IN_REVIEW', 'PUBLISHED', 'ARCHIVED']}

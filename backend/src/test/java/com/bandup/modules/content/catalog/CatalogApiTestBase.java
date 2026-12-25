@@ -82,8 +82,13 @@ public abstract class CatalogApiTestBase {
     @BeforeEach
     void signIn() {
         for (String table :
-                List.of("lesson", "media_asset", "question", "question_group", "section"))
-            jdbc.update("DELETE FROM content." + table);
+                List.of(
+                        "question_flag",
+                        "lesson",
+                        "media_asset",
+                        "question",
+                        "question_group",
+                        "section")) jdbc.update("DELETE FROM content." + table);
         jdbc.update("UPDATE content.test SET derived_from_test_id = NULL");
         jdbc.update("DELETE FROM content.test");
         jdbc.update("DELETE FROM identity.user_role");

@@ -148,6 +148,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List open reports
+         * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
+         */
+        get: operations["list_11"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/flags/{flagId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss a report
+         * @description There is nothing to fix. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/flags/{flagId}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a report as handled
+         * @description The mistake was real and is dealt with. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/lessons": {
         parameters: {
             query?: never;
@@ -718,6 +778,26 @@ export interface paths {
          * @description Takes one AI_WRITING_GRADING use and answers at once; read the result every few seconds until the status is no longer QUEUED. Asking again returns the same grading, except after FAILED, which gave the use back. At most 10 per minute and 100 per day. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["grade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attempts/{attemptId}/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report a mistake in the test
+         * @description About one question of this attempt, or without questionId the whole test. WRONG_ANSWER needs a question and a submitted attempt. Sending an open report again gives the first one back. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["flag"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1592,6 +1672,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my/tests/{testId}/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read what learners reported about my test
+         * @description Open reports only: which question and why, once each. Never the note or who sent it.
+         */
+        get: operations["flags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my/tests/{testId}/reviews": {
         parameters: {
             query?: never;
@@ -2183,6 +2283,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseAttemptFlagResponse: {
+            data?: components["schemas"]["AttemptFlagResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseAttemptPaperResponse: {
             data?: components["schemas"]["AttemptPaperResponse"];
             error?: components["schemas"]["ApiError"];
@@ -2291,6 +2397,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListFlagResponse: {
+            data?: components["schemas"]["FlagResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListFriendResponse: {
             data?: components["schemas"]["FriendResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -2311,6 +2423,12 @@ export interface components {
         };
         ApiResponseListMissingTermResponse: {
             data?: components["schemas"]["MissingTermResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListMyTestFlagResponse: {
+            data?: components["schemas"]["MyTestFlagResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -2610,6 +2728,19 @@ export interface components {
             sessionId: string;
             /** @enum {string} */
             type: "ATTEMPT_OPEN" | "TAB_HIDDEN" | "TAB_VISIBLE" | "PART_OPEN" | "QUESTION_VIEW" | "ANSWER_CHANGE" | "QUESTION_FLAG" | "AUDIO_PLAY" | "AUDIO_PAUSE" | "AUDIO_SEEK" | "AUDIO_RATE" | "WRITING_DRAFT" | "WRITING_PAUSE";
+        };
+        AttemptFlagResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Null when the whole test is meant
+             */
+            questionId: string | null;
+            /** @enum {string} */
+            reason: "WRONG_ANSWER" | "TYPO" | "BROKEN_MEDIA" | "COPYRIGHT" | "INAPPROPRIATE";
         };
         AttemptPaperResponse: {
             /** Format: uuid */
@@ -2954,6 +3085,47 @@ export interface components {
              * @description Includes uses held by running requests
              */
             used: number;
+        };
+        FlagResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Plain text of a learner. Null on a test you wrote yourself */
+            note: string | null;
+            partCode: string | null;
+            /**
+             * Format: uuid
+             * @description Null when the whole test is meant
+             */
+            questionId: string | null;
+            /** Format: int32 */
+            questionNumber: number | null;
+            /** @enum {string} */
+            reason: "WRONG_ANSWER" | "TYPO" | "BROKEN_MEDIA" | "COPYRIGHT" | "INAPPROPRIATE";
+            /** @description A newer version of the test was published */
+            replaced: boolean;
+            /**
+             * Format: uuid
+             * @description The author of the test
+             */
+            testCreatedBy: string;
+            /** Format: uuid */
+            testId: string;
+            /** @enum {string} */
+            testStatus: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            testTitle: string;
+        };
+        FlagTestRequest: {
+            /** @description Only reviewers read it */
+            note?: string;
+            /**
+             * Format: uuid
+             * @description Leave it out to report the whole test
+             */
+            questionId?: string;
+            /** @enum {string} */
+            reason: "WRONG_ANSWER" | "TYPO" | "BROKEN_MEDIA" | "COPYRIGHT" | "INAPPROPRIATE";
         };
         FriendResponse: {
             /** @description Works for five minutes; null without a picture */
@@ -3328,6 +3500,18 @@ export interface components {
              * @description Null on the free plan
              */
             startsAt: string | null;
+        };
+        MyTestFlagResponse: {
+            partCode: string | null;
+            /**
+             * Format: uuid
+             * @description Null when the whole test is meant
+             */
+            questionId: string | null;
+            /** Format: int32 */
+            questionNumber: number | null;
+            /** @enum {string} */
+            reason: "WRONG_ANSWER" | "TYPO" | "BROKEN_MEDIA" | "COPYRIGHT" | "INAPPROPRIATE";
         };
         NotificationResponse: {
             /**
@@ -4924,6 +5108,201 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseMyPlanResponse"];
+                };
+            };
+        };
+    };
+    list_11: {
+        parameters: {
+            query?: {
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of reports */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFlagResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFlagResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFlagResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFlagResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListFlagResponse"];
+                };
+            };
+        };
+    };
+    dismiss: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flagId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Closed; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown report */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description OWN_FLAG: you wrote the test and are not an administrator. FLAG_CLOSED: somebody was faster */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flagId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Closed; data is null */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown report */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description OWN_FLAG: you wrote the test and are not an administrator. FLAG_CLOSED: somebody was faster */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -7181,6 +7560,86 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseGradingResponse"];
+                };
+            };
+        };
+    };
+    flag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attemptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlagTestRequest"];
+            };
+        };
+        responses: {
+            /** @description The open report */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptFlagResponse"];
+                };
+            };
+            /** @description Unknown reason, too long note, or a question outside of this attempt */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptFlagResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptFlagResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptFlagResponse"];
+                };
+            };
+            /** @description Unknown attempt, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptFlagResponse"];
+                };
+            };
+            /** @description ATTEMPT_NOT_SUBMITTED: WRONG_ANSWER opens after submitting */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptFlagResponse"];
+                };
+            };
+            /** @description Reported too often */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseAttemptFlagResponse"];
                 };
             };
         };
@@ -10353,6 +10812,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    flags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                testId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reported questions, in the order of the paper */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMyTestFlagResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMyTestFlagResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMyTestFlagResponse"];
+                };
+            };
+            /** @description Unknown test, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMyTestFlagResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListMyTestFlagResponse"];
                 };
             };
         };

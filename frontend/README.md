@@ -196,6 +196,9 @@ payments.
   always show: questions without words of their own (gaps) are matched by position alone, and an answer
   is compared together with the words of its option. `components/test-changes.tsx` shows the result as
   plain text.
+- `/admin/tests/flags` lists what learners reported. A note is plain text, never Markdown. Nothing in the
+  answers says who sent it, and an author gets neither the note nor a count (`components/my-flags.tsx`).
+  `/admin/tests/[id]?question=…` opens the test at a question.
 
 `/admin/lessons` has the short lessons of the listening library, for `content:review`. Publishing and
 taking down need `content:publish`.
@@ -229,6 +232,9 @@ the review have no sidebar, so they live outside `(menu)`.
   says which ones do not count and waits for the learner.
 - The attempt page must never call `GET /attempts/{id}/result`. Correct answers, explanations and
   transcripts reach the browser only after submitting.
+- `components/report-dialog.tsx` reports a mistake in the test. It says "report", because a flag here is a
+  question marked for later. A wrong answer is only offered after submitting, and Spring refuses it before.
+  The dialog stays outside of `<main>`, whose handlers log what the learner does.
 - Links to recordings and pictures expire after an hour. `components/exam/use-renewed-media.ts` asks for
   the paper again and the player goes on from the same second.
 - A scaled score is always shown as an estimate, and only when a whole skill was taken.

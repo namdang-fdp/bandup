@@ -3,7 +3,9 @@ package com.bandup.modules.content.review.controller;
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.content.review.dto.response.MyTestFlagResponse;
 import com.bandup.modules.content.review.dto.response.TestReviewResponse;
+import com.bandup.modules.content.review.service.QuestionFlagService;
 import com.bandup.modules.content.review.service.TestReviewService;
 
 import lombok.AccessLevel;
@@ -37,6 +39,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SubmissionController {
     TestReviewService reviews;
+    QuestionFlagService flags;
 
     @PostMapping("/{testId}/submit")
     @Operation(
@@ -119,5 +122,30 @@ public class SubmissionController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId) {
         return ApiResponse.ok(reviews.myHistory(actor.id(), testId));
+    }
+
+    @GetMapping("/{testId}/flags")
+    @Operation(
+            summary = "Read what learners reported about my test",
+            description =
+                    "Open reports only: which question and why, once each. Never the note or who sent it.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Reported questions, in the order of the paper"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown test, or not yours")
+    })
+    public ApiResponse<List<MyTestFlagResponse>> flags(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(flags.listMine(actor.id(), testId));
     }
 }

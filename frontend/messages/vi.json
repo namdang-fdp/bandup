@@ -227,7 +227,9 @@
         "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
         "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
         "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
-        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt."
+        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt.",
+        "OWN_FLAG": "Đây là đề của bạn nên người khác phải xử lý báo lỗi.",
+        "FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -861,6 +863,14 @@
             "withdrawn": {
                 "title": "Đã rút lại đề",
                 "text": "Đề là bản nháp rồi, bạn sửa được ngay."
+            },
+            "resolved": {
+                "title": "Đã đóng báo lỗi",
+                "text": "Báo lỗi được ghi là đã xử lý."
+            },
+            "dismissed": {
+                "title": "Đã bỏ qua báo lỗi",
+                "text": "Đề vẫn giữ nguyên."
             }
         },
         "import": {
@@ -1276,6 +1286,28 @@
                 "explanationEn": "Lời giải tiếng Anh",
                 "media": "Audio và ảnh"
             }
+        },
+        "flags": {
+            "title": "Báo lỗi đề",
+            "count": "{count} báo lỗi đang mở",
+            "empty": "Không có báo lỗi nào đang mở",
+            "emptyText": "Khi người học thấy đề có lỗi, báo lỗi của họ nằm ở đây.",
+            "reasons": {
+                "WRONG_ANSWER": "Sai đáp án",
+                "TYPO": "Lỗi chữ",
+                "BROKEN_MEDIA": "Audio hoặc ảnh hỏng",
+                "COPYRIGHT": "Vi phạm bản quyền",
+                "INAPPROPRIATE": "Nội dung không phù hợp"
+            },
+            "urgent": "Xem trước",
+            "replaced": "đã có bản mới",
+            "whole": "Cả đề",
+            "resolve": "Đã xử lý",
+            "dismiss": "Bỏ qua",
+            "closing": "Đang lưu",
+            "own": "Đây là đề của bạn nên người khác sẽ xử lý.",
+            "mine": "Người học báo lỗi",
+            "mineText": "Người duyệt cũng thấy các báo lỗi này. Muốn sửa, bạn tạo phiên bản mới."
         }
     },
     "practice": {
@@ -1414,6 +1446,10 @@
             "timeUp": {
                 "title": "Hết giờ, bài đã được nộp",
                 "text": "Các câu trả lời của bạn đều đã được gửi."
+            },
+            "reported": {
+                "title": "Đã gửi báo lỗi",
+                "text": "Cảm ơn bạn đã chỉ ra giúp."
             }
         },
         "result": {
@@ -1437,7 +1473,8 @@
                 "partly": "Đúng một phần",
                 "wrong": "Sai",
                 "blank": "Bỏ trống"
-            }
+            },
+            "report": "Báo lỗi đề"
         },
         "review": {
             "title": "Xem lại bài",
@@ -1695,6 +1732,28 @@
             "noMatch": "Không có bài nào khớp bộ lọc.",
             "emptyTitle": "Chưa có bài nghe nào",
             "emptyText": "Bài nào được đăng là hiện ở đây sau vài phút."
+        },
+        "report": {
+            "one": "Báo lỗi câu {label}",
+            "title": "Báo lỗi đề",
+            "text": "Người duyệt sẽ đọc báo lỗi này. Câu trả lời và điểm của bạn không đổi.",
+            "about": "Báo về",
+            "question": "Câu {label}",
+            "test": "Cả đề",
+            "reason": "Có gì chưa ổn?",
+            "reasons": {
+                "WRONG_ANSWER": "Sai đáp án",
+                "TYPO": "Lỗi chữ",
+                "BROKEN_MEDIA": "Audio hoặc ảnh hỏng",
+                "COPYRIGHT": "Vi phạm bản quyền",
+                "INAPPROPRIATE": "Nội dung không phù hợp"
+            },
+            "later": "Nếu nghi đáp án sai, bạn báo được sau khi nộp bài.",
+            "missing": "Bạn chọn một lý do nhé.",
+            "note": "Ghi chú (không bắt buộc)",
+            "noteHint": "Chỉ người duyệt đọc được, không kèm tên bạn. Tối đa 500 ký tự.",
+            "send": "Gửi báo lỗi",
+            "sending": "Đang gửi"
         }
     },
     "privacy": {
@@ -1742,6 +1801,10 @@
                         [
                             "Bài làm: câu trả lời, điểm, thời gian làm",
                             "Cho bạn xem kết quả và tiến bộ"
+                        ],
+                        [
+                            "Báo lỗi đề bạn gửi: đề, câu, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",
+                            "Cho người duyệt kiểm tra và sửa đề, chặn báo lỗi trùng hoặc phá"
                         ],
                         [
                             "Bài viết và câu bạn nhờ AI chấm hay góp ý, cùng điểm, nhận xét và chỗ sửa AI trả về",
@@ -1847,6 +1910,7 @@
                 "list": [
                     "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
+                    "Báo lỗi đề bạn gửi: người duyệt và quản trị viên đọc được lý do và ghi chú, không thấy tên bạn. Người đăng đề chỉ thấy câu nào bị báo và lý do, trừ khi họ là quản trị viên.",
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
