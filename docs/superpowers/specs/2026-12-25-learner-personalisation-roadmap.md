@@ -1,21 +1,33 @@
 # Cá nhân hoá người học: kế hoạch tổng
 
-**Chờ owner duyệt · 25/12/2026** · Lane BAND-78 · Trạng thái từng task nằm ở Kaneo
+**Owner đã duyệt · 25/12/2026** · Lane BAND-78 · Trạng thái từng task nằm ở Kaneo
 
 Owner mở toàn bộ phạm vi ngày 25/12/2026, gồm những thứ trước đây để sau: giải đấu, XP, bạn bè, trang công khai, ảnh bìa, tiểu sử, huy hiệu, bài đầu vào.
 
 Đây là bản đồ chung: làm gì, thứ tự nào, ai được sửa phần nào. Mỗi worktree con tự viết spec và plan riêng trước khi code.
 
-## Cần owner chốt
+## Owner đã chốt (25/12/2026)
 
-| # | Câu hỏi | Đề xuất | Cách khác |
-|---|---|---|---|
-| Q1 | Gom code thế nào? | **Mỗi đợt một PR.** Worktree con tách từ nhánh lane này, xong thì gộp về đây. Là ngoại lệ của luật một task một PR, giống BAND-85 | Mỗi task một PR vào main: dễ review từng phần, nhưng task sau phải chờ bạn merge task trước |
-| Q2 | Chia chỗ với BAND-85? | **Tổng cộng tối đa 5 agent.** BAND-85 chạy đủ 5 worktree thì lane này chỉ làm đợt 0, rồi mở đợt 1 khi có chỗ trống | Cho lane này chạy trước, BAND-85 chờ |
-| Q3 | Người khác thấy gì về mình? | **Một công tắc "Cho người học khác thấy mình", mặc định tắt.** Bật thì mới có trang công khai, kết bạn và vào giải đấu. Không bao giờ hiện điểm thi, bài làm, mục tiêu, ngày thi, email | Mỗi mục một công tắc: linh hoạt hơn, nhưng dài và dễ bật nhầm |
-| Q4 | Giữ dữ liệu thao tác làm bài bao lâu? (ADR-008) | **90 ngày cho dữ liệu thô**, sau đó job xoá. Kết quả đã tính giữ cùng bài làm | 30 ngày: ít dữ liệu hơn, nhưng khó tính lại khi sửa luật |
+| # | Câu hỏi | Đã chốt |
+|---|---|---|
+| Q1 | Gom code thế nào? | **Mỗi đợt một PR.** Worktree con tách từ nhánh lane này, xong thì gộp về đây. Là ngoại lệ của luật một task một PR, giống BAND-85 |
+| Q2 | Chia chỗ với BAND-85? | **Tổng cộng tối đa 5 agent.** BAND-85 chạy đủ 5 worktree thì lane này chỉ làm đợt 0, rồi mở đợt 1 khi có chỗ trống |
+| Q3 | Người khác thấy gì về mình? | **Một công tắc "Cho người học khác thấy mình", mặc định tắt.** Bật thì mới có trang công khai, kết bạn và vào giải đấu. Không bao giờ hiện điểm thi, bài làm, mục tiêu, ngày thi, email |
+| Q4 | Thu và giữ dữ liệu học thế nào? | **Thu tối đa, giữ bản thô tới khi xoá tài khoản**, để sau này đưa qua một pipeline dữ liệu. Chi tiết ở [ADR-008](../../adr/008-events.md) |
 
-Duyệt bản này cũng là đồng ý mở module `community` cho phần bạn bè. BAND-11 đang chặn module này. Blog và bình luận (BAND-29) vẫn để nguyên.
+Module `community` được mở cho phần bạn bè tại [ADR-013](../../adr/013-community-friends.md). Blog và bình luận (BAND-29) vẫn để nguyên.
+
+## Sau cùng web có gì
+
+| Người học muốn | Trước | Sau |
+|---|---|---|
+| Biết hôm nay học gì | Vào thẳng trang cá nhân, tự chọn | Trang chủ xếp sẵn việc hôm nay |
+| Giữ thói quen | Không có | Mục tiêu ngày, chuỗi ngày học, email nhắc |
+| Không quên từ | Tự nhớ mở lại bộ thẻ | Từ sắp quên tự quay lại |
+| Biết mình yếu ở đâu | Điểm từng bài | Phần yếu, "chắc mà sai", đã sẵn sàng thi chưa |
+| Biết bắt đầu từ đâu | Tự khai mục tiêu | Bài đầu vào hoặc nhập điểm cũ |
+| Có động lực | Không có | XP, huy hiệu, kỷ lục, giải đấu tuần |
+| Học cùng người khác | Không có | Trang công khai, bạn bè |
 
 ## Các đợt
 
@@ -41,12 +53,12 @@ Trang chủ chỉ thật sự cần Thói quen, Tiến độ và Lịch ôn từ
 | Việc | Chi tiết |
 |---|---|
 | Sự kiện ôn từ | `WordsReviewedEvent` trong `vocabulary/event`: id sự kiện, người học, và từng câu trả lời **vừa được tính** (id, đúng hay sai, thời gian làm, giờ trả lời). Không có chữ đã gõ |
-| Sự kiện nghe chép, nói theo | Chỉ chốt hình dạng: id, người học, đoạn, câu, chế độ, thời điểm. **BAND-85 phát sự kiện này**, vì task đó thay toàn bộ API nghe chép cũ. Không gắn vào code sắp bị xoá |
-| `PracticeApi` | Hiện đang trống. Thêm: chủ bài làm, kết quả từng kỹ năng, kết quả từng câu |
-| `IdentityApi` | Thêm: múi giờ, và thẻ người học (tên, ảnh, tên đường dẫn, có công khai không) |
-| Luật module | ADR mới cho `community` ở tầng quan sát, sửa `modules.md` và test ArchUnit trong cùng commit. Ghi Q4 vào ADR-008 và chuyển sang Accepted |
+| Sự kiện nghe chép, nói theo | `SentencePracticedEvent`: mỗi lần thử một sự kiện. Ở đây chỉ chốt hình dạng. **BAND-85 phát sự kiện này**, vì task đó thay toàn bộ API nghe chép cũ. Không gắn vào code sắp bị xoá |
+| `PracticeApi` | Hiện đang trống. Thêm một lệnh đọc bài làm: chủ bài, giờ bắt đầu và nộp, từng câu, điểm từng kỹ năng. Sự kiện chấm Viết xong kèm id bài làm |
+| `IdentityApi` | Thêm múi giờ. Thẻ người học (tên, ảnh, đường dẫn, có công khai không) do worktree Trang công khai thêm, vì cần cột mới |
+| Luật module | ADR mới cho `community` ở tầng quan sát, sửa `modules.md` và test ArchUnit trong cùng commit. Ghi Q4 vào ADR-008 |
 
-Bộ nghe sự kiện phải chịu được việc nhận trùng: cùng một id thì chỉ tính một lần. Test bằng bộ nghe thật của module, vì sự kiện phát ngoài transaction sẽ không tới được nó.
+Bộ nghe sự kiện phải chịu được việc nhận trùng: cùng một id thì chỉ tính một lần. Test sự kiện bằng `CommittedEvents`, vì sự kiện phát ngoài transaction sẽ không tới được module khác.
 
 ### Đợt 1: bốn worktree song song
 
@@ -58,6 +70,7 @@ Bộ nghe sự kiện phải chịu được việc nhận trùng: cùng một i
 | Trang công khai | mới | Ảnh bìa và tiểu sử tự nhập, công tắc ở Q3, trang `/u/{tên}` | `identity` |
 
 - **Email nhắc:** chỉ auth có địa chỉ email và đường gửi. Backend quyết định nhắc ai, lúc nào; auth gửi qua một route nội bộ. Người học tự bật, và mỗi email có link tắt.
+- **Tiến độ thu dữ liệu thao tác** theo ADR-008, cả phần nghe, viết và ngữ cảnh. Trang `/privacy` đổi trước khi bật.
 - **"Sẵn sàng"** chỉ hiện khi đủ bài để kết luận. Chưa đủ thì nói còn thiếu gì, không đoán.
 - BAND-27 đang ghi "chưa gửi thông báo thật", nên phải sửa mô tả task trước khi giao.
 
@@ -112,7 +125,7 @@ Mỗi số migration chỉ thuộc về một worktree. BAND-85 giữ `content` 
 - BandUp không hỏi ngày sinh, nên không tự biết ai dưới 16 tuổi. Cạnh công tắc Q3 có dòng nhắc hỏi cha mẹ hoặc người giám hộ.
 - Tắt công tắc có hiệu lực ngay: trang trả 404, tên biến khỏi tìm kiếm và giải đấu.
 - Người bị chặn không thấy và không mời lại được.
-- BAND-79 (xoá tài khoản) phải tính thêm các bảng mới và file ảnh bìa.
+- BAND-79 (xoá tài khoản) phải tính thêm các bảng mới, dữ liệu thô và file ảnh bìa.
 
 ## Xong một đợt khi
 
@@ -124,4 +137,4 @@ Mỗi số migration chỉ thuộc về một worktree. BAND-85 giữ `content` 
 
 ## Không làm
 
-Bài đăng, bình luận, nhắn tin, thông báo đẩy (chờ app Android), mua XP hoặc mua lại chuỗi ngày, phòng học (BAND-28).
+Bài đăng, bình luận, nhắn tin, thông báo đẩy (chờ app Android), dựng pipeline dữ liệu (task riêng sau này), mua XP hoặc mua lại chuỗi ngày, phòng học (BAND-28).
