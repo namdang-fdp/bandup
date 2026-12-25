@@ -1710,6 +1710,60 @@
             "open": "Mở Thói quen học"
         }
     },
+    "achievements": {
+        "title": "Thành tích",
+        "description": "Bạn chỉ thi với chính mình.",
+        "xp": {
+            "title": "XP hôm nay",
+            "amount": "{xp, number} XP",
+            "week": "Tuần này",
+            "total": "Tổng cộng",
+            "most": "Mỗi ngày tối đa {xp, number} XP.",
+            "full": "Hôm nay đã đủ XP tối đa. Học thêm vẫn tính vào phút học.",
+            "none": "Ôn vài từ hoặc làm một bài để có XP đầu tiên.",
+            "start": "Vào luyện tập",
+            "how": "XP tính thế nào?",
+            "rule": {
+                "word": "Ôn một thẻ từ",
+                "sentence": "Nghe chép hoặc nói theo một câu",
+                "question": "Trả lời một câu Nghe hoặc Đọc",
+                "essay": "Nộp một bài Viết"
+            },
+            "once": "Mỗi thẻ, mỗi câu và mỗi đề chỉ tính một lần mỗi ngày. Trả lời sai vẫn có XP. Làm lại một đề trong ngày thì lấy lần nhiều XP hơn."
+        },
+        "records": {
+            "title": "Kỷ lục của bạn",
+            "dayXp": "Ngày nhiều XP nhất",
+            "weekXp": "Tuần nhiều XP nhất",
+            "weekOf": "Tuần từ {date}",
+            "dayMinutes": "Ngày học lâu nhất",
+            "minutes": "{minutes, number} phút",
+            "streak": "Chuỗi dài nhất",
+            "days": "{days, number} ngày"
+        },
+        "badges": {
+            "title": "Huy hiệu",
+            "count": "{earned} trên {all}",
+            "target": "{target, number}",
+            "earned": "đạt ngày {date}",
+            "open": "chưa đạt",
+            "all": "Bạn đã đạt mọi huy hiệu ở đây.",
+            "kind": {
+                "STREAK": "Chuỗi ngày học",
+                "WORDS": "Từ đã ôn",
+                "TESTS": "Đề đã làm",
+                "SENTENCES": "Câu nghe chép, nói theo",
+                "XP": "Tổng XP"
+            },
+            "next": {
+                "STREAK": "{progress, number} trên {target, number} ngày",
+                "WORDS": "{progress, number} trên {target, number} từ",
+                "TESTS": "{progress, number} trên {target, number} đề",
+                "SENTENCES": "{progress, number} trên {target, number} câu",
+                "XP": "{progress, number} trên {target, number} XP"
+            }
+        }
+    },
     "wordReview": {
         "title": "Từ vựng",
         "count": "{count} từ hôm nay",
