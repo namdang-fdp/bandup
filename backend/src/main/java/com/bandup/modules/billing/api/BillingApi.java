@@ -12,7 +12,7 @@ import java.util.UUID;
 public interface BillingApi {
     String WRITING_GRADING = "AI_WRITING_GRADING";
 
-    /** One session of up to 12 minutes. The caller ends it in time. */
+    /** One session of up to 15 minutes. The caller ends it in time. */
     String SPEAKING_LIVE = "AI_SPEAKING_LIVE";
 
     /** One part of up to 4 minutes, once per account. */
