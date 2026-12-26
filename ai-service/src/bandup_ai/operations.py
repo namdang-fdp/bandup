@@ -34,6 +34,7 @@ from bandup_ai.ledger import (
 )
 from bandup_ai.media import MediaStore
 from bandup_ai.providers import (
+    PCM_BYTES_PER_SECOND,
     Assessment,
     Effort,
     LlmProvider,
@@ -45,6 +46,7 @@ from bandup_ai.providers import (
     Segment,
     SpeechProvider,
     SpeechText,
+    Voiced,
     audio_seconds,
     billable_characters,
     check_audio,
@@ -340,6 +342,51 @@ class Steps:
                 lambda price: self._speech[price.provider].assess(pcm, text, example),
                 lambda price, _: Bill(_cost(price, seconds, 0), seconds),
                 parse,
+            )
+
+    async def listen(
+        self,
+        step: str,
+        audio: AsyncIterator[bytes],
+        heard: Callable[[str], None],
+        *,
+        seconds: int,
+        patience: float,
+    ) -> tuple[Segment, ...]:
+        """Recognizes an answer while it is spoken. At most so many seconds of it may come.
+
+        The step needs exactly one target: the audio comes only once.
+        """
+        sent = 0
+
+        async def follow(price: Price) -> tuple[Segment, ...]:
+            nonlocal sent
+            async with self._speech[price.provider].listen(heard) as listening:
+                async for piece in audio:
+                    sent += len(piece)
+                    listening.write(piece)
+                return await listening.finish()
+
+        def bill(price: Price, _: object) -> Bill:
+            started = -(-sent // PCM_BYTES_PER_SECOND)
+            return Bill(_cost(price, started, 0), started)
+
+        async with self._turn.learner(patience):
+            return await self._attempt(
+                step, lambda price: _cost(price, seconds, 0), follow, bill, lambda said: said
+            )
+
+    async def voice(self, step: str, speech: SpeechText, *, patience: float) -> Voiced:
+        """Like synthesize, for a learner who waits to hear it."""
+        check_speech(speech)
+        characters = billable_characters(speech.text)
+        async with self._turn.learner(patience):
+            return await self._attempt(
+                step,
+                lambda price: _cost(price, characters, 0),
+                lambda price: self._speech[price.provider].voice(speech),
+                lambda price, _: Bill(_cost(price, characters, 0), characters),
+                lambda voiced: voiced,
             )
 
     async def synthesize(self, step: str, speech: SpeechText) -> bytes:

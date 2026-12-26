@@ -1,4 +1,5 @@
 import json
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Any, Never
@@ -545,3 +546,52 @@ async def test_bad_text_costs_nothing(
     with pytest.raises(ValueError, match=r"text|voice"):
         await synthesize(ledger, speech)
     assert await charges(engine) == []
+
+
+async def pieces(*sizes: int) -> AsyncIterator[bytes]:
+    for size in sizes:
+        yield bytes(size)
+
+
+async def live(
+    ledger: Ledger, script: list[Any], audio: AsyncIterator[bytes], timeout: float = 5
+) -> dict[str, Any]:
+    async def listen(steps: Steps, _: Essay) -> Essay:
+        segments = await steps.listen("listen", audio, lambda _: None, seconds=10, patience=1)
+        return Essay(text=" ".join(segment.text for segment in segments))
+
+    runner = OperationRunner(ledger, {}, {"fake": FakeSpeech({"listen": script})})
+    case = UseCase("live", 10, {"listen": Route({"fake:stt": timeout})}, listen)
+    return await runner.run(case, uuid4(), USER, Essay(text="turn"))
+
+
+async def test_live_listening_is_priced_by_what_was_sent(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    said = (Segment("hello", 0, 1, None, None, ()),)
+    answer = await live(ledger, [said], pieces(32_000, 32_000, 2))
+    assert answer["result"] == {"text": "hello"}
+    # Three started seconds. Before the answer nobody knows more than its longest length.
+    assert await charges(engine) == [("SUCCEEDED", 3, Decimal("0.0003"), Decimal("0.001"))]
+
+
+async def test_live_listening_that_hangs_keeps_the_ceiling(
+    ledger: Ledger, engine: AsyncEngine
+) -> None:
+    with pytest.raises(ApiError):
+        await live(ledger, [30.0], pieces(32_000), timeout=0.05)
+    assert await charges(engine) == [("UNKNOWN", None, None, Decimal("0.001"))]
+
+
+async def test_a_face_speaks_for_the_price_of_the_text(ledger: Ledger, engine: AsyncEngine) -> None:
+    async def speak(steps: Steps, _: Essay) -> Mark:
+        voiced = await steps.voice("speak", SpeechText("a & b", "en-US-JennyNeural"), patience=1)
+        assert [word.text for word in voiced.words] == ["a", "b"]
+        return Mark(score_total=len(voiced.visemes))
+
+    runner = OperationRunner(ledger, {}, {"fake": FakeSpeech()})
+    case = UseCase("speak", 5, {"speak": Route({"fake:tts": 5})}, speak)
+    answer = await runner.run(case, uuid4(), USER, Essay(text="x"))
+    assert answer["result"] == {"score_total": 2}
+    price = Decimal("0.00009")
+    assert await charges(engine) == [("SUCCEEDED", 9, price, price)]
