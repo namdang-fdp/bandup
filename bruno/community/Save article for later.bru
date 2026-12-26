@@ -1,0 +1,20 @@
+meta {
+  name: Save article for later
+  type: http
+  seq: 599
+}
+
+put {
+  url: http://localhost:3000/api/v1/blog/posts/{{postId}}/saved
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session.
+}

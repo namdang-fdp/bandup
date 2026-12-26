@@ -1,0 +1,25 @@
+meta {
+  name: Remove article
+  type: http
+  seq: 589
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/blog/posts/{{postId}}/remove
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"note":"Bài có đoạn chép từ sách."}
+}
+
+docs {
+  Needs blog:review and a public article.
+}

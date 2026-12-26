@@ -1,0 +1,15 @@
+meta {
+  name: List comment answers
+  type: http
+  seq: 607
+}
+
+get {
+  url: http://localhost:3000/api/v1/comments/{{commentId}}/replies
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session.
+}

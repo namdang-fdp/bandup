@@ -8,32 +8,17 @@
     "description" : "This week's XP of the learner's group and friends",
     "name" : "League"
   }, {
-    "description" : "Short videos and recordings to practise sentence by sentence. Needs content:review; publishing and archiving need content:publish.",
-    "name" : "Admin lessons"
-  }, {
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
   }, {
-    "description" : "Write down or repeat a clip sentence by sentence. Never part of an exam score.",
-    "name" : "Listening practice"
-  }, {
-    "description" : "What learners chose to show each other",
-    "name" : "Learners"
-  }, {
-    "description" : "The signed-in learner's XP, badges and personal bests",
-    "name" : "Achievements"
+    "description" : "What readers reported about articles and comments. Needs blog:review. Only administrators decide about their own content.",
+    "name" : "Blog reports"
   }, {
     "description" : "Answer a question in English, with Vietnamese where a word is missing. AI fills the gaps in, and the missing words can become cards.",
     "name" : "Ideas"
   }, {
-    "description" : "How learners work and progress. They see their own only.",
-    "name" : "Analytics"
-  }, {
-    "description" : "Short tests that tell learners where they start",
-    "name" : "Placement"
-  }, {
-    "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
-    "name" : "Word reviews"
+    "description" : "Decide what is public. Needs blog:review.",
+    "name" : "Blog review"
   }, {
     "description" : "Who the signed-in learner knows, asked and blocked",
     "name" : "Friends"
@@ -44,11 +29,11 @@
     "description" : "The signed-in learner's daily goal, streak and reminders",
     "name" : "Habit"
   }, {
-    "description" : "Word decks. Only their owner sees them.",
-    "name" : "Decks"
-  }, {
     "description" : "Published exam tests. Questions come with an attempt.",
     "name" : "Tests"
+  }, {
+    "description" : "Reactions, saved articles and views",
+    "name" : "Blog feedback"
   }, {
     "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
     "name" : "My tests"
@@ -62,11 +47,44 @@
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
   }, {
-    "description" : "Plans, AI quotas and payments of the caller",
-    "name" : "Billing"
-  }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
+  }, {
+    "description" : "Short videos and recordings to practise sentence by sentence. Needs content:review; publishing and archiving need content:publish.",
+    "name" : "Admin lessons"
+  }, {
+    "description" : "Write down or repeat a clip sentence by sentence. Never part of an exam score.",
+    "name" : "Listening practice"
+  }, {
+    "description" : "What learners chose to show each other",
+    "name" : "Learners"
+  }, {
+    "description" : "The signed-in learner's XP, badges and personal bests",
+    "name" : "Achievements"
+  }, {
+    "description" : "Below articles, and below tests for whoever submitted the part a comment is about. Two learners, one of whom blocked the other, never see each other's comments.",
+    "name" : "Comments"
+  }, {
+    "description" : "How learners work and progress. They see their own only.",
+    "name" : "Analytics"
+  }, {
+    "description" : "Short tests that tell learners where they start",
+    "name" : "Placement"
+  }, {
+    "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
+    "name" : "Word reviews"
+  }, {
+    "description" : "Word decks. Only their owner sees them.",
+    "name" : "Decks"
+  }, {
+    "description" : "Public articles. Everyone may read them, signed in or not, and gets the same answer.",
+    "name" : "Blog"
+  }, {
+    "description" : "Write articles and submit them. Needs blog:write. Articles of others answer 404.",
+    "name" : "My articles"
+  }, {
+    "description" : "Plans, AI quotas and payments of the caller",
+    "name" : "Billing"
   }, {
     "description" : "Hand in your own tests and read what reviewers said. Needs content:write.",
     "name" : "Test submission"
@@ -78,7 +96,7 @@
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
-        "operationId" : "read_16",
+        "operationId" : "read_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -643,10 +661,1212 @@
         "tags" : [ "Admin billing" ]
       }
     },
+    "/api/v1/admin/blog/posts" : {
+      "get" : {
+        "description" : "What waits longest comes first, then the last changed.",
+        "operationId" : "list_13",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "REMOVED" ]
+          }
+        }, {
+          "description" : "Part of the title, in any case; for reviewers",
+          "in" : "query",
+          "name" : "title",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "One page of articles"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List submitted, public and removed articles",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/posts/{postId}" : {
+      "get" : {
+        "description" : "The author's copy and its history.",
+        "operationId" : "read_18",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "The author's copy"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Never submitted or never existed"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read a submitted article",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/posts/{postId}/comments-locked" : {
+      "put" : {
+        "description" : "Comments stay readable. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "setCommentsLocked",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SwitchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Changed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Never submitted or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE: not public"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Lock or unlock the comments of an article",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/posts/{postId}/featured" : {
+      "put" : {
+        "description" : "At most three at a time. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "setFeatured",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SwitchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Changed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Never submitted or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_FEATURED, or POST_NOT_EDITABLE: not public"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Feature an article or stop it",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/posts/{postId}/publish" : {
+      "post" : {
+        "description" : "Everyone reads this version at once. Only administrators publish their own. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "publish_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishPostRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Public"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Never submitted or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE: not in review. POST_OUTDATED: a newer submission exists. OWN_POST: you wrote it"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Publish an article",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/posts/{postId}/remove" : {
+      "post" : {
+        "description" : "With a note for the author, who may change it and submit it again. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "remove",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PostNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Not public any more"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "The note is missing"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Never submitted or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE: not public. OWN_POST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take a public article down",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/posts/{postId}/return" : {
+      "post" : {
+        "description" : "With a note. A public version stays public. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "sendBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PostNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Returned"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The note is missing"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Never submitted or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE or OWN_POST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Return an article to its author",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/reports" : {
+      "get" : {
+        "description" : "Oldest first, with what they are about.",
+        "operationId" : "list_12",
+        "parameters" : [ {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReportResponse"
+                }
+              }
+            },
+            "description" : "One page of reports"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReportResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReportResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReportResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReportResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List open reports",
+        "tags" : [ "Blog reports" ]
+      }
+    },
+    "/api/v1/admin/blog/reports/{reportId}/dismiss" : {
+      "post" : {
+        "description" : "Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "dismiss",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Closed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No such report"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "REPORT_CLOSED or OWN_POST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Close a report without a reason to act",
+        "tags" : [ "Blog reports" ]
+      }
+    },
+    "/api/v1/admin/blog/reports/{reportId}/resolve" : {
+      "post" : {
+        "description" : "Taking the article down or hiding the comment does it too. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "resolve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "reportId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Closed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No such report"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "REPORT_CLOSED or OWN_POST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Close a report as handled",
+        "tags" : [ "Blog reports" ]
+      }
+    },
+    "/api/v1/admin/blog/tags" : {
+      "post" : {
+        "description" : "Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createTag",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveTagRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "The tag"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "TAG_EXISTS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Add a tag",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/blog/tags/{tagId}" : {
+      "delete" : {
+        "description" : "Articles lose it. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteTag",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "tagId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Gone, also when there was none"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete a tag",
+        "tags" : [ "Blog review" ]
+      },
+      "put" : {
+        "description" : "Its address stays. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "renameTag",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "tagId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveTagRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "The tag"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "No such tag"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "TAG_EXISTS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTagResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Rename a tag",
+        "tags" : [ "Blog review" ]
+      }
+    },
+    "/api/v1/admin/comments/{commentId}/hidden" : {
+      "put" : {
+        "description" : "Its author still sees it, marked as hidden. Hiding closes the reports about it. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "setHidden",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "commentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SwitchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Changed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No such comment"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "OWN_POST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Hide a comment or show it again",
+        "tags" : [ "Blog reports" ]
+      }
+    },
     "/api/v1/admin/lessons" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_4",
+        "operationId" : "list_5",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -745,7 +1965,7 @@
       },
       "post" : {
         "description" : "Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_3",
+        "operationId" : "create_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -835,7 +2055,7 @@
     "/api/v1/admin/lessons/uploads" : {
       "post" : {
         "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "createUpload_1",
+        "operationId" : "createUpload_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -915,7 +2135,7 @@
     "/api/v1/admin/lessons/{lessonId}" : {
       "get" : {
         "description" : "In any status, with a link to its file.",
-        "operationId" : "read_3",
+        "operationId" : "read_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "lessonId",
@@ -1368,7 +2588,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_9",
+        "operationId" : "list_11",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1478,7 +2698,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_15",
+        "operationId" : "read_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -2022,7 +3242,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_8",
+        "operationId" : "list_10",
         "parameters" : [ {
           "description" : "Only these users; unknown ids are left out",
           "in" : "query",
@@ -2471,7 +3691,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_14",
+        "operationId" : "read_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -2788,7 +4008,7 @@
     "/api/v1/analytics/reported-scores" : {
       "post" : {
         "description" : "They become my starting point and replace what I reported for this exam before. Send any of the four skills. At most 10 a minute and 50 a day. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "report",
+        "operationId" : "report_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -2858,7 +4078,7 @@
     "/api/v1/attempts" : {
       "get" : {
         "description" : "Newest first, open ones included. meta holds page, size, total.",
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "description" : "One or more; all when left out",
           "in" : "query",
@@ -3048,7 +4268,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_13",
+        "operationId" : "read_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3186,7 +4406,7 @@
     "/api/v1/attempts/{attemptId}/answers" : {
       "put" : {
         "description" : "Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save",
+        "operationId" : "save_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3510,7 +4730,7 @@
     "/api/v1/attempts/{attemptId}/submit" : {
       "post" : {
         "description" : "Grades listening and reading from the saved answers, also after the deadline. Submitting again returns the same result. Writing waits until the learner asks for it. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "submit_2",
+        "operationId" : "submit_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3759,7 +4979,7 @@
     "/api/v1/billing/orders" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -3831,7 +5051,7 @@
       },
       "post" : {
         "description" : "Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_2",
+        "operationId" : "create_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3990,7 +5210,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_12",
+        "operationId" : "read_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -4205,10 +5425,1245 @@
         "tags" : [ "Billing" ]
       }
     },
+    "/api/v1/blog/images/{imageId}" : {
+      "get" : {
+        "description" : "A lasting address. Redirects to a link that works for 15 minutes.",
+        "operationId" : "image",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "imageId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "Where the file is"
+          },
+          "404" : {
+            "description" : "No public article shows it"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Open a picture of a public article",
+        "tags" : [ "Blog" ]
+      }
+    },
+    "/api/v1/blog/posts" : {
+      "get" : {
+        "description" : "Newest first. Filters add up.",
+        "operationId" : "list_9",
+        "parameters" : [ {
+          "description" : "Address of a tag",
+          "in" : "query",
+          "name" : "tag",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[a-z0-9-]*"
+          }
+        }, {
+          "description" : "Words that must all be in the article, with or without accents",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        }, {
+          "description" : "Only articles of this author",
+          "in" : "query",
+          "name" : "authorId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "true: only featured ones; false: only the others",
+          "in" : "query",
+          "name" : "featured",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 12",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPostSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page of articles"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPostSummaryResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List public articles",
+        "tags" : [ "Blog" ]
+      }
+    },
+    "/api/v1/blog/posts/{postId}/comments" : {
+      "get" : {
+        "description" : "With up to three answers each. A comment that is gone keeps its place while it has answers.",
+        "operationId" : "onPost",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Default NEWEST",
+          "in" : "query",
+          "name" : "order",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NEWEST", "OLDEST" ]
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "One page of comments"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "Not public"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List comments below an article",
+        "tags" : [ "Comments" ]
+      },
+      "post" : {
+        "description" : "Or answer a comment there. 6 a minute, 100 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "addToPost",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddCommentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "The comment"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST or TOO_MANY_LINKS"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "The article is not public, or the comment to answer is gone"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "COMMENTS_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Comment on an article",
+        "tags" : [ "Comments" ]
+      }
+    },
+    "/api/v1/blog/posts/{postId}/me" : {
+      "get" : {
+        "description" : "The own reaction, whether it is saved, and who wrote it.",
+        "operationId" : "forMe",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostForMeResponse"
+                }
+              }
+            },
+            "description" : "For this reader"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostForMeResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostForMeResponse"
+                }
+              }
+            },
+            "description" : "Not public"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostForMeResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read what an article is to me",
+        "tags" : [ "Blog feedback" ]
+      }
+    },
+    "/api/v1/blog/posts/{postId}/reaction" : {
+      "delete" : {
+        "description" : "Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "removeReaction",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "None left, also when there was none"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take the reaction back",
+        "tags" : [ "Blog feedback" ]
+      },
+      "put" : {
+        "description" : "Replaces the reaction from before. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "react",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReactRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Set"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not public"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "React to an article",
+        "tags" : [ "Blog feedback" ]
+      }
+    },
+    "/api/v1/blog/posts/{postId}/reports" : {
+      "post" : {
+        "description" : "Reviewers see it. Reporting it again changes nothing. 20 reports a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "report_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Reported"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, also for the own article"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not public"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Report an article",
+        "tags" : [ "Blog feedback" ]
+      }
+    },
+    "/api/v1/blog/posts/{postId}/saved" : {
+      "delete" : {
+        "description" : "Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "removeSaved",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not saved, also when it never was"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Remove a saved article",
+        "tags" : [ "Blog feedback" ]
+      },
+      "put" : {
+        "description" : "Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "save_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Saved"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not public"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Save an article for later",
+        "tags" : [ "Blog feedback" ]
+      }
+    },
+    "/api/v1/blog/posts/{postId}/views" : {
+      "post" : {
+        "description" : "Send it after ten seconds of reading. Works without a session. Counts everyone once a day, never the author, and keeps no trace of who it was. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "view",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Heard; says nothing about whether it counted"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not public"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Count a view",
+        "tags" : [ "Blog feedback" ]
+      }
+    },
+    "/api/v1/blog/posts/{slug}" : {
+      "get" : {
+        "description" : "An address the article had before finds it too; then summary.slug differs from the one in the request.",
+        "operationId" : "read_13",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostResponse"
+                }
+              }
+            },
+            "description" : "The article"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostResponse"
+                }
+              }
+            },
+            "description" : "Private, a draft, taken down or never existed"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read a public article",
+        "tags" : [ "Blog" ]
+      }
+    },
+    "/api/v1/blog/sitemap" : {
+      "get" : {
+        "description" : "The newest 5,000, for the sitemap.",
+        "operationId" : "addresses",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPostAddressResponse"
+                }
+              }
+            },
+            "description" : "Addresses"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the addresses of public articles",
+        "tags" : [ "Blog" ]
+      }
+    },
+    "/api/v1/blog/tags" : {
+      "get" : {
+        "description" : "The most used first.",
+        "operationId" : "tags",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTagResponse"
+                }
+              }
+            },
+            "description" : "All tags"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List tags",
+        "tags" : [ "Blog" ]
+      }
+    },
+    "/api/v1/comments/{commentId}" : {
+      "delete" : {
+        "description" : "The words are gone for good. An empty place stays while there are answers. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "delete_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "commentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not yours or gone"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete the own comment",
+        "tags" : [ "Comments" ]
+      },
+      "put" : {
+        "description" : "Everyone sees that it was changed. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "edit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "commentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditCommentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "The comment"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST or TOO_MANY_LINKS"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "Not yours, hidden or gone"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "COMMENTS_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Change the own comment",
+        "tags" : [ "Comments" ]
+      }
+    },
+    "/api/v1/comments/{commentId}/replies" : {
+      "get" : {
+        "description" : "Oldest first.",
+        "operationId" : "answers",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "commentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListCommentResponse"
+                }
+              }
+            },
+            "description" : "One page of answers"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListCommentResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListCommentResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListCommentResponse"
+                }
+              }
+            },
+            "description" : "COMMENTS_NEED_ATTEMPT"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListCommentResponse"
+                }
+              }
+            },
+            "description" : "No such comment for this reader"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListCommentResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List all answers to a comment",
+        "tags" : [ "Comments" ]
+      }
+    },
+    "/api/v1/comments/{commentId}/reports" : {
+      "post" : {
+        "description" : "Reviewers see it. Reporting it again changes nothing. 20 reports a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "report",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "commentId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Reported"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, also for the own comment"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No such comment for this reader"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Report a comment",
+        "tags" : [ "Comments" ]
+      }
+    },
     "/api/v1/decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -4290,7 +6745,7 @@
       },
       "post" : {
         "description" : "Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4370,7 +6825,7 @@
     "/api/v1/decks/{deckId}" : {
       "delete" : {
         "description" : "Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -4437,7 +6892,7 @@
       },
       "get" : {
         "description" : "With all its cards.",
-        "operationId" : "read_2",
+        "operationId" : "read_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -4953,7 +7408,7 @@
     "/api/v1/friends" : {
       "get" : {
         "description" : "Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.",
-        "operationId" : "list_7",
+        "operationId" : "list_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -5065,7 +7520,7 @@
     "/api/v1/friends/{userId}" : {
       "delete" : {
         "description" : "Whichever there is. The other learner is not told. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "remove",
+        "operationId" : "remove_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -5122,7 +7577,7 @@
       },
       "get" : {
         "description" : "For the buttons on a public page.",
-        "operationId" : "read_11",
+        "operationId" : "read_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -5455,7 +7910,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_10",
+        "operationId" : "read_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -5603,7 +8058,7 @@
       },
       "post" : {
         "description" : "Feedback follows within a minute or two: read the answer until its status changes. After FAILED submit the text again. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "submit_1",
+        "operationId" : "submit_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -5776,7 +8231,7 @@
     "/api/v1/ideas/{ideaId}" : {
       "get" : {
         "description" : "With its feedback once that is ready.",
-        "operationId" : "read_9",
+        "operationId" : "read_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -5835,7 +8290,7 @@
     "/api/v1/ideas/{ideaId}/terms/{termId}/card" : {
       "post" : {
         "description" : "Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_1",
+        "operationId" : "save_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -5922,7 +8377,7 @@
     "/api/v1/league" : {
       "get" : {
         "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
-        "operationId" : "read_8",
+        "operationId" : "read_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -6070,7 +8525,7 @@
     "/api/v1/learners/{handle}" : {
       "get" : {
         "description" : "A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.",
-        "operationId" : "read_7",
+        "operationId" : "read_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "handle",
@@ -6128,7 +8583,7 @@
     "/api/v1/listening/clips" : {
       "get" : {
         "description" : "Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.",
-        "operationId" : "list_6",
+        "operationId" : "list_7",
         "parameters" : [ {
           "in" : "query",
           "name" : "source",
@@ -6227,7 +8682,7 @@
     "/api/v1/listening/clips/{clipId}" : {
       "get" : {
         "description" : "Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "parameters" : [ {
           "in" : "path",
           "name" : "clipId",
@@ -6577,6 +9032,985 @@
         },
         "summary" : "Score a spoken sentence",
         "tags" : [ "Listening practice" ]
+      }
+    },
+    "/api/v1/my/posts" : {
+      "get" : {
+        "description" : "Last changed first.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "REMOVED" ]
+          }
+        }, {
+          "description" : "Part of the title, in any case; for reviewers",
+          "in" : "query",
+          "name" : "title",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 150,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "One page of articles"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMyPostResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List own articles",
+        "tags" : [ "My articles" ]
+      },
+      "post" : {
+        "description" : "Answers the empty one from before when nothing was typed into it. At most 20 unpublished articles. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "create_1",
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "An empty draft"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_POSTS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Start an article",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/posts/{postId}" : {
+      "delete" : {
+        "description" : "In any state, with its pictures, comments and reactions. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "delete_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete an article",
+        "tags" : [ "My articles" ]
+      },
+      "get" : {
+        "description" : "With links to its pictures that work for an hour.",
+        "operationId" : "read_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "The author's copy"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the own copy of an article",
+        "tags" : [ "My articles" ]
+      },
+      "put" : {
+        "description" : "What everyone reads stays until a reviewer publishes the new version; only ONLY_ME takes it back at once. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "save",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "From the copy this save is based on",
+          "in" : "query",
+          "name" : "editVersion",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SavePostRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Saved, with the next editVersion"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, or CONTENT_REFUSED with details.reason and details.path"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "POST_CHANGED: another tab saved. POST_NOT_EDITABLE: it waits for review"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Save an article",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/posts/{postId}/discard" : {
+      "post" : {
+        "description" : "The own copy becomes what everyone reads. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "discard",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Same as the public version"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE: not public, or no changes"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Drop the changes to a public article",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/posts/{postId}/images" : {
+      "post" : {
+        "description" : "Drops the place, the time and everything else the camera wrote into the file. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "addImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddPostPictureRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "The picture, for an image node or the cover"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "PICTURE_REFUSED: no JPEG, incomplete or over 6,000 pixels on one side"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "The upload is not yours"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "The article or the upload does not exist"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE or TOO_MANY_PICTURES"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostPictureResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Add an uploaded picture",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/posts/{postId}/images/uploads" : {
+      "post" : {
+        "description" : "JPEG up to 2 MB. The form works for 10 minutes. 30 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createUpload_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostUploadResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostUploadResponse"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostUploadResponse"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE or TOO_MANY_PICTURES"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Get a form to upload a picture",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/posts/{postId}/stats" : {
+      "get" : {
+        "description" : "They never say who read it.",
+        "operationId" : "stats",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostStatsResponse"
+                }
+              }
+            },
+            "description" : "Numbers"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostStatsResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostStatsResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostStatsResponse"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostStatsResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the numbers of an own article",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/posts/{postId}/submit" : {
+      "post" : {
+        "description" : "Locks it until a reviewer decides or the author withdraws it. At most 3 wait at a time, 10 submissions a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "submit_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "In review"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "POST_INCOMPLETE with details.problems, POST_NOT_EDITABLE or TOO_MANY_IN_REVIEW"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Submit an article for review",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/posts/{postId}/withdraw" : {
+      "post" : {
+        "description" : "It is a draft again. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "withdraw",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "postId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "A draft"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "Not yours or never existed"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "POST_NOT_EDITABLE: not in review"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePostDraftResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take a submitted article back",
+        "tags" : [ "My articles" ]
+      }
+    },
+    "/api/v1/my/saved-posts" : {
+      "get" : {
+        "description" : "Last saved first. Articles that are not public now are left out.",
+        "operationId" : "listSaved",
+        "parameters" : [ {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPostSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page of articles"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPostSummaryResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPostSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPostSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List saved articles",
+        "tags" : [ "Blog feedback" ]
       }
     },
     "/api/v1/my/tests" : {
@@ -7488,7 +10922,7 @@
     "/api/v1/placement" : {
       "get" : {
         "description" : "One for each skill that has one now. Empty until a reviewer chose any.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "responses" : {
           "200" : {
             "content" : {
@@ -8660,7 +12094,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_5",
+        "operationId" : "list_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -8769,7 +12203,7 @@
     "/api/v1/tests/{testId}" : {
       "get" : {
         "description" : "Parts, times and question counts, never the questions. Replaced versions stay readable.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -8824,6 +12258,203 @@
         "summary" : "Describe a test",
         "tags" : [ "Tests" ]
       }
+    },
+    "/api/v1/tests/{testId}/comments" : {
+      "get" : {
+        "description" : "Of all its versions, but only about parts the reader submitted: others may give answers away.",
+        "operationId" : "onTest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "description" : "Default NEWEST",
+          "in" : "query",
+          "name" : "order",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NEWEST", "OLDEST" ]
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "One page of comments"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "COMMENTS_NEED_ATTEMPT"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "No such test"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentThreadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List comments below a test",
+        "tags" : [ "Comments" ]
+      },
+      "post" : {
+        "description" : "Or answer a comment there. 6 a minute, 100 a day. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "addToTest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddCommentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "The comment"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, also without partCode and parentId, or TOO_MANY_LINKS"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "COMMENTS_NEED_ATTEMPT, or a missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "No such test, or the comment to answer is gone"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCommentResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Comment on a part of a test",
+        "tags" : [ "Comments" ]
+      }
     }
   },
   "components" : {
@@ -8859,6 +12490,42 @@
           }
         },
         "required" : [ "badges", "records", "rules", "xpThisWeek", "xpToday", "xpTotal" ]
+      },
+      "AddCommentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "parentId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The comment to answer; it must not be an answer itself"
+          },
+          "partCode" : {
+            "type" : "string",
+            "description" : "Below a test: the part it is about. Answers take the one of their comment.",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "[A-Z0-9_]+"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Plain text with at most two links",
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "pattern" : "(?:[^\\p{Cntrl}\\p{Cs}]|[\\n\\t])*+"
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "AddPostPictureRequest" : {
+        "type" : "object",
+        "properties" : {
+          "uploadKey" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "uploadKey" ]
       },
       "AddVocabItemsRequest" : {
         "type" : "object",
@@ -9071,6 +12738,36 @@
           }
         }
       },
+      "ApiResponseCommentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CommentResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseCommentThreadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CommentThreadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseDeckResponse" : {
         "type" : "object",
         "properties" : {
@@ -9260,6 +12957,24 @@
           }
         }
       },
+      "ApiResponseListCommentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListDeckSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -9368,6 +13083,24 @@
           }
         }
       },
+      "ApiResponseListMyPostResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MyPostResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListOrderResponse" : {
         "type" : "object",
         "properties" : {
@@ -9404,6 +13137,60 @@
           }
         }
       },
+      "ApiResponseListPostAddressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PostAddressResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListPostSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PostSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListReviewTodayResponse" : {
         "type" : "object",
         "properties" : {
@@ -9411,6 +13198,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReviewTodayResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListTagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TagResponse"
             }
           },
           "error" : {
@@ -9635,6 +13440,96 @@
           }
         }
       },
+      "ApiResponsePostDraftResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PostDraftResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePostForMeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PostForMeResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePostPictureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PostPictureResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePostResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PostResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePostStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PostStatsResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePostUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PostUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponsePrincipal" : {
         "type" : "object",
         "properties" : {
@@ -9730,6 +13625,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/SentenceShadowingResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseTagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TagResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -10519,6 +14429,96 @@
         },
         "required" : [ "dictation", "endMs", "index", "shadowing", "startMs", "text", "wordCount" ]
       },
+      "CommentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "answerCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "All answers the reader can see"
+          },
+          "answers" : {
+            "type" : "array",
+            "description" : "The first of them, at most three",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentResponse"
+            }
+          },
+          "author" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PersonResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null when nobody may see who it was"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "editedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "otherVersion" : {
+            "type" : "boolean",
+            "description" : "Written below another version of the test"
+          },
+          "own" : {
+            "type" : "boolean"
+          },
+          "parentId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The comment this one answers"
+          },
+          "partCode" : {
+            "type" : [ "string", "null" ],
+            "description" : "The part of the test, below a test"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "VISIBLE", "DELETED", "HIDDEN" ]
+          },
+          "text" : {
+            "type" : [ "string", "null" ],
+            "description" : "Plain text. Null when DELETED, and when HIDDEN except for its author and reviewers."
+          }
+        },
+        "required" : [ "answerCount", "answers", "author", "createdAt", "editedAt", "id", "otherVersion", "own", "parentId", "partCode", "state", "text" ]
+      },
+      "CommentThreadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "comments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentResponse"
+            }
+          },
+          "open" : {
+            "type" : "boolean",
+            "description" : "Whether the reader may write here now"
+          },
+          "partCodes" : {
+            "type" : "array",
+            "description" : "Below a test: the parts the reader submitted; the others stay out",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Comments on all pages, without answers"
+          }
+        },
+        "required" : [ "comments", "open", "partCodes", "total" ]
+      },
       "ConfirmConfidenceRequest" : {
         "type" : "object",
         "properties" : {
@@ -10773,6 +14773,18 @@
           }
         },
         "required" : [ "card", "deckId", "goodDays", "hardDays", "sameMeaning" ]
+      },
+      "EditCommentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0,
+            "pattern" : "(?:[^\\p{Cntrl}\\p{Cs}]|[\\n\\t])*+"
+          }
+        },
+        "required" : [ "text" ]
       },
       "FeatureAccess" : {
         "type" : "object",
@@ -11607,6 +15619,70 @@
         },
         "required" : [ "endsAt", "features", "planCode", "planName", "startsAt" ]
       },
+      "MyPostResponse" : {
+        "type" : "object",
+        "properties" : {
+          "authorName" : {
+            "type" : "string"
+          },
+          "commentCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "commentsLocked" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "featured" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastStep" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PostStepResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "published" : {
+            "type" : "boolean",
+            "description" : "Whether everyone can read a version of it now"
+          },
+          "reactionCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "slug" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "REMOVED" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "viewCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "visibility" : {
+            "type" : "string",
+            "enum" : [ "EVERYONE", "ONLY_ME" ]
+          }
+        },
+        "required" : [ "authorName", "commentCount", "commentsLocked", "createdAt", "featured", "id", "lastStep", "published", "reactionCount", "slug", "status", "title", "updatedAt", "viewCount", "visibility" ]
+      },
       "OpenSentenceResponse" : {
         "type" : "object",
         "properties" : {
@@ -11739,6 +15815,27 @@
           }
         },
         "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status" ]
+      },
+      "PersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Works for five minutes"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "handle" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null while the public page is off"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "avatarUrl", "displayName", "handle", "id" ]
       },
       "PersonalBest" : {
         "type" : "object",
@@ -11918,6 +16015,375 @@
         },
         "required" : [ "code", "features", "name", "priceVnd" ]
       },
+      "PostAddressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "slug" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "slug", "updatedAt" ]
+      },
+      "PostDayViews" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "views" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "day", "views" ]
+      },
+      "PostDraftResponse" : {
+        "type" : "object",
+        "properties" : {
+          "authorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "authorName" : {
+            "type" : "string"
+          },
+          "commentsLocked" : {
+            "type" : "boolean"
+          },
+          "content" : {
+            "$ref" : "#/components/schemas/RichNodeResponse"
+          },
+          "coverImageId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "editVersion" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Send it back with the next save"
+          },
+          "featured" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pictures" : {
+            "type" : "array",
+            "description" : "All pictures of the article, also unused ones",
+            "items" : {
+              "$ref" : "#/components/schemas/PostPictureResponse"
+            }
+          },
+          "problems" : {
+            "type" : "array",
+            "description" : "What keeps it from being submitted; empty when ready",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "TITLE_LENGTH", "TEXT_SHORT", "TAG_MISSING", "NOT_FOR_EVERYONE" ]
+            }
+          },
+          "published" : {
+            "type" : "boolean",
+            "description" : "Whether everyone can read a version of it now"
+          },
+          "slug" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "REMOVED" ]
+          },
+          "steps" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PostStepResponse"
+            }
+          },
+          "tagIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "visibility" : {
+            "type" : "string",
+            "enum" : [ "EVERYONE", "ONLY_ME" ]
+          }
+        },
+        "required" : [ "authorId", "authorName", "commentsLocked", "content", "coverImageId", "editVersion", "featured", "id", "pictures", "problems", "published", "slug", "status", "steps", "tagIds", "title", "updatedAt", "visibility" ]
+      },
+      "PostForMeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/PersonResponse"
+          },
+          "own" : {
+            "type" : "boolean",
+            "description" : "Whether the reader wrote it"
+          },
+          "reaction" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "LIKE", "LOVE", "INSIGHTFUL" ]
+          },
+          "saved" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "author", "own", "reaction", "saved" ]
+      },
+      "PostNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "description" : "The author reads it",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "(?:[^\\p{Cntrl}\\p{Cs}]|[\\n\\t])*+"
+          }
+        },
+        "required" : [ "note" ]
+      },
+      "PostPictureResponse" : {
+        "type" : "object",
+        "properties" : {
+          "height" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "In a public article a lasting address of this API. For authors and reviewers a link that works for an hour."
+          },
+          "width" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "height", "id", "url", "width" ]
+      },
+      "PostReactionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "insightful" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "like" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "love" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "insightful", "like", "love" ]
+      },
+      "PostResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "$ref" : "#/components/schemas/RichNodeResponse"
+          },
+          "pictures" : {
+            "type" : "array",
+            "description" : "Every picture the text shows",
+            "items" : {
+              "$ref" : "#/components/schemas/PostPictureResponse"
+            }
+          },
+          "reactions" : {
+            "$ref" : "#/components/schemas/PostReactionsResponse"
+          },
+          "related" : {
+            "type" : "array",
+            "description" : "Up to three articles with the same tags",
+            "items" : {
+              "$ref" : "#/components/schemas/PostSummaryResponse"
+            }
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/PostSummaryResponse"
+          },
+          "viewCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "People who opened it, each counted once a day"
+          }
+        },
+        "required" : [ "content", "pictures", "reactions", "related", "summary", "viewCount" ]
+      },
+      "PostStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "commentCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "days" : {
+            "type" : "array",
+            "description" : "The last 30 days in Vietnam, oldest first",
+            "items" : {
+              "$ref" : "#/components/schemas/PostDayViews"
+            }
+          },
+          "reactions" : {
+            "$ref" : "#/components/schemas/PostReactionsResponse"
+          },
+          "savedCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "viewCount" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "People who opened it, each counted once a day"
+          }
+        },
+        "required" : [ "commentCount", "days", "reactions", "savedCount", "viewCount" ]
+      },
+      "PostStepResponse" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string",
+            "enum" : [ "SUBMIT", "WITHDRAW", "RETURN", "PUBLISH", "UNPUBLISH", "REMOVE" ]
+          },
+          "actorName" : {
+            "type" : [ "string", "null" ],
+            "description" : "For reviewers only; authors do not learn who decided"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why it was returned or taken down"
+          }
+        },
+        "required" : [ "action", "actorName", "createdAt", "id", "note" ]
+      },
+      "PostSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "authorName" : {
+            "type" : "string"
+          },
+          "commentCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "cover" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PostPictureResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "excerpt" : {
+            "type" : "string",
+            "description" : "The beginning of the text"
+          },
+          "featured" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reactionCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "readingMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "slug" : {
+            "type" : "string",
+            "description" : "The current address"
+          },
+          "tags" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PostTag"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "authorName", "commentCount", "cover", "excerpt", "featured", "id", "publishedAt", "reactionCount", "readingMinutes", "slug", "tags", "title", "updatedAt" ]
+      },
+      "PostTag" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "slug" ]
+      },
+      "PostUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey to add the picture"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
       "Principal" : {
         "type" : "object",
         "properties" : {
@@ -12088,6 +16554,17 @@
         },
         "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "handle", "id", "joinedMonth" ]
       },
+      "PublishPostRequest" : {
+        "type" : "object",
+        "properties" : {
+          "submissionId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Id of the last SUBMIT step the reviewer read"
+          }
+        },
+        "required" : [ "submissionId" ]
+      },
       "PublishTestRequest" : {
         "type" : "object",
         "properties" : {
@@ -12150,6 +16627,16 @@
         },
         "required" : [ "changeCount", "confirmed", "correct", "inferred", "medianMs", "questionId", "revisitCount", "signs", "skill", "totalTimeMs" ]
       },
+      "ReactRequest" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "enum" : [ "LIKE", "LOVE", "INSIGHTFUL" ]
+          }
+        },
+        "required" : [ "type" ]
+      },
       "ReadinessResponse" : {
         "type" : "object",
         "properties" : {
@@ -12210,6 +16697,82 @@
         },
         "required" : [ "daysSincePaid", "usesSincePaid", "withinPolicy" ]
       },
+      "ReportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "description" : "For the reviewers",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "(?:[^\\p{Cntrl}\\p{Cs}]|[\\n\\t])*+"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "SPAM", "OFFENSIVE", "WRONG", "COPYRIGHT", "PRIVATE_INFO", "OTHER" ]
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "ReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "authorId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Who wrote what was reported"
+          },
+          "authorName" : {
+            "type" : "string"
+          },
+          "comment" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ReportedComment"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null when the article is reported"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "note" : {
+            "type" : [ "string", "null" ],
+            "description" : "Plain text of a reader"
+          },
+          "postId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The article, also of a comment below it"
+          },
+          "postSlug" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null while the article is not public"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "SPAM", "OFFENSIVE", "WRONG", "COPYRIGHT", "PRIVATE_INFO", "OTHER" ]
+          },
+          "reporterName" : {
+            "type" : "string"
+          },
+          "testId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Of a comment below a test"
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "Title of the article or the test"
+          }
+        },
+        "required" : [ "authorId", "authorName", "comment", "createdAt", "id", "note", "postId", "postSlug", "reason", "reporterName", "testId", "title" ]
+      },
       "ReportScoresRequest" : {
         "type" : "object",
         "properties" : {
@@ -12233,6 +16796,19 @@
           }
         },
         "required" : [ "exam", "scores", "takenOn" ]
+      },
+      "ReportedComment" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "text" ]
       },
       "ReportedScoreRequest" : {
         "type" : "object",
@@ -12379,6 +16955,85 @@
         },
         "required" : [ "direction", "dueCount", "newCount", "waitingCount" ]
       },
+      "RichNodeAttributes" : {
+        "type" : "object",
+        "properties" : {
+          "alt" : {
+            "type" : "string"
+          },
+          "caption" : {
+            "type" : "string"
+          },
+          "imageId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "level" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of a heading: 2, 3 or 4"
+          },
+          "start" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "First number of an ordered list"
+          },
+          "tone" : {
+            "type" : "string",
+            "enum" : [ "NOTE", "TIP", "WARNING" ]
+          }
+        }
+      },
+      "RichNodeLink" : {
+        "type" : "object",
+        "properties" : {
+          "href" : {
+            "type" : "string",
+            "description" : "https, or a path of this site starting with one slash"
+          }
+        }
+      },
+      "RichNodeMark" : {
+        "type" : "object",
+        "properties" : {
+          "attrs" : {
+            "$ref" : "#/components/schemas/RichNodeLink"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "bold", "italic", "link" ]
+          }
+        },
+        "required" : [ "type" ]
+      },
+      "RichNodeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "attrs" : {
+            "$ref" : "#/components/schemas/RichNodeAttributes"
+          },
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RichNodeResponse"
+            }
+          },
+          "marks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RichNodeMark"
+            }
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "doc", "paragraph", "heading", "bulletList", "orderedList", "listItem", "blockquote", "callout", "image", "table", "tableRow", "tableHeader", "tableCell", "horizontalRule", "hardBreak", "text" ]
+          }
+        },
+        "required" : [ "type" ]
+      },
       "SaveAnswersRequest" : {
         "type" : "object",
         "properties" : {
@@ -12404,6 +17059,54 @@
           }
         },
         "required" : [ "uploadKey" ]
+      },
+      "SavePostRequest" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "$ref" : "#/components/schemas/RichNodeResponse",
+            "description" : "The whole article as a tree of nodes. Anything that is not allowed refuses the request with CONTENT_REFUSED."
+          },
+          "coverImageId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "A picture of this article; leave out for none"
+          },
+          "tagIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "May be empty in a draft",
+            "maxLength" : 150,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "visibility" : {
+            "type" : "string",
+            "description" : "ONLY_ME takes a public article back at once",
+            "enum" : [ "EVERYONE", "ONLY_ME" ]
+          }
+        },
+        "required" : [ "content", "tagIds", "title", "visibility" ]
+      },
+      "SaveTagRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 40,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "name" ]
       },
       "SaveTestRequest" : {
         "type" : "object",
@@ -12873,6 +17576,36 @@
           }
         },
         "required" : [ "answer", "questionId", "targetLevel" ]
+      },
+      "SwitchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "on" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "on" ]
+      },
+      "TagResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "posts" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Public articles with this tag"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name", "posts", "slug" ]
       },
       "TestDraftExplanation" : {
         "type" : "object",

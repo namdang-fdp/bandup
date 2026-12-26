@@ -1,0 +1,19 @@
+meta {
+  name: List article comments
+  type: http
+  seq: 603
+}
+
+get {
+  url: http://localhost:3000/api/v1/blog/posts/{{postId}}/comments?order=OLDEST
+  body: none
+  auth: none
+}
+
+params:query {
+  order: OLDEST
+}
+
+docs {
+  Needs a session. Order: NEWEST or OLDEST.
+}

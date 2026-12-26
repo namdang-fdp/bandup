@@ -1,0 +1,15 @@
+meta {
+  name: List my articles
+  type: http
+  seq: 575
+}
+
+get {
+  url: http://localhost:3000/api/v1/my/posts
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Filter: status.
+}

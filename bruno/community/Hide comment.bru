@@ -1,0 +1,25 @@
+meta {
+  name: Hide comment
+  type: http
+  seq: 614
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/comments/{{commentId}}/hidden
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"on":true}
+}
+
+docs {
+  Needs blog:review.
+}

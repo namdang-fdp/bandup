@@ -1,0 +1,25 @@
+meta {
+  name: Report comment
+  type: http
+  seq: 610
+}
+
+post {
+  url: http://localhost:3000/api/v1/comments/{{commentId}}/reports
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"reason":"SPAM"}
+}
+
+docs {
+  Needs a session.
+}

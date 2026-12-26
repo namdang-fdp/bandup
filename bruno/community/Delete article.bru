@@ -1,0 +1,20 @@
+meta {
+  name: Delete article
+  type: http
+  seq: 579
+}
+
+delete {
+  url: http://localhost:3000/api/v1/my/posts/{{postId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs the author. Deletes pictures, comments and reactions too.
+}
