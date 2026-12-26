@@ -161,8 +161,8 @@ function Start({ enabled, counted }: { enabled: boolean; counted: boolean }) {
     if (!enabled) return <Note title={read('off')}>{read('offText')}</Note>;
     if (counted && uses?.status === 'CLAIM_REQUIRED')
         return (
-            <ClaimFreeAi title={read('claimTitle')}>
-                {read('claimText')}
+            <ClaimFreeAi>
+                <Note title={read('claimTitle')}>{read('claimText')}</Note>
             </ClaimFreeAi>
         );
     if (counted && uses && uses.status !== 'AVAILABLE') return <Spent />;

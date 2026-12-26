@@ -11,6 +11,7 @@ const stickers = {
     AI_WRITING_GRADING: 'paper',
     AI_SPEAKING_LIVE: 'voice',
     AI_SPEAKING_TRIAL: 'voice',
+    AI_TEST_IMPORT: 'target',
 } as const;
 
 const leftOf = ({ quota, used }: Features[number]) => Math.max(0, quota - used);
