@@ -1,0 +1,15 @@
+meta {
+  name: Read article numbers
+  type: http
+  seq: 615
+}
+
+get {
+  url: http://localhost:3000/api/v1/my/posts/{{postId}}/stats
+  body: none
+  auth: none
+}
+
+docs {
+  Needs the author.
+}

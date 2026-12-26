@@ -44,6 +44,17 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
     Page<ExamTest> findPublished(
             ExamCode examCode, TestKind kind, Skill skill, String title, Pageable page);
 
+    @Query("SELECT t.derivedFromTestId FROM ExamTest t WHERE t.id = :id")
+    Optional<UUID> findDerivedFrom(UUID id);
+
+    @Query(
+            """
+            SELECT t.id FROM ExamTest t
+            WHERE t.derivedFromTestId = :id AND t.status IN (PUBLISHED, ARCHIVED)
+            ORDER BY t.id
+            """)
+    List<UUID> findVisibleVersions(UUID id);
+
     @Query(
             """
             SELECT t FROM ExamTest t

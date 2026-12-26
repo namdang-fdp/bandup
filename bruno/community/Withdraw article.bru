@@ -1,0 +1,20 @@
+meta {
+  name: Withdraw article
+  type: http
+  seq: 581
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/posts/{{postId}}/withdraw
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs the author and an article in review.
+}

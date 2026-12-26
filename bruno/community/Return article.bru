@@ -1,0 +1,25 @@
+meta {
+  name: Return article
+  type: http
+  seq: 588
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/blog/posts/{{postId}}/return
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"note":"Thêm nguồn cho bảng điểm nhé."}
+}
+
+docs {
+  Needs blog:review.
+}

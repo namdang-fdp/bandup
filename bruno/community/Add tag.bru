@@ -1,0 +1,25 @@
+meta {
+  name: Add tag
+  type: http
+  seq: 592
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/blog/tags
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"name":"Ngữ pháp"}
+}
+
+docs {
+  Needs blog:review.
+}

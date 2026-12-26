@@ -39,7 +39,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(
         name = "Notifications",
         description =
-                "What happened to the learner's own tests, plan and study rooms. Kept for 90 days.")
+                "What happened to the learner's own tests, articles, comments, plan and study rooms."
+                        + " Unread comments at one place share a row. Kept for 90 days.")
 @PreAuthorize("isAuthenticated()")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

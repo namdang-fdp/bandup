@@ -33,10 +33,13 @@ import { ProfileHeader } from './profile-header';
 export function PublicPage({
     handle,
     friend,
+    children,
 }: {
     handle: string;
     /** What the reader can do about knowing this learner. */
     friend?: (learner: { id: string }) => ReactNode;
+    /** What else there is of this learner. */
+    children?: (learner: { id: string }) => ReactNode;
 }) {
     const t = useTranslations('identity.publicPage');
     const status = useTranslations('status');
@@ -116,6 +119,7 @@ export function PublicPage({
                     )
                 }
             />
+            {children?.(page)}
         </Workspace>
     );
 }
