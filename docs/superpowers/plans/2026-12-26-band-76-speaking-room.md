@@ -46,9 +46,9 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 - `SpeechProvider.voice(speech: SpeechText) -> Voiced`, `Voiced(audio: bytes, visemes: tuple[Viseme, ...], words: tuple[Cue, ...])`, `Viseme(id: int, offset_ms: int)`, `Cue(text: str, offset_ms: int, duration_ms: int)`
 - `Steps.listen(step, stream, seconds)`, `Steps.voice(step, speech)`
 
-- [ ] Test với Azure giả: ba khúc audio vào, hai câu ra, `heard` được gọi giữa chừng, `cancel` không để lại luồng.
-- [ ] Test khẩu hình: hai viseme và hai từ, mốc đổi từ 100 ns sang ms. SDK lỗi thì trả audio qua REST, `visemes == ()`.
-- [ ] Viết code, chạy `uv run pytest tests/test_azure_live.py tests/test_azure_voice.py`, commit từng phần.
+- [x] Test với Azure giả: ba khúc audio vào, hai câu ra, `heard` được gọi giữa chừng, `cancel` không để lại luồng.
+- [x] Test khẩu hình: hai viseme và hai từ, mốc đổi từ 100 ns sang ms. SDK lỗi thì trả audio qua REST, `visemes == ()`.
+- [x] Viết code, chạy `uv run pytest tests/test_azure_live.py tests/test_azure_voice.py`, commit từng phần.
 
 ### Task 2: Giao thức, kịch bản và nhận biết im lặng
 
@@ -59,7 +59,7 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 - `Plan`, `Part`, `Turn(kind, say, question_id, prepare_seconds, answer_seconds, follow_up)`
 - `Silence(before=10.0, after=6.0, warning=3.0).feed(pcm) -> Literal["", "WARN", "SPEAKING", "OVER"]`
 
-- [ ] Test: frame lạ, thiếu trường, thừa trường, audio lẻ byte đều bị từ chối. Tiếng ồn đều không tính là nói. Ngừng 5,9 giây chưa hết lượt, 6 giây thì hết.
+- [x] Test: frame lạ, thiếu trường, thừa trường, audio lẻ byte đều bị từ chối. Tiếng ồn đều không tính là nói. Ngừng 5,9 giây chưa hết lượt, 6 giây thì hết.
 
 ### Task 3: Máy phiên
 
@@ -67,11 +67,11 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 **Consumes:** Task 1, 2. **Produces:** route `/ws/speaking`, `Backend.exchange/check/recording/answer/end`, `Lobby(rooms=1)`
 
-- [ ] Test từng dòng trong bảng "Rớt mạng và đóng phòng" và bảng mã đóng của spec, với đồng hồ giả.
-- [ ] Test Review Focus 1: rớt khi đã gửi 4 giây, vào lại, gửi thêm 3 giây, bản ghi dài 7 giây.
-- [ ] Test Review Focus 4: `answer` trả 503 hai lần rồi 200, kết quả đủ và đúng thứ tự.
-- [ ] Test luyện: hỏi thêm tối đa 2 câu mỗi lượt, 8 câu mỗi buổi. LLM lỗi thì sang câu tiếp.
-- [ ] Test hai tab, phòng bận, vé sai, sai Origin, audio trước `join`.
+- [x] Test từng dòng trong bảng "Rớt mạng và đóng phòng" và bảng mã đóng của spec, với đồng hồ giả.
+- [x] Test Review Focus 1: rớt khi đã gửi 4 giây, vào lại, gửi thêm 3 giây, bản ghi dài 7 giây.
+- [x] Test Review Focus 4: `answer` trả 503 hai lần rồi 200, kết quả đủ và đúng thứ tự.
+- [x] Test luyện: hỏi thêm tối đa 2 câu mỗi lượt, 8 câu mỗi buổi. LLM lỗi thì sang câu tiếp.
+- [x] Test hai tab, phòng bận, vé sai, sai Origin, audio trước `join`.
 
 ### Task 4: Chấm Nói
 
@@ -79,7 +79,7 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 **Produces:** `POST /internal/v1/speaking-gradings`, vào `{exam, language, answers[]}`, ra `{promptVersion, criteria[], pronunciationNote, feedback, ignored[]}`. AI không trả điểm phát âm.
 
-- [ ] Test khuôn, bước điểm, trích câu không có trong bài thì bỏ, đoạn chèn lệnh bị lọc và được trả lại.
+- [x] Test khuôn, bước điểm, trích câu không có trong bài thì bỏ, đoạn chèn lệnh bị lọc và được trả lại.
 
 ## Phần B — Backend
 
@@ -87,25 +87,25 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 **Files:** `practice/V7..V9`, `speaking/entity/*`, `common/security/InternalKeyFilter.java`, `auth/src/http/gateway.ts` (`POST /internal/session`)
 
-- [ ] Test migration, test khoá nội bộ sai trả 401 và cookie người học không mở được route nội bộ.
+- [x] Test migration, test khoá nội bộ sai trả 401 và cookie người học không mở được route nội bộ.
 
 ### Task 6: Buổi nói, vé, billing
 
 **Produces:** `SpeakingService.open(OpenSpeaking) -> SpeakingSessionResponse`, `RoomService.exchange/check/recording/answer/end`
 
-- [ ] Test hai lần đổi vé cùng lúc, buổi người khác 404, giữ, trừ, trả lượt theo bảng của spec, gọi lặp vô hại.
+- [x] Test hai lần đổi vé cùng lúc, buổi người khác 404, giữ, trừ, trả lượt theo bảng của spec, gọi lặp vô hại.
 
 ### Task 7: Kịch bản VSTEP và IELTS
 
 **Produces:** `SpeakingScriptPolicy.script(TestPaper, Set<String> parts, mode) -> RoomPlan`
 
-- [ ] Test Review Focus 2: `**bold**`, danh sách, câu đánh số ở Phần 3 thành câu hỏi thảo luận, HTML bị bỏ.
+- [x] Test Review Focus 2: `**bold**`, danh sách, câu đánh số ở Phần 3 thành câu hỏi thảo luận, HTML bị bỏ.
 
 ### Task 8: Chấm, xoá bản ghi, dọn buổi quá giờ
 
 **Produces:** `SpeakingGradingJob`, `PronunciationPolicy.score(accuracy, exam)`, `RecordingRetentionJob`, `SpeakingExpiryJob`
 
-- [ ] Test các mốc của bảng phát âm, làm tròn, bài im lặng, bài dưới 30 từ.
+- [x] Test các mốc của bảng phát âm, làm tròn, bài im lặng, bài dưới 30 từ.
 
 ### Task 9: Giám khảo và OpenAPI
 
@@ -119,13 +119,13 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 **Produces:** `POST /internal/v1/conversions {source, target, name} -> {bytes, triangles}`
 
-- [ ] Test file sai xương, file hỏng, quá lớn, quá giờ. Đo RAM và dung lượng trước, sau.
+- [x] Test file sai xương, file hỏng, quá lớn, quá giờ. Đo RAM và dung lượng trước, sau.
 
 ### Task 11: Phòng thi bằng code
 
-**Files:** `tools/rooms/` (`builder.py`, `pipeline.py`, `rooms/exam/scene.py`), `frontend/public/speaking/exam/`
+**Files:** `tools/rooms/` (`fetch.py`, `kit.py`, `build.py`, `rooms/exam/`), `frontend/public/speaking/exam/`
 
-- [ ] `pipeline.py new|build|check`. GLB dưới 6 MB, dưới 120.000 tam giác, đủ mốc `Seat`, `DeskEdge`, `Candidate`, `Focus`.
+- [x] `fetch.py` rồi `build.py exam`, thêm phòng mới theo README. GLB dưới 6 MB, dưới 120.000 tam giác, đủ mốc `Seat`, `DeskEdge`, `Candidate`, `Focus`.
 
 ## Phần D — Frontend
 
@@ -135,17 +135,17 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 **Produces:** `createExaminer(vrm)`, `Examiner.update(dt, Performance)`, `Performance {state, speaking, visemes, words, reduced}`
 
-- [ ] Test tay chạm mặt bàn với hai vóc người, khuỷu không gập ngược, cử chỉ nối tiếp không giật (vận tốc góc liên tục).
+- [x] Test tay chạm mặt bàn với hai vóc người, khuỷu không gập ngược, cử chỉ nối tiếp không giật (vận tốc góc liên tục).
 
 ### Task 13: Vào phòng và nói
 
 **Files:** `room/connection.ts`, `room/microphone.ts`, `room/playback.ts`, `room/state.ts`, `components/setup.tsx`, `components/room.tsx`
 
-- [ ] Test Review Focus 3 và nối lại. Phím: Space là "nói xong", Escape hỏi trước khi rời.
+- [x] Test Review Focus 3 và nối lại. Phím: Space là "nói xong", Escape hỏi trước khi rời.
 
 ### Task 14: Kết quả, lịch sử, avatar, riêng tư
 
-- [ ] Test Review Focus 5. `/privacy` và `/purchase-policy` khớp với bản mới.
+- [x] Test Review Focus 5. `/privacy` và `/purchase-policy` khớp với bản mới.
 
 ## Phần E — Ghép và phát hành
 
@@ -155,4 +155,4 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 ### Task 16: Chạy trọn buổi, đo, mở PR
 
-- [ ] Một buổi VSTEP và một buổi IELTS qua proxy với mic giả của Chrome. Ảnh, số đo, phần chưa kiểm vào PR.
+- [x] Một buổi VSTEP và một buổi IELTS qua proxy với mic giả của Chrome. Ảnh, số đo, phần chưa kiểm vào PR.

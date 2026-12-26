@@ -277,3 +277,27 @@ Chưa làm bước 2 thì phòng nói báo không kết nối được và trả
 - **Đo và ghi vào PR:** RAM của ai-service với một và vài phòng, RAM của Blender, dung lượng tải trang, số tam giác.
 
 **Owner tự thử:** mic thật, độ trễ và chất lượng với AI thật, độ mượt trên máy và điện thoại thật.
+
+## Kết quả (26/12/2026)
+
+![Chuẩn bị, trong phòng, kết quả, và phòng 3D](2026-12-26-band-76-screens.jpg)
+
+![Trên điện thoại](2026-12-26-band-76-phone.jpg)
+
+Ảnh dùng AI giả. Ảnh cuối của hàng dưới là phòng dựng bằng Blender, chưa có giám khảo: avatar là khuôn mặt thật nên không đưa vào repo công khai.
+
+| Đo | Kết quả |
+|---|---|
+| RAM ai-service, SDK Azure thật nối máy chủ giả | 114 MiB lúc rảnh, 131 với 1 phòng, 149 với 3, 179 với 6 |
+| RAM avatar-service | 40 MiB lúc rảnh, 510 MiB trong khoảng 6 giây mỗi avatar |
+| Trang phòng nói, lần tải đầu | JavaScript 663 kB, phòng 3,0 MB, avatar 10,2 MB. Không có avatar thì không tải mã 3D |
+| Trang khác | Không trang nào tải mã 3D của phòng nói, `test:smoke` kiểm việc này |
+| Phòng | 226 mảnh, khoảng 35.700 tam giác. Tính ánh sáng mất 13 phút trên 4 nhân CPU |
+| Tính chuyển động và khẩu hình | 0,06 ms mỗi khung hình |
+| Số khung hình mỗi giây | **Chưa đo được**: máy dựng không có card đồ hoạ |
+
+**Đổi so với bản duyệt**, sau khi thử trong trình duyệt:
+
+- Micro không mở được thì buổi nói chưa bắt đầu, thay vì bắt đầu rồi mới báo.
+- Rời phòng trước khi bắt đầu thì phiên đóng ngay và trả lượt, không phải chờ một phút.
+- Tải lại trang trong lúc kết quả đang được lưu không còn làm hỏng buổi nói.
