@@ -7,7 +7,7 @@ import math
 import time
 from base64 import b64encode
 from collections.abc import AsyncIterator, Coroutine
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from typing import Any, Protocol
 
@@ -81,17 +81,40 @@ class Line(Protocol):
     def close(self, code: Close) -> None: ...
 
 
+type Understood = tuple[Segment, ...] | None
+
+
 @dataclass
 class Listening:
     turn: int
     silence: Silence
     pieces: asyncio.Queue[bytes | None] = field(default_factory=asyncio.Queue)
     pcm: bytearray = field(default_factory=bytearray)
+    # What was understood, in one piece for each time that the examiner spoke in between. Each
+    # comes with the milliseconds of the answer before it.
+    parts: list[tuple[int, asyncio.Task[Understood]]] = field(default_factory=list)
+    heard: list[str] = field(default_factory=list)
 
-    async def stream(self, first: bytes) -> AsyncIterator[bytes]:
-        yield first
-        while (piece := await self.pieces.get()) is not None:
-            yield piece
+    async def whole(self) -> Understood:
+        """None as soon as one piece was not understood: then all of it is heard again."""
+        found: list[Segment] = []
+        for before, part in self.parts:
+            segments = await part
+            if segments is None:
+                return None
+            found += (_later(segment, before) for segment in segments)
+        return tuple(found)
+
+
+def _later(segment: Segment, by: int) -> Segment:
+    words = tuple(replace(word, offset_ms=word.offset_ms + by) for word in segment.words)
+    return replace(segment, offset_ms=segment.offset_ms + by, words=words)
+
+
+async def _stream(first: bytes, pieces: asyncio.Queue[bytes | None]) -> AsyncIterator[bytes]:
+    yield first
+    while (piece := await pieces.get()) is not None:
+        yield piece
 
 
 class Room:
@@ -367,14 +390,14 @@ class Room:
 
     async def _listen(
         self, turn: Turn, question: str, seconds: float, follow_up: bool
-    ) -> asyncio.Task[tuple[Segment, ...] | None]:
+    ) -> asyncio.Task[Understood]:
         number, part = self._turn, self._part
         assert part is not None  # noqa: S101
         listening = Listening(
             number, Silence(self._now(), before=self._pace.before, after=self._pace.after)
         )
         started = self._now()
-        hearing = asyncio.create_task(self._understand(listening, seconds))
+        self._hear(listening, seconds)
         self._listening = listening
         self._enter("LISTENING", seconds)
         self._tell("listen", turn=number, left=self._left(self._phase_ends))
@@ -385,6 +408,7 @@ class Room:
             self._listening = None
             self._held = False
             listening.pieces.put_nowait(None)
+            hearing = asyncio.create_task(listening.whole())
             answer = Answer(
                 turn=number,
                 part=part.code,
@@ -398,18 +422,33 @@ class Room:
         self._tell("over", turn=number)
         return hearing
 
-    async def _understand(self, listening: Listening, seconds: float) -> tuple[Segment, ...] | None:
-        first = await listening.pieces.get()
+    def _hear(self, listening: Listening, seconds: float) -> None:
+        listening.pieces = asyncio.Queue()
+        listening.heard.append("")
+        before = len(listening.pcm) * 1000 // PCM_BYTES_PER_SECOND
+        hearing = self._understand(listening, listening.pieces, len(listening.parts), seconds)
+        listening.parts.append((before, asyncio.create_task(hearing)))
+
+    async def _understand(
+        self,
+        listening: Listening,
+        pieces: asyncio.Queue[bytes | None],
+        part: int,
+        seconds: float,
+    ) -> Understood:
+        first = await pieces.get()
         if first is None:
             return ()  # Without a microphone nobody has to be asked, or paid.
 
         def heard(text: str) -> None:
             # In an exam nobody reads along.
+            listening.heard[part] = text
             if self.plan.mode == "PRACTICE" and self._listening is listening:
-                self._tell("heard", turn=listening.turn, text=text)
+                so_far = " ".join(filter(None, listening.heard))
+                self._tell("heard", turn=listening.turn, text=so_far)
 
         return await self._speech.hear(
-            listening.stream(first), heard, math.ceil(seconds / self._pace.second) + 1
+            _stream(first, pieces), heard, math.ceil(seconds / self._pace.second) + 1
         )
 
     async def _speaking(self, listening: Listening, question: str) -> None:
@@ -444,18 +483,22 @@ class Room:
         self._repeat.clear()
         self._explain.clear()
         self._held = False
-        # Nobody listens while the examiner speaks.
+        # Nobody listens while the examiner speaks: the free tier of Azure does one thing at a time.
         self._listening = None
+        listening.pieces.put_nowait(None)
+        await asyncio.wait({listening.parts[-1][1]})
         text = question
         if easier:
             self._enter("THINKING", math.inf)
             self._tell("think", turn=self._turn)
             text = await self._speech.explain(question) or question
         await self._say(text, again=True)
-        self._listening = listening
         # The clock of an exam goes on.
         lost = self._now() - started if self.plan.mode == "EXAM" else 0
-        self._enter("LISTENING", max(0, min(left - lost, self._time())))
+        left = max(0, min(left - lost, self._time()))
+        self._hear(listening, left)
+        self._listening = listening
+        self._enter("LISTENING", left)
         listening.silence.restart(self._now())
         self._tell("listen", turn=self._turn, left=self._left(self._phase_ends))
 
@@ -524,9 +567,7 @@ class Room:
     def _keep(self, work: Coroutine[Any, Any, None]) -> None:
         self._kept.append(asyncio.create_task(work))
 
-    async def _store(
-        self, answer: Answer, pcm: bytes, hearing: asyncio.Task[tuple[Segment, ...] | None]
-    ) -> None:
+    async def _store(self, answer: Answer, pcm: bytes, hearing: asyncio.Task[Understood]) -> None:
         session = self.plan.session_id
         understood = await hearing
         if understood is None:

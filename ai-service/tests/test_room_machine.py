@@ -401,7 +401,11 @@ async def test_the_examiner_repeats_a_question(mode: str) -> None:
     await visit.ends()
     [answer] = visit.spring.answers
     assert answer.question == "Why?"
-    assert len(visit.speech.heard[0]) == len(loud(0.4)) + len(loud(0.2))
+    # The examiner and the learner never use Azure at the same time.
+    assert [len(piece) for piece in visit.speech.heard] == [len(loud(0.4)), len(loud(0.2))]
+    assert answer.phrases is not None
+    assert [phrase.offset_ms for phrase in answer.phrases] == [0, 400]
+    assert [phrase.words[0].offset_ms for phrase in answer.phrases] == [0, 400]
 
 
 async def test_a_question_in_easier_words() -> None:

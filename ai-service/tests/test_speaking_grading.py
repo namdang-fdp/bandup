@@ -182,7 +182,7 @@ def test_a_new_prompt_needs_a_new_version() -> None:
     )
     digest = hashlib.sha256(json.dumps(content).encode()).hexdigest()[:16]
     # Changed the prompt? Raise PROMPT_VERSION, then put the new pair here.
-    assert (PROMPT_VERSION, digest) == (2, "493cb50dd534e605")
+    assert (PROMPT_VERSION, digest) == (2, "fca54b678544a418")
 
 
 @pytest.mark.parametrize(

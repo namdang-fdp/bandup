@@ -127,8 +127,8 @@ What to write back:
   which sounds in them are hard for Vietnamese speakers and how to practise them. Never claim that
   you heard the learner. Encouraging when the list is empty.
 - every comment: at most two short sentences, the most important thing first.
-- summary: two short sentences to the learner, encouraging and honest: what works, then the one thing
-  to improve first.
+- summary: two short sentences to the learner, encouraging and honest: what works, then the one
+  thing to improve first.
 - strengths: up to 3 specific things done well.
 - corrections: up to 6 errors that cost the most, in the order of the answers. "quote" is copied
   character by character from one answer, as short as possible while still clear. "replacement"
