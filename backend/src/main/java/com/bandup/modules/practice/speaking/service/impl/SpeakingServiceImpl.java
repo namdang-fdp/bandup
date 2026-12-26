@@ -1,0 +1,313 @@
+package com.bandup.modules.practice.speaking.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ai.AiServiceAdapter;
+import com.bandup.infrastructure.ratelimit.RateLimit;
+import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.modules.billing.api.BillingApi;
+import com.bandup.modules.billing.api.dto.FeatureAccess;
+import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.content.api.dto.TestOutline;
+import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.practice.enumType.ExamCode;
+import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.exception.PracticeError;
+import com.bandup.modules.practice.scoring.enumType.GradingStatus;
+import com.bandup.modules.practice.speaking.dto.request.ListSpeakingRequest;
+import com.bandup.modules.practice.speaking.dto.request.StartSpeakingRequest;
+import com.bandup.modules.practice.speaking.dto.response.ExaminerResponse;
+import com.bandup.modules.practice.speaking.dto.response.RoomTicketResponse;
+import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
+import com.bandup.modules.practice.speaking.dto.response.SpeakingSummaryResponse;
+import com.bandup.modules.practice.speaking.entity.SpeakingAnswer;
+import com.bandup.modules.practice.speaking.entity.SpeakingOrder;
+import com.bandup.modules.practice.speaking.entity.SpeakingSession;
+import com.bandup.modules.practice.speaking.enumType.EndReason;
+import com.bandup.modules.practice.speaking.enumType.SpeakingStatus;
+import com.bandup.modules.practice.speaking.exception.SpeakingError;
+import com.bandup.modules.practice.speaking.mapper.SpeakingMapper;
+import com.bandup.modules.practice.speaking.policy.RoomScriptPolicy;
+import com.bandup.modules.practice.speaking.policy.RoomTicketPolicy;
+import com.bandup.modules.practice.speaking.policy.SpeakingRubricPolicy;
+import com.bandup.modules.practice.speaking.policy.SpeechMeasurePolicy;
+import com.bandup.modules.practice.speaking.policy.VoicePolicy;
+import com.bandup.modules.practice.speaking.repository.SpeakingAnswerRepository;
+import com.bandup.modules.practice.speaking.repository.SpeakingSessionRepository;
+import com.bandup.modules.practice.speaking.service.ExaminerService;
+import com.bandup.modules.practice.speaking.service.RoomService;
+import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
+import com.bandup.modules.practice.speaking.service.SpeakingService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class SpeakingServiceImpl implements SpeakingService {
+    private static final RateLimit SESSIONS = new RateLimit("speaking-session", 6, 40);
+    private static final RateLimit TICKETS = new RateLimit("speaking-ticket", 20, 400);
+    private static final Duration LINK_TTL = Duration.ofHours(1);
+    private static final List<SpeakingStatus> OPEN =
+            List.of(SpeakingStatus.CREATED, SpeakingStatus.LIVE);
+
+    static final int MAX_SECONDS = 15 * 60;
+    static final int TRIAL_SECONDS = 4 * 60;
+
+    SpeakingSessionRepository sessions;
+    SpeakingAnswerRepository answers;
+    SpeakingGradingService gradings;
+    ExaminerService examiners;
+    RoomService room;
+    ContentApi content;
+    BillingApi billing;
+    IdentityApi identity;
+    AiServiceAdapter ai;
+    ObjectStorage storage;
+    RateLimiter limiter;
+    SpeakingMapper mapper;
+    TransactionTemplate transaction;
+
+    @Override
+    public SpeakingSessionResponse start(UUID actorId, StartSpeakingRequest request) {
+        limiter.check(SESSIONS, actorId);
+        // Plans without the whole session have one part to try, once.
+        boolean trial =
+                billing.access(actorId, BillingApi.SPEAKING_LIVE)
+                        .status()
+                        .equals(FeatureAccess.LOCKED);
+        return create(
+                new SpeakingOrder(
+                        actorId,
+                        request.testId(),
+                        request.sectionIds(),
+                        request.mode(),
+                        request.examinerId(),
+                        null),
+                trial ? BillingApi.SPEAKING_TRIAL : BillingApi.SPEAKING_LIVE);
+    }
+
+    @Override
+    public SpeakingSessionResponse open(SpeakingOrder order) {
+        return create(order, null);
+    }
+
+    private SpeakingSessionResponse create(SpeakingOrder order, String feature) {
+        try {
+            return transaction.execute(status -> save(order, feature));
+        } catch (DataIntegrityViolationException e) {
+            // Somebody pressed twice: the unique index let one of them in.
+            throw new ApiException(SpeakingError.SPEAKING_RUNNING, null);
+        }
+    }
+
+    private SpeakingSessionResponse save(SpeakingOrder order, String feature) {
+        if (!ai.configured()) throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
+        var outline = content.outline(order.testId());
+        if (!outline.open()) throw new ApiException(PracticeError.TEST_NOT_OPEN, null);
+        var exam = ExamCode.valueOf(outline.examCode());
+        var parts = parts(outline, exam, order.sectionIds());
+        boolean trial = BillingApi.SPEAKING_TRIAL.equals(feature);
+        if (trial && parts.size() > 1) throw new ApiException(SpeakingError.TRIAL_ONE_PART, null);
+        var examiner =
+                order.examinerId() == null
+                        ? null
+                        : examiners.usable(order.userId(), order.examinerId());
+        leaveOpenOne(order.userId());
+
+        var session = new SpeakingSession();
+        session.setUserId(order.userId());
+        session.setTestId(order.testId());
+        session.setAttemptSectionId(order.attemptSectionId());
+        session.setSectionIds(parts);
+        session.setExamCode(exam);
+        session.setMode(order.mode());
+        session.setExaminerId(order.examinerId());
+        session.setVoice(examiner == null ? VoicePolicy.DEFAULT : examiner.getVoice());
+        session.setMaxSeconds(trial ? TRIAL_SECONDS : MAX_SECONDS);
+        session.setFeatureCode(feature);
+        // Written before the hold: billing's bulk updates may clear what is not flushed.
+        sessions.saveAndFlush(session);
+        // In this transaction, so a refused or lost request never keeps a use.
+        if (feature != null) billing.hold(session.getId(), order.userId(), feature);
+        return describe(sessions.findById(session.getId()).orElseThrow());
+    }
+
+    private static List<UUID> parts(TestOutline outline, ExamCode exam, List<UUID> wanted) {
+        var speaking =
+                outline.sections().stream()
+                        .filter(section ->
+                                section.skill().equals(Skill.SPEAKING.name())
+                                        && RoomScriptPolicy.knows(exam, section.partCode()))
+                        .map(TestOutline.Section::id)
+                        .toList();
+        var chosen =
+                wanted == null || wanted.isEmpty()
+                        ? speaking
+                        : speaking.stream().filter(wanted::contains).toList();
+        if (chosen.isEmpty() || wanted != null && !new HashSet<>(chosen).containsAll(wanted))
+            throw new ApiException(SpeakingError.NO_SPEAKING_PART, null);
+        return chosen;
+    }
+
+    /** One room for each learner. A session that was never entered makes way. */
+    private void leaveOpenOne(UUID userId) {
+        var open = sessions.findLockedByUserIdAndStatusIn(userId, OPEN).orElse(null);
+        if (open == null) return;
+        if (open.getStatus() == SpeakingStatus.LIVE)
+            throw new ApiException(
+                    SpeakingError.SPEAKING_RUNNING, Map.of("sessionId", open.getId()));
+        room.end(open.getId(), EndReason.EXPIRED, null);
+    }
+
+    // Not @Transactional: asking the auth service must not hold a DB connection.
+    @Override
+    public RoomTicketResponse ticket(UUID actorId, UUID sessionId, String login) {
+        limiter.check(TICKETS, actorId);
+        requireOpen(mine(actorId, sessionId));
+        String loginId = identity.loginId(login);
+        String ticket = RoomTicketPolicy.create();
+        var expiresAt = Instant.now().plus(RoomTicketPolicy.LIFETIME);
+        transaction.executeWithoutResult(status -> {
+            var session = locked(actorId, sessionId);
+            requireOpen(session);
+            session.setTicketHash(RoomTicketPolicy.hash(ticket));
+            session.setTicketExpiresAt(expiresAt);
+            session.setLoginId(loginId);
+        });
+        return new RoomTicketResponse(ticket, expiresAt);
+    }
+
+    private static void requireOpen(SpeakingSession session) {
+        if (!session.getStatus().open()) throw new ApiException(SpeakingError.SESSION_OVER, null);
+    }
+
+    @Override
+    @Transactional
+    public void cancel(UUID actorId, UUID sessionId) {
+        var session = locked(actorId, sessionId);
+        // The room itself ends a session that somebody has entered.
+        if (session.getStatus() == SpeakingStatus.CREATED)
+            room.end(sessionId, EndReason.EXPIRED, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SpeakingSessionResponse get(UUID actorId, UUID sessionId) {
+        return describe(mine(actorId, sessionId));
+    }
+
+    private SpeakingSessionResponse describe(SpeakingSession session) {
+        var outline = content.outline(session.getTestId());
+        var speaking =
+                outline.sections().stream()
+                        .filter(section -> section.skill().equals(Skill.SPEAKING.name()))
+                        .toList();
+        var given = answers.findBySessionIdOrderByTurn(session.getId());
+        var grading = gradings.latest(List.of(session.getId())).get(session.getId());
+        return mapper.toResponse(
+                session,
+                content.titles(List.of(session.getTestId())).get(session.getTestId()),
+                speaking.stream()
+                        .filter(section -> session.getSectionIds().contains(section.id()))
+                        .map(TestOutline.Section::partCode)
+                        .toList(),
+                session.getSectionIds().size() == speaking.size(),
+                examiner(session),
+                given.stream().map(this::answer).toList(),
+                grading == null ? null : SpeechMeasurePolicy.measure(given),
+                grading == null ? null : gradings.toResponse(session, grading));
+    }
+
+    private ExaminerResponse examiner(SpeakingSession session) {
+        return session.getExaminerId() == null
+                ? null
+                : examiners.describe(session.getUserId(), session.getExaminerId()).orElse(null);
+    }
+
+    private SpeakingSessionResponse.Answer answer(SpeakingAnswer answer) {
+        return mapper.toResponse(
+                answer,
+                answer.getRecordingKey() == null
+                        ? null
+                        : storage.presignRead(answer.getRecordingKey(), LINK_TTL));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<SpeakingSummaryResponse> list(UUID actorId, ListSpeakingRequest request) {
+        var page =
+                sessions.findByUserIdAndAttemptSectionIdIsNullOrderByIdDesc(
+                        actorId, PageRequest.of(request.page(), request.size()));
+        var titles =
+                content.titles(page.getContent().stream().map(SpeakingSession::getTestId).toList());
+        var graded =
+                gradings.latest(page.getContent().stream().map(SpeakingSession::getId).toList());
+        return page.map(session ->
+                mapper.toSummary(
+                        session,
+                        titles.get(session.getTestId()),
+                        graded.get(session.getId()),
+                        SpeakingRubricPolicy.of(session.getExamCode()).getMax()));
+    }
+
+    @Override
+    @Transactional
+    public SpeakingSessionResponse grade(UUID actorId, UUID sessionId) {
+        if (!ai.configured()) throw new ApiException(SpeakingError.SPEAKING_UNAVAILABLE, null);
+        var session = locked(actorId, sessionId);
+        var last = gradings.latest(List.of(sessionId)).get(sessionId);
+        // The use was settled when the session ended, so asking again is free.
+        if (last == null) throw new ApiException(SpeakingError.NOTHING_TO_GRADE, null);
+        if (last.getStatus() == GradingStatus.FAILED) {
+            limiter.check(SESSIONS, actorId);
+            gradings.request(session);
+        }
+        return describe(session);
+    }
+
+    // Not @Transactional: storage is slow, and what fails is found again by the retention job.
+    @Override
+    public void deleteRecordings(UUID actorId, UUID sessionId) {
+        requireOver(mine(actorId, sessionId));
+        for (var answer : answers.findBySessionIdOrderByTurn(sessionId)) {
+            if (answer.getRecordingKey() == null) continue;
+            // The object first: a row without an object can be repeated, the other way cannot.
+            storage.delete(answer.getRecordingKey());
+            answer.forgetRecording();
+            answers.save(answer);
+        }
+    }
+
+    private static void requireOver(SpeakingSession session) {
+        if (session.getStatus().open())
+            throw new ApiException(SpeakingError.SPEAKING_RUNNING, null);
+    }
+
+    private SpeakingSession mine(UUID actorId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, actorId)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    private SpeakingSession locked(UUID actorId, UUID sessionId) {
+        return sessions.findLockedByIdAndUserId(sessionId, actorId)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+}
