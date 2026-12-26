@@ -15,7 +15,8 @@ import org.mapstruct.Mapping;
 public interface RoomMapper {
     RoomResponse toResponse(Room room, boolean host);
 
-    RoomCardResponse toCard(Room room, String hostName, int members, int present, boolean joined);
+    RoomCardResponse toCard(
+            Room room, String hostName, int members, int present, boolean joined, int unread);
 
     @Mapping(target = "userId", source = "card.id")
     @Mapping(target = "avatarUrl", expression = "java(card.visible() ? card.avatarUrl() : null)")

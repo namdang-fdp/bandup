@@ -68,6 +68,12 @@ bandup:
     seat-kept: PT24H
     idle: P60D
     invite-lasts: P7D
+    messages-kept: P90D
+    sweep: PT10S
+    focus:
+      absent: PT3M
+      idle: PT60M
+      settled: PT5M
   payos: # Without all three keys the app boots, checkout answers 503 and webhooks are rejected.
     client-id: ${PAYOS_CLIENT_ID:}
     api-key: ${PAYOS_API_KEY:}

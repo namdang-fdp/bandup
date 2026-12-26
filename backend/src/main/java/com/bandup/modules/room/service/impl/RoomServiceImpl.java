@@ -18,6 +18,7 @@ import com.bandup.modules.room.entity.RoomBan;
 import com.bandup.modules.room.entity.RoomInvite;
 import com.bandup.modules.room.entity.RoomMember;
 import com.bandup.modules.room.entity.RoomSeats;
+import com.bandup.modules.room.entity.StudyTimer;
 import com.bandup.modules.room.enumType.RoomPart;
 import com.bandup.modules.room.enumType.RoomPrivacy;
 import com.bandup.modules.room.enumType.RoomRole;
@@ -31,6 +32,10 @@ import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomInviteRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
+import com.bandup.modules.room.repository.StudyTaskRepository;
+import com.bandup.modules.room.repository.StudyTimerRepository;
+import com.bandup.modules.room.service.FocusService;
+import com.bandup.modules.room.service.MessageService;
 import com.bandup.modules.room.service.RoomAccessService;
 import com.bandup.modules.room.service.RoomLiveService;
 import com.bandup.modules.room.service.RoomService;
@@ -76,7 +81,11 @@ public class RoomServiceImpl implements RoomService {
     RoomMemberRepository members;
     RoomBanRepository bans;
     RoomInviteRepository invites;
+    StudyTimerRepository timers;
+    StudyTaskRepository tasks;
     RoomAccessService access;
+    FocusService focus;
+    MessageService messages;
     RoomLiveService live;
     RoomPolicy policy;
     RoomMapper mapper;
@@ -94,12 +103,15 @@ public class RoomServiceImpl implements RoomService {
     @Transactional(readOnly = true)
     public Page<RoomCardResponse> list(UUID actorId, ListRoomsRequest request) {
         return switch (request.view()) {
-            case MINE -> new PageImpl<>(cards(rooms.findJoined(actorId), true));
+            case MINE ->
+                    new PageImpl<>(
+                            cards(rooms.findJoined(actorId), true, messages.unread(actorId)));
             case INVITED ->
                     new PageImpl<>(
                             cards(
                                     rooms.findInvited(actorId, Instant.now(), hidden(actorId)),
-                                    false));
+                                    false,
+                                    Map.of()));
             case DISCOVER -> {
                 // Neither list may be empty in the query, and nobody is a friend of themselves.
                 var friends = new HashSet<>(community.friends(actorId));
@@ -117,7 +129,7 @@ public class RoomServiceImpl implements RoomService {
                                         + "%",
                                 PageRequest.of(request.page(), PAGE_SIZE));
                 yield new PageImpl<>(
-                        cards(found.getContent(), false),
+                        cards(found.getContent(), false, Map.of()),
                         found.getPageable(),
                         found.getTotalElements());
             }
@@ -139,6 +151,7 @@ public class RoomServiceImpl implements RoomService {
         write(room, request);
         rooms.save(room);
         members.save(new RoomMember(room.getId(), actorId, RoomRole.HOST, now));
+        timers.save(StudyTimer.ofRoom(room.getId()));
         return mapper.toResponse(room, true);
     }
 
@@ -174,7 +187,7 @@ public class RoomServiceImpl implements RoomService {
                 rooms.findByCodeAndStatus(RoomCodePolicy.clean(code), RoomStatus.OPEN)
                         .filter(found -> !hidden(actorId).contains(found.getHostId()))
                         .orElseThrow(RoomServiceImpl::notFound);
-        return cards(List.of(room), members.findActive(room.getId(), actorId).isPresent())
+        return cards(List.of(room), members.findActive(room.getId(), actorId).isPresent(), Map.of())
                 .getFirst();
     }
 
@@ -326,14 +339,19 @@ public class RoomServiceImpl implements RoomService {
     private void end(RoomMember member, String reason, Instant now) {
         member.leave(now);
         members.saveAndFlush(member);
+        focus.leave(member.getUserId(), member.getRoomId(), now);
+        tasks.hide(member.getRoomId(), member.getUserId());
         live.remove(member.getRoomId(), member.getUserId(), reason);
         live.changed(member.getRoomId(), RoomPart.PEOPLE);
     }
 
     private void close(Room room, String reason) {
+        var now = Instant.now();
+        timers.findLockedByRoomId(room.getId())
+                .ifPresent(timer -> focus.follow(timer, timer.reset(now)));
         members.findActive(room.getId())
                 .forEach(member -> live.remove(room.getId(), member.getUserId(), reason));
-        members.endAll(room.getId(), Instant.now());
+        members.endAll(room.getId(), now);
         room.setStatus(RoomStatus.CLOSED);
         rooms.save(room);
     }
@@ -421,14 +439,18 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     @Transactional
+    public void notePresence(Instant now) {
+        var present = live.present();
+        if (present.isEmpty()) return;
+        present.forEach((roomId, people) -> members.touch(roomId, people, now));
+        rooms.touch(present.keySet(), now);
+    }
+
+    @Override
+    @Transactional
     public void keep(Instant now) {
-        live.present()
-                .forEach((roomId, people) -> {
-                    if (!people.isEmpty()) members.touch(roomId, people, now);
-                });
-        var busy = live.present().keySet();
-        if (!busy.isEmpty()) rooms.touch(busy, now);
         invites.deleteExpired(now);
+        messages.deleteOld(now);
         for (UUID id : rooms.findIdle(now.minus(policy.idle()), CLOSED_AT_ONCE))
             rooms.findLockedById(id).filter(Room::isOpen).ifPresent(room -> close(room, "IDLE"));
     }
@@ -463,7 +485,8 @@ public class RoomServiceImpl implements RoomService {
         return hidden;
     }
 
-    private List<RoomCardResponse> cards(List<Room> found, boolean joined) {
+    private List<RoomCardResponse> cards(
+            List<Room> found, boolean joined, Map<UUID, Integer> unread) {
         if (found.isEmpty()) return List.of();
         var names = identity.displayNames(found.stream().map(Room::getHostId).toList());
         var seats =
@@ -476,7 +499,8 @@ public class RoomServiceImpl implements RoomService {
                                 names.get(room.getHostId()),
                                 seats.getOrDefault(room.getId(), 0),
                                 live.present(room.getId()).size(),
-                                joined))
+                                joined,
+                                unread.getOrDefault(room.getId(), 0)))
                 .toList();
     }
 

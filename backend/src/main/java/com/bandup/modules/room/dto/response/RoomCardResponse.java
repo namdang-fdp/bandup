@@ -19,4 +19,5 @@ public record RoomCardResponse(
         int members,
         int maxMembers,
         @Schema(description = "Members with the room open now") int present,
-        @Schema(description = "Whether the reader is a member") boolean joined) {}
+        @Schema(description = "Whether the reader is a member") boolean joined,
+        @Schema(description = "Messages the reader has not seen; 0 outside") int unread) {}

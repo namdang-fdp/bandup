@@ -60,6 +60,9 @@ public interface RoomService {
     /** Two learners no longer want to meet: whoever runs the room keeps it. */
     void separate(UUID a, UUID b);
 
-    /** Notes who is here, and closes rooms nobody has come to for long. */
+    /** Writes down who is here, for the time after a restart. */
+    void notePresence(Instant now);
+
+    /** Closes rooms nobody has come to for long. */
     void keep(Instant now);
 }

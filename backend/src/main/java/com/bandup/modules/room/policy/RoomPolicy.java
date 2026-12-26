@@ -13,6 +13,8 @@ import java.time.Duration;
  * @param seatKept how long a member of a full public room may stay away before losing the seat
  * @param idle after how long without anybody a room closes
  * @param inviteLasts how long an invitation opens the door
+ * @param messagesKept after how long chat messages are deleted
+ * @param sweep how often forgotten sessions and clocks are looked for
  */
 @ConfigurationProperties("bandup.room")
 public record RoomPolicy(
@@ -21,4 +23,6 @@ public record RoomPolicy(
         int joined,
         Duration seatKept,
         Duration idle,
-        Duration inviteLasts) {}
+        Duration inviteLasts,
+        Duration messagesKept,
+        Duration sweep) {}
