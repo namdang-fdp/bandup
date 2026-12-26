@@ -1,10 +1,12 @@
 # Ảnh bìa cho mọi nội dung và ba cải tiến phần từ vựng
 
-**26/12/2026 · chờ owner duyệt** · BAND-97, BAND-66, BAND-67, BAND-83 · nhánh `feature/band-66-covers-and-word-games` · một PR
+**26/12/2026 · owner đã duyệt cùng ngày** · BAND-97, BAND-66, BAND-67, BAND-83 · nhánh `feature/band-66-covers-and-word-games` · một PR
 
 ## Mục đích
 
 Danh sách đề, bộ thẻ và câu hỏi đang trông giống nhau, nhìn lướt không phân biệt được. Phần từ vựng thiếu cách học trong câu, thiếu tiếng, và còn một đoạn chữa tạm cho lỗi 403 đã sửa.
+
+**Luật chung (owner chốt): không chỗ nào để trắng.** Có ảnh tải lên thì hiện ảnh đó. Không có, hoặc ảnh lỗi, thì hiện bìa tự vẽ.
 
 Xong thì: nạp 500 đề, cả 500 có bìa mà không ai phải làm gì. Học từ có thêm hai trò và nghe được phát âm.
 
@@ -63,8 +65,8 @@ Chúng ta nên cắt giảm rác nhựa.
 
 ### Ghép cặp tính giờ
 
-- Mỗi ván 6 từ và 6 nghĩa. Bấm hai ô để nối, không cần kéo thả. Dùng được bằng bàn phím. Nối sai thì hai ô rung nhẹ rồi bỏ chọn.
-- Bộ cần ít nhất 6 thẻ có từ và nghĩa khác nhau, ít hơn thì ô khoá kèm lý do. Ván nào cũng 6 cặp nên kỷ lục so được với nhau.
+- Mỗi ván là bảng 4 × 4: 8 từ và 8 nghĩa xáo trộn trong 16 ô, đều để ngửa. Chơi bao nhiêu ván cũng được, ván sau bốc thẻ khác nếu bộ còn đủ. Bấm hai ô để nối, không cần kéo thả. Dùng được bằng bàn phím. Nối sai thì hai ô rung nhẹ rồi bỏ chọn.
+- Bộ cần ít nhất 8 thẻ có từ và nghĩa khác nhau, ít hơn thì ô khoá kèm lý do. Ván nào cũng 8 cặp nên kỷ lục so được với nhau.
 - Lưu **kỷ lục của mình ở từng bộ thẻ** (`deck.match_best_ms`). Đổi tab hoặc khoá máy giữa ván thì ván đó không tính kỷ lục.
 - **Không tính vào lịch ôn**, cả đúng lẫn sai: đúng có thể nhờ loại trừ, sai có thể do bấm vội. Hết ván liệt kê các từ đã nối sai kèm nút học lại. Đây là chỗ khác với ticket, ticket muốn mọi trò đều tính vào ôn.
 - Không có bảng xếp hạng, vì thời gian do trình duyệt gửi lên.
