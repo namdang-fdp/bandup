@@ -14,12 +14,6 @@ import java.util.stream.IntStream;
 class StudyTasksTest extends RoomTestBase {
     private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
 
-    private void livesInUtc(String user) {
-        jdbc.update(
-                "UPDATE identity.learner_profile SET timezone = 'UTC' WHERE user_id = ?::uuid",
-                userId(user));
-    }
-
     private Reply add(String user, String title, LocalDate day, String roomId) {
         return post(
                 user,
@@ -58,7 +52,7 @@ class StudyTasksTest extends RoomTestBase {
     @Test
     void theRoomSeesOnlyWhatIsShownToIt() {
         String id = together("anna", "binh");
-        livesInUtc("anna");
+        livesIn("anna", "UTC");
         var tab = visit("binh", id);
         ok(add("anna", "riêng", TODAY, null));
         tab.forget();
@@ -78,7 +72,7 @@ class StudyTasksTest extends RoomTestBase {
     @Test
     void sharingEndsWithTheStayAndWithABlock() {
         String id = together("anna", "binh", "chi");
-        livesInUtc("binh");
+        livesIn("binh", "UTC");
         ok(add("binh", "chung", TODAY, id));
         block("chi", "binh");
         assertThat(ok(get("chi", "/rooms/" + id + "/tasks"))).isEmpty();

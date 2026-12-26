@@ -132,6 +132,17 @@ public abstract class RoomTestBase {
         return api.send("GET", "/auth/me", user, null).data().path("id").asString();
     }
 
+    /** Through the API, as an account has no profile to update before it saves one. */
+    protected void livesIn(String user, String zone) {
+        String name = ok(get(user, "/profile")).path("displayName").asString();
+        ok(
+                put(
+                        user,
+                        "/profile",
+                        "{\"displayName\":\"%s\",\"explanationLocale\":\"vi\",\"timezone\":\"%s\"}"
+                                .formatted(name, zone)));
+    }
+
     protected Reply get(String user, String path) {
         return api.send("GET", path, user, null);
     }

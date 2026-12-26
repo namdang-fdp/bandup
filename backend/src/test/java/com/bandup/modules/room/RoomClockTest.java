@@ -16,6 +16,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 
 /** The shared clock and the minutes it earns, with real sockets saying who is there. */
@@ -268,17 +269,25 @@ class RoomClockTest extends RoomTestBase {
 
     @Test
     void todayIsTheLearnersOwnDay() {
-        jdbc.update(
-                "UPDATE identity.learner_profile SET timezone = 'Pacific/Kiritimati' WHERE user_id = ?::uuid",
-                userId("anna"));
-        var zone = ZoneId.of("Pacific/Kiritimati");
-        var midnight = LocalDate.now(zone).atStartOfDay(zone).toInstant();
+        var early = zoneAt(1);
+        var midnight = LocalDate.now(early).atStartOfDay(early).toInstant();
         ok(press("anna", "/study/timer", 0, "START"));
         jdbc.update(
                 "UPDATE room.study_interval SET started_at = ?::timestamptz, ended_at = ?::timestamptz",
                 midnight.minusSeconds(600).toString(),
                 midnight.plusSeconds(1).toString());
-        assertThat(ok(get("anna", "/study")).path("todaySeconds").asLong()).isLessThanOrEqualTo(1);
+        livesIn("anna", early.getId());
+        assertThat(ok(get("anna", "/study")).path("todaySeconds").asLong()).isEqualTo(1);
+        livesIn("anna", zoneAt(13).getId());
+        assertThat(ok(get("anna", "/study")).path("todaySeconds").asLong()).isEqualTo(601);
+    }
+
+    /** Where it is this hour of the day right now, so the test means the same at any time. */
+    private static ZoneId zoneAt(int hour) {
+        int ahead =
+                Math.floorMod(hour - Instant.now().atZone(ZoneOffset.UTC).getHour() + 12, 24) - 12;
+        // These names count west of Greenwich as positive.
+        return ZoneId.of("Etc/GMT" + (ahead > 0 ? "-" : "+") + Math.abs(ahead));
     }
 
     @Test
