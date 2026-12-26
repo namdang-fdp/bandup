@@ -156,6 +156,17 @@ Schema `room`: V2 phòng, V3 học cùng nhau, V4 cuộc gọi, V5 lịch và an
 - `tools/fake-sfu`: SFU nhỏ viết bằng Go (Pion), nói cùng API với Cloudflare và chuyển hình thật. Hai và bốn Chrome với camera giả.
 - RAM với 50 và 200 socket trong container 768 MB.
 
+Kết quả đo RAM ngày 26/12/2026, socket giả, phòng 8 người, đang nhắn tin và chạy đồng hồ. Cột "nhẹ hơn" là `MaxRAMPercentage=45` cùng `MALLOC_ARENA_MAX=2`.
+
+| Lúc đo | Cấu hình đang chạy (60%) | Nhẹ hơn |
+|---|---|---|
+| Chưa có socket | 610 MB | 502 MB |
+| 50 socket | 678 MB | 575 MB |
+| 200 socket | 746 MB | 631 MB |
+| Tin tới nơi, giữa / 99% | 25 / 41 ms | 25 / 46 ms |
+
+Bộ nhớ còn sống sau khi dọn chỉ 106 MB lúc trống và khoảng 140 MB với 200 socket. Phần còn lại là heap chưa trả lại và mức nền của Spring, có từ trước phòng học. Vì vậy `deploy/README.md` yêu cầu đổi sang cấu hình nhẹ hơn trước khi bật phòng.
+
 ## 12. Điểm tự chốt
 
 Owner cho phép không dừng hỏi. Các lựa chọn đáng xem lại:
