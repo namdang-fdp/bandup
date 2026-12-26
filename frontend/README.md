@@ -212,6 +212,26 @@ taking down need `content:publish`.
 - `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
 - [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
 
+## The blog
+
+`features/blog/` has the public pages (`/blog`, `/blog/[slug]`), the author's (`/my/posts`, `/my/saved-posts`),
+the reviewers' (`/admin/blog`) and the comments below articles and tests
+([design](../docs/superpowers/specs/2026-12-26-band-29-blog-design.md)).
+
+- `api/server.ts` reads articles **without cookies**, so the HTML is the same for everyone and works
+  without JavaScript. What belongs to one reader (reactions, saved, comments) loads in the browser.
+- `OpenShell` puts public pages in the sidebar for people with an account and under a plain header for
+  visitors. Below it `useOpenAccount()` is the account, `null` for a visitor, `undefined` until it is known.
+- An article is a tree of nodes, never HTML. `components/rich-text.tsx` draws the nodes it knows and
+  leaves out the rest. Spring refuses the same things in `RichTextPolicy`, so change both together.
+- Only `components/rich-editor.tsx` imports Tiptap, and only the editor page loads it. The smoke test
+  fails when a reading page does. `components/comments.tsx` loads the thread only for signed-in readers.
+- `hooks/use-post-autosave.ts` saves like the test editor. `POST_CHANGED` stops it until the author picks
+  a version.
+- `utils/picture.ts` turns a photo into an upright JPEG of at most 2 MB, the only kind Spring takes.
+- `components/view-counter.tsx` reports a view after the page was visible for ten seconds.
+- An old address answers with the article and its current `slug`. The page redirects with 308.
+
 ## Taking a test
 
 `features/practice/` has the list of tests (`/practice`), a test and its parts (`/practice/[testId]`),
@@ -370,7 +390,8 @@ such as a container.
 
 - Text of a test is Markdown by any user. Show it only through `src/components/markdown.tsx`:
   HTML stays text, links open in a new tab, pictures from other sites do not load.
-- Render user or exam HTML only through `src/components/safe-html.tsx`. Lint
-  rejects `dangerouslySetInnerHTML` elsewhere.
+- Render user or exam HTML only through `src/components/safe-html.tsx`. The one other place with
+  `dangerouslySetInnerHTML` is `features/blog/components/json-ld.tsx`, for structured data. Lint rejects
+  it everywhere else.
 - Admin routes need a role check on the server and in the API, not only a hidden
   menu ([ADR-011](../docs/adr/011-web.md)).

@@ -156,6 +156,26 @@ Chưa có công cụ. Khi làm, `community` phải: xoá mọi bài của ngư�
 
 Chờ #78 vào `main`. Loại mới: `POST_PUBLISHED`, `POST_RETURNED`, `POST_REMOVED`, `POST_COMMENTED`, `COMMENT_REPLIED`. Nhiều bình luận chưa đọc ở cùng một chỗ gộp thành một dòng có số đếm.
 
+## Màn hình đã chạy
+
+Chụp từ bản build thật qua proxy, dữ liệu tự viết.
+
+| | |
+|---|---|
+| ![Trang blog](2026-12-26-band-29-list.jpg) | ![Trang bài viết của khách](2026-12-26-band-29-article.jpg) |
+| ![Trình soạn](2026-12-26-band-29-editor.jpg) | ![Trang duyệt](2026-12-26-band-29-review.jpg) |
+| ![Cảm xúc và bình luận](2026-12-26-band-29-comments.jpg) | ![Bài viết trên điện thoại](2026-12-26-band-29-phone.jpg) |
+
+Script tải về khi mở trang, đã nén, đo bằng Chromium với bản build thật:
+
+| Trang | Khách | Đã đăng nhập |
+|---|---|---|
+| `/blog` | 354 kB | |
+| Bài viết | 373 kB | 449 kB |
+| `/privacy`, để so | 341 kB | |
+
+Phần dùng chung của mọi trang chiếm hầu hết. Bài viết thêm khoảng 32 kB cho khách. Tiptap (150 kB) chỉ tải ở trình soạn.
+
 ## Không làm
 
 Sửa nội dung bài của người khác, tầng trả lời thứ hai, nhắc tên, RSS, dịch bài, chuyển dữ liệu bản cũ, tìm mờ khi gõ sai chữ.
