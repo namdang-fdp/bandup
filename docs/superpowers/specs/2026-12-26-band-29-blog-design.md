@@ -181,16 +181,17 @@ Chụp từ bản build thật qua proxy, dữ liệu tự viết.
 | ![Trang blog](2026-12-26-band-29-list.jpg) | ![Trang bài viết của khách](2026-12-26-band-29-article.jpg) |
 | ![Trình soạn](2026-12-26-band-29-editor.jpg) | ![Trang duyệt](2026-12-26-band-29-review.jpg) |
 | ![Cảm xúc và bình luận](2026-12-26-band-29-comments.jpg) | ![Bài viết trên điện thoại](2026-12-26-band-29-phone.jpg) |
+| ![Thông báo](2026-12-26-band-29-bell.jpg) | |
 
 Script tải về khi mở trang, đã nén, đo bằng Chromium với bản build thật:
 
 | Trang | Khách | Đã đăng nhập |
 |---|---|---|
-| `/blog` | 354 kB | |
-| Bài viết | 373 kB | 449 kB |
-| `/privacy`, để so | 341 kB | |
+| `/blog` | 359 kB | |
+| Bài viết | 378 kB | 457 kB |
+| `/privacy`, để so | 342 kB | |
 
-Phần dùng chung của mọi trang chiếm hầu hết. Bài viết thêm khoảng 32 kB cho khách. Tiptap (150 kB) chỉ tải ở trình soạn.
+Phần dùng chung của mọi trang chiếm hầu hết. Bài viết thêm khoảng 36 kB cho khách. Tiptap (150 kB) chỉ tải ở trình soạn.
 
 ## Không làm
 
