@@ -1,30 +1,23 @@
 'use client';
 
-import {
-    Captions,
-    CaptionsOff,
-    Check,
-    Mic,
-    MicOff,
-    Timer,
-    WifiOff,
-    X,
-} from 'lucide-react';
+import { Mic, Timer, TriangleAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+    Fragment,
+    type ReactNode,
     useCallback,
     useEffect,
     useRef,
     useState,
-    type ReactNode,
 } from 'react';
 import { Bu } from '@/components/bu';
 import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
+import { HelpTip } from '@/components/help-tip';
 import { OpenPage } from '@/components/open-page';
 import {
     AlertDialog,
@@ -47,16 +40,16 @@ import type { Card as CardState } from '../room/protocol';
 import { canDraw } from '../stage/support';
 import type { StageHandle } from '../stage/stage';
 import { usePreferences } from '../utils/preferences';
-import { Meter } from './meter';
+import { folderOf } from '../utils/rooms';
+import { topicOf } from '../utils/topic';
+import { Dock } from './room-dock';
+import { glass, SelfView, Talked } from './room-panels';
 
 // Only this page loads three.
 const Stage = dynamic(
     () => import('../stage/stage').then(({ Stage }) => Stage),
     { ssr: false },
 );
-const FOLDER = '/speaking/exam';
-const panel =
-    'bg-card/90 supports-backdrop-filter:bg-card/80 rounded-3xl shadow-lg backdrop-blur-xl';
 
 /** The way to the result, or into the room while the session is open. */
 export function Room({
@@ -114,7 +107,11 @@ function OpenRoom({
     const router = useRouter();
     const room = useRoom(session.id);
     const { state, started } = room;
-    const { captions, setCaptions } = usePreferences();
+    const { captions, close } = usePreferences();
+    const folder = folderOf(session.room);
+    const [talking, setTalking] = useState(false);
+    const [camera, setCamera] = useState(false);
+    const [cameraFailed, setCameraFailed] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const model = session.examiner?.modelUrl ?? null;
 
@@ -149,7 +146,7 @@ function OpenRoom({
     return (
         <main className="relative flex h-svh flex-col overflow-clip bg-[#d9cdbf]">
             <Image
-                src={`${FOLDER}/still.webp`}
+                src={`${folder}/still.webp`}
                 alt=""
                 fill
                 priority
@@ -167,10 +164,11 @@ function OpenRoom({
                     )}
                 >
                     <Stage
-                        folder={FOLDER}
+                        folder={folder}
                         model={face}
                         cue={room.cue}
                         still={still}
+                        close={close}
                         onShare={setShare}
                         onReady={onReady}
                         onFail={onFail}
@@ -183,87 +181,101 @@ function OpenRoom({
                 </div>
             )}
 
-            <header className="relative z-10 flex flex-wrap items-center gap-2 p-3 md:p-4">
-                <Button
-                    variant="outline"
-                    size="icon"
-                    className="border-transparent shadow-lg"
+            {/* Text on it stays readable in every room. */}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-linear-to-b from-[#2a1622]/35 via-transparent via-25% to-[#2a1622]/30"
+            />
+            <header className="relative z-10 flex items-center gap-2 p-3 md:p-4">
+                <button
+                    type="button"
                     aria-label={t('leave')}
                     onClick={() => setLeaving(true)}
-                >
-                    <X className="size-5" />
-                </Button>
-                <div className={cn(panel, 'min-w-0 rounded-full px-5 py-2.5')}>
-                    <h1 className="truncate font-sans text-base font-extrabold">
-                        {session.testTitle}
-                    </h1>
-                </div>
-                <div className="ml-auto flex items-center gap-2">
-                    {!!state && state.parts.length > 1 && (
-                        <ol
-                            className={cn(
-                                panel,
-                                'flex gap-1 rounded-full p-1.5 max-md:hidden',
-                            )}
-                        >
-                            {state.parts.map(({ number, code }) => {
-                                const now = state.part?.number ?? 0;
-                                return (
-                                    <li
-                                        key={number}
-                                        aria-current={
-                                            number === now ? 'step' : undefined
-                                        }
-                                        className={cn(
-                                            'flex h-8 items-center gap-1.5 rounded-full px-3 text-sm font-extrabold',
-                                            number < now &&
-                                                'bg-success-soft text-success',
-                                            number === now &&
-                                                'bg-skill-speaking text-white',
-                                        )}
-                                    >
-                                        {number < now && (
-                                            <Check
-                                                aria-label={t('partDone')}
-                                                className="size-4"
-                                            />
-                                        )}
-                                        {text.part(code, false)}
-                                    </li>
-                                );
-                            })}
-                        </ol>
+                    className={cn(
+                        glass,
+                        'focus-visible:ring-ring/60 grid size-11 shrink-0 place-items-center rounded-full outline-none hover:bg-[#2a1622]/90 focus-visible:ring-[3px]',
                     )}
-                    <Clock
-                        // An exam counts its parts, practice only the whole session.
-                        end={state?.ends.part ?? state?.ends.session ?? null}
-                        label={t(state?.ends.part ? 'partLeft' : 'sessionLeft')}
-                    />
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="border-transparent shadow-lg"
-                        aria-pressed={captions}
-                        aria-label={t('captions')}
-                        onClick={() => setCaptions(!captions)}
-                    >
-                        {captions ? (
-                            <Captions className="size-5" />
-                        ) : (
-                            <CaptionsOff className="size-5" />
-                        )}
-                    </Button>
+                >
+                    <X aria-hidden className="size-5" />
+                </button>
+                <div
+                    className={cn(
+                        glass,
+                        'flex h-11 min-w-0 items-center gap-3 rounded-full px-4',
+                    )}
+                >
+                    <h1 className="truncate font-sans text-base font-extrabold text-white max-md:hidden">
+                        {topicOf(session.testTitle)}
+                    </h1>
+                    {!!state && state.parts.length > 0 && (
+                        <Parts
+                            count={state.parts.length}
+                            now={state.parts.findIndex(
+                                ({ number }) => number === state.part?.number,
+                            )}
+                            text={
+                                state.part
+                                    ? text.part(state.part.code, false)
+                                    : ''
+                            }
+                        />
+                    )}
                 </div>
+                <Clock
+                    // An exam counts its parts, practice only the whole session.
+                    end={state?.ends.part ?? state?.ends.session ?? null}
+                    label={t(state?.ends.part ? 'partLeft' : 'sessionLeft')}
+                />
             </header>
+            {camera && started && (
+                <SelfView
+                    onFail={() => {
+                        setCamera(false);
+                        setCameraFailed(true);
+                    }}
+                />
+            )}
 
-            <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-end gap-3 p-3 md:p-4">
+            <div className="relative z-10 flex min-h-0 flex-1 flex-col justify-end gap-3 p-3 pt-0 md:p-4 md:pt-0">
                 {state?.part?.card && phase !== 'ENDED' && (
                     <TaskCard card={state.part.card} />
                 )}
+                {talking && state && phase !== 'ENDED' && (
+                    <Talked talk={state.talk} camera={camera} />
+                )}
                 <div className="mx-auto grid w-full max-w-3xl gap-3">
                     <Troubles room={room} />
+                    {cameraFailed && (
+                        <Trouble
+                            text={t('cameraFailed')}
+                            button={t('close')}
+                            onClick={() => setCameraFailed(false)}
+                        />
+                    )}
                     {started && state && phase !== 'ENDED' && (
-                        <Talk room={room} showText={showText} />
+                        <>
+                            {showText && !talking && (
+                                <Subtitles
+                                    line={state.line?.text}
+                                    heard={
+                                        state.mode === 'PRACTICE'
+                                            ? state.heard
+                                            : ''
+                                    }
+                                />
+                            )}
+                            <Dock
+                                room={room}
+                                drawn={drawn === 'ready'}
+                                talking={talking}
+                                onTalking={setTalking}
+                                camera={camera}
+                                onCamera={(on) => {
+                                    setCameraFailed(false);
+                                    setCamera(on);
+                                }}
+                            />
+                        </>
                     )}
                 </div>
             </div>
@@ -315,19 +327,27 @@ const stopped = ({ trouble }: RoomControls) =>
 
 /** Space is the big button, Escape is the door. */
 function useKeys(room: RoomControls, onLeave: () => void) {
-    const { begin, done, started, state } = room;
+    const { begin, done, repeat, muted, mute, started, state } = room;
     const phase = state?.phase;
     useEffect(() => {
         const press = (event: KeyboardEvent) => {
             const target = event.target as HTMLElement;
-            // A button that has the focus is pressed by the same key.
             if (
                 event.repeat ||
-                target.closest('button, a, input, [role=alertdialog]')
+                target.closest(
+                    'input, [role=alertdialog], [role=dialog], [role=listbox]',
+                )
             )
                 return;
+            // A button that has the focus is pressed by the same key.
+            if (event.key === ' ' && target.closest('button, a')) return;
             if (event.key === 'Escape') onLeave();
-            if (event.key !== ' ' || !started) return;
+            if (!started || event.ctrlKey || event.metaKey || event.altKey)
+                return;
+            const key = event.key.toLowerCase();
+            if (key === 'm') mute(!muted);
+            if (key === 'r' && phase === 'LISTENING') repeat();
+            if (key !== ' ') return;
             event.preventDefault();
             if (phase === 'PREPARING') begin();
             if (phase === 'LISTENING') done();
@@ -345,9 +365,9 @@ function Clock({ end, label }: { end: number | null; label: string }) {
             role="timer"
             aria-label={label}
             className={cn(
-                panel,
-                'flex h-11 items-center gap-2 rounded-full px-4 font-mono text-lg font-bold tabular-nums',
-                seconds <= 30 && 'text-destructive',
+                glass,
+                'ml-auto flex h-11 shrink-0 items-center gap-2 rounded-full px-4 font-mono text-lg font-bold tabular-nums',
+                seconds <= 30 && 'text-sun',
             )}
         >
             <Timer aria-hidden className="size-5" />
@@ -364,8 +384,7 @@ function TaskCard({ card }: { card: CardState }) {
         <section
             aria-label={t('card')}
             className={cn(
-                panel,
-                'max-h-[32svh] w-full overflow-y-auto p-5 md:absolute md:top-0 md:left-4 md:max-h-[calc(100%-11rem)] md:w-[21rem]',
+                'bg-card max-h-[28svh] w-full overflow-y-auto rounded-3xl p-5 shadow-lg md:absolute md:top-0 md:left-4 md:max-h-[calc(100%-11rem)] md:w-[21rem]',
             )}
         >
             <h2 className="text-muted-foreground font-sans text-sm font-extrabold">
@@ -400,77 +419,89 @@ function TaskCard({ card }: { card: CardState }) {
     );
 }
 
-/** What is said, whose turn it is, and the one button that matters. */
-function Talk({ room, showText }: { room: RoomControls; showText: boolean }) {
+/** What the examiner says, and what was understood of the answer. */
+function Subtitles({ line, heard }: { line?: string; heard: string }) {
     const t = useTranslations('speaking.room');
-    const { state, begin, done, level } = room;
-    const { phase, line, heard, ends, mode } = state!;
-    const left = useSeconds(ends.phase);
-    const silence = useSeconds(ends.silence);
-    const listening = phase === 'LISTENING';
-    const preparing = phase === 'PREPARING';
+    if (!line) return null;
     return (
-        <div className={cn(panel, 'grid gap-3 p-4 md:px-6 md:py-5')}>
-            {showText && line && (
-                <p
-                    lang="en"
-                    className="max-h-[22svh] overflow-y-auto text-lg leading-snug font-bold text-pretty"
-                >
-                    <span className="sr-only">{t('examinerSays')} </span>
-                    {line.text}
-                </p>
+        <div
+            lang="en"
+            className={cn(
+                glass,
+                'mx-auto grid max-h-[30svh] w-fit max-w-2xl gap-2 overflow-y-auto rounded-3xl px-5 py-3.5 text-center',
             )}
-            {mode === 'PRACTICE' && (listening || heard) && (
-                <p
-                    lang="en"
-                    className="bg-skill-speaking-soft max-h-[16svh] overflow-y-auto rounded-2xl px-4 py-2.5 font-semibold empty:hidden"
-                >
+        >
+            <p className="text-lg leading-snug font-bold text-balance md:text-xl">
+                <span className="sr-only">{t('examinerSays')} </span>
+                {line}
+            </p>
+            {heard && (
+                <p className="leading-snug font-semibold text-balance text-white/75">
+                    <span className="sr-only">{t('youSaid')} </span>
                     {heard}
                 </p>
             )}
-            <div className="flex min-h-13 items-center gap-4">
-                <span
-                    className={cn(
-                        'grid size-11 shrink-0 place-items-center rounded-full transition-colors',
-                        listening
-                            ? 'bg-skill-speaking text-white'
-                            : 'bg-muted text-muted-foreground',
-                    )}
-                >
-                    {listening ? (
-                        <Meter level={level} className="h-5 gap-[3px] *:w-1" />
-                    ) : (
-                        <MicOff aria-hidden className="size-5" />
-                    )}
+        </div>
+    );
+}
+
+/** One dot for each part. */
+function Parts({
+    count,
+    now,
+    text,
+}: {
+    count: number;
+    now: number;
+    text: string;
+}) {
+    return (
+        <p className="flex shrink-0 items-center gap-2 text-sm font-extrabold">
+            {text}
+            {count > 1 && (
+                <span aria-hidden className="flex gap-1">
+                    {Array.from({ length: count }, (_, i) => (
+                        <span
+                            key={i}
+                            className={cn(
+                                'h-1.5 rounded-full transition-[width,background-color] duration-300',
+                                i === now
+                                    ? 'bg-sun w-5'
+                                    : i < now
+                                      ? 'w-1.5 bg-white'
+                                      : 'w-1.5 bg-white/35',
+                            )}
+                        />
+                    ))}
                 </span>
-                <div className="min-w-0 flex-1">
-                    <p role="status" className="font-extrabold">
-                        {t(`phase.${phase}`)}
-                    </p>
-                    {(listening || preparing) && (
-                        <p className="text-muted-foreground text-sm font-semibold tabular-nums">
-                            {listening && silence !== null
-                                ? t('silence', { seconds: silence })
-                                : left !== null &&
-                                  t(preparing ? 'prepareLeft' : 'answerLeft', {
-                                      time: clockText(left),
-                                  })}
-                        </p>
-                    )}
-                </div>
-                {(listening || preparing) && (
-                    <Button
-                        size="lg"
-                        onClick={preparing ? begin : done}
-                        className="max-md:px-5"
-                    >
-                        {t(preparing ? 'begin' : 'done')}
-                        <kbd className="rounded-md bg-white/20 px-1.5 py-0.5 font-sans text-xs max-md:hidden">
-                            {t('space')}
-                        </kbd>
-                    </Button>
-                )}
-            </div>
+            )}
+        </p>
+    );
+}
+
+function Trouble({
+    text,
+    button,
+    onClick,
+}: {
+    text: string;
+    button?: string;
+    onClick?: () => void;
+}) {
+    return (
+        <div
+            className={cn(
+                glass,
+                'mx-auto flex w-fit max-w-full items-center gap-3 rounded-3xl py-2.5 pr-3 pl-4 font-bold',
+            )}
+        >
+            <TriangleAlert aria-hidden className="text-sun size-5 shrink-0" />
+            <p className="min-w-0 flex-1">{text}</p>
+            {button && (
+                <Button variant="outline" size="sm" onClick={onClick}>
+                    <span className="text-foreground">{button}</span>
+                </Button>
+            )}
         </div>
     );
 }
@@ -482,26 +513,13 @@ function Troubles({ room }: { room: RoomControls }) {
     if (state?.phase === 'ENDED') return null;
     return (
         <div aria-live="polite" className="grid gap-3 empty:hidden">
-            {trouble === 'lost' && (
-                <p
-                    className={cn(
-                        panel,
-                        'flex items-center gap-3 px-5 py-3 font-bold',
-                    )}
-                >
-                    <WifiOff aria-hidden className="text-warning size-5" />
-                    {t('lost')}
-                </p>
-            )}
+            {trouble === 'lost' && <Trouble text={t('lost')} />}
             {started && micProblem && (
-                <div className={cn(panel, 'flex items-center gap-3 p-3')}>
-                    <div className="min-w-0 flex-1">
-                        <FormError>{mic(`problem.${micProblem}`)}</FormError>
-                    </div>
-                    <Button variant="outline" onClick={() => void retryMic()}>
-                        {t('retryMic')}
-                    </Button>
-                </div>
+                <Trouble
+                    text={mic(`problem.${micProblem}`)}
+                    button={t('retryMic')}
+                    onClick={() => void retryMic()}
+                />
             )}
         </div>
     );
@@ -539,9 +557,11 @@ function Door({
     return (
         <Curtain>
             <h2 className="text-3xl">{t('readyTitle')}</h2>
-            <p className="text-muted-foreground font-semibold text-pretty">
-                {t(session.mode === 'EXAM' ? 'readyExam' : 'readyPractice')}
-            </p>
+            {session.mode === 'EXAM' && (
+                <p className="text-muted-foreground font-semibold text-pretty">
+                    {t('readyExam')}
+                </p>
+            )}
             {loading && (
                 <div className="grid w-full gap-2">
                     <Progress
@@ -571,8 +591,20 @@ function Door({
                 <Mic aria-hidden className="size-5" />
                 {t('start')}
             </MorphButton>
-            <p className="text-muted-foreground text-sm font-semibold text-pretty">
+            <p className="text-muted-foreground flex items-center gap-1.5 text-sm font-semibold max-md:hidden">
                 {t('keys')}
+                <HelpTip about={t('keys')}>
+                    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
+                        {(['space', 'r', 'm', 'esc'] as const).map((key) => (
+                            <Fragment key={key}>
+                                <dt className="font-extrabold">
+                                    {t(`key.${key}.name`)}
+                                </dt>
+                                <dd>{t(`key.${key}.text`)}</dd>
+                            </Fragment>
+                        ))}
+                    </dl>
+                </HelpTip>
             </p>
         </Curtain>
     );
@@ -624,7 +656,7 @@ function Finish({
             </p>
             <Button asChild>
                 {refunded ? (
-                    <Link href={`/speaking?test=${session.testId}`}>
+                    <Link href={`/speaking/new?test=${session.testId}`}>
                         {t('back')}
                     </Link>
                 ) : (
