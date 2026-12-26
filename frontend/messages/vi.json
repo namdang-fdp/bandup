@@ -256,7 +256,9 @@
         "IMPORT_FILES_TOO_LARGE": "Các file cộng lại lớn hơn 20 MB.",
         "IMPORT_NOT_FAILED": "Lần nhập này đã đổi trạng thái. Bạn tải lại trang nhé.",
         "GENERATIONS_USED_UP": "Hôm nay bạn đã dùng hết lượt sinh đề. Mai bạn thử lại nhé.",
-        "GENERATION_NOT_FAILED": "Lần sinh đề này đã đổi trạng thái. Bạn tải lại trang nhé."
+        "GENERATION_NOT_FAILED": "Lần sinh đề này đã đổi trạng thái. Bạn tải lại trang nhé.",
+        "DECK_EMPTY": "Bộ này chưa có thẻ nào. Thêm thẻ rồi chia sẻ nhé.",
+        "IDEA_QUESTION_ANSWERED": "Đã có người trả lời câu này nên không xoá được nữa."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -2359,7 +2361,13 @@
             "leaveTitle": "Rời trang khi chưa lưu?",
             "leaveText": "Những thẻ bạn vừa nhập sẽ mất.",
             "leave": "Rời trang",
-            "stay": "Ở lại"
+            "stay": "Ở lại",
+            "ai": {
+                "open": "Dán thẻ từ AI",
+                "text": "Thẻ được điền vào bảng để bạn xem và sửa trước khi lưu.",
+                "copyText": "Chép câu lệnh, gửi cho ChatGPT, Gemini hay AI nào bạn có, kèm danh sách từ, ảnh chụp hoặc tên chủ đề.",
+                "use": "Điền vào bảng"
+            }
         },
         "study": {
             "exit": "Thoát về bộ thẻ",
@@ -2445,12 +2453,54 @@
             "deckGone": {
                 "title": "Bộ thẻ này đã bị xoá",
                 "text": "Vài câu trả lời chưa lưu của bộ đó cũng được bỏ đi."
+            },
+            "deckShared": {
+                "title": "Đã chia sẻ bộ thẻ",
+                "text": "Mọi người thấy bộ này trong kho bộ thẻ."
+            },
+            "deckUnshared": {
+                "title": "Đã ngừng chia sẻ",
+                "text": "Bộ này không còn trong kho nữa."
+            },
+            "deckCopied": {
+                "title": "Đã lưu về bộ của bạn",
+                "text": "Chọn một cách học để bắt đầu nhé."
+            },
+            "questionsAdded": {
+                "title": "Đã thêm câu hỏi",
+                "text": "Người học thấy các câu mới ngay bây giờ."
+            },
+            "questionsSkipped": {
+                "title": "Đã thêm những câu mới",
+                "text": "Câu nào có sẵn rồi thì được bỏ qua."
+            },
+            "questionDeleted": {
+                "title": "Đã xoá câu hỏi",
+                "text": "Người học không còn thấy câu này."
             }
         },
         "stats": {
             "known": "từ đã thuộc",
             "decks": "bộ thẻ",
             "first": "Tạo bộ thẻ đầu tiên"
+        },
+        "share": {
+            "start": "Chia sẻ cho mọi người",
+            "stop": "Ngừng chia sẻ",
+            "startTitle": "Chia sẻ bộ \"{title}\"?",
+            "startText": "Ai dùng BandUp cũng xem và chép được bộ này. Tên và kết quả ôn của bạn không hiện. Sau này bạn sửa thẻ thì người xem thấy ngay, còn bản đã chép không đổi.",
+            "stopTitle": "Ngừng chia sẻ bộ \"{title}\"?",
+            "stopText": "Bộ này không còn trong kho chung. Người đã chép vẫn giữ bản của họ.",
+            "busy": "Đang lưu…",
+            "on": "Đang chia sẻ"
+        },
+        "shared": {
+            "title": "Kho bộ thẻ",
+            "intro": "Chọn một bộ rồi lưu về, bạn sẽ có bản của riêng mình để ôn và sửa thoải mái.",
+            "count": "{count} thẻ",
+            "empty": "Kho chưa có bộ nào.",
+            "copy": "Lưu về bộ của tôi",
+            "copying": "Đang lưu…"
         }
     },
     "engagement": {
@@ -2934,6 +2984,18 @@
             "GAP": "Viết bằng tiếng Việt",
             "FIX": "Cần sửa",
             "new": "Đổi thành"
+        },
+        "manage": {
+            "add": "Thêm câu hỏi",
+            "text": "Dán câu hỏi từ AI, xem lại rồi thêm một lần cho cả danh sách.",
+            "look": "Xem lại trước khi thêm: người học thấy ngay, và câu đã có người trả lời thì không xoá được.",
+            "copyText": "Chép câu lệnh, gửi cho ChatGPT, Gemini hay AI nào bạn có, kèm trang có câu hỏi hoặc yêu cầu của bạn.",
+            "check": "Xem lại câu hỏi",
+            "back": "Quay lại",
+            "save": "Thêm {count} câu",
+            "busy": "Đang thêm…",
+            "delete": "Xoá câu hỏi: {question}",
+            "deleteTitle": "Xoá câu hỏi này?"
         }
     },
     "notifications": {

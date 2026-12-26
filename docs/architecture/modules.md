@@ -14,7 +14,7 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Quan sát | `analytics` | sự kiện làm bài, suy luận độ tự tin, tiến độ, sẵn sàng, thống kê câu hỏi |
 | Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push), thông báo trong web |
 | Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
-| Học | `vocabulary` | kho từ cá nhân, ôn lặp lại ngắt quãng, "biến ý thành câu" |
+| Học | `vocabulary` | kho từ cá nhân, kho bộ thẻ chung, ôn lặp lại ngắt quãng, "biến ý thành câu" |
 | Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
 | Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |

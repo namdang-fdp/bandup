@@ -6,16 +6,16 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Textarea } from '@/components/ui/textarea';
-import type { SaveTest } from '../api/tests';
-import type { ImportIssue } from '../schemas/test';
-import { readAnswer, type Refusal } from '../utils/read-answer';
+import type { Answer, ImportIssue, Refusal } from '@/lib/ai-answer';
 
 export const maxSize = 5 * 2 ** 20;
 const shownIssues = 5;
 
 /** Copies the prompt for an AI of the author's choice and takes in what it answers. */
-export function PasteAnswer({
+export function PasteAnswer<T>({
+    text,
     prompt,
+    read,
     action,
     busyLabel,
     busy = false,
@@ -23,7 +23,10 @@ export function PasteAnswer({
     onChange,
     onAnswer,
 }: {
+    /** What to do with the prompt. */
+    text: string;
     prompt: string;
+    read: (answer: string) => Answer<T>;
     /** What the button does with the answer. */
     action: string;
     busyLabel?: string;
@@ -31,7 +34,7 @@ export function PasteAnswer({
     /** What went wrong after the answer was read. */
     error?: ReactNode;
     onChange?: () => void;
-    onAnswer: (test: SaveTest) => void;
+    onAnswer: (value: T) => void;
 }) {
     const t = useTranslations('content.paste');
     const id = useId();
@@ -52,18 +55,18 @@ export function PasteAnswer({
         );
     }
 
-    function read() {
+    function take() {
         if (new Blob([answer]).size > maxSize) return refuse('size');
-        const result = readAnswer(answer);
+        const result = read(answer);
         if ('refusal' in result) return refuse(result.refusal);
         refuse(undefined);
-        onAnswer(result.test);
+        onAnswer(result.value);
     }
 
     return (
         <div className="grid min-w-0 gap-5">
             <div className="grid gap-2">
-                <p className="text-sm">{t('copyText')}</p>
+                <p className="text-sm">{text}</p>
                 <Button
                     variant="secondary"
                     className="justify-self-start"
@@ -118,7 +121,7 @@ export function PasteAnswer({
                 disabled={!answer.trim()}
                 phase={busy ? 'busy' : 'idle'}
                 busyLabel={busyLabel ?? action}
-                onClick={read}
+                onClick={take}
             >
                 {action}
             </MorphButton>

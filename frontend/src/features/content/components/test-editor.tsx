@@ -36,6 +36,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { PasteAnswer } from '@/components/paste-answer';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -132,9 +133,9 @@ import {
     type SectionForm,
     type TestForm,
 } from '../utils/test-form';
+import { readAnswer } from '../utils/read-answer';
 import { MarkdownField } from './markdown-field';
 import { MediaField } from './media-field';
-import { PasteAnswer } from './paste-answer';
 import { SourceCheck } from './source-check';
 import { SourceView } from './source-view';
 import { useTestText } from './test-labels';
@@ -1183,6 +1184,8 @@ function PastePart({
                     <DialogDescription>{t('paste.text')}</DialogDescription>
                 </DialogHeader>
                 <PasteAnswer
+                    text={t('paste.copyText')}
+                    read={readAnswer}
                     prompt={aiPrompt({ ...test, partCode })}
                     action={t('paste.use')}
                     error={misfit && t('paste.otherPart', { part })}

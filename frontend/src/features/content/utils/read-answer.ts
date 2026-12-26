@@ -1,63 +1,7 @@
-import type { SaveTest } from '../api/tests';
-import {
-    importSchema,
-    toImportIssues,
-    type ImportIssue,
-} from '../schemas/test';
+import { findAnswer } from '@/lib/ai-answer';
+import { importSchema } from '../schemas/test';
 import { promptEnd } from './ai-prompt';
 
-/**
- * Why an answer cannot be used. `prompt`: it is the prompt itself. `none`: no JSON in it. `cut`:
- * the JSON has no end. `broken`: it has one, but is not valid.
- */
-export type Refusal = 'prompt' | 'none' | 'cut' | 'broken' | ImportIssue[];
-export type Answer = { test: SaveTest } | { refusal: Refusal };
-
-/** A content of a file or an answer, as a test or as what is wrong with it. */
-export function toTest(content: unknown): Answer {
-    const test = importSchema.safeParse(content);
-    return test.success
-        ? { test: test.data }
-        : { refusal: toImportIssues(test.error, content) };
-}
-
-/** Finds the test in what an AI answered: words around it and code fences do not matter. */
-export function readAnswer(text: string): Answer {
-    // Whoever copies a whole chat copies the prompt too, and that has a JSON object of its own.
-    const answer = text.split(promptEnd).at(-1)!;
-    if (answer !== text && !answer.trim()) return { refusal: 'prompt' };
-    const start = /\{\s*["}]/g;
-    let refusal: Refusal = 'none';
-    for (let found; (found = start.exec(answer));) {
-        const end = endOf(answer, found.index);
-        if (typeof end === 'string') return { refusal: end };
-        start.lastIndex = end;
-        try {
-            const content = JSON.parse(answer.slice(found.index, end));
-            const result = toTest(content);
-            if ('test' in result || 'sections' in content) return result;
-            // Perhaps an example before the real one.
-            refusal = result.refusal;
-        } catch {
-            refusal = 'broken';
-        }
-    }
-    return { refusal };
-}
-
-/** Where the object that opens at `start` ends, or why it has no end. */
-function endOf(text: string, start: number): number | 'cut' | 'broken' {
-    let depth = 0;
-    let quoted = false;
-    for (let i = start; i < text.length; i++) {
-        const c = text[i];
-        if (quoted) {
-            if (c === '\\') i++;
-            else if (c === '"') quoted = false;
-        } else if (c === '"') quoted = true;
-        else if (c === '{' || c === '[') depth++;
-        else if ((c === '}' || c === ']') && --depth === 0) return i + 1;
-    }
-    // Closed on the page but not for us: a quotation mark inside a text was not escaped.
-    return quoted && /\}[\s`]*$/.test(text) ? 'broken' : 'cut';
-}
+/** Finds the test in what an AI answered. */
+export const readAnswer = (text: string) =>
+    findAnswer(text, { schema: importSchema, promptEnd, key: 'sections' });

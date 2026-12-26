@@ -1,4 +1,4 @@
-import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
+import { Ellipsis, Pencil, Share2, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,30 +8,35 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { deleteDeck, type Deck } from '../api/decks';
+import { deleteDeck, shareDeck, unshareDeck, type Deck } from '../api/decks';
 import type { AnswerQueue } from '../hooks/use-answer-queue';
-import { decksKey, useDeckAction } from '../hooks/use-decks';
+import { decksKey, useDeckAction, useMayPublish } from '../hooks/use-decks';
 import { useToast } from '../hooks/use-toast';
 import { DeckDialog } from './deck-dialog';
 import { DeleteDialog } from './delete-dialog';
 
-/** Renames or deletes a deck, from the list and from its own page. */
+/** Renames, shares or deletes a deck, from the list and from its own page. */
 export function DeckMenu({
     deck,
     count,
     queue,
     onDeleted,
 }: {
-    deck: Pick<Deck, 'id' | 'title' | 'description'>;
+    deck: Pick<Deck, 'id' | 'title' | 'description' | 'visibility'>;
     count: number;
     queue: AnswerQueue;
     onDeleted?: () => void;
 }) {
     const t = useTranslations('vocabulary');
     const toast = useToast();
-    const [open, setOpen] = useState<'edit' | 'delete' | null>(null);
+    const [open, setOpen] = useState<'edit' | 'share' | 'delete' | null>(null);
     // Only the list is read again: the page of the deck would find nothing.
     const remove = useDeckAction(() => deleteDeck(deck.id), decksKey);
+    const mayPublish = useMayPublish();
+    const shared = deck.visibility === 'PUBLIC';
+    const share = useDeckAction(() =>
+        shared ? unshareDeck(deck.id) : shareDeck(deck.id),
+    );
     const close = () => setOpen(null);
     return (
         <>
@@ -50,6 +55,17 @@ export function DeckMenu({
                         <Pencil />
                         {t('list.edit')}
                     </DropdownMenuItem>
+                    {mayPublish && (count > 0 || shared) && (
+                        <DropdownMenuItem
+                            onSelect={() => {
+                                share.reset();
+                                setOpen('share');
+                            }}
+                        >
+                            <Share2 />
+                            {t(shared ? 'share.stop' : 'share.start')}
+                        </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem
                         variant="destructive"
                         onSelect={() => {
@@ -70,6 +86,30 @@ export function DeckMenu({
                         toast.success('deckSaved');
                         close();
                     }}
+                />
+            )}
+            {open === 'share' && (
+                <DeleteDialog
+                    title={t(shared ? 'share.stopTitle' : 'share.startTitle', {
+                        title: deck.title,
+                    })}
+                    text={t(shared ? 'share.stopText' : 'share.startText')}
+                    action={share}
+                    confirm={{
+                        text: t(shared ? 'share.stop' : 'share.start'),
+                        busy: t('share.busy'),
+                    }}
+                    onClose={close}
+                    onConfirm={() =>
+                        share.mutate(undefined, {
+                            onSuccess: () => {
+                                toast.success(
+                                    shared ? 'deckUnshared' : 'deckShared',
+                                );
+                                close();
+                            },
+                        })
+                    }
                 />
             )}
             {open === 'delete' && (

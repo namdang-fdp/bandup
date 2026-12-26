@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
+import { Issues, maxSize, PasteAnswer } from '@/components/paste-answer';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -26,17 +27,17 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { partsOf, skeleton } from '@/lib/exam/exam-structure';
+import { check, type ImportIssue } from '@/lib/ai-answer';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import { importTest, type SaveTest } from '../api/tests';
 import { useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
-import type { ImportIssue } from '../schemas/test';
+import { importSchema } from '../schemas/test';
 import { aiPrompt, type PromptChoice } from '../utils/ai-prompt';
-import { toTest } from '../utils/read-answer';
+import { readAnswer } from '../utils/read-answer';
 import { withBlankParts } from '../utils/test-form';
 import { Choices } from './choices';
-import { Issues, maxSize, PasteAnswer } from './paste-answer';
 import { ReadForMe } from './read-for-me';
 
 export function ImportTestDialog() {
@@ -172,6 +173,8 @@ function FromAi({ busy, error, reset, create }: Importing) {
                 )}
             </div>
             <PasteAnswer
+                text={t('paste.copyText')}
+                read={readAnswer}
                 prompt={aiPrompt({ ...choice, partCode })}
                 action={t('paste.create')}
                 busyLabel={t('import.busy')}
@@ -200,8 +203,8 @@ function FromFile({ busy, error, reset, create }: Importing) {
         } catch {
             return refuse('json');
         }
-        const result = toTest(content);
-        if ('test' in result) create(result.test);
+        const result = check(importSchema, content);
+        if ('value' in result) create(result.value);
         else refuse(result.refusal as ImportIssue[]);
     }
 

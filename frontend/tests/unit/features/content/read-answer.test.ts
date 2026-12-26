@@ -14,7 +14,7 @@ const test = () =>
 const json = JSON.stringify(test(), null, 2);
 const read = (text: string) => {
     const result = readAnswer(text);
-    return 'test' in result ? result.test.title : result.refusal;
+    return 'value' in result ? result.value.title : result.refusal;
 };
 
 it('finds the test among other words', () => {
@@ -40,7 +40,7 @@ it('is not confused by braces, quotes, fences and HTML in a text', () => {
     odd.sections![0].content = { passage };
     const result = readAnswer('```json\n' + JSON.stringify(odd) + '\n```');
     expect(result).toMatchObject({
-        test: { sections: [{ content: { passage } }] },
+        value: { sections: [{ content: { passage } }] },
     });
 });
 
@@ -72,8 +72,8 @@ it('names the wrong field, and accepts missing answers', () => {
     keyless.sections![0].groups![0].questions![0].answers = [];
     const result = readAnswer(JSON.stringify(keyless));
     expect(
-        'test' in result &&
-            result.test.sections![0].groups![0].questions![0].answers,
+        'value' in result &&
+            result.value.sections![0].groups![0].questions![0].answers,
     ).toEqual([]);
 });
 
@@ -86,11 +86,11 @@ it.each(all)('the prompt for %s %s explains itself', (examCode, partCode) => {
         // Its own shape is one that can be imported.
         const shape = readAnswer(prompt.replace(promptEnd, ''));
         expect(shape).toMatchObject({
-            test: { examCode, kind, sections: [{ partCode }] },
+            value: { examCode, kind, sections: [{ partCode }] },
         });
-        if (!('test' in shape)) return;
+        if (!('value' in shape)) return;
         const types = typesOf(examCode, partCode);
-        const [{ groups }] = shape.test.sections!;
+        const [{ groups }] = shape.value.sections!;
         expect(groups!.map((group) => group.questionType)).toEqual(types);
         for (const type of types) expect(prompt).toContain(`- ${type}: `);
         expect(prompt).not.toMatch(/undefined|null|NaN/);

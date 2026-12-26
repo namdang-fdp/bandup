@@ -1,0 +1,20 @@
+meta {
+  name: Take down shared deck
+  type: http
+  seq: 349
+}
+
+delete {
+  url: http://localhost:3000/api/v1/shared-decks/{{deckId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:publish. Works on anyone's shared deck. The deck and all copies stay.
+}

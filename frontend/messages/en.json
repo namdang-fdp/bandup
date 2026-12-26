@@ -256,7 +256,9 @@
         "IMPORT_FILES_TOO_LARGE": "The files together are larger than 20 MB.",
         "IMPORT_NOT_FAILED": "This import has changed meanwhile. Please reload the page.",
         "GENERATIONS_USED_UP": "You have used all your generated tests for today. Please try again tomorrow.",
-        "GENERATION_NOT_FAILED": "This test has changed meanwhile. Please reload the page."
+        "GENERATION_NOT_FAILED": "This test has changed meanwhile. Please reload the page.",
+        "DECK_EMPTY": "This deck has no cards yet. Add some, then share it.",
+        "IDEA_QUESTION_ANSWERED": "Somebody has answered this question, so it can no longer be deleted."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -2361,7 +2363,13 @@
             "leaveTitle": "Leave without saving?",
             "leaveText": "The cards you just typed will be lost.",
             "leave": "Leave",
-            "stay": "Stay"
+            "stay": "Stay",
+            "ai": {
+                "open": "Paste cards from AI",
+                "text": "The cards fill the table, so you can check and edit them before saving.",
+                "copyText": "Copy the prompt and send it to ChatGPT, Gemini or any AI you have, with a word list, a photo or a topic.",
+                "use": "Fill the table"
+            }
         },
         "study": {
             "exit": "Leave to the deck",
@@ -2447,12 +2455,54 @@
             "deckGone": {
                 "title": "This deck was deleted",
                 "text": "A few unsaved answers for it were dropped too."
+            },
+            "deckShared": {
+                "title": "Deck shared",
+                "text": "Everybody can find it in the deck library."
+            },
+            "deckUnshared": {
+                "title": "No longer shared",
+                "text": "The deck is gone from the library."
+            },
+            "deckCopied": {
+                "title": "Saved to your decks",
+                "text": "Pick a way to study and start."
+            },
+            "questionsAdded": {
+                "title": "Questions added",
+                "text": "Learners can see them now."
+            },
+            "questionsSkipped": {
+                "title": "New questions added",
+                "text": "Those that were there already were skipped."
+            },
+            "questionDeleted": {
+                "title": "Question deleted",
+                "text": "Learners no longer see it."
             }
         },
         "stats": {
             "known": "known words",
             "decks": "decks",
             "first": "Create your first deck"
+        },
+        "share": {
+            "start": "Share with everybody",
+            "stop": "Stop sharing",
+            "startTitle": "Share \"{title}\"?",
+            "startText": "Everybody on BandUp can read and copy this deck. Your name and your progress stay hidden. If you edit a card later, readers see it at once, while copies stay as they are.",
+            "stopTitle": "Stop sharing \"{title}\"?",
+            "stopText": "The deck leaves the library. Whoever copied it keeps their copy.",
+            "busy": "Saving…",
+            "on": "Shared"
+        },
+        "shared": {
+            "title": "Deck library",
+            "intro": "Pick a deck and save it. You get a copy of your own to study and edit as you like.",
+            "count": "{count, plural, one {# card} other {# cards}}",
+            "empty": "There are no decks in the library.",
+            "copy": "Save to my decks",
+            "copying": "Saving…"
         }
     },
     "engagement": {
@@ -2936,6 +2986,18 @@
             "GAP": "Written in Vietnamese",
             "FIX": "To fix",
             "new": "Changed to"
+        },
+        "manage": {
+            "add": "Add questions",
+            "text": "Paste questions from an AI, look them over, then add the whole list at once.",
+            "look": "Look them over first: learners see them at once, and a question somebody has answered cannot be deleted.",
+            "copyText": "Copy the prompt and send it to ChatGPT, Gemini or any AI you have, with pages of questions or what you want.",
+            "check": "Look at the questions",
+            "back": "Back",
+            "save": "Add {count, plural, one {# question} other {# questions}}",
+            "busy": "Adding…",
+            "delete": "Delete question: {question}",
+            "deleteTitle": "Delete this question?"
         }
     },
     "notifications": {
