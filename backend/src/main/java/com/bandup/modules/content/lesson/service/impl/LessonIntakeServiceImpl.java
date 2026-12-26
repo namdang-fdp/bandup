@@ -2,7 +2,6 @@ package com.bandup.modules.content.lesson.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.modules.content.importing.exception.ImportError;
 import com.bandup.modules.content.lesson.dto.request.CreateLessonRequest;
 import com.bandup.modules.content.lesson.dto.request.CreateLessonUploadRequest;
 import com.bandup.modules.content.lesson.entity.Lesson;
@@ -126,7 +125,7 @@ public class LessonIntakeServiceImpl implements IntakeHandler<CreateLessonReques
         } catch (ApiException e) {
             // Only storage answers these here, and "not found" alone would tell the sender nothing.
             if (e.code() == CommonError.NOT_FOUND || e.code() == CommonError.FORBIDDEN)
-                throw new ApiException(ImportError.UPLOAD_MISSING, null);
+                throw new ApiException(LessonError.UPLOAD_MISSING, null);
             throw e;
         }
     }

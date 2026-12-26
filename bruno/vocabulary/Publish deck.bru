@@ -1,0 +1,25 @@
+meta {
+  name: Publish deck
+  type: http
+  seq: 642
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/decks/{{deckId}}/publish
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"submissionId":"{{submissionId}}"}
+}
+
+docs {
+  Needs content:publish, and never your own deck unless you are an administrator. submissionId is the one you read.
+}

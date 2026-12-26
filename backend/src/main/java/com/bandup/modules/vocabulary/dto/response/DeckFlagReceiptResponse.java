@@ -4,4 +4,4 @@ import com.bandup.modules.vocabulary.enumType.DeckFlagReason;
 
 import java.time.Instant;
 
-public record DeckFlagReceipt(DeckFlagReason reason, Instant createdAt) {}
+public record DeckFlagReceiptResponse(DeckFlagReason reason, Instant createdAt) {}

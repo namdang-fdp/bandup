@@ -65,6 +65,7 @@ class ArchitectureRulesTest {
                     Map.entry("event", "Event"),
                     Map.entry("event.listener", "Listener"),
                     Map.entry("job", "Job"),
+                    Map.entry("mcp", "Tools"),
                     Map.entry("policy", "Policy"));
 
     record Location(String module, String slice, String role) {
@@ -225,16 +226,17 @@ class ArchitectureRulesTest {
                             (c, f, all) ->
                                     f.valid(c) && all.test(t -> f.allows(Location.of(t), t))),
                     rule(
-                            "keep controllers on service interfaces and DTOs",
-                            "HTTP must not implement business logic",
+                            "keep controllers and MCP tools on service interfaces and DTOs",
+                            "entry points must not implement business logic",
                             (c, f, all) ->
-                                    !f.in("controller")
+                                    !(f.in("controller") || f.in("mcp"))
                                             || all.test(t -> {
                                                 var d = Location.of(t);
                                                 return !entity(t)
                                                         && !d.in("com.bandup.infrastructure")
                                                         && (!d.business()
                                                                 || d.in("dto")
+                                                                || d.in("mcp")
                                                                 || d.role.equals("service")
                                                                         && t.isInterface());
                                             })),

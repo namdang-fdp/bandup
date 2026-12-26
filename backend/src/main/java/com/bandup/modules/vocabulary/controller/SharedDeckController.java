@@ -6,7 +6,7 @@ import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReportDeckRequest;
-import com.bandup.modules.vocabulary.dto.response.DeckFlagReceipt;
+import com.bandup.modules.vocabulary.dto.response.DeckFlagReceiptResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
@@ -183,7 +183,7 @@ public class SharedDeckController {
                 responseCode = "429",
                 description = "RATE_LIMITED")
     })
-    public ApiResponse<DeckFlagReceipt> report(
+    public ApiResponse<DeckFlagReceiptResponse> report(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID deckId,
             @Valid @RequestBody ReportDeckRequest request) {

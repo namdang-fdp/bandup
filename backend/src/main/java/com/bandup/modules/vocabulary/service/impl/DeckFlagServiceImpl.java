@@ -8,7 +8,7 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.intake.api.IntakeApi;
 import com.bandup.modules.vocabulary.dto.request.ListSubmittedDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReportDeckRequest;
-import com.bandup.modules.vocabulary.dto.response.DeckFlagReceipt;
+import com.bandup.modules.vocabulary.dto.response.DeckFlagReceiptResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckFlagResponse;
 import com.bandup.modules.vocabulary.entity.OpenDeckFlag;
 import com.bandup.modules.vocabulary.enumType.DeckFlagStatus;
@@ -51,7 +51,7 @@ public class DeckFlagServiceImpl implements DeckFlagService {
 
     @Override
     @Transactional
-    public DeckFlagReceipt report(UUID reporterId, UUID deckId, ReportDeckRequest request) {
+    public DeckFlagReceiptResponse report(UUID reporterId, UUID deckId, ReportDeckRequest request) {
         if (submissions.findByDeckIdAndStatus(deckId, SubmissionStatus.PUBLISHED).isEmpty())
             throw notFound();
         limiter.check(LIMIT, reporterId);
@@ -59,7 +59,7 @@ public class DeckFlagServiceImpl implements DeckFlagService {
         var now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         flags.insertOpen(
                 UUID.randomUUID(), deckId, reporterId, request.reason(), request.note(), now);
-        return new DeckFlagReceipt(request.reason(), now);
+        return new DeckFlagReceiptResponse(request.reason(), now);
     }
 
     @Override
