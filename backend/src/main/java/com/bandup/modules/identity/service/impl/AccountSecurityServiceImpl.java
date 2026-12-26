@@ -14,6 +14,7 @@ import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.entity.Role;
 import com.bandup.modules.identity.enumType.AccountStatus;
 import com.bandup.modules.identity.enumType.SecurityAction;
+import com.bandup.modules.identity.event.AccountLockedEvent;
 import com.bandup.modules.identity.exception.IdentityError;
 import com.bandup.modules.identity.repository.AppUserRepository;
 import com.bandup.modules.identity.repository.LearnerProfileRepository;
@@ -25,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -44,6 +46,7 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
     RoleService roles;
     RateLimiter limiter;
     TransactionTemplate transaction;
+    ApplicationEventPublisher events;
 
     // Not @Transactional: the HTTP call must not hold a DB connection. The auth service goes first
     // because its lock decides. If the status write below fails, the account stays blocked and the
@@ -88,6 +91,8 @@ public class AccountSecurityServiceImpl implements AccountSecurityService {
             AppUser user = users.findLockedById(userId).orElseThrow();
             if (action == SecurityAction.LOCK) user.suspend();
             if (action == SecurityAction.UNLOCK) user.reactivate();
+            if (action == SecurityAction.LOCK || action == SecurityAction.REVOKE_SESSIONS)
+                events.publishEvent(new AccountLockedEvent(UUID.randomUUID(), userId));
         });
         return roles.get(userId);
     }
