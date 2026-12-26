@@ -51,9 +51,17 @@ def test_an_origin_is_optional_and_only_an_origin(name: str, field: str) -> None
     assert getattr(Settings.from_env(ENV | {name: "http://minio:9000"}), field) == (
         "http://minio:9000"
     )
-    for bad in ("http://minio:9000/", "minio:9000", "http://a@minio", "file:///etc"):
+    for bad in ("http://minio:9000/a", "minio:9000", "http://a@minio", "file:///etc"):
         with pytest.raises(ValidationError):
             Settings.from_env(ENV | {name: bad})
+
+
+def test_the_address_of_the_site_may_end_with_a_slash() -> None:
+    """The other services accept it, and an origin that never matches would close the room."""
+    settings = Settings.from_env(ENV | {"AI_APP_ORIGIN": "https://bandup.example/"})
+    assert settings.app_origin == "https://bandup.example"
+    with pytest.raises(ValidationError):
+        Settings.from_env(ENV | {"AI_MEDIA_ORIGIN": "http://minio:9000/"})
 
 
 REAL = ENV | {
