@@ -128,7 +128,7 @@ function OpenRoom({
 
     const showText = captions || state?.line?.audio === null;
     return (
-        <main className="relative flex h-svh flex-col overflow-hidden bg-[#d9cdbf]">
+        <main className="relative flex h-svh flex-col overflow-clip bg-[#d9cdbf]">
             <Image
                 src={`${FOLDER}/still.webp`}
                 alt=""

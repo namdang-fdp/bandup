@@ -26,6 +26,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Workspace } from '@/components/workspace';
 import { ApiError } from '@/lib/api/errors';
+import { useAccount } from '@/lib/auth/use-account';
 import { useFeatureUses } from '@/lib/billing/use-my-plan';
 import { minutesOf } from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
@@ -91,9 +92,15 @@ function Choices({
     const text = useExamText();
     const message = useErrorMessage();
     const wanted = useSearchParams().get('test');
+    const goal = useAccount().profile.targetExam;
     const [mode, setMode] = useState<Mode>('PRACTICE');
     const [testId, setTestId] = useState(
-        () => tests.find(({ id }) => id === wanted)?.id ?? tests[0].id,
+        () =>
+            (
+                tests.find(({ id }) => id === wanted) ??
+                tests.find(({ examCode }) => examCode === goal) ??
+                tests[0]
+            ).id,
     );
     /** Empty for the whole test. */
     const [sectionId, setSectionId] = useState('');
