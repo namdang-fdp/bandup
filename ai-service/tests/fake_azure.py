@@ -54,8 +54,10 @@ def closed_port() -> str:
 class SpeechServer:
     """Speaks the private protocol of the pinned Speech SDK, as far as the adapter needs it."""
 
-    def __init__(self, mode: int | str | list[dict[str, Any]]) -> None:
+    def __init__(self, mode: int | str | list[dict[str, Any]], guesses: list[str]) -> None:
         self.mode = mode
+        # Sent one by one, each after another second of audio.
+        self.guesses = guesses
         self.url = ""
         self.upgrades = 0
         self.audio_bytes = 0
@@ -85,6 +87,14 @@ class SpeechServer:
         self.sockets.append(socket)
         turn = ""
         phrases = self.mode if isinstance(self.mode, list) else []
+        guesses = list(self.guesses)
+
+        async def send(path: str, event: dict[str, Any]) -> None:
+            await socket.send(
+                f"X-RequestId:{turn}\r\nPath:{path}\r\n"
+                f"Content-Type:application/json; charset=utf-8\r\n\r\n{json.dumps(event)}"
+            )
+
         with suppress(ConnectionClosed):
             async for message in socket:
                 if isinstance(message, str):
@@ -98,14 +108,24 @@ class SpeechServer:
                 if str(self.mode).startswith("drop"):
                     socket.transport.abort()
                     return
-                if audio or self.mode == "hang":
-                    continue
                 fields = dict(
                     line.split(":", 1) for line in message[2:size].decode().split("\r\n") if line
                 )
                 turn = fields["X-RequestId"].strip()
+                heard = len(self.guesses) - len(guesses)
+                while guesses and self.audio_bytes > (heard + 1) * 32_000:
+                    if not heard:
+                        await send("turn.start", {"context": {"serviceTag": "fake"}})
+                    text = guesses.pop(0)
+                    await send(
+                        "speech.hypothesis",
+                        {"Id": "1", "Text": text, "Offset": 0, "Duration": 10_000_000},
+                    )
+                    heard += 1
+                if audio or self.mode == "hang":
+                    continue
                 events: list[tuple[str, dict[str, Any]]] = [
-                    ("turn.start", {"context": {"serviceTag": "fake"}}),
+                    *([] if heard else [("turn.start", {"context": {"serviceTag": "fake"}})]),
                     *(("speech.phrase", phrase) for phrase in phrases),
                     # Without this last phrase the SDK sends the remaining audio again.
                     (
@@ -121,17 +141,72 @@ class SpeechServer:
                 ]
                 phrases = []
                 for path, event in events:
-                    await socket.send(
-                        f"X-RequestId:{turn}\r\nPath:{path}\r\n"
-                        f"Content-Type:application/json; charset=utf-8\r\n\r\n{json.dumps(event)}"
-                    )
+                    await send(path, event)
 
 
 @asynccontextmanager
-async def speech_server(mode: int | str | list[dict[str, Any]]) -> AsyncIterator[SpeechServer]:
-    fake = SpeechServer(mode)
+async def speech_server(
+    mode: int | str | list[dict[str, Any]], guesses: list[str] | None = None
+) -> AsyncIterator[SpeechServer]:
+    fake = SpeechServer(mode, guesses or [])
     async with serve(fake.serve, "127.0.0.1", 0, process_request=fake.admit) as server:
         port = next(iter(server.sockets)).getsockname()[1]
         fake.url = f"ws://127.0.0.1:{port}/speech"
         yield fake
         fake.release()
+
+
+class VoiceServer:
+    """The other private protocol of the SDK: text in, sound and mouth shapes out."""
+
+    def __init__(self, audio: list[bytes], metadata: list[dict[str, Any]], refuse: int = 0) -> None:
+        self.audio = audio
+        self.metadata = metadata
+        self.refuse = refuse
+        self.url = ""
+        self.ssml: list[str] = []
+        self.formats: list[str] = []
+
+    def admit(self, _: ServerConnection, __: Request) -> Response | None:
+        if not self.refuse:
+            return None
+        return Response(self.refuse, "SECRET", Headers({"Content-Length": "0"}), b"")
+
+    async def serve(self, socket: ServerConnection) -> None:
+        with suppress(ConnectionClosed):
+            async for message in socket:
+                head, _, body = str(message).partition("\r\n\r\n")
+                fields = dict(line.split(":", 1) for line in head.split("\r\n"))
+                if fields["Path"] == "synthesis.context":
+                    self.formats.append(json.loads(body)["synthesis"]["audio"]["outputFormat"])
+                if fields["Path"] == "ssml":
+                    self.ssml.append(body)
+                    await self._answer(socket, fields["X-RequestId"])
+
+    async def _answer(self, socket: ServerConnection, turn: str) -> None:
+        async def send(path: str, event: dict[str, Any]) -> None:
+            await socket.send(
+                f"X-RequestId:{turn}\r\nPath:{path}\r\n"
+                f"Content-Type:application/json; charset=utf-8\r\n\r\n{json.dumps(event)}"
+            )
+
+        tag = {"context": {"serviceTag": "fake"}}
+        await send("turn.start", tag)
+        await send("response", {**tag, "audio": {"type": "inline", "streamId": "1"}})
+        for item in self.metadata:
+            await send("audio.metadata", {"Metadata": [item]})
+        head = f"X-RequestId:{turn}\r\nX-StreamId:1\r\nPath:audio\r\n".encode()
+        for piece in (*self.audio, b""):
+            await socket.send(len(head).to_bytes(2, "big") + head + piece)
+        await send("turn.end", {})
+
+
+@asynccontextmanager
+async def voice_server(
+    audio: list[bytes], metadata: list[dict[str, Any]], refuse: int = 0
+) -> AsyncIterator[VoiceServer]:
+    fake = VoiceServer(audio, metadata, refuse)
+    async with serve(fake.serve, "127.0.0.1", 0, process_request=fake.admit) as server:
+        port = next(iter(server.sockets)).getsockname()[1]
+        fake.url = f"ws://127.0.0.1:{port}/voice"
+        yield fake
