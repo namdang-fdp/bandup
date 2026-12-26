@@ -112,6 +112,9 @@ func (s *server) guarded(next handler) http.HandlerFunc {
 			}
 		}
 		out, err := next(r, in)
+		if err != nil {
+			log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
+		}
 		reply(w, out, err)
 	}
 }
@@ -123,9 +126,7 @@ func reply(w http.ResponseWriter, out *answer, err error) {
 		return
 	}
 	known := problem{http.StatusInternalServerError, "internal_error"}
-	if !errors.As(err, &known) {
-		log.Printf("failed: %v", err)
-	}
+	errors.As(err, &known)
 	w.WriteHeader(known.status)
 	_ = json.NewEncoder(w).Encode(map[string]string{"errorCode": known.code, "errorDescription": err.Error()})
 }
