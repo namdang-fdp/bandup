@@ -4200,6 +4200,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListStudyPlanResponse: {
+            data?: components["schemas"]["StudyPlanResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListTaskResponse: {
             data?: components["schemas"]["TaskResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -4308,12 +4314,6 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponsePlanResponse: {
-            data?: components["schemas"]["PlanResponse"];
-            error?: components["schemas"]["ApiError"];
-            meta?: unknown;
-            success?: boolean;
-        };
         ApiResponsePreviousTestResponse: {
             data?: components["schemas"]["PreviousTestResponse"];
             error?: components["schemas"]["ApiError"];
@@ -4388,6 +4388,12 @@ export interface components {
         };
         ApiResponseSentenceShadowingResponse: {
             data?: components["schemas"]["SentenceShadowingResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseStudyPlanResponse: {
+            data?: components["schemas"]["StudyPlanResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -5818,29 +5824,26 @@ export interface components {
         PlacementResponse: {
             parts: components["schemas"]["PlacementPart"][];
         };
+        PlanFeature: {
+            /** @example AI_WRITING_GRADING */
+            feature: string;
+            /**
+             * Format: int32
+             * @description Uses per month
+             */
+            quota: number;
+        };
         PlanResponse: {
+            /** @example PRO */
+            code: string;
+            features: components["schemas"]["PlanFeature"][];
+            name: string;
             /**
-             * Format: date-time
-             * @description From when on an attempt counts for the board that is open now. Null before the first.
+             * Format: int64
+             * @description For one month
+             * @example 99000
              */
-            boardSince: string | null;
-            /** Format: date-time */
-            endsAt: string;
-            /** Format: uuid */
-            id: string;
-            /** Format: int32 */
-            minutes: number;
-            /** @description Whether the reader hears of it before it starts */
-            reminding: boolean;
-            /** @enum {string} */
-            repeats: "NONE" | "DAILY" | "WEEKLY";
-            /**
-             * Format: date-time
-             * @description The one that runs or comes next; the last one stays for a week
-             */
-            startsAt: string;
-            test: components["schemas"]["PlannedTest"] | null;
-            title: string;
+            priceVnd: number;
         };
         PlanScoreResponse: {
             /** Format: uuid */
@@ -6666,6 +6669,30 @@ export interface components {
             month: string;
             /** Format: int64 */
             seconds: number;
+        };
+        StudyPlanResponse: {
+            /**
+             * Format: date-time
+             * @description From when on an attempt counts for the board that is open now. Null before the first.
+             */
+            boardSince: string | null;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            minutes: number;
+            /** @description Whether the reader hears of it before it starts */
+            reminding: boolean;
+            /** @enum {string} */
+            repeats: "NONE" | "DAILY" | "WEEKLY";
+            /**
+             * Format: date-time
+             * @description The one that runs or comes next; the last one stays for a week
+             */
+            startsAt: string;
+            test: components["schemas"]["PlannedTest"] | null;
+            title: string;
         };
         StudyResponse: {
             /**
@@ -19389,7 +19416,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseListStudyPlanResponse"];
                 };
             };
             /** @description Invalid session */
@@ -19398,7 +19425,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseListStudyPlanResponse"];
                 };
             };
             /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
@@ -19407,7 +19434,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseListStudyPlanResponse"];
                 };
             };
             /** @description The reader is no member, or the plan is unknown */
@@ -19416,7 +19443,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseListStudyPlanResponse"];
                 };
             };
             /** @description RATE_LIMITED with details.retryAfterSeconds */
@@ -19425,7 +19452,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseListStudyPlanResponse"];
                 };
             };
         };
@@ -19451,7 +19478,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description PLAN_TIME_INVALID, or another field is wrong */
@@ -19460,7 +19487,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description Invalid session */
@@ -19469,7 +19496,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
@@ -19478,7 +19505,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description The reader is no member, or the plan is unknown */
@@ -19487,7 +19514,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description TOO_MANY_PLANS */
@@ -19496,7 +19523,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description Too many changes */
@@ -19505,7 +19532,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
         };
@@ -19532,7 +19559,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description PLAN_TIME_INVALID, or another field is wrong */
@@ -19541,7 +19568,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description Invalid session */
@@ -19550,7 +19577,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
@@ -19559,7 +19586,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description The reader is no member, or the plan is unknown */
@@ -19568,7 +19595,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
             /** @description Too many changes */
@@ -19577,7 +19604,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                    "*/*": components["schemas"]["ApiResponseStudyPlanResponse"];
                 };
             };
         };

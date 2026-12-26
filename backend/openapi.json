@@ -14782,7 +14782,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListPlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListStudyPlanResponse"
                 }
               }
             },
@@ -14792,7 +14792,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListPlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListStudyPlanResponse"
                 }
               }
             },
@@ -14802,7 +14802,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListPlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListStudyPlanResponse"
                 }
               }
             },
@@ -14812,7 +14812,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListPlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListStudyPlanResponse"
                 }
               }
             },
@@ -14822,7 +14822,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListPlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListStudyPlanResponse"
                 }
               }
             },
@@ -14859,7 +14859,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -14869,7 +14869,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -14879,7 +14879,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -14889,7 +14889,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -14899,7 +14899,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -14909,7 +14909,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -14919,7 +14919,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -15041,7 +15041,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -15051,7 +15051,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -15061,7 +15061,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -15071,7 +15071,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -15081,7 +15081,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -15091,7 +15091,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponsePlanResponse"
+                  "$ref" : "#/components/schemas/ApiResponseStudyPlanResponse"
                 }
               }
             },
@@ -18447,6 +18447,24 @@
           }
         }
       },
+      "ApiResponseListStudyPlanResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudyPlanResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListTaskResponse" : {
         "type" : "object",
         "properties" : {
@@ -18744,21 +18762,6 @@
           }
         }
       },
-      "ApiResponsePlanResponse" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "$ref" : "#/components/schemas/PlanResponse"
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          },
-          "meta" : { },
-          "success" : {
-            "type" : "boolean"
-          }
-        }
-      },
       "ApiResponsePreviousTestResponse" : {
         "type" : "object",
         "properties" : {
@@ -18944,6 +18947,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/SentenceShadowingResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseStudyPlanResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/StudyPlanResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -21976,51 +21994,45 @@
         },
         "required" : [ "parts" ]
       },
+      "PlanFeature" : {
+        "type" : "object",
+        "properties" : {
+          "feature" : {
+            "type" : "string",
+            "example" : "AI_WRITING_GRADING"
+          },
+          "quota" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Uses per month"
+          }
+        },
+        "required" : [ "feature", "quota" ]
+      },
       "PlanResponse" : {
         "type" : "object",
         "properties" : {
-          "boardSince" : {
-            "type" : [ "string", "null" ],
-            "format" : "date-time",
-            "description" : "From when on an attempt counts for the board that is open now. Null before the first."
-          },
-          "endsAt" : {
+          "code" : {
             "type" : "string",
-            "format" : "date-time"
+            "example" : "PRO"
           },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
+          "features" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlanFeature"
+            }
           },
-          "minutes" : {
-            "type" : "integer",
-            "format" : "int32"
-          },
-          "reminding" : {
-            "type" : "boolean",
-            "description" : "Whether the reader hears of it before it starts"
-          },
-          "repeats" : {
-            "type" : "string",
-            "enum" : [ "NONE", "DAILY", "WEEKLY" ]
-          },
-          "startsAt" : {
-            "type" : "string",
-            "format" : "date-time",
-            "description" : "The one that runs or comes next; the last one stays for a week"
-          },
-          "test" : {
-            "anyOf" : [ {
-              "$ref" : "#/components/schemas/PlannedTest"
-            }, {
-              "type" : "null"
-            } ]
-          },
-          "title" : {
+          "name" : {
             "type" : "string"
+          },
+          "priceVnd" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "For one month",
+            "example" : 99000
           }
         },
-        "required" : [ "boardSince", "endsAt", "id", "minutes", "reminding", "repeats", "startsAt", "test", "title" ]
+        "required" : [ "code", "features", "name", "priceVnd" ]
       },
       "PlanScoreResponse" : {
         "type" : "object",
@@ -23791,6 +23803,52 @@
           }
         },
         "required" : [ "month", "seconds" ]
+      },
+      "StudyPlanResponse" : {
+        "type" : "object",
+        "properties" : {
+          "boardSince" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "From when on an attempt counts for the board that is open now. Null before the first."
+          },
+          "endsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "minutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reminding" : {
+            "type" : "boolean",
+            "description" : "Whether the reader hears of it before it starts"
+          },
+          "repeats" : {
+            "type" : "string",
+            "enum" : [ "NONE", "DAILY", "WEEKLY" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The one that runs or comes next; the last one stays for a week"
+          },
+          "test" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PlannedTest"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "boardSince", "endsAt", "id", "minutes", "reminding", "repeats", "startsAt", "test", "title" ]
       },
       "StudyResponse" : {
         "type" : "object",

@@ -7,7 +7,7 @@ import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-public record PlanResponse(
+public record StudyPlanResponse(
         UUID id,
         String title,
         @Schema(description = "The one that runs or comes next; the last one stays for a week")

@@ -1,8 +1,8 @@
 package com.bandup.modules.room.mapper;
 
 import com.bandup.modules.practice.api.dto.AttemptReport;
-import com.bandup.modules.room.dto.response.PlanResponse;
 import com.bandup.modules.room.dto.response.PlanScoreResponse;
+import com.bandup.modules.room.dto.response.StudyPlanResponse;
 import com.bandup.modules.room.entity.StudyPlan;
 
 import org.mapstruct.Mapper;
@@ -14,8 +14,11 @@ import java.time.Instant;
 public interface StudyPlanMapper {
     @Mapping(target = "id", source = "plan.id")
     @Mapping(target = "title", source = "plan.title")
-    PlanResponse toResponse(
-            StudyPlan plan, PlanResponse.PlannedTest test, boolean reminding, Instant boardSince);
+    StudyPlanResponse toResponse(
+            StudyPlan plan,
+            StudyPlanResponse.PlannedTest test,
+            boolean reminding,
+            Instant boardSince);
 
     PlanScoreResponse.SkillScore toScore(AttemptReport.Score score);
 }

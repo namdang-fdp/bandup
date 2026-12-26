@@ -9,8 +9,8 @@ import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.practice.api.PracticeApi;
 import com.bandup.modules.room.dto.request.SavePlanRequest;
-import com.bandup.modules.room.dto.response.PlanResponse;
 import com.bandup.modules.room.dto.response.PlanScoreResponse;
+import com.bandup.modules.room.dto.response.StudyPlanResponse;
 import com.bandup.modules.room.entity.PlanReminder;
 import com.bandup.modules.room.entity.PlanScore;
 import com.bandup.modules.room.entity.StudyPlan;
@@ -74,14 +74,14 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PlanResponse> list(UUID actorId, UUID roomId) {
+    public List<StudyPlanResponse> list(UUID actorId, UUID roomId) {
         access.joined(actorId, roomId);
         return responses(actorId, plans.findByRoomIdOrderByStartsAt(roomId));
     }
 
     @Override
     @Transactional
-    public PlanResponse create(UUID actorId, UUID roomId, SavePlanRequest request) {
+    public StudyPlanResponse create(UUID actorId, UUID roomId, SavePlanRequest request) {
         access.hosted(actorId, roomId);
         if (plans.countByRoomId(roomId) >= PER_ROOM)
             throw new ApiException(RoomError.TOO_MANY_PLANS, Map.of("limit", PER_ROOM));
@@ -97,7 +97,8 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     @Transactional
-    public PlanResponse update(UUID actorId, UUID roomId, UUID planId, SavePlanRequest request) {
+    public StudyPlanResponse update(
+            UUID actorId, UUID roomId, UUID planId, SavePlanRequest request) {
         access.hosted(actorId, roomId);
         var plan = find(roomId, planId);
         limiter.check(LIMIT, actorId);
@@ -265,7 +266,7 @@ public class PlanServiceImpl implements PlanService {
         scores.deleteBefore(now.minus(SCORES_KEPT));
     }
 
-    private List<PlanResponse> responses(UUID actorId, List<StudyPlan> found) {
+    private List<StudyPlanResponse> responses(UUID actorId, List<StudyPlan> found) {
         if (found.isEmpty()) return List.of();
         var now = Instant.now();
         var wanted = reminders.findWanted(actorId, found.stream().map(StudyPlan::getId).toList());
@@ -283,7 +284,7 @@ public class PlanServiceImpl implements PlanService {
                             plan,
                             testId == null
                                     ? null
-                                    : new PlanResponse.PlannedTest(testId, titles.get(testId)),
+                                    : new StudyPlanResponse.PlannedTest(testId, titles.get(testId)),
                             wanted.contains(plan.getId()),
                             board == null ? null : board.minus(PlanPolicy.EARLY));
                 })

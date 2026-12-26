@@ -5,7 +5,7 @@ meta {
 }
 
 delete {
-  url: http://localhost:3000/api/v1/rooms/{{roomId}}
+  url: http://localhost:3000/api/v1/admin/rooms/{{roomId}}
   body: none
   auth: none
 }
@@ -16,5 +16,5 @@ headers {
 }
 
 docs {
-  Needs a session and ROOM_ENABLED=true. Only the host. Everybody leaves, and it does not open again.
+  Needs room:moderate. Everybody leaves, and it does not open again.
 }

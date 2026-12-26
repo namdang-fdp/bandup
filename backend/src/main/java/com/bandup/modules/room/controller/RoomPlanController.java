@@ -5,8 +5,8 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.room.dto.request.SavePlanRequest;
 import com.bandup.modules.room.dto.request.ShareScoreRequest;
-import com.bandup.modules.room.dto.response.PlanResponse;
 import com.bandup.modules.room.dto.response.PlanScoreResponse;
+import com.bandup.modules.room.dto.response.StudyPlanResponse;
 import com.bandup.modules.room.service.PlanService;
 
 import jakarta.validation.Valid;
@@ -65,7 +65,7 @@ public class RoomPlanController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
             description = "Up to 20 plans")
-    public ApiResponse<List<PlanResponse>> list(
+    public ApiResponse<List<StudyPlanResponse>> list(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID roomId) {
         return ApiResponse.ok(plans.list(actor.id(), roomId));
@@ -88,7 +88,7 @@ public class RoomPlanController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "429",
             description = "Too many changes")
-    public ApiResponse<PlanResponse> create(
+    public ApiResponse<StudyPlanResponse> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID roomId,
             @Valid @RequestBody SavePlanRequest request) {
@@ -108,7 +108,7 @@ public class RoomPlanController {
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "429",
             description = "Too many changes")
-    public ApiResponse<PlanResponse> update(
+    public ApiResponse<StudyPlanResponse> update(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID roomId,
             @PathVariable UUID planId,
