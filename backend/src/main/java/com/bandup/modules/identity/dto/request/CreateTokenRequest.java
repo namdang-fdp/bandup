@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Absent {@code days} is 90, absent {@code bulk} is false. */
-public record CreateApiTokenRequest(
+public record CreateTokenRequest(
         @NotBlank
                 @Size(max = 60)
                 @Pattern(regexp = "[^\\p{Cntrl}\\p{Cs}]*")
@@ -17,7 +17,7 @@ public record CreateApiTokenRequest(
                 String name,
         @Min(1) @Max(365) Integer days,
         @Schema(description = "Large amounts. Administrators only") Boolean bulk) {
-    public CreateApiTokenRequest {
+    public CreateTokenRequest {
         name = name == null ? null : name.strip();
         if (days == null) days = 90;
         if (bulk == null) bulk = false;

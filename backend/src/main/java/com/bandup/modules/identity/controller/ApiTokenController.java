@@ -3,9 +3,9 @@ package com.bandup.modules.identity.controller;
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
-import com.bandup.modules.identity.dto.request.CreateApiTokenRequest;
-import com.bandup.modules.identity.dto.response.ApiTokenResponse;
-import com.bandup.modules.identity.dto.response.CreatedApiTokenResponse;
+import com.bandup.modules.identity.dto.request.CreateTokenRequest;
+import com.bandup.modules.identity.dto.response.CreatedTokenResponse;
+import com.bandup.modules.identity.dto.response.TokenResponse;
 import com.bandup.modules.identity.service.ApiTokenService;
 
 import jakarta.validation.Valid;
@@ -58,7 +58,7 @@ public class ApiTokenController {
                 responseCode = "401",
                 description = "Invalid session")
     })
-    public ApiResponse<List<ApiTokenResponse>> list(
+    public ApiResponse<List<TokenResponse>> list(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user) {
         return ApiResponse.ok(tokens.list(user.id()));
     }
@@ -86,9 +86,9 @@ public class ApiTokenController {
                 responseCode = "409",
                 description = "TOO_MANY_TOKENS")
     })
-    public ApiResponse<CreatedApiTokenResponse> create(
+    public ApiResponse<CreatedTokenResponse> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
-            @Valid @RequestBody CreateApiTokenRequest request) {
+            @Valid @RequestBody CreateTokenRequest request) {
         return ApiResponse.ok(tokens.create(user, request));
     }
 

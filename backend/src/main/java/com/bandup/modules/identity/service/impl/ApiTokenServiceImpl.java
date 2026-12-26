@@ -5,9 +5,9 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.common.security.TokenAuthenticator;
-import com.bandup.modules.identity.dto.request.CreateApiTokenRequest;
-import com.bandup.modules.identity.dto.response.ApiTokenResponse;
-import com.bandup.modules.identity.dto.response.CreatedApiTokenResponse;
+import com.bandup.modules.identity.dto.request.CreateTokenRequest;
+import com.bandup.modules.identity.dto.response.CreatedTokenResponse;
+import com.bandup.modules.identity.dto.response.TokenResponse;
 import com.bandup.modules.identity.entity.ApiToken;
 import com.bandup.modules.identity.entity.Role;
 import com.bandup.modules.identity.enumType.AccountStatus;
@@ -56,7 +56,7 @@ public class ApiTokenServiceImpl implements ApiTokenService, TokenAuthenticator 
     ApiTokenMapper mapper;
 
     @Override
-    public List<ApiTokenResponse> list(UUID userId) {
+    public List<TokenResponse> list(UUID userId) {
         return tokens.findByUserIdAndRevokedAtIsNullOrderByCreatedAtDesc(userId).stream()
                 .map(mapper::toResponse)
                 .toList();
@@ -64,7 +64,7 @@ public class ApiTokenServiceImpl implements ApiTokenService, TokenAuthenticator 
 
     @Override
     @Transactional
-    public CreatedApiTokenResponse create(Principal user, CreateApiTokenRequest request) {
+    public CreatedTokenResponse create(Principal user, CreateTokenRequest request) {
         if (request.bulk() && !user.permissions().contains("user:manage"))
             throw new ApiException(CommonError.FORBIDDEN, null);
         // Locked, so two requests cannot both be the tenth.
@@ -83,7 +83,7 @@ public class ApiTokenServiceImpl implements ApiTokenService, TokenAuthenticator 
                                 hash(token),
                                 request.bulk(),
                                 now.plus(Duration.ofDays(request.days()))));
-        return new CreatedApiTokenResponse(token, mapper.toResponse(saved));
+        return new CreatedTokenResponse(token, mapper.toResponse(saved));
     }
 
     @Override

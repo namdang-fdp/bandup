@@ -73,6 +73,7 @@ public abstract class CatalogApiTestBase {
         registry.add("bandup.grading.timeout-interval", () -> "P1D");
         registry.add("bandup.content.import-interval", () -> "P1D");
         registry.add("bandup.reminders.interval", () -> "P1D");
+        registry.add("bandup.intake.upkeep-interval", () -> "P1D");
         registry.add("bandup.league.interval", () -> "P1D");
         // Tests of sentence practice compare with content themselves.
         registry.add("bandup.listening.reconcile-interval", () -> "P1D");

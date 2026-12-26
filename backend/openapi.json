@@ -47,6 +47,9 @@
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
   }, {
+    "description" : "Send content in packages, from a script or an agent. Give the token in Authorization: Bearer; these routes then need no cookie, Origin or X-XSRF-TOKEN. Reading also works with a session. Learners see nothing before a reviewer publishes it",
+    "name" : "Intake"
+  }, {
     "description" : "What happened to the learner's own tests and plan. Kept for 90 days.",
     "name" : "Notifications"
   }, {
@@ -99,13 +102,13 @@
     "/api/v1/account/tokens" : {
       "get" : {
         "description" : "Newest first, without the tokens themselves. Revoked ones are left out.",
-        "operationId" : "list_5",
+        "operationId" : "list_6",
         "responses" : {
           "200" : {
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListTokenResponse"
                 }
               }
             },
@@ -115,7 +118,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListTokenResponse"
                 }
               }
             },
@@ -125,7 +128,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseListApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseListTokenResponse"
                 }
               }
             },
@@ -142,7 +145,7 @@
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/CreateApiTokenRequest"
+                "$ref" : "#/components/schemas/CreateTokenRequest"
               }
             }
           },
@@ -153,7 +156,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseCreatedTokenResponse"
                 }
               }
             },
@@ -163,7 +166,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseCreatedTokenResponse"
                 }
               }
             },
@@ -173,7 +176,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseCreatedTokenResponse"
                 }
               }
             },
@@ -183,7 +186,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseCreatedTokenResponse"
                 }
               }
             },
@@ -193,7 +196,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseCreatedTokenResponse"
                 }
               }
             },
@@ -203,7 +206,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                  "$ref" : "#/components/schemas/ApiResponseCreatedTokenResponse"
                 }
               }
             },
@@ -819,7 +822,7 @@
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_13",
+        "operationId" : "list_14",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -1060,7 +1063,7 @@
     "/api/v1/admin/lessons" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_4",
+        "operationId" : "list_5",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1782,7 +1785,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_12",
+        "operationId" : "list_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2594,7 +2597,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_11",
+        "operationId" : "list_12",
         "parameters" : [ {
           "description" : "Only these users; unknown ids are left out",
           "in" : "query",
@@ -3430,7 +3433,7 @@
     "/api/v1/attempts" : {
       "get" : {
         "description" : "Newest first, open ones included. meta holds page, size, total.",
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "description" : "One or more; all when left out",
           "in" : "query",
@@ -4430,7 +4433,7 @@
     "/api/v1/billing/orders" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -4720,7 +4723,7 @@
     "/api/v1/billing/orders/{orderId}/check" : {
       "post" : {
         "description" : "For the return from payOS: an order that was cancelled or paid shows it at once. When payOS does not answer the order comes back unchanged. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "check",
+        "operationId" : "check_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -4879,7 +4882,7 @@
     "/api/v1/decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -5959,7 +5962,7 @@
     "/api/v1/friends" : {
       "get" : {
         "description" : "Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.",
-        "operationId" : "list_10",
+        "operationId" : "list_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -7074,6 +7077,431 @@
         "tags" : [ "Ideas" ]
       }
     },
+    "/api/v1/intake/check" : {
+      "post" : {
+        "description" : "Stores nothing. Takes the body of a package and says for each item whether it would be accepted and what the machine noticed. At most 20 a minute and 500 a day.",
+        "operationId" : "check",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendPackageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageCheckResponse"
+                }
+              }
+            },
+            "description" : "One result for each item, in the order sent"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageCheckResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, TOO_MANY_ITEMS with details.max, DUPLICATE_REF with details.ref, or SOURCE_REQUIRED"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageCheckResponse"
+                }
+              }
+            },
+            "description" : "Invalid token"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageCheckResponse"
+                }
+              }
+            },
+            "description" : "Not a token, or you may not send this type"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageCheckResponse"
+                }
+              }
+            },
+            "description" : "UNKNOWN_TYPE"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageCheckResponse"
+                }
+              }
+            },
+            "description" : "CONTENT_TOO_LARGE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageCheckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Check a package without sending it",
+        "tags" : [ "Intake" ]
+      }
+    },
+    "/api/v1/intake/packages" : {
+      "get" : {
+        "description" : "Newest first. senderRef finds one. meta holds page, size, total.",
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "senderRef",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page of packages"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid token or session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List own packages",
+        "tags" : [ "Intake" ]
+      },
+      "post" : {
+        "description" : "Works in the background: read the package again until processing is false. A bad item does not stop the others. The same senderRef with the same content gives the package that is already there. An ordinary token sends 20 items and 2 MB a package and 20 packages a day; a bulk token 200 items, 10 MB and 500.",
+        "operationId" : "send",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendPackageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "The package"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST, TOO_MANY_ITEMS with details.max, DUPLICATE_REF with details.ref, or SOURCE_REQUIRED"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "Invalid token"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "Not a token, or you may not send this type"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "UNKNOWN_TYPE"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "SENDER_REF_USED: sent before with other content"
+          },
+          "413" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "CONTENT_TOO_LARGE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Send a package",
+        "tags" : [ "Intake" ]
+      }
+    },
+    "/api/v1/intake/packages/{id}" : {
+      "get" : {
+        "description" : "What became of every item, as it is now.",
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "The package"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "Invalid token or session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "No such package, or the package of someone else"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSentPackageResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read an own package",
+        "tags" : [ "Intake" ]
+      }
+    },
+    "/api/v1/intake/types" : {
+      "get" : {
+        "description" : "allowed says whether you may send it.",
+        "operationId" : "types",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIntakeTypeResponse"
+                }
+              }
+            },
+            "description" : "All types"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIntakeTypeResponse"
+                }
+              }
+            },
+            "description" : "Invalid token or session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIntakeTypeResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the types of content",
+        "tags" : [ "Intake" ]
+      }
+    },
+    "/api/v1/intake/types/{code}" : {
+      "get" : {
+        "description" : "JSON Schema of the data of one item, and an example that is accepted.",
+        "operationId" : "type",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeTypeDetailResponse"
+                }
+              }
+            },
+            "description" : "Schema and example"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeTypeDetailResponse"
+                }
+              }
+            },
+            "description" : "Invalid token or session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeTypeDetailResponse"
+                }
+              }
+            },
+            "description" : "UNKNOWN_TYPE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeTypeDetailResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the shape of a type",
+        "tags" : [ "Intake" ]
+      }
+    },
     "/api/v1/league" : {
       "get" : {
         "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
@@ -7283,7 +7711,7 @@
     "/api/v1/listening/clips" : {
       "get" : {
         "description" : "Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.",
-        "operationId" : "list_9",
+        "operationId" : "list_10",
         "parameters" : [ {
           "in" : "query",
           "name" : "source",
@@ -9415,7 +9843,7 @@
     "/api/v1/my/tests/{testId}/generation-check" : {
       "get" : {
         "description" : "Where solving it again did not agree. Same form as the source of an imported test, without files. Empty once the test is published.",
-        "operationId" : "check_1",
+        "operationId" : "check_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -9889,7 +10317,7 @@
     "/api/v1/notifications" : {
       "get" : {
         "description" : "What happened last comes first. meta holds page, size, total.",
-        "operationId" : "list_8",
+        "operationId" : "list_9",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -11292,7 +11720,7 @@
     "/api/v1/shared-decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_7",
+        "operationId" : "list_8",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -11658,7 +12086,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_6",
+        "operationId" : "list_7",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -12238,11 +12666,11 @@
           }
         }
       },
-      "ApiResponseCreatedApiTokenResponse" : {
+      "ApiResponseCreatedTokenResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
-            "$ref" : "#/components/schemas/CreatedApiTokenResponse"
+            "$ref" : "#/components/schemas/CreatedTokenResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -12418,6 +12846,21 @@
           }
         }
       },
+      "ApiResponseIntakeTypeDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/IntakeTypeDetailResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseLeagueResponse" : {
         "type" : "object",
         "properties" : {
@@ -12455,24 +12898,6 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AdminOrderResponse"
-            }
-          },
-          "error" : {
-            "$ref" : "#/components/schemas/ApiError"
-          },
-          "meta" : { },
-          "success" : {
-            "type" : "boolean"
-          }
-        }
-      },
-      "ApiResponseListApiTokenResponse" : {
-        "type" : "object",
-        "properties" : {
-          "data" : {
-            "type" : "array",
-            "items" : {
-              "$ref" : "#/components/schemas/ApiTokenResponse"
             }
           },
           "error" : {
@@ -12610,6 +13035,24 @@
           }
         }
       },
+      "ApiResponseListIntakeTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IntakeTypeResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListLessonResponse" : {
         "type" : "object",
         "properties" : {
@@ -12718,6 +13161,24 @@
           }
         }
       },
+      "ApiResponseListPackageSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListPlanResponse" : {
         "type" : "object",
         "properties" : {
@@ -12815,6 +13276,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/TestSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TokenResponse"
             }
           },
           "error" : {
@@ -12988,6 +13467,21 @@
           }
         }
       },
+      "ApiResponsePackageCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PackageCheckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponsePictureUploadResponse" : {
         "type" : "object",
         "properties" : {
@@ -13098,6 +13592,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/RefundCheckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSentPackageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SentPackageResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -13283,33 +13792,6 @@
           "meta" : { },
           "success" : {
             "type" : "boolean"
-          }
-        }
-      },
-      "ApiTokenResponse" : {
-        "type" : "object",
-        "properties" : {
-          "bulk" : {
-            "type" : "boolean"
-          },
-          "createdAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "expiresAt" : {
-            "type" : "string",
-            "format" : "date-time"
-          },
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "lastUsedAt" : {
-            "type" : [ "string", "null" ],
-            "format" : "date-time"
-          },
-          "name" : {
-            "type" : "string"
           }
         }
       },
@@ -14044,29 +14526,6 @@
         },
         "required" : [ "confidence", "questionId" ]
       },
-      "CreateApiTokenRequest" : {
-        "type" : "object",
-        "properties" : {
-          "bulk" : {
-            "type" : "boolean",
-            "description" : "Large amounts. Administrators only"
-          },
-          "days" : {
-            "type" : "integer",
-            "format" : "int32",
-            "maximum" : 365,
-            "minimum" : 1
-          },
-          "name" : {
-            "type" : "string",
-            "example" : "Claude Code",
-            "maxLength" : 60,
-            "minLength" : 0,
-            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
-          }
-        },
-        "required" : [ "name" ]
-      },
       "CreateDeckCoverUploadRequest" : {
         "type" : "object",
         "properties" : {
@@ -14208,6 +14667,29 @@
         },
         "required" : [ "contentType" ]
       },
+      "CreateTokenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bulk" : {
+            "type" : "boolean",
+            "description" : "Large amounts. Administrators only"
+          },
+          "days" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Claude Code",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "name" ]
+      },
       "CreateUploadRequest" : {
         "type" : "object",
         "properties" : {
@@ -14225,11 +14707,11 @@
         },
         "required" : [ "contentType", "kind" ]
       },
-      "CreatedApiTokenResponse" : {
+      "CreatedTokenResponse" : {
         "type" : "object",
         "properties" : {
           "details" : {
-            "$ref" : "#/components/schemas/ApiTokenResponse"
+            "$ref" : "#/components/schemas/TokenResponse"
           },
           "token" : {
             "type" : "string",
@@ -14403,6 +14885,41 @@
           }
         },
         "required" : [ "feature", "quota", "resetsAt", "status", "used" ]
+      },
+      "FindingResponse" : {
+        "type" : "object",
+        "description" : "Something the machine noticed. code is stable",
+        "properties" : {
+          "blocking" : {
+            "type" : "boolean",
+            "description" : "The item was refused because of it"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "contentId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Other content it is about"
+          },
+          "group" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Counted from 0 within the part"
+          },
+          "part" : {
+            "type" : [ "string", "null" ]
+          },
+          "question" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "The number printed in the test"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "blocking", "code", "contentId", "group", "part", "question", "text" ]
       },
       "FlagResponse" : {
         "type" : "object",
@@ -15056,6 +15573,35 @@
         },
         "required" : [ "created", "test" ]
       },
+      "IntakeTypeDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "example" : {
+            "description" : "The data of one correct item"
+          },
+          "schema" : {
+            "description" : "JSON Schema of the data of one item"
+          }
+        },
+        "required" : [ "code", "example", "schema" ]
+      },
+      "IntakeTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "allowed" : {
+            "type" : "boolean",
+            "description" : "Whether you may send it"
+          },
+          "code" : {
+            "type" : "string",
+            "example" : "TEST"
+          }
+        },
+        "required" : [ "allowed", "code" ]
+      },
       "LastReviewResponse" : {
         "type" : "object",
         "properties" : {
@@ -15619,6 +16165,179 @@
           }
         },
         "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status" ]
+      },
+      "PackageCheckItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accepted" : {
+            "type" : "boolean",
+            "description" : "false: this item would be refused"
+          },
+          "findings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FindingResponse"
+            }
+          },
+          "ref" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "accepted", "findings", "ref" ]
+      },
+      "PackageCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageCheckItemResponse"
+            }
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "PackageContentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "contentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "state" : {
+            "type" : "string",
+            "description" : "What it is now",
+            "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "contentId", "state", "title" ]
+      },
+      "PackageItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "description" : "In the shape of GET /intake/types/{code}"
+          },
+          "ref" : {
+            "type" : "string",
+            "description" : "Your own name for it, unique in the package",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "data", "ref" ]
+      },
+      "PackageItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PackageContentResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "What it became. null when refused, or deleted since"
+          },
+          "findings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FindingResponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ref" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "CREATED", "REJECTED" ]
+          }
+        },
+        "required" : [ "content", "findings", "id", "ref", "state" ]
+      },
+      "PackageSourceRequest" : {
+        "type" : "object",
+        "description" : "Where it comes from",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "OFFICIAL_SAMPLE", "BOOK", "COMMUNITY", "AI_GENERATED", "CRAWLED" ]
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "url" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "https?://[^\\s\\p{Cntrl}\\p{Cs}]+"
+          }
+        },
+        "required" : [ "kind", "name" ]
+      },
+      "PackageSourceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "OFFICIAL_SAMPLE", "BOOK", "COMMUNITY", "AI_GENERATED", "CRAWLED" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "kind", "name", "url" ]
+      },
+      "PackageSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "pending" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rejected" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "senderRef" : {
+            "type" : "string"
+          },
+          "submit" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "pending", "rejected", "senderRef", "submit", "title", "total", "type" ]
       },
       "PersonalBest" : {
         "type" : "object",
@@ -16534,6 +17253,90 @@
           }
         },
         "required" : [ "action", "code", "reason" ]
+      },
+      "SendPackageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageItemRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "senderRef" : {
+            "type" : "string",
+            "description" : "Your own name for this package. Sending it again gives the same package",
+            "example" : "book-x-ch1-5",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/PackageSourceRequest"
+          },
+          "submit" : {
+            "type" : "boolean",
+            "description" : "true asks for a review, so everybody can use it. false, the default, keeps it with you"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "type" : {
+            "type" : "string",
+            "example" : "TEST",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "items", "senderRef", "title", "type" ]
+      },
+      "SentPackageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageItemResponse"
+            }
+          },
+          "processing" : {
+            "type" : "boolean",
+            "description" : "Some items are still waiting. Ask again in a few seconds"
+          },
+          "senderRef" : {
+            "type" : "string"
+          },
+          "source" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PackageSourceResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "submit" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "items", "processing", "senderRef", "source", "submit", "title", "type" ]
       },
       "SentenceDictationRequest" : {
         "type" : "object",
@@ -17996,6 +18799,34 @@
           }
         },
         "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
+      },
+      "TokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bulk" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastUsedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "bulk", "createdAt", "expiresAt", "id", "lastUsedAt", "name" ]
       },
       "UnreadCountResponse" : {
         "type" : "object",

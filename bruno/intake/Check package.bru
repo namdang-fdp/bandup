@@ -1,0 +1,24 @@
+meta {
+  name: Check package
+  type: http
+  seq: 625
+}
+
+post {
+  url: http://localhost:3000/api/v1/intake/check
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {"type":"TEST","title":"Sample tests","senderRef":"samples-1","source":{"kind":"COMMUNITY","name":"Own samples","url":null},"submit":false,"items":[{"ref":"one","data":{}}]}
+}
+
+docs {
+  Needs a token. Stores nothing.
+}

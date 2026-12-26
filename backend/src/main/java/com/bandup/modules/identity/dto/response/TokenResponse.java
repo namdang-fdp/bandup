@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-public record ApiTokenResponse(
+public record TokenResponse(
         UUID id,
         String name,
         boolean bulk,
