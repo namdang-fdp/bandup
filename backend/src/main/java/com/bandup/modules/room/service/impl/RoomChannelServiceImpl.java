@@ -6,6 +6,7 @@ import com.bandup.modules.room.enumType.RoomActivity;
 import com.bandup.modules.room.enumType.RoomPart;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
+import com.bandup.modules.room.service.FocusService;
 import com.bandup.modules.room.service.RoomLiveService;
 
 import lombok.AccessLevel;
@@ -33,6 +34,7 @@ public class RoomChannelServiceImpl implements RealtimeChannel {
     RoomMemberRepository members;
     RoomLiveService live;
     CommunityApi community;
+    FocusService focus;
     TransactionTemplate transaction;
 
     @Override
@@ -53,7 +55,8 @@ public class RoomChannelServiceImpl implements RealtimeChannel {
             rooms.touch(List.of(id), now);
             live.changed(id, RoomPart.PEOPLE);
         });
-        if (!present && live.present().values().stream().noneMatch(ids -> ids.contains(userId)))
+        if (present) focus.arrive(userId, id, now);
+        else if (live.present().values().stream().noneMatch(ids -> ids.contains(userId)))
             live.setActivity(userId, null);
     }
 
@@ -63,7 +66,8 @@ public class RoomChannelServiceImpl implements RealtimeChannel {
             case "typing" -> {
                 var except = new HashSet<>(community.blocked(userId));
                 except.add(userId);
-                live.publish(id, "typing", Map.of("userId", userId), except);
+                live.publish(
+                        id, "typing", Map.of("userId", userId), reader -> !except.contains(reader));
             }
             case "activity" -> {
                 var activity = activity(frame.path("activity").asString(""));
@@ -76,7 +80,9 @@ public class RoomChannelServiceImpl implements RealtimeChannel {
     }
 
     @Override
-    public void alive(UUID userId, Set<UUID> ids, boolean active) {}
+    public void alive(UUID userId, Set<UUID> ids, boolean active) {
+        focus.seen(userId, ids, active, Instant.now());
+    }
 
     private static RoomActivity activity(String name) {
         for (var activity : RoomActivity.values())
