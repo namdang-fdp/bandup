@@ -19,7 +19,16 @@ public enum RoomError implements ErrorCode {
     TIMER_MOVED(HttpStatus.CONFLICT, "The clock changed meanwhile"),
     TIMER_RUNNING(HttpStatus.CONFLICT, "Stop the clock before changing its mode"),
     TOO_MANY_TASKS(HttpStatus.CONFLICT, "Too many tasks on one day"),
-    MESSAGE_TOO_OLD(HttpStatus.CONFLICT, "Too late to edit this message");
+    MESSAGE_TOO_OLD(HttpStatus.CONFLICT, "Too late to edit this message"),
+    CALL_FULL(HttpStatus.CONFLICT, "Too many people in this call"),
+    CALL_SEAT_LOST(HttpStatus.CONFLICT, "This page is no longer in the call"),
+    CALL_CAMERAS_FULL(HttpStatus.CONFLICT, "Too many cameras in this call"),
+    CALL_SCREEN_TAKEN(HttpStatus.CONFLICT, "Somebody else shares their screen"),
+    CALL_AUDIO_ONLY(HttpStatus.CONFLICT, "Calls carry no pictures for now"),
+    CALL_MINUTES_USED(HttpStatus.CONFLICT, "No video minutes left today"),
+    CALL_LOCKED(HttpStatus.FORBIDDEN, "This learner may not take part in calls"),
+    CALL_PAUSED(HttpStatus.SERVICE_UNAVAILABLE, "No calls until next month"),
+    CALL_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "The call could not be connected");
 
     private final HttpStatus status;
     private final String message;
