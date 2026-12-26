@@ -1608,6 +1608,13 @@
             "own": "This is your test, so someone else will handle it.",
             "mine": "Reported by learners",
             "mineText": "Reviewers see these reports too. To fix something, start a new version."
+        },
+        "helpAbout": "Explanation: {about}",
+        "saveCards": {
+            "choose": "Save to which deck?",
+            "new": "New deck: {title}",
+            "saved": "Saved {count, plural, one {# card} other {# cards}} to {deck}",
+            "open": "Open the deck"
         }
     },
     "practice": {
@@ -2058,31 +2065,17 @@
     },
     "speaking": {
         "title": "Speaking room",
-        "text": "Talk with an AI examiner through the three parts of VSTEP or IELTS, then see an estimated score and listen again.",
+        "home": {
+            "title": "Speak English with an AI examiner",
+            "start": "Start"
+        },
         "setup": {
             "emptyTitle": "No test has a speaking part yet",
             "emptyText": "Once a speaking test is published, choose it here and enter the room.",
-            "mode": "How to practise",
-            "practice": "Natural practice",
-            "practiceText": "The examiner asks more about what you say, like in a real talk. No time limit for each part.",
+            "practice": "Practice",
             "exam": "Mock exam",
-            "examText": "Follows the script and the time of each part as in the real exam, without extra questions.",
-            "test": "Test",
-            "parts": "Parts to speak",
-            "allParts": "All {count} parts",
-            "length": "About {minutes} minutes.",
-            "lengthOpen": "About {minutes} minutes. Speak longer if you like, up to 15 minutes.",
-            "estimate": "Scores are estimates.",
             "examiner": "Examiner",
             "bu": "Bu",
-            "accent": {
-                "US": "American",
-                "GB": "British",
-                "AU": "Australian"
-            },
-            "micTitle": "Test your microphone first",
-            "captions": "Show captions of the examiner",
-            "privacy": "The session is recorded and sent to Microsoft Azure to understand and score your speech. BandUp keeps recordings for 30 days, and you can delete them at any time. <link>Read the privacy policy</link>",
             "runningTitle": "You have a session that is not finished",
             "runningBack": "Go back to it",
             "claimTitle": "Get one speaking part for free",
@@ -2091,17 +2084,68 @@
             "usedText": "New ones from {date}.",
             "lockedText": "Your plan has no speaking sessions.",
             "plan": "See my plan",
-            "left": "{left} of {quota} speaking sessions left. Entering without saying anything costs nothing.",
-            "trialLeft": "{left} of {quota} trial parts left, up to 4 minutes. It costs nothing if you say nothing.",
             "entering": "Opening the room",
-            "enter": "Enter the room"
+            "privacy": "The session is recorded and sent to Microsoft Azure to understand and score your speech. BandUp keeps recordings for 30 days, and you can delete them at any time. <link>Read the privacy policy</link>",
+            "close": "Close",
+            "progress": "Steps to get ready",
+            "back": "Back",
+            "next": "Continue",
+            "enter": "Enter the room",
+            "step": {
+                "topic": "What do you want to talk about?",
+                "examiner": "Who will ask you?",
+                "voice": "Which voice do you like?",
+                "room": "Choose a room and test your microphone"
+            },
+            "mode": "How to practise",
+            "examCode": "Exam",
+            "test": "Topic",
+            "best": "Best {score}",
+            "practiceText": "The examiner asks more about what you say. You can hear a question again, ask for easier words and stop the clock.",
+            "examText": "The script and the time of each part are the same as in the real exam.",
+            "parts": "Which part?",
+            "allParts": "All of it",
+            "makeOwn": "Make an examiner",
+            "room": "Room",
+            "recorded": "The session is recorded"
+        },
+        "voice": {
+            "label": "Voice of the examiner",
+            "accents": "Accent",
+            "gender": "Male or female voice",
+            "all": "All",
+            "female": "Female",
+            "male": "Male",
+            "play": "Listen to {name}",
+            "stop": "Stop {name}",
+            "failed": "This voice did not play. Press to try again.",
+            "none": "There is no such voice.",
+            "accent": {
+                "US": "American",
+                "GB": "British",
+                "AU": "Australian",
+                "IE": "Irish",
+                "CA": "Canadian",
+                "NZ": "New Zealand",
+                "IN": "Indian",
+                "ZA": "South African",
+                "SG": "Singaporean",
+                "other": "{country}"
+            }
+        },
+        "rooms": {
+            "EXAM": "Exam room",
+            "LIBRARY": "Library",
+            "CAFE": "Café"
         },
         "mic": {
-            "try": "Check that we can hear you.",
-            "check": "Test microphone",
-            "asking": "Opening microphone",
-            "speak": "Say “I’m ready”.",
-            "clear": "Loud and clear. You can enter the room.",
+            "check": "Press to test your microphone",
+            "again": "Test the microphone again",
+            "asking": "Opening the microphone",
+            "speak": "Say “I’m ready”",
+            "clear": "We hear you well",
+            "device": "Microphone in use",
+            "system": "Default microphone of this computer",
             "problem": {
                 "denied": "The browser blocks the microphone. Click the icon next to the address, allow the microphone and try again.",
                 "missing": "No microphone found. Plug in a microphone or headset and try again.",
@@ -2111,10 +2155,9 @@
         },
         "room": {
             "leave": "Leave the room",
-            "partDone": "Done",
             "partLeft": "Time left in this part",
             "sessionLeft": "Time left in this session",
-            "captions": "Captions of the examiner",
+            "captions": "Captions",
             "card": "Task",
             "cardTitle": {
                 "Situation": "Situation",
@@ -2130,21 +2173,18 @@
                 "LISTENING": "Your turn to speak",
                 "ENDED": "The session is over"
             },
-            "silence": "You are quiet. Next question in {seconds} seconds",
-            "prepareLeft": "{time} left to prepare",
-            "answerLeft": "Up to {time} left",
+            "silence": "Next question in {seconds} seconds",
             "begin": "Speak now",
             "done": "I’m done",
             "space": "Space",
             "lost": "Connection lost, reconnecting. The examiner waits for up to a minute.",
             "retryMic": "Open the microphone again",
             "readyTitle": "The examiner is waiting",
-            "readyExam": "The clock starts when you press start. Each part has its own time, as in the real exam.",
-            "readyPractice": "Just talk. The examiner may ask more about what you tell.",
+            "readyExam": "The clock starts as soon as you press.",
             "loading": "Building the room",
             "asking": "Opening microphone",
             "start": "Start",
-            "keys": "Space: done speaking. Esc: leave the room.",
+            "keys": "Shortcuts",
             "leaveTitle": "Leave the speaking room?",
             "leaveText": "The session ends here. What you have said is still scored and counts as one session.",
             "leaveEarly": "You have not started, so it costs nothing.",
@@ -2186,6 +2226,45 @@
                     "title": "Something went wrong in the room",
                     "text": "It was our fault, so it cost you nothing. Try again in a few minutes."
                 }
+            },
+            "tools": "Controls of the speaking room",
+            "talk": "Conversation",
+            "youSaid": "You said:",
+            "camera": "Your camera",
+            "cameraOn": "Turn the camera on, only you see it",
+            "cameraOff": "Turn the camera off",
+            "cameraFailed": "The camera did not open.",
+            "close": "Close",
+            "mute": "Mute",
+            "mutePractice": "Pause: mute and stop the clock",
+            "unmute": "Unmute",
+            "muted": "You are muted",
+            "held": "Paused",
+            "repeat": "Hear the question again",
+            "explain": "Explain in easier words",
+            "skip": "Skip",
+            "pass": "Pass",
+            "settings": "Settings",
+            "view": "View",
+            "viewFar": "Whole desk",
+            "viewClose": "Close up",
+            "key": {
+                "space": {
+                    "name": "Space",
+                    "text": "Finish the answer"
+                },
+                "r": {
+                    "name": "R",
+                    "text": "Hear the question again"
+                },
+                "m": {
+                    "name": "M",
+                    "text": "Mute or unmute"
+                },
+                "esc": {
+                    "name": "Esc",
+                    "text": "Leave the room"
+                }
             }
         },
         "history": {
@@ -2194,7 +2273,6 @@
                 "PRACTICE": "Natural practice",
                 "EXAM": "Mock exam"
             },
-            "parts": "{count, plural, one {# part} other {# parts}}",
             "live": "Open",
             "grading": "Scoring",
             "failed": "Not scored",
@@ -2203,7 +2281,6 @@
         },
         "result": {
             "title": "Speaking result",
-            "time": "{minutes} min {seconds} s",
             "again": "Speak again",
             "openTitle": "This session is not finished",
             "open": "Back to the speaking room",
@@ -2217,10 +2294,9 @@
             "failedText": "AI has a problem right now. Scoring again costs nothing more.",
             "asking": "Sending",
             "gradeAgain": "Score again",
-            "estimate": "Estimated by AI, the mean of all criteria",
-            "fewWords": "You said fewer than 30 words, so take this score as a rough guide.",
-            "incomplete": "This session did not have all parts of the test.",
-            "criteria": "{count} criteria",
+            "estimate": "Estimated score",
+            "fewWords": "You said fewer than 30 words, so take it as a hint.",
+            "incomplete": "This session did not have every part of the test.",
             "criterion": {
                 "GRAMMAR": "Grammar",
                 "VOCABULARY": "Vocabulary",
@@ -2228,40 +2304,47 @@
                 "FLUENCY": "Fluency",
                 "CONTENT": "Development of ideas"
             },
-            "words": "words spoken",
+            "words": "words said",
             "pace": "words a minute",
-            "pauses": "pauses over 1 second",
-            "fillers": "ums and ers",
+            "pauses": "long pauses",
+            "fillers": "um, uh",
             "ignoredTitle": "What AI did not score",
-            "strengths": "Strengths",
-            "corrections": "{count, plural, one {# thing} other {# things}} to fix",
             "was": "You said",
             "better": "Better",
             "upgrade": "A better way to say it",
-            "phrases": "Phrases to learn",
-            "transcript": "What was said",
-            "part": "Part",
             "weakTitle": "Words to practise",
-            "weakText": "Words that were hard to understand, the hardest first.",
+            "weakText": "These words were hard to hear. Press one to hear how you said it.",
             "examiner": "Examiner",
-            "followUp": "follow-up",
             "you": "You",
             "unheard": "This answer could not be understood",
             "silence": "No answer",
             "accuracy": "Pronunciation {score}/100",
             "pause": "{seconds} s pause",
-            "listen": "Listen to your answer",
+            "listen": "Listen",
             "kept": "Recordings are deleted on {date}.",
             "delete": "Delete recordings",
             "deleting": "Deleting",
             "deleteTitle": "Delete the recordings of this session?",
-            "deleteText": "You will not be able to listen again. The words and the scores stay."
+            "deleteText": "You will not be able to listen again. The words and the scores stay.",
+            "pdf": "Save as PDF",
+            "estimateText": "AI scores each criterion, and this is the mean. Pronunciation comes from measurements of Azure. It is not an official score.",
+            "tab": {
+                "fix": "To improve",
+                "listen": "Listen again",
+                "phrases": "Phrases to learn"
+            },
+            "paceText": "Learners at B2 mostly speak 110 to 150 words a minute, at B1 80 to 110.",
+            "pausesText": "Silences of more than a second inside an answer.",
+            "pauseClip": "Pause",
+            "position": "Position in the recording",
+            "deckTitle": "Speaking: {topic}",
+            "saveOne": "Save “{phrase}” to a deck",
+            "saveAll": "Save {count, plural, one {# phrase} other {# phrases}} to a deck"
         },
         "examiners": {
             "title": "Examiners",
-            "text": "Choose or create the face that talks with you.",
             "shared": "Shared",
-            "converting": "Building the face. This usually takes less than a minute.",
+            "converting": "Building the face",
             "failed": {
                 "NOT_AVATURN": "This file is not an Avaturn avatar.",
                 "NO_FACE_ANIMATION": "This avatar cannot move its mouth. Choose type T2 when you export it from Avaturn.",
@@ -2282,14 +2365,9 @@
             "deleting": "Deleting",
             "deleteTitle": "Delete {name}?",
             "deleteText": "The face is deleted for good. Earlier sessions stay.",
-            "newTitle": "Create your own examiner",
-            "newText": "Take three photos, and Avaturn turns them into a 3D face. You can create {left} more.",
             "photosTitle": "Use only photos of yourself or of someone who agreed",
             "photosText": "Photos go straight to Avaturn; BandUp never gets them. BandUp keeps only the 3D face until you delete it.",
-            "openAvaturn": "Open Avaturn",
-            "closeAvaturn": "Close Avaturn",
-            "file": "Upload a GLB or VRM file",
-            "nameFirst": "Give it a name first.",
+            "file": "Upload a file",
             "sending": "Sending the face",
             "problem": {
                 "size": "The file is larger than 50 MB.",
@@ -2297,15 +2375,20 @@
                 "mute": "This avatar cannot move its mouth. Choose type T2 in Avaturn and export it again.",
                 "download": "The avatar could not be fetched from Avaturn. Export it once more."
             },
-            "fullTitle": "No more examiners for now",
-            "fullText": "You have 5 examiners, or this feature is off for a while. Delete one and try again.",
-            "closedText": "Creating examiners is off for a while. You can still choose a shared one.",
             "avaturn": {
                 "frame": "Avaturn, the 3D face creator",
                 "loading": "Opening Avaturn",
                 "failed": "Avaturn could not be opened. Check your connection and try again.",
                 "retry": "Try again"
-            }
+            },
+            "new": "Make an examiner",
+            "none": "No examiners yet",
+            "closed": "Making examiners is turned off for now",
+            "more": "Actions for {name}",
+            "unshare": "Stop sharing",
+            "broken": "Did not work",
+            "nameExample": "For example: Ms Lan",
+            "photos": "Take three photos"
         }
     },
     "privacy": {

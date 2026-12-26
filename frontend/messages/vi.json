@@ -1608,6 +1608,13 @@
             "own": "Đây là đề của bạn nên người khác sẽ xử lý.",
             "mine": "Người học báo lỗi",
             "mineText": "Người duyệt cũng thấy các báo lỗi này. Muốn sửa, bạn tạo phiên bản mới."
+        },
+        "helpAbout": "Giải thích: {about}",
+        "saveCards": {
+            "choose": "Lưu vào bộ thẻ nào?",
+            "new": "Bộ mới: {title}",
+            "saved": "Đã lưu {count} thẻ vào {deck}",
+            "open": "Mở bộ thẻ"
         }
     },
     "practice": {
@@ -2058,31 +2065,17 @@
     },
     "speaking": {
         "title": "Phòng nói",
-        "text": "Nói chuyện với giám khảo AI theo ba phần của VSTEP hoặc IELTS, rồi xem điểm ước tính và nghe lại.",
+        "home": {
+            "title": "Nói tiếng Anh với giám khảo AI",
+            "start": "Bắt đầu"
+        },
         "setup": {
             "emptyTitle": "Chưa có đề nào có phần Nói",
             "emptyText": "Khi có đề Nói được đăng, bạn chọn đề ở đây rồi vào phòng nói.",
-            "mode": "Cách luyện",
-            "practice": "Luyện tự nhiên",
-            "practiceText": "Giám khảo hỏi thêm dựa trên câu trả lời của bạn, như nói chuyện thật. Không giới hạn thời gian từng phần.",
+            "practice": "Luyện tập",
             "exam": "Thi thử",
-            "examText": "Bám đúng kịch bản và thời gian từng phần như thi thật, không hỏi ngoài lề.",
-            "test": "Đề",
-            "parts": "Phần muốn nói",
-            "allParts": "Cả {count} phần",
-            "length": "Khoảng {minutes} phút.",
-            "lengthOpen": "Khoảng {minutes} phút, nói dài hơn cũng được, tối đa 15 phút.",
-            "estimate": "Điểm là ước tính.",
             "examiner": "Giám khảo",
             "bu": "Bu",
-            "accent": {
-                "US": "giọng Mỹ",
-                "GB": "giọng Anh",
-                "AU": "giọng Úc"
-            },
-            "micTitle": "Thử micro trước khi vào",
-            "captions": "Hiện phụ đề lời giám khảo",
-            "privacy": "Buổi nói được ghi âm và gửi tới Microsoft Azure để nhận giọng và chấm điểm. BandUp giữ bản ghi 30 ngày, bạn xoá lúc nào cũng được. <link>Xem chính sách riêng tư</link>",
             "runningTitle": "Bạn đang có một buổi nói chưa xong",
             "runningBack": "Quay lại buổi đó",
             "claimTitle": "Nhận một phần Nói thử miễn phí",
@@ -2091,17 +2084,68 @@
             "usedText": "Lượt mới có từ {date}.",
             "lockedText": "Gói hiện tại không có buổi Nói.",
             "plan": "Xem gói của tôi",
-            "left": "Còn {left}/{quota} buổi Nói. Vào phòng mà chưa nói gì thì không mất lượt.",
-            "trialLeft": "Còn {left}/{quota} phần Nói thử, tối đa 4 phút. Chưa nói gì thì không mất lượt.",
             "entering": "Đang mở phòng",
-            "enter": "Vào phòng nói"
+            "privacy": "Buổi nói được ghi âm và gửi tới Microsoft Azure để nhận giọng và chấm điểm. BandUp giữ bản ghi 30 ngày, bạn xoá lúc nào cũng được. <link>Xem chính sách riêng tư</link>",
+            "close": "Đóng",
+            "progress": "Bước chuẩn bị",
+            "back": "Quay lại",
+            "next": "Tiếp tục",
+            "enter": "Vào phòng",
+            "step": {
+                "topic": "Bạn muốn nói về gì?",
+                "examiner": "Ai sẽ hỏi bạn?",
+                "voice": "Bạn thích giọng nào?",
+                "room": "Chọn phòng và thử micro"
+            },
+            "mode": "Cách luyện",
+            "examCode": "Kỳ thi",
+            "test": "Chủ đề",
+            "best": "Cao nhất {score}",
+            "practiceText": "Giám khảo hỏi thêm theo câu trả lời của bạn. Bạn được nghe lại câu hỏi, xin giải thích và tạm dừng đồng hồ.",
+            "examText": "Đúng kịch bản và thời gian từng phần như thi thật.",
+            "parts": "Nói phần nào?",
+            "allParts": "Cả bài",
+            "makeOwn": "Tạo giám khảo",
+            "room": "Phòng",
+            "recorded": "Buổi nói được ghi âm"
+        },
+        "voice": {
+            "label": "Giọng của giám khảo",
+            "accents": "Giọng vùng nào",
+            "gender": "Giọng nam hay nữ",
+            "all": "Tất cả",
+            "female": "Nữ",
+            "male": "Nam",
+            "play": "Nghe thử {name}",
+            "stop": "Dừng {name}",
+            "failed": "Chưa phát được giọng này. Bấm để thử lại.",
+            "none": "Không có giọng nào như vậy.",
+            "accent": {
+                "US": "Mỹ",
+                "GB": "Anh",
+                "AU": "Úc",
+                "IE": "Ireland",
+                "CA": "Canada",
+                "NZ": "New Zealand",
+                "IN": "Ấn Độ",
+                "ZA": "Nam Phi",
+                "SG": "Singapore",
+                "other": "{country}"
+            }
+        },
+        "rooms": {
+            "EXAM": "Phòng thi",
+            "LIBRARY": "Thư viện",
+            "CAFE": "Quán cà phê"
         },
         "mic": {
-            "try": "Bấm thử để chắc là máy nghe được bạn.",
-            "check": "Thử micro",
+            "check": "Bấm để thử micro",
+            "again": "Thử lại micro",
             "asking": "Đang mở micro",
-            "speak": "Nói thử câu “I’m ready”.",
-            "clear": "Nghe rõ. Bạn vào phòng được rồi.",
+            "speak": "Nói thử “I’m ready”",
+            "clear": "Nghe rõ rồi",
+            "device": "Micro đang dùng",
+            "system": "Micro mặc định của máy",
             "problem": {
                 "denied": "Trình duyệt đang chặn micro. Bấm biểu tượng cạnh địa chỉ trang, cho phép micro rồi thử lại.",
                 "missing": "Không tìm thấy micro. Cắm micro hoặc tai nghe rồi thử lại.",
@@ -2111,10 +2155,9 @@
         },
         "room": {
             "leave": "Rời phòng",
-            "partDone": "Xong",
             "partLeft": "Thời gian còn lại của phần này",
             "sessionLeft": "Thời gian còn lại của buổi nói",
-            "captions": "Phụ đề lời giám khảo",
+            "captions": "Phụ đề",
             "card": "Đề bài",
             "cardTitle": {
                 "Situation": "Tình huống",
@@ -2130,21 +2173,18 @@
                 "LISTENING": "Tới lượt bạn nói",
                 "ENDED": "Buổi nói đã xong"
             },
-            "silence": "Bạn im lặng, sang câu sau trong {seconds} giây",
-            "prepareLeft": "Còn {time} để chuẩn bị",
-            "answerLeft": "Còn tối đa {time}",
+            "silence": "Sang câu sau trong {seconds} giây",
             "begin": "Nói luôn",
             "done": "Nói xong",
             "space": "Space",
             "lost": "Mất kết nối, đang nối lại. Giám khảo đợi bạn tối đa một phút.",
             "retryMic": "Mở lại micro",
             "readyTitle": "Giám khảo đang đợi",
-            "readyExam": "Đồng hồ chạy ngay khi bạn bấm bắt đầu. Mỗi phần có thời gian riêng như thi thật.",
-            "readyPractice": "Cứ nói thoải mái. Giám khảo có thể hỏi thêm về điều bạn vừa kể.",
+            "readyExam": "Đồng hồ chạy ngay khi bạn bấm.",
             "loading": "Đang dựng phòng",
             "asking": "Đang mở micro",
             "start": "Bắt đầu",
-            "keys": "Phím Space: nói xong. Phím Esc: rời phòng.",
+            "keys": "Phím tắt",
             "leaveTitle": "Rời phòng nói?",
             "leaveText": "Buổi nói kết thúc ở đây. Những gì bạn đã nói vẫn được chấm và tính một lượt.",
             "leaveEarly": "Bạn chưa bắt đầu nên không mất lượt.",
@@ -2186,6 +2226,45 @@
                     "title": "Phòng gặp sự cố",
                     "text": "Lỗi từ phía BandUp nên bạn không mất lượt. Thử lại sau vài phút nhé."
                 }
+            },
+            "tools": "Điều khiển phòng nói",
+            "talk": "Lời thoại",
+            "youSaid": "Bạn nói:",
+            "camera": "Camera của bạn",
+            "cameraOn": "Bật camera, chỉ mình bạn thấy",
+            "cameraOff": "Tắt camera",
+            "cameraFailed": "Không mở được camera.",
+            "close": "Đóng",
+            "mute": "Tắt micro",
+            "mutePractice": "Tạm dừng: tắt micro và dừng đồng hồ",
+            "unmute": "Bật lại micro",
+            "muted": "Micro đang tắt",
+            "held": "Đang tạm dừng",
+            "repeat": "Nghe lại câu hỏi",
+            "explain": "Giải thích dễ hơn",
+            "skip": "Bỏ qua",
+            "pass": "Bỏ câu này",
+            "settings": "Cài đặt",
+            "view": "Góc nhìn",
+            "viewFar": "Cả bàn",
+            "viewClose": "Gần mặt",
+            "key": {
+                "space": {
+                    "name": "Space",
+                    "text": "Nói xong"
+                },
+                "r": {
+                    "name": "R",
+                    "text": "Nghe lại câu hỏi"
+                },
+                "m": {
+                    "name": "M",
+                    "text": "Tắt hoặc bật micro"
+                },
+                "esc": {
+                    "name": "Esc",
+                    "text": "Rời phòng"
+                }
             }
         },
         "history": {
@@ -2194,7 +2273,6 @@
                 "PRACTICE": "Luyện tự nhiên",
                 "EXAM": "Thi thử"
             },
-            "parts": "{count} phần",
             "live": "Đang mở",
             "grading": "Đang chấm",
             "failed": "Chưa chấm được",
@@ -2203,8 +2281,7 @@
         },
         "result": {
             "title": "Kết quả Nói",
-            "time": "{minutes} phút {seconds} giây",
-            "again": "Nói lại đề này",
+            "again": "Nói lại",
             "openTitle": "Buổi nói này chưa xong",
             "open": "Quay lại phòng nói",
             "brokenTitle": "Buổi nói bị dừng vì sự cố",
@@ -2217,10 +2294,9 @@
             "failedText": "AI đang gặp sự cố. Chấm lại không mất thêm lượt.",
             "asking": "Đang gửi",
             "gradeAgain": "Chấm lại",
-            "estimate": "Điểm AI ước tính, trung bình cộng các tiêu chí",
-            "fewWords": "Bạn nói chưa tới 30 từ nên điểm này chỉ để tham khảo.",
+            "estimate": "Điểm ước tính",
+            "fewWords": "Bạn nói chưa tới 30 từ nên điểm chỉ để tham khảo.",
             "incomplete": "Buổi này không đủ các phần của đề.",
-            "criteria": "{count} tiêu chí",
             "criterion": {
                 "GRAMMAR": "Ngữ pháp",
                 "VOCABULARY": "Từ vựng",
@@ -2230,38 +2306,45 @@
             },
             "words": "từ đã nói",
             "pace": "từ mỗi phút",
-            "pauses": "lần ngừng trên 1 giây",
+            "pauses": "lần ngừng lâu",
             "fillers": "lần ừm, à",
             "ignoredTitle": "Đoạn AI không chấm",
-            "strengths": "Điểm mạnh",
-            "corrections": "{count} chỗ cần sửa",
             "was": "Bạn nói",
             "better": "Sửa thành",
             "upgrade": "Nói lại hay hơn",
-            "phrases": "Cụm từ nên học",
-            "transcript": "Lời đã nói",
-            "part": "Phần",
-            "weakTitle": "Từ cần luyện phát âm",
-            "weakText": "Những từ máy nghe chưa rõ, từ khó nhất trước.",
+            "weakTitle": "Từ cần luyện",
+            "weakText": "Máy nghe chưa rõ những từ này. Bấm để nghe lại lúc bạn nói.",
             "examiner": "Giám khảo",
-            "followUp": "hỏi thêm",
             "you": "Bạn",
             "unheard": "Máy không nhận ra được câu này",
             "silence": "Không trả lời",
             "accuracy": "Phát âm {score}/100",
             "pause": "ngừng {seconds} giây",
-            "listen": "Nghe lại câu trả lời",
+            "listen": "Nghe lại",
             "kept": "Bản ghi tự xoá ngày {date}.",
             "delete": "Xoá bản ghi",
             "deleting": "Đang xoá",
             "deleteTitle": "Xoá bản ghi của buổi này?",
-            "deleteText": "Bạn sẽ không nghe lại được nữa. Chữ và điểm vẫn còn."
+            "deleteText": "Bạn sẽ không nghe lại được nữa. Chữ và điểm vẫn còn.",
+            "pdf": "Tải PDF",
+            "estimateText": "AI chấm từng tiêu chí rồi lấy trung bình cộng. Riêng phát âm tính từ số đo của Azure. Đây không phải điểm thi chính thức.",
+            "tab": {
+                "fix": "Cần sửa",
+                "listen": "Nghe lại",
+                "phrases": "Cụm từ nên học"
+            },
+            "paceText": "Trình độ B2 thường nói 110 đến 150 từ mỗi phút, B1 là 80 đến 110.",
+            "pausesText": "Những lần im lặng hơn một giây giữa câu trả lời.",
+            "pauseClip": "Dừng",
+            "position": "Vị trí trong bản ghi",
+            "deckTitle": "Luyện nói: {topic}",
+            "saveOne": "Lưu “{phrase}” vào bộ thẻ",
+            "saveAll": "Lưu {count} cụm vào bộ thẻ"
         },
         "examiners": {
             "title": "Giám khảo",
-            "text": "Chọn sẵn hoặc tự tạo gương mặt sẽ nói chuyện với bạn.",
             "shared": "Dùng chung",
-            "converting": "Đang dựng gương mặt, thường mất chưa tới một phút.",
+            "converting": "Đang dựng gương mặt",
             "failed": {
                 "NOT_AVATURN": "File này không phải avatar của Avaturn.",
                 "NO_FACE_ANIMATION": "Avatar này không cử động được miệng. Khi xuất từ Avaturn, chọn loại T2.",
@@ -2282,14 +2365,9 @@
             "deleting": "Đang xoá",
             "deleteTitle": "Xoá {name}?",
             "deleteText": "Gương mặt này bị xoá hẳn. Các buổi nói cũ vẫn còn.",
-            "newTitle": "Tạo giám khảo của bạn",
-            "newText": "Chụp ba tấm ảnh, Avaturn dựng thành gương mặt 3D. Bạn tạo thêm được {left} người nữa.",
             "photosTitle": "Chỉ dùng ảnh của bạn hoặc của người đã đồng ý",
             "photosText": "Ảnh được gửi thẳng tới Avaturn, BandUp không nhận ảnh. BandUp chỉ giữ gương mặt 3D cho tới khi bạn xoá.",
-            "openAvaturn": "Mở Avaturn",
-            "closeAvaturn": "Đóng Avaturn",
-            "file": "Tải file GLB hoặc VRM",
-            "nameFirst": "Đặt tên trước đã.",
+            "file": "Tải file có sẵn",
             "sending": "Đang gửi gương mặt",
             "problem": {
                 "size": "File lớn hơn 50 MB.",
@@ -2297,15 +2375,20 @@
                 "mute": "Avatar này không cử động được miệng. Trong Avaturn, chọn loại T2 rồi xuất lại.",
                 "download": "Chưa lấy được avatar từ Avaturn. Bấm xuất lại lần nữa."
             },
-            "fullTitle": "Chưa tạo thêm được",
-            "fullText": "Bạn đã có đủ 5 giám khảo, hoặc tính năng này đang tạm tắt. Xoá bớt một người rồi thử lại.",
-            "closedText": "Tính năng tạo giám khảo đang tạm tắt. Bạn vẫn chọn được giám khảo có sẵn.",
             "avaturn": {
                 "frame": "Avaturn, trình tạo gương mặt 3D",
                 "loading": "Đang mở Avaturn",
                 "failed": "Không mở được Avaturn. Kiểm tra mạng rồi thử lại.",
                 "retry": "Thử lại"
-            }
+            },
+            "new": "Tạo giám khảo",
+            "none": "Chưa có giám khảo nào",
+            "closed": "Tính năng tạo giám khảo đang tạm tắt",
+            "more": "Thao tác với {name}",
+            "unshare": "Thôi dùng chung",
+            "broken": "Chưa dựng được",
+            "nameExample": "Ví dụ: Cô Lan",
+            "photos": "Chụp ba tấm ảnh"
         }
     },
     "privacy": {

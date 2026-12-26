@@ -159,7 +159,7 @@ export interface paths {
          * List submitted, public and removed articles
          * @description What waits longest comes first, then the last changed.
          */
-        get: operations["list_20"];
+        get: operations["list_21"];
         put?: never;
         post?: never;
         delete?: never;
@@ -299,7 +299,7 @@ export interface paths {
          * List open reports
          * @description Oldest first, with what they are about.
          */
-        get: operations["list_19"];
+        get: operations["list_20"];
         put?: never;
         post?: never;
         delete?: never;
@@ -423,7 +423,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_18"];
+        get: operations["list_19"];
         put?: never;
         post?: never;
         delete?: never;
@@ -775,7 +775,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_17"];
+        get: operations["list_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -955,7 +955,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_16"];
+        get: operations["list_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1527,7 +1527,7 @@ export interface paths {
          * List public articles
          * @description Newest first. Filters add up.
          */
-        get: operations["list_15"];
+        get: operations["list_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1983,7 +1983,7 @@ export interface paths {
          * List friends, requests and blocked learners
          * @description Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.
          */
-        get: operations["list_14"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2339,7 +2339,7 @@ export interface paths {
          * List clips
          * @description Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.
          */
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3059,7 +3059,7 @@ export interface paths {
          * List own notifications
          * @description What happened last comes first. meta holds page, size, total.
          */
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4258,7 +4258,7 @@ export interface paths {
          * List shared decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4324,7 +4324,7 @@ export interface paths {
         };
         /**
          * List examiners
-         * @description The shared ones and mine, the voices they can have, and how many more I can make. Read it again while one is CONVERTING.
+         * @description The shared ones and mine, and how many more I can make. Read it again while one is CONVERTING.
          */
         get: operations["list_1"];
         put?: never;
@@ -4521,6 +4521,46 @@ export interface paths {
          * @description Works once, for 30 seconds. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["ticket"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the voices
+         * @description Every standard English voice of Azure. When Azure is away, a few.
+         */
+        get: operations["list_11"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speaking/voices/{voice}/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hear a voice
+         * @description The first request for a voice takes a few seconds. Everybody gets the same file afterwards.
+         */
+        get: operations["sample"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5274,6 +5314,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListSpeakingVoice: {
+            data?: components["schemas"]["SpeakingVoice"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListStudyPlanResponse: {
             data?: components["schemas"]["StudyPlanResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -5516,6 +5562,12 @@ export interface components {
         };
         ApiResponseSpeakingSessionResponse: {
             data?: components["schemas"]["SpeakingSessionResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSpeakingVoiceSample: {
+            data?: components["schemas"]["SpeakingVoiceSample"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -6302,7 +6354,6 @@ export interface components {
              * @description How many more I can make. 0 also when nobody can make any now
              */
             left: number;
-            voices: string[];
         };
         ExaminerResponse: {
             /** Format: date-time */
@@ -6318,6 +6369,8 @@ export interface components {
             /** @description A VRM file. Signed; works for one hour. Null until READY */
             modelUrl: string | null;
             name: string;
+            /** @description Head and shoulders on a transparent background. Signed; works for one hour. Null for a while after READY */
+            portraitUrl: string | null;
             /** @description Everybody can choose it */
             shared: boolean;
             /** @enum {string} */
@@ -8243,6 +8296,8 @@ export interface components {
             mode: "PRACTICE" | "EXAM";
             /** @description In the order they are asked */
             partCodes: string[];
+            /** @enum {string} */
+            room: "EXAM" | "LIBRARY" | "CAFE";
             /** Format: int32 */
             seconds: number | null;
             /** @enum {string} */
@@ -8250,6 +8305,7 @@ export interface components {
             /** Format: uuid */
             testId: string;
             testTitle: string;
+            voice: string;
         };
         SpeakingSummaryResponse: {
             /** Format: date-time */
@@ -8278,6 +8334,23 @@ export interface components {
             /** Format: uuid */
             testId: string;
             testTitle: string;
+        };
+        SpeakingVoice: {
+            /** @example en-GB-SoniaNeural */
+            code: string;
+            /** @enum {string} */
+            gender: "FEMALE" | "MALE";
+            /**
+             * @description The accent
+             * @example en-GB
+             */
+            locale: string;
+            /** @example Sonia */
+            name: string;
+        };
+        SpeakingVoiceSample: {
+            /** @description An MP3 file. Signed; works for one hour */
+            url: string;
         };
         SpeakingWord: {
             /**
@@ -8368,10 +8441,17 @@ export interface components {
             examinerId?: string | null;
             /** @enum {string} */
             mode: "PRACTICE" | "EXAM";
+            /**
+             * @description EXAM when left out
+             * @enum {string|null}
+             */
+            room?: "EXAM" | "LIBRARY" | "CAFE" | null;
             /** @description Speaking parts of the test. All of them when left out */
             sectionIds?: string[] | null;
             /** Format: uuid */
             testId: string;
+            /** @description One of the voices. The one of the examiner when left out */
+            voice?: string | null;
         };
         StartingPointResponse: {
             /** @enum {string} */
@@ -9588,7 +9668,7 @@ export interface operations {
             };
         };
     };
-    list_20: {
+    list_21: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "REMOVED";
@@ -10083,7 +10163,7 @@ export interface operations {
             };
         };
     };
-    list_19: {
+    list_20: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -10547,7 +10627,7 @@ export interface operations {
             };
         };
     };
-    list_18: {
+    list_19: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -11846,7 +11926,7 @@ export interface operations {
             };
         };
     };
-    list_17: {
+    list_18: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -12495,7 +12575,7 @@ export interface operations {
             };
         };
     };
-    list_16: {
+    list_17: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -14389,7 +14469,7 @@ export interface operations {
             };
         };
     };
-    list_15: {
+    list_16: {
         parameters: {
             query?: {
                 /** @description Address of a tag */
@@ -16220,7 +16300,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -17356,7 +17436,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query?: {
                 source?: "VSTEP" | "IELTS" | "LESSON";
@@ -20337,7 +20417,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_13: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -24921,7 +25001,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -25994,6 +26074,102 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseRoomTicketResponse"];
+                };
+            };
+        };
+    };
+    list_11: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The voices */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingVoice"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingVoice"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSpeakingVoice"];
+                };
+            };
+        };
+    };
+    sample: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                voice: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A link to the sample */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description No such voice */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
+                };
+            };
+            /** @description SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSpeakingVoiceSample"];
                 };
             };
         };
