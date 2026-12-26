@@ -554,14 +554,16 @@ async def pieces(*sizes: int) -> AsyncIterator[bytes]:
 
 
 async def live(
-    ledger: Ledger, script: list[Any], audio: AsyncIterator[bytes], timeout: float = 5
+    ledger: Ledger, script: list[Any], audio: AsyncIterator[bytes], finish: float = 5
 ) -> dict[str, Any]:
     async def listen(steps: Steps, _: Essay) -> Essay:
-        segments = await steps.listen("listen", audio, lambda _: None, seconds=10, patience=1)
+        segments = await steps.listen(
+            "listen", audio, lambda _: None, seconds=10, patience=1, finish=finish
+        )
         return Essay(text=" ".join(segment.text for segment in segments))
 
     runner = OperationRunner(ledger, {}, {"fake": FakeSpeech({"listen": script})})
-    case = UseCase("live", 10, {"listen": Route({"fake:stt": timeout})}, listen)
+    case = UseCase("live", 10, {"listen": Route({"fake:stt": 9})}, listen)
     return await runner.run(case, uuid4(), USER, Essay(text="turn"))
 
 
@@ -579,7 +581,7 @@ async def test_live_listening_that_hangs_keeps_the_ceiling(
     ledger: Ledger, engine: AsyncEngine
 ) -> None:
     with pytest.raises(ApiError):
-        await live(ledger, [30.0], pieces(32_000), timeout=0.05)
+        await live(ledger, [30.0], pieces(32_000), finish=0.05)
     assert await charges(engine) == [("UNKNOWN", None, None, Decimal("0.001"))]
 
 
