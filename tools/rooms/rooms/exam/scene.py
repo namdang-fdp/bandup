@@ -22,6 +22,8 @@ from kit import (
 # The room, inside. The examiner faces the candidate across the desk.
 LEFT, RIGHT, BACK, FRONT, TOP = -2.5, 2.7, -1.75, 3.2, 2.85
 WIDTH, DEPTH = RIGHT - LEFT, FRONT - BACK
+# The hips of the examiner, a hand's breadth from the table.
+SEAT_Z = 0.03
 MIDDLE_X, MIDDLE_Z = (LEFT + RIGHT) / 2, (BACK + FRONT) / 2
 
 paint = material("Paint", "f3eee6", rough=0.9, source="beige_wall_001", maps=["nor_gl"], bump=0.5)
@@ -31,7 +33,7 @@ oak = material("Oak", "f2e3cf", rough=0.5, source="oak_veneer_01", size=1.2, bum
 desk = material("Desk", "f5e6d2", source="oak_veneer_01", size=1.2, bump=0.35, maps=["diff", "nor_gl", "arm"])
 gap = material("Gap", "2b2522", rough=0.95)
 wool = material("Wool", "9d8dab", rough=0.95, source="poly_wool_herringbone", size=0.3, maps=["nor_gl"])
-seat = material("Seat", "4b4a55", rough=0.92, source="poly_wool_herringbone", size=0.3, maps=["nor_gl"])
+seat = material("Chair", "4b4a55", rough=0.92, source="poly_wool_herringbone", size=0.3, maps=["nor_gl"])
 linen = material("Linen", "fbf6ec", rough=0.95, source="rough_linen", size=0.3, maps=["nor_gl"])
 steel = material("Steel", "3a3a3e", rough=0.42, metal=0.9)
 brass = material("Brass", "c9a468", rough=0.3, metal=1.0)
@@ -51,7 +53,9 @@ glass = material("Glass", "ffffff", rough=0.04, alpha=0.16)
 def shell() -> None:
     sheet(floor, (LEFT, 0, FRONT), (WIDTH, 0, 0), (0, 0, -DEPTH), weight=0.55)
     sheet(ceiling, (LEFT, TOP, BACK), (WIDTH, 0, 0), (0, 0, DEPTH), weight=0.35)
-    sheet(paint, (LEFT, 0, BACK), (WIDTH, 0, 0), (0, TOP, 0), weight=1.0)
+    # Only what is seen between the wood, the wool and the corner.
+    for start, end, weight in ((LEFT, -0.7, 0.1), (-0.7, -0.44, 2.2), (-0.44, 0.94, 0.1), (0.94, RIGHT, 1.5)):
+        sheet(paint, (start, 0, BACK), (end - start, 0, 0), (0, TOP, 0), weight=weight)
     sheet(paint, (RIGHT, 0, BACK), (0, 0, DEPTH), (0, TOP, 0), weight=0.6)
     sheet(paint, (RIGHT, 0, FRONT), (-WIDTH, 0, 0), (0, TOP, 0), weight=0.25)
     for z, length in ((BACK + 0.008, WIDTH),):
@@ -212,7 +216,7 @@ def clock(p: tuple[float, float, float]) -> None:
 
 
 def table() -> None:
-    top, width, depth, z = 0.735, 1.7, 0.74, 0.74
+    top, width, depth, z = 0.735, 1.7, 0.74, 0.65
     box(desk, (0, top - 0.016, z), (width, 0.032, depth), bevel=0.004, grain="x", weight=2.6, segments=3)
     # The panel towards the candidate hides the legs of the examiner.
     box(oak, (0, 0.4, z + 0.2), (width - 0.24, 0.6, 0.02), grain="x", weight=0.8)
@@ -225,17 +229,17 @@ def table() -> None:
 def things_on_the_desk() -> None:
     top = 0.735
     # The examiner's booklet, the marking sheet and a pen.
-    sheet_of_paper(-0.33, top, 0.62, 9, 0.004)
-    sheet_of_paper(-0.31, top + 0.004, 0.625, 4, 0.0015, heading=True)
-    rod(black, (-0.17, top + 0.006, 0.55), (-0.13, top + 0.006, 0.68), 0.0045, weight=1)
-    rod(brass, (-0.1302, top + 0.006, 0.6795), (-0.127, top + 0.006, 0.69), 0.0032, weight=1)
+    sheet_of_paper(-0.33, top, 0.53, 9, 0.004)
+    sheet_of_paper(-0.31, top + 0.004, 0.535, 4, 0.0015, heading=True)
+    rod(black, (-0.17, top + 0.006, 0.46), (-0.13, top + 0.006, 0.59), 0.0045, weight=1)
+    rod(brass, (-0.1302, top + 0.006, 0.5895), (-0.127, top + 0.006, 0.6), 0.0032, weight=1)
     # A small recorder, as every speaking test has one. Its light is on.
-    box(black, (0.36, top + 0.011, 0.72), (0.045, 0.02, 0.12), bevel=0.006, turn=spin(y=-14), segments=4, weight=1.5)
-    box(steel, (0.3605, top + 0.0215, 0.695), (0.034, 0.001, 0.04), bevel=0, turn=spin(y=-14))
-    turned(material("Lamp", "ff3b30", glow=5.0), (0.366, top + 0.021, 0.745), [(0.003, 0), (0.003, 0.0015), (0, 0.002)], sides=12)
+    box(black, (0.36, top + 0.011, 0.62), (0.045, 0.02, 0.12), bevel=0.006, turn=spin(y=-14), segments=4, weight=1.5)
+    box(steel, (0.3605, top + 0.0215, 0.595), (0.034, 0.001, 0.04), bevel=0, turn=spin(y=-14))
+    turned(material("Lamp", "ff3b30", glow=5.0), (0.366, top + 0.021, 0.645), [(0.003, 0), (0.003, 0.0015), (0, 0.002)], sides=12)
     # Water.
-    turned(glass, (0.52, top, 0.52), [(0, 0.004), (0.03, 0.004), (0.034, 0.115), (0.0355, 0.115), (0.0315, 0), (0, 0)], weight=0.4)
-    turned(material("Water", "e4f0f5", rough=0.02, alpha=0.25), (0.52, top + 0.005, 0.52), [(0.03, 0), (0.0325, 0.07), (0, 0.07)], weight=0.3)
+    turned(glass, (0.52, top, 0.44), [(0, 0.004), (0.03, 0.004), (0.034, 0.115), (0.0355, 0.115), (0.0315, 0), (0, 0)], weight=0.4)
+    turned(material("Water", "e4f0f5", rough=0.02, alpha=0.25), (0.52, top + 0.005, 0.44), [(0.03, 0), (0.0325, 0.07), (0, 0.07)], weight=0.3)
 
 
 def sheet_of_paper(x: float, y: float, z: float, angle: float, thick: float, heading: bool = False) -> None:
@@ -256,17 +260,18 @@ def sheet_of_paper(x: float, y: float, z: float, angle: float, thick: float, hea
 
 def chair() -> None:
     """Behind the examiner: only the back and the arms are ever seen."""
-    cushion(seat, (0, 0.46, -0.02), (0.52, 0.1, 0.5), weight=0.6)
-    cushion(seat, (0, 0.86, -0.3), (0.5, 0.66, 0.085), curve=-0.045, turn=spin(x=8), weight=1.2)
-    box(steel, (0, 0.62, -0.3), (0.06, 0.36, 0.02), turn=spin(x=4))
+    z = SEAT_Z + 0.04
+    cushion(seat, (0, 0.46, z), (0.52, 0.1, 0.5), weight=0.6)
+    cushion(seat, (0, 0.86, z - 0.28), (0.5, 0.66, 0.085), curve=-0.045, turn=spin(x=8), weight=1.2)
+    box(steel, (0, 0.62, z - 0.28), (0.06, 0.36, 0.02), turn=spin(x=4))
     for side in (-1, 1):
-        rod(steel, (0.285 * side, 0.42, -0.06), (0.285 * side, 0.665, -0.06), 0.013)
-        cushion(black, (0.285 * side, 0.68, -0.04), (0.06, 0.03, 0.27), weight=0.6)
-        box(steel, (0.2 * side, 0.415, -0.06), (0.2, 0.02, 0.05))
-    rod(steel, (0, 0.08, -0.02), (0, 0.42, -0.02), 0.028)
+        rod(steel, (0.285 * side, 0.42, z - 0.04), (0.285 * side, 0.665, z - 0.04), 0.013)
+        cushion(black, (0.285 * side, 0.68, z - 0.02), (0.06, 0.03, 0.27), weight=0.6)
+        box(steel, (0.2 * side, 0.415, z - 0.04), (0.2, 0.02, 0.05))
+    rod(steel, (0, 0.08, z), (0, 0.42, z), 0.028)
     for i in range(5):
         a = math.tau * i / 5
-        rod(steel, (0, 0.09, -0.02), (0.3 * math.sin(a), 0.06, -0.02 + 0.3 * math.cos(a)), 0.015)
+        rod(steel, (0, 0.09, z), (0.3 * math.sin(a), 0.06, z + 0.3 * math.cos(a)), 0.015)
 
 
 def plant() -> None:
@@ -305,18 +310,18 @@ light()
 # Head, chest, arms on the desk and legs of somebody who sits here.
 stand_in(
     [
-        ((0, 1.3, 0.02), (0.18, 0.26, 0.22)),
-        ((0, 0.86, -0.06), (0.4, 0.7, 0.24)),
-        ((-0.24, 0.86, 0.12), (0.1, 0.4, 0.3)),
-        ((0.24, 0.86, 0.12), (0.1, 0.4, 0.3)),
-        ((-0.12, 0.77, 0.4), (0.3, 0.07, 0.12)),
-        ((0.12, 0.77, 0.4), (0.3, 0.07, 0.12)),
-        ((-0.1, 0.56, 0.2), (0.17, 0.15, 0.55)),
-        ((0.1, 0.56, 0.2), (0.17, 0.15, 0.55)),
+        ((0, 1.3, SEAT_Z + 0.08), (0.18, 0.26, 0.22)),
+        ((0, 0.86, SEAT_Z), (0.4, 0.7, 0.24)),
+        ((-0.26, 0.9, SEAT_Z + 0.12), (0.11, 0.34, 0.24)),
+        ((0.26, 0.9, SEAT_Z + 0.12), (0.11, 0.34, 0.24)),
+        ((-0.13, 0.775, 0.33), (0.28, 0.07, 0.12)),
+        ((0.13, 0.775, 0.33), (0.28, 0.07, 0.12)),
+        ((-0.1, 0.56, SEAT_Z + 0.26), (0.17, 0.15, 0.55)),
+        ((0.1, 0.56, SEAT_Z + 0.26), (0.17, 0.15, 0.55)),
     ]
 )
 
-anchor("Seat", (0, 0.51, -0.06))
-anchor("DeskEdge", (0, 0.735, 0.37))
-anchor("Candidate", (0, 1.24, 1.98))
-anchor("Focus", (0, 1.12, 0))
+anchor("Seat", (0, 0.51, SEAT_Z))
+anchor("DeskEdge", (0, 0.735, 0.28))
+anchor("Candidate", (0, 1.24, 1.72))
+anchor("Focus", (0, 1.13, 0))
