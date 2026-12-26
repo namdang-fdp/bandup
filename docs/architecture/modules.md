@@ -16,6 +16,7 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
 | Học | `vocabulary` | kho từ cá nhân, kho bộ thẻ chung, ôn lặp lại ngắt quãng, "biến ý thành câu" |
 | Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
+| Nhận nội dung | `intake` | nhận nội dung theo lô từ người, agent và script; duyệt, đăng, gỡ cả lô |
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
 | Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |
 | (chưa phát triển) | `room` | phòng học, phiên học, task |
@@ -28,7 +29,7 @@ Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter k�
 ## 3. Quy tắc giao tiếp
 
 1. **Tầng trên gọi tầng dưới**: gọi đồng bộ, **chỉ qua API công khai** của module (`api/`: interface + DTO record). Không đụng entity/repository của module khác.
-   Khi tầng dưới cần **hỏi** tầng trên trước khi trả lời, nó khai báo interface trong `api/` của mình và tầng trên cài đặt, như `identity.api.PageGuard` do `community` cài đặt (BAND-94). Code vẫn chỉ phụ thuộc một chiều.
+   Khi tầng dưới cần **hỏi** tầng trên trước khi trả lời, nó khai báo interface trong `api/` của mình và tầng trên cài đặt, như `identity.api.PageGuard` do `community` cài đặt (BAND-94). `intake.api.IntakeHandler` đi xa hơn: nó có cả lệnh (tạo, đăng, gỡ), và module sở hữu nội dung cài đặt ([ADR-016](../adr/016-intake.md)). Code vẫn chỉ phụ thuộc một chiều.
 2. **Tầng dưới báo lên, module cùng tầng báo nhau**: **chỉ bằng domain event** (record trong `event/`), nghe bằng `@ApplicationModuleListener` (chạy sau commit). Event publication registry của Spring Modulith lưu trên Postgres để không mất event khi lỗi/sập.
 3. **Không dùng broker.** Không dùng Kafka (`core_kafka` trên VPS). Đường lui khi cần tách service: event externalization của Spring Modulith.
 4. **Event khác job.** Event = chuyện đã xảy ra. Job JobRunr = việc cần làm, có retry, có lịch (gọi ai-service, sinh đề, OCR, nhắc học). Listener có thể tạo job.

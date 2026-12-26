@@ -26,18 +26,20 @@ class ArchitectureRulesTest {
                     0,
                     "billing",
                     0,
-                    "content",
+                    "intake",
                     1,
+                    "content",
+                    2,
                     "practice",
-                    2,
+                    3,
                     "vocabulary",
-                    2,
+                    3,
                     "analytics",
-                    3,
+                    4,
                     "engagement",
-                    3,
+                    4,
                     "community",
-                    3);
+                    4);
     private static final Map<String, Set<String>> SLICES =
             Map.of(
                     "practice", Set.of("attempt", "scoring", "speaking", "mockexam", "listening"),

@@ -23,6 +23,8 @@ class BaselineSchemaTest {
             Map.of(
                     "identity",
                     7,
+                    "intake",
+                    4,
                     "billing",
                     10,
                     "content",
@@ -65,11 +67,11 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(91);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(95);
     }
 
     @Test
-    void onlyPlatformLivesOutsideTheNineSchemasAndNoTablesOwnedByOtherComponents() {
+    void onlyPlatformLivesOutsideTheModuleSchemasAndNoTablesOwnedByOtherComponents() {
         assertThat(
                         jdbc.queryForList(
                                 "SELECT table_schema || '.' || table_name FROM information_schema.tables"

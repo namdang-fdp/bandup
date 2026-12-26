@@ -8,8 +8,8 @@ SELECT format('CREATE ROLE bandup_app LOGIN PASSWORD %L', :'app_pass')
 WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bandup_app')
 \gexec
 
--- One application role owns every schema: auth, the nine module schemas, platform and ai_cost.
--- The existing local bootstrap role created the nine module schemas via Flyway.
+-- One application role owns every schema: auth, the module schemas, platform and ai_cost.
+-- The existing local bootstrap role created the module schemas via Flyway.
 -- Transfer only the known application schemas and their objects on upgrade.
 DO $$
 DECLARE
@@ -17,7 +17,7 @@ DECLARE
   obj record;
 BEGIN
   FOREACH s IN ARRAY ARRAY[
-    'auth', 'identity', 'billing', 'content', 'practice', 'vocabulary',
+    'auth', 'identity', 'intake', 'billing', 'content', 'practice', 'vocabulary',
     'analytics', 'engagement', 'room', 'community', 'platform', 'ai_cost'
   ] LOOP
     IF NOT EXISTS (SELECT FROM pg_namespace WHERE nspname = s) THEN

@@ -1,0 +1,67 @@
+package com.bandup.modules.intake.api;
+
+import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeContent;
+import com.bandup.modules.intake.api.dto.IntakeFinding;
+import com.bandup.modules.intake.api.dto.IntakeUpload;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * One type of content the gate accepts. The module that owns the content implements it as a bean
+ * (ADR-016); {@code intake} never learns what the content is.
+ *
+ * <p>Refuse bad data with an {@code ApiException}: the item is rejected with its code. Any other
+ * exception counts as temporary and the item is tried again.
+ */
+public interface IntakeHandler<T> {
+    /** For example {@code TEST}. */
+    String type();
+
+    /** The shape of one item. The JSON Schema and the validation come from this class. */
+    Class<T> dataType();
+
+    T example();
+
+    /** What the sender must hold when the package arrives, for example {@code content:write}. */
+    String sendPermission();
+
+    /** What a reviewer must hold to publish or take down, for example {@code content:publish}. */
+    String publishPermission();
+
+    /** Free checks. One list of findings for each item, in the order given. Stores nothing. */
+    List<List<IntakeFinding>> check(boolean submit, List<T> items);
+
+    /**
+     * Makes a private draft. With an {@code itemId} that already has one, returns that draft.
+     *
+     * @param limited whether the limits of an ordinary person apply
+     */
+    IntakeContent create(UUID senderId, boolean limited, UUID itemId, T data);
+
+    /** Asks for a review. Does nothing when the draft is already in review or published. */
+    void submit(UUID senderId, UUID itemId);
+
+    /** What each item is now. An item whose content was deleted is not in the map. */
+    Map<UUID, IntakeContent> contents(Collection<UUID> itemIds);
+
+    /**
+     * @param revision what the reviewer saw, so content sent again since is refused
+     */
+    void publish(IntakeActor actor, UUID packageId, UUID itemId, UUID revision);
+
+    void giveBack(IntakeActor actor, UUID packageId, UUID itemId, UUID revision, String note);
+
+    /** Takes down what learners see now, a newer version included. */
+    void retract(IntakeActor actor, UUID packageId, UUID itemId, String note);
+
+    /**
+     * A place for one file of an item.
+     *
+     * @param bulk whether the sender may send large amounts
+     */
+    IntakeUpload upload(UUID senderId, boolean bulk, String kind, String contentType);
+}

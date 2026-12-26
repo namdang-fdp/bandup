@@ -19,11 +19,12 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 89 bảng
+## Tổng quan: 10 module, 95 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 7 | app_user, learner_profile, role, permission, role_permission, user_role, plan_mail |
+| intake | 4 | package, item, item_view, package_action |
 | billing | 10 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice |
 | content | 21 | test, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
 | practice | 12 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
@@ -33,7 +34,7 @@
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 7 | post, tag, post_tag, post_reaction, comment, friendship, block |
 
-Không tính trong 89 bảng:
+Không tính trong 95 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -49,8 +50,8 @@ Không tính trong 89 bảng:
 ## Migration (BAND-12)
 
 - Schema `platform` migrate trước tiên từ `db/platform/`. Flyway tạo `event_publication` bằng DDL v2 chép nguyên văn từ Modulith. JobRunr tự migrate `jobrunr_*` vào schema này qua `table-prefix: platform.`. `PlatformDriftTest` đỏ khi nâng Modulith làm đổi DDL đó. JobRunr storage chỉ khởi động sau migration (`ModuleMigrationsInitializerDetector`).
-- Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Chín bộ chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
-- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema nghiệp vụ, schema auth, platform và ai_cost cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. [Migration ai_cost](../../ai-service/migrations/) theo cùng cách, chạy bằng `python -m bandup_ai.migrate`. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
+- Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Các bộ chạy tuần tự identity → intake → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
+- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước các schema nghiệp vụ, schema auth, platform và ai_cost cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý các schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. [Migration ai_cost](../../ai-service/migrations/) theo cùng cách, chạy bằng `python -m bandup_ai.migrate`. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
 - V2 của identity (BAND-19) thêm ba role, ba permission, cho phép `target_exam`, `target_level`, `ui_locale` trống và thêm `role.bootstrapped_at`. Seed dev không còn chứa role và permission, nên checksum của nó đổi: DB từng chạy profile `dev` trước BAND-19 phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
 - Cột JSON của đề thi (BAND-20) có hình dạng cố định, là các record trong `content.catalog.entity`: `section.content` `{passage, transcript}`, `question_group.content` `{text, options, transcript}`, `question.prompt` `{text, options}`, `question.answer_key` `{answers}`, `question.explanation` `{vi, en}`. `options` là mảng `{key, text}`. Chữ là Markdown, giao diện phải tắt HTML khi hiển thị.
@@ -73,6 +74,7 @@ Không tính trong 89 bảng:
 - V11 của content (BAND-54) cho `question_flag.reporter_id` trống khi báo lỗi đã đóng. `ReporterForgetJob` xoá người báo sau 90 ngày kể từ lúc đóng, giữ lại câu, lý do và ghi chú. Báo lỗi đang mở luôn có người báo.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, V5 đã xoá.
 - V4 của content và V5 của practice (BAND-85) thêm bài ngắn và luyện từng câu. `content.lesson` không phải đề thi nên đứng riêng, một dòng một file nghe. `practice.clip` chép tên và lời từ content, `id` là ID của section, question_group hoặc lesson. Mốc câu trống khi chưa có AI. `clip.preparation_id` là khoá yêu cầu gửi ai-service. `sentence_practice.last_result` giữ chữ đã gõ hoặc điểm từng âm, không bao giờ có âm thanh. `sentence_try` giữ mọi lần thử, chỉ thêm không sửa, theo ADR-008. Mỗi dòng phát một `SentencePracticedEvent` cùng `id`. Lời đổi thì `sentence_practice` bị xoá, `sentence_try` thì không. V5 xoá bảng `dictation_sentence` mà không chép dữ liệu sang: trước khi deploy phải kiểm bảng này trên VPS còn trống.
+- V1 của intake (BAND-100) thêm cổng nhận nội dung. `UNIQUE (sender_id, sender_ref)` và `content_hash` của `package`: gửi lại thì nhận lô cũ, cùng mã mà khác nội dung thì bị từ chối. `item.data` là JSON người gửi đưa, xoá sau 30 ngày. `item.checked_version` là phiên bản máy đã kiểm; nội dung sửa sau đó thì phải có người xem. `item_view` ghi người duyệt đã mở mục nào, ở lần gửi duyệt nào. Mỗi lô chỉ có một `package_action` đang chạy, nhờ unique index một phần.
 - V2 của billing (BAND-23) thêm năm gói, đổi `plan_feature.monthly_quota` thành `quota` không được trống, thêm `quota_period`, đổi `feature_usage.period_start` sang thời điểm, thêm trạng thái `REFUNDED`, ba bảng `feature_hold`, `free_ai_claim`, `free_ai_day`, và index cho `payment_order.user_id`. Gói giá 0 không thể mở bán. Seed dev chỉ còn mở bán ba gói tháng, nên DB từng chạy profile `dev` phải tạo lại. Migration không dùng `ON CONFLICT`: giữ lại giá cũ trong im lặng tệ hơn báo lỗi.
 - V3 của billing (BAND-62) thêm index `feature_hold (user_id, created_at)` để biết người mua đã dùng gì từ lúc trả tiền, và bảng `plan_notice` cho lời nhắc sắp hết hạn (BAND-61).
 - V5 của billing (BAND-62) bỏ cột `plan.is_active`: mọi gói tháng luôn được bán. `CHECK` mới buộc gói tháng phải có giá.
