@@ -4,16 +4,20 @@ import { useQueryClient } from '@tanstack/react-query';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useRoomFeatures } from '@/lib/rooms/use-room-features';
+import type { CallSource } from '../api/call';
 import type { Message } from '../api/chat';
 import type { Timer } from '../api/study';
+import { callSession } from '../call/session';
 import { roomKeys, studyKeys } from '../hooks/keys';
 import { useAmbience } from '../hooks/use-ambience';
 import { useToast } from '../hooks/use-toast';
 import { LiveSocket, type Frame } from '../live/live-socket';
+import { useCallPreferences } from '../stores/call';
 import { useRoomPreferences } from '../stores/room-preferences';
 import { useLive, useRoomSession } from '../stores/room-session';
 import { guessActivity, isTest } from '../utils/activity';
 import { withMessage, type MessagePages } from '../utils/messages';
+import { CallEngine } from './call-engine';
 import { PhaseChime } from './phase-chime';
 import { StillThere } from './still-there';
 
@@ -24,20 +28,21 @@ const topicOf = (roomId: string) => `room:${roomId}`;
  * the bell at the end of a phase live here, above every page.
  */
 export function RoomLive({ children }: { children: ReactNode }) {
-    const { rooms } = useRoomFeatures();
+    const { rooms, calls } = useRoomFeatures();
     useEffect(() => {
         void useRoomSession.persist.rehydrate();
         void useRoomPreferences.persist.rehydrate();
+        void useCallPreferences.persist.rehydrate();
     }, []);
     return (
         <>
             {children}
-            {rooms && <Connected />}
+            {rooms && <Connected calls={calls} />}
         </>
     );
 }
 
-function Connected() {
+function Connected({ calls }: { calls: boolean }) {
     const roomId = useRoomSession((session) => session.roomId);
     const alone = useRoomSession((session) => session.alone);
     // A test may play its own sound, and its page has no way to turn this one down.
@@ -47,6 +52,7 @@ function Connected() {
     return (
         <>
             <Connection roomId={roomId} />
+            {calls && roomId && <CallEngine key={roomId} roomId={roomId} />}
             <PhaseChime roomId={roomId} />
             <StillThere />
         </>
@@ -121,6 +127,17 @@ function useFrames(roomId: string | null) {
     return ({ type, part, reason, data }: Frame) => {
         if (type === 'study')
             void queries.invalidateQueries({ queryKey: studyKeys.now });
+        // Its own timer sleeps with the page, frames wake it up.
+        if (type === 'beat') void callSession.beat();
+        if (type === 'call-ended') {
+            const { seatId, reason } = data as Record<string, string>;
+            callSession.ended(seatId, reason);
+        }
+        if (type === 'call-silenced') {
+            const { source } = data as { source: CallSource };
+            void callSession.turnOff(source);
+            toast.tell(`silenced${source}`);
+        }
         if (!roomId) return;
         const refresh = (queryKey: string[]) =>
             void queries.invalidateQueries({ queryKey });
