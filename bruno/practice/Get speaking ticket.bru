@@ -1,0 +1,20 @@
+meta {
+  name: Get speaking ticket
+  type: http
+  seq: 493
+}
+
+post {
+  url: http://localhost:3000/api/v1/speaking/sessions/{{speakingSessionId}}/ticket
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. The ticket works once, for 30 seconds: send it in the first frame to ws://localhost:3000/ws/speaking. See docs/integration/speaking-room.md.
+}

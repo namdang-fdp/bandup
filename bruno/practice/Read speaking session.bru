@@ -1,0 +1,15 @@
+meta {
+  name: Read speaking session
+  type: http
+  seq: 492
+}
+
+get {
+  url: http://localhost:3000/api/v1/speaking/sessions/{{speakingSessionId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Read it again while it is LIVE or its grading is QUEUED.
+}

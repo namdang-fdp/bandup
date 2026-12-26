@@ -1,0 +1,15 @@
+meta {
+  name: List examiners
+  type: http
+  seq: 497
+}
+
+get {
+  url: http://localhost:3000/api/v1/speaking/examiners
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. The shared ones first, then mine, with the voices they can have.
+}
