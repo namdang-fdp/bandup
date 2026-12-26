@@ -54,6 +54,7 @@ export function PlanScores({ roomId, plan }: { roomId: string; plan: Plan }) {
                     <Button
                         size="sm"
                         variant="ghost"
+                        className="-ml-3"
                         disabled={share.isPending}
                         onClick={() =>
                             share.mutate({ id: plan.id, attemptId: null })
