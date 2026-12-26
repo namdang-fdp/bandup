@@ -120,7 +120,12 @@ public class ObjectStorage {
 
     /** A place for an object that one of our own services makes. */
     public static String newKey(String purpose) {
-        return MEDIA + purpose + "/" + UUID.randomUUID();
+        return keyOf(purpose, UUID.randomUUID());
+    }
+
+    /** The same place for the same id, for work that may run twice. */
+    public static String keyOf(String purpose, UUID id) {
+        return MEDIA + purpose + "/" + id;
     }
 
     /**
