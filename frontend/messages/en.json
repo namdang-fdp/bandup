@@ -2561,7 +2561,6 @@
         "forever": "Never ends",
         "leftOf": "{left}/{quota} left",
         "resets": "Renews on {date}.",
-        "noRenewal": "It does not renew by itself and nothing is charged automatically.",
         "features": {
             "AI_WRITING_GRADING": {
                 "name": "Writing grading",
@@ -2605,7 +2604,6 @@
             "lost": "You will lose {uses} you have not used.",
             "noCarry": "Uses do not carry over.",
             "agree": "I understand and still want to buy",
-            "once": "One payment through payOS, nothing is charged automatically.",
             "policy": "Purchase and refund policy",
             "later": "Not now",
             "pay": "Go to payment",
@@ -2661,7 +2659,7 @@
             {
                 "title": "Payment",
                 "text": [
-                    "Bank transfer by QR code through payOS. The price is all you pay. One payment, no card is stored, the plan does not renew by itself and nothing is charged automatically. When it ends, your account goes back to the free plan and your work stays. An unpaid order expires after 15 minutes."
+                    "Bank transfer by QR code. The price is all you pay. One payment, no card is stored, the plan does not renew by itself and nothing is charged automatically. When it ends, your account goes back to the free plan and your work stays. An unpaid order expires after 15 minutes."
                 ]
             },
             {

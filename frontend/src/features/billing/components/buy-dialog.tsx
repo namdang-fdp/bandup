@@ -133,7 +133,6 @@ export function BuyDialog({
                     </div>
                 )}
                 <p className="text-muted-foreground text-sm">
-                    {t('once')}{' '}
                     <Link
                         href="/purchase-policy"
                         target="_blank"

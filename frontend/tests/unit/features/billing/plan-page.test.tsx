@@ -131,7 +131,6 @@ it('offers nothing to buy to a lifetime plan', async () => {
     expect(text()).toContain(t.plans.title);
     for (const words of [t.plans.buy, t.plans.renew, t.plans.upgrade])
         expect(button(words)).toBeUndefined();
-    expect(text()).not.toContain(t.noRenewal);
 });
 
 it('asks for a tick before uses are lost', async () => {

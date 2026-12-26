@@ -2537,7 +2537,6 @@
         "forever": "Không có ngày hết hạn",
         "leftOf": "còn {left}/{quota}",
         "resets": "Làm mới ngày {date}.",
-        "noRenewal": "Không tự gia hạn, không tự trừ tiền.",
         "features": {
             "AI_WRITING_GRADING": {
                 "name": "Chấm Viết",
@@ -2581,7 +2580,6 @@
             "lost": "Bạn sẽ mất {uses} chưa dùng.",
             "noCarry": "Lượt không cộng dồn.",
             "agree": "Mình hiểu và vẫn muốn mua",
-            "once": "Trả một lần qua payOS, không tự trừ tiền.",
             "policy": "Chính sách mua gói và hoàn tiền",
             "later": "Để sau",
             "pay": "Sang trang thanh toán",
@@ -2637,7 +2635,7 @@
             {
                 "title": "Thanh toán",
                 "text": [
-                    "Chuyển khoản bằng mã QR qua payOS. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, không tự gia hạn, không tự trừ tiền. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút."
+                    "Chuyển khoản bằng mã QR. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, không tự gia hạn, không tự trừ tiền. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút."
                 ]
             },
             {

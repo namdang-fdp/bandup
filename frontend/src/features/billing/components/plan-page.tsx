@@ -102,18 +102,14 @@ function Current({ mine }: { mine: MyPlan }) {
                             : t('forever')}
                     </p>
                 )}
-                <p className="text-sm empty:hidden">
-                    {[
-                        !unclaimed.length &&
-                            resetsAt &&
-                            // Uses that would come back when the plan ends do not.
-                            (!mine.endsAt || resetsAt < mine.endsAt) &&
-                            t('resets', { date: text.date(resetsAt) }),
-                        mine.endsAt && t('noRenewal'),
-                    ]
-                        .filter(Boolean)
-                        .join(' ')}
-                </p>
+                {!unclaimed.length &&
+                    resetsAt &&
+                    // Uses that would come back when the plan ends do not.
+                    (!mine.endsAt || resetsAt < mine.endsAt) && (
+                        <p className="text-sm">
+                            {t('resets', { date: text.date(resetsAt) })}
+                        </p>
+                    )}
             </div>
             {unclaimed.length ? (
                 <ClaimFreeAi onClaim={() => (claimed.current = true)}>
@@ -235,7 +231,6 @@ function Plans({
                 </ul>
             </Card>
             <p className="text-muted-foreground text-sm">
-                {t('buy.once')}{' '}
                 <Link
                     href="/purchase-policy"
                     prefetch={false}

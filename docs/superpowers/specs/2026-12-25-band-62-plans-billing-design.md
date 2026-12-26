@@ -61,7 +61,7 @@ Phác thảo để chốt bố cục và chữ. Bản thật dùng shadcn và to
 | Trang | Ai | Nội dung |
 |---|---|---|
 | `/account/plan` | Đã đăng nhập | Gói hiện tại, ngày hết hạn, lượt còn, ngày làm mới. Gói miễn phí: nút nhận lượt, liên kết Google. Bảng gói khi đang bán. Lịch sử đơn khi có đơn |
-| Hộp xác nhận trước khi trả | Người mua | Giá, hạn mới, ngày được giữ, lượt sẽ mất (ô phải tự đánh dấu), đường dẫn chính sách, "không tự trừ tiền" |
+| Hộp xác nhận trước khi trả | Người mua | Giá, hạn mới, ngày được giữ, lượt sẽ mất (ô phải tự đánh dấu), đường dẫn chính sách |
 | `/account/plan/orders/{id}` | Chủ đơn | Mã đơn và trạng thái: đang chờ, đã trả, huỷ, hết hạn, lỗi, đã hoàn. Mở trang thì gọi `check` một lần, rồi hỏi backend mỗi 3 giây, sau 2 phút thì mỗi 15 giây. Không đọc tham số URL |
 | `/admin/orders` | `billing:manage` | Lọc trạng thái, tìm theo mã đơn, ghi nhận hoàn tiền |
 | `/admin/users` | `billing:manage` | Thêm cột Gói, hộp cấp và thu gói |
@@ -115,7 +115,7 @@ Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không ch
 >
 > **Bạn mua gì.** Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết và luyện Nói. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại.
 >
-> **Thanh toán.** Chuyển khoản bằng mã QR qua payOS. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, **không tự gia hạn, không tự trừ tiền**. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút.
+> **Thanh toán.** Chuyển khoản bằng mã QR. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, **không tự gia hạn, không tự trừ tiền**. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút.
 >
 > **Lượt dùng.** Mua xong là đủ lượt ngay. Lượt làm mới mỗi tháng tính từ ngày mua. Lượt chưa dùng không cộng dồn. AI chấm hỏng thì lượt được trả lại.
 >

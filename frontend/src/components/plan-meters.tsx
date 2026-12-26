@@ -7,19 +7,10 @@ import { cn } from '@/lib/utils';
 
 type Features = components['schemas']['MyPlanResponse']['features'];
 
-const looks = {
-    AI_WRITING_GRADING: {
-        sticker: 'paper',
-        bar: '*:data-[slot=progress-indicator]:bg-skill-writing',
-    },
-    AI_SPEAKING_LIVE: {
-        sticker: 'voice',
-        bar: '*:data-[slot=progress-indicator]:bg-skill-speaking',
-    },
-    AI_SPEAKING_TRIAL: {
-        sticker: 'voice',
-        bar: '*:data-[slot=progress-indicator]:bg-skill-speaking',
-    },
+const stickers = {
+    AI_WRITING_GRADING: 'paper',
+    AI_SPEAKING_LIVE: 'voice',
+    AI_SPEAKING_TRIAL: 'voice',
 } as const;
 
 const leftOf = ({ quota, used }: Features[number]) => Math.max(0, quota - used);
@@ -37,13 +28,15 @@ export function PlanMeters({
         <ul className={cn('grid', large ? 'gap-6' : 'gap-3')}>
             {shownFeatures(features).map((entry) => {
                 const { feature, quota } = entry;
-                const { sticker, bar } = looks[feature];
                 const left = leftOf(entry);
                 const words = t('leftOf', { left, quota });
                 return (
                     <li key={feature} className="flex items-center gap-4">
                         {large && (
-                            <Sticker name={sticker} className="size-12" />
+                            <Sticker
+                                name={stickers[feature]}
+                                className="size-12"
+                            />
                         )}
                         <div className="grid min-w-0 flex-1 gap-1.5">
                             <p className="flex items-baseline justify-between gap-3">
@@ -63,10 +56,7 @@ export function PlanMeters({
                                 value={quota ? (left / quota) * 100 : 0}
                                 aria-label={t(`features.${feature}.name`)}
                                 aria-valuetext={words}
-                                className={cn(
-                                    large ? 'bg-card h-3' : 'bg-muted',
-                                    bar,
-                                )}
+                                className={cn(large && 'bg-card h-3')}
                             />
                         </div>
                     </li>
@@ -124,7 +114,7 @@ export const PlanRing = ({
                 strokeLinecap="round"
                 className={cn(
                     'motion-safe:animate-ring',
-                    share > 0.2 ? 'stroke-primary' : 'stroke-warning',
+                    share > 0.2 ? 'stroke-primary' : 'stroke-destructive',
                 )}
             />
         )}
