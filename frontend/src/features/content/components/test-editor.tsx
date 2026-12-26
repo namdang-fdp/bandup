@@ -5,6 +5,7 @@ import {
     Check,
     ChevronRight,
     CircleCheck,
+    ClipboardPaste,
     Ellipsis,
     MessageCircle,
     Plus,
@@ -35,6 +36,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { PasteAnswer } from '@/components/paste-answer';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -42,6 +44,14 @@ import {
     CollapsibleContent,
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -58,6 +68,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+} from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Workspace } from '@/components/workspace';
@@ -77,24 +93,36 @@ import {
     type QuestionType,
 } from '@/lib/exam/exam-structure';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { useIsMobile } from '@/lib/hooks/use-mobile';
+import { useIsMobile, useIsRoomy } from '@/lib/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { getTestSource } from '../api/ai-imports';
+import { getGenerationCheck } from '../api/generations';
 import {
     getReviews,
     submitTest,
     type Problem,
+    type SaveTest,
     type TestDraft,
 } from '../api/tests';
 import { useAutosave } from '../hooks/use-autosave';
-import { EditorContext, useEditor, useValue } from '../hooks/use-editor';
+import {
+    EditorContext,
+    useEditor,
+    useValue,
+    type Question,
+} from '../hooks/use-editor';
 import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
 import { titleSchema } from '../schemas/test';
+import { aiPrompt } from '../utils/ai-prompt';
 import { locate } from '../utils/problems';
 import {
     addOption,
+    hasWords,
+    keepMedia,
     removeOption,
     renumber,
+    renumberPasted,
     retype,
     slots,
     toForm,
@@ -102,10 +130,14 @@ import {
     toQuestion,
     toSection,
     type QuestionForm,
+    type SectionForm,
     type TestForm,
 } from '../utils/test-form';
+import { readAnswer } from '../utils/read-answer';
 import { MarkdownField } from './markdown-field';
 import { MediaField } from './media-field';
+import { SourceCheck } from './source-check';
+import { SourceView } from './source-view';
 import { useTestText } from './test-labels';
 
 const info = 'info';
@@ -128,6 +160,22 @@ export function TestEditor({ test }: { test: TestDraft }) {
         queryKey: [testsKey, 'my', 'reviews', test.id],
         queryFn: () => getReviews('my', test.id),
     });
+    const generated = test.sourceType === 'AI_GENERATED';
+    const source = useQuery({
+        queryKey: [testsKey, 'my', 'source', test.id],
+        queryFn: () =>
+            generated
+                ? getGenerationCheck(test.id)
+                : getTestSource('my', test.id),
+        // Every answer brings another link, and the file on screen would load again.
+        staleTime: Infinity,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+    const imported = source.data?.files.length ? source.data : null;
+    const [comparing, compare] = useState(false);
+    const roomy = useIsRoomy();
+    const beside = !!imported && comparing && roomy;
     const sections = useFieldArray({
         control: form.control,
         name: 'sections',
@@ -152,7 +200,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
     const [chosen, choose] = useState(test.sections.length ? '0' : info);
     const [target, aim] = useState<{ path: string }>();
     const [held, setHeld] = useState<string[]>([]);
-    const [question, ask] = useState<{ title: string; run: () => void }>();
+    const [question, ask] = useState<Question>();
     const [sending, setSending] = useState(false);
     const panels = useRef<HTMLDivElement>(null);
     const active = sections.fields[Number(chosen)] ? chosen : info;
@@ -194,9 +242,8 @@ export function TestEditor({ test }: { test: TestDraft }) {
             panels.current!.scrollIntoView();
     }
 
-    function countAgain() {
-        const before = form.getValues();
-        renumber(before).sections.forEach((section, i) =>
+    function countAgain(counted = renumber(form.getValues())) {
+        counted.sections.forEach((section, i) =>
             section.groups.forEach((group, j) =>
                 group.questions.forEach(({ number }, k) => {
                     const path =
@@ -256,6 +303,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
             })}
             back={{ href: '/my/tests', text: t('mine.title') }}
             sticky
+            wide={beside}
             actions={
                 <>
                     <SaveState {...autosave} />
@@ -295,132 +343,219 @@ export function TestEditor({ test }: { test: TestDraft }) {
                         </span>
                     </p>
                 )}
-                <Tabs
-                    value={active}
-                    onValueChange={open}
-                    orientation={mobile ? 'horizontal' : 'vertical'}
-                    className="gap-5 md:grid md:grid-cols-[13.5rem_minmax(0,1fr)] md:items-start"
+                {imported && (
+                    <SourceCheck
+                        source={imported}
+                        open={comparing}
+                        onToggle={() => compare(!comparing)}
+                        reveal={reveal}
+                    />
+                )}
+                {generated && source.data && (
+                    <SourceCheck source={source.data} reveal={reveal} />
+                )}
+                <div
+                    className={cn(
+                        'min-w-0',
+                        beside && 'grid grid-cols-2 items-start gap-5',
+                    )}
                 >
-                    <Card className="min-w-0 gap-3 p-2.5 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto">
-                        <TabsList
-                            aria-label={t('editor.parts')}
-                            className="w-full rounded-2xl bg-transparent p-0 md:flex-col md:items-stretch md:overflow-visible"
+                    {beside && (
+                        <Card
+                            role="region"
+                            aria-label={t('origin.panel')}
+                            className="sticky top-24 h-[calc(100dvh-7rem)] min-w-0 p-4"
                         >
-                            <Tab
-                                value={info}
-                                name={t('editor.info')}
-                                text={t('editor.infoText')}
-                                problems={problemsOf(info)}
-                            />
-                            {sections.fields.map(({ rowKey }, i) => (
-                                <Tab
-                                    key={rowKey}
-                                    value={String(i)}
-                                    name={text.part(
-                                        outline[i]?.partCode ?? '',
-                                        skills.length > 1,
-                                    )}
-                                    text={t('editor.questions', {
-                                        count: outline[i]?.count ?? 0,
-                                    })}
-                                    problems={problemsOf(String(i))}
-                                />
-                            ))}
-                        </TabsList>
-                        <p className="text-muted-foreground px-2.5 pb-1.5 text-sm font-semibold">
-                            {left
-                                ? t('editor.left', { count: left })
-                                : t('editor.allReady')}
-                        </p>
-                    </Card>
-                    <div
-                        ref={panels}
-                        className="min-w-0 scroll-mt-6 md:scroll-mt-24"
+                            <SourceView source={imported} className="flex-1" />
+                        </Card>
+                    )}
+                    <Tabs
+                        value={active}
+                        onValueChange={open}
+                        orientation={
+                            mobile || beside ? 'horizontal' : 'vertical'
+                        }
+                        className={cn(
+                            'min-w-0 gap-5',
+                            !beside &&
+                                'md:grid md:grid-cols-[13.5rem_minmax(0,1fr)] md:items-start',
+                        )}
                     >
-                        <TabsContent value={info}>
-                            <EditorContext
-                                value={{ ...editor, hold: () => () => {} }}
+                        <Card
+                            className={cn(
+                                'min-w-0 gap-3 p-2.5',
+                                !beside &&
+                                    'md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto',
+                            )}
+                        >
+                            <TabsList
+                                aria-label={t('editor.parts')}
+                                className={cn(
+                                    'w-full rounded-2xl bg-transparent p-0',
+                                    !beside &&
+                                        'md:flex-col md:items-stretch md:overflow-visible',
+                                )}
                             >
-                                <TestInfo
-                                    onAddPart={(code) => {
-                                        const parts = partsOf(test.examCode);
-                                        const order = (part: string) =>
-                                            parts.findIndex(
-                                                (p) => p.code === part,
-                                            );
-                                        const at = outline.findIndex(
-                                            ({ partCode }) =>
-                                                order(partCode) > order(code),
-                                        );
-                                        const added = toSection(
-                                            blankSection(parts[order(code)], 1),
-                                        );
-                                        if (at < 0) sections.append(added);
-                                        else sections.insert(at, added);
-                                        countAgain();
-                                        reveal(
-                                            `sections.${at < 0 ? outline.length : at}`,
-                                        );
-                                    }}
+                                <Tab
+                                    value={info}
+                                    name={t('editor.info')}
+                                    text={t('editor.infoText')}
+                                    problems={problemsOf(info)}
                                 />
-                            </EditorContext>
-                        </TabsContent>
-                        {sections.fields.map(({ rowKey }, i) => (
-                            <TabsContent
-                                key={rowKey}
-                                value={String(i)}
-                                // An upload goes on while the author writes another part.
-                                forceMount={held.includes(rowKey) || undefined}
-                                hidden={active !== String(i)}
-                            >
+                                {sections.fields.map(({ rowKey }, i) => (
+                                    <Tab
+                                        key={rowKey}
+                                        value={String(i)}
+                                        name={text.part(
+                                            outline[i]?.partCode ?? '',
+                                            skills.length > 1,
+                                        )}
+                                        text={t('editor.questions', {
+                                            count: outline[i]?.count ?? 0,
+                                        })}
+                                        problems={problemsOf(String(i))}
+                                    />
+                                ))}
+                            </TabsList>
+                            <p className="text-muted-foreground px-2.5 pb-1.5 text-sm font-semibold">
+                                {left
+                                    ? t('editor.left', { count: left })
+                                    : t('editor.allReady')}
+                            </p>
+                        </Card>
+                        <div
+                            ref={panels}
+                            className="min-w-0 scroll-mt-6 md:scroll-mt-24"
+                        >
+                            <TabsContent value={info}>
                                 <EditorContext
-                                    value={{
-                                        ...editor,
-                                        hold: () => {
-                                            setHeld((all) => [...all, rowKey]);
-                                            return () =>
-                                                setHeld((all) =>
-                                                    all.toSpliced(
-                                                        all.indexOf(rowKey),
-                                                        1,
-                                                    ),
-                                                );
-                                        },
-                                    }}
+                                    value={{ ...editor, hold: () => () => {} }}
                                 >
-                                    <SectionEditor
-                                        path={`sections.${i}`}
-                                        onRemove={() => {
-                                            sections.remove(i);
-                                            countAgain();
-                                            reveal(info);
-                                        }}
-                                        onSort={() => {
-                                            const codes = partsOf(
+                                    <TestInfo
+                                        onAddPart={(code) => {
+                                            const parts = partsOf(
                                                 test.examCode,
-                                            ).map(({ code }) => code);
-                                            sections.replace(
-                                                form
-                                                    .getValues('sections')
-                                                    .toSorted(
-                                                        (a, b) =>
-                                                            codes.indexOf(
-                                                                a.partCode,
-                                                            ) -
-                                                            codes.indexOf(
-                                                                b.partCode,
-                                                            ),
-                                                    ),
                                             );
+                                            const order = (part: string) =>
+                                                parts.findIndex(
+                                                    (p) => p.code === part,
+                                                );
+                                            const at = outline.findIndex(
+                                                ({ partCode }) =>
+                                                    order(partCode) >
+                                                    order(code),
+                                            );
+                                            const added = toSection(
+                                                blankSection(
+                                                    parts[order(code)],
+                                                    1,
+                                                ),
+                                            );
+                                            if (at < 0) sections.append(added);
+                                            else sections.insert(at, added);
                                             countAgain();
-                                            reveal(info);
+                                            reveal(
+                                                `sections.${at < 0 ? outline.length : at}`,
+                                            );
                                         }}
                                     />
                                 </EditorContext>
                             </TabsContent>
-                        ))}
-                    </div>
-                </Tabs>
+                            {sections.fields.map(({ rowKey }, i) => (
+                                <TabsContent
+                                    key={rowKey}
+                                    value={String(i)}
+                                    // An upload goes on while the author writes another part.
+                                    forceMount={
+                                        held.includes(rowKey) || undefined
+                                    }
+                                    hidden={active !== String(i)}
+                                >
+                                    <EditorContext
+                                        value={{
+                                            ...editor,
+                                            hold: () => {
+                                                setHeld((all) => [
+                                                    ...all,
+                                                    rowKey,
+                                                ]);
+                                                return () =>
+                                                    setHeld((all) =>
+                                                        all.toSpliced(
+                                                            all.indexOf(rowKey),
+                                                            1,
+                                                        ),
+                                                    );
+                                            },
+                                        }}
+                                    >
+                                        <SectionEditor
+                                            path={`sections.${i}`}
+                                            uploading={held.includes(rowKey)}
+                                            onPaste={(pasted) => {
+                                                sections.update(i, pasted);
+                                                countAgain(
+                                                    renumberPasted(
+                                                        form.getValues(),
+                                                        pasted,
+                                                    ),
+                                                );
+                                                reveal(`sections.${i}`);
+                                                toast.success('pasted');
+                                            }}
+                                            onRemove={() => {
+                                                sections.remove(i);
+                                                countAgain();
+                                                reveal(info);
+                                            }}
+                                            onSort={() => {
+                                                const codes = partsOf(
+                                                    test.examCode,
+                                                ).map(({ code }) => code);
+                                                sections.replace(
+                                                    form
+                                                        .getValues('sections')
+                                                        .toSorted(
+                                                            (a, b) =>
+                                                                codes.indexOf(
+                                                                    a.partCode,
+                                                                ) -
+                                                                codes.indexOf(
+                                                                    b.partCode,
+                                                                ),
+                                                        ),
+                                                );
+                                                countAgain();
+                                                reveal(info);
+                                            }}
+                                        />
+                                    </EditorContext>
+                                </TabsContent>
+                            ))}
+                        </div>
+                    </Tabs>
+                </div>
+                {imported && !roomy && (
+                    <Sheet open={comparing} onOpenChange={compare}>
+                        <SheetContent
+                            side="bottom"
+                            closeLabel={t('close')}
+                            className="h-[88dvh] gap-3 rounded-t-3xl p-4"
+                        >
+                            <SheetTitle className="pr-12">
+                                {t('origin.panel')}
+                            </SheetTitle>
+                            <SheetDescription className="sr-only">
+                                {t('origin.text')}
+                            </SheetDescription>
+                            <SourceView
+                                source={imported}
+                                text
+                                className="flex-1"
+                            />
+                        </SheetContent>
+                    </Sheet>
+                )}
             </FormProvider>
             <Conflict {...autosave} />
             <AlertDialog
@@ -431,7 +566,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
                     <AlertDialogHeader>
                         <AlertDialogTitle>{question?.title}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            {t('editor.removeText')}
+                            {question?.text ?? t('editor.removeText')}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
@@ -443,7 +578,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
                                 ask(undefined);
                             }}
                         >
-                            {t('editor.delete')}
+                            {question?.action ?? t('editor.delete')}
                         </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -726,30 +861,41 @@ function TestInfo({ onAddPart }: { onAddPart: (code: string) => void }) {
                         }
                     />
                 </div>
-                <div className="grid gap-2">
-                    <Label id={`${id}-source`}>{t('field.sourceType')}</Label>
-                    <ToggleGroup
-                        type="single"
-                        aria-labelledby={`${id}-source`}
-                        value={source}
-                        onValueChange={(next) =>
-                            next && setSource(next as typeof source)
-                        }
-                        className="flex-wrap gap-2"
-                    >
-                        {[...new Set([...sources, test.sourceType])].map(
-                            (code) => (
-                                <ToggleGroupItem
-                                    key={code}
-                                    value={code}
-                                    className={chip}
-                                >
-                                    {t(`source.${code}`)}
-                                </ToggleGroupItem>
-                            ),
-                        )}
-                    </ToggleGroup>
-                </div>
+                {test.sourceType === 'AI_GENERATED' ? (
+                    <div className="grid gap-1">
+                        <p className="text-sm font-bold">
+                            {t('field.sourceType')}
+                        </p>
+                        <p>{t('generate.locked')}</p>
+                    </div>
+                ) : (
+                    <div className="grid gap-2">
+                        <Label id={`${id}-source`}>
+                            {t('field.sourceType')}
+                        </Label>
+                        <ToggleGroup
+                            type="single"
+                            aria-labelledby={`${id}-source`}
+                            value={source}
+                            onValueChange={(next) =>
+                                next && setSource(next as typeof source)
+                            }
+                            className="flex-wrap gap-2"
+                        >
+                            {[...new Set([...sources, test.sourceType])].map(
+                                (code) => (
+                                    <ToggleGroupItem
+                                        key={code}
+                                        value={code}
+                                        className={chip}
+                                    >
+                                        {t(`source.${code}`)}
+                                    </ToggleGroupItem>
+                                ),
+                            )}
+                        </ToggleGroup>
+                    </div>
+                )}
                 <div className="grid gap-2">
                     <Label htmlFor={`${id}-ref`}>{t('field.sourceRef')}</Label>
                     <Input
@@ -800,10 +946,15 @@ function NumberInput({
 
 function SectionEditor({
     path,
+    uploading,
+    onPaste,
     onRemove,
     onSort,
 }: {
     path: SectionPath;
+    /** A file is on its way to this part. */
+    uploading: boolean;
+    onPaste: (section: SectionForm) => void;
     onRemove: () => void;
     onSort: () => void;
 }) {
@@ -828,9 +979,19 @@ function SectionEditor({
     );
     return (
         <div className="grid gap-4">
-            <h2 id={path} tabIndex={-1} className={cn('text-2xl', heading)}>
-                {text.part(partCode)}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id={path} tabIndex={-1} className={cn('text-2xl', heading)}>
+                    {text.part(partCode)}
+                </h2>
+                {typesOf(test.examCode, partCode).length > 0 && (
+                    <PastePart
+                        path={path}
+                        partCode={partCode}
+                        uploading={uploading}
+                        onPaste={onPaste}
+                    />
+                )}
+            </div>
             <Problems path={path} />
             {(misplaced || codes.includes('PART_ORDER')) && (
                 <div className="flex flex-wrap gap-2">
@@ -959,6 +1120,80 @@ function SectionEditor({
                 {t('addGroup')}
             </Button>
         </div>
+    );
+}
+
+/** Fills this part with what the author's own AI read from a book. */
+function PastePart({
+    path,
+    partCode,
+    uploading,
+    onPaste,
+}: {
+    path: SectionPath;
+    partCode: string;
+    uploading: boolean;
+    onPaste: (section: SectionForm) => void;
+}) {
+    const t = useTranslations('content');
+    const text = useTestText();
+    const { test, confirm } = useEditor();
+    const { getValues } = useFormContext<TestForm>();
+    const [misfit, setMisfit] = useState(false);
+    const part = text.part(partCode);
+
+    function take({ examCode, sections = [] }: SaveTest) {
+        const found =
+            examCode === test.examCode &&
+            sections.find((section) => section.partCode === partCode);
+        if (!found || !found.groups?.some((group) => group.questions?.length))
+            return setMisfit(true);
+        const run = () => {
+            const old = getValues(path);
+            const next = keepMedia(old, toSection(found));
+            next.durationSeconds ??= old.durationSeconds;
+            onPaste(next);
+        };
+        if (!hasWords(getValues(path))) run();
+        else
+            confirm({
+                title: t('paste.replaceTitle'),
+                text: t('paste.replaceText'),
+                action: t('paste.replace'),
+                run,
+            });
+    }
+
+    return (
+        <Dialog onOpenChange={() => setMisfit(false)}>
+            <DialogTrigger asChild>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    // The file would arrive at a place that is gone.
+                    disabled={uploading}
+                    title={uploading ? t('paste.uploading') : undefined}
+                >
+                    <ClipboardPaste />
+                    {t('paste.open')}
+                </Button>
+            </DialogTrigger>
+            <DialogContent closeLabel={t('close')} className="sm:max-w-xl">
+                <DialogHeader>
+                    <DialogTitle>{t('paste.title', { part })}</DialogTitle>
+                    <DialogDescription>{t('paste.text')}</DialogDescription>
+                </DialogHeader>
+                <PasteAnswer
+                    text={t('paste.copyText')}
+                    read={readAnswer}
+                    prompt={aiPrompt({ ...test, partCode })}
+                    action={t('paste.use')}
+                    error={misfit && t('paste.otherPart', { part })}
+                    onChange={() => setMisfit(false)}
+                    onAnswer={take}
+                />
+            </DialogContent>
+        </Dialog>
     );
 }
 

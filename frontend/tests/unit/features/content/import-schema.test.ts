@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { importSchema, toImportIssues } from '@/features/content/schemas/test';
+import { importSchema } from '@/features/content/schemas/test';
+import { toImportIssues } from '@/lib/ai-answer';
 
 const bruno = readFileSync(
     new URL('../../../../../bruno/content/Import test.bru', import.meta.url),

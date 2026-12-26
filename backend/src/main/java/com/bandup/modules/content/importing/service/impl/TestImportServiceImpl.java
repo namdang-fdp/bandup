@@ -38,7 +38,7 @@ public class TestImportServiceImpl implements TestImportService {
     TransactionTemplate transaction;
 
     @Override
-    public ImportTestResponse importTest(UUID actorId, SaveTestRequest request) {
+    public ImportTestResponse importTest(UUID actorId, boolean limited, SaveTestRequest request) {
         JsonNode content = json.valueToTree(request);
         if (content.findValues("media").stream().anyMatch(media -> !media.isEmpty()))
             throw new ApiException(CommonError.INVALID_REQUEST, null);
@@ -49,7 +49,7 @@ public class TestImportServiceImpl implements TestImportService {
                         existing(actorId, hash)
                                 .orElseGet(() ->
                                         new ImportTestResponse(
-                                                true, create(actorId, request, hash))));
+                                                true, create(actorId, limited, request, hash))));
     }
 
     private Optional<ImportTestResponse> existing(UUID actorId, String hash) {
@@ -57,9 +57,10 @@ public class TestImportServiceImpl implements TestImportService {
                 .map(row -> new ImportTestResponse(false, drafts.get(actorId, row.getTestId())));
     }
 
-    private TestDraftResponse create(UUID actorId, SaveTestRequest request, String hash) {
+    private TestDraftResponse create(
+            UUID actorId, boolean limited, SaveTestRequest request, String hash) {
         return transaction.execute(status -> {
-            var test = drafts.create(actorId, request);
+            var test = drafts.create(actorId, limited, request);
             var row = new TestImport();
             row.setSourceType(request.sourceType());
             row.setSourceRef(request.sourceRef());

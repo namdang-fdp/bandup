@@ -36,8 +36,9 @@ class DraftLimitsTest extends CatalogApiTestBase {
     void countsUnfinishedTests() {
         String published = create("learner").data().path("id").asString();
         status(published, "PUBLISHED");
+        addDrafts("learner", 98);
         String last = "";
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 2; i++) {
             var reply = create("learner");
             assertThat(reply.status()).as("test " + i).isEqualTo(201);
             last = reply.data().path("id").asString();
@@ -48,7 +49,7 @@ class DraftLimitsTest extends CatalogApiTestBase {
         String revisions = TESTS + "/" + published + "/revisions";
         assertThat(api.send("POST", revisions, "learner", null).error())
                 .isEqualTo("TOO_MANY_DRAFTS");
-        assertThat(count("test")).isEqualTo(11);
+        assertThat(count("test")).isEqualTo(101);
         assertThat(api.send("PUT", version(last, 0), "learner", listening().toString()).status())
                 .as("saving a draft creates nothing")
                 .isEqualTo(200);
@@ -62,7 +63,7 @@ class DraftLimitsTest extends CatalogApiTestBase {
     void parallelCreationsKeepTheLimit() throws Exception {
         String published = create("learner").data().path("id").asString();
         status(published, "PUBLISHED");
-        for (int i = 0; i < 9; i++) create("learner");
+        addDrafts("learner", 99);
         List<Callable<Reply>> calls = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             String file = listening().put("title", "File " + i).toString();
@@ -80,7 +81,97 @@ class DraftLimitsTest extends CatalogApiTestBase {
             }
         }
         assertThat(created).isEqualTo(1);
-        assertThat(count("test")).isEqualTo(11);
+        assertThat(count("test")).isEqualTo(101);
+    }
+
+    @Test
+    void onlyAdministratorsHaveNoLimit() {
+        for (String user : List.of("admin", "reviewer")) {
+            String published = create(user).data().path("id").asString();
+            status(published, "PUBLISHED");
+            addDrafts(user, 100);
+            if (user.equals("admin")) grant(user, "ADMIN");
+            int expected = user.equals("admin") ? 201 : 409;
+            assertThat(create(user).status()).as(user).isEqualTo(expected);
+            for (String tests : List.of(TESTS, ADMIN_TESTS))
+                assertThat(
+                                api.send("POST", tests + "/" + published + "/revisions", user, null)
+                                        .status())
+                        .as(user + " " + tests)
+                        .isEqualTo(expected);
+        }
+    }
+
+    @Test
+    void limitsTheFilesOfAllUnfinishedTests() throws IOException {
+        // Eleven tests share one file of 100 MB, and ten hold one of their own.
+        String shared = draft(withMedia(listening())).path("id").asString();
+        status(shared, "PUBLISHED");
+        for (int i = 0; i < 11; i++)
+            assertThat(
+                            api.send("POST", TESTS + "/" + shared + "/revisions", "reviewer", null)
+                                    .status())
+                    .isEqualTo(201);
+        status(shared, "ARCHIVED");
+        jdbc.update("UPDATE content.media_asset SET size_bytes = ?", 100L << 20);
+        String own = "";
+        for (int i = 0; i < 10; i++) {
+            own = draft(withMedia(listening())).path("id").asString();
+            jdbc.update(
+                    "UPDATE content.media_asset SET size_bytes = ? WHERE size_bytes < 100",
+                    194L << 20);
+        }
+        // 100 + 10 * 194 = 2040 MB, so 8 MB are left.
+        var test = draft(withMedia(listening()));
+        jdbc.update(
+                "UPDATE content.media_asset SET size_bytes = ? WHERE size_bytes < 100",
+                (8L << 20) - 4);
+
+        var before = stored();
+        var tooMuch = listening();
+        attach(
+                tooMuch.at("/sections/0"),
+                "AUDIO",
+                upload("reviewer", "AUDIO", "audio/mpeg", "12345"));
+        media(tooMuch.at("/sections/0"))
+                .addObject()
+                .put("kind", "AUDIO")
+                .put("id", test.at("/sections/0/media/0/id").asString());
+        var refused = put(test.path("id").asString(), tooMuch);
+        assertThat(refused.status()).isEqualTo(422);
+        assertThat(refused.error()).isEqualTo("DRAFTS_TOO_LARGE");
+        assertThat(stored()).isEqualTo(before);
+
+        media(tooMuch.at("/sections/0")).remove(0);
+        attach(
+                tooMuch.at("/sections/0"),
+                "AUDIO",
+                upload("reviewer", "AUDIO", "audio/mpeg", "1234"));
+        assertThat(put(test.path("id").asString(), tooMuch).status())
+                .as("exactly 2 GB")
+                .isEqualTo(200);
+
+        // Full: no new file, but words can still change, and other authors notice nothing.
+        jdbc.update("UPDATE content.media_asset SET size_bytes = size_bytes + 1");
+        var words = read(own);
+        var edited = listening().put("title", "Edited");
+        media(edited.at("/sections/0"))
+                .addObject()
+                .put("kind", "AUDIO")
+                .put("id", words.at("/sections/0/media/0/id").asString());
+        assertThat(put(own, edited).status()).isEqualTo(200);
+        var another = listening();
+        attach(another.at("/sections/0"), "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "1"));
+        assertThat(api.send("POST", TESTS, "reviewer", another.toString()).error())
+                .isEqualTo("DRAFTS_TOO_LARGE");
+        var theirs = listening();
+        attach(theirs.at("/sections/0"), "AUDIO", upload("learner", "AUDIO", "audio/mpeg", "1"));
+        assertThat(api.send("POST", TESTS, "learner", theirs.toString()).status()).isEqualTo(201);
+
+        grant("reviewer", "ADMIN");
+        another = listening();
+        attach(another.at("/sections/0"), "AUDIO", upload("reviewer", "AUDIO", "audio/mpeg", "1"));
+        assertThat(api.send("POST", TESTS, "reviewer", another.toString()).status()).isEqualTo(201);
     }
 
     @Test

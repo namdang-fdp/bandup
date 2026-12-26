@@ -200,8 +200,23 @@ minute.
   sends the `editVersion` it started from. `TEST_CHANGED` stops it until the author picks a version.
 - A save gives every file a new id. `utils/test-form.ts` puts the new ids in the form without
   touching the texts, so the caret stays where it is.
+- `utils/ai-prompt.ts` writes a prompt for one part, which authors give to an AI of their own together
+  with photos of a book. The answer is pasted when a test is imported, or into an open part. BandUp calls
+  no AI for this. A new kind of question needs a rule there; the test reads every prompt's shape back.
+- `utils/read-answer.ts` finds the JSON in an answer by counting brackets, not by its code fence, and
+  tells one that was cut from one that is damaged. It then goes through `importSchema` like a file.
+- A pasted part keeps the files that were attached (`keepMedia`). When its question numbers jump they are
+  left alone, because the AI has probably skipped a question and the next save says where.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
+- `utils/test-diff.ts` compares a submission with the one before, or a new version with its original.
+  Ids change with every save, so it matches by text and position and never by id. Another answer must
+  always show: questions without words of their own (gaps) are matched by position alone, and an answer
+  is compared together with the words of its option. `components/test-changes.tsx` shows the result as
+  plain text.
+- `/admin/tests/flags` lists what learners reported. A note is plain text, never Markdown. Nothing in the
+  answers says who sent it, and an author gets neither the note nor a count (`components/my-flags.tsx`).
+  `/admin/tests/[id]?question=…` opens the test at a question.
 
 `/admin/lessons` has the short lessons of the listening library, for `content:review`. Publishing and
 taking down need `content:publish`.
@@ -211,6 +226,13 @@ taking down need `content:publish`.
   every read gives new links, and a new link stops what is playing.
 - `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
 - [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
+
+## Notifications
+
+The bell is `features/engagement/components/notification-bell.tsx`. The `(menu)` layout hands it to `WorkspaceShell`,
+so `identity` knows nothing about it. The shell asks for the number of unread ones every minute
+(`lib/notifications/use-unread.ts`); on a phone the menu button shows a dot. A new type needs an icon, a text
+and a place to open in that one component.
 
 ## Taking a test
 
@@ -228,6 +250,9 @@ the review have no sidebar, so they live outside `(menu)`.
   says which ones do not count and waits for the learner.
 - The attempt page must never call `GET /attempts/{id}/result`. Correct answers, explanations and
   transcripts reach the browser only after submitting.
+- `components/report-dialog.tsx` reports a mistake in the test. It says "report", because a flag here is a
+  question marked for later. A wrong answer is only offered after submitting, and Spring refuses it before.
+  The dialog stays outside of `<main>`, whose handlers log what the learner does.
 - Links to recordings and pictures expire after an hour. `components/exam/use-renewed-media.ts` asks for
   the paper again and the player goes on from the same second.
 - A scaled score is always shown as an estimate, and only when a whole skill was taken.

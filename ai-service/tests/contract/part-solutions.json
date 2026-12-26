@@ -1,0 +1,46 @@
+{
+  "path": "/internal/v1/part-solutions",
+  "input": {
+    "examCode": "VSTEP",
+    "part": "READING_PASSAGE_1",
+    "passage": "Rivers move sand.",
+    "groups": [
+      {
+        "questionType": "MCQ_SINGLE",
+        "instructions": null,
+        "text": null,
+        "options": [],
+        "questions": [
+          {
+            "number": 1,
+            "text": "What do rivers move?",
+            "options": [
+              {
+                "key": "A",
+                "text": "sand"
+              },
+              {
+                "key": "B",
+                "text": "trees"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "result": {
+    "solutions": [
+      {
+        "number": 1,
+        "answers": [
+          "A"
+        ],
+        "others": [
+          "B"
+        ],
+        "quote": "Rivers move sand."
+      }
+    ]
+  }
+}

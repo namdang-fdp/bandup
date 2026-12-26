@@ -74,11 +74,24 @@ CREATE TABLE content.media_asset (
   -- CHECK (num_nonnulls(section_id, group_id, question_id) = 1)
 );
 
+CREATE TABLE content.test_snapshot (             -- hai lần gửi duyệt gần nhất
+  id          uuid PRIMARY KEY,
+  test_id     uuid NOT NULL REFERENCES content.test(id) ON DELETE CASCADE,
+  content     jsonb NOT NULL,
+  created_at  timestamptz NOT NULL
+);
+
+CREATE TABLE content.test_snapshot_file (
+  snapshot_id  uuid NOT NULL REFERENCES content.test_snapshot(id) ON DELETE CASCADE,
+  object_key   text NOT NULL,
+  PRIMARY KEY (snapshot_id, object_key)
+);
+
 -- ===== review =====
 CREATE TABLE content.test_review (
   id          uuid PRIMARY KEY,
   test_id     uuid NOT NULL REFERENCES content.test(id),
-  action      text NOT NULL,                    -- SUBMIT | APPROVE | REQUEST_CHANGES | PUBLISH | ARCHIVE
+  action      text NOT NULL,                    -- SUBMIT | APPROVE | REQUEST_CHANGES | PUBLISH | ARCHIVE | WITHDRAW
   actor_id    uuid NOT NULL,
   note        text,
   created_at  timestamptz NOT NULL
@@ -86,14 +99,19 @@ CREATE TABLE content.test_review (
 
 CREATE TABLE content.question_flag (
   id           uuid PRIMARY KEY,
-  question_id  uuid NOT NULL REFERENCES content.question(id),
-  reason       text NOT NULL,                   -- LOW_CORRECT_RATE | HIGH_CORRECT_RATE | DISTRACTOR_TRAP | USER_REPORT
+  test_id      uuid NOT NULL REFERENCES content.test(id),
+  question_id  uuid REFERENCES content.question(id),   -- trống: báo cả đề
+  reporter_id  uuid,                            -- bắt buộc khi người học báo và còn mở; xoá 90 ngày sau khi đóng
+  reason       text NOT NULL,                   -- người học: WRONG_ANSWER | TYPO | BROKEN_MEDIA | COPYRIGHT | INAPPROPRIATE
+                                                -- tự động: LOW_CORRECT_RATE | HIGH_CORRECT_RATE | DISTRACTOR_TRAP | USER_REPORT
+  note         text,                            -- tối đa 500 ký tự, chỉ người duyệt đọc
   detail       jsonb,
   status       text NOT NULL,                   -- OPEN | RESOLVED | DISMISSED
   resolved_by  uuid,
   resolved_at  timestamptz,
   created_at   timestamptz NOT NULL
 );
+-- UNIQUE (reporter_id, test_id, question_id, reason) NULLS NOT DISTINCT, chỉ với dòng OPEN có người báo
 
 -- ===== importing =====
 CREATE TABLE content.import_job (
@@ -104,35 +122,84 @@ CREATE TABLE content.import_job (
   test_id        uuid REFERENCES content.test(id),
   requested_by   uuid NOT NULL,
   background_job_id uuid,
+  content_hash   text,                          -- chỉ có khi nhập bằng JSON
+  exam_code      text,                          -- có thì là nhập bằng AI
+  title          text,
+  quota_held     boolean NOT NULL,              -- có giữ lượt của gói không, chốt lúc bấm
+  step           text,                          -- READING | OUTLINE | COPYING
+  steps_done     int NOT NULL,
+  steps_total    int NOT NULL,
   error          text,
+  error_file     text,
+  marks          jsonb,                         -- chỗ cần xem lại, xoá khi đề xuất bản
   created_at     timestamptz NOT NULL,
   updated_at     timestamptz NOT NULL
 );
 
 CREATE TABLE content.import_file (
   id             uuid PRIMARY KEY,
-  import_job_id  uuid NOT NULL REFERENCES content.import_job(id),
+  import_job_id  uuid REFERENCES content.import_job(id),  -- trống: chờ job dọn xoá
   order_index    int NOT NULL,
-  object_key     text NOT NULL,
+  role           text NOT NULL,                 -- TEST | ANSWERS
+  name           text NOT NULL,
+  object_key     text,                          -- trống với chữ dán, và sau 30 ngày
   mime_type      text NOT NULL,
+  from_page      int,
+  to_page        int,
   page_count     int,
-  created_at     timestamptz NOT NULL
+  pages          jsonb,                         -- chữ từng trang, xoá khi đề xuất bản
+  created_at     timestamptz NOT NULL,
+  updated_at     timestamptz NOT NULL
+);
+
+-- Việc nhập hoặc sinh đề đang chạy, mỗi người một dòng
+CREATE TABLE content.running_ai_work (
+  user_id        uuid PRIMARY KEY,
+  job_id         uuid NOT NULL,
+  started_at     timestamptz NOT NULL
 );
 
 -- ===== generation =====
 CREATE TABLE content.generation_job (
   id                uuid PRIMARY KEY,
   exam_code         text NOT NULL,
-  spec              jsonb NOT NULL,             -- kỹ năng, phần, bậc, chủ đề
-  status            text NOT NULL,              -- QUEUED | RUNNING | NEEDS_REVIEW | COMPLETED | FAILED
-  test_id           uuid REFERENCES content.test(id),
+  spec              jsonb NOT NULL,             -- phần, bậc, chủ đề, id đề mẫu
+  status            text NOT NULL,              -- RUNNING | COMPLETED | FAILED
+  test_id           uuid REFERENCES content.test(id) ON DELETE SET NULL,
   requested_by      uuid NOT NULL,
-  model             text,
-  prompt_version    text,
-  background_job_id uuid,
+  limited           boolean NOT NULL,           -- false với admin, chốt lúc bấm
+  attempt           int NOT NULL,               -- tăng khi người dùng thử lại
+  step              text,                       -- WRITING | SOLVING | SPEAKING | JOINING
+  steps_done        int NOT NULL DEFAULT 0,
+  steps_total       int NOT NULL DEFAULT 0,
+  part              jsonb,                      -- phần đã đạt luật, xoá khi thành bản nháp
+  marks             jsonb,                      -- chỗ cần xem lại, xoá khi xuất bản
   error             text,
   created_at        timestamptz NOT NULL,
   updated_at        timestamptz NOT NULL
+);
+
+-- Âm thanh của phần Nghe do AI viết, có khoá từ trước khi đọc
+CREATE TABLE content.generation_audio (
+  id             uuid PRIMARY KEY,
+  generation_id  uuid REFERENCES content.generation_job(id) ON DELETE SET NULL,
+  kind           text NOT NULL,                 -- PIECE | JOINED
+  order_index    int NOT NULL,
+  speaker        text,                          -- NARRATOR | WOMAN_1 | MAN_1 | WOMAN_2 | MAN_2
+  text           text,                          -- đúng chữ đã đọc, chỉ có ở PIECE
+  pause_ms       int NOT NULL,                  -- khoảng lặng sau đoạn
+  object_key     text NOT NULL UNIQUE,
+  size_bytes     bigint,                        -- trống: chưa có trong kho
+  created_at     timestamptz NOT NULL,
+  updated_at     timestamptz NOT NULL,          -- lần cuối cấp URL ghi
+  UNIQUE (generation_id, kind, order_index)
+);
+
+-- Lượt sinh trong ngày của người duyệt, sống lâu hơn việc sinh đề
+CREATE TABLE content.generation_try (
+  id          uuid PRIMARY KEY,
+  user_id     uuid NOT NULL,
+  created_at  timestamptz NOT NULL
 );
 
 -- ===== topic =====

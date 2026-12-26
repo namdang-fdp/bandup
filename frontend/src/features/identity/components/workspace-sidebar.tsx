@@ -74,7 +74,7 @@ import { UserAvatar } from './user-avatar';
 const label =
     'min-w-0 flex-1 truncate text-left transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none';
 
-export function WorkspaceSidebar() {
+export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const t = useTranslations('identity');
     const home = useTranslations('home');
     const league = useTranslations('league');
@@ -221,6 +221,7 @@ export function WorkspaceSidebar() {
                 </nav>
             </SidebarContent>
             <SidebarFooter className="p-3">
+                {bell}
                 <AccountMenu />
             </SidebarFooter>
         </Sidebar>

@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -132,6 +133,19 @@ public class ObjectStorageTest {
         assertThat(get(internal)).isEqualTo(new Reply(200, "0123456789"));
         var part = new Request.Builder().url(url).header("Range", "bytes=0-1").build();
         assertThat(send(part)).isEqualTo(new Reply(206, "01"));
+    }
+
+    @Test
+    void ourServicesWriteThroughALink() {
+        String key = ObjectStorage.newKey("test-audio");
+        String link = storage.presignInternalWrite(key, Duration.ofMinutes(1));
+        assertThat(link).startsWith(StorageStack.endpoint() + "/bandup-media/" + key);
+        put(link, "0123456789");
+        assertThat(content(storage.presignRead(key, Duration.ofMinutes(1))))
+                .isEqualTo("0123456789");
+        assertThatThrownBy(
+                        () -> storage.presignInternalWrite(uploadKey(owner), Duration.ofMinutes(1)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -301,6 +315,28 @@ public class ObjectStorageTest {
 
     public static Reply get(String url) throws IOException {
         return send(new Request.Builder().url(url).build());
+    }
+
+    /** What a link gives. */
+    public static String content(String url) {
+        try {
+            var reply = get(url);
+            assertThat(reply.status()).as(reply.text()).isEqualTo(200);
+            return reply.text();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** As ai-service does with a link to write. */
+    public static void put(String url, String content) {
+        var body = RequestBody.create(content, MediaType.get("audio/mpeg"));
+        try {
+            var reply = send(new Request.Builder().url(url).put(body).build());
+            assertThat(reply.status()).as(reply.text()).isEqualTo(200);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static Reply send(Request request) throws IOException {

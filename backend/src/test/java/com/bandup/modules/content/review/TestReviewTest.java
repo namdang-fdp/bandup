@@ -47,6 +47,21 @@ class TestReviewTest extends CatalogApiTestBase {
         return review(id, "publish", user, approving(submission(id)));
     }
 
+    private Reply sendBack(String id, String user) {
+        return review(id, "request-changes", user, returning(submission(id), NOTE));
+    }
+
+    private Reply withdraw(String id, String user) {
+        return api.send("POST", TESTS + "/" + id + "/withdraw", user, null);
+    }
+
+    /** A body with a note, for the submission the reviewer read. */
+    private static String returning(String submissionId, String body) {
+        return body == null
+                ? null
+                : ((ObjectNode) JSON.readTree(body)).put("submissionId", submissionId).toString();
+    }
+
     /** The id of the newest submission, which the reviewer is supposed to have read. */
     private String submission(String id) {
         return jdbc
@@ -84,7 +99,7 @@ class TestReviewTest extends CatalogApiTestBase {
     @Test
     void draftToPublished() {
         String id = submitted("learner");
-        var returned = review(id, "request-changes", "reviewer", NOTE);
+        var returned = sendBack(id, "reviewer");
         assertThat(returned.status()).as(returned.body().toString()).isEqualTo(200);
         assertThat(status(id)).isEqualTo("DRAFT");
         String mine = TESTS + "/" + id + "/reviews";
@@ -102,9 +117,8 @@ class TestReviewTest extends CatalogApiTestBase {
         var history = api.send("GET", mine, "learner", null);
         assertThat(history.data().valueStream().map(r -> r.path("action").asString()))
                 .containsExactly("SUBMIT", "REQUEST_CHANGES", "SUBMIT", "PUBLISH");
-        String learner = userId("learner");
-        assertThat(history.data().valueStream().map(r -> r.path("actorId").asString()))
-                .containsExactly(learner, userId("reviewer"), learner, userId("reviewer2"));
+        assertThat(history.body().toString())
+                .doesNotContain(userId("reviewer"), userId("reviewer2"));
         assertThat(history.data().valueStream().map(r -> r.path("note").isNull()))
                 .containsExactly(true, false, true, true);
     }
@@ -112,7 +126,7 @@ class TestReviewTest extends CatalogApiTestBase {
     @Test
     void authorsNeverSeeReviewerNames() {
         String id = submitted("learner");
-        review(id, "request-changes", "reviewer", NOTE);
+        sendBack(id, "reviewer");
         submit(id, "learner");
         var mine = api.send("GET", TESTS + "/" + id + "/reviews", "learner", null).data();
         assertThat(mine.valueStream().map(r -> r.path("actorName").isNull()))
@@ -128,7 +142,7 @@ class TestReviewTest extends CatalogApiTestBase {
     void listsShowTheLastStep() {
         String untouched = written("learner");
         String id = submitted("learner");
-        review(id, "request-changes", "reviewer", NOTE);
+        sendBack(id, "reviewer");
         var rows = api.send("GET", TESTS, "learner", null).data();
         assertThat(rows.at("/0/id").asString()).isEqualTo(id);
         assertThat(rows.at("/0/lastReview/action").asString()).isEqualTo("REQUEST_CHANGES");
@@ -156,10 +170,35 @@ class TestReviewTest extends CatalogApiTestBase {
     }
 
     @Test
+    void onlyAFullAdminPublishesTheirOwn() {
+        grant("admin", "ADMIN");
+        String id = submitted("admin");
+        String approval = approving(submission(id));
+        // Without MFA or with an old sign-in the role is worth nothing.
+        for (String session : List.of("admin.nomfa", "admin.old"))
+            assertThat(review(id, "publish", session, approval).status()).isEqualTo(403);
+        grant("admin", "CONTENT_REVIEWER");
+        for (String session : List.of("admin.nomfa", "admin.old")) {
+            var refused = review(id, "publish", session, approval);
+            assertThat(refused.status()).as(session).isEqualTo(409);
+            assertThat(refused.error()).isEqualTo("OWN_TEST");
+        }
+        assertThat(review(id, "publish", "admin", approving(unknownId())).error())
+                .isEqualTo("SUBMISSION_OUTDATED");
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
+        assertThat(review(id, "publish", "admin", approval).status()).isEqualTo(200);
+        assertThat(status(id)).isEqualTo("PUBLISHED");
+        assertThat(actions()).containsExactly("SUBMIT", "PUBLISH");
+
+        String draft = written("admin");
+        assertThat(publish(draft, "admin").error()).isEqualTo("TEST_NOT_EDITABLE");
+    }
+
+    @Test
     void publishApprovesOnlyWhatWasRead() {
         String id = submitted("learner");
         String read = submission(id);
-        assertThat(review(id, "request-changes", "reviewer2", NOTE).status()).isEqualTo(200);
+        assertThat(sendBack(id, "reviewer2").status()).isEqualTo(200);
         String changed = reading().put("title", "Not what you read").toString();
         assertThat(api.send("PUT", version(id, 0), "learner", changed).status()).isEqualTo(200);
         assertThat(submit(id, "learner").status()).isEqualTo(200);
@@ -183,7 +222,7 @@ class TestReviewTest extends CatalogApiTestBase {
         String path = ADMIN_TESTS + "/" + id;
         for (String[] call :
                 new String[][] {
-                    {"POST", "/request-changes", NOTE},
+                    {"POST", "/request-changes", returning(unknownId(), NOTE)},
                     {"POST", "/publish", approving(unknownId())},
                     {"POST", "/archive", NOTE},
                     {"GET", "/reviews", null}
@@ -196,6 +235,11 @@ class TestReviewTest extends CatalogApiTestBase {
         String draft = written("learner");
         String mine = TESTS + "/" + draft;
         assertThat(submit(draft, null).status()).isEqualTo(401);
+        assertThat(withdraw(id, null).status()).isEqualTo(401);
+        assertThat(withdraw(id, "learner2")).isEqualTo(withdraw(unknownId(), "learner2"));
+        assertThat(withdraw(id, "reviewer").status()).isEqualTo(404);
+        forbidWriting("outsider");
+        assertThat(withdraw(id, "outsider").status()).isEqualTo(403);
         assertThat(api.send("GET", mine + "/reviews", null, null).status()).isEqualTo(401);
         assertThat(submit(draft, "learner2").status()).isEqualTo(404);
         assertThat(api.send("GET", mine + "/reviews", "learner2", null).status()).isEqualTo(404);
@@ -234,7 +278,7 @@ class TestReviewTest extends CatalogApiTestBase {
                         .isEqualTo(403);
             assertThat(status(id)).isEqualTo("IN_REVIEW");
             assertThat(status(own)).isEqualTo("IN_REVIEW");
-            assertThat(review(id, "request-changes", "reader", NOTE).status()).isEqualTo(200);
+            assertThat(sendBack(id, "reader").status()).isEqualTo(200);
         } finally {
             jdbc.update(
                     "DELETE FROM identity.user_role WHERE role_id IN"
@@ -288,13 +332,28 @@ class TestReviewTest extends CatalogApiTestBase {
                         "{\"note\":\"a\\u0000b\"}",
                         "{\"note\":\"" + "a".repeat(1001) + "\"}"
                     })
-                assertThat(review(id, step, "reviewer", note).status())
+                assertThat(
+                                review(
+                                                id,
+                                                step,
+                                                "reviewer",
+                                                step.equals("archive")
+                                                        ? note
+                                                        : returning(submission(id), note))
+                                        .status())
                         .as(step + " " + note)
                         .isEqualTo(400);
         }
         assertThat(status(id)).isEqualTo("IN_REVIEW");
         String longest = "{\"note\":\"Dòng 1\\n" + "a".repeat(993) + "\"}";
-        assertThat(review(id, "request-changes", "reviewer", longest).status()).isEqualTo(200);
+        assertThat(
+                        review(
+                                        id,
+                                        "request-changes",
+                                        "reviewer",
+                                        returning(submission(id), longest))
+                                .status())
+                .isEqualTo(200);
     }
 
     @Test
@@ -306,5 +365,90 @@ class TestReviewTest extends CatalogApiTestBase {
         var last = api.send("GET", TESTS + "/" + id + "/reviews", "learner", null).data().get(2);
         assertThat(last.path("action").asString()).isEqualTo("ARCHIVE");
         assertThat(last.path("note").asString()).isEqualTo("Question 3 has two right answers.");
+    }
+
+    @Test
+    void returnsOnlyWhatWasRead() {
+        String id = submitted("learner");
+        String read = submission(id);
+        assertThat(withdraw(id, "learner").status()).isEqualTo(200);
+        assertThat(submit(id, "learner").status()).isEqualTo(200);
+        var stale = review(id, "request-changes", "reviewer", returning(read, NOTE));
+        assertThat(stale.status()).isEqualTo(409);
+        assertThat(stale.error()).isEqualTo("SUBMISSION_OUTDATED");
+        assertThat(review(id, "request-changes", "reviewer", NOTE).status()).isEqualTo(400);
+        assertThat(status(id)).isEqualTo("IN_REVIEW");
+        assertThat(actions()).containsExactly("SUBMIT", "WITHDRAW", "SUBMIT");
+        assertThat(sendBack(id, "reviewer").status()).isEqualTo(200);
+    }
+
+    @Test
+    void withdrawnTestLeavesTheQueue() {
+        String id = submitted("learner");
+        String read = submission(id);
+        var step = withdraw(id, "learner");
+        assertThat(step.status()).as(step.body().toString()).isEqualTo(200);
+        assertThat(step.data().path("action").asString()).isEqualTo("WITHDRAW");
+        assertThat(status(id)).isEqualTo("DRAFT");
+        assertThat(api.send("GET", ADMIN_TESTS, "reviewer", null).data().isEmpty()).isTrue();
+        for (var decision :
+                List.of(
+                        review(id, "publish", "reviewer", approving(read)),
+                        review(id, "request-changes", "reviewer", returning(read, NOTE)))) {
+            assertThat(decision.status()).isEqualTo(409);
+            assertThat(decision.error()).isEqualTo("TEST_WITHDRAWN");
+        }
+
+        String fixed = reading().put("title", "Fixed").toString();
+        assertThat(api.send("PUT", version(id, 0), "learner", fixed).status()).isEqualTo(200);
+        assertThat(submit(id, "learner").status()).isEqualTo(200);
+        assertThat(publish(id, "reviewer").status()).isEqualTo(200);
+        assertThat(actions()).containsExactly("SUBMIT", "WITHDRAW", "SUBMIT", "PUBLISH");
+        assertThat(
+                        api.send("GET", ADMIN_TESTS + "/" + id + "/reviews", "reviewer", null)
+                                .data()
+                                .at("/1/actorName")
+                                .asString())
+                .isEqualTo("learner");
+    }
+
+    @Test
+    void withdrawsOnlyWhatWaits() {
+        String id = written("learner");
+        assertThat(withdraw(id, "learner").error()).isEqualTo("TEST_NOT_EDITABLE");
+        submit(id, "learner");
+        sendBack(id, "reviewer");
+        assertThat(withdraw(id, "learner").status()).isEqualTo(409);
+        // Sent back is not taken back.
+        assertThat(publish(id, "reviewer").error()).isEqualTo("TEST_NOT_EDITABLE");
+        submit(id, "learner");
+        publish(id, "reviewer");
+        assertThat(withdraw(id, "learner").status()).isEqualTo(409);
+        assertThat(actions()).containsExactly("SUBMIT", "REQUEST_CHANGES", "SUBMIT", "PUBLISH");
+    }
+
+    @Test
+    void withdrawAndPublishDoNotMix() throws Exception {
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            for (int round = 0; round < 10; round++) {
+                String id = submitted("learner" + round);
+                String author = "learner" + round;
+                String read = submission(id);
+                List<Callable<Reply>> calls =
+                        List.of(
+                                () -> withdraw(id, author),
+                                () -> review(id, "publish", "reviewer", approving(read)));
+                var results = pool.invokeAll(calls);
+                var withdrawn = results.get(0).get();
+                var published = results.get(1).get();
+                assertThat(List.of(withdrawn.status(), published.status()))
+                        .containsExactlyInAnyOrder(200, 409);
+                boolean back = withdrawn.status() == 200;
+                assertThat(back ? published.error() : withdrawn.error())
+                        .isEqualTo(back ? "TEST_WITHDRAWN" : "TEST_NOT_EDITABLE");
+                assertThat(status(id)).isEqualTo(back ? "DRAFT" : "PUBLISHED");
+                assertThat(actions()).hasSize(2 * (round + 1));
+            }
+        }
     }
 }

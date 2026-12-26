@@ -124,6 +124,26 @@ class ContentApiTest extends CatalogApiTestBase {
     }
 
     @Test
+    void onlyQuestionsOfTheTestAreReported() {
+        UUID id = store(vstep(TestKind.PART, Skill.READING), "PUBLISHED");
+        UUID other = store(vstep(TestKind.PART, Skill.READING), "PUBLISHED");
+        UUID draft = store(vstep(TestKind.PART, Skill.READING), "DRAFT");
+        UUID learner = UUID.fromString(userId("learner"));
+        UUID question = content.outline(id).sections().getFirst().questionIds().getFirst();
+        UUID foreign = content.outline(other).sections().getFirst().questionIds().getFirst();
+        for (ThrowingCallable report :
+                List.<ThrowingCallable>of(
+                        () -> content.flag(id, foreign, learner, "TYPO", null),
+                        () -> content.flag(draft, null, learner, "TYPO", null)))
+            assertThatThrownBy(report)
+                    .isInstanceOf(ApiException.class)
+                    .hasMessage("Resource not found");
+        var first = content.flag(id, question, learner, "TYPO", "note");
+        assertThat(content.flag(id, question, learner, "TYPO", null)).isEqualTo(first);
+        assertThat(count("question_flag")).isEqualTo(1);
+    }
+
+    @Test
     void archivedStaysReadable() {
         UUID id = store(vstep(TestKind.PART, Skill.READING).put("title", "Old"), "ARCHIVED");
         assertThat(content.outline(id).open()).isFalse();
