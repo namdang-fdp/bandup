@@ -40,6 +40,8 @@ public final class SfuServer {
     private final HttpServer server;
     private final Map<String, Map<String, Place>> lines = new HashMap<>();
 
+    private int given;
+
     /** Requests in order. */
     public final List<Call> calls = new CopyOnWriteArrayList<>();
 
@@ -65,6 +67,7 @@ public final class SfuServer {
     public synchronized void reset() {
         calls.clear();
         lines.clear();
+        given = 0;
         override = call -> null;
     }
 
@@ -190,7 +193,7 @@ public final class SfuServer {
                                 "not_found_track_error"));
                 continue;
             }
-            String mid = "in-" + (places.size() + 1);
+            String mid = "in-" + ++given;
             places.put(mid, place);
             offered = true;
             answers.add(Map.of("mid", mid, "trackName", name, "sessionId", place.from()));

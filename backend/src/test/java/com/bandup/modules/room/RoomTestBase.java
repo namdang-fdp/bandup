@@ -9,6 +9,7 @@ import com.bandup.ApiClient.Reply;
 import com.bandup.SocketClient;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
+import com.bandup.infrastructure.video.SfuServer;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -43,6 +45,9 @@ public abstract class RoomTestBase {
     protected static final String ORIGIN = "http://localhost:3000";
     protected static final Duration GRACE = Duration.ofMillis(1500);
 
+    /** Forwards the media of every call in these tests. */
+    protected static final SfuServer SFU = new SfuServer();
+
     /** Cookies whose session ended. */
     protected static final Set<String> ENDED = ConcurrentHashMap.newKeySet();
 
@@ -66,14 +71,23 @@ public abstract class RoomTestBase {
         // Tests run the jobs themselves.
         registry.add("bandup.room.keep-interval", () -> "P1D");
         registry.add("bandup.room.sweep", () -> "P1D");
+        registry.add("bandup.room.call.sweep", () -> "P1D");
+        registry.add("bandup.room.call.meter", () -> "P1D");
+        registry.add("bandup.room.call.measure", () -> "P1D");
+        registry.add("ROOM_VIDEO_ENABLED", () -> "true");
+        registry.add("CLOUDFLARE_SFU_APP_ID", () -> SfuServer.APP);
+        registry.add("CLOUDFLARE_SFU_APP_TOKEN", () -> SfuServer.TOKEN);
+        registry.add("CLOUDFLARE_TURN_KEY_ID", () -> SfuServer.TURN_KEY);
+        registry.add("CLOUDFLARE_TURN_TOKEN", () -> SfuServer.TURN_TOKEN);
+        registry.add("bandup.video.cloudflare.base-url", SFU::url);
         registry.add("bandup.rate-limit.user.per-minute", () -> "6000");
     }
 
     @BeforeEach
     void signIn() {
         ENDED.clear();
-        jdbc.execute(
-                "TRUNCATE room.room, room.study_timer, room.study_session, room.study_task CASCADE");
+        SFU.reset();
+        truncate();
         jdbc.update("DELETE FROM community.block");
         jdbc.update("DELETE FROM community.friendship");
         // New accounts for every test, so none runs into the limits the last one used up.
@@ -89,6 +103,22 @@ public abstract class RoomTestBase {
                     return new BetterAuthAdapter.Result(
                             id, id, id + "@example.test", Instant.now(), true, null);
                 });
+    }
+
+    /** A listener of the last test may still hold some of these tables. */
+    private void truncate() {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                jdbc.execute(
+                        "TRUNCATE room.room, room.study_timer, room.study_session, room.study_task,"
+                                + " room.call_hidden, room.call_lock, room.call_usage,"
+                                + " room.call_measure, room.call_minutes CASCADE");
+                return;
+            } catch (PessimisticLockingFailureException e) {
+                if (attempt == 5) throw e;
+                SocketClient.pause(100);
+            }
+        }
     }
 
     @AfterEach
