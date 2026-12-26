@@ -41,7 +41,8 @@ python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
 4. New materials: `python fetch.py --add <slug>`. Only CC0 sources, and never a real person.
 5. `weight=` gives a thing more or less of the light map. Give much to what is close to the camera.
 6. The examiner is lit live. When the room is warm or dark, `lamps` in `room.json` sets the colour of the
-   key light, its strength and the light from behind.
+   key light, its strength, the light from behind, and `around`, the share of `reflections.hdr` that
+   falls on the examiner.
 7. `python build.py <slug>`, then add the room to `utils/rooms.ts` of the speaking feature, to
    `SpeakingRoom` in the backend with a migration, and its name to both message files.
 

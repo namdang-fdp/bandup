@@ -15,8 +15,9 @@
   },
   "lamps": {
     "window": "#ffd8a8",
-    "strength": 1.25,
-    "back": "#ffbf73"
+    "strength": 2.3,
+    "back": "#ffbf73",
+    "around": 1.5
   },
   "probe": [
     0,

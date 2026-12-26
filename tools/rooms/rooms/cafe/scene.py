@@ -104,8 +104,6 @@ def bar() -> None:
         jar((1.66 + i * 0.16, 1.738, BACK + 0.13), mat, 0.8)
     for i in range(4):
         jar((0.36 + i * 0.17, 2.138, BACK + 0.13), (coffee, beans, brass, beans)[i], 0.85)
-    model("potted_plant_02", "potted_plant_02_leaves", (1.25, 2.2, BACK + 0.14), scale=0.55, turn=40, keep=0.8)
-    turned(white, (1.25, 2.138, BACK + 0.14), [(0, 0), (0.06, 0), (0.08, 0.1), (0.072, 0.1), (0.07, 0.08), (0, 0.08)], weight=0.6)
 
 
 def machine(p: tuple[float, float, float]) -> None:

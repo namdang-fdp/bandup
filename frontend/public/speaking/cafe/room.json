@@ -13,10 +13,16 @@
     ],
     "fov": 41
   },
+  "lamps": {
+    "window": "#fff4e6",
+    "strength": 1.9,
+    "back": "#fff0dc",
+    "around": 0.5
+  },
   "probe": [
     0,
     1.25,
     0.2
   ],
-  "light": 6.384
+  "light": 6.3191
 }
