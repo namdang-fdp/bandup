@@ -49,6 +49,55 @@ No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` a
 
 **Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
 
+## Study rooms
+
+Two switches on `bandup-backend`, both `"false"`: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API and the socket refuse. Merging a change to a switch takes effect in about a minute.
+
+**Let the socket through first.** Rooms keep one WebSocket open at `/api/v1/socket`, and the Nginx on the server is not part of this repository. In its `http` block:
+
+```nginx
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+```
+
+In the `server` block of the site. Use the target that the location for `/api/` uses there:
+
+```nginx
+location = /api/v1/socket {
+    proxy_pass http://bandup-backend:8080;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 90s;
+}
+```
+
+The server sends something every 25 seconds, so 90 seconds are enough. Cloudflare passes WebSockets on when *Network > WebSockets* is on for the zone, which is the default. Check with `nginx -t`, then reload.
+
+**Turn rooms on.**
+
+1. The study room text on `/privacy` is live.
+2. Set `ROOM_ENABLED: "true"` and merge.
+3. Open a room in two browsers. The other person has to turn up within a second, and the clock has to start on both. If a room says that it is reconnecting, the socket does not get through Nginx.
+
+**Turn calls on.** They send picture and sound through [Cloudflare Realtime](https://developers.cloudflare.com/realtime/sfu/), which costs money beyond 1,000 GB a month.
+
+1. Read the [prices](https://developers.cloudflare.com/realtime/sfu/platform/pricing/) again. The numbers in [ADR-014](../docs/adr/014-study-rooms.md) are from 26 December 2026.
+2. In the Cloudflare dashboard create a Realtime SFU app, and a TURN key for networks that block UDP.
+3. Put `CLOUDFLARE_SFU_APP_ID`, `CLOUDFLARE_SFU_APP_TOKEN`, `CLOUDFLARE_TURN_KEY_ID` and `CLOUDFLARE_TURN_TOKEN` into the secrets file, and uncomment the same lines in `compose.prod.yaml`.
+4. Optional: a token that only reads account analytics, as `CLOUDFLARE_ANALYTICS_ACCOUNT_ID` and `CLOUDFLARE_ANALYTICS_TOKEN`. BandUp then uses the larger one of its estimate and what Cloudflare counted.
+5. Set `ROOM_VIDEO_ENABLED: "true"` and merge. Call from two real devices, one of them on mobile data.
+6. Compare the traffic on `/admin/rooms` with the Cloudflare dashboard after the first day.
+
+**Caps.** From 900 GB in a month every room only hears each other, from 980 GB on there are no calls until the next month. `ROOM_VIDEO_CAP_GB` and `ROOM_AUDIO_CAP_GB` change them. Set `ROOM_VIDEO_ENABLED: "false"` to stop calls at once: the rooms keep working.
+
+**Only one backend.** Who is in a room is kept in memory. A second backend needs a shared channel first, see ADR-014.
+
 ## Set up the release bot
 
 1. Create the GitHub environment `release` and allow only the branch `main`. Do this first: GitHub creates a missing environment without any branch rule.
