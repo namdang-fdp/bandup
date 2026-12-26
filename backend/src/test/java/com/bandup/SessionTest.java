@@ -42,11 +42,13 @@ class SessionTest {
         upstream.createContext(
                 "/api/auth/get-session",
                 ex -> {
-                    calls.incrementAndGet();
                     var headers = ex.getRequestHeaders();
                     var cookie = headers.getFirst("Cookie");
+                    if (!cookie.endsWith("=reader")) calls.incrementAndGet();
                     String json =
                             switch (cookie) {
+                                case "bandup.session_token=reader" ->
+                                        "{\"user\":{\"id\":\"reader\",\"emailVerified\":true,\"email\":\"reader@example.test\",\"name\":\"Reader\"},\"session\":{\"userId\":\"reader\",\"createdAt\":\"2026-01-01T00:00:00Z\",\"expiresAt\":\"2099-01-01T00:00:00Z\"},\"mfa\":false}";
                                 case "bandup.session_token=valid" ->
                                         "{\"user\":{\"id\":\""
                                                 + user
@@ -153,5 +155,27 @@ class SessionTest {
                                         body)
                                 .statusCode())
                 .isEqualTo(401);
+    }
+
+    /** A new token on every read would refuse a write sent while a read is still answering. */
+    @Test
+    void readsKeepTheCsrfTokenOfTheBrowser() throws Exception {
+        var client = HttpClient.newHttpClient();
+        var body = HttpResponse.BodyHandlers.ofString();
+        var first = client.send(request("reader"), body);
+        assertThat(first.statusCode()).isEqualTo(200);
+        assertThat(first.headers().allValues("Set-Cookie"))
+                .filteredOn(v -> v.matches("XSRF-TOKEN=[^;]+;.*"))
+                .hasSize(1);
+        var next =
+                client.send(
+                        HttpRequest.newBuilder(
+                                        request("reader"), (k, v) -> !k.equalsIgnoreCase("cookie"))
+                                .header("Cookie", "bandup.session_token=reader; XSRF-TOKEN=fixture")
+                                .build(),
+                        body);
+        assertThat(next.statusCode()).isEqualTo(200);
+        assertThat(next.headers().allValues("Set-Cookie"))
+                .noneMatch(v -> v.startsWith("XSRF-TOKEN"));
     }
 }

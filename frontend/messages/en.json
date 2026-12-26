@@ -1,9 +1,14 @@
 {
-    "site": { "description": "VSTEP exam practice platform" },
+    "site": {
+        "description": "VSTEP exam practice platform"
+    },
     "landing": {
         "title": "BandUp: VSTEP practice, step by step",
         "description": "Practise for VSTEP B1, B2 and C1 a little each day: Listening, Reading, Writing, Speaking, vocabulary and mock tests.",
-        "news": { "new": "New", "text": "Set your goal and exam date" },
+        "news": {
+            "new": "New",
+            "text": "Set your goal and exam date"
+        },
         "nav": {
             "label": "Main navigation",
             "words": "Vocabulary",
@@ -94,8 +99,14 @@
                 "name": "Reading",
                 "text": "4 passages, 40 questions"
             },
-            "writing": { "name": "Writing", "text": "1 letter, 1 essay" },
-            "speaking": { "name": "Speaking", "text": "3 parts" },
+            "writing": {
+                "name": "Writing",
+                "text": "1 letter, 1 essay"
+            },
+            "speaking": {
+                "name": "Speaking",
+                "text": "3 parts"
+            },
             "average": "Your average across the four skills decides your level."
         },
         "ending": {
@@ -112,7 +123,9 @@
             "purchasePolicy": "Purchase and refund policy"
         }
     },
-    "locale": { "label": "Interface language" },
+    "locale": {
+        "label": "Interface language"
+    },
     "town": {
         "title": "Hẻm Bậc Thang",
         "loading": "Building the alley…",
@@ -174,11 +187,13 @@
         "NOT_FOUND": "This content could not be found.",
         "AUTH_UNAVAILABLE": "Could not check your session. Please try again later.",
         "TEST_CHANGED": "This test was just changed in another tab.",
+        "TEST_WITHDRAWN": "The author has just withdrawn this test.",
         "TEST_NOT_EDITABLE": "This test is no longer in a state that allows that change.",
         "TEST_OUTDATED": "The original test was already replaced or archived.",
-        "TOO_MANY_DRAFTS": "You already have 10 drafts or tests in review. Finish or delete one, then try again.",
-        "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before publishing.",
+        "TOO_MANY_DRAFTS": "You already have 100 drafts or tests in review. Finish or delete one, then try again.",
+        "SUBMISSION_OUTDATED": "The author submitted a newer version. Read the test again before you decide.",
         "OWN_TEST": "Someone else must review and publish your test.",
+        "DRAFTS_TOO_LARGE": "The files of your drafts and tests in review have reached 2 GB. Remove some files or drafts, then try again.",
         "TEST_TOO_LARGE": "The files of one test cannot exceed 200 MB.",
         "TEST_NOT_OPEN": "This test was withdrawn or replaced. Choose another one.",
         "SPEAKING_NOT_AVAILABLE": "Speaking cannot be practised yet. Choose other parts.",
@@ -232,7 +247,18 @@
         "LESSON_PUBLISHED": "This lesson is published. Take it down before changing it.",
         "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
-        "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now."
+        "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
+        "OWN_FLAG": "This is your test, so someone else must handle its reports.",
+        "FLAG_CLOSED": "Someone else has just handled this report.",
+        "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
+        "AI_BUDGET_SPENT": "BandUp has used all the AI it has today for importing and writing tests. No use was taken, please try again tomorrow.",
+        "AI_WORK_RUNNING": "One test is still being worked on. Start the next one when it is done.",
+        "IMPORT_FILES_TOO_LARGE": "The files together are larger than 20 MB.",
+        "IMPORT_NOT_FAILED": "This import has changed meanwhile. Please reload the page.",
+        "GENERATIONS_USED_UP": "You have used all your generated tests for today. Please try again tomorrow.",
+        "GENERATION_NOT_FAILED": "This test has changed meanwhile. Please reload the page.",
+        "DECK_EMPTY": "This deck has no cards yet. Add some, then share it.",
+        "IDEA_QUESTION_ANSWERED": "Somebody has answered this question, so it can no longer be deleted."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -397,7 +423,10 @@
         "goalQuestion": "Hi {name}, which exam are you aiming for?",
         "goalHint": "I’ll plan your practice around it. You can change it any time.",
         "exam": "Exam",
-        "examHint": { "VSTEP": "Levels B1, B2, C1", "IELTS": "Band 1.0 – 9.0" },
+        "examHint": {
+            "VSTEP": "Levels B1, B2, C1",
+            "IELTS": "Band 1.0 – 9.0"
+        },
         "targetLevel": "Target level",
         "targetBand": "Target band",
         "examDate": "Exam date (optional)",
@@ -831,9 +860,19 @@
             "deleteTitle": "Delete this test?",
             "deleteText": "“{title}” and its files will be gone for good.",
             "emptyTitle": "Write your first test",
-            "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live."
+            "emptyText": "The parts and questions of the exam are already in place. Fill them in, submit, and someone else reads the test before it goes live.",
+            "withdraw": "Withdraw",
+            "withdrawing": "Withdrawing",
+            "withdrawTitle": "Take this test back from review?",
+            "withdrawText": "“{title}” becomes a draft again so you can change it. Submit it again when you are done.",
+            "goneTitle": "This test is gone",
+            "goneText": "You may have deleted it, or it belongs to another account."
         },
         "toast": {
+            "pasted": {
+                "title": "Pasted into the test",
+                "text": "Compare it with the original, then attach audio and pictures if it needs them."
+            },
             "deleted": {
                 "title": "Test deleted",
                 "text": "The test and its files are gone for good."
@@ -848,7 +887,7 @@
             },
             "submitted": {
                 "title": "Submitted for review",
-                "text": "Someone else will read your test."
+                "text": "Your test is waiting for review."
             },
             "published": {
                 "title": "Published",
@@ -861,12 +900,24 @@
             "archived": {
                 "title": "Taken down",
                 "text": "Learners no longer find the test in the list."
+            },
+            "withdrawn": {
+                "title": "Test withdrawn",
+                "text": "It is a draft again, ready to change."
+            },
+            "resolved": {
+                "title": "Report closed",
+                "text": "It is recorded as resolved."
+            },
+            "dismissed": {
+                "title": "Report dismissed",
+                "text": "The test stays as it is."
             }
         },
         "import": {
-            "open": "Import a file",
+            "open": "Import a test",
             "title": "Import a test",
-            "text": "A .json file laid out like the sample. Attach audio and pictures after importing.",
+            "text": "Bring in a test you already have without typing it. Attach audio and pictures after importing.",
             "choose": "Drop a file here or click to choose",
             "limit": "Up to 5 MB",
             "busy": "Importing",
@@ -884,7 +935,229 @@
                 "title": "needs a title of 1 to 200 characters",
                 "media": "cannot be imported, leave it empty",
                 "characters": "has characters that cannot be stored"
+            },
+            "ways": "Ways to import",
+            "ai": "With your own AI",
+            "file": "From a .json file",
+            "read": "BandUp reads it"
+        },
+        "read": {
+            "from": "Your test is in",
+            "fromFiles": "Word, PDF, photos",
+            "fromText": "Text to paste",
+            "choose": "Drop the test and its answers here or click to choose",
+            "opening": "Opening the photos",
+            "limit": "DOCX, PDF or photos of paper pages, up to 30 pages and 20 MB together",
+            "files": "Chosen files",
+            "remove": "Remove {file}",
+            "role": "This file has",
+            "roles": {
+                "TEST": "The test (answers may be in it)",
+                "ANSWERS": "Answers only"
+            },
+            "pages": "Pages to read",
+            "fromPage": "From page",
+            "toPage": "to page",
+            "lastPage": "last",
+            "refusal": {
+                "type": "Only DOCX, PDF and JPG, PNG or WebP photos that open can be read. Save an old DOC file as DOCX first.",
+                "size": "The files together are larger than 20 MB.",
+                "count": "Up to 30 files at a time."
+            },
+            "text": "The test",
+            "textExample": "Paste the passages, the questions and their options",
+            "answers": "Answers, if you have them",
+            "answersExample": "1 A\n2 C\n3 TRUE",
+            "wrong": {
+                "source": "There is no test yet.",
+                "range": "The first page has to come before the last one.",
+                "long": "The test is longer than 120,000 characters. Import it part by part."
+            },
+            "privacy": "The files and text of the test are sent to the AI of Microsoft Azure to be read. The files are deleted after 30 days. <link>Read the privacy policy</link>",
+            "start": "Read the test",
+            "starting": "Starting",
+            "sending": "Sending the files",
+            "left": "Each test takes 1 use. You have {left} of {quota} left.",
+            "leftUntil": "Each test takes 1 use. You have {left} of {quota} left until {date}.",
+            "free": "Your own AI and .json files take no uses.",
+            "unlimited": "You are an administrator, so this takes no uses.",
+            "claimTitle": "You have no uses for reading tests yet",
+            "claimText": "Claim the free ones with a linked Google account. Your own AI and .json files take no uses.",
+            "lockedTitle": "Your plan does not include reading tests with AI",
+            "usedTitle": "You have used all {quota}",
+            "usedText": "New uses come on {date}.",
+            "off": "BandUp is not reading tests right now",
+            "offText": "The two ways next to this one still work.",
+            "status": "Progress of reading the test",
+            "state": {
+                "EXTRACTING": "BandUp is reading the test",
+                "COMPLETED": "Done, your draft is ready",
+                "FAILED": "This test could not be read"
+            },
+            "step": {
+                "waiting": "Waiting for its turn.",
+                "READING": "Taking the text from the files.",
+                "TRANSCRIBING": "Reading the words in the pictures, {done} of {total} pages done.",
+                "OUTLINE": "Finding the parts of the test.",
+                "COPYING": "Copying the parts, {done} of {total} done."
+            },
+            "leave": "You can leave this page, the reading goes on.",
+            "offline": "No update yet. The page catches up once you are online.",
+            "check": "AI can make mistakes when copying. Compare the draft with the original before you submit it.",
+            "open": "Open the draft",
+            "another": "Import another test",
+            "again": "Try again",
+            "forget": "Choose another test",
+            "returned": "This try took no use.",
+            "failure": {
+                "FILE_TYPE": "“{file}” is not a DOCX, a PDF or a photo.",
+                "FILE_BROKEN": "“{file}” is damaged and does not open.",
+                "FILE_LOCKED": "“{file}” has a password. Remove it and choose the file again.",
+                "FILE_PAGES": "“{file}” does not have the pages you chose.",
+                "FILE_TOO_LONG": "“{file}” is longer than 30 pages. Choose fewer pages.",
+                "FILE_TOO_DETAILED": "“{file}” has pictures that are too large or too much in it.",
+                "FILE_TOO_SLOW": "“{file}” took too long to open.",
+                "TOO_LONG": "The test is longer than 30 pages or 120,000 characters. Import it part by part.",
+                "NO_TEXT": "There is no text in the files.",
+                "NO_TEST": "There is no part of an exam in this content.",
+                "TOO_MANY_DRAFTS": "You have 100 drafts and tests in review. Finish or delete one first.",
+                "AI_FAILED": "AI could not read this test.",
+                "TIMEOUT": "Reading took too long and was stopped."
             }
+        },
+        "generate": {
+            "open": "Generate with AI",
+            "title": "Generate a test with AI",
+            "lead": "AI writes one part of a test, then solves it again to find doubtful questions. You get a draft to correct and submit like any other test.",
+            "left": "Each try takes 1 use, even when AI fails. You have {left} of {quota} left today.",
+            "unlimited": "You are an administrator, so there is no limit on uses. The daily cost limit still applies.",
+            "usedTitle": "You have used all {quota} for today",
+            "usedText": "New uses come at midnight, Vietnam time.",
+            "off": "BandUp is not generating tests right now",
+            "offText": "You can still write or import a test.",
+            "skill": "Skill",
+            "topic": "Topic",
+            "topicExample": "For example: The history of clocks",
+            "topicWrong": "The topic needs 1 to 200 characters on one line.",
+            "level": "Level",
+            "samples": "Sample tests, if you like",
+            "samplesText": "AI looks at the difficulty and style of up to {max} published tests. Leave this empty and BandUp picks some.",
+            "samplesSearch": "Search by title",
+            "samplesNone": "No published test has this part yet. AI follows the structure of the exam.",
+            "samplesNoMatch": "No test matches.",
+            "cost": "Estimate: about {expected}, at most {most} if AI has to write it again.",
+            "costBusy": "Estimating the cost.",
+            "costUnknown": "The cost cannot be estimated right now.",
+            "privacy": "The topic and the samples are sent to the AI of Microsoft Azure.",
+            "start": "Generate",
+            "starting": "Starting",
+            "status": "Progress of generating the test",
+            "state": {
+                "RUNNING": "AI is writing the test",
+                "COMPLETED": "Done, your draft is ready",
+                "FAILED": "This test could not be written"
+            },
+            "step": {
+                "waiting": "Waiting for its turn.",
+                "WRITING": "Writing the text and questions, try {next} of up to {total}.",
+                "SOLVING": "Solving the test again to find doubtful questions.",
+                "SPEAKING": "Reading it aloud, {done} of {total} pieces done.",
+                "JOINING": "Joining the pieces into one file."
+            },
+            "leave": "You can leave this page, the writing goes on.",
+            "offline": "No update yet. The page catches up once you are online.",
+            "check": "AI can make mistakes. Read every question before you submit the draft.",
+            "openDraft": "Open the draft",
+            "another": "Generate another test",
+            "again": "Try again, takes 1 use",
+            "forget": "Drop it and start over",
+            "failure": {
+                "BROKE_RULES": "AI wrote it three times and still broke the structure of this part. Try again or choose another topic.",
+                "SAMPLE_COPIED": "AI wrote it three times and still copied from a sample. Choose another topic or sample.",
+                "TOO_MANY_DRAFTS": "You have 100 drafts and tests in review. Finish or delete one first.",
+                "DRAFTS_TOO_LARGE": "Your drafts and tests in review have reached 2 GB, so there is no room for this recording. Delete one first.",
+                "AI_FAILED": "AI could not write this test.",
+                "TIMEOUT": "Writing took too long and was stopped."
+            },
+            "locked": "AI wrote this test. Learners see “Generated by AI”, and this cannot be removed.",
+            "review": {
+                "title": "Check what AI wrote",
+                "text": "AI solved the test again without the answers and did not agree at the places below. Please look at each one.",
+                "clean": "AI solved the test again and found every answer. Still read it closely, as both tries can be wrong."
+            }
+        },
+        "origin": {
+            "title": "Compare with the original",
+            "text": "AI copied this test from your document. Look at the places below, as it may have copied something wrong or left something out.",
+            "clean": "Everything AI copied is in the extracted text. Still have a look whether something was left out.",
+            "scanned": "AI read the words of scans and photos itself, so compare those with the original file.",
+            "marks": "Places to check",
+            "count": "{count, plural, one {# place} other {# places}} to check",
+            "seen": "seen",
+            "open": "Open the original",
+            "close": "Close the original",
+            "panel": "The original",
+            "question": "question {number}",
+            "group": "group {number}",
+            "mark": {
+                "NOT_IN_SOURCE": "Not in the original: “{text}”",
+                "ANSWER_UNCONFIRMED": "The answer “{text}” does not stand next to its number in the original",
+                "NO_ANSWERS": "The document has no answers, please fill them in",
+                "IMAGE": "A picture belongs here, please attach it: {text}",
+                "UNREADABLE": "Some text could not be read",
+                "QUESTION_COUNT": "{text} questions were copied, the exam has another number in this part",
+                "SOLVED_DIFFERENTLY": "Solving it again gave another answer: “{text}”",
+                "UNSOLVED": "Solving it again gave no answer",
+                "SEVERAL_ANSWERS": "Another answer may be right too: “{text}”",
+                "NO_EVIDENCE": "No sentence in the text was found that proves the answer"
+            },
+            "file": "Document",
+            "pasted": "The text you pasted",
+            "pastedAnswers": "The answers you pasted",
+            "view": "How to view it",
+            "review": "AI copied this test from files, see their text",
+            "reviewHidden": "The files hold words that a reader does not see. Look at them before you decide.",
+            "original": "Original file",
+            "extracted": "Extracted text",
+            "page": "Page {number}",
+            "scan": "Read from a picture by AI",
+            "noText": "This page has no text.",
+            "hidden": "Hidden text in the file",
+            "hiddenText": "People who read the file do not see these words, but AI does:",
+            "hiddenScan": "Text that lies under the picture of the page. AI reads the picture only, not this:",
+            "download": "Download the original",
+            "gone": "The original file was deleted after 30 days. Its text is still here."
+        },
+        "paste": {
+            "exam": "Exam",
+            "kind": "This test has",
+            "first": "Part to start with",
+            "others": "Go part by part, so the AI does not cut its answer short. The other parts are set up empty, and you paste them in the editor.",
+            "copyText": "Copy the prompt and send it to ChatGPT, Gemini or any AI you have, with photos of the test pages and the answer key.",
+            "copy": "Copy the prompt",
+            "copied": "Copied",
+            "prompt": "Prompt for the AI",
+            "blocked": "Your browser does not allow copying. Select all the text in this box and copy it.",
+            "answer": "The AI’s answer",
+            "answerExample": "Paste the whole answer here",
+            "create": "Create a draft",
+            "invalid": "Some of the answer does not fit. Correct it in the box above, or ask the AI to:",
+            "refusal": {
+                "prompt": "This is the prompt, not the answer. Send it to the AI, then paste its answer here.",
+                "none": "There is no JSON in this answer. Copy the whole code block the AI gave you.",
+                "cut": "The answer stops halfway. Ask the AI for one part at a time, or for the whole JSON in one reply.",
+                "broken": "The JSON in this answer is damaged. Ask the AI to write it again as valid JSON.",
+                "size": "The answer is larger than 5 MB."
+            },
+            "open": "Paste an AI answer",
+            "title": "Paste into {part}",
+            "text": "The text and answers of this part will be replaced. Audio and pictures stay.",
+            "use": "Paste into this part",
+            "otherPart": "This answer has no questions for {part}. Check that you sent the prompt of this part.",
+            "uploading": "Wait until the file has been uploaded, then paste.",
+            "replaceTitle": "Replace this part?",
+            "replaceText": "The text and answers in this part are gone for good. Audio and pictures stay.",
+            "replace": "Replace"
         },
         "field": {
             "title": "Title",
@@ -899,7 +1172,9 @@
             "AI_GENERATED": "Generated by AI",
             "CRAWLED": "Collected"
         },
-        "validation": { "title": "The title needs 1 to 200 characters." },
+        "validation": {
+            "title": "The title needs 1 to 200 characters."
+        },
         "new": {
             "title": "Write a test",
             "progress": "Progress",
@@ -1057,7 +1332,8 @@
             "SUBMIT": "{name} submitted it",
             "REQUEST_CHANGES": "{name} sent it back",
             "PUBLISH": "{name} published it",
-            "ARCHIVE": "{name} took it down"
+            "ARCHIVE": "{name} took it down",
+            "WITHDRAW": "{name} withdrew it"
         },
         "review": {
             "title": "Review tests",
@@ -1079,7 +1355,10 @@
             "archiveText": "Learners no longer see the test. Its author can read the reason.",
             "note": "Reason",
             "noteRequired": "Please give a reason.",
-            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide."
+            "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide.",
+            "withdrawn": "The author has just withdrawn this test",
+            "withdrawnText": "They want to change it, so your decision was not recorded. It returns to the queue when they submit it again.",
+            "toQueue": "Back to the queue"
         },
         "lessons": {
             "title": "Short lessons",
@@ -1183,6 +1462,86 @@
                     "text": "You can change it now."
                 }
             }
+        },
+        "changes": {
+            "views": "How to read the test",
+            "tab": "Changes ({count})",
+            "whole": "Whole test",
+            "compareWith": "Compare with",
+            "submission": "Last submission",
+            "original": "Original test",
+            "since": {
+                "submission": "{count, plural, one {# change} other {# changes}} since the submission of {date} at {time}.",
+                "original": "{count, plural, one {# change} other {# changes}} from the original test, published {date}."
+            },
+            "none": {
+                "submission": "Nothing has changed since the submission of {date} at {time}.",
+                "original": "Nothing differs from the original test, published {date}."
+            },
+            "notKept": "The last submission was not kept, so there is nothing to compare with. Please read the whole test.",
+            "reason": "Why it was sent back:",
+            "jump": "Go to a change",
+            "open": "See in the test",
+            "openAt": "See in the test: {place}",
+            "movedFrom": "Was at: {place}",
+            "kind": {
+                "ADDED": "Added",
+                "REMOVED": "Removed",
+                "CHANGED": "Changed",
+                "MOVED": "Moved"
+            },
+            "info": "About the test",
+            "question": "{part}, question {number}",
+            "range": "{part}, questions {from} to {to}",
+            "before": "Before",
+            "after": "Now",
+            "noFile": "No file",
+            "removed": "Removed:",
+            "added": "New:",
+            "scope": {
+                "FULL": "whole test",
+                "SKILL": "one skill",
+                "PART": "one part"
+            },
+            "field": {
+                "title": "Title",
+                "description": "Description",
+                "minutes": "Time, minutes",
+                "exam": "Exam",
+                "source": "Source",
+                "instructions": "Instructions",
+                "passage": "Passage",
+                "transcript": "Transcript",
+                "type": "Kind of question",
+                "text": "Text",
+                "options": "Options",
+                "answers": "Answer",
+                "explanationVi": "Vietnamese explanation",
+                "explanationEn": "English explanation",
+                "media": "Audio and pictures"
+            }
+        },
+        "flags": {
+            "title": "Reported mistakes",
+            "count": "{count, plural, one {# open report} other {# open reports}}",
+            "empty": "No open reports",
+            "emptyText": "When learners find a mistake in a test, their reports appear here.",
+            "reasons": {
+                "WRONG_ANSWER": "Wrong answer",
+                "TYPO": "Typo",
+                "BROKEN_MEDIA": "Broken audio or image",
+                "COPYRIGHT": "Copyright violation",
+                "INAPPROPRIATE": "Inappropriate content"
+            },
+            "urgent": "Look first",
+            "replaced": "a newer version exists",
+            "whole": "Whole test",
+            "resolve": "Mark resolved",
+            "dismiss": "Dismiss",
+            "closing": "Saving",
+            "own": "This is your test, so someone else will handle it.",
+            "mine": "Reported by learners",
+            "mineText": "Reviewers see these reports too. To fix something, start a new version."
         }
     },
     "practice": {
@@ -1321,6 +1680,10 @@
             "timeUp": {
                 "title": "Time is up, test submitted",
                 "text": "All your answers have been sent."
+            },
+            "reported": {
+                "title": "Report sent",
+                "text": "Thank you for pointing it out."
             }
         },
         "result": {
@@ -1344,7 +1707,8 @@
                 "partly": "Partly correct",
                 "wrong": "Wrong",
                 "blank": "Left blank"
-            }
+            },
+            "report": "Report a mistake"
         },
         "review": {
             "title": "Review",
@@ -1600,6 +1964,28 @@
             "noMatch": "No clip matches these filters.",
             "emptyTitle": "No clips yet",
             "emptyText": "Every clip shows up here a few minutes after it is published."
+        },
+        "report": {
+            "one": "Report question {label}",
+            "title": "Report a mistake",
+            "text": "Reviewers will read this report. Your answers and score do not change.",
+            "about": "Report about",
+            "question": "Question {label}",
+            "test": "Whole test",
+            "reason": "What is wrong?",
+            "reasons": {
+                "WRONG_ANSWER": "Wrong answer",
+                "TYPO": "Typo",
+                "BROKEN_MEDIA": "Broken audio or image",
+                "COPYRIGHT": "Copyright violation",
+                "INAPPROPRIATE": "Inappropriate content"
+            },
+            "later": "If you think an answer is wrong, you can report it after you submit.",
+            "missing": "Please choose a reason.",
+            "note": "Note (optional)",
+            "noteHint": "Only reviewers read it, without your name. Up to 500 characters.",
+            "send": "Send report",
+            "sending": "Sending"
         }
     },
     "privacy": {
@@ -1645,8 +2031,20 @@
                             "To review and publish tests"
                         ],
                         [
+                            "When BandUp reads a test for you: its files or text, and the text taken from each page",
+                            "AI copies it into a draft, then you and the reviewer compare it with the original"
+                        ],
+                        [
+                            "When a reviewer generates a test with AI: the topic, the level, the chosen samples, and when each try was started",
+                            "To write the draft and count the tries of the day"
+                        ],
+                        [
                             "Your attempts: answers, scores, time taken",
                             "To show you results and progress"
+                        ],
+                        [
+                            "Mistakes you report in a test: the test, the question, the reason, your note, the account that sent it and what the reviewer decided",
+                            "So reviewers can check and fix the test, and to stop repeated or abusive reports"
                         ],
                         [
                             "Writing and sentences you ask AI to grade or comment on, with the scores, comments and corrections it returns",
@@ -1691,6 +2089,10 @@
                         [
                             "Your reminder time and the reminders sent, if you turn them on",
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
+                        ],
+                        [
+                            "Notifications in the web app about your tests and your plan: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, and whether you read them",
+                            "To tell you that a test was published, returned or taken down, and that your plan is about to end"
                         ],
                         [
                             "Your daily XP, badges and personal bests; which cards, sentences and tests earned XP on each day",
@@ -1751,8 +2153,9 @@
             {
                 "title": "Who can see it",
                 "list": [
-                    "Tests you submit for review: reviewers see the test and your name.",
+                    "Tests you submit for review: reviewers see the test and your name. If BandUp read the test from files, they also see all the text taken from them, hidden text included, but cannot open the files.",
                     "Published tests: signed-in users can take them, and do not see your name.",
+                    "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
@@ -1779,7 +2182,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. We do not send your name, email or account number with them"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -1793,7 +2196,7 @@
                 },
                 "after": [
                     "BandUp's server is in Vietnam. Cloudflare, Microsoft, Resend, Google, Facebook and GitHub have servers outside Vietnam. We do not sell your data or share it for advertising.",
-                    "Leave private details, such as a real phone number or address, out of writing you ask AI to grade."
+                    "Leave private details, such as a real phone number or address, out of writing you ask AI to grade and tests you ask BandUp to read."
                 ]
             },
             {
@@ -1801,8 +2204,11 @@
                 "list": [
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Security log: 90 days.",
+                    "Notifications in the web app: 90 days.",
+                    "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
+                    "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
                     "Audio and images are not backed up yet. Keep your originals."
@@ -1921,7 +2327,10 @@
                 "name": "Type the word",
                 "text": "See the meaning, type in English"
             },
-            "test": { "name": "Test", "text": "Submit to see your score" },
+            "test": {
+                "name": "Test",
+                "text": "Submit to see your score"
+            },
             "locked": "Needs at least 4 cards with different words and meanings"
         },
         "card": {
@@ -1954,7 +2363,13 @@
             "leaveTitle": "Leave without saving?",
             "leaveText": "The cards you just typed will be lost.",
             "leave": "Leave",
-            "stay": "Stay"
+            "stay": "Stay",
+            "ai": {
+                "open": "Paste cards from AI",
+                "text": "The cards fill the table, so you can check and edit them before saving.",
+                "copyText": "Copy the prompt and send it to ChatGPT, Gemini or any AI you have, with a word list, a photo or a topic.",
+                "use": "Fill the table"
+            }
         },
         "study": {
             "exit": "Leave to the deck",
@@ -2040,12 +2455,54 @@
             "deckGone": {
                 "title": "This deck was deleted",
                 "text": "A few unsaved answers for it were dropped too."
+            },
+            "deckShared": {
+                "title": "Deck shared",
+                "text": "Everybody can find it in the deck library."
+            },
+            "deckUnshared": {
+                "title": "No longer shared",
+                "text": "The deck is gone from the library."
+            },
+            "deckCopied": {
+                "title": "Saved to your decks",
+                "text": "Pick a way to study and start."
+            },
+            "questionsAdded": {
+                "title": "Questions added",
+                "text": "Learners can see them now."
+            },
+            "questionsSkipped": {
+                "title": "New questions added",
+                "text": "Those that were there already were skipped."
+            },
+            "questionDeleted": {
+                "title": "Question deleted",
+                "text": "Learners no longer see it."
             }
         },
         "stats": {
             "known": "known words",
             "decks": "decks",
             "first": "Create your first deck"
+        },
+        "share": {
+            "start": "Share with everybody",
+            "stop": "Stop sharing",
+            "startTitle": "Share \"{title}\"?",
+            "startText": "Everybody on BandUp can read and copy this deck. Your name and your progress stay hidden. If you edit a card later, readers see it at once, while copies stay as they are.",
+            "stopTitle": "Stop sharing \"{title}\"?",
+            "stopText": "The deck leaves the library. Whoever copied it keeps their copy.",
+            "busy": "Saving…",
+            "on": "Shared"
+        },
+        "shared": {
+            "title": "Deck library",
+            "intro": "Pick a deck and save it. You get a copy of your own to study and edit as you like.",
+            "count": "{count, plural, one {# card} other {# cards}}",
+            "empty": "There are no decks in the library.",
+            "copy": "Save to my decks",
+            "copying": "Saving…"
         }
     },
     "engagement": {
@@ -2332,7 +2789,11 @@
             "STAY": "Last week: place {rank}, {xp, number} XP. You stay in {division}.",
             "DOWN": "Last week: place {rank}, {xp, number} XP. You moved down to {division}."
         },
-        "division": { "BRONZE": "Bronze", "SILVER": "Silver", "GOLD": "Gold" },
+        "division": {
+            "BRONZE": "Bronze",
+            "SILVER": "Silver",
+            "GOLD": "Gold"
+        },
         "yours": "{division} division",
         "row": {
             "me": "You",
@@ -2525,6 +2986,34 @@
             "GAP": "Written in Vietnamese",
             "FIX": "To fix",
             "new": "Changed to"
+        },
+        "manage": {
+            "add": "Add questions",
+            "text": "Paste questions from an AI, look them over, then add the whole list at once.",
+            "look": "Look them over first: learners see them at once, and a question somebody has answered cannot be deleted.",
+            "copyText": "Copy the prompt and send it to ChatGPT, Gemini or any AI you have, with pages of questions or what you want.",
+            "check": "Look at the questions",
+            "back": "Back",
+            "save": "Add {count, plural, one {# question} other {# questions}}",
+            "busy": "Adding…",
+            "delete": "Delete question: {question}",
+            "deleteTitle": "Delete this question?"
+        }
+    },
+    "notifications": {
+        "title": "Notifications",
+        "titleUnread": "Notifications, {count} unread",
+        "readAll": "Mark all as read",
+        "empty": "Nothing new yet. When your tests are reviewed, you will see it here.",
+        "loading": "Loading notifications…",
+        "retry": "Try again",
+        "more": "Show more",
+        "unread": "unread",
+        "type": {
+            "TEST_PUBLISHED": "Your test “{title}” was published",
+            "TEST_RETURNED": "Your test “{title}” was returned for changes",
+            "TEST_ARCHIVED": "Your test “{title}” was taken down",
+            "PLAN_ENDING": "End of your {plan} plan: {when}"
         }
     },
     "adminBilling": {
@@ -2585,6 +3074,11 @@
                 "name": "4-minute speaking trial",
                 "count": "{count} speaking trial",
                 "claim": "{count} speaking part of 4 minutes"
+            },
+            "AI_TEST_IMPORT": {
+                "name": "Test import by AI",
+                "count": "{count, plural, one {# AI test import} other {# AI test imports}}",
+                "claim": "{count, plural, one {# AI test import} other {# AI test imports}} a month"
             }
         },
         "claim": {
@@ -2662,7 +3156,7 @@
             {
                 "title": "What you buy",
                 "text": [
-                    "A plan lasts one month and adds AI uses for grading Writing and practising Speaking. The uses and the price of each plan are shown on My plan before you pay. The rest of BandUp stays free. It runs in a browser on a computer or a phone."
+                    "A plan lasts one month and adds AI uses for grading Writing, practising Speaking and importing tests. The uses and the price of each plan are shown on My plan before you pay. The rest of BandUp stays free. It runs in a browser on a computer or a phone."
                 ]
             },
             {

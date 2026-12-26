@@ -137,10 +137,11 @@ public class MyTestController {
                 description = "The upload does not exist"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "TOO_MANY_DRAFTS: at most 10 drafts and tests in review"),
+                description = "TOO_MANY_DRAFTS: at most 100 drafts and tests in review"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "422",
-                description = "TEST_TOO_LARGE: more than 200 MB of files"),
+                description =
+                        "TEST_TOO_LARGE: more than 200 MB of files. DRAFTS_TOO_LARGE: more than 2 GB in all unpublished tests of the author"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
@@ -148,7 +149,7 @@ public class MyTestController {
     public ApiResponse<TestDraftResponse> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody SaveTestRequest request) {
-        return ApiResponse.ok(drafts.create(actor.id(), request));
+        return ApiResponse.ok(drafts.create(actor.id(), TestDraftService.limited(actor), request));
     }
 
     @GetMapping("/{testId}")
@@ -205,7 +206,8 @@ public class MyTestController {
                         "TEST_NOT_EDITABLE. TEST_CHANGED: another save happened since editVersion"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "422",
-                description = "TEST_TOO_LARGE: more than 200 MB of files"),
+                description =
+                        "TEST_TOO_LARGE: more than 200 MB of files. DRAFTS_TOO_LARGE: more than 2 GB in all unpublished tests of the author"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
@@ -215,7 +217,9 @@ public class MyTestController {
             @PathVariable UUID testId,
             @RequestParam int editVersion,
             @Valid @RequestBody SaveTestRequest request) {
-        return ApiResponse.ok(drafts.replace(actor.id(), testId, editVersion, request));
+        return ApiResponse.ok(
+                drafts.replace(
+                        actor.id(), TestDraftService.limited(actor), testId, editVersion, request));
     }
 
     @DeleteMapping("/{testId}")
@@ -277,6 +281,7 @@ public class MyTestController {
     public ApiResponse<TestDraftResponse> createRevision(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID testId) {
-        return ApiResponse.ok(publishing.createRevision(actor.id(), testId));
+        return ApiResponse.ok(
+                publishing.createRevision(actor.id(), TestDraftService.limited(actor), testId));
     }
 }

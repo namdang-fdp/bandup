@@ -45,7 +45,7 @@ const plan = {
     endsAt: '2027-04-10T03:00:00Z',
     features: [
         { feature: 'AI_WRITING_GRADING', quota: 35, used: 0 },
-        { feature: 'AI_TEST_IMPORT', quota: 4, used: 0 },
+        { feature: 'AI_NOT_NAMED_YET', quota: 4, used: 0 },
     ],
 };
 

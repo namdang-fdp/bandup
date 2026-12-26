@@ -8,6 +8,8 @@ import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 
 import org.springframework.data.domain.Page;
@@ -15,7 +17,10 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 import java.util.UUID;
 
-/** Only the owner sees a deck; to anyone else, admins included, its id is NOT_FOUND. */
+/**
+ * Only the owner sees a private deck; to anyone else, admins included, its id is NOT_FOUND. A
+ * shared deck is read and copied by everybody, without its owner or their progress.
+ */
 public interface DeckService {
     /** Newest first. */
     Page<DeckSummaryResponse> list(UUID actorId, ListDecksRequest request);
@@ -38,4 +43,18 @@ public interface DeckService {
 
     /** Records all answers or none. Returns every card that was answered once, in deck order. */
     List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request);
+
+    /** Newest first. */
+    Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request);
+
+    SharedDeckResponse getShared(UUID deckId);
+
+    /** A new deck of the actor's own, without any progress. Later changes do not reach it. */
+    DeckResponse copyShared(UUID actorId, UUID deckId);
+
+    /** Callers check the content:publish permission. Only the owner can share a deck. */
+    void share(UUID actorId, UUID deckId);
+
+    /** Callers check the content:publish permission. Copies that learners made stay. */
+    void unshare(UUID deckId);
 }

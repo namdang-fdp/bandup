@@ -20,7 +20,7 @@ Handler = Callable[[requests.Request], Awaitable[responses.Response]]
 
 @asynccontextmanager
 async def http_server(handler: Handler) -> AsyncIterator[str]:
-    app = Starlette(routes=[Route("/{path:path}", handler, methods=["GET", "POST"])])
+    app = Starlette(routes=[Route("/{path:path}", handler, methods=["GET", "POST", "PUT"])])
     server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="error", lifespan="off"))
     task = asyncio.create_task(server.serve())
     while not server.started:

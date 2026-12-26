@@ -9,6 +9,13 @@ import type { TestDraft } from '../api/tests';
 import type { Located } from '../utils/problems';
 import type { TestForm } from '../utils/test-form';
 
+export type Question = {
+    title: string;
+    text?: string;
+    action?: string;
+    run: () => void;
+};
+
 type Editor = {
     test: TestDraft;
     problems: Located[];
@@ -18,8 +25,8 @@ type Editor = {
     reveal: (path: string) => void;
     /** Counts the questions again, after one came, left or got more answers. */
     renumber: () => void;
-    /** Asks before something with content goes. */
-    confirm: (question: { title: string; run: () => void }) => void;
+    /** Asks before something with content goes. Without a text it is about deleting. */
+    confirm: (question: Question) => void;
     /** Keeps this part on the page while a file is on its way. Answers how to let go. */
     hold: () => () => void;
 };

@@ -10,20 +10,25 @@ import com.bandup.infrastructure.storage.UploadPolicy;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ExamPartResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.MediaAsset;
 import com.bandup.modules.content.catalog.entity.TestSection;
+import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.exception.CatalogError;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
+import com.bandup.modules.content.catalog.repository.TestSnapshotRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.review.entity.TestReview;
 import com.bandup.modules.identity.api.IdentityApi;
@@ -72,8 +77,11 @@ public class TestDraftServiceImpl implements TestDraftService {
                             Set.of("image/png", "image/jpeg", "image/webp"),
                             5 * MEGABYTE));
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 30);
-    private static final int MAX_UNFINISHED = 10;
+    private static final int MAX_UNFINISHED = 100;
+    private static final Set<TestStatus> UNFINISHED =
+            Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW);
     private static final long MAX_TEST_SIZE = 200L * MEGABYTE;
+    private static final long MAX_UNFINISHED_SIZE = 2048L * MEGABYTE;
     private static final Duration READ_TTL = Duration.ofHours(1);
 
     /** One uploaded file; a request may use it in several places. */
@@ -81,6 +89,7 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     ExamTestRepository tests;
     MediaAssetRepository media;
+    TestSnapshotRepository snapshots;
     ObjectStorage storage;
     RateLimiter limiter;
     IdentityApi identity;
@@ -92,6 +101,11 @@ public class TestDraftServiceImpl implements TestDraftService {
     // instance. Authors share 256 of them, so a stranger may rarely wait a moment.
     ReentrantLock[] locks =
             Stream.generate(ReentrantLock::new).limit(256).toArray(ReentrantLock[]::new);
+
+    @Override
+    public List<ExamPartResponse> parts(ExamCode examCode) {
+        return ExamPolicy.of(policies, examCode).parts();
+    }
 
     @Override
     public UploadResponse createUpload(UUID actorId, CreateUploadRequest request) {
@@ -150,16 +164,53 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public TestDraftResponse create(UUID actorId, SaveTestRequest request) {
+    public TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request) {
+        return create(actorId, limited, request, new ExamTest(), Map.of());
+    }
+
+    @Override
+    public TestDraftResponse createGenerated(
+            UUID actorId, boolean limited, SaveTestRequest request, StoredObject recording) {
+        var test = new ExamTest();
+        test.setSourceType(SourceType.AI_GENERATED);
+        Map<Upload, StoredObject> ready =
+                recording == null
+                        ? Map.of()
+                        : Map.of(new Upload(MediaKind.AUDIO, recording.key()), recording);
+        return create(actorId, limited, request, test, ready);
+    }
+
+    @Override
+    public List<String> problems(SaveTestRequest part) {
+        var test = new ExamTest();
+        mapper.update(test, part);
+        // The rules of part practice are weaker, so take those of a paper without its other parts.
+        test.setKind(TestKind.FULL);
+        test.replaceSections(
+                part.sections().stream().map(s -> section(s, Map.of(), Map.of())).toList());
+        return ExamPolicy.of(policies, part.examCode()).validate(test).stream()
+                .filter(problem -> problem.path().startsWith("sections["))
+                .filter(problem -> !problem.code().equals("AUDIO_MISSING"))
+                .map(problem -> problem.path() + " " + problem.code())
+                .toList();
+    }
+
+    private TestDraftResponse create(
+            UUID actorId,
+            boolean limited,
+            SaveTestRequest request,
+            ExamTest test,
+            Map<Upload, StoredObject> ready) {
         return oneAtATime(
                 actorId,
                 () -> {
-                    requireRoom(actorId);
+                    if (limited) requireRoom(actorId);
                     return save(
                             actorId,
+                            limited,
                             request,
+                            ready,
                             () -> {
-                                var test = new ExamTest();
                                 test.setCreatedBy(actorId);
                                 return test;
                             });
@@ -168,7 +219,7 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public TestDraftResponse replace(
-            UUID actorId, UUID testId, int editVersion, SaveTestRequest request) {
+            UUID actorId, boolean limited, UUID testId, int editVersion, SaveTestRequest request) {
         // One at a time, or parallel saves would each copy up to 200 MB before one of them wins.
         return oneAtATime(
                 actorId,
@@ -177,7 +228,9 @@ public class TestDraftServiceImpl implements TestDraftService {
                     requireVersion(own(tests.findById(testId), actorId), editVersion);
                     return save(
                             actorId,
+                            limited,
                             request,
+                            Map.of(),
                             () -> {
                                 var test = own(tests.findLockedById(testId), actorId);
                                 requireVersion(test, editVersion);
@@ -194,6 +247,8 @@ public class TestDraftServiceImpl implements TestDraftService {
                     var test = requireDraft(own(tests.findLockedById(testId), actorId));
                     Set<String> keys =
                             media(test).map(MediaAsset::getObjectKey).collect(Collectors.toSet());
+                    // The database deletes the snapshots together with the test.
+                    keys.addAll(snapshots.findObjectKeys(testId));
                     tests.delete(test);
                     return keys;
                 });
@@ -213,14 +268,25 @@ public class TestDraftServiceImpl implements TestDraftService {
 
     @Override
     public void requireRoom(UUID actorId) {
-        if (tests.countByCreatedByAndStatusIn(
-                        actorId, Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW))
-                >= MAX_UNFINISHED) throw new ApiException(CatalogError.TOO_MANY_DRAFTS, null);
+        if (tests.countByCreatedByAndStatusIn(actorId, UNFINISHED) >= MAX_UNFINISHED)
+            throw new ApiException(CatalogError.TOO_MANY_DRAFTS, null);
     }
 
+    private void requireMediaRoom(UUID actorId) {
+        if (tests.mediaSize(actorId, UNFINISHED) > MAX_UNFINISHED_SIZE)
+            throw new ApiException(CatalogError.DRAFTS_TOO_LARGE, null);
+    }
+
+    /**
+     * @param ready files that need no copy. They stay when saving fails
+     */
     private TestDraftResponse save(
-            UUID actorId, SaveTestRequest request, Supplier<ExamTest> target) {
-        Map<Upload, StoredObject> stored = new HashMap<>();
+            UUID actorId,
+            boolean limited,
+            SaveTestRequest request,
+            Map<Upload, StoredObject> ready,
+            Supplier<ExamTest> target) {
+        Map<Upload, StoredObject> stored = new HashMap<>(ready);
         Set<String> replaced = new HashSet<>();
         TestDraftResponse saved;
         try {
@@ -229,6 +295,7 @@ public class TestDraftServiceImpl implements TestDraftService {
                     .filter(m -> m.uploadKey() != null)
                     .map(m -> new Upload(m.kind(), m.uploadKey()))
                     .distinct()
+                    .filter(u -> !ready.containsKey(u))
                     .forEach(u ->
                             stored.put(
                                     u, storage.promote(UPLOADS.get(u.kind()), actorId, u.key())));
@@ -236,9 +303,13 @@ public class TestDraftServiceImpl implements TestDraftService {
                     transaction.execute(status -> {
                         var test = target.get();
                         replaced.addAll(rewrite(test, request, stored));
+                        // Without a new file nothing grows. A revision may start above the limit,
+                        // and its author must still be able to edit it.
+                        if (limited && !stored.isEmpty()) requireMediaRoom(actorId);
                         return response(test);
                     });
         } catch (RuntimeException e) {
+            stored.keySet().removeAll(ready.keySet());
             deleteUnused(stored.values().stream().map(StoredObject::key).toList());
             throw e;
         }
@@ -252,7 +323,11 @@ public class TestDraftServiceImpl implements TestDraftService {
         Map<UUID, MediaAsset> current =
                 media(test).collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
         var sections = request.sections().stream().map(s -> section(s, current, stored)).toList();
+        boolean generated = test.isAiGenerated();
+        // Nobody else may say that AI wrote a test, and nobody can hide it.
+        if (!generated && request.sourceType() == SourceType.AI_GENERATED) throw invalid();
         mapper.update(test, request);
+        if (generated) test.setSourceType(SourceType.AI_GENERATED);
         test.replaceSections(List.of());
         tests.saveAndFlush(test);
         test.replaceSections(sections);
@@ -307,16 +382,22 @@ public class TestDraftServiceImpl implements TestDraftService {
         return kept.copy();
     }
 
-    /** Versions share files, so an object goes only with its last row. */
-    private void deleteUnused(Collection<String> keys) {
+    /** Versions and snapshots share files, so an object goes only with its last row. */
+    @Override
+    public void deleteUnused(Collection<String> keys) {
         for (String key : keys) {
             try {
-                if (!media.existsByObjectKey(key)) storage.delete(key);
+                if (!isUsed(key)) storage.delete(key);
             } catch (RuntimeException e) {
                 // The save already succeeded or failed on its own; an orphan only costs space.
                 log.warn("Could not delete an unused media object: {}", e.getClass().getName());
             }
         }
+    }
+
+    @Override
+    public boolean isUsed(String objectKey) {
+        return media.existsByObjectKey(objectKey) || snapshots.existsByObjectKey(objectKey);
     }
 
     private TestDraftResponse response(ExamTest test) {

@@ -102,60 +102,8 @@ export const importSchema: z.ZodType<SaveTest> = z.object({
     title: titleSchema,
     description: optional(text(long)),
     durationSeconds: seconds,
-    sourceType: z.enum([
-        'OFFICIAL_SAMPLE',
-        'BOOK',
-        'COMMUNITY',
-        'AI_GENERATED',
-        'CRAWLED',
-    ]),
+    // Only the server says that a test is AI_GENERATED.
+    sourceType: z.enum(['OFFICIAL_SAMPLE', 'BOOK', 'COMMUNITY', 'CRAWLED']),
     sourceRef: optional(text(short)),
     sections: list(section, 20),
 });
-
-export type ImportIssue = {
-    /** As it reads in the file: `sections[0].groups[1].questionType`. */
-    path: string;
-    reason:
-        | 'missing'
-        | 'type'
-        | 'value'
-        | 'size'
-        | 'title'
-        | 'media'
-        | 'characters';
-};
-
-export function toImportIssues(
-    error: z.ZodError,
-    file: unknown,
-): ImportIssue[] {
-    return error.issues.map((issue) => {
-        const path = issue.path.reduce<string>(
-            (all, step) =>
-                typeof step === 'number'
-                    ? `${all}[${step}]`
-                    : `${all}${all && '.'}${String(step)}`,
-            '',
-        );
-        const found = issue.path.reduce<unknown>(
-            (value, step) => (value as Record<PropertyKey, unknown>)?.[step],
-            file,
-        );
-        const named = (['title', 'media', 'characters'] as const).find(
-            (reason) => reason === issue.message,
-        );
-        const byCode = {
-            invalid_type: 'type',
-            too_big: 'size',
-            too_small: 'size',
-        } as Record<string, ImportIssue['reason']>;
-        return {
-            path,
-            reason:
-                found === undefined || found === null
-                    ? 'missing'
-                    : (named ?? byCode[issue.code] ?? 'value'),
-        };
-    });
-}

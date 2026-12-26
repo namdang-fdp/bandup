@@ -1,0 +1,24 @@
+{
+  "path": "/internal/v1/generation-estimates",
+  "input": {
+    "examCode": "VSTEP",
+    "part": "READING_PASSAGE_1",
+    "questionTypes": [
+      "MCQ_SINGLE"
+    ],
+    "minQuestions": 10,
+    "maxQuestions": 10,
+    "level": "B2",
+    "topic": "Rivers",
+    "samples": [
+      "Hills are old."
+    ],
+    "problems": [
+      "groups[0].questions[1] OPTIONS"
+    ]
+  },
+  "result": {
+    "expected": "0.07",
+    "most": "0.4"
+  }
+}

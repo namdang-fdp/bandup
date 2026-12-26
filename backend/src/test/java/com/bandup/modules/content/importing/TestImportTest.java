@@ -146,14 +146,19 @@ class TestImportTest extends CatalogApiTestBase {
 
     @Test
     void importingTwiceAtTheLimitStillFindsTheTest() throws Exception {
-        for (int i = 0; i < 9; i++)
-            api.send("POST", TESTS, "learner", reading().put("title", "Draft " + i).toString());
+        addDrafts("learner", 99);
         Callable<Reply> call = () -> send("learner", reading());
         try (var pool = Executors.newFixedThreadPool(8)) {
             for (var future : pool.invokeAll(Collections.nCopies(8, call)))
                 assertThat(future.get().status()).isEqualTo(200);
         }
-        assertThat(count("test")).isEqualTo(10);
+        assertThat(count("test")).isEqualTo(100);
+
+        var another = reading().put("title", "One more");
+        assertThat(send("learner", another).error()).isEqualTo("TOO_MANY_DRAFTS");
+        addDrafts("admin", 100);
+        grant("admin", "ADMIN");
+        assertThat(send("admin", another).status()).isEqualTo(200);
     }
 
     @Test

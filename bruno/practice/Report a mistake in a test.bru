@@ -1,0 +1,25 @@
+meta {
+  name: Report a mistake in a test
+  type: http
+  seq: 401
+}
+
+post {
+  url: http://localhost:3000/api/v1/attempts/{{attemptId}}/flags
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"questionId":"{{questionId}}","reason":"TYPO","note":"A word is missing."}
+}
+
+docs {
+  Needs a session and an attempt of yours. Without questionId it is about the whole test. WRONG_ANSWER needs a question and a submitted attempt. The same open report comes back when it is sent again. At most 10 per minute and 50 per day.
+}

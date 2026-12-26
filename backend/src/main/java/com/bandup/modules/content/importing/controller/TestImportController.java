@@ -4,6 +4,7 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.importing.dto.response.ImportTestResponse;
 import com.bandup.modules.content.importing.service.TestImportService;
 
@@ -54,11 +55,12 @@ public class TestImportController {
                 description = "Missing permission, wrong Origin or CSRF token"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "TOO_MANY_DRAFTS: at most 10 drafts and tests in review")
+                description = "TOO_MANY_DRAFTS: at most 100 drafts and tests in review")
     })
     public ApiResponse<ImportTestResponse> importTest(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody SaveTestRequest request) {
-        return ApiResponse.ok(imports.importTest(actor.id(), request));
+        return ApiResponse.ok(
+                imports.importTest(actor.id(), TestDraftService.limited(actor), request));
     }
 }

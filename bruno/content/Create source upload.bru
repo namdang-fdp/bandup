@@ -1,0 +1,27 @@
+meta {
+  name: Create source upload
+  type: http
+  seq: 371
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/test-imports/uploads
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "contentType": "application/pdf"
+  }
+}
+
+docs {
+  Needs USER. PDF or DOCX, up to 20 MB. Post the returned fields and the file to url, then use key as uploadKey in Start AI import.
+}

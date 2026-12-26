@@ -1,27 +1,63 @@
 package com.bandup.modules.content.catalog.service;
 
+import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.infrastructure.storage.ObjectStorage.StoredObject;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ExamPartResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
+import com.bandup.modules.content.catalog.enumType.ExamCode;
 
 import org.springframework.data.domain.Page;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
 /**
- * Authors only reach their own tests: any other id answers NOT_FOUND. Callers check permissions.
+ * Authors only reach their own tests: any other id answers NOT_FOUND. Callers check permissions,
+ * and pass {@code limited} for an author who may keep only so many unpublished tests and files.
  */
 public interface TestDraftService {
+    /** Only administrators may manage users, and they have no limits. */
+    static boolean limited(Principal actor) {
+        return !actor.permissions().contains("user:manage");
+    }
+
+    /** What the exam consists of, in the order of the paper. */
+    List<ExamPartResponse> parts(ExamCode examCode);
+
     UploadResponse createUpload(UUID actorId, CreateUploadRequest request);
 
-    TestDraftResponse create(UUID actorId, SaveTestRequest request);
+    TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request);
+
+    /**
+     * Like {@link #create} for a test AI wrote: this is the only way to the source AI_GENERATED,
+     * and no later save takes it away.
+     *
+     * @param recording already in its permanent place, and named by its key in the request. Null
+     *     for tests without one. The caller keeps its row until the test has it, and deletes the
+     *     object when it is never used
+     */
+    TestDraftResponse createGenerated(
+            UUID actorId, boolean limited, SaveTestRequest request, StoredObject recording);
+
+    /** Does any test, or a published version of one, have this file? */
+    boolean isUsed(String objectKey);
+
+    /**
+     * What a whole exam would refuse in this one part, as "path CODE". Missing audio is not a
+     * problem yet.
+     */
+    List<String> problems(SaveTestRequest part);
 
     /** Replaces the whole draft, or throws TEST_CHANGED when {@code editVersion} is outdated. */
-    TestDraftResponse replace(UUID actorId, UUID testId, int editVersion, SaveTestRequest request);
+    TestDraftResponse replace(
+            UUID actorId, boolean limited, UUID testId, int editVersion, SaveTestRequest request);
 
     /** Deletes a draft for good, with the files no other version uses. */
     void delete(UUID actorId, UUID testId);
@@ -37,6 +73,12 @@ public interface TestDraftService {
      * inside {@link #oneAtATime}.
      */
     void requireRoom(UUID actorId);
+
+    /**
+     * Deletes stored files that no test and no snapshot uses any more. Call it after the change
+     * that dropped them has committed. Never throws: a file left behind only costs space.
+     */
+    void deleteUnused(Collection<String> objectKeys);
 
     TestDraftResponse get(UUID actorId, UUID testId);
 

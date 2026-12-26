@@ -1,0 +1,20 @@
+meta {
+  name: Read notification
+  type: http
+  seq: 399
+}
+
+post {
+  url: http://localhost:3000/api/v1/notifications/{{notificationId}}/read
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Somebody else's notification answers 404.
+}

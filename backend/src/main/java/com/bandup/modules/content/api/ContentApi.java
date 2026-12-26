@@ -1,6 +1,7 @@
 package com.bandup.modules.content.api;
 
 import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
@@ -33,6 +34,13 @@ public interface ContentApi {
 
     /** One question of the test, to have the answer graded. */
     WritingTask writingTask(UUID testId, UUID questionId);
+
+    /**
+     * Tells reviewers what a learner found wrong with a question, or without one with the whole
+     * test. The only write here. Callers must first check that the learner started the test, and
+     * accept WRONG_ANSWER only after submitting. Gives the open report back when there is one.
+     */
+    FlagReceipt flag(UUID testId, UUID questionId, UUID reporterId, String reason, String note);
 
     /** Unknown ids are absent from the result. */
     Map<UUID, String> titles(Collection<UUID> testIds);

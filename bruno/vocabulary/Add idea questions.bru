@@ -1,0 +1,25 @@
+meta {
+  name: Add idea questions
+  type: http
+  seq: 350
+}
+
+post {
+  url: http://localhost:3000/api/v1/ideas/questions
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"questions":[{"topic":"TRAVEL","kind":"SPEAKING_1","promptEn":"How do you usually get ready for a trip?","promptVi":"Bạn thường chuẩn bị cho một chuyến đi như thế nào?"}]}
+}
+
+docs {
+  Needs content:publish. 1 to 100 questions, all or none. Learners see them at once. A question whose English text is there already is skipped, so sending again is safe.
+}

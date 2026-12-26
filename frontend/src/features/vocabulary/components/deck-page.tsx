@@ -87,10 +87,10 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
     return (
         <Workspace
             title={deck.title}
-            description={t('counts', {
+            description={`${t('counts', {
                 count,
                 known: items.filter(isKnown).length,
-            })}
+            })}${deck.visibility === 'PUBLIC' ? ` · ${t('share.on')}` : ''}`}
             back={{ href: '/decks', text: t('title') }}
             actions={
                 <DeckMenu

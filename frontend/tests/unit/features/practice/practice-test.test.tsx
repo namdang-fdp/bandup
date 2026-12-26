@@ -29,6 +29,7 @@ const overview = (
     changes: Partial<api.TestOverview> = {},
 ): api.TestOverview => ({
     id: 't-1',
+    aiGenerated: false,
     examCode: 'VSTEP',
     kind: 'FULL',
     title: 'Chuyến tàu sớm',
@@ -229,4 +230,10 @@ it('is a page that does not exist for an unknown test', async () => {
     vi.mocked(api.getTest).mockRejectedValue(new ApiError(404, 'NOT_FOUND'));
     await open();
     expect(text()).toContain(messages.status.notFoundTitle);
+});
+
+it('says when AI wrote the test', async () => {
+    vi.mocked(api.getTest).mockResolvedValue(overview({ aiGenerated: true }));
+    await open();
+    expect(text()).toContain(messages.content.source.AI_GENERATED);
 });

@@ -12,9 +12,9 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Tầng | Module | Trách nhiệm |
 |---|---|---|
 | Quan sát | `analytics` | sự kiện làm bài, suy luận độ tự tin, tiến độ, sẵn sàng, thống kê câu hỏi |
-| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push) |
+| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push), thông báo trong web |
 | Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
-| Học | `vocabulary` | kho từ cá nhân, ôn lặp lại ngắt quãng, "biến ý thành câu" |
+| Học | `vocabulary` | kho từ cá nhân, kho bộ thẻ chung, ôn lặp lại ngắt quãng, "biến ý thành câu" |
 | Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
 | Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |
@@ -83,10 +83,12 @@ Chỉ `practice` và `content`. Mỗi mảng con dùng lại đúng bộ thư m�
 | Module | Mảng con |
 |---|---|
 | `practice` | `attempt` (làm bài, lưu đáp án, nộp) · `scoring` (chấm Nghe/Đọc, policy IELTS/VSTEP, job chấm AI Viết/Nói) · `speaking` (phiên giám khảo live) · `mockexam` (phòng thi thử full) · `listening` (kho bài, nghe chép và nói theo từng câu, BAND-85) |
-| `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Chờ duyệt → Xuất bản, lịch sử duyệt, cờ lỗi) · `importing` (nhập đề từ JSON, sau này ảnh/PDF) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) · `lesson` (bài nghe ngắn không phải đề thi, BAND-85) |
+| `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Chờ duyệt → Xuất bản, lịch sử duyệt, cờ lỗi) · `importing` (nhập đề từ JSON, hoặc AI đọc Word, PDF, ảnh và chữ dán) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) · `lesson` (bài nghe ngắn không phải đề thi, BAND-85) |
 
 - Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity và dùng `dto`, `enumType` của mảng kia (để `importing` nhận đúng `SaveTestRequest` của `catalog`, không chép lại); **không** dùng `repository` của mảng khác.
-- `generation` tạo **bản nháp** qua `TestDraftService.create` như `importing`, rồi đi cùng đường duyệt. Không bao giờ tự xuất bản.
+- Báo lỗi đề (BAND-54): route nằm ở `practice`, vì chỉ nó biết ai đã làm đề và đã nộp chưa. `ContentApi.flag` là lệnh ghi duy nhất của `ContentApi`; `catalog` kiểm câu thuộc đề rồi giao cho `review`.
+- `generation` tạo **bản nháp** qua `TestDraftService.createGenerated`, rồi đi cùng đường duyệt như `importing`. Không bao giờ tự xuất bản. Đây là đường duy nhất gắn nguồn `AI_GENERATED`; `catalog` giữ nguồn này khi lưu và khi tạo phiên bản mới (BAND-57).
+- `AiWorkService`, `running_ai_work` và trần chi phí AI mỗi ngày nằm ở tầng chung của `content` (`content/service`, `content/policy`…), vì cả `importing` lẫn `generation` dùng.
 - `topic` giữ bốn bảng `topic*` và `sentence_frame`, không đi qua `catalog` vì chủ đề không phải đề thi. Đề xuất cho task làm `topic`, chưa sửa DB: bảng `topic_review` riêng cùng hình dạng với `test_review`, và cột `generation_job.topic_id`. Lý do ở [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
 - Danh sách mảng con **cố định**. Thêm mảng con = quyết định có ghi chép: sửa tài liệu này và test cùng lúc. Agent không tự tạo mảng mới.
 - Các module khác không có mảng con.

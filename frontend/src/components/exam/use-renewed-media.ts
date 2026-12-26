@@ -1,10 +1,19 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /** Links to files stop working after an hour. Gets another one, once, when that happens. */
 export function useRenewedMedia(url: string, renew: () => unknown) {
     const renewed = useRef(0);
     const [failed, setFailed] = useState<string>();
     const [renewing, setRenewing] = useState(false);
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const gone = useRef(false);
+    useEffect(() => {
+        gone.current = false;
+        return () => {
+            gone.current = true;
+            clearTimeout(timer.current);
+        };
+    }, []);
 
     async function retry() {
         renewed.current = Date.now();
@@ -15,7 +24,8 @@ export function useRenewedMedia(url: string, renew: () => unknown) {
             // The old link stays, which is reported below.
         }
         // The new link reaches the page a moment after it has arrived.
-        setTimeout(() => setRenewing(false), 100);
+        if (!gone.current)
+            timer.current = setTimeout(() => setRenewing(false), 100);
     }
 
     return {

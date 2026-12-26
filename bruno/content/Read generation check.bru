@@ -1,0 +1,15 @@
+meta {
+  name: Read generation check
+  type: http
+  seq: 385
+}
+
+get {
+  url: http://localhost:3000/api/v1/my/tests/{{testId}}/generation-check
+  body: none
+  auth: none
+}
+
+docs {
+  Needs content:review and a test of yours. Where solving it again did not agree.
+}

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar';
+import { useUnread } from '@/lib/notifications/use-unread';
 import { cn } from '@/lib/utils';
 
 /** A page inside WorkspaceShell: its title and content. */
@@ -31,6 +32,8 @@ export function Workspace({
 }) {
     const t = useTranslations('identity');
     const { setOpenMobile } = useSidebar();
+    const news = useTranslations('notifications');
+    const unread = useUnread();
     return (
         <div
             className={cn(
@@ -48,11 +51,18 @@ export function Workspace({
                 <Button
                     variant="ghost"
                     size="icon"
-                    className="-ml-2 md:hidden"
-                    aria-label={t('openSidebar')}
+                    className="relative -ml-2 md:hidden"
+                    aria-label={
+                        unread
+                            ? `${t('openSidebar')}. ${news('titleUnread', { count: unread })}`
+                            : t('openSidebar')
+                    }
                     onClick={() => setOpenMobile(true)}
                 >
                     <Menu className="size-5" />
+                    {unread > 0 && (
+                        <span className="bg-primary border-background absolute top-1 right-1 size-3 rounded-full border-2" />
+                    )}
                 </Button>
                 {back && (
                     <Button

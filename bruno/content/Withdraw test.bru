@@ -1,0 +1,20 @@
+meta {
+  name: Withdraw test
+  type: http
+  seq: 395
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/tests/{{testId}}/withdraw
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs USER and a test of yours that is in review. It becomes a draft again; reviewers get TEST_WITHDRAWN.
+}

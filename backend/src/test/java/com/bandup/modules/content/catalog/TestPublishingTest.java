@@ -47,7 +47,7 @@ class TestPublishingTest extends CatalogApiTestBase {
     }
 
     private String publish(String id) {
-        return code(() -> publishing.publish(actor("reviewer2"), UUID.fromString(id)));
+        return code(() -> publishing.publish(actor("reviewer2"), UUID.fromString(id), false));
     }
 
     private UUID actor(String user) {
@@ -118,7 +118,7 @@ class TestPublishingTest extends CatalogApiTestBase {
                 .isInstanceOfSatisfying(ApiException.class, TestPublishingTest::expectMissingPart);
         assertThat(status(id)).isEqualTo("DRAFT");
         jdbc.update("UPDATE content.test SET status = 'IN_REVIEW'");
-        assertThatThrownBy(() -> publishing.publish(actor("reviewer2"), UUID.fromString(id)))
+        assertThatThrownBy(() -> publishing.publish(actor("reviewer2"), UUID.fromString(id), false))
                 .isInstanceOfSatisfying(ApiException.class, TestPublishingTest::expectMissingPart);
         assertThat(status(id)).isEqualTo("IN_REVIEW");
         assertThat(listed()).isEmpty();
@@ -143,7 +143,10 @@ class TestPublishingTest extends CatalogApiTestBase {
                 List.of(
                         new Step("DRAFT", "IN_REVIEW", () -> publishing.submit(author, test)),
                         new Step("IN_REVIEW", "DRAFT", () -> publishing.returnToDraft(test)),
-                        new Step("IN_REVIEW", "PUBLISHED", () -> publishing.publish(other, test)),
+                        new Step(
+                                "IN_REVIEW",
+                                "PUBLISHED",
+                                () -> publishing.publish(other, test, false)),
                         new Step("PUBLISHED", "ARCHIVED", () -> publishing.archive(test)));
         for (var step : steps)
             for (String from : List.of("DRAFT", "IN_REVIEW", "PUBLISHED", "ARCHIVED")) {
@@ -160,7 +163,7 @@ class TestPublishingTest extends CatalogApiTestBase {
                         () -> publishing.submit(author, unknown),
                         () -> publishing.submit(other, test),
                         () -> publishing.returnToDraft(unknown),
-                        () -> publishing.publish(other, unknown),
+                        () -> publishing.publish(other, unknown, false),
                         () -> publishing.archive(unknown)))
             assertThat(code(step)).isEqualTo("NOT_FOUND");
     }
@@ -169,7 +172,7 @@ class TestPublishingTest extends CatalogApiTestBase {
     void authorsCannotPublish() {
         String id = draft(reading()).path("id").asString();
         submit(id);
-        Runnable own = () -> publishing.publish(actor("reviewer"), UUID.fromString(id));
+        Runnable own = () -> publishing.publish(actor("reviewer"), UUID.fromString(id), false);
         assertThat(code(own)).isEqualTo("OWN_TEST");
         assertThat(status(id)).isEqualTo("IN_REVIEW");
         assertThat(publish(id)).isEmpty();
@@ -182,7 +185,7 @@ class TestPublishingTest extends CatalogApiTestBase {
                         .asString();
         publishing.submit(actor("reviewer2"), UUID.fromString(copy));
         assertThat(publish(copy)).isEqualTo("OWN_TEST");
-        assertThat(code(() -> publishing.publish(actor("reviewer"), UUID.fromString(copy))))
+        assertThat(code(() -> publishing.publish(actor("reviewer"), UUID.fromString(copy), false)))
                 .isEmpty();
     }
 

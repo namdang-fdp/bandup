@@ -1,0 +1,16 @@
+{
+  "path": "/internal/v1/joined-speech",
+  "input": {
+    "pieces": [
+      {
+        "url": "http://storage.test/bandup/media/generated-speech/1?signature=x",
+        "pauseMs": 600
+      }
+    ],
+    "uploadUrl": "http://storage.test/bandup/media/content-audio/1?signature=x"
+  },
+  "result": {
+    "durationMs": 3840,
+    "sizeBytes": 46080
+  }
+}

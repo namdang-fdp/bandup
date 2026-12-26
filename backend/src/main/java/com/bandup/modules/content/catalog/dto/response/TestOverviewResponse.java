@@ -20,6 +20,7 @@ public record TestOverviewResponse(
         Integer durationSeconds,
         List<Skill> skills,
         Instant publishedAt,
+        @Schema(description = "Written by AI, then checked by a person") boolean aiGenerated,
         List<Section> sections) {
 
     @Schema(name = "TestOverviewSection")

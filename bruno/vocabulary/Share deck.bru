@@ -1,0 +1,20 @@
+meta {
+  name: Share deck
+  type: http
+  seq: 348
+}
+
+put {
+  url: http://localhost:3000/api/v1/shared-decks/{{deckId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:publish and a deck of your own with at least one card. Everybody sees it at once.
+}

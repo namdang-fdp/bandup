@@ -16,12 +16,15 @@ from bandup_ai.budget import AlertFailed, check, send_alert
 from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import RealSettings, Settings
+from bandup_ai.generating import GENERATED_PART, PART_SOLUTION, generating_router
 from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
+from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
 from bandup_ai.routes import SMOKE, costs_router, smoke_router
+from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
 from bandup_ai.writing import WRITING_GRADING, writing_router
 
 log = logging.getLogger(__name__)
@@ -77,6 +80,12 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         CLIP_PREPARATION,
         TRANSCRIPT_DRAFT,
         SPEECH_ASSESSMENT,
+        TEST_PAGE,
+        TEST_OUTLINE,
+        TEST_PART,
+        GENERATED_PART,
+        PART_SOLUTION,
+        SPEECH_PIECE,
     )
     targets = {target for case in cases for target in case.targets()}
 
@@ -114,7 +123,9 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     closing.push_async_callback(adapter.close)
                 azure = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
                 closing.push_async_callback(azure.close)
-                app.state.runner = OperationRunner(ledger, llms, {"azure-speech": azure}, media)
+                app.state.runner = OperationRunner(
+                    ledger, llms, {"azure-speech": azure}, media, PACE
+                )
             yield
 
     app = FastAPI(title="BandUp AI service", lifespan=lifespan)
@@ -128,6 +139,9 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(ideas_router())
     app.include_router(clips_router())
     app.include_router(assessment_router())
+    app.include_router(importing_router())
+    app.include_router(generating_router())
+    app.include_router(speaking_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

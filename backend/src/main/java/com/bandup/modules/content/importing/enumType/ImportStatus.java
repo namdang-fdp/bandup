@@ -1,6 +1,6 @@
 package com.bandup.modules.content.importing.enumType;
 
-/** JSON imports are COMPLETED at once. The other states belong to imports that read files. */
+/** JSON imports are COMPLETED at once. Imports by AI are EXTRACTING while they run. */
 public enum ImportStatus {
     UPLOADED,
     EXTRACTING,

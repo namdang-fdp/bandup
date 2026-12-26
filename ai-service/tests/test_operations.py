@@ -11,7 +11,7 @@ from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from bandup_ai.api import ApiError
-from bandup_ai.content import DATA_RULE, Untrusted
+from bandup_ai.content import DATA_RULE, Picture, Untrusted
 from bandup_ai.ledger import Claim, Ledger
 from bandup_ai.operations import OperationRunner, Route, Steps, UseCase, actual, worst_case
 from bandup_ai.providers import (
@@ -105,6 +105,18 @@ async def test_worst_case_counts_the_schema(ledger: Ledger) -> None:
     # {"type":"object"} is 17 bytes.
     request = LlmRequest("", "x", 10, {"type": "object"})
     assert worst_case(price, request) == Decimal("0.000538")
+
+
+async def test_worst_case_counts_pictures(ledger: Ledger) -> None:
+    price = (await ledger.prices(["fake:primary"]))["fake:primary"]
+    # 2 x 1 tiles of 1.2 tokens are 3. Larger pictures are shrunk to 2,500 tiles: 3,000.
+    small, huge = Picture(b"x", 33, 32), Picture(b"x", 9000, 9000)
+    assert worst_case(price, LlmRequest("", "x", 10, pictures=(small,))) == Decimal("0.000524")
+    # Rounded for each picture: 3 + 3, not 5.
+    assert worst_case(price, LlmRequest("", "x", 10, pictures=(small, small))) == Decimal(
+        "0.000527"
+    )
+    assert worst_case(price, LlmRequest("", "x", 10, pictures=(huge, huge))) == Decimal("0.006521")
 
 
 async def test_cached_tokens_cost_less(ledger: Ledger) -> None:
@@ -505,7 +517,7 @@ async def test_speech_timeout_keeps_the_ceiling(ledger: Ledger, engine: AsyncEng
 
 async def test_speech_is_priced_by_character(ledger: Ledger, engine: AsyncEngine) -> None:
     # Sent as "a &amp; b".
-    answer = await synthesize(ledger, SpeechText("a & b", "en-US-JennyNeural"))
+    answer = await synthesize(ledger, SpeechText("a & b", "en-US-JennyNeural", "pcm"))
     assert answer["result"] == {"score_total": 32_000}
     price = Decimal("0.00009")
     assert await charges(engine) == [("SUCCEEDED", 9, price, price)]

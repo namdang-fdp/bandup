@@ -1,0 +1,30 @@
+meta {
+  name: Generate test with AI
+  type: http
+  seq: 381
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/test-generations
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "examCode": "VSTEP",
+    "partCode": "READING_PASSAGE_1",
+    "topic": "The history of clocks",
+    "level": "B2",
+    "sampleIds": []
+  }
+}
+
+docs {
+  Needs content:review. Takes one of ten uses a day, none from administrators. Runs in the background. Put data.id into generationId and read it until it is COMPLETED.
+}

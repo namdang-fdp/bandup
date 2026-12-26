@@ -157,7 +157,7 @@ Người lạ đăng được đề, nên mọi chữ trong đề coi là không
 | 401 | Về trang đăng nhập như các trang khác |
 | 403 | Trang từ chối, có hướng dẫn 2FA hoặc đăng nhập lại cho admin |
 | 404 | Trang không tìm thấy, không nói đề có tồn tại hay không |
-| 409 | Theo mã: quá 10 đề, đề đã đổi trạng thái, đề gốc đã bị thay, bản mới hơn, đề của chính mình, tab khác đã sửa |
+| 409 | Theo mã: quá 100 đề (10 trước BAND-56), đề đã đổi trạng thái, đề gốc đã bị thay, bản mới hơn, đề của chính mình, tab khác đã sửa |
 | 422 | `TEST_INVALID` đưa tới chỗ sai đầu tiên. `TEST_TOO_LARGE` hiện ở file vừa gắn |
 | 429 | Số giây phải chờ, tại ô tải file |
 

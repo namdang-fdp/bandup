@@ -1,11 +1,11 @@
-import { CircleAlert, Info, LoaderCircle, WifiOff } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ClaimFreeAi } from '@/components/claim-free-ai';
 import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Note } from '@/components/note';
 import { MorphButton } from '@/components/ui/morph-button';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
@@ -261,45 +261,5 @@ export function GradingNews({ result }: { result: AttemptResult }) {
                 .filter(Boolean)
                 .join(' ')}
         </p>
-    );
-}
-
-const tones = {
-    info: { icon: Info, className: 'bg-info-soft [&>svg]:text-info' },
-    warning: {
-        icon: CircleAlert,
-        className: 'bg-warning-soft [&>svg]:text-warning',
-    },
-    offline: {
-        icon: WifiOff,
-        className: 'bg-warning-soft [&>svg]:text-warning',
-    },
-    quiet: { icon: Info, className: 'bg-muted' },
-};
-
-export function Note({
-    tone = 'info',
-    title,
-    children,
-}: {
-    tone?: keyof typeof tones;
-    title: string;
-    children: ReactNode;
-}) {
-    const { icon: Icon, className } = tones[tone];
-    return (
-        <Alert
-            // GradingNews speaks for it.
-            role="note"
-            className={cn('border-transparent [&>svg]:size-5', className)}
-        >
-            <Icon aria-hidden="true" />
-            <AlertTitle className="line-clamp-none pl-1 font-extrabold tracking-normal">
-                {title}
-            </AlertTitle>
-            <AlertDescription className="text-foreground pl-1">
-                {children}
-            </AlertDescription>
-        </Alert>
     );
 }

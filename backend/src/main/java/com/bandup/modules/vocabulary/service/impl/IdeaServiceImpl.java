@@ -7,6 +7,7 @@ import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.vocabulary.dto.request.AddIdeaQuestionsRequest;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListMissingTermsRequest;
@@ -18,6 +19,7 @@ import com.bandup.modules.vocabulary.dto.response.MissingTermResponse;
 import com.bandup.modules.vocabulary.entity.IdeaExercise;
 import com.bandup.modules.vocabulary.entity.IdeaFeedback;
 import com.bandup.modules.vocabulary.entity.IdeaLatest;
+import com.bandup.modules.vocabulary.entity.IdeaQuestion;
 import com.bandup.modules.vocabulary.entity.IdeaResult;
 import com.bandup.modules.vocabulary.entity.IdeaWork;
 import com.bandup.modules.vocabulary.entity.MissingTerm;
@@ -56,6 +58,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -98,6 +101,50 @@ public class IdeaServiceImpl implements IdeaService {
                 questions.findAllByOrderByPosition().stream()
                         .map(question -> mapper.toQuestion(question, latest.get(question.getId())))
                         .toList());
+    }
+
+    // shortcut: the overview sends every question at once, page it once there are many hundreds.
+    @Override
+    @Transactional
+    public List<IdeaOverviewResponse.Question> addQuestions(AddIdeaQuestionsRequest request) {
+        // One at a time: both the place and what is there already depend on the others.
+        questions.findFirstByOrderByPosition();
+        var all = questions.findAllByOrderByPosition();
+        var known =
+                all.stream()
+                        .map(question -> key(question.getPromptEn()))
+                        .collect(Collectors.toSet());
+        int position = all.isEmpty() ? 0 : all.getLast().getPosition();
+        var added = new ArrayList<IdeaQuestion>();
+        for (var question : request.questions())
+            if (known.add(key(question.promptEn())))
+                added.add(
+                        new IdeaQuestion(
+                                ++position,
+                                question.topic(),
+                                question.kind(),
+                                question.promptEn(),
+                                question.promptVi()));
+        return questions.saveAll(added).stream()
+                .map(question -> mapper.toQuestion(question, null))
+                .toList();
+    }
+
+    private static String key(String prompt) {
+        return prompt.toLowerCase(Locale.ROOT);
+    }
+
+    @Override
+    @Transactional
+    public void deleteQuestion(UUID questionId) {
+        if (!questions.existsById(questionId)) throw new ApiException(CommonError.NOT_FOUND, null);
+        try {
+            questions.deleteById(questionId);
+            questions.flush();
+        } catch (DataIntegrityViolationException e) {
+            // An answer points at it, see fk_idea_exercise_question_id.
+            throw new ApiException(VocabularyError.IDEA_QUESTION_ANSWERED, null);
+        }
     }
 
     @Override

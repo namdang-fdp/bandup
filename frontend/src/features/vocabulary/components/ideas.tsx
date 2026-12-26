@@ -1,11 +1,13 @@
 'use client';
 
-import { ChevronRight, CircleAlert, Clock, Check } from 'lucide-react';
+import { ChevronRight, CircleAlert, Clock, Check, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useState } from 'react';
 import { known, Pager, useListFilters } from '@/components/list-filters';
 import { ListState } from '@/components/list-state';
 import { Segments } from '@/components/segments';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
     Select,
@@ -16,20 +18,16 @@ import {
 } from '@/components/ui/select';
 import { Workspace } from '@/components/workspace';
 import { cn } from '@/lib/utils';
-import type { IdeaQuestion } from '../api/ideas';
+import { deleteQuestion, type IdeaQuestion } from '../api/ideas';
+import { useDeckAction, useMayPublish } from '../hooks/use-decks';
 import { useIdeas, useMissing } from '../hooks/use-ideas';
+import { useToast } from '../hooks/use-toast';
+import { kinds, topics } from '../utils/ai-prompt';
+import { AddQuestions } from './add-questions';
+import { DeleteDialog } from './delete-dialog';
 import { IdeasOff } from './ideas-off';
 import { MissingWord } from './missing-word';
 
-const kinds: IdeaQuestion['kind'][] = ['SPEAKING_1', 'SPEAKING_3', 'WRITING'];
-const topics: IdeaQuestion['topic'][] = [
-    'ENVIRONMENT',
-    'EDUCATION',
-    'TECHNOLOGY',
-    'HEALTH',
-    'TRAVEL',
-    'FAMILY',
-];
 const pageSize = 10;
 
 /** Questions to answer in English, and the words that were missing in earlier answers. */
@@ -40,9 +38,11 @@ export function Ideas() {
     const kind = known(params.get('kind'), kinds);
     const topic = known(params.get('topic'), topics);
     const ideas = useIdeas();
+    const mayPublish = useMayPublish();
     return (
         <Workspace
             title={t('title')}
+            actions={mayPublish && <AddQuestions />}
             description={
                 ideas.data?.available &&
                 t('left', { count: ideas.data.leftToday })
@@ -108,6 +108,7 @@ export function Ideas() {
                                         <Question
                                             key={question.id}
                                             question={question}
+                                            deletable={mayPublish}
                                         />
                                     ))}
                             </ul>
@@ -128,16 +129,18 @@ const states = {
 
 function Question({
     question: { id, topic, kind, promptEn, latest },
+    deletable,
 }: {
     question: IdeaQuestion;
+    deletable: boolean;
 }) {
     const t = useTranslations('ideas');
     const state = latest && states[latest.status];
     return (
-        <li>
+        <li className="flex items-center gap-1">
             <Link
                 href={latest ? `/ideas/${latest.id}` : `/ideas/questions/${id}`}
-                className="bg-card focus-visible:ring-ring/50 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-5 py-4 shadow-sm transition-shadow outline-none hover:shadow-lg focus-visible:ring-[3px]"
+                className="bg-card focus-visible:ring-ring/50 grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-5 py-4 shadow-sm transition-shadow outline-none hover:shadow-lg focus-visible:ring-[3px]"
             >
                 <span className="text-muted-foreground text-sm font-semibold">
                     {t(`topic.${topic}`)} · {t(`kind.${kind}`)}
@@ -165,7 +168,49 @@ function Question({
                     className="text-muted-foreground col-start-2 row-span-3 row-start-1 size-5"
                 />
             </Link>
+            {/* Nobody can delete a question with an answer, so not one with mine. */}
+            {deletable && !latest && (
+                <DeleteQuestion id={id} prompt={promptEn} />
+            )}
         </li>
+    );
+}
+
+function DeleteQuestion({ id, prompt }: { id: string; prompt: string }) {
+    const t = useTranslations('ideas.manage');
+    const toast = useToast();
+    const [open, setOpen] = useState(false);
+    const remove = useDeckAction(() => deleteQuestion(id));
+    return (
+        <>
+            <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('delete', { question: prompt })}
+                onClick={() => {
+                    remove.reset();
+                    setOpen(true);
+                }}
+            >
+                <Trash2 />
+            </Button>
+            {open && (
+                <DeleteDialog
+                    title={t('deleteTitle')}
+                    text={prompt}
+                    action={remove}
+                    onClose={() => setOpen(false)}
+                    onConfirm={() =>
+                        remove.mutate(undefined, {
+                            onSuccess: () => {
+                                toast.success('questionDeleted');
+                                setOpen(false);
+                            },
+                        })
+                    }
+                />
+            )}
+        </>
     );
 }
 

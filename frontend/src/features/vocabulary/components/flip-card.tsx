@@ -137,7 +137,11 @@ export function CardAnswer({
 }
 
 /** Nothing when the card has no example. */
-export function Example({ card }: { card: VocabCard }) {
+export function Example({
+    card,
+}: {
+    card: Pick<VocabCard, 'exampleEn' | 'exampleVi'>;
+}) {
     return (
         <>
             {card.exampleEn && (

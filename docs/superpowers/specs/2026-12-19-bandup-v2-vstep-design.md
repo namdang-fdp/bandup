@@ -306,4 +306,4 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 - **Chất lượng đề AI sinh**: người duyệt + câu hỏi tự báo lỗi.
 - **Tín hiệu hành vi nhiễu**: luật đơn giản + bước xác nhận; không coi kết quả suy luận là tuyệt đối.
 - **Dev lấn thời gian ôn của chủ dự án**: Claude code, chủ dự án chỉ review; ưu tiên cái dùng được ngay.
-- **Bản quyền**: đề từ sách và đề cộng đồng chỉ dùng riêng, gắn nguồn để lọc nếu mở public.
+- **Bản quyền**: đề từ sách và đề cộng đồng chỉ dùng riêng, gắn nguồn để lọc nếu mở public. Owner đổi ngày 2026-12-25: đề từ sách được xuất bản công khai sau khi duyệt ([spec Nguồn đề](2026-12-25-epic-exam-sources-design.md), Q4).

@@ -5,6 +5,8 @@ import type { components, paths } from '@/lib/api/schema';
 type Schemas = components['schemas'];
 export type Deck = Schemas['DeckResponse'];
 export type DeckSummary = Schemas['DeckSummaryResponse'];
+export type SharedDeck = Schemas['SharedDeckResponse'];
+export type SharedDeckSummary = Schemas['SharedDeckSummaryResponse'];
 /** One card of a deck. */
 export type VocabCard = Schemas['VocabItemResponse'];
 export type SaveCard = Schemas['VocabItemRequest'];
@@ -60,3 +62,25 @@ export const sendAnswers = (id: string, reviews: Answer[]) =>
             { timeout: 30_000 },
         )
         .then(unwrap);
+
+const shared = (id: string) => `/shared-decks/${encodeURIComponent(id)}`;
+
+/** Newest first. */
+export const listSharedDecks = (params: DeckFilter) =>
+    apiClient
+        .get<{ data: SharedDeckSummary[]; meta: { total: number } }>(
+            '/shared-decks',
+            { params },
+        )
+        .then(({ data }) => data);
+
+export const getSharedDeck = (id: string) =>
+    apiClient.get<{ data: SharedDeck }>(shared(id)).then(unwrap);
+
+/** Every call makes one more deck. */
+export const copySharedDeck = (id: string) =>
+    apiClient.post<{ data: Deck }>(`${shared(id)}/copy`).then(unwrap);
+
+export const shareDeck = (id: string) => apiClient.put(shared(id));
+
+export const unshareDeck = (id: string) => apiClient.delete(shared(id));

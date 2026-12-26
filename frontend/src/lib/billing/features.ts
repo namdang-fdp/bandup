@@ -3,6 +3,7 @@ const shown = [
     'AI_WRITING_GRADING',
     'AI_SPEAKING_LIVE',
     'AI_SPEAKING_TRIAL',
+    'AI_TEST_IMPORT',
 ] as const;
 
 export const shownFeatures = <T extends { feature: string }>(all: T[]) =>

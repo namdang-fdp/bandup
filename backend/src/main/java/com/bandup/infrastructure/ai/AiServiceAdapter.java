@@ -10,10 +10,14 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 /**
  * Calls the internal AI service. A request id gives one answer: repeating it with the same input is
@@ -22,10 +26,14 @@ import java.util.UUID;
 @Component
 @EnableConfigurationProperties(AiServiceProperties.class)
 public class AiServiceAdapter {
+    private static final Duration COSTS_TIMEOUT = Duration.ofSeconds(15);
     private static final Set<Integer> FINAL = Set.of(400, 409, 410, 422);
 
     /** The model is "provider:name". */
     public record Answer<T>(String model, T result) {}
+
+    /** What one feature cost in USD. A call of unknown cost counts at its maximum. */
+    public record Cost(String feature, BigDecimal usd) {}
 
     private record Request(UUID requestId, UUID userId, Object input) {}
 
@@ -60,22 +68,69 @@ public class AiServiceAdapter {
             Object input,
             Class<T> type,
             Duration timeout) {
+        return call(
+                timeout,
+                client ->
+                        client.post()
+                                .uri(path)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .body(new Request(requestId, userId, input))
+                                // The whole body first, so a lost connection is not taken for bad
+                                // JSON.
+                                .exchange((req, res) ->
+                                        read(
+                                                res.getStatusCode().value(),
+                                                res.getBody().readAllBytes(),
+                                                type)));
+    }
+
+    /**
+     * The ledger of calls that started in this window, running ones included.
+     *
+     * @throws AiUnavailableException when the ledger cannot be read, whatever the reason
+     */
+    public List<Cost> costs(Instant from, Instant to) {
+        return call(
+                COSTS_TIMEOUT,
+                client ->
+                        client.get()
+                                .uri("/internal/v1/costs?from={from}&to={to}", from, to)
+                                .exchange((req, res) -> {
+                                    int status = res.getStatusCode().value();
+                                    byte[] body = res.getBody().readAllBytes();
+                                    if (status != 200)
+                                        throw new AiUnavailableException(code(status, body));
+                                    return costs(body);
+                                }));
+    }
+
+    private List<Cost> costs(byte[] body) {
+        var data = mapper.readTree(body).path("data");
+        // An answer of another shape must not look like a day without costs.
+        if (!data.isArray()) throw new AiUnavailableException("MALFORMED_ANSWER");
+        return data.valueStream()
+                .map(row -> {
+                    if (!row.path("currency").asString("").equals("USD"))
+                        throw new AiUnavailableException("MALFORMED_ANSWER");
+                    return new Cost(
+                            row.path("feature").asString(),
+                            new BigDecimal(row.path("cost").asString()));
+                })
+                .toList();
+    }
+
+    private <T> T call(Duration timeout, Function<RestClient, T> call) {
         if (!configured()) throw new AiUnavailableException("NOT_CONFIGURED");
         var factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(timeout);
         try {
-            return RestClient.builder()
-                    .baseUrl(properties.url())
-                    .requestFactory(factory)
-                    .build()
-                    .post()
-                    .uri(path)
-                    .headers(headers -> headers.setBearerAuth(properties.serviceKey()))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(new Request(requestId, userId, input))
-                    // The whole body first, so a lost connection is not taken for bad JSON.
-                    .exchange((req, res) ->
-                            read(res.getStatusCode().value(), res.getBody().readAllBytes(), type));
+            return call.apply(
+                    RestClient.builder()
+                            .baseUrl(properties.url())
+                            .requestFactory(factory)
+                            .defaultHeaders(
+                                    headers -> headers.setBearerAuth(properties.serviceKey()))
+                            .build());
         } catch (AiUnavailableException | AiRefusedException e) {
             throw e;
         } catch (RuntimeException e) {

@@ -126,10 +126,10 @@ export async function write(
     });
 }
 
-export async function attach(input: HTMLInputElement, file: File) {
+export async function attach(input: HTMLInputElement, ...files: File[]) {
     Object.defineProperty(input, 'files', {
         configurable: true,
-        value: [file],
+        value: files,
     });
     await act(async () =>
         input.dispatchEvent(new Event('change', { bubbles: true })),

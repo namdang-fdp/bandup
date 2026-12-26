@@ -12,7 +12,7 @@ Chọn adapter theo loại thi trong content.catalog, kiểm part_code, question
 
 **Đã duyệt ở BAND-20** — adapter, kiểm khi xuất bản, phiên bản và giấu đáp án. Bản nháp được phép dở dang, luật chỉ chặn lúc xuất bản. Bản cũ chuyển ARCHIVED khi bản mới ra, vẫn đọc được theo ID. Người học chỉ nhận nội dung đề sau khi bắt đầu làm bài. Chi tiết ở [spec BAND-20](../superpowers/specs/2026-12-23-band-20-content-catalog-design.md).
 
-**Đã duyệt ở BAND-21** — Đề phải qua chờ duyệt mới xuất bản được, và người đăng không xuất bản được đề của mình. Luật kỳ thi kiểm lúc gửi duyệt và kiểm lại lúc xuất bản. Đề đã xuất bản chỉ gỡ (ARCHIVED), không xoá. Chi tiết ở [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
+**Đã duyệt ở BAND-21** — Đề phải qua chờ duyệt mới xuất bản được, và người đăng không xuất bản được đề của mình. Owner đổi ngày 25/12/2026: riêng admin được tự xuất bản đề của mình ([spec Nguồn đề](../superpowers/specs/2026-12-25-epic-exam-sources-design.md), Q9). Luật kỳ thi kiểm lúc gửi duyệt và kiểm lại lúc xuất bản. Đề đã xuất bản chỉ gỡ (ARCHIVED), không xoá. Chi tiết ở [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
 
 **Đã duyệt ở BAND-22** — Tính điểm Nghe/Đọc:
 

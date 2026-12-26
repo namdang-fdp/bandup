@@ -1,0 +1,10 @@
+{
+  "path": "/internal/v1/page-transcriptions",
+  "input": {
+    "mediaUrl": "http://minio:9000/bandup-media/media/test-document/1?X-Amz-Signature=abc",
+    "page": 3
+  },
+  "result": {
+    "text": "2. Which rivers?\nA. all\nB. none\n\n[Image: a river seen from above]"
+  }
+}

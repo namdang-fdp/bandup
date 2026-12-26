@@ -1,0 +1,15 @@
+meta {
+  name: Read test source
+  type: http
+  seq: 376
+}
+
+get {
+  url: http://localhost:3000/api/v1/my/tests/{{testId}}/source
+  body: none
+  auth: none
+}
+
+docs {
+  Needs USER and a test of yours. The files with their text, and the places to check. Empty for a test AI did not import.
+}

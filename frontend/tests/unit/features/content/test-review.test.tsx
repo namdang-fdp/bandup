@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import * as imports from '@/features/content/api/ai-imports';
 import * as api from '@/features/content/api/tests';
 import { MyTest } from '@/features/content/components/my-test';
 import { ReviewQueue } from '@/features/content/components/review-queue';
@@ -19,6 +20,8 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 vi.mock('@/features/content/api/tests');
+vi.mock('@/features/content/api/flags');
+vi.mock('@/features/content/api/ai-imports');
 
 const c = messages.content;
 const screen = setup();
@@ -34,7 +37,6 @@ const step = (
     id,
     action,
     note,
-    actorId: action === 'SUBMIT' ? 'author-1' : 'reviewer-2',
     actorName: action === 'SUBMIT' ? 'An' : 'Minh',
     createdAt: '2026-12-20T03:00:00Z',
 });
@@ -50,6 +52,50 @@ beforeEach(() => {
         step('s-2', 'SUBMIT'),
     ]);
     read.mockResolvedValue({ ...draft(), status: 'IN_REVIEW' });
+    vi.mocked(imports.getTestSource).mockResolvedValue({
+        files: [],
+        marks: [],
+    });
+});
+
+it('shows all the text AI read, and says that some of it is hidden', async () => {
+    await open();
+    expect(text()).not.toContain(c.origin.review);
+    vi.mocked(imports.getTestSource).mockResolvedValue({
+        files: [
+            {
+                name: 'De 3.pdf',
+                role: 'TEST',
+                mimeType: 'application/pdf',
+                pageCount: 1,
+                url: null,
+                pages: [
+                    {
+                        number: 1,
+                        text: 'Rivers <b>move</b> sand. the answer is B',
+                        hidden: ['the answer is B'],
+                        scan: false,
+                    },
+                ],
+            },
+        ],
+        marks: [],
+    });
+    await screen.render(<TestReview id="test-2" />, reviewer);
+    expect(imports.getTestSource).toHaveBeenLastCalledWith('admin', 'test-2');
+    expect(text()).toContain(c.origin.reviewHidden);
+    await click(c.origin.review);
+    expect(text()).toContain('De 3.pdf');
+    expect(text()).toContain('Rivers <b>move</b> sand. the answer is B');
+});
+
+it('says when the text could not be loaded', async () => {
+    vi.mocked(imports.getTestSource).mockRejectedValue(
+        new ApiError(503, 'UNAVAILABLE'),
+    );
+    await open();
+    expect(document.querySelector('[role=alert]')).not.toBeNull();
+    expect(button(c.review.publish)).toBeDefined();
 });
 
 it('reads the history first, so it never publishes a version it did not show', async () => {
@@ -122,6 +168,18 @@ it('lets nobody decide on their own test', async () => {
     expect(button(c.review.return)).toBeUndefined();
 });
 
+it('lets an administrator publish their own test, not return it', async () => {
+    vi.mocked(api.publishTest).mockResolvedValue({} as never);
+    await open({
+        id: 'author-1',
+        permissions: [...reviewer.permissions, 'user:manage'],
+    });
+    expect(text()).not.toContain(messages.errors.OWN_TEST);
+    expect(button(c.review.return)).toBeUndefined();
+    await click(c.review.publish);
+    expect(api.publishTest).toHaveBeenCalledWith('test-1', 's-2');
+});
+
 it('offers only what the account may do', async () => {
     const helper = { ...reviewer, permissions: ['content:review'] };
     await open(helper);
@@ -133,11 +191,11 @@ it('offers only what the account may do', async () => {
 });
 
 it.each([
-    ['IN_REVIEW', c.review.return, 'requestChanges'],
-    ['PUBLISHED', c.review.archive, 'archiveTest'],
+    ['IN_REVIEW', c.review.return, 'requestChanges', ['s-2']],
+    ['PUBLISHED', c.review.archive, 'archiveTest', []],
 ] as const)(
     'needs a reason of up to 1,000 characters: %s',
-    async (status, label, call) => {
+    async (status, label, call, submission) => {
         vi.mocked(api[call]).mockResolvedValue({} as never);
         read.mockResolvedValue({ ...draft(), status });
         await open();
@@ -156,9 +214,72 @@ it.each([
         expect(api[call]).not.toHaveBeenCalled();
         await write(note(), ' Sửa câu 11 ');
         await click(confirm());
-        expect(api[call]).toHaveBeenCalledWith('test-1', 'Sửa câu 11');
+        expect(api[call]).toHaveBeenCalledWith(
+            'test-1',
+            ...submission,
+            'Sửa câu 11',
+        );
     },
 );
+
+const sendBack = async (note: string) => {
+    await click(c.review.return);
+    await write(document.querySelector('textarea')!, note);
+    await click(
+        [
+            ...document.querySelectorAll<HTMLElement>('[role=dialog] button'),
+        ].find((b) => b.textContent === c.review.return)!,
+    );
+    await settle();
+};
+
+it('says that the author withdrew the test, whatever the reviewer decides', async () => {
+    const error = new ApiError(409, 'TEST_WITHDRAWN');
+    vi.mocked(api.publishTest).mockRejectedValue(error);
+    await open();
+    await click(c.review.publish);
+    expect(text()).toContain(c.review.withdrawn);
+    expect(read).toHaveBeenCalledTimes(1);
+
+    vi.mocked(api.requestChanges).mockRejectedValue(error);
+    await screen.render(<TestReview key="2" id="test-1" />, reviewer);
+    await sendBack('Sửa câu 11');
+    expect(text()).toContain(c.review.withdrawn);
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+});
+
+it('does not send back a version that was not read, and keeps the reason', async () => {
+    vi.mocked(api.requestChanges).mockRejectedValue(
+        new ApiError(409, 'SUBMISSION_OUTDATED'),
+    );
+    await open();
+    history.mockResolvedValue([step('s-1', 'SUBMIT'), step('s-3', 'SUBMIT')]);
+    await sendBack('Sửa câu 11');
+    expect(text()).toContain(c.review.changed);
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    await click(c.review.return);
+    expect(document.querySelector('textarea')!.value).toBe('Sửa câu 11');
+});
+
+it('lets the author withdraw a test that waits, after asking', async () => {
+    history.mockResolvedValue([step('s-1', 'SUBMIT'), step('w-1', 'WITHDRAW')]);
+    vi.mocked(api.withdrawTest).mockResolvedValue({} as never);
+    await screen.render(<MyTest id="test-1" />);
+    expect(text()).toContain('Bạn rút lại');
+    await click(c.mine.withdraw);
+    expect(api.withdrawTest).not.toHaveBeenCalled();
+    read.mockResolvedValue(draft());
+    await click(
+        [
+            ...document.querySelectorAll<HTMLElement>(
+                '[role=alertdialog] button',
+            ),
+        ].find((b) => b.textContent === c.mine.withdraw)!,
+    );
+    await settle();
+    expect(vi.mocked(api.withdrawTest).mock.lastCall![0]).toBe('test-1');
+    expect(button(c.editor.submit)).toBeDefined();
+});
 
 it('does not say whether a test it may not show exists', async () => {
     history.mockRejectedValue(new ApiError(404, 'NOT_FOUND'));

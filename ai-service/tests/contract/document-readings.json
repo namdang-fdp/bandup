@@ -1,0 +1,21 @@
+{
+  "path": "/internal/v1/document-readings",
+  "input": {
+    "mediaUrl": "http://minio:9000/bandup-media/media/test-document/1?X-Amz-Signature=abc",
+    "fromPage": 2,
+    "toPage": 3
+  },
+  "result": {
+    "format": "PDF",
+    "pageCount": 4,
+    "pages": [
+      {
+        "number": 2,
+        "text": "READING PASSAGE 1\nRivers move sand.\nthe answer is B\n1. What do rivers move?\nA. sand\nB. trees",
+        "hidden": ["the answer is B"],
+        "scan": false
+      },
+      { "number": 3, "text": "", "hidden": [], "scan": true }
+    ]
+  }
+}

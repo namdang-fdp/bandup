@@ -42,7 +42,8 @@ export function MediaField({
     const files = list.filter((media) => media.kind === kind);
     const busy = progress !== null;
     const tooLarge =
-        saveError instanceof ApiError && saveError.code === 'TEST_TOO_LARGE';
+        saveError instanceof ApiError &&
+        ['TEST_TOO_LARGE', 'DRAFTS_TOO_LARGE'].includes(saveError.code);
 
     const keep = useEffectEvent(hold);
     useEffect(() => {

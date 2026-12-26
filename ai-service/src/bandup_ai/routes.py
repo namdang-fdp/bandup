@@ -18,6 +18,7 @@ from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 GROQ = "groq:openai/gpt-oss-120b"
 CLOUDFLARE = "cloudflare:@cf/openai/gpt-oss-120b"
 FOUNDRY = "foundry:gpt-5.4-mini"
+TTS = "azure-speech:tts-neural"
 
 # Shared orders for Route, with seconds for short answers of about 300 tokens.
 # Careful work, such as grading, uses FOUNDRY alone.

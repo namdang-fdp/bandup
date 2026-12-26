@@ -101,6 +101,19 @@ CREATE TABLE engagement.reminder (
   created_at      timestamptz NOT NULL
 );
 
+CREATE TABLE engagement.notification (
+  id           uuid PRIMARY KEY,               -- the id of what happened
+  user_id      uuid NOT NULL,
+  type         text NOT NULL,                  -- TEST_PUBLISHED | TEST_RETURNED | TEST_ARCHIVED | PLAN_ENDING
+  test_id      uuid,
+  title        text,                           -- of the test, at that time
+  note         text,                           -- what the reviewer wrote
+  plan_name    text,
+  ends_at      timestamptz,
+  occurred_at  timestamptz NOT NULL,           -- kept for 90 days
+  read_at      timestamptz
+);
+
 CREATE TABLE engagement.push_device (
   id            uuid PRIMARY KEY,
   user_id       uuid NOT NULL,

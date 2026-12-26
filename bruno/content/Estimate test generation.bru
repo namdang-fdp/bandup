@@ -1,0 +1,30 @@
+meta {
+  name: Estimate test generation
+  type: http
+  seq: 380
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/test-generations/estimate
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "examCode": "VSTEP",
+    "partCode": "READING_PASSAGE_1",
+    "topic": "The history of clocks",
+    "level": "B2",
+    "sampleIds": []
+  }
+}
+
+docs {
+  Needs content:review. USD from the prices in the ledger. Costs nothing.
+}

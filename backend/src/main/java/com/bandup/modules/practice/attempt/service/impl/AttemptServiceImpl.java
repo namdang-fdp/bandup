@@ -7,9 +7,11 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
+import com.bandup.modules.practice.attempt.dto.request.FlagTestRequest;
 import com.bandup.modules.practice.attempt.dto.request.ListAttemptsRequest;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.attempt.dto.request.StartAttemptRequest;
+import com.bandup.modules.practice.attempt.dto.response.AttemptFlagResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptPaperResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
@@ -20,6 +22,7 @@ import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.entity.AttemptSection;
 import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.attempt.enumType.AttemptStatus;
+import com.bandup.modules.practice.attempt.enumType.FlagReason;
 import com.bandup.modules.practice.attempt.enumType.SectionStatus;
 import com.bandup.modules.practice.attempt.exception.AttemptError;
 import com.bandup.modules.practice.attempt.mapper.AttemptMapper;
@@ -61,6 +64,7 @@ import java.util.stream.Collectors;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class AttemptServiceImpl implements AttemptService {
     private static final RateLimit START_LIMIT = new RateLimit("practice-start", 20, 100);
+    private static final RateLimit FLAG_LIMIT = new RateLimit("practice-flag", 10, 50);
 
     /** The browser saves once more when the clock runs out; a slow network may delay that. */
     private static final Duration GRACE = Duration.ofSeconds(30);
@@ -214,6 +218,28 @@ public class AttemptServiceImpl implements AttemptService {
         if (attempt.getSubmittedAt() == null)
             throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
         return gradings.request(attempt, questionId);
+    }
+
+    @Override
+    @Transactional
+    public AttemptFlagResponse flag(UUID actorId, UUID attemptId, FlagTestRequest request) {
+        var attempt = owned(actorId, attemptId);
+        var questionId = request.questionId();
+        if (questionId != null
+                && attempt.getSections().stream()
+                        .flatMap(section -> section.getAnswers().stream())
+                        .noneMatch(answer -> answer.getQuestionId().equals(questionId)))
+            throw new ApiException(CommonError.INVALID_REQUEST, null);
+        if (request.reason() == FlagReason.WRONG_ANSWER && attempt.getSubmittedAt() == null)
+            throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
+        limiter.check(FLAG_LIMIT, actorId);
+        return mapper.toResponse(
+                content.flag(
+                        attempt.getTestId(),
+                        questionId,
+                        actorId,
+                        request.reason().name(),
+                        request.note()));
     }
 
     @Override

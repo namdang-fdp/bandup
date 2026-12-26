@@ -1,0 +1,60 @@
+package com.bandup.modules.engagement.repository;
+
+import com.bandup.modules.engagement.entity.Notification;
+import com.bandup.modules.engagement.enumType.NotificationType;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+import java.time.Instant;
+import java.util.UUID;
+
+public interface NotificationRepository extends JpaRepository<Notification, UUID> {
+    /** Not save(), which would make a row that was already read unread again. */
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, testId, title, note, occurredAt)
+            VALUES (:id, :userId, :type, :testId, :title, :note, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertAboutTest(
+            UUID id,
+            UUID userId,
+            NotificationType type,
+            UUID testId,
+            String title,
+            String note,
+            Instant occurredAt);
+
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, planName, endsAt, occurredAt)
+            VALUES (:id, :userId, PLAN_ENDING, :planName, :endsAt, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertAboutPlan(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
+
+    Page<Notification> findByUserIdOrderByOccurredAtDescIdDesc(UUID userId, Pageable page);
+
+    long countByUserIdAndReadAtIsNull(UUID userId);
+
+    boolean existsByIdAndUserId(UUID id, UUID userId);
+
+    /** A null id means all of them. */
+    @Modifying
+    @Query(
+            """
+            UPDATE Notification n SET n.readAt = :now
+            WHERE n.userId = :userId AND n.readAt IS NULL AND (:id IS NULL OR n.id = :id)
+            """)
+    int markRead(UUID userId, UUID id, Instant now);
+
+    @Modifying
+    @Query("DELETE FROM Notification n WHERE n.occurredAt < :before")
+    int deleteBefore(Instant before);
+}

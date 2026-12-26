@@ -1,6 +1,6 @@
 # Đề nháp cho bài kiểm tra nhanh (BAND-95)
 
-Hai đề ngắn để ước tính điểm xuất phát. Chữ trong đề do Claude viết riêng cho BandUp, không chép từ đề thật. Người và địa điểm là hư cấu. Đề mang nguồn `AI_GENERATED`. **Chưa ai duyệt và chưa đăng ở đâu.** Độ khó từng đoạn là ước lượng của người viết, chưa thử với người học.
+Hai đề ngắn để ước tính điểm xuất phát. Chữ trong đề do Claude viết riêng cho BandUp, không chép từ đề thật. Người và địa điểm là hư cấu. Nguồn ghi trong file là `COMMUNITY`, vì từ BAND-57 chỉ server mới gắn được `AI_GENERATED`. **Chưa ai duyệt và chưa đăng ở đâu.** Độ khó từng đoạn là ước lượng của người viết, chưa thử với người học.
 
 | File | Phần | Câu | Thời lượng | Đoạn 1, 2, 3 |
 |---|---|---|---|---|

@@ -24,6 +24,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -66,7 +67,14 @@ public class SecurityConfiguration {
             throws Exception {
         return errors(http)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.spa().ignoringRequestMatchers(PUBLIC_WRITES))
+                // Every request signs in anew here, and by default each one would replace the
+                // token.
+                // A write sent while a read is still answering would then carry the old one.
+                .csrf(csrf ->
+                        csrf.spa()
+                                .sessionAuthenticationStrategy(
+                                        new NullAuthenticatedSessionStrategy())
+                                .ignoringRequestMatchers(PUBLIC_WRITES))
                 .addFilterBefore(
                         new SessionFilter(
                                 authenticator,

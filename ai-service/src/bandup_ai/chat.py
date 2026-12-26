@@ -1,5 +1,6 @@
 """Language models of vendors that speak OpenAI's stateless Chat Completions API."""
 
+from base64 import b64encode
 from collections.abc import Mapping
 from typing import Any
 
@@ -38,7 +39,7 @@ class ChatLlm:
             "model": model,
             "messages": [
                 {"role": "system", "content": request.system},
-                {"role": "user", "content": request.user},
+                {"role": "user", "content": _content(request)},
             ],
             # Includes reasoning tokens, which are charged as output.
             "max_completion_tokens": request.max_output_tokens,
@@ -85,6 +86,25 @@ def cloudflare(account_id: str, token: str, url: str = "https://api.cloudflare.c
         {"Authorization": f"Bearer {token}"},
         decisive=False,
     )
+
+
+def _content(request: LlmRequest) -> str | list[dict[str, Any]]:
+    if not request.pictures:
+        return request.user
+    return [
+        {"type": "text", "text": request.user},
+        *(
+            {
+                "type": "image_url",
+                "image_url": {
+                    "url": f"data:image/jpeg;base64,{b64encode(picture.data).decode()}",
+                    # worst_case counts on it.
+                    "detail": "high",
+                },
+            }
+            for picture in request.pictures
+        ),
+    ]
 
 
 def _filtered(response: httpx2.Response) -> bool:

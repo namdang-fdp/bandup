@@ -7,17 +7,21 @@ import {
 import { useMemo } from 'react';
 import {
     getDeck,
+    getSharedDeck,
     listDecks,
+    listSharedDecks,
     type Deck,
     type DeckFilter,
     type Direction,
     type VocabCard,
 } from '../api/decks';
+import { useAccount } from '@/lib/auth/use-account';
 import type { PendingAnswer } from '../utils/answer-store';
 import { askable } from '../utils/choices';
 import { withPending } from '../utils/progress';
 
 export const decksKey = ['vocabulary', 'decks'];
+const sharedKey = ['vocabulary', 'shared'];
 export const deckKey = (id: string) => ['vocabulary', 'deck', id];
 
 export const useDecks = (filter: DeckFilter) =>
@@ -26,6 +30,23 @@ export const useDecks = (filter: DeckFilter) =>
         queryFn: () => listDecks(filter),
         placeholderData: keepPreviousData,
     });
+
+export const useSharedDecks = (filter: DeckFilter) =>
+    useQuery({
+        queryKey: [...sharedKey, filter],
+        queryFn: () => listSharedDecks(filter),
+        placeholderData: keepPreviousData,
+    });
+
+export const useSharedDeck = (id: string) =>
+    useQuery({
+        queryKey: [...sharedKey, 'one', id],
+        queryFn: () => getSharedDeck(id),
+    });
+
+/** Whether this user may show decks and questions to everybody. */
+export const useMayPublish = () =>
+    useAccount().session.permissions.includes('content:publish');
 
 export const useDeck = (id: string) =>
     useQuery({ queryKey: deckKey(id), queryFn: () => getDeck(id) });

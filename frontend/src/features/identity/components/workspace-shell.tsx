@@ -2,11 +2,21 @@
 
 import type { CSSProperties, ReactNode } from 'react';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { useUnread } from '@/lib/notifications/use-unread';
 import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
 import { WorkspaceSidebar } from './workspace-sidebar';
 
 /** Stays mounted while pages change, so the sidebar can animate between them. */
-export function WorkspaceShell({ children }: { children: ReactNode }) {
+export function WorkspaceShell({
+    bell,
+    children,
+}: {
+    /** Belongs to another feature, so the layout brings it. */
+    bell?: ReactNode;
+    children: ReactNode;
+}) {
+    // Here and not in the bell, which a phone only draws while its menu is open.
+    useUnread({ watch: true });
     const { sidebarCollapsed, setSidebarCollapsed } = useWorkspacePreferences();
     return (
         <SidebarProvider
@@ -19,7 +29,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 } as CSSProperties
             }
         >
-            <WorkspaceSidebar />
+            <WorkspaceSidebar bell={bell} />
             <SidebarInset className="min-w-0">{children}</SidebarInset>
         </SidebarProvider>
     );

@@ -12,12 +12,15 @@ import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
+import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.DeckCover;
 import com.bandup.modules.vocabulary.entity.ReviewLog;
 import com.bandup.modules.vocabulary.entity.VocabItem;
+import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 import com.bandup.modules.vocabulary.enumType.ReviewActivity;
 import com.bandup.modules.vocabulary.enumType.ReviewRating;
 import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
@@ -91,7 +94,8 @@ public class DeckServiceImpl implements DeckService {
         limiter.check(WRITE_LIMIT, actorId);
         // shortcut: requests at the same moment can pass this together and end a few decks over the
         // limit, lock the owner once that matters.
-        if (decks.countByOwnerId(actorId) >= MAX_DECKS)
+        // Shared decks do not count: whoever fills the library needs more than a learner.
+        if (decks.countByOwnerIdAndVisibility(actorId, DeckVisibility.PRIVATE) >= MAX_DECKS)
             throw new ApiException(VocabularyError.TOO_MANY_DECKS, null);
         var deck = new Deck();
         deck.setOwnerId(actorId);
@@ -225,6 +229,66 @@ public class DeckServiceImpl implements DeckService {
                 .filter(item -> answered.contains(item.getId()))
                 .map(mapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request) {
+        var found =
+                decks.findByVisibilityAndTitleContainingIgnoreCaseOrderByIdDesc(
+                        DeckVisibility.PUBLIC,
+                        request.query(),
+                        PageRequest.of(request.page(), request.size()));
+        var ids = found.map(Deck::getId).toList();
+        var counts =
+                items.countByDeck(ids).stream()
+                        .collect(Collectors.toMap(DeckCount::deckId, DeckCount::items));
+        var covers =
+                items.findCovers(ids).stream()
+                        .collect(Collectors.toMap(DeckCover::deckId, DeckCover::term));
+        return found.map(deck ->
+                mapper.toSharedSummary(
+                        deck, counts.getOrDefault(deck.getId(), 0L), covers.get(deck.getId())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SharedDeckResponse getShared(UUID deckId) {
+        return mapper.toShared(shared(deckId), items.findByDeckIdOrderById(deckId));
+    }
+
+    @Override
+    @Transactional
+    public DeckResponse copyShared(UUID actorId, UUID deckId) {
+        var deck = shared(deckId);
+        return create(
+                actorId,
+                new CreateDeckRequest(
+                        deck.getTitle(),
+                        deck.getDescription(),
+                        items.findByDeckIdOrderById(deckId).stream()
+                                .map(mapper::toRequest)
+                                .toList()));
+    }
+
+    @Override
+    @Transactional
+    public void share(UUID actorId, UUID deckId) {
+        var deck = locked(actorId, deckId);
+        if (items.countByDeckId(deckId) == 0)
+            throw new ApiException(VocabularyError.DECK_EMPTY, null);
+        deck.setVisibility(DeckVisibility.PUBLIC);
+    }
+
+    @Override
+    @Transactional
+    public void unshare(UUID deckId) {
+        shared(deckId).setVisibility(DeckVisibility.PRIVATE);
+    }
+
+    private Deck shared(UUID deckId) {
+        return decks.findByIdAndVisibility(deckId, DeckVisibility.PUBLIC)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
     }
 
     /** An answer that was counted, in one direction of one card. */

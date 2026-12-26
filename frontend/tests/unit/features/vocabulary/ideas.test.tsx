@@ -323,3 +323,62 @@ it('shows markup from the learner or the AI as plain text', async () => {
     expect(document.querySelector('a[href^=javascript]')).toBeNull();
     expect(document.querySelector('b, script')).toBeNull();
 });
+
+it('lets staff look over pasted questions before everybody sees them', async () => {
+    const found = [
+        {
+            topic: 'TRAVEL',
+            kind: 'WRITING',
+            promptEn: 'Is flying worth it?',
+            promptVi: 'Đi máy bay có đáng không?',
+        } as const,
+    ];
+    api.getIdeas.mockResolvedValue(ideas());
+    api.addQuestions.mockResolvedValue([question('q-3', found[0])]);
+    await screen.render(<Ideas />);
+    expect(button(t.manage.add)).toBeUndefined();
+
+    await screen.render(<Ideas key="staff" />, {
+        permissions: ['content:publish'],
+    });
+    await click(t.manage.add);
+    const paste = (questions: object[]) =>
+        write(
+            document.querySelector<HTMLTextAreaElement>(
+                '[role=dialog] textarea',
+            )!,
+            '```json\n' + JSON.stringify({ questions }) + '\n```',
+        );
+    await paste([{ ...found[0], topic: 'SPORT' }]);
+    await click(t.manage.check);
+    expect(text()).toContain('questions[0].topic');
+    await paste(found);
+    await click(t.manage.check);
+    expect(text()).toContain('Đi máy bay có đáng không?');
+    expect(api.addQuestions).not.toHaveBeenCalled();
+    await click('Thêm 1 câu');
+    expect(api.addQuestions.mock.calls[0][0]).toEqual(found);
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+});
+
+it('asks staff before it deletes a question', async () => {
+    api.getIdeas.mockResolvedValue(
+        ideas({
+            questions: [
+                question('q-1'),
+                question('q-2', { latest: answered('FEEDBACK_READY') }),
+            ],
+        }),
+    );
+    api.deleteQuestion.mockRejectedValueOnce(
+        new ApiError(409, 'IDEA_QUESTION_ANSWERED'),
+    );
+    await screen.render(<Ideas />, { permissions: ['content:publish'] });
+    expect(button('Xoá câu hỏi: Question q-2?')).toBeUndefined();
+    await click('Xoá câu hỏi: Question q-1?');
+    expect(api.deleteQuestion).not.toHaveBeenCalled();
+    await click(messages.vocabulary.delete.confirm);
+    expect(text()).toContain(messages.errors.IDEA_QUESTION_ANSWERED);
+    await click(messages.vocabulary.delete.confirm);
+    expect(api.deleteQuestion).toHaveBeenLastCalledWith('q-1');
+});

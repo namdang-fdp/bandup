@@ -1,0 +1,20 @@
+meta {
+  name: Delete test generation
+  type: http
+  seq: 384
+}
+
+delete {
+  url: http://localhost:3000/api/v1/my/test-generations/{{generationId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:review and a FAILED generation of yours. Gives no use back.
+}

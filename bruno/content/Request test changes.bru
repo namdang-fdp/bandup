@@ -17,9 +17,9 @@ headers {
 }
 
 body:json {
-  {"note":"Question 3 has two right answers."}
+  {"submissionId":"{{submissionId}}","note":"Question 3 has two right answers."}
 }
 
 docs {
-  Needs CONTENT_REVIEWER or ADMIN, and a test in review. The note is required, at most 1000 characters.
+  Needs CONTENT_REVIEWER or ADMIN, and a test in review. submissionId is the SUBMIT step you read, as in "Publish test". The note is required, at most 1000 characters.
 }

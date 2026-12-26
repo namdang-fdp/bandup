@@ -1,5 +1,7 @@
 package com.bandup.modules.vocabulary.dto.response;
 
+import com.bandup.modules.vocabulary.enumType.DeckVisibility;
+
 import java.time.Instant;
 import java.util.UUID;
 
@@ -9,6 +11,7 @@ public record DeckSummaryResponse(
         UUID id,
         String title,
         @Schema(types = {"string", "null"}) String description,
+        @Schema(description = "PUBLIC: everybody can read and copy it") DeckVisibility visibility,
         Instant createdAt,
         long itemCount,
         @Schema(description = "Cards answered right the last time, in every direction reviewed")

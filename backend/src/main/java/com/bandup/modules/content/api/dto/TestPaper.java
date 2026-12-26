@@ -14,7 +14,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * The questions as a learner may see them. It is a separate type on purpose: answers, explanations,
- * transcripts and sources must have no field here.
+ * transcripts and sources must have no field here. That AI wrote the test is no secret.
  */
 public record TestPaper(
         UUID id,
@@ -23,6 +23,7 @@ public record TestPaper(
         String title,
         @Schema(types = {"string", "null"}) String description,
         Integer durationSeconds,
+        @Schema(description = "Written by AI, then checked by a person") boolean aiGenerated,
         List<Section> sections) {
 
     @Schema(name = "TestPaperSection")

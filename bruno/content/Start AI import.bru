@@ -1,0 +1,33 @@
+meta {
+  name: Start AI import
+  type: http
+  seq: 372
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/test-imports
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "examCode": "VSTEP",
+    "title": "Library reading",
+    "sourceType": "COMMUNITY",
+    "sourceRef": "",
+    "files": [],
+    "text": "READING PASSAGE 1\nThe library opens at eight and closes at noon.\n\n1. When does the library close?\nA. At eight\nB. At noon\nC. At six\nD. It never closes",
+    "answers": "1 B"
+  }
+}
+
+docs {
+  Needs USER and a use of AI_TEST_IMPORT, which administrators do not need. Send files, or text as here. Put data.id into importId and read it until it is COMPLETED.
+}

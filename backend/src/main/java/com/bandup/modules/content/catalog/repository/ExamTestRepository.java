@@ -46,6 +46,17 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
 
     @Query(
             """
+            SELECT t FROM ExamTest t
+            WHERE t.status = PUBLISHED
+              AND t.examCode = :examCode
+              AND EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.partCode = :partCode)
+              AND LOCATE(LOWER(:title), LOWER(t.title)) > 0
+            ORDER BY t.publishedAt DESC, t.id DESC
+            """)
+    List<ExamTest> findWithPart(ExamCode examCode, String partCode, String title, Pageable page);
+
+    @Query(
+            """
             SELECT t.id, t.publishedAt FROM ExamTest t
             WHERE t.status = PUBLISHED
               AND EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.skill = LISTENING)
@@ -53,6 +64,19 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
     List<ListeningSource> findListeningSources();
 
     long countByCreatedByAndStatusIn(UUID createdBy, Collection<TestStatus> statuses);
+
+    /** Bytes of all files in these tests. Versions share files, and a shared one counts once. */
+    @Query(
+            """
+            SELECT COALESCE(SUM(f.size), 0)
+            FROM (SELECT DISTINCT m.objectKey AS objectKey, m.sizeBytes AS size
+                  FROM TestSection s
+                  LEFT JOIN s.groups g
+                  LEFT JOIN g.questions q
+                  JOIN MediaAsset m ON m.section = s OR m.group = g OR m.question = q
+                  WHERE s.test.createdBy = :createdBy AND s.test.status IN :statuses) f
+            """)
+    long mediaSize(UUID createdBy, Collection<TestStatus> statuses);
 
     /** All tests of one author, or without an author everything that is no longer a draft. */
     @Query(

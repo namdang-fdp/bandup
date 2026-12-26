@@ -47,7 +47,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RestController
 @RequestMapping(path = ApiConfiguration.V1 + "/decks", version = ApiConfiguration.VERSION)
 @PreAuthorize("isAuthenticated()")
-@Tag(name = "Decks", description = "Word decks. Only their owner sees them.")
+@Tag(name = "Decks", description = "My word decks. Others see one only while it is shared.")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DeckController {

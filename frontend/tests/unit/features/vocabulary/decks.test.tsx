@@ -5,6 +5,8 @@ import * as api from '@/features/vocabulary/api/decks';
 import { AddCards } from '@/features/vocabulary/components/add-cards';
 import { DeckPage } from '@/features/vocabulary/components/deck-page';
 import { Decks } from '@/features/vocabulary/components/decks';
+import { SharedDeck } from '@/features/vocabulary/components/shared-deck';
+import { SharedDecks } from '@/features/vocabulary/components/shared-decks';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { router } from '../../navigation';
@@ -22,6 +24,7 @@ const summary = (changes: Partial<api.DeckSummary> = {}): api.DeckSummary => ({
     id: 'd-1',
     title: 'Môi trường',
     description: 'Tuần 1',
+    visibility: 'PRIVATE',
     createdAt: '2026-12-24T01:00:00Z',
     itemCount: 42,
     knownCount: 18,
@@ -363,4 +366,92 @@ it('asks before unsaved cards are left behind', async () => {
     await cancel();
     await click(t.add.leave);
     expect(router.push).toHaveBeenCalledWith('/decks/d-1');
+});
+
+it('fills the table with what an AI answered, below what is typed', async () => {
+    vi.mocked(api.addCards).mockResolvedValue([]);
+    await screen.render(<AddCards id="d-1" />);
+    await type(1, 'take up', 'bắt đầu');
+    await click(t.add.ai.open);
+    const items = [
+        {
+            term: 'commute',
+            meaningVi: 'đi lại',
+            ipa: '/kəˈmjuːt/',
+            collocations: ['daily commute', 'commute by bus'],
+        },
+        { term: 'landfill', meaningVi: '', ipa: null },
+    ];
+    await write(
+        document.querySelector<HTMLTextAreaElement>('[role=dialog] textarea')!,
+        `Here you are:\n\`\`\`json\n${JSON.stringify({ items })}\n\`\`\``,
+    );
+    await click(t.add.ai.use);
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+    // What is missing is for the learner to fill in, not a reason to refuse the rest.
+    await save(3);
+    expect(api.addCards).not.toHaveBeenCalled();
+    await write(row(3).meaning, 'bãi chôn rác');
+    await save(3);
+    const sent = vi.mocked(api.addCards).mock.calls[0][1];
+    expect(sent.map(({ term }) => term)).toEqual([
+        'take up',
+        'commute',
+        'landfill',
+    ]);
+    expect(sent[1]).toMatchObject({
+        ipa: '/kəˈmjuːt/',
+        collocations: ['daily commute', 'commute by bus'],
+    });
+});
+
+it('lets only staff share a deck, and asks first', async () => {
+    await screen.render(<DeckPage id="d-1" />);
+    await click('Thao tác với bộ Môi trường');
+    expect(button(t.share.start)).toBeUndefined();
+
+    vi.mocked(api.shareDeck).mockRejectedValueOnce(offline);
+    await screen.render(<DeckPage key="staff" id="d-1" />, {
+        permissions: ['content:publish'],
+    });
+    await click('Thao tác với bộ Môi trường');
+    await click(t.share.start);
+    expect(text()).toContain(t.share.startText);
+    expect(api.shareDeck).not.toHaveBeenCalled();
+    await click(t.share.start);
+    expect(text()).toContain(messages.errors.NETWORK_ERROR);
+    await click(t.share.start);
+    expect(api.shareDeck).toHaveBeenLastCalledWith('d-1');
+    expect(toast.success).toHaveBeenCalled();
+});
+
+it('shows the library and saves a deck from it', async () => {
+    const { itemCount, coverTerm, id, title, description } = summary();
+    vi.mocked(api.listSharedDecks).mockResolvedValue({
+        data: [{ id, title, description, itemCount, coverTerm }],
+        meta: { total: 1 },
+    });
+    await screen.render(<SharedDecks />);
+    expect(button('Môi trường')!.getAttribute('href')).toBe(
+        '/decks/shared/d-1',
+    );
+
+    const evil = '<img src=x onerror=alert(1)>';
+    vi.mocked(api.getSharedDeck).mockResolvedValue({
+        id,
+        title,
+        description: evil,
+        items: [card('commute', evil, { exampleEn: evil })],
+    });
+    vi.mocked(api.copySharedDeck)
+        .mockRejectedValueOnce(new ApiError(409, 'TOO_MANY_DECKS'))
+        .mockResolvedValue(deck(undefined, { id: 'd-mine' }));
+    await screen.render(<SharedDeck id="d-1" />);
+    expect(document.querySelector('img[src=x]')).toBeNull();
+    expect(text()).toContain(evil);
+    expect(button(t.share.stop)).toBeUndefined();
+    await click(t.shared.copy);
+    expect(text()).toContain(messages.errors.TOO_MANY_DECKS);
+    await click(t.shared.copy);
+    expect(router.push).toHaveBeenCalledWith('/decks/d-mine');
 });

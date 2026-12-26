@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ClipboardPaste, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -17,8 +17,17 @@ import {
 } from 'react-hook-form';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
+import { PasteAnswer } from '@/components/paste-answer';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Textarea } from '@/components/ui/textarea';
@@ -38,6 +47,7 @@ import {
     toCard,
     type CardForm,
 } from '../schemas/deck';
+import { cardPrompt, readCards } from '../utils/ai-prompt';
 import { parseTable } from '../utils/paste';
 import type { FieldProblem } from './field-error';
 import { LeaveGuard } from './leave-guard';
@@ -118,7 +128,10 @@ function Table({ deck }: { deck: Deck }) {
         defaultValues: { rows: Array.from({ length: 5 }, () => blankCard) },
     });
     const { control } = form;
-    const { fields, append, remove } = useFieldArray({ control, name: 'rows' });
+    const { fields, append, remove, replace } = useFieldArray({
+        control,
+        name: 'rows',
+    });
     const { isDirty } = useFormState({ control });
     const [tooLong, setTooLong] = useState<number | null>(null);
 
@@ -158,6 +171,20 @@ function Table({ deck }: { deck: Deck }) {
             title={t('title')}
             description={t('room', { title: deck.title, count: room })}
             back={{ href: `/decks/${deck.id}`, text: deck.title }}
+            actions={
+                <PasteCards
+                    onCards={(cards) => {
+                        // Below what is typed already. Empty rows only get in the way.
+                        replace([
+                            ...form
+                                .getValues('rows')
+                                .filter((row) => !isBlank(row)),
+                            ...cards,
+                        ]);
+                        if (form.formState.isSubmitted) void form.trigger();
+                    }}
+                />
+            }
         >
             <form
                 noValidate
@@ -244,6 +271,42 @@ function Table({ deck }: { deck: Deck }) {
                 stay={t('stay')}
             />
         </Workspace>
+    );
+}
+
+/** Cards from an AI of the learner's choice, to look at in the table before they are saved. */
+function PasteCards({ onCards }: { onCards: (cards: CardForm[]) => void }) {
+    const t = useTranslations('vocabulary.add.ai');
+    const identity = useTranslations('identity');
+    const [open, setOpen] = useState(false);
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <Button variant="secondary">
+                    <ClipboardPaste />
+                    {t('open')}
+                </Button>
+            </DialogTrigger>
+            <DialogContent
+                closeLabel={identity('close')}
+                className="sm:max-w-xl"
+            >
+                <DialogHeader>
+                    <DialogTitle>{t('open')}</DialogTitle>
+                    <DialogDescription>{t('text')}</DialogDescription>
+                </DialogHeader>
+                <PasteAnswer
+                    text={t('copyText')}
+                    prompt={cardPrompt}
+                    read={readCards}
+                    action={t('use')}
+                    onAnswer={(cards) => {
+                        onCards(cards);
+                        setOpen(false);
+                    }}
+                />
+            </DialogContent>
+        </Dialog>
     );
 }
 

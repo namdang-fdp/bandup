@@ -74,6 +74,50 @@ Shapes are in `listening.py`, samples for both sides in `tests/contract/`.
 
 `uv run python tests/live_listening.py --help` checks real clips.
 
+## Tests from files
+
+Shapes are in `importing.py`, samples for both sides in `tests/contract/`. The backend goes from one
+route to the next and compares every word with the text of the file.
+
+| Route | What it does | Gives up after |
+|---|---|---|
+| `POST /internal/v1/document-readings` | Text of a Word file, a PDF or a photo, page by page. Free, so it is not in the ledger | 45 seconds for each file |
+| `POST /internal/v1/page-transcriptions` | Text of one scanned page or photo, read by a model that sees it | 170 seconds |
+| `POST /internal/v1/test-outlines` | Which lines hold which part and its answers | 200 seconds |
+| `POST /internal/v1/test-parts` | One part, copied word for word into the form of the backend | 260 seconds |
+
+- **Files of strangers** are opened by `documents.py`, a program of its own: one at a time, with 45
+  seconds, 256 MB and none of our settings. The bytes say what a file is, not its name.
+- **Limits.** 20 MB, 30 pages, 120,000 characters, pictures of 50 megapixels. What needs more than 256 MB
+  is refused too, such as a PNG of 50 megapixels. The browser makes photos smaller before.
+- **Refusals** are a 422 with one of `FILE_TYPE`, `FILE_BROKEN`, `FILE_LOCKED`, `FILE_PAGES`,
+  `FILE_TOO_LONG`, `FILE_TOO_DETAILED`, `FILE_TOO_SLOW`.
+- **Hidden text**, such as white letters, stays in the text and is listed in `hidden`.
+- **Pictures** are sent to the model with detail `high`, at most 2,500 tiles. `worst_case` counts them.
+
+## Tests written by AI
+
+Shapes are in `generating.py`, samples for both sides in `tests/contract/`. One request is one part of an
+exam. The backend checks the part against the rules of the exam, shuffles the options and asks again.
+
+| Route | What it does | Gives up after |
+|---|---|---|
+| `POST /internal/v1/generation-estimates` | What a part will cost, from the prices of the ledger. Free | at once |
+| `POST /internal/v1/generated-parts` | One part with answers and explanations. Listening comes as a script by speaker | 260 seconds |
+| `POST /internal/v1/part-solutions` | Solves a part. The request has no field for answers. Quotes that are not in the text are dropped | 200 seconds |
+| `POST /internal/v1/speech-pieces` | Reads at most 200 characters with one voice and puts the MP3 where `uploadUrl` says | 90 seconds |
+| `POST /internal/v1/joined-speech` | Joins the pieces and their pauses into one MP3. Free, so not in the ledger | about 2 minutes |
+
+- **Samples and topic** are text of users: at most 2 samples of 40,000 characters.
+- **Explanations** name options as `[[A]]`, so that the backend can rename them after it has shuffled.
+- **Estimates** use guesses for the number of tokens (`WRITTEN_TOKENS`, `SOLVED_TOKENS`) and of characters read
+  aloud (`SPOKEN_CHARACTERS`).
+- **Audio** never enters the ledger: it goes straight to storage through a signed link. A piece is done once it is
+  stored. When storing fails, the next try pays for that piece again.
+- **Learners first**: the free tier of Azure Speech has one turn for everything. A piece gives way while a learner
+  waits, and the pause between two pieces (`PACE`) leaves the turn free.
+- **Memory**: one file is joined at a time, one second of sound at a time.
+
 ## Choose a model
 
 | Work | `targets` of the `Route` | Order |
@@ -121,9 +165,14 @@ Tests start PostgreSQL 18 in Docker.
 uv run python tests/live_screening.py  # finds messages to the examiner, about 0.03 USD
 uv run python tests/live_writing.py    # grades sample essays, about 0.15 USD
 uv run python tests/live_ideas.py      # feedback on sample ideas, about 0.03 USD
+uv run python tests/live_import.py     # reads one test from a photo, about 0.05 USD
+uv run python tests/live_generation.py # writes and solves one reading part, about 0.07 USD
 ```
 
-Run both after a change to a prompt of the grading or the screening. Fake providers cannot tell
+Run the first two after a change to a prompt of the grading or the screening, and `live_import.py` after
+a change to `importing.py`: it takes a file of your own and prints the cost before and after. `live_generation.py` does the same for
+`generating.py` and says on how many questions the solver disagreed. With `--voices` it also saves every
+voice of a listening part to `voices.mp3`. Fake providers cannot tell
 whether a model is fooled.
 
 ## Text of users

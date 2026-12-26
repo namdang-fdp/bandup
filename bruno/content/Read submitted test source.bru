@@ -1,0 +1,15 @@
+meta {
+  name: Read submitted test source
+  type: http
+  seq: 377
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/tests/{{testId}}/source
+  body: none
+  auth: none
+}
+
+docs {
+  Needs content:review and a submitted test. All text AI read, hidden text included, without the files.
+}

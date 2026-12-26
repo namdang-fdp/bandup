@@ -1,0 +1,15 @@
+meta {
+  name: List shared decks
+  type: http
+  seq: 345
+}
+
+get {
+  url: http://localhost:3000/api/v1/shared-decks?query=&page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Decks everybody can copy, newest first, without who made them.
+}

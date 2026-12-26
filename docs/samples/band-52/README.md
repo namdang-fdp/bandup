@@ -1,6 +1,6 @@
 # Đề mẫu của BAND-52
 
-Năm đề nhỏ để thử màn làm bài: mỗi kỳ thi một phần Nghe và một bài Đọc, thêm một bài Viết VSTEP. Chữ trong đề do Claude viết riêng cho BandUp, không chép từ đề thật. Người, thị trấn và địa điểm trong bài là hư cấu. Đề mang nguồn `AI_GENERATED`, cần người xem lại trước khi dùng cho người học thật.
+Năm đề nhỏ để thử màn làm bài: mỗi kỳ thi một phần Nghe và một bài Đọc, thêm một bài Viết VSTEP. Chữ trong đề do Claude viết riêng cho BandUp, không chép từ đề thật. Người, thị trấn và địa điểm trong bài là hư cấu. Nguồn ghi trong file là `COMMUNITY`, vì từ BAND-57 chỉ server mới gắn được `AI_GENERATED`. Đề cần người xem lại trước khi dùng cho người học thật.
 
 | File | Kỳ thi, phần | Câu | Dạng câu |
 |---|---|---|---|

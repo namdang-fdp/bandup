@@ -1,6 +1,7 @@
 import { ArrowUp, Check } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
+import { Note } from '@/components/note';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -8,7 +9,7 @@ import type { Grading } from '../api/attempts';
 import { markEssay } from '../utils/essay-marks';
 import { formatGrade } from '../utils/gradings';
 import { countWords } from '../utils/questions';
-import { Grade, Note } from './essay-grading';
+import { Grade } from './essay-grading';
 
 /** The grading of an essay, once it succeeded. */
 export type Graded = Grading & {

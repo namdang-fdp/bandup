@@ -13,7 +13,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import tools.jackson.databind.json.JsonMapper;
 
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -137,5 +140,36 @@ class AiServiceAdapterTest {
                     .isExactlyInstanceOf(AiUnavailableException.class);
         }
         assertThat(AI.calls).isEmpty();
+    }
+
+    @Test
+    void readsCostsOrSaysThatItCannot() {
+        var to = Instant.parse("2026-12-26T05:00:00Z");
+        AI.answer =
+                call ->
+                        new Reply(
+                                200,
+                                "{\"success\":true,\"data\":[{\"feature\":\"test-import-part\",\"provider\":\"foundry\",\"model\":\"m\",\"currency\":\"USD\",\"calls\":2,\"cost\":\"0.01230000\",\"unconfirmedCost\":\"0.01\"}]}");
+        // The cost holds the unconfirmed part already.
+        assertThat(adapter.costs(to.minusSeconds(60), to))
+                .containsExactly(
+                        new AiServiceAdapter.Cost(
+                                "test-import-part", new BigDecimal("0.01230000")));
+        assertThat(AI.calls.getFirst().path()).isEqualTo("/internal/v1/costs");
+        assertThat(AI.calls.getFirst().authorization()).isEqualTo("Bearer " + AiServer.KEY);
+
+        for (var reply :
+                List.of(
+                        AiServer.error(422, "INVALID_REQUEST"),
+                        new Reply(200, "{\"data\":{}}"),
+                        new Reply(200, "[]"),
+                        new Reply(200, "{\"data\":[{\"currency\":\"USD\"}]}"),
+                        new Reply(
+                                200,
+                                "{\"data\":[{\"feature\":\"f\",\"currency\":\"VND\",\"cost\":\"1\"}]}"))) {
+            AI.answer = call -> reply;
+            assertThatThrownBy(() -> adapter.costs(to.minusSeconds(60), to))
+                    .isExactlyInstanceOf(AiUnavailableException.class);
+        }
     }
 }

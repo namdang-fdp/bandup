@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Search } from 'lucide-react';
+import { Library, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -10,7 +10,6 @@ import { Pager, useListFilters } from '@/components/list-filters';
 import { ListState } from '@/components/list-state';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { Workspace } from '@/components/workspace';
 import { cn } from '@/lib/utils';
@@ -20,6 +19,7 @@ import { useDecks } from '../hooks/use-decks';
 import { DeckCover } from './deck-cover';
 import { DeckDialog } from './deck-dialog';
 import { DeckMenu } from './deck-menu';
+import { DeckSearch } from './deck-search';
 
 const pageSize = 20;
 
@@ -30,7 +30,7 @@ export function Decks() {
     const queue = useAnswerQueue();
     const [creating, create] = useState(false);
     const filters = useListFilters();
-    const { title, page, typed, search, clear } = filters;
+    const { title, page, clear } = filters;
     const list = useDecks({ query: title || undefined, page, size: pageSize });
     const none = list.data?.meta.total === 0 && !title;
     const start = (
@@ -39,28 +39,27 @@ export function Decks() {
             {t('list.create')}
         </Button>
     );
+    const library = (
+        <Button variant="secondary" asChild>
+            <Link href="/decks/shared">
+                <Library />
+                {t('shared.title')}
+            </Link>
+        </Button>
+    );
     return (
-        <Workspace title={t('title')} actions={!none && start}>
-            {!none && (
-                <div
-                    role="search"
-                    className="bg-card focus-within:ring-ring/50 flex h-11 items-center rounded-full pl-4 shadow-sm focus-within:ring-[3px] md:w-80"
-                >
-                    <Search
-                        aria-hidden
-                        className="text-muted-foreground size-5 shrink-0"
-                    />
-                    <Input
-                        type="search"
-                        value={typed}
-                        maxLength={200}
-                        aria-label={t('list.search')}
-                        placeholder={t('list.search')}
-                        className="h-full border-0 bg-transparent px-3 focus-visible:ring-0"
-                        onChange={({ target }) => search(target.value)}
-                    />
-                </div>
-            )}
+        <Workspace
+            title={t('title')}
+            actions={
+                !none && (
+                    <>
+                        {library}
+                        {start}
+                    </>
+                )
+            }
+        >
+            {!none && <DeckSearch filters={filters} />}
             <ListState query={list}>
                 {({ data: decks }) =>
                     decks.length ? (
@@ -88,7 +87,10 @@ export function Decks() {
                             <p className="text-muted-foreground max-w-[52ch] text-pretty">
                                 {t('list.emptyText')}
                             </p>
-                            {start}
+                            <div className="flex flex-wrap justify-center gap-3">
+                                {start}
+                                {library}
+                            </div>
                         </Card>
                     ) : (
                         <Card className="items-center gap-4 px-6 py-12 text-center">
@@ -138,6 +140,7 @@ function DeckTile({ deck, queue }: { deck: DeckSummary; queue: AnswerQueue }) {
                 </div>
                 <p className="text-muted-foreground col-span-2 text-sm font-semibold tabular-nums">
                     {t('counts', { count, known })}
+                    {deck.visibility === 'PUBLIC' && ` · ${t('share.on')}`}
                 </p>
                 <Progress
                     value={count ? (known / count) * 100 : 0}

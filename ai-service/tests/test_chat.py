@@ -9,6 +9,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from bandup_ai.chat import ChatLlm, cloudflare, foundry, groq
+from bandup_ai.content import Picture
 from bandup_ai.providers import (
     LlmReply,
     LlmRequest,
@@ -111,6 +112,18 @@ async def test_plain_text_asks_for_no_format() -> None:
     server = Server(200, answer())
     await ask(server)
     assert "response_format" not in server.requests[0][2]
+
+
+async def test_pictures_go_with_the_text() -> None:
+    server = Server(200, answer())
+    await ask(server, LlmRequest("", "x", 50, pictures=(Picture(b"\xff\xd8", 40, 30),)))
+    assert server.requests[0][2]["messages"][1]["content"] == [
+        {"type": "text", "text": "x"},
+        {
+            "type": "image_url",
+            "image_url": {"url": "data:image/jpeg;base64,/9g=", "detail": "high"},
+        },
+    ]
 
 
 @every_vendor

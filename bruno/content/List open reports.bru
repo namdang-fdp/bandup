@@ -1,0 +1,15 @@
+meta {
+  name: List open reports
+  type: http
+  seq: 402
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/flags?page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs CONTENT_REVIEWER or ADMIN. COPYRIGHT and INAPPROPRIATE first, then the oldest. Never says who reported. The note is null on a test you wrote, unless you are an administrator.
+}

@@ -16,12 +16,15 @@ export function OpenPage<Data>({
     query,
     back,
     bare = false,
+    gone,
     children,
 }: {
     query: UseQueryResult<Data>;
     back: { href: string; text: string };
     /** Outside WorkspaceShell, where there is no sidebar to open. */
     bare?: boolean;
+    /** What to say when it does not exist, if a wrong address is not the likely reason. */
+    gone?: { title: string; text: string };
     children: (data: Data) => ReactNode;
 }) {
     const t = useTranslations('content');
@@ -35,8 +38,8 @@ export function OpenPage<Data>({
                 embedded={!bare}
                 mood="wow"
                 code="404"
-                title={status('notFoundTitle')}
-                text={status('notFoundText')}
+                title={gone?.title ?? status('notFoundTitle')}
+                text={gone?.text ?? status('notFoundText')}
             >
                 <Button asChild>
                     <Link href={back.href}>{back.text}</Link>

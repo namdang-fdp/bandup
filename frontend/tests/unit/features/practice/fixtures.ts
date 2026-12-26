@@ -70,6 +70,7 @@ export const audio = (id: string) => ({
 /** Listening 1-2, reading 1-2 and one letter. */
 export const paper = (changes: Partial<Paper> = {}): Paper => ({
     id: 't-1',
+    aiGenerated: false,
     examCode: 'VSTEP',
     kind: 'FULL',
     title: 'Chuyến tàu sớm',

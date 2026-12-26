@@ -43,6 +43,7 @@ import { AnswerField } from './answer-field';
 import { AttemptClock } from './attempt-clock';
 import { PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar, type Look } from './question-bar';
+import { ReportDialog, ReportQuestion, type About } from './report-dialog';
 import { SubmitDialog } from './submit-dialog';
 import { TimeUpDialog } from './time-up-dialog';
 
@@ -178,6 +179,7 @@ function Taking({
     }
     const items = questionsOf(section);
     const [asking, ask] = useState(false);
+    const [reporting, report] = useState<About | null>(null);
 
     const { deadlineAt } = attempt;
     const refusedAt =
@@ -347,13 +349,21 @@ function Taking({
                             item={item}
                             renew={renew}
                             action={
-                                <MarkButton
-                                    label={item.label}
-                                    marked={flagged.has(item.id)}
-                                    onChange={(markedForReview) =>
-                                        change(item.id, { markedForReview })
-                                    }
-                                />
+                                <div className="-mr-3 flex shrink-0">
+                                    <ReportQuestion
+                                        label={item.label}
+                                        onReport={() =>
+                                            report({ question: item })
+                                        }
+                                    />
+                                    <MarkButton
+                                        label={item.label}
+                                        marked={flagged.has(item.id)}
+                                        onChange={(markedForReview) =>
+                                            change(item.id, { markedForReview })
+                                        }
+                                    />
+                                </div>
                             }
                         >
                             {(labelledBy) => (
@@ -397,6 +407,12 @@ function Taking({
                 onOpen={openQuestion}
                 onConfirm={() => submit.mutate()}
             />
+            <ReportDialog
+                attemptId={attempt.id}
+                about={busy || timeUp ? null : reporting}
+                submitted={false}
+                onClose={() => report(null)}
+            />
             {timeUp && (
                 <TimeUpDialog
                     attempt={attempt}
@@ -431,7 +447,7 @@ function MarkButton({
             aria-label={t('markOne', { label })}
             onClick={() => onChange(!marked)}
             className={cn(
-                'text-muted-foreground -mr-3 shrink-0 gap-1.5 px-3 text-sm',
+                'text-muted-foreground shrink-0 gap-1.5 px-3 text-sm',
                 marked && 'text-warning hover:text-warning',
             )}
         >

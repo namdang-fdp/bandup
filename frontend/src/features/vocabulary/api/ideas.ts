@@ -9,6 +9,7 @@ export type IdeaQuestion = Schemas['IdeaQuestion'];
 export type Idea = Schemas['IdeaResponse'];
 export type IdeaFeedback = Schemas['IdeaFeedback'];
 export type MissingTerm = Schemas['MissingTermResponse'];
+export type NewIdeaQuestion = Schemas['NewIdeaQuestion'];
 export type SubmitIdea = Schemas['SubmitIdeaRequest'];
 
 const unwrap = <T>({ data }: AxiosResponse<{ data: T }>) => data.data;
@@ -23,6 +24,15 @@ export const getIdea = (id: string) =>
 /** Feedback follows later: read the answer until its status changes. */
 export const submitIdea = (body: SubmitIdea) =>
     apiClient.post<{ data: Idea }>('/ideas', body).then(unwrap);
+
+/** Returns those that were new: a question that is there already is skipped. */
+export const addQuestions = (questions: NewIdeaQuestion[]) =>
+    apiClient
+        .post<{ data: IdeaQuestion[] }>('/ideas/questions', { questions })
+        .then(unwrap);
+
+export const deleteQuestion = (id: string) =>
+    apiClient.delete(`/ideas/questions/${encodeURIComponent(id)}`);
 
 /** Newest first. */
 export const listMissing = (params: { page: number; size: number }) =>
