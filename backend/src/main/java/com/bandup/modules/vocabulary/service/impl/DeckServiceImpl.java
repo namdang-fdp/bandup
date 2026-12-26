@@ -25,17 +25,21 @@ import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckCount;
 import com.bandup.modules.vocabulary.entity.DeckCover;
+import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.ReviewLog;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 import com.bandup.modules.vocabulary.enumType.DeckVisibility;
 import com.bandup.modules.vocabulary.enumType.ReviewActivity;
 import com.bandup.modules.vocabulary.enumType.ReviewRating;
+import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 import com.bandup.modules.vocabulary.event.WordsReviewedEvent;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.mapper.DeckMapper;
 import com.bandup.modules.vocabulary.policy.SchedulePolicy;
 import com.bandup.modules.vocabulary.repository.DeckRepository;
+import com.bandup.modules.vocabulary.repository.DeckSubmissionRepository;
 import com.bandup.modules.vocabulary.repository.ReviewLogRepository;
+import com.bandup.modules.vocabulary.repository.SubmittedCardRepository;
 import com.bandup.modules.vocabulary.repository.VocabItemRepository;
 import com.bandup.modules.vocabulary.service.DeckService;
 import com.bandup.modules.vocabulary.service.ReviewService;
@@ -81,6 +85,8 @@ public class DeckServiceImpl implements DeckService {
 
     DeckRepository decks;
     VocabItemRepository items;
+    DeckSubmissionRepository submissions;
+    SubmittedCardRepository cards;
     ReviewLogRepository logs;
     ReviewService schedules;
     DeckMapper mapper;
@@ -102,10 +108,20 @@ public class DeckServiceImpl implements DeckService {
         var covers =
                 items.findCovers(ids).stream()
                         .collect(Collectors.toMap(DeckCover::deckId, DeckCover::term));
+        var waiting =
+                submissions.findByDeckIdIn(ids).stream()
+                        .filter(copy -> copy.getStatus() == SubmissionStatus.IN_REVIEW)
+                        .map(copy -> copy.getDeck().getId())
+                        .collect(Collectors.toSet());
         return found.map(deck -> {
             var count = counts.getOrDefault(deck.getId(), new DeckCount(deck.getId(), 0, 0));
             return mapper.toSummary(
-                    deck, count.items(), count.known(), covers.get(deck.getId()), coverUrl(deck));
+                    deck,
+                    count.items(),
+                    count.known(),
+                    covers.get(deck.getId()),
+                    waiting.contains(deck.getId()),
+                    coverUrl(deck.getCoverObjectKey()));
         });
     }
 
@@ -117,19 +133,39 @@ public class DeckServiceImpl implements DeckService {
 
     private DeckResponse create(UUID actorId, CreateDeckRequest request, String coverKey) {
         limiter.check(WRITE_LIMIT, actorId);
+        requireRoom(actorId);
+        var deck = deck(actorId, request);
+        deck.setCoverObjectKey(coverKey);
+        // Flushed, so the reply has its creation time.
+        decks.saveAndFlush(deck);
+        return mapper.toResponse(deck, add(deck, request.items()), false, coverUrl(coverKey));
+    }
+
+    private void requireRoom(UUID actorId) {
         // shortcut: requests at the same moment can pass this together and end a few decks over the
         // limit, lock the owner once that matters.
         // Shared decks do not count: whoever fills the library needs more than a learner.
         if (decks.countByOwnerIdAndVisibility(actorId, DeckVisibility.PRIVATE) >= MAX_DECKS)
             throw new ApiException(VocabularyError.TOO_MANY_DECKS, null);
+    }
+
+    private static Deck deck(UUID ownerId, CreateDeckRequest request) {
         var deck = new Deck();
-        deck.setOwnerId(actorId);
+        deck.setOwnerId(ownerId);
         deck.setTitle(request.title());
         deck.setDescription(request.description());
-        deck.setCoverObjectKey(coverKey);
-        // Flushed, so the reply has its creation time.
-        decks.saveAndFlush(deck);
-        return mapper.toResponse(deck, add(deck, request.items()), coverUrl(deck));
+        return deck;
+    }
+
+    @Override
+    @Transactional
+    public void createFromIntake(
+            UUID ownerId, boolean limited, UUID itemId, CreateDeckRequest request) {
+        if (decks.existsByIntakeItemId(itemId)) return;
+        if (limited) requireRoom(ownerId);
+        var deck = deck(ownerId, request);
+        deck.setIntakeItemId(itemId);
+        add(decks.saveAndFlush(deck), request.items());
     }
 
     @Override
@@ -152,13 +188,14 @@ public class DeckServiceImpl implements DeckService {
 
     @Override
     public void delete(UUID actorId, UUID deckId) {
-        var deck =
-                transaction.execute(status -> {
-                    var found = locked(actorId, deckId);
-                    decks.delete(found);
-                    return found;
-                });
-        deleteUnused(deck.getCoverObjectKey());
+        var covers = new HashSet<String>();
+        transaction.executeWithoutResult(status -> {
+            var deck = locked(actorId, deckId);
+            covers.add(deck.getCoverObjectKey());
+            covers.addAll(submissions.findCoverKeys(deckId));
+            decks.delete(deck);
+        });
+        covers.forEach(this::deleteUnusedCover);
     }
 
     @Override
@@ -289,7 +326,7 @@ public class DeckServiceImpl implements DeckService {
         try {
             return replaceCover(actorId, deckId, key);
         } catch (RuntimeException e) {
-            deleteUnused(key);
+            deleteUnusedCover(key);
             throw e;
         }
     }
@@ -308,17 +345,19 @@ public class DeckServiceImpl implements DeckService {
                     deck.setCoverObjectKey(key);
                     return response(deck);
                 });
-        deleteUnused(replaced.get());
+        deleteUnusedCover(replaced.get());
         return saved;
     }
 
     /** After the commit, or a rollback could leave a deck without its file. */
-    private void deleteUnused(String coverKey) {
+    @Override
+    public void deleteUnusedCover(String coverKey) {
         try {
             // shortcut: a copy made at this very moment can lose the file and falls back to the
             // drawn cover, lock the shared deck while copying if anyone ever notices.
-            if (coverKey != null && !decks.existsByCoverObjectKey(coverKey))
-                storage.delete(coverKey);
+            if (coverKey != null
+                    && !decks.existsByCoverObjectKey(coverKey)
+                    && !submissions.existsByCoverObjectKey(coverKey)) storage.delete(coverKey);
         } catch (RuntimeException e) {
             // The change already succeeded or failed on its own; an orphan only costs space.
             log.warn("Could not delete an unused deck cover: {}", e.getClass().getName());
@@ -326,76 +365,59 @@ public class DeckServiceImpl implements DeckService {
     }
 
     private DeckResponse response(Deck deck) {
-        return mapper.toResponse(deck, items.findByDeckIdOrderById(deck.getId()), coverUrl(deck));
+        return mapper.toResponse(
+                deck,
+                items.findByDeckIdOrderById(deck.getId()),
+                submissions
+                        .findByDeckIdAndStatus(deck.getId(), SubmissionStatus.IN_REVIEW)
+                        .isPresent(),
+                coverUrl(deck.getCoverObjectKey()));
     }
 
-    private String coverUrl(Deck deck) {
-        String key = deck.getCoverObjectKey();
+    private String coverUrl(String key) {
         return key == null ? null : storage.presignRead(key, READ_TTL);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request) {
-        var found =
-                decks.findByVisibilityAndTitleContainingIgnoreCaseOrderByIdDesc(
-                        DeckVisibility.PUBLIC,
+        return submissions
+                .findByStatusAndTitleContainingIgnoreCaseOrderByPublishedAtDescIdDesc(
+                        SubmissionStatus.PUBLISHED,
                         request.query(),
-                        PageRequest.of(request.page(), request.size()));
-        var ids = found.map(Deck::getId).toList();
-        var counts =
-                items.countByDeck(ids).stream()
-                        .collect(Collectors.toMap(DeckCount::deckId, DeckCount::items));
-        var covers =
-                items.findCovers(ids).stream()
-                        .collect(Collectors.toMap(DeckCover::deckId, DeckCover::term));
-        return found.map(deck ->
-                mapper.toSharedSummary(
-                        deck,
-                        counts.getOrDefault(deck.getId(), 0L),
-                        covers.get(deck.getId()),
-                        coverUrl(deck)));
+                        PageRequest.of(request.page(), request.size()))
+                .map(shared ->
+                        mapper.toSharedSummary(shared, coverUrl(shared.getCoverObjectKey())));
     }
 
     @Override
     @Transactional(readOnly = true)
     public SharedDeckResponse getShared(UUID deckId) {
-        var deck = shared(deckId);
-        return mapper.toShared(deck, items.findByDeckIdOrderById(deckId), coverUrl(deck));
+        var shared = shared(deckId);
+        return mapper.toShared(
+                shared,
+                cards.findBySubmissionIdOrderById(shared.getId()),
+                coverUrl(shared.getCoverObjectKey()));
     }
 
     @Override
     @Transactional
     public DeckResponse copyShared(UUID actorId, UUID deckId) {
-        var deck = shared(deckId);
+        var shared = shared(deckId);
         return create(
                 actorId,
                 new CreateDeckRequest(
-                        deck.getTitle(),
-                        deck.getDescription(),
-                        items.findByDeckIdOrderById(deckId).stream()
+                        shared.getTitle(),
+                        shared.getDescription(),
+                        cards.findBySubmissionIdOrderById(shared.getId()).stream()
                                 .map(mapper::toRequest)
                                 .toList()),
-                deck.getCoverObjectKey());
+                shared.getCoverObjectKey());
     }
 
-    @Override
-    @Transactional
-    public void share(UUID actorId, UUID deckId) {
-        var deck = locked(actorId, deckId);
-        if (items.countByDeckId(deckId) == 0)
-            throw new ApiException(VocabularyError.DECK_EMPTY, null);
-        deck.setVisibility(DeckVisibility.PUBLIC);
-    }
-
-    @Override
-    @Transactional
-    public void unshare(UUID deckId) {
-        shared(deckId).setVisibility(DeckVisibility.PRIVATE);
-    }
-
-    private Deck shared(UUID deckId) {
-        return decks.findByIdAndVisibility(deckId, DeckVisibility.PUBLIC)
+    private DeckSubmission shared(UUID deckId) {
+        return submissions
+                .findByDeckIdAndStatus(deckId, SubmissionStatus.PUBLISHED)
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
     }
 

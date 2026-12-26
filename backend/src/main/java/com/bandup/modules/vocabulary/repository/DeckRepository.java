@@ -10,11 +10,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Asks for the owner or for a shared deck, so another learner's own deck looks like an unknown id.
+ * Learners reach a deck only together with its owner, so another learner's looks like an unknown
+ * id. What everybody sees is a {@code DeckSubmission}.
  */
 public interface DeckRepository extends JpaRepository<Deck, UUID> {
     Optional<Deck> findByIdAndOwnerId(UUID id, UUID ownerId);
@@ -30,9 +33,11 @@ public interface DeckRepository extends JpaRepository<Deck, UUID> {
 
     long countByOwnerIdAndVisibility(UUID ownerId, DeckVisibility visibility);
 
-    Optional<Deck> findByIdAndVisibility(UUID id, DeckVisibility visibility);
+    /** For decisions about sharing, whoever owns the deck. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Deck> findLockedById(UUID id);
 
-    /** Newest first. */
-    Page<Deck> findByVisibilityAndTitleContainingIgnoreCaseOrderByIdDesc(
-            DeckVisibility visibility, String title, Pageable page);
+    boolean existsByIntakeItemId(UUID intakeItemId);
+
+    List<Deck> findByIntakeItemIdIn(Collection<UUID> intakeItemIds);
 }
