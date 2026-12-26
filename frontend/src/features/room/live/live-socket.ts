@@ -126,7 +126,7 @@ export class LiveSocket {
         const wait = Math.min(longestWait, firstWait * 2 ** this.tries++);
         this.retry = setTimeout(
             () => this.connect(),
-            wait * (0.5 + Math.random() / 2),
+            wait * (0.5 + Math.random()),
         );
     }
 
