@@ -3,6 +3,7 @@ package com.bandup.modules.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.ApiClient;
+import com.bandup.common.security.TokenAuthenticator;
 import com.bandup.modules.content.catalog.CatalogApiTestBase;
 import com.bandup.modules.identity.api.IdentityApi;
 
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import tools.jackson.databind.JsonNode;
 
@@ -19,6 +21,9 @@ import java.io.IOException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Tokens of machines. No route lives at {@code /intake/unlisted}, so 404 there means that the token
@@ -26,6 +31,9 @@ import java.util.UUID;
  */
 @ExtendWith(OutputCaptureExtension.class)
 class ApiTokenTest extends CatalogApiTestBase {
+    @Autowired TokenAuthenticator tokens;
+    @Autowired TransactionTemplate transaction;
+
     private static final String TOKENS = "/account/tokens";
     private static final String OPEN = "/intake/unlisted";
 
@@ -136,6 +144,31 @@ class ApiTokenTest extends CatalogApiTestBase {
         assertThat(api.send("GET", TOKENS, "learner", null).data()).isEmpty();
         // Pressed twice.
         assertThat(api.send("DELETE", TOKENS + "/" + id, "learner", null).status()).isEqualTo(404);
+    }
+
+    /** Its last use is written by the request that is still running. */
+    @Test
+    void staysRevokedWhenARequestIsRunning() throws Exception {
+        var made = create("learner", "{\"name\":\"script\"}");
+        String token = made.path("token").asString();
+        String path = TOKENS + "/" + made.at("/details/id").asString();
+        var revoked =
+                transaction.execute(status -> {
+                    assertThat(tokens.authenticate(token)).isPresent();
+                    var asked =
+                            CompletableFuture.supplyAsync(
+                                    () -> api.send("DELETE", path, "learner", null));
+                    try {
+                        asked.get(1, TimeUnit.SECONDS);
+                    } catch (TimeoutException e) {
+                        // It waits for this request, which is fine too.
+                    } catch (Exception e) {
+                        throw new IllegalStateException(e);
+                    }
+                    return asked;
+                });
+        assertThat(revoked.get().status()).isEqualTo(204);
+        assertThat(get(OPEN, token)).isEqualTo("401");
     }
 
     @Test

@@ -111,7 +111,7 @@ public class ApiTokenServiceImpl implements ApiTokenService, TokenAuthenticator 
             return Optional.empty();
         if (token.getLastUsedAt() == null
                 || token.getLastUsedAt().isBefore(now.minus(Duration.ofMinutes(1))))
-            token.setLastUsedAt(now);
+            tokens.used(token.getId(), now);
         return Optional.of(
                 new Caller(
                         new Principal(
