@@ -190,6 +190,9 @@ class ExaminerTest extends SpeakingTestBase {
                                             "SELECT portrait_tries FROM practice.examiner",
                                             Integer.class)
                                     == now);
+            // The one that is on its way is not asked for twice.
+            upkeep.run();
+            jdbc.update("UPDATE practice.examiner SET updated_at = now() - interval '1 hour'");
             upkeep.run();
         }
         upkeep.run();

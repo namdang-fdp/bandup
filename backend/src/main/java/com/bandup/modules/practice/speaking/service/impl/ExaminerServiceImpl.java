@@ -38,6 +38,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -247,7 +248,9 @@ public class ExaminerServiceImpl implements ExaminerService {
     public void enqueuePortraits() {
         if (!avatars.configured()) return;
         examiners
-                .findAllById(examiners.findIdsWithoutPortrait(PORTRAIT_TRIES))
+                .findAllById(
+                        examiners.findIdsWithoutPortrait(
+                                PORTRAIT_TRIES, Instant.now().minus(CONVERSION_TTL)))
                 .forEach(item -> enqueuePortrait(item.getId(), item.getPortraitTries()));
     }
 

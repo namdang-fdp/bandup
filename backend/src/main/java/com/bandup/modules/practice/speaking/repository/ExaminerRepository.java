@@ -31,13 +31,14 @@ public interface ExaminerRepository extends JpaRepository<Examiner, UUID> {
 
     int countByOwnerId(UUID ownerId);
 
-    /** Faces without a picture, unless it failed too often. */
+    /** Faces without a picture, unless it failed too often or may still be on its way. */
     @Query(
             """
             SELECT e.id FROM Examiner e
             WHERE e.status = ExaminerStatus.READY AND e.portraitKey IS NULL AND e.portraitTries < :tries
+              AND e.updatedAt < :before
             """)
-    List<UUID> findIdsWithoutPortrait(int tries);
+    List<UUID> findIdsWithoutPortrait(int tries, Instant before);
 
     @Query("SELECT e.id FROM Examiner e WHERE e.status = :status AND e.createdAt < :before")
     List<UUID> findIdsCreatedBefore(ExaminerStatus status, Instant before);
