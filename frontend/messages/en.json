@@ -1223,7 +1223,7 @@
         "media": {
             "audio": "Audio for this part",
             "groupAudio": "Audio for this group only",
-            "image": "Picture",
+            "image": "Picture in the test, learners see it while answering",
             "alt": "Picture that comes with the test",
             "AUDIO": {
                 "choose": "Choose or drop an audio file",
@@ -1244,7 +1244,11 @@
             "sending": "Uploading {percent}%",
             "cancel": "Cancel upload",
             "cover": "Cover",
-            "coverField": "Cover shown in lists (BandUp draws one if you skip it)"
+            "coverDrawn": "The picture next to the test's name in lists. It is not shown while answering. BandUp drew this one, and you can use your own instead.",
+            "coverOwn": "The picture next to the test's name in lists. It is not shown while answering. Your own picture is in use.",
+            "coverFirst": "A test with several parts uses the first part that has one.",
+            "coverChoose": "Use my own picture",
+            "coverRemove": "Back to BandUp's drawing"
         },
         "editor": {
             "parts": "Parts of the test",
@@ -1280,7 +1284,7 @@
             "partTitle": "Title of the passage, optional",
             "passage": "Passage",
             "transcript": "Transcript, only you and reviewers see it",
-            "partExtras": "Instructions, picture and cover of the part",
+            "partExtras": "Instructions and picture of the part",
             "instructions": "Instructions",
             "groupTitle": "Group {number} · {name}",
             "question": "Question {number}",

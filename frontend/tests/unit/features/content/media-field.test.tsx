@@ -136,6 +136,13 @@ it('sends a cover without touching the audio of the same part', async () => {
         expect.objectContaining({ kind: 'COVER', uploadKey: 'tmp/1' }),
     ]);
     expect(document.querySelector('img')).not.toBeNull();
+    expect(text()).toContain(messages.content.media.coverOwn);
+    await click(messages.content.media.coverRemove);
+    expect(form.getValues('sections.0.media')).toEqual(before);
+    // The drawing that lists show takes its place again.
+    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('svg[viewBox="0 0 320 180"]')).not.toBeNull();
+    expect(text()).toContain(messages.content.media.coverDrawn);
 });
 
 it('says how long to wait after too many uploads', async () => {

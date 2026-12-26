@@ -1223,7 +1223,7 @@
         "media": {
             "audio": "Audio của phần này",
             "groupAudio": "Audio riêng của nhóm câu này",
-            "image": "Ảnh",
+            "image": "Ảnh trong đề, người học thấy khi làm bài",
             "alt": "Ảnh đi kèm đề",
             "AUDIO": {
                 "choose": "Chọn hoặc kéo audio vào đây",
@@ -1244,7 +1244,11 @@
             "sending": "Đang tải lên {percent}%",
             "cancel": "Huỷ tải lên",
             "cover": "Ảnh bìa",
-            "coverField": "Ảnh bìa ngoài danh sách (không có thì BandUp tự vẽ)"
+            "coverDrawn": "Ảnh đứng cạnh tên đề trong danh sách, không hiện lúc làm bài. BandUp đã vẽ sẵn hình này, bạn thay bằng ảnh của mình cũng được.",
+            "coverOwn": "Ảnh đứng cạnh tên đề trong danh sách, không hiện lúc làm bài. Đang dùng ảnh của bạn.",
+            "coverFirst": "Đề nhiều phần lấy ảnh của phần đầu tiên có ảnh.",
+            "coverChoose": "Dùng ảnh của tôi",
+            "coverRemove": "Dùng lại hình BandUp vẽ"
         },
         "editor": {
             "parts": "Các phần của đề",
@@ -1280,7 +1284,7 @@
             "partTitle": "Tên bài đọc, không bắt buộc",
             "passage": "Bài đọc",
             "transcript": "Transcript, chỉ bạn và người duyệt thấy",
-            "partExtras": "Hướng dẫn chung, ảnh và ảnh bìa của phần",
+            "partExtras": "Hướng dẫn chung và ảnh trong đề",
             "instructions": "Hướng dẫn làm bài",
             "groupTitle": "Nhóm {number} · {name}",
             "question": "Câu {number}",

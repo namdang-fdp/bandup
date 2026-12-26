@@ -207,7 +207,7 @@ minute.
   tells one that was cut from one that is damaged. It then goes through `importSchema` like a file.
 - A pasted part keeps the files that were attached (`keepMedia`). When its question numbers jump they are
   left alone, because the AI has probably skipped a question and the next save says where.
-- `COVER` is a third kind of file, at most one for each part, set next to the instructions of the part. It
+- `COVER` is a third kind of file, at most one for each part, set in a card of its own that shows the drawing until then. It
   shows in lists only: the paper of a learner never has it, while authors and reviewers see it labelled.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
