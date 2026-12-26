@@ -15,11 +15,11 @@ VPS chỉ đi ra ngoài qua Cloudflare Tunnel, không có cổng UDP công khai,
 **WebSocket.** Một endpoint `/api/v1/socket` trong Spring, WebSocket thuần, khung JSON, không STOMP, không SockJS.
 
 - Bắt tay đi qua `SessionFilter` như mọi request, và bắt buộc `Origin` đúng bằng `APP_URL`.
-- Socket chỉ **đẩy xuống**. Mọi thao tác ghi (tin nhắn, đồng hồ, mời ra) đi qua HTTP, nên dùng chung phiên, CSRF, giới hạn tần suất và tài liệu API. Chiều lên chỉ có vào kênh, rời kênh, đang gõ và nhịp báo còn sống. Không khung nào chứa danh tính.
+- Socket chỉ **đẩy xuống**. Mọi thao tác ghi (tin nhắn, đồng hồ, mời ra) đi qua HTTP, nên dùng chung phiên, CSRF, giới hạn tần suất và tài liệu API. Chiều lên chỉ có vào kênh, rời kênh, đang gõ, đang làm gì và nhịp báo còn sống. Không khung nào chứa danh tính.
 - Quyền kiểm khi vào kênh, khi gửi, và mỗi 60 giây cùng với phiên. Bị mời ra, bị chủ phòng chặn, đăng xuất, khoá tài khoản thì cắt kênh và video ngay.
 - Danh sách kết nối nằm trong bộ nhớ của tiến trình. **Giới hạn:** chạy backend thứ hai thì phải chuyển phần phát tin sang Redis pub/sub trước, cùng lúc với bộ đếm tần suất (ADR-002).
 
-**Đồng hồ.** Postgres giữ mốc kết thúc của giai đoạn. Trạng thái tại một thời điểm được tính từ mốc đó, nên deploy lại không mất giờ. Trình duyệt chỉ hiển thị.
+**Đồng hồ.** Postgres giữ mốc kết thúc của giai đoạn. Trạng thái tại một thời điểm được tính từ mốc đó, nên deploy lại không mất giờ. `StudyClockJob` tìm đồng hồ đến hạn mỗi giây và báo cho phòng, không giữ gì trong bộ nhớ. Trình duyệt chỉ hiển thị.
 
 **Video.** Dùng Cloudflare Realtime SFU, sau một cổng `VideoProvider` trong `infrastructure/video`. Trình duyệt có một interface tương ứng (`CallConnection`). Module `room` và màn phòng học không biết đang dùng nhà cung cấp nào.
 
@@ -51,10 +51,11 @@ Nếu Cloudflare đổi giá, chất lượng kém ở Việt Nam hoặc API tha
 
 | Phần | Cloudflare hiện nay | LiveKit |
 |---|---|---|
-| `VideoProvider.admit` | Tạo session, trả ICE server | Ký JWT gắn phòng và người, trả URL và token |
-| `VideoProvider.negotiate` | Chuyển SDP qua backend | Không dùng. SDK nói thẳng với máy chủ LiveKit |
-| `VideoProvider.cut` / `dismiss` | `tracks/close` với `force` | `MutePublishedTrack` / `RemoveParticipant` |
-| `VideoProvider.measuredBytes` | GraphQL | Chỉ số egress của LiveKit, hoặc chỉ dùng ước tính |
+| `VideoProvider.admit` | Tạo session, trả ICE server | Ký JWT gắn phòng và người, trả URL và token. `Admission` phải thêm hai trường này |
+| `publish`, `subscribe`, `answer`, `close` | Chuyển SDP qua backend | Không dùng. SDK nói thẳng với máy chủ LiveKit |
+| `prefer` | Đổi mức hình của một luồng | SDK đổi mức; backend chặn mức cao bằng quyền trong token |
+| `cut` | `tracks/close` với `force` | `MutePublishedTrack` hoặc `RemoveParticipant` |
+| `measuredBytes` | GraphQL | Chỉ số egress của LiveKit, hoặc chỉ dùng ước tính |
 | `CallConnection` ở trình duyệt | `cloudflare.ts` | `livekit.ts`, dùng `livekit-client` |
 | Chặn nhau, trần 6 camera | Backend kiểm từng lần xem | Quyền trong token, và quyền xem luồng do người gửi đặt |
 
@@ -65,4 +66,6 @@ Không phải sửa: module `room`, đồng hồ, chat, màn phòng học, hạn
 - Mọi lệnh thương lượng video đi qua backend, chậm thêm một chặng so với gọi thẳng. Đổi lại backend là nơi duy nhất kiểm quyền.
 - Một người cố tình gửi hình bitrate cao hơn mức quy định thì ước tính bị thấp. Số đo của Cloudflare bù chỗ này khi đã cấu hình. Khoản lệch tối đa bị chặn bởi 6 camera và 180 phút.
 - Test: người ngoài phòng, bị mời ra, bị chặn, sai Origin, hết phiên, hai tab, rớt mạng, phòng đầy, chạm từng trần. Hai và bốn trình duyệt thật với provider giả chuyển hình thật.
+- Trình duyệt chỉ gỡ được một ô hình khi vẫn giữ ô đầu tiên của kết nối: ô đó giữ đường truyền chung, đóng nó là mất mọi hình và tiếng. `cloudflare.ts` để trống ô này thay vì đóng, có test giữ chỗ.
+- `CsrfFilter` từng cấp lại cookie ở mỗi request, nên hai lệnh ghi gửi cùng lúc thì một lệnh nhận 403. Phòng học gửi song song nhiều nên lộ lỗi này. BAND-55 sửa cùng cách trong `main`.
 - Chưa thử với Cloudflare thật cho tới khi owner có khoá.
