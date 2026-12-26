@@ -33,6 +33,18 @@ public interface IdentityApi {
     /** Where the learner's day begins and ends; Vietnam unless they chose another zone. */
     ZoneId timeZone(UUID userId);
 
+    /**
+     * An id of this sign-in that opens nothing by itself, to ask about it later without the cookie.
+     * UNAUTHORIZED when it has ended, AUTH_UNAVAILABLE when nobody can tell.
+     */
+    String loginId(String session);
+
+    /**
+     * Whether that sign-in is still open and the account active. AUTH_UNAVAILABLE when nobody can
+     * tell.
+     */
+    boolean loginActive(UUID userId, String loginId);
+
     /** Whom to write to and how. Empty unless the account is active. */
     Optional<MailRecipient> mailRecipient(UUID userId);
 }
