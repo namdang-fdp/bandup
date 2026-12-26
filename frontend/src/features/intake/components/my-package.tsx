@@ -10,6 +10,7 @@ import { Workspace } from '@/components/workspace';
 import type { PackageItem } from '../api/packages';
 import { usePackage } from '../hooks/use-packages';
 import { Findings } from './findings';
+import { StateBadge } from './state-badge';
 
 /** What the sender has to mend first, then what was only noticed, then the rest. */
 const rank = ({ state, findings }: PackageItem) =>
@@ -65,7 +66,6 @@ export function MyPackage({ id }: { id: string }) {
 }
 
 function Item({ item, test }: { item: PackageItem; test: boolean }) {
-    const t = useTranslations('intake');
     const { content } = item;
     const state =
         item.state === 'CREATED' ? (content?.state ?? 'DELETED') : item.state;
@@ -91,23 +91,9 @@ function Item({ item, test }: { item: PackageItem; test: boolean }) {
                         {item.ref}
                     </p>
                 </div>
-                <Badge
-                    className={`h-7 px-3 text-[0.8125rem] ${tones[state as 'PENDING']}`}
-                >
-                    {t(`state.${state as 'PENDING'}`)}
-                </Badge>
+                <StateBadge state={state} />
             </div>
             <Findings findings={item.findings} />
         </li>
     );
 }
-
-const tones = {
-    PENDING: 'bg-info-soft text-info',
-    REJECTED: 'bg-destructive-soft text-foreground',
-    DELETED: 'bg-muted text-muted-foreground',
-    DRAFT: 'bg-muted text-muted-foreground',
-    IN_REVIEW: 'bg-info-soft text-info',
-    PUBLISHED: 'bg-success-soft text-success',
-    ARCHIVED: 'bg-muted text-muted-foreground',
-};

@@ -229,6 +229,22 @@ taking down need `content:publish`.
 - `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
 - [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
 
+## Packages of tests
+
+Scripts and agents send tests with a token, see [tools/intake](../tools/intake/README.md). The site
+has the pages around that, in `features/intake/`; the tokens themselves are in `features/identity/`.
+
+- `/account/tokens` makes and revokes tokens. A token is on screen once and is never stored here.
+- `/my/packages` shows senders what became of each item.
+- `/admin/intake` is for `content:review`. Publishing unlocks when the samples were opened. The server
+  picks them and counts them, so the page only says how many are left.
+- `/admin/tests/[id]?package=…&item=…` is the page of one test with the package on top. The route joins
+  the two features (`package-reading.tsx`); neither imports the other.
+- Keys: `J` goes on, `P` publishes after a question, `R` returns. `useKeys` leaves them alone while
+  somebody types or a dialog is open.
+- Publishing, returning, taking down and solving run in the background. The page looks again every
+  2.5 s until the action has ended, then lists what was left behind and why.
+
 ## Notifications
 
 The bell is `features/engagement/components/notification-bell.tsx`. The `(menu)` layout hands it to `WorkspaceShell`,

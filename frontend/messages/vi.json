@@ -267,7 +267,11 @@
         "TOO_MANY_TOKENS": "Bạn đang có 10 token còn hạn. Thu hồi bớt một token rồi thử lại.",
         "LENGTH_REQUIRED": "Yêu cầu thiếu độ dài nội dung.",
         "CONTENT_TOO_LARGE": "Nội dung gửi lên quá lớn.",
-        "UPLOAD_MISSING": "Một file của mục này chưa được tải lên, hoặc do người khác tải."
+        "UPLOAD_MISSING": "Một file của mục này chưa được tải lên, hoặc do người khác tải.",
+        "PACKAGE_BUSY": "Lô này đang được xử lý. Bạn đợi xong rồi bấm lại nhé.",
+        "SAMPLES_UNREAD": "Bạn đọc đủ các mẫu của lô rồi mới đăng được nhé.",
+        "OWN_PACKAGE": "Đây là lô của bạn nên người khác sẽ duyệt.",
+        "ITEM_CHANGED": "Mục này vừa được sửa hoặc đã có người quyết định. Bạn tải lại trang rồi đọc bản mới nhé."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -1409,7 +1413,8 @@
             "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé.",
             "withdrawn": "Người đăng vừa rút đề này lại",
             "withdrawnText": "Họ muốn sửa thêm nên quyết định của bạn chưa được ghi. Khi họ gửi lại, đề sẽ có trong hàng chờ.",
-            "toQueue": "Về hàng chờ duyệt"
+            "toQueue": "Về hàng chờ duyệt",
+            "askTitle": "Xuất bản đề này?"
         },
         "lessons": {
             "title": "Bài nghe ngắn",
@@ -1592,7 +1597,8 @@
             "closing": "Đang lưu",
             "own": "Đây là đề của bạn nên người khác sẽ xử lý.",
             "mine": "Người học báo lỗi",
-            "mineText": "Người duyệt cũng thấy các báo lỗi này. Muốn sửa, bạn tạo phiên bản mới."
+            "mineText": "Người duyệt cũng thấy các báo lỗi này. Muốn sửa, bạn tạo phiên bản mới.",
+            "package": "Lô “{title}”"
         }
     },
     "practice": {
@@ -3106,7 +3112,10 @@
             "TEST_PUBLISHED": "Đề “{title}” đã được xuất bản",
             "TEST_RETURNED": "Đề “{title}” được trả về để sửa",
             "TEST_ARCHIVED": "Đề “{title}” đã bị gỡ",
-            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}"
+            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}",
+            "PACKAGE_PUBLISHED": "{count} mục của lô “{title}” đã được xuất bản",
+            "PACKAGE_RETURNED": "{count} mục của lô “{title}” được trả về để sửa",
+            "PACKAGE_RETRACTED": "{count} mục của lô “{title}” đã bị gỡ"
         }
     },
     "adminBilling": {
@@ -3345,6 +3354,99 @@
             "submitted": "xin đăng",
             "kept": "giữ cho riêng tôi",
             "ref": "mã lô {ref}"
+        },
+        "reason": {
+            "NEEDS_REVIEW": "Máy vừa thấy chỗ cần xem, hoặc mục đã được sửa.",
+            "CHANGED": "Có bản mới hơn bản bạn đã xem.",
+            "NOT_WAITING": "Không còn chờ duyệt.",
+            "DELETED": "Đã bị xoá.",
+            "ALREADY_PUBLISHED": "Đã được xuất bản từ trước.",
+            "DUPLICATE": "Trùng câu hỏi với đề vừa đăng.",
+            "NOT_SOLVED": "Hết tiền AI của hôm nay trước khi tới mục này.",
+            "NO_TRANSCRIPT": "Phần nghe không có lời thoại nên AI không giải được:",
+            "AI_FAILED": "AI không trả lời được. Bạn thử lại sau nhé."
+        },
+        "review": {
+            "title": "Duyệt theo lô",
+            "text": "Mỗi lô là những gì một script hoặc agent gửi lên. Người học chỉ thấy sau khi có người bấm đăng.",
+            "emptyTitle": "Chưa có lô nào",
+            "emptyText": "Khi có lô xin đăng, bạn đọc mẫu và quyết định cả lô ở đây.",
+            "from": "{name} gửi bằng token “{token}”",
+            "source": "Nguồn",
+            "passed": "{count} đạt",
+            "needsReview": "{count} cần xem",
+            "published": "{count} đã đăng",
+            "samples": "Đã đọc {read}/{needed} mẫu",
+            "samplesText": "Đọc đủ mẫu thì nút đăng mở ra. Mẫu do BandUp chọn ngẫu nhiên.",
+            "nextSample": "Mở mẫu tiếp theo",
+            "nextItem": "Mở mục cần xem",
+            "group": {
+                "NEEDS_REVIEW": "Cần xem",
+                "PASSED": "Đạt",
+                "PENDING": "Đang chờ máy kiểm",
+                "REJECTED": "Hỏng",
+                "DONE": "Đã quyết định"
+            },
+            "sample": "Mẫu",
+            "read": "Đã đọc",
+            "solved": "AI đã giải",
+            "edited": "Đã sửa sau khi máy kiểm",
+            "select": "Chọn {title}",
+            "selectHint": "Chọn mục trong danh sách để trả về cùng một lý do.",
+            "do": {
+                "PUBLISH": "Đăng {count} mục đạt",
+                "SOLVE": "AI giải lại {count} mục đạt",
+                "RETURN": "Trả về {count} mục đã chọn",
+                "RETRACT": "Gỡ {count} mục đã đăng"
+            },
+            "ask": {
+                "PUBLISH": {
+                    "title": "Đăng {count} mục?",
+                    "text": "Mọi người học thấy ngay. Mục nào vừa bị sửa sẽ được để lại cho bạn xem.",
+                    "confirm": "Đăng"
+                },
+                "SOLVE": {
+                    "title": "Cho AI giải lại {count} mục?",
+                    "text": "AI làm bài mà không thấy đáp án. Chỗ nào ra kết quả khác, mục đó chuyển sang “Cần xem”. Nội dung đề được gửi tới Microsoft.",
+                    "confirm": "Giải lại"
+                },
+                "RETURN": {
+                    "title": "Trả về {count} mục?",
+                    "text": "Người gửi đọc lý do này để biết cần sửa gì. Tên bạn không hiện với họ.",
+                    "confirm": "Trả về"
+                },
+                "RETRACT": {
+                    "title": "Gỡ {count} mục đã đăng?",
+                    "text": "Người học không thấy các mục này nữa, kể cả bản sửa mới hơn. Bài đã làm vẫn còn.",
+                    "confirm": "Gỡ"
+                }
+            },
+            "working": "Đang gửi",
+            "note": "Lý do",
+            "noteRequired": "Bạn viết lý do giúp nhé.",
+            "cost": "Khoảng {expected}, nhiều nhất {most}",
+            "costLeft": "Hôm nay các lô còn dùng được {left}. Hết thì AI dừng, phần chưa giải giữ nguyên.",
+            "costBusy": "Đang tính chi phí…",
+            "running": {
+                "PUBLISH": "Đang đăng {done}/{total} mục",
+                "SOLVE": "AI đang giải {done}/{total} mục",
+                "RETURN": "Đang trả về {done}/{total} mục",
+                "RETRACT": "Đang gỡ {done}/{total} mục"
+            },
+            "done": {
+                "PUBLISH": "Đã đăng {done}/{total} mục",
+                "SOLVE": "AI đã giải {done}/{total} mục",
+                "RETURN": "Đã trả về {done}/{total} mục",
+                "RETRACT": "Đã gỡ {done}/{total} mục"
+            },
+            "stopped": "Việc này dừng giữa chừng. Bạn bấm lại để làm tiếp phần còn lại nhé.",
+            "left": "Để lại",
+            "checking": "Máy đang kiểm lô này. Xong thì bạn mới quyết định được.",
+            "nothing": "Máy không thấy gì đáng ngờ ở đề này.",
+            "position": "Mục {number}/{total}",
+            "next": "Mục tiếp theo",
+            "back": "Về lô",
+            "keys": "Phím tắt"
         }
     }
 }

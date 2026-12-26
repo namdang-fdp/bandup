@@ -267,7 +267,11 @@
         "TOO_MANY_TOKENS": "You have 10 tokens that still work. Revoke one and try again.",
         "LENGTH_REQUIRED": "The request does not say how long it is.",
         "CONTENT_TOO_LARGE": "This is too large to send.",
-        "UPLOAD_MISSING": "A file of this item was not uploaded, or by someone else."
+        "UPLOAD_MISSING": "A file of this item was not uploaded, or by someone else.",
+        "PACKAGE_BUSY": "This package is being worked on. Try again when that is done.",
+        "SAMPLES_UNREAD": "Read all samples of this package before you publish.",
+        "OWN_PACKAGE": "This is your own package, so somebody else will review it.",
+        "ITEM_CHANGED": "This item was just edited or decided. Reload the page and read the new version."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -1409,7 +1413,8 @@
             "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide.",
             "withdrawn": "The author has just withdrawn this test",
             "withdrawnText": "They want to change it, so your decision was not recorded. It returns to the queue when they submit it again.",
-            "toQueue": "Back to the queue"
+            "toQueue": "Back to the queue",
+            "askTitle": "Publish this test?"
         },
         "lessons": {
             "title": "Short lessons",
@@ -1592,7 +1597,8 @@
             "closing": "Saving",
             "own": "This is your test, so someone else will handle it.",
             "mine": "Reported by learners",
-            "mineText": "Reviewers see these reports too. To fix something, start a new version."
+            "mineText": "Reviewers see these reports too. To fix something, start a new version.",
+            "package": "Package “{title}”"
         }
     },
     "practice": {
@@ -3108,7 +3114,10 @@
             "TEST_PUBLISHED": "Your test “{title}” was published",
             "TEST_RETURNED": "Your test “{title}” was returned for changes",
             "TEST_ARCHIVED": "Your test “{title}” was taken down",
-            "PLAN_ENDING": "End of your {plan} plan: {when}"
+            "PLAN_ENDING": "End of your {plan} plan: {when}",
+            "PACKAGE_PUBLISHED": "{count, plural, one {# item} other {# items}} of “{title}” published",
+            "PACKAGE_RETURNED": "{count, plural, one {# item} other {# items}} of “{title}” returned for changes",
+            "PACKAGE_RETRACTED": "{count, plural, one {# item} other {# items}} of “{title}” taken down"
         }
     },
     "adminBilling": {
@@ -3347,6 +3356,99 @@
             "submitted": "asks to be published",
             "kept": "only for me",
             "ref": "reference {ref}"
+        },
+        "reason": {
+            "NEEDS_REVIEW": "Something to look at was just noticed, or the item was edited.",
+            "CHANGED": "There is a newer version than the one you saw.",
+            "NOT_WAITING": "It is no longer waiting for review.",
+            "DELETED": "It was deleted.",
+            "ALREADY_PUBLISHED": "It was published before.",
+            "DUPLICATE": "Shares questions with a test that was just published.",
+            "NOT_SOLVED": "Today's AI money ran out before this item.",
+            "NO_TRANSCRIPT": "Listening parts without a transcript, which AI cannot solve:",
+            "AI_FAILED": "AI gave no usable answer. Try again later."
+        },
+        "review": {
+            "title": "Review packages",
+            "text": "A package is what one script or agent sent. Learners see it only after somebody publishes it.",
+            "emptyTitle": "No packages yet",
+            "emptyText": "When a package asks to be published, you read its samples and decide about all of it here.",
+            "from": "{name} sent it with the token “{token}”",
+            "source": "Source",
+            "passed": "{count} passed",
+            "needsReview": "{count} to look at",
+            "published": "{count} published",
+            "samples": "{read} of {needed} samples read",
+            "samplesText": "Publishing unlocks when you have read them all. BandUp picks them at random.",
+            "nextSample": "Open the next sample",
+            "nextItem": "Open an item to look at",
+            "group": {
+                "NEEDS_REVIEW": "To look at",
+                "PASSED": "Passed",
+                "PENDING": "Waiting for the checks",
+                "REJECTED": "Refused",
+                "DONE": "Decided"
+            },
+            "sample": "Sample",
+            "read": "Read",
+            "solved": "Solved by AI",
+            "edited": "Edited after the checks",
+            "select": "Select {title}",
+            "selectHint": "Select items in the list to return them with one reason.",
+            "do": {
+                "PUBLISH": "Publish {count} passed",
+                "SOLVE": "Let AI solve {count} passed",
+                "RETURN": "Return {count} selected",
+                "RETRACT": "Take down {count} published"
+            },
+            "ask": {
+                "PUBLISH": {
+                    "title": "Publish {count, plural, one {# item} other {# items}}?",
+                    "text": "All learners see them at once. An item that was edited meanwhile is left for you to look at.",
+                    "confirm": "Publish"
+                },
+                "SOLVE": {
+                    "title": "Let AI solve {count, plural, one {# item} other {# items}}?",
+                    "text": "AI works without seeing the key. Where its answer differs, the item moves to “To look at”. The text of the tests goes to Microsoft.",
+                    "confirm": "Solve"
+                },
+                "RETURN": {
+                    "title": "Return {count, plural, one {# item} other {# items}}?",
+                    "text": "The sender reads this reason to know what to change. They do not see your name.",
+                    "confirm": "Return"
+                },
+                "RETRACT": {
+                    "title": "Take down {count, plural, one {# item} other {# items}}?",
+                    "text": "Learners no longer see these items, newer versions included. Finished attempts stay.",
+                    "confirm": "Take down"
+                }
+            },
+            "working": "Sending",
+            "note": "Reason",
+            "noteRequired": "Please write a reason.",
+            "cost": "About {expected}, at most {most}",
+            "costLeft": "Packages may still use {left} today. AI stops there, and what is not solved stays as it is.",
+            "costBusy": "Working out the price…",
+            "running": {
+                "PUBLISH": "Publishing {done} of {total}",
+                "SOLVE": "AI is solving {done} of {total}",
+                "RETURN": "Returning {done} of {total}",
+                "RETRACT": "Taking down {done} of {total}"
+            },
+            "done": {
+                "PUBLISH": "Published {done} of {total}",
+                "SOLVE": "AI solved {done} of {total}",
+                "RETURN": "Returned {done} of {total}",
+                "RETRACT": "Took down {done} of {total}"
+            },
+            "stopped": "This stopped halfway. Press again to go on with the rest.",
+            "left": "Left behind",
+            "checking": "The checks are still running. You can decide when they are done.",
+            "nothing": "The checks noticed nothing in this test.",
+            "position": "Item {number} of {total}",
+            "next": "Next item",
+            "back": "Back to the package",
+            "keys": "Shortcuts"
         }
     }
 }

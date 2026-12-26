@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import type { Direction, VocabCard } from '../api/decks';
 import { useAnswerTime } from '../hooks/use-answer-time';
 import { useDirection } from '../hooks/use-direction';
-import { useKeys } from '../hooks/use-keys';
+import { useKeys } from '@/lib/hooks/use-keys';
 import { useRound } from '../hooks/use-round';
 import { pickRound } from '../utils/progress';
 import { FlipCard } from './flip-card';

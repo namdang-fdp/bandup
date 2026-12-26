@@ -52,11 +52,15 @@ function usePlace() {
 function useFindingText() {
     const own = useTranslations('intake.finding');
     const problem = useTranslations('content.problem');
+    const mark = useTranslations('content.origin.mark');
     const error = useTranslations('errors');
     return ({ code, text }: Finding) => {
         const values = { text: text ?? '' };
         if (own.has(code as 'DUPLICATE'))
             return own(code as 'DUPLICATE', values);
+        // AI solved it again.
+        if (mark.has(code as 'UNSOLVED'))
+            return mark(code as 'UNSOLVED', values);
         const words = problem.has(code as 'ANSWER')
             ? problem(code as 'ANSWER')
             : error.has(code as 'NOT_FOUND')

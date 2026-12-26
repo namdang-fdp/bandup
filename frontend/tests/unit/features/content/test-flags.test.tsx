@@ -35,6 +35,8 @@ const flag = (changes: Partial<flags.TestFlag> = {}): flags.TestFlag => ({
     reason: 'TYPO',
     note: null,
     replaced: false,
+    packageId: null,
+    packageTitle: null,
     createdAt: '2026-12-26T03:00:00Z',
     ...changes,
 });
@@ -190,4 +192,12 @@ it('does not ask about a draft, which nobody can have taken', async () => {
     await screen.render(<MyTest id="test-1" />);
     expect(flags.getMyFlags).not.toHaveBeenCalled();
     expect(text()).not.toContain(t.mine);
+});
+
+it('leads to the package a test came in', async () => {
+    answer(flag({ packageId: 'p-1', packageTitle: 'Sách X' }));
+    await screen.render(<TestFlags />, reviewer);
+    expect(button('Lô “Sách X”')!.getAttribute('href')).toBe(
+        '/admin/intake/p-1',
+    );
 });

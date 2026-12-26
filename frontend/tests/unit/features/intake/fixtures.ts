@@ -1,6 +1,8 @@
 import type {
     Finding,
     PackageItem,
+    ReviewItem,
+    ReviewPackage,
     SentPackage,
 } from '@/features/intake/api/packages';
 
@@ -37,5 +39,49 @@ export const sent = (
     createdAt: '2026-12-26T03:00:00Z',
     processing: false,
     items,
+    ...changes,
+});
+
+export const review = (
+    items: ReviewItem[],
+    changes: Partial<ReviewPackage> = {},
+): ReviewPackage => ({
+    id: 'p-1',
+    type: 'TEST',
+    title: 'Sách X',
+    source: { kind: 'BOOK', name: 'Sách X, chương 1', url: null },
+    senderName: 'An',
+    tokenName: 'pipeline',
+    createdAt: '2026-12-26T03:00:00Z',
+    processing: false,
+    own: false,
+    mayPublish: true,
+    mayRetract: true,
+    solvable: true,
+    samples: { needed: 0, read: 0 },
+    items,
+    action: null,
+    ...changes,
+});
+
+/** Waits for a decision, and the machine noticed nothing. */
+export const waiting = (
+    number: number,
+    changes: Partial<ReviewItem> = {},
+): ReviewItem => ({
+    id: `i-${number}`,
+    ref: `de-${number}.json`,
+    group: 'PASSED',
+    edited: false,
+    findings: [],
+    revision: `s-${number}`,
+    sample: false,
+    read: false,
+    solved: false,
+    content: {
+        contentId: `test-${number}`,
+        title: `Đề số ${number}`,
+        state: 'IN_REVIEW',
+    },
     ...changes,
 });

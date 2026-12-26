@@ -28,6 +28,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { BookTextIcon } from '@/components/ui/book-text';
+import { BoxesIcon } from '@/components/ui/boxes';
 import { BrainIcon } from '@/components/ui/brain';
 import {
     Collapsible,
@@ -81,6 +82,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const ideas = useTranslations('ideas');
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
+    const packages = useTranslations('intake.review');
     const billing = useTranslations('adminBilling');
     const { session } = useAccount();
     const path = usePathname();
@@ -145,6 +147,11 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                               href: '/admin/tests',
                               text: t('reviewTests'),
                               icon: ClipboardCheckIcon,
+                          },
+                          {
+                              href: '/admin/intake',
+                              text: packages('title'),
+                              icon: BoxesIcon,
                           },
                           {
                               href: '/admin/lessons',

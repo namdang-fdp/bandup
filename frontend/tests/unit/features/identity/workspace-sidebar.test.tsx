@@ -188,7 +188,7 @@ it('groups the menu and leaves out groups with nothing in them', async () => {
     await open('/practice', []);
     expect(groups()).toEqual(learner);
     await open('/practice', ['content:write', 'content:review', 'user:manage']);
-    expect(groups()).toEqual([...learner, ['Soạn đề', 1], ['Quản trị', 3]]);
+    expect(groups()).toEqual([...learner, ['Soạn đề', 1], ['Quản trị', 4]]);
 });
 
 it('folds a group away and keeps it so on the next page', async () => {

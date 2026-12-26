@@ -32,6 +32,15 @@ const kinds = {
     TEST_PUBLISHED: { icon: CircleCheck, tone: 'bg-success-soft text-success' },
     TEST_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
     TEST_ARCHIVED: { icon: Archive, tone: 'bg-muted text-muted-foreground' },
+    PACKAGE_PUBLISHED: {
+        icon: CircleCheck,
+        tone: 'bg-success-soft text-success',
+    },
+    PACKAGE_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
+    PACKAGE_RETRACTED: {
+        icon: Archive,
+        tone: 'bg-muted text-muted-foreground',
+    },
     PLAN_ENDING: { icon: CalendarClock, tone: 'bg-info-soft text-info' },
 };
 
@@ -158,8 +167,18 @@ function Row({
     const t = useTranslations('notifications');
     const text = useExamText();
     const { setOpenMobile } = useSidebar();
-    const { type, testId, title, note, planName, endsAt, occurredAt, read } =
-        notification;
+    const {
+        type,
+        testId,
+        packageId,
+        itemCount,
+        title,
+        note,
+        planName,
+        endsAt,
+        occurredAt,
+        read,
+    } = notification;
     const { icon: Icon, tone } = kinds[type];
     const when = (value: string) => `${text.time(value)}, ${text.date(value)}`;
     return (
@@ -168,7 +187,9 @@ function Row({
                 href={
                     type === 'PLAN_ENDING'
                         ? '/account/plan'
-                        : `/my/tests/${testId}`
+                        : packageId
+                          ? `/my/packages/${packageId}`
+                          : `/my/tests/${testId}`
                 }
                 className="items-start gap-3"
                 onClick={() => {
@@ -196,7 +217,10 @@ function Row({
                                   plan: planName ?? '',
                                   when: when(endsAt ?? occurredAt),
                               })
-                            : t(`type.${type}`, { title: title ?? '' })}
+                            : t(`type.${type}`, {
+                                  title: title ?? '',
+                                  count: itemCount ?? 0,
+                              })}
                     </span>
                     {note && (
                         <span className="text-muted-foreground line-clamp-2 text-sm font-semibold break-words">

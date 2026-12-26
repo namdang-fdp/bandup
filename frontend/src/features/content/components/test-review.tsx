@@ -7,13 +7,29 @@ import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useId, useState } from 'react';
+import {
+    useEffect,
+    useEffectEvent,
+    useId,
+    useState,
+    type ReactNode,
+} from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Thumbnail } from '@/components/covers/drawing';
 import { TestCover } from '@/components/covers/test-cover';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -33,6 +49,7 @@ import { Workspace } from '@/components/workspace';
 import { ApiError } from '@/lib/api/errors';
 import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
+import { useKeys } from '@/lib/hooks/use-keys';
 import {
     archiveTest,
     getPrevious,
@@ -85,8 +102,19 @@ function useReviewedTest(id: string) {
     return { query, reload };
 }
 
+/** Where a test is read from when that is not the queue. Turns the keys P and R on. */
+export type Reading = {
+    back: { href: string; text: string };
+    /** Where to go once this test is decided. */
+    onward: string;
+    /** On top of the test. */
+    bar: ReactNode;
+    /** The version that waits is on screen. */
+    onRead: (submissionId: string) => void;
+};
+
 /** Reads one submitted test and decides about it. */
-export function TestReview({ id }: { id: string }) {
+export function TestReview({ id, within }: { id: string; within?: Reading }) {
     const t = useTranslations('content');
     const text = useTestText();
     const router = useRouter();
@@ -105,7 +133,19 @@ export function TestReview({ id }: { id: string }) {
     const revise = useTestAction(() => reviseTest('admin', id));
     const may = (permission: string) =>
         session.permissions.includes(permission);
-    const back = { href: '/admin/tests', text: t('review.title') };
+    const back = within?.back ?? {
+        href: '/admin/tests',
+        text: t('review.title'),
+    };
+    const onward = within?.onward ?? back.href;
+    const waits =
+        query.data?.test.status === 'IN_REVIEW'
+            ? query.data.submissionId
+            : undefined;
+    const onRead = useEffectEvent((shown: string) => within?.onRead(shown));
+    useEffect(() => {
+        if (waits) onRead(waits);
+    }, [waits]);
 
     async function refresh() {
         try {
@@ -134,7 +174,7 @@ export function TestReview({ id }: { id: string }) {
         publish.mutate(submissionId, {
             onSuccess: () => {
                 toast.success('published');
-                router.push(back.href);
+                router.push(onward);
             },
             onError: (error) => {
                 if (refused(error)) publish.reset();
@@ -204,6 +244,7 @@ export function TestReview({ id }: { id: string }) {
                                 </AlertDescription>
                             </Alert>
                         )}
+                        {within?.bar}
                         {waiting && <SubmittedSource testId={id} />}
                         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
                             {previous ? (
@@ -281,9 +322,19 @@ export function TestReview({ id }: { id: string }) {
                                                 {t('review.publish')}
                                             </MorphButton>
                                         )}
+                                        {within && may('content:publish') && (
+                                            <PublishKey
+                                                busy={publish.isPending}
+                                                publish={() =>
+                                                    decide(submissionId!)
+                                                }
+                                            />
+                                        )}
                                         {!own && (
                                             <Decide
                                                 action="return"
+                                                hotkey={within && 'r'}
+                                                onward={onward}
                                                 send={(note) =>
                                                     requestChanges(
                                                         id,
@@ -327,6 +378,7 @@ export function TestReview({ id }: { id: string }) {
                                         {may('content:publish') && (
                                             <Decide
                                                 action="archive"
+                                                onward={onward}
                                                 send={(note) =>
                                                     archiveTest(id, note)
                                                 }
@@ -356,15 +408,49 @@ function ReportedTest({
     return <TestView {...view} start={start} />;
 }
 
+/** P asks first: one key must not put a test in front of all learners. */
+function PublishKey({ busy, publish }: { busy: boolean; publish: () => void }) {
+    const t = useTranslations('content');
+    const [open, setOpen] = useState(false);
+    useKeys((key) => {
+        if (key.toLowerCase() !== 'p' || busy) return false;
+        setOpen(true);
+        return true;
+    });
+    return (
+        <AlertDialog open={open} onOpenChange={setOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>{t('review.askTitle')}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        {t('review.publishHint')}
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={publish}>
+                        {t('review.publish')}
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+    );
+}
+
 const schema = z.object({ note: z.string().trim().min(1).max(1000) });
 
 /** A decision that needs a reason. */
 function Decide({
     action,
+    hotkey,
+    onward,
     send,
     refused,
 }: {
     action: 'return' | 'archive';
+    hotkey?: string;
+    /** Where to go afterwards. */
+    onward: string;
     send: (note: string) => Promise<unknown>;
     /** Says whether the page explains the error itself. The dialog closes and keeps the reason. */
     refused?: (error: unknown) => boolean;
@@ -381,6 +467,12 @@ function Decide({
         defaultValues: { note: '' },
     });
     const wrong = form.formState.errors.note;
+    useKeys((key) => {
+        if (!hotkey || key.toLowerCase() !== hotkey) return false;
+        decide.reset();
+        setOpen(true);
+        return true;
+    });
     return (
         <Dialog
             open={open}
@@ -410,7 +502,7 @@ function Decide({
                                         ? 'returned'
                                         : 'archived',
                                 );
-                                router.push('/admin/tests');
+                                router.push(onward);
                             },
                             onError: (error) => {
                                 if (refused?.(error)) setOpen(false);

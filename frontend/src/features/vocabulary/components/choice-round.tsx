@@ -10,7 +10,7 @@ import type { VocabCard } from '../api/decks';
 import type { NewAnswer } from '../hooks/use-answer-queue';
 import { useAnswerTime } from '../hooks/use-answer-time';
 import { useDirection } from '../hooks/use-direction';
-import { useKeys } from '../hooks/use-keys';
+import { useKeys } from '@/lib/hooks/use-keys';
 import { useRound } from '../hooks/use-round';
 import { answerOf, optionsFor, promptOf } from '../utils/choices';
 import { pickRound } from '../utils/progress';

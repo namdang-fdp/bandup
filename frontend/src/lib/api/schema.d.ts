@@ -203,7 +203,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_14"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -246,6 +246,166 @@ export interface paths {
          * @description The mistake was real and is dealt with. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List packages that ask for a review
+         * @description Newest first, also those that are done. meta holds page, size, total.
+         */
+        get: operations["list_14"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a package as a reviewer
+         * @description Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.
+         */
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/items/{itemId}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say that you opened an item
+         * @description Counts for your samples. Opening another revision of the same item counts apart.
+         */
+        post: operations["view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish many items
+         * @description Runs in the background. Only items the machine had nothing to say about are published; everything else is left behind with a reason. Needs what the type asks for, content:publish for a test.
+         */
+        post: operations["publish_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/retract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take down a package
+         * @description Runs in the background. Takes down everything learners see of it, newer versions included. Attempts stay. Needs what the type asks for, content:publish for a test.
+         */
+        post: operations["retract"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Return many items with one note
+         * @description Runs in the background. They become drafts of the sender again, who gets one notification.
+         */
+        post: operations["giveBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/solve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Have AI solve items again
+         * @description Runs in the background, for money. AI does not see the key; where it disagrees the item needs a review. It stops when packages have cost 1 USD today.
+         */
+        post: operations["solve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/intake/packages/{id}/solve-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask what solving items again would cost
+         * @description Free, and nothing starts. At most 30 a minute and 500 a day.
+         */
+        post: operations["solveCost"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3175,6 +3335,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListReviewPackageSummaryResponse: {
+            data?: components["schemas"]["ReviewPackageSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListReviewTodayResponse: {
             data?: components["schemas"]["ReviewTodayResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -3271,6 +3437,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponsePackageActionResponse: {
+            data?: components["schemas"]["PackageActionResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponsePackageCheckResponse: {
             data?: components["schemas"]["PackageCheckResponse"];
             error?: components["schemas"]["ApiError"];
@@ -3325,6 +3497,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseReviewPackageResponse: {
+            data?: components["schemas"]["ReviewPackageResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseSentPackageResponse: {
             data?: components["schemas"]["SentPackageResponse"];
             error?: components["schemas"]["ApiError"];
@@ -3345,6 +3523,12 @@ export interface components {
         };
         ApiResponseSharedDeckResponse: {
             data?: components["schemas"]["SharedDeckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSolveCostResponse: {
+            data?: components["schemas"]["SolveCostResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3958,6 +4142,12 @@ export interface components {
             id: string;
             /** @description Plain text of a learner. Null on a test you wrote yourself */
             note: string | null;
+            /**
+             * Format: uuid
+             * @description The package the test came in; its other tests may have the same mistake
+             */
+            packageId: string | null;
+            packageTitle: string | null;
             partCode: string | null;
             /**
              * Format: uuid
@@ -4479,10 +4669,20 @@ export interface components {
             endsAt: string | null;
             /** Format: uuid */
             id: string;
+            /**
+             * Format: int32
+             * @description How many items of the package
+             */
+            itemCount: number | null;
             /** @description What the reviewer wrote */
             note: string | null;
             /** Format: date-time */
             occurredAt: string;
+            /**
+             * Format: uuid
+             * @description The package it is about
+             */
+            packageId: string | null;
             /** @description The plan that ends */
             planName: string | null;
             read: boolean;
@@ -4491,10 +4691,10 @@ export interface components {
              * @description The test it is about; it may be gone by now
              */
             testId: string | null;
-            /** @description Title of the test at that time */
+            /** @description Title of the test or the package at that time */
             title: string | null;
             /** @enum {string} */
-            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING";
+            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PACKAGE_PUBLISHED" | "PACKAGE_RETURNED" | "PACKAGE_RETRACTED" | "PLAN_ENDING";
         };
         OpenSentenceResponse: {
             /** @description Positions of the words given on EASY */
@@ -4571,6 +4771,36 @@ export interface components {
              */
             status: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | "FAILED" | "REFUNDED";
         };
+        PackageActionResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "PUBLISH" | "RETURN" | "RETRACT" | "SOLVE";
+            note: string | null;
+            /** @description Grows while it works */
+            results: components["schemas"]["PackageActionResultResponse"][];
+            /**
+             * @description FAILED: stopped without an answer for some items. Start it again for the rest
+             * @enum {string}
+             */
+            status: "RUNNING" | "COMPLETED" | "FAILED";
+            /**
+             * Format: int32
+             * @description How many items it works on
+             */
+            total: number;
+        };
+        PackageActionResultResponse: {
+            /** @description false: left behind, reason says why */
+            done: boolean;
+            /** Format: uuid */
+            itemId: string;
+            /** @description NEEDS_REVIEW, CHANGED, NOT_WAITING, DELETED, ALREADY_PUBLISHED, DUPLICATE; for SOLVE also ALREADY_SOLVED, NOT_SOLVED (no money left), NO_TRANSCRIPT, AI_FAILED; or the code of the module that owns the content */
+            reason: string | null;
+            text: string | null;
+        };
         PackageCheckItemResponse: {
             /** @description false: this item would be refused */
             accepted: boolean;
@@ -4605,6 +4835,16 @@ export interface components {
             ref: string;
             /** @enum {string} */
             state: "PENDING" | "CREATED" | "REJECTED";
+        };
+        PackageItemsRequest: {
+            items: components["schemas"]["ReviewedItemRequest"][];
+        };
+        /** @description What you must read before publishing */
+        PackageSamplesResponse: {
+            /** Format: int32 */
+            needed: number;
+            /** Format: int32 */
+            read: number;
         };
         /** @description Where it comes from */
         PackageSourceRequest: {
@@ -4907,11 +5147,99 @@ export interface components {
              */
             submissionId: string;
         };
+        RetractPackageRequest: {
+            /** @description Tells the sender why */
+            note: string;
+        };
+        ReturnPackageRequest: {
+            items: components["schemas"]["ReviewedItemRequest"][];
+            /** @description Tells the sender why */
+            note: string;
+        };
         ReviewItemsRequest: {
             reviews: components["schemas"]["ReviewRequest"][];
         };
         ReviewNoteRequest: {
             note: string;
+        };
+        ReviewPackageItemResponse: {
+            /** @description What it became. null when refused, or deleted since */
+            content: components["schemas"]["PackageContentResponse"] | null;
+            /** @description Somebody edited it after the machine looked */
+            edited: boolean;
+            findings: components["schemas"]["FindingResponse"][];
+            /** @enum {string} */
+            group: "PENDING" | "REJECTED" | "NEEDS_REVIEW" | "PASSED";
+            /** Format: uuid */
+            id: string;
+            /** @description You opened what waits now */
+            read: boolean;
+            ref: string;
+            /**
+             * Format: uuid
+             * @description Send it back when you decide. Null when nothing waits
+             */
+            revision: string | null;
+            /** @description One of your samples */
+            sample: boolean;
+            /** @description AI solved what waits now; its doubts are findings */
+            solved: boolean;
+        };
+        ReviewPackageResponse: {
+            /** @description The last thing done to many items at once */
+            action: components["schemas"]["PackageActionResponse"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["ReviewPackageItemResponse"][];
+            /** @description You may publish this type, and this package is not your own */
+            mayPublish: boolean;
+            /** @description You may take it down */
+            mayRetract: boolean;
+            /** @description You sent it */
+            own: boolean;
+            /** @description Some items are still waiting for the machine */
+            processing: boolean;
+            samples: components["schemas"]["PackageSamplesResponse"];
+            senderName: string | null;
+            /** @description AI can solve items of this type again */
+            solvable: boolean;
+            source: components["schemas"]["PackageSourceResponse"];
+            title: string;
+            tokenName: string;
+            type: string;
+        };
+        ReviewPackageSummaryResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description In review, and somebody has to look
+             */
+            needsReview: number;
+            /**
+             * Format: int32
+             * @description In review, and the machine noticed nothing
+             */
+            passed: number;
+            /**
+             * Format: int32
+             * @description The machine is not done with them
+             */
+            pending: number;
+            /** Format: int32 */
+            published: number;
+            /** Format: int32 */
+            rejected: number;
+            senderName: string | null;
+            source: components["schemas"]["PackageSourceResponse"];
+            title: string;
+            /** Format: int32 */
+            total: number;
+            type: string;
         };
         ReviewProgress: {
             /** @enum {string} */
@@ -4987,6 +5315,15 @@ export interface components {
              * @description Due as well, but over the limit of a day, so they wait
              */
             waitingCount: number;
+        };
+        ReviewedItemRequest: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description As you read it. An item sent again since is left behind
+             */
+            revision: string;
         };
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
@@ -5226,6 +5563,15 @@ export interface components {
             sureRatio: number | null;
             /** @description Null for writing, which has no right and wrong, and before any practice */
             weak: components["schemas"]["WeakPartResponse"] | null;
+        };
+        /** @description USD */
+        SolveCostResponse: {
+            /** @description When everything goes as usual */
+            expected: number;
+            /** @description What may still be spent today. The work stops there */
+            left: number;
+            /** @description When every answer is as long as it may be */
+            most: number;
         };
         SoundToFixResponse: {
             /**
@@ -5762,6 +6108,10 @@ export interface components {
             roles: string[];
             /** @enum {string} */
             status: "ACTIVE" | "SUSPENDED" | "DELETED";
+        };
+        ViewItemRequest: {
+            /** Format: uuid */
+            revision: string;
         };
         VocabItemRequest: {
             /** @description Phrases the word is often part of */
@@ -6457,7 +6807,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_15: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -6648,6 +6998,604 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    list_14: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListReviewPackageSummaryResponse"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The package */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseReviewPackageResponse"];
+                };
+            };
+        };
+    };
+    view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                itemId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewItemRequest"];
+            };
+        };
+        responses: {
+            /** @description Remembered */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown package or item */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description ITEM_CHANGED: this revision does not wait any more */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    publish_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description No items, or more than 200 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description SAMPLES_UNREAD with details.needed and details.read. OWN_PACKAGE: you sent it and are not an administrator. PACKAGE_BUSY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    retract: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetractPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing or too long note */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description PACKAGE_BUSY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    giveBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description No items, more than 200, or a missing note */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or one that asks for no review */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description PACKAGE_BUSY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    solve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description The action, still running */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description No items, or more than 200 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description Unknown package, or AI cannot solve this type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description PACKAGE_BUSY, AI_WORK_RUNNING or AI_BUDGET_SPENT */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+            /** @description AI_WORK_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageActionResponse"];
+                };
+            };
+        };
+    };
+    solveCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageItemsRequest"];
+            };
+        };
+        responses: {
+            /** @description USD */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description No items, or more than 200 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description Missing permission, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description Unknown package, or AI cannot solve this type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
+                };
+            };
+            /** @description AI_WORK_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSolveCostResponse"];
                 };
             };
         };
