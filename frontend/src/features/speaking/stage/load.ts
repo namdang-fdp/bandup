@@ -17,7 +17,11 @@ type RoomFacts = {
     camera: { position: Vec; target: Vec; fov: number };
     /** The brightest value of the light map. */
     light: number;
+    /** The live light on the examiner. Daylight when left out. */
+    lamps?: Lamps;
 };
+type Lamps = { window: string; strength: number; back: string };
+const DAY: Lamps = { window: '#fff1e2', strength: 2.1, back: '#ffd9b0' };
 type Vec = [number, number, number];
 
 export type Room = {
@@ -25,6 +29,7 @@ export type Room = {
     reflections: Texture;
     camera: { position: Vector3; target: Vector3; fov: number };
     seat: Seat;
+    lamps: Lamps;
     hands: { hour?: Object3D; minute?: Object3D };
     dispose(): void;
 };
@@ -100,6 +105,7 @@ export async function loadRoom(
             desk,
             paper: desk.clone().add(new Vector3(-0.31, 0, 0.25)),
         },
+        lamps: facts.lamps ?? DAY,
         hands: {
             hour: root.getObjectByName('HourHand'),
             minute: root.getObjectByName('MinuteHand'),

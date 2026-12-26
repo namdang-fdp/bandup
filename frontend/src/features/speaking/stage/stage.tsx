@@ -28,6 +28,8 @@ type Props = {
     /** Asked in every frame. */
     cue: () => Cue;
     still: boolean;
+    /** Nearer to the face. */
+    close?: boolean;
     onShare?: (share: number) => void;
     onReady?: (handle: StageHandle) => void;
     /** The files did not come, or this computer cannot draw them. */
@@ -38,6 +40,8 @@ type Props = {
 const HALF_WIDTH = 0.46;
 
 type Lean = { x: number; y: number };
+/** What `close` adds to the place, the aim and the lens of the room. */
+const NEAR = { y: 0.05, z: -0.42, aim: 0.2, fov: -6 };
 
 /** `pointer` is where the mouse is, from -1 to 1. */
 function aim(
@@ -46,6 +50,7 @@ function aim(
     aspect: number,
     pointer: Lean,
     lean: Lean,
+    near: number,
     dt: number,
 ) {
     // As if the learner moved in the chair. It shows that the room is deep.
@@ -53,14 +58,20 @@ function aim(
     lean.y = approach(lean.y, pointer.y * 0.025, 0.35, dt);
     camera.position.copy(view.position);
     camera.position.x += lean.x;
-    camera.position.y += lean.y;
-    camera.lookAt(view.target);
+    camera.position.y += lean.y + NEAR.y * near;
+    camera.position.z += NEAR.z * near;
+    camera.lookAt(
+        view.target.x,
+        view.target.y + NEAR.aim * near,
+        view.target.z,
+    );
     // A phone is narrow: open the lens until both hands fit.
     const distance = view.position.distanceTo(view.target);
     const needed = MathUtils.radToDeg(
-        2 * Math.atan(HALF_WIDTH / aspect / distance),
+        // Close up the hands may leave the picture.
+        2 * Math.atan((HALF_WIDTH * (1 - 0.45 * near)) / aspect / distance),
     );
-    const fov = Math.max(view.fov, needed);
+    const fov = Math.max(view.fov + NEAR.fov * near, needed);
     if (camera.fov === fov) return;
     camera.fov = fov;
     camera.updateProjectionMatrix();
@@ -82,6 +93,7 @@ function Scene({
     vrm,
     cue,
     still,
+    close = false,
     onReady,
     onFail,
 }: Omit<Props, 'folder' | 'model' | 'onShare'> & {
@@ -91,6 +103,7 @@ function Scene({
     const gl = useThree((state) => state.gl);
     const setDpr = useThree((state) => state.setDpr);
     const lean = useRef<Lean>({ x: 0, y: 0 });
+    const near = useRef(close ? 1 : 0);
     const key = useRef<DirectionalLight>(null);
     const examiner = useRef<Examiner>(null);
     const [quality] = useState(() => createQuality(devicePixelRatio));
@@ -134,12 +147,16 @@ function Scene({
     }, [gl, onFail]);
 
     useFrame(({ camera, pointer, size }, dt) => {
+        near.current = still
+            ? Number(close)
+            : approach(near.current, Number(close), 0.22, dt);
         aim(
             camera as PerspectiveCamera,
             room,
             size.width / size.height,
             still ? MIDDLE : pointer,
             lean.current,
+            near.current,
             dt,
         );
         setClock(room.hands);
@@ -158,8 +175,8 @@ function Scene({
             <directionalLight
                 ref={key}
                 position={[-2.6, 2.1, 1.9]}
-                color="#fff1e2"
-                intensity={2.1}
+                color={room.lamps.window}
+                intensity={room.lamps.strength}
                 castShadow
                 shadow-mapSize={[1024, 1024]}
                 shadow-camera-left={-0.8}
@@ -175,7 +192,7 @@ function Scene({
             {/* From the shelves behind: it parts dark hair and a dark suit from the chair. */}
             <directionalLight
                 position={[1.7, 1.9, -1.8]}
-                color="#ffd9b0"
+                color={room.lamps.back}
                 intensity={0.9}
             />
             {/* Hands darken the table below them. */}
