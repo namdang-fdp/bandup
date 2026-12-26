@@ -378,18 +378,16 @@ class LeagueTest extends HabitTestBase {
         var first = a.compareTo(b) < 0 ? a : b;
         var second = a.compareTo(b) < 0 ? b : a;
         var all = new ArrayList<FriendshipChangedEvent>();
-        for (int revision = 1; revision <= 4; revision++) {
-            var event =
+        // Each delivery has an id of its own, as Modulith mixes up equal events that run at once.
+        for (int revision : List.of(1, 1, 2, 2, 3, 3, 4, 4))
+            all.add(
                     new FriendshipChangedEvent(
                             UUID.randomUUID(),
                             first,
                             second,
                             revision % 2 == 0,
                             revision == 3,
-                            revision);
-            all.add(event);
-            all.add(event);
-        }
+                            revision));
         for (int round = 0; round < 3; round++) {
             Collections.shuffle(all);
             jdbc.update("DELETE FROM engagement.friend_pair");
