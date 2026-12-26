@@ -18,5 +18,6 @@
 | [012](012-port.md) | Hướng B đã chốt | Điều kiện chuyển |
 | [013](013-community-friends.md) | Bạn bè trong community | Đã duyệt (BAND-78) |
 | [014](014-study-rooms.md) | Phòng học, WebSocket, video | Đã duyệt (BAND-28) |
+| [015](015-blog.md) | Blog và bình luận | Đã duyệt (BAND-29) |
 
 F1–F8 theo thứ tự [audit frontend §7](../audit/frontend.md#7-cần-owner-quyết). D1–D8 theo [audit AI và hạ tầng §8](../audit/ai-and-infra.md). Các đề xuất chi tiết nằm tại ADR tương ứng.
