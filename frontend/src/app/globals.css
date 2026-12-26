@@ -64,6 +64,7 @@
     --color-skill-speaking-soft: var(--skill-speaking-soft);
     --color-warning: var(--warning);
     --color-warning-soft: var(--warning-soft);
+    --color-sun: var(--sun);
     --shadow-xs: var(--elevation-xs);
     --shadow-sm: var(--elevation-sm);
     --shadow-lg: var(--elevation-lg);
@@ -245,6 +246,84 @@
 @utility shake {
     @media (prefers-reduced-motion: no-preference) {
         animation: shake 280ms var(--ease-smooth-out);
+    }
+}
+
+/* A reaction that was just given: the icon jumps, and a ring and sparks leave it. */
+@utility pop {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: pop 450ms var(--ease-smooth-out);
+    }
+}
+
+@keyframes pop {
+    from {
+        scale: 0.4;
+        rotate: -18deg;
+    }
+    45% {
+        scale: 1.35;
+        rotate: 8deg;
+    }
+}
+
+@utility burst {
+    @media (prefers-reduced-motion: no-preference) {
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+            border-radius: 999px;
+            opacity: 0;
+        }
+        &::before {
+            inset: -0.625rem;
+            border: 3px solid currentColor;
+            animation: burst-ring 500ms var(--ease-smooth-out);
+        }
+        &::after {
+            width: 0.3125rem;
+            height: 0.3125rem;
+            animation: burst-sparks 600ms var(--ease-smooth-out);
+        }
+    }
+}
+
+@keyframes burst-ring {
+    from {
+        scale: 0.3;
+        opacity: 0.8;
+    }
+    to {
+        scale: 1.5;
+        opacity: 0;
+    }
+}
+
+@keyframes burst-sparks {
+    from {
+        box-shadow:
+            0 0 currentColor,
+            0 0 currentColor,
+            0 0 currentColor,
+            0 0 currentColor,
+            0 0 currentColor,
+            0 0 currentColor;
+        opacity: 1;
+    }
+    70% {
+        opacity: 1;
+    }
+    to {
+        box-shadow:
+            0 -1.75rem currentColor,
+            1.5rem -0.875rem currentColor,
+            1.5rem 0.875rem currentColor,
+            0 1.75rem currentColor,
+            -1.5rem 0.875rem currentColor,
+            -1.5rem -0.875rem currentColor;
+        opacity: 0;
     }
 }
 

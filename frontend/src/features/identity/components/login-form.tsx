@@ -14,6 +14,7 @@ import { useToast } from '../hooks/use-toast';
 import { loginSchema } from '../schemas/identity';
 import { AuthScreen } from './auth-shell';
 import { FormError } from '@/components/form-error';
+import { takePlace } from '@/lib/auth/return-to';
 import { IdentityForm, PasswordField, TextField } from './form-fields';
 import { SocialSignIn } from './social-sign-in';
 
@@ -38,7 +39,7 @@ export function LoginForm({
         onSuccess: ({ twoFactorRequired, twoFactorSetupRequired }) => {
             if (twoFactorSetupRequired) return enter('/auth/2fa/setup');
             if (!twoFactorRequired) toast.success('signedIn');
-            enter(twoFactorRequired ? '/auth/2fa' : '/home');
+            enter(twoFactorRequired ? '/auth/2fa' : (takePlace() ?? '/home'));
         },
     });
     return (
