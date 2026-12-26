@@ -31,15 +31,15 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 
 ## AI service
 
-`bandup-ai` runs the real providers and has no public route. Only containers on the shared network reach it, and `/internal/*` needs `AI_SERVICE_KEY`.
+`bandup-ai` runs the real providers. Browsers reach one route of it, the WebSocket `/ws/speaking`. Everything else is for containers on the shared network, and `/internal/*` needs `AI_SERVICE_KEY` in both directions.
 
-**Before its first start on a new server,** create the schema once as the database administrator: `CREATE SCHEMA ai_cost AUTHORIZATION bandup_app; REVOKE ALL ON SCHEMA ai_cost FROM public;`
+**Before its first start on a new server,** create its role and schema once as the database administrator, see [the role of the AI service](#the-role-of-the-ai-service).
 
 **Switch it off.** Set `scale: 0` on `bandup-ai`. Hiding it behind a Compose profile leaves the container running.
 
 **After a release with an AI migration,** read the log of `bandup-ai-migrate`. A failure there stops nothing, on purpose.
 
-**Learners use it** through `AI_SERVICE_URL` and `AI_SERVICE_KEY` of `bandup-backend`. The two turn on everything at once: grading, feedback on ideas, shadowing, sentence practice and transcript drafts. Merging a change to them takes effect in about a minute, so before turning it on:
+**Learners use it** through `AI_SERVICE_URL` and `AI_SERVICE_KEY` of `bandup-backend`. The two turn on everything at once: grading, feedback on ideas, shadowing, sentence practice, transcript drafts and the speaking room. Merging a change to them takes effect in about a minute, so before turning it on:
 
 1. The AI text on `/privacy` is live.
 2. Add up the length of the published recordings. Each one is prepared once, with as many seconds of Azure Speech as it is long. The free tier has 5 hours a month and takes one call at a time, so scoring a spoken sentence answers "busy" meanwhile.
@@ -48,6 +48,83 @@ This needs an age private key that matches `.sops.yaml`. Commit the file and ope
 No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` and check that Zero Data Retention is on there.
 
 **Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
+
+## Speaking room
+
+It goes live for every account with the release that contains it: there is no switch of its own. These steps are done once by the owner. None of them is needed for the rest of the site.
+
+| Step | Until it is done |
+|---|---|
+| 1. Route `/ws/speaking` in the proxy | The room says that it cannot connect, and no use is taken |
+| 2. Share an examiner | Learners talk with Bu, the mascot, instead of a face |
+| 3. The role of the AI service | It can still read the tables of the whole site |
+| 4. The avatar service | Nobody can create an examiner. Steps 2 and 4 belong together |
+
+**1. Proxy.** In the server block of the site in `core_nginx`, before the general `location /`:
+
+```nginx
+location = /ws/speaking {
+    proxy_pass http://bandup-ai:8000;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_set_header Host $host;
+    # The browser sends a ping every 20 seconds.
+    proxy_read_timeout 90s;
+    proxy_send_timeout 90s;
+}
+```
+
+`bandup-ai` starts after nginx on a fresh server, so use the resolver that the other BandUp routes use. Keep `/internal/` answering 404. Cloudflare Tunnel passes WebSockets without a setting.
+
+Check it: this must answer 403, because it comes from another origin.
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+  -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: AAAAAAAAAAAAAAAAAAAAAA==' \
+  -H 'Origin: https://example.org' https://<the site>/ws/speaking
+```
+
+**2. Examiners.** Sign in with an account that has `content:publish`, open `/speaking/examiners`, upload a GLB export of Avaturn (type T2) or a VRM file of RoleCue, and turn on "Share with everybody". Share only a face whose owner agreed.
+
+<a id="the-role-of-the-ai-service"></a>**3. The role of the AI service.** As the database administrator, in the database `bandup`:
+
+```sql
+CREATE ROLE bandup_ai LOGIN;
+\password bandup_ai
+CREATE SCHEMA IF NOT EXISTS ai_cost;
+ALTER SCHEMA ai_cost OWNER TO bandup_ai;
+SELECT format('ALTER TABLE ai_cost.%I OWNER TO bandup_ai', tablename) FROM pg_tables WHERE schemaname = 'ai_cost' \gexec
+REVOKE ALL ON SCHEMA ai_cost FROM public;
+```
+
+Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and merge that change right away: from the moment of the `ALTER` until the new address is live, AI answers "unavailable" and gives uses back.
+
+**4. The avatar service.** Its first image exists after the first release of this code. Copy the digest from the summary of that CI run, add the service below to `compose.prod.yaml`, and add `AVATAR_SERVICE_URL: http://bandup-avatar:8000` to `bandup-backend`. From then on the release bot keeps the digest up to date.
+
+```yaml
+  # Blender, for learners who create an examiner. Internal only.
+  bandup-avatar:
+    image: ghcr.io/namdang-fdp/bandup-avatar@sha256:<digest>
+    environment:
+      AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      AI_MEDIA_ORIGIN: http://minio:9000
+    networks: [infrastructure]
+    external_links: ["core_minio:minio"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1
+    restart: unless-stopped
+```
+
+It needs 2.2 GB of disk. It uses 40 MB while it waits and 510 MB for about six seconds for each face, one at a time. Avaturn's terms for a paid service are not confirmed yet: ask them before you advertise this feature.
+
+**What it costs.** The free tier of Azure Speech gives 5 hours of listening a month and takes one person at a time, so one room is open and the next learner is told to come back later. With the paid tier S0, raise `ROOMS` in `ai-service/src/bandup_ai/room/lobby.py`, and `mem_limit` of `bandup-ai` by about 30 MB for each room. Every session is in the ledger like all other AI calls.
+
+**Recordings** are deleted after 30 days by a job of the backend. They are not in any backup.
 
 ## Set up the release bot
 
