@@ -13,7 +13,9 @@ set -euo pipefail
 file=deploy/compose.prod.yaml
 branch=automation/release
 image=ghcr.io/namdang-fdp/bandup
-components=(auth backend frontend ai)
+components=(auth backend frontend ai avatar)
+# Not in production from the start. Its first digest is added by hand, see README.md.
+optional=avatar
 
 die() {
   echo "::error::$*"
@@ -66,10 +68,14 @@ updated="$(sed -E "s/^# release: .*/# release: run-$RUN_NUMBER sha-$SOURCE_SHA/"
 digests=""
 for component in "${components[@]}"; do
   name="$image-$component"
+  pinned="image: $name@sha256:[0-9a-f]{64}\$"
+  if [[ "$component" == "$optional" ]] && ! grep -qE "$pinned" <<<"$updated"; then
+    echo "::notice::$name is not in $file yet"
+    continue
+  fi
   digest="$(docker buildx imagetools inspect "$name:sha-$SOURCE_SHA" --format '{{.Manifest.Digest}}')" ||
     die "$name:sha-$SOURCE_SHA is not published"
   [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || die "invalid digest for $name"
-  pinned="image: $name@sha256:[0-9a-f]{64}\$"
   grep -qE "$pinned" <<<"$updated" || die "main: no pinned $name in $file"
   updated="$(sed -E "s|$pinned|image: $name@$digest|" <<<"$updated")"
   digests+="| \`$name\` | \`$digest\` |"$'\n'
