@@ -1,0 +1,27 @@
+package com.bandup.modules.practice.speaking.service;
+
+import com.bandup.modules.practice.speaking.dto.request.RoomAnswerRequest;
+import com.bandup.modules.practice.speaking.dto.response.RoomPlanResponse;
+import com.bandup.modules.practice.speaking.enumType.EndReason;
+
+import java.util.UUID;
+
+/** The speaking room as ai-service sees it. Every call may come twice. */
+public interface RoomService {
+    /** Works once for each ticket. TICKET_INVALID otherwise. */
+    RoomPlanResponse exchange(String ticket);
+
+    /** Whether the learner may stay. AUTH_UNAVAILABLE when nobody can tell. */
+    boolean allowed(UUID sessionId);
+
+    /** Where the recording of one answer goes. */
+    String recordingUrl(UUID sessionId, int turn);
+
+    void answer(UUID sessionId, RoomAnswerRequest request);
+
+    /** Settles the use and asks for the grading. Does nothing when the session is over. */
+    void end(UUID sessionId, EndReason reason, Integer seconds);
+
+    /** Ends sessions that nobody will end any more. */
+    void endForgotten();
+}
