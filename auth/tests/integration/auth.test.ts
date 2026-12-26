@@ -634,6 +634,41 @@ it("tells the backend a hash of the linked Google account and nothing more", asy
   await db.query('update "user" set locked=true where id=$1', [id]);
   expect((await linkedGoogle(cookie)).status).toBe(401);
 });
+it("tells the backend whether a session is still open", async () => {
+  const { email, cookie } = await signup();
+  const { id: subject } = await person(email);
+  const { rows } = await db.query('select id from session where "userId"=$1', [
+    subject,
+  ]);
+  const id = rows[0].id as string;
+  const ask = (body: object, key: string | null = config.serviceKey) =>
+    app(
+      new Request("http://auth:3001/internal/session", {
+        method: "POST",
+        headers: key ? { "x-auth-service": key } : { cookie },
+        body: JSON.stringify(body),
+      }),
+    );
+  const active = async (body: object) =>
+    ((await (await ask(body)).json()) as { active: boolean }).active;
+
+  expect((await ask({ id, subject }, null)).status).toBe(403);
+  expect((await ask({ id, subject }, "wrong")).status).toBe(403);
+  expect((await ask({ id })).status).toBe(400);
+  expect(await active({ id, subject })).toBe(true);
+  expect(await active({ id: randomUUID(), subject })).toBe(false);
+  const other = await person((await signup()).email);
+  expect(await active({ id, subject: other.id })).toBe(false);
+
+  await db.query('update "user" set locked=true where id=$1', [subject]);
+  expect(await active({ id, subject })).toBe(false);
+  await db.query('update "user" set locked=false where id=$1', [subject]);
+  await db.query(
+    `update session set "expiresAt"=now()-interval '1 second' where id=$1`,
+    [id],
+  );
+  expect(await active({ id, subject })).toBe(false);
+});
 it("sends a reminder only to an open, verified account that Spring names", async () => {
   const { email } = await signup();
   const { id: subject } = await person(email);
