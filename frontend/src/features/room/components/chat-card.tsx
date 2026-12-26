@@ -117,11 +117,15 @@ export function ChatCard({
                             <b>{replyTo.displayName}</b> {replyTo.content}
                         </p>
                         <Button
+                            type="button"
                             size="icon"
                             variant="ghost"
                             className="size-8"
                             aria-label={t('noReply')}
-                            onClick={() => reply(null)}
+                            onClick={() => {
+                                reply(null);
+                                input.current?.focus();
+                            }}
                         >
                             <X aria-hidden />
                         </Button>
