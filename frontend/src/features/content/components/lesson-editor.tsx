@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { AudioPlayer } from '@/components/exam/audio-player';
 import { FormError } from '@/components/form-error';
@@ -60,7 +60,7 @@ const toForm = (lesson: Lesson): LessonForm => ({
 export function LessonEditor({ id }: { id: string }) {
     const t = useTranslations('content.lessons');
     const query = useLesson(id);
-    const within = useReading(query.data?.reviewRevision);
+    const within = useReading();
     const back = within?.back ?? { href: '/admin/lessons', text: t('title') };
     return (
         <OpenPage query={query} back={back}>
@@ -117,6 +117,13 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
         defaultValues: toForm(lesson),
     });
     const { isDirty } = form.formState;
+    // Of the text in the form, which is older than the lesson after somebody else's edit.
+    const [shown, setShown] = useState(lesson.reviewRevision);
+    if (!isDirty && shown !== lesson.reviewRevision)
+        setShown(lesson.reviewRevision);
+    useReading(shown);
+    const showStored = useEffectEvent(() => form.reset(toForm(lesson)));
+    useEffect(() => showStored(), [shown]);
     const published = lesson.status === 'PUBLISHED';
     const locked = drafting || published;
     const tooLong = longSentences(
@@ -125,22 +132,22 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
 
     /** What is typed goes first, or the next step would work with the old text. */
     async function saveFirst() {
-        if (!form.formState.isDirty) return;
-        const saved = await updateLesson(
-            lesson.id,
+        if (!form.formState.isDirty) return shown;
+        const saved = await save.mutateAsync(
             lessonSchema.parse(form.getValues()),
         );
         form.reset(toForm(saved));
+        return saved.reviewRevision;
     }
     const save = useLessonAction((details: LessonForm) =>
         updateLesson(lesson.id, details),
     );
     const act = useLessonAction(async (action: Question) => {
         if (action === 'archive') return archiveLesson(lesson.id);
-        await saveFirst();
+        const revision = await saveFirst();
         return action === 'draft'
             ? draftTranscript(lesson.id)
-            : publishLesson(lesson.id);
+            : publishLesson(lesson.id, revision);
     });
     const said = (name: 'saved' | 'published' | 'archived') =>
         gooeyToast.success(t(`toast.${name}.title`), t(`toast.${name}.text`));
@@ -210,6 +217,7 @@ function Details({ lesson, drafting }: { lesson: Lesson; drafting: boolean }) {
                 ref={page}
                 tabIndex={-1}
                 noValidate
+                data-unsaved={isDirty || undefined}
                 onFocusCapture={({ target }) => {
                     lastUsed.current = target;
                 }}

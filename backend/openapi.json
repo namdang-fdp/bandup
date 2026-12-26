@@ -4491,12 +4491,20 @@
     },
     "/api/v1/admin/lessons/{lessonId}/publish" : {
       "post" : {
-        "description" : "A draft or an archived lesson. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.",
+        "description" : "A draft or an archived lesson. One that waits for a review needs the reviewRevision that was read. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.",
         "operationId" : "publish_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "lessonId",
           "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "revision",
+          "required" : false,
           "schema" : {
             "type" : "string",
             "format" : "uuid"
@@ -4551,7 +4559,7 @@
                 }
               }
             },
-            "description" : "LESSON_PUBLISHED, LESSON_DRAFTING or LESSON_INCOMPLETE"
+            "description" : "LESSON_PUBLISHED, LESSON_CHANGED, LESSON_DRAFTING or LESSON_INCOMPLETE"
           },
           "429" : {
             "content" : {

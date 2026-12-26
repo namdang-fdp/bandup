@@ -28,7 +28,7 @@ public interface LessonService {
 
     LessonResponse draftTranscript(UUID actorId, UUID lessonId);
 
-    LessonResponse publish(UUID lessonId);
+    LessonResponse publish(UUID lessonId, UUID revision);
 
     LessonResponse archive(UUID lessonId);
 

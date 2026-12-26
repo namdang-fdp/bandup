@@ -37,6 +37,8 @@ export function PackageBar({
         `/admin/intake/${packageId}`;
     useKeys((key) => {
         if (key.toLowerCase() !== 'j' || !query.data) return false;
+        // One key must not throw away what was typed.
+        if (document.querySelector('form[data-unsaved]')) return false;
         router.push(href);
         return true;
     });

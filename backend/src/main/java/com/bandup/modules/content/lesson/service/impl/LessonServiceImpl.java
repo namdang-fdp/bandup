@@ -39,6 +39,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -178,8 +179,16 @@ public class LessonServiceImpl implements LessonService {
     }
 
     @Override
-    public LessonResponse publish(UUID lessonId) {
-        return response(change(lessonId, LessonServiceImpl::publish));
+    public LessonResponse publish(UUID lessonId, UUID revision) {
+        return response(
+                change(
+                        lessonId,
+                        lesson -> {
+                            requireNotPublished(lesson);
+                            if (!Objects.equals(revision, lesson.getReviewRevision()))
+                                throw new ApiException(LessonError.LESSON_CHANGED, null);
+                            publish(lesson);
+                        }));
     }
 
     private static void publish(Lesson lesson) {

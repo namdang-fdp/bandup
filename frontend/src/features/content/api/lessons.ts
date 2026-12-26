@@ -47,8 +47,12 @@ export const updateLesson = (id: string, body: UpdateLesson) =>
 export const draftTranscript = (id: string) =>
     apiClient.post<Reply>(`${at(id)}/transcript-draft`).then(unwrap);
 
-export const publishLesson = (id: string) =>
-    apiClient.post<Reply>(`${at(id)}/publish`).then(unwrap);
+export const publishLesson = (id: string, revision: string | null) =>
+    apiClient
+        .post<Reply>(`${at(id)}/publish`, null, {
+            params: { revision: revision ?? undefined },
+        })
+        .then(unwrap);
 
 export const archiveLesson = (id: string) =>
     apiClient.post<Reply>(`${at(id)}/archive`).then(unwrap);

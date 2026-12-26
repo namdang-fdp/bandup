@@ -995,7 +995,7 @@ export interface paths {
         put?: never;
         /**
          * Publish a lesson
-         * @description A draft or an archived lesson. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.
+         * @description A draft or an archived lesson. One that waits for a review needs the reviewRevision that was read. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.
          */
         post: operations["publish_2"];
         delete?: never;
@@ -13417,7 +13417,9 @@ export interface operations {
     };
     publish_2: {
         parameters: {
-            query?: never;
+            query?: {
+                revision?: string;
+            };
             header?: never;
             path: {
                 lessonId: string;
@@ -13462,7 +13464,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseLessonResponse"];
                 };
             };
-            /** @description LESSON_PUBLISHED, LESSON_DRAFTING or LESSON_INCOMPLETE */
+            /** @description LESSON_PUBLISHED, LESSON_CHANGED, LESSON_DRAFTING or LESSON_INCOMPLETE */
             409: {
                 headers: {
                     [name: string]: unknown;

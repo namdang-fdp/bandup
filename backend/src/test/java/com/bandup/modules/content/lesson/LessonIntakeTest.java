@@ -119,7 +119,15 @@ class LessonIntakeTest extends IntakeTestBase {
     void anEditorMayPublishItAlone() throws IOException {
         var item = waiting("a");
         String path = LESSONS + item.at("/content/contentId").asString();
-        assertThat(api.send("POST", path + "/publish", "reviewer2", null).status()).isEqualTo(200);
+        String publish = path + "/publish?revision=";
+        var read = revision(item);
+        var edit = LessonApiTestBase.details("Hello again.");
+        assertThat(api.send("PUT", path, "reviewer2", edit.toString()).status()).isEqualTo(200);
+        for (String old : List.of(publish + read, path + "/publish"))
+            assertThat(api.send("POST", old, "reviewer2", null).error())
+                    .isEqualTo("LESSON_CHANGED");
+        assertThat(api.send("POST", publish + revision(item), "reviewer2", null).status())
+                .isEqualTo(200);
         assertThat(state(item)).isEqualTo("PUBLISHED");
         assertThat(revision(item)).isNull();
     }

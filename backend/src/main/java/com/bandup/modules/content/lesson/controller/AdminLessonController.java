@@ -29,6 +29,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -235,7 +236,7 @@ public class AdminLessonController {
     @Operation(
             summary = "Publish a lesson",
             description =
-                    "A draft or an archived lesson. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.")
+                    "A draft or an archived lesson. One that waits for a review needs the reviewRevision that was read. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -251,13 +252,15 @@ public class AdminLessonController {
                 description = "Unknown lesson"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "409",
-                description = "LESSON_PUBLISHED, LESSON_DRAFTING or LESSON_INCOMPLETE"),
+                description =
+                        "LESSON_PUBLISHED, LESSON_CHANGED, LESSON_DRAFTING or LESSON_INCOMPLETE"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
     })
-    public ApiResponse<LessonResponse> publish(@PathVariable UUID lessonId) {
-        return ApiResponse.ok(lessons.publish(lessonId));
+    public ApiResponse<LessonResponse> publish(
+            @PathVariable UUID lessonId, @RequestParam(required = false) UUID revision) {
+        return ApiResponse.ok(lessons.publish(lessonId, revision));
     }
 
     @PostMapping("/{lessonId}/archive")
