@@ -96,7 +96,7 @@ export function PlanForm({
                         maxLength={80}
                         autoComplete="off"
                     />
-                    <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid gap-5 sm:grid-cols-[3fr_2fr]">
                         <Field
                             name="startsAt"
                             label={t('start')}
