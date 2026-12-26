@@ -1,0 +1,48 @@
+[project]
+name = "bandup-avatar"
+version = "0.1.0"
+description = "BandUp avatar service: turns Avaturn exports into examiners with Blender"
+# Exact: Blender ships as a wheel for one version of Python.
+requires-python = "==3.13.*"
+dependencies = [
+    # Exact, like the VRM add-on in addon.py: the two are tested together.
+    "bpy==5.2.2",
+    "fastapi>=0.168.4",
+    "httpx2>=2.18.1",
+    "pillow>=13.0.0",
+    "uvicorn>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "addon.py"]
+
+[[tool.mypy.overrides]]
+module = ["bpy.*", "addon_utils.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
