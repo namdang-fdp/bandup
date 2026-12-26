@@ -62,6 +62,16 @@ public interface RoomMemberRepository extends JpaRepository<RoomMember, UUID> {
             "UPDATE RoomMember m SET m.lastSeenAt = :now WHERE m.roomId = :roomId AND m.userId IN :userIds AND m.leftAt IS NULL")
     void touch(UUID roomId, Collection<UUID> userIds, Instant now);
 
+    /** Never back to an older one. */
+    @Modifying
+    @Query(
+            """
+            UPDATE RoomMember m SET m.lastReadId = :messageId
+            WHERE m.roomId = :roomId AND m.userId = :userId AND m.leftAt IS NULL
+              AND (m.lastReadId IS NULL OR m.lastReadId < :messageId)
+            """)
+    void markRead(UUID roomId, UUID userId, UUID messageId);
+
     @Modifying
     @Query("UPDATE RoomMember m SET m.leftAt = :now WHERE m.roomId = :roomId AND m.leftAt IS NULL")
     void endAll(UUID roomId, Instant now);

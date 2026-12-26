@@ -41,6 +41,9 @@ public class RoomMember {
     private Instant leftAt;
     @Setter private Instant lastSeenAt;
 
+    /** The newest message they have seen. */
+    @Setter private UUID lastReadId;
+
     public RoomMember(UUID roomId, UUID userId, RoomRole role, Instant now) {
         this.roomId = roomId;
         this.userId = userId;
