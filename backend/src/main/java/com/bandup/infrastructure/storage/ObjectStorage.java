@@ -11,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Component;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -21,10 +23,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import io.minio.CopyObjectArgs;
+import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.Http;
 import io.minio.MinioClient;
 import io.minio.PostPolicy;
+import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.SourceObject;
 import io.minio.StatObjectArgs;
@@ -80,11 +84,7 @@ public class ObjectStorage {
      * if storing its key fails.
      */
     public StoredObject promote(UploadPolicy policy, UUID ownerId, String uploadKey) {
-        String prefix = uploadPrefix(policy, ownerId);
-        if (uploadKey == null
-                || !uploadKey.startsWith(prefix)
-                || !uploadKey.substring(prefix.length()).matches(ID))
-            throw new ApiException(CommonError.FORBIDDEN, null);
+        requireUploadKey(policy, ownerId, uploadKey);
         String bucket = properties.bucket();
         return call(() -> {
             var upload =
@@ -105,6 +105,42 @@ public class ObjectStorage {
             storageClient.copyObject(
                     CopyObjectArgs.builder().bucket(bucket).object(key).source(source).build());
             return new StoredObject(key, upload.contentType(), upload.size());
+        });
+    }
+
+    /**
+     * The bytes of a checked upload, for a module that stores something else than what was sent.
+     * Only for small files: all of it is in memory.
+     */
+    public byte[] readUpload(UploadPolicy policy, UUID ownerId, String uploadKey) {
+        requireUploadKey(policy, ownerId, uploadKey);
+        String bucket = properties.bucket();
+        return call(() -> {
+            var request = GetObjectArgs.builder().bucket(bucket).object(uploadKey).build();
+            try (var file = storageClient.getObject(request)) {
+                // One byte more than allowed tells that the object is too large.
+                byte[] bytes = file.readNBytes((int) policy.maxBytes() + 1);
+                if (bytes.length < 1 || bytes.length > policy.maxBytes())
+                    throw new ApiException(CommonError.INVALID_REQUEST, null);
+                return bytes;
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
+    /** Stores bytes the module made itself. Delete the object if storing its key fails. */
+    public StoredObject store(UploadPolicy policy, String contentType, byte[] bytes) {
+        String key = MEDIA + policy.purpose() + "/" + UUID.randomUUID();
+        return call(() -> {
+            storageClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(properties.bucket())
+                            .object(key)
+                            .contentType(contentType)
+                            .stream(new ByteArrayInputStream(bytes), (long) bytes.length, -1L)
+                            .build());
+            return new StoredObject(key, contentType, bytes.length);
         });
     }
 
@@ -145,6 +181,14 @@ public class ObjectStorage {
     private static void requireMediaKey(String key) {
         if (key == null || !key.startsWith(MEDIA))
             throw new IllegalArgumentException("Expected the key of a promoted object");
+    }
+
+    private static void requireUploadKey(UploadPolicy policy, UUID ownerId, String uploadKey) {
+        String prefix = uploadPrefix(policy, ownerId);
+        if (uploadKey == null
+                || !uploadKey.startsWith(prefix)
+                || !uploadKey.substring(prefix.length()).matches(ID))
+            throw new ApiException(CommonError.FORBIDDEN, null);
     }
 
     private static String uploadPrefix(UploadPolicy policy, @NonNull UUID ownerId) {
