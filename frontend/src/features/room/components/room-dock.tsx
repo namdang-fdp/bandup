@@ -72,40 +72,44 @@ function Dock({
 }) {
     const t = useTranslations('room.dock');
     return (
-        <aside
-            aria-label={t('label')}
-            className="bg-card animate-in slide-in-from-bottom-4 fade-in fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-center rounded-full border shadow-lg"
-        >
-            <Link
-                href={href}
-                className="focus-visible:ring-ring/50 hover:bg-accent flex min-w-0 items-center gap-3 rounded-full py-2 pr-4 pl-3 outline-none focus-visible:ring-[3px]"
+        <>
+            {/* Room below the page, so its last button can come out from under the dock. */}
+            <div aria-hidden className="h-16 shrink-0" />
+            <aside
+                aria-label={t('label')}
+                className="bg-card animate-in slide-in-from-bottom-4 fade-in fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-center rounded-full border shadow-lg"
             >
-                {timer && timer.status !== 'IDLE' && <Time timer={timer} />}
-                <span className="max-w-40 truncate font-bold">{name}</span>
-                {unread > 0 && (
-                    <Badge aria-label={t('unread', { count: unread })}>
-                        {unread}
-                    </Badge>
-                )}
-                <ArrowUpRight
-                    aria-hidden
-                    className="text-muted-foreground size-4"
-                />
-            </Link>
-            {children}
-            {onLeave && (
-                <Button
-                    size="icon"
-                    variant="ghost"
-                    className="text-muted-foreground"
-                    aria-label={t('out')}
-                    title={t('out')}
-                    onClick={onLeave}
+                <Link
+                    href={href}
+                    className="focus-visible:ring-ring/50 hover:bg-accent flex min-w-0 items-center gap-3 rounded-full py-2 pr-4 pl-3 outline-none focus-visible:ring-[3px]"
                 >
-                    <X aria-hidden />
-                </Button>
-            )}
-        </aside>
+                    {timer && timer.status !== 'IDLE' && <Time timer={timer} />}
+                    <span className="max-w-40 truncate font-bold">{name}</span>
+                    {unread > 0 && (
+                        <Badge aria-label={t('unread', { count: unread })}>
+                            {unread}
+                        </Badge>
+                    )}
+                    <ArrowUpRight
+                        aria-hidden
+                        className="text-muted-foreground size-4"
+                    />
+                </Link>
+                {children}
+                {onLeave && (
+                    <Button
+                        size="icon"
+                        variant="ghost"
+                        className="text-muted-foreground"
+                        aria-label={t('out')}
+                        title={t('out')}
+                        onClick={onLeave}
+                    >
+                        <X aria-hidden />
+                    </Button>
+                )}
+            </aside>
+        </>
     );
 }
 
