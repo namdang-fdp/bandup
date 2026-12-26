@@ -12,9 +12,13 @@ import {
     chat,
     message,
     person,
+    plan,
+    plans,
+    reports,
     reset,
     room,
     rooms,
+    stats,
     study,
     timer,
 } from './fakes';
@@ -30,8 +34,15 @@ const line = vi.hoisted(() => ({
 }));
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
+const features = vi.hoisted(() => ({ reminded: false }));
 vi.mock('@/lib/rooms/use-room-features', () => ({
-    useRoomFeatures: () => ({ rooms: true, calls: false, pending: false }),
+    featuresKey: ['room-features'],
+    useRoomFeatures: () => ({
+        rooms: true,
+        calls: false,
+        pending: false,
+        ...features,
+    }),
 }));
 vi.mock(
     '@/features/room/api/rooms',
@@ -42,6 +53,18 @@ vi.mock(
     async () => (await import('./fakes')).study,
 );
 vi.mock('@/features/room/api/chat', async () => (await import('./fakes')).chat);
+vi.mock(
+    '@/features/room/api/plans',
+    async () => (await import('./fakes')).plans,
+);
+vi.mock(
+    '@/features/room/api/stats',
+    async () => (await import('./fakes')).stats,
+);
+vi.mock(
+    '@/features/room/api/reports',
+    async () => (await import('./fakes')).reports,
+);
 vi.mock('@/features/room/live/live-socket', () => ({
     LiveSocket: class {
         constructor(options: never) {
@@ -90,6 +113,7 @@ beforeEach(() => {
     localStorage.clear();
     Object.assign(line, { sent: [], joined: [], stopped: 0 });
     useRoomSession.setState({ roomId: null, alone: false });
+    features.reminded = false;
     useLive.setState({ typing: {}, offset: 0 });
 });
 
@@ -266,7 +290,14 @@ it('hides host tools from everybody else', async () => {
         person('b', 'Bình', { role: 'HOST' }),
     ]);
     await open();
-    expect(button('Thao tác với Bình')).toBeUndefined();
+    await click('Thao tác với Bình');
+    expect(button('Mời ra khỏi phòng')).toBeUndefined();
+    expect(button('Báo cáo')).toBeDefined();
+    await act(async () =>
+        document.activeElement!.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        ),
+    );
     await click('Thêm');
     expect(button('Cài đặt phòng')).toBeUndefined();
 });
@@ -300,4 +331,213 @@ it('keeps the clock in sight on another page', async () => {
     await click('Ra ngoài');
     expect(line.stopped).toBe(1);
     expect(text()).not.toContain('18:00');
+});
+
+const labelled = (label: string) =>
+    [...document.querySelectorAll('label')].find(
+        (one) => one.textContent!.trim() === label,
+    )!.control as HTMLInputElement;
+
+it('plans a study time with a test for everybody', async () => {
+    plans.findTests.mockResolvedValue([{ id: 'test-1', title: 'Đọc A' }]);
+    plans.savePlan.mockResolvedValue(plan('new'));
+    await open();
+    expect(text()).toContain('Đặt một giờ để mọi người cùng vào');
+    await click('Đặt lịch');
+    const send = () =>
+        click(
+            document.querySelector<HTMLElement>('[role=dialog] [type=submit]')!,
+        );
+    await send();
+    expect(text()).toContain('Đặt tên cho buổi học.');
+    await write(labelled('Tên buổi học'), ' Luyện Đọc ');
+    await write(labelled('Bắt đầu'), '2027-01-07T20:00');
+    await write(labelled('Kéo dài (phút)'), '5');
+    await send();
+    expect(text()).toContain('Nhập số từ 10 đến 480.');
+    expect(plans.savePlan).not.toHaveBeenCalled();
+    await write(labelled('Kéo dài (phút)'), '90');
+    await click('Chọn đề làm chung');
+    await click('Đọc A');
+    await send();
+    expect(plans.savePlan).toHaveBeenCalledWith(
+        'room-1',
+        {
+            title: 'Luyện Đọc',
+            startsAt: new Date('2027-01-07T20:00').toISOString(),
+            minutes: 90,
+            repeats: 'NONE',
+            testId: 'test-1',
+        },
+        undefined,
+    );
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+});
+
+it('keeps the plan open and says why it could not be saved', async () => {
+    plans.savePlan.mockRejectedValue(new ApiError(409, 'TOO_MANY_PLANS'));
+    plans.getPlans.mockResolvedValue([plan('a', { title: 'Tối nay' })]);
+    await open();
+    await click('Thao tác với Tối nay');
+    await click('Sửa');
+    expect(labelled('Tên buổi học').value).toBe('Tối nay');
+    await click('Lưu');
+    expect(plans.savePlan.mock.calls[0][2]).toBe('a');
+    expect(text()).toContain('Phòng đã có 20 lịch hẹn.');
+});
+
+it('sets a reminder, and only the host changes plans', async () => {
+    rooms.getRoom.mockResolvedValue(room({ host: false }));
+    plans.getPlans.mockResolvedValue([plan('a', { title: 'Tối nay' })]);
+    await open();
+    expect(button('Đặt lịch')).toBeUndefined();
+    expect(button('Thao tác với Tối nay')).toBeUndefined();
+    await click('Nhắc tôi về Tối nay');
+    expect(plans.remind).toHaveBeenCalledWith('room-1', 'a', true);
+    expect(toast.success).toHaveBeenCalledOnce();
+});
+
+it('shares a score only when the learner says so, and takes it back', async () => {
+    plans.getPlans.mockResolvedValue([
+        plan('a', {
+            test: { id: 'test-1', title: 'Đọc A' },
+            boardSince: '2026-12-26T01:00:00Z',
+        }),
+    ]);
+    plans.findAttempt.mockResolvedValue({ id: 'attempt-1' });
+    await open();
+    expect(button('Mở đề: Đọc A')!.getAttribute('href')).toBe(
+        '/practice/test-1',
+    );
+    expect(text()).toContain('Chưa ai chia sẻ điểm.');
+    expect(plans.shareScore).not.toHaveBeenCalled();
+    const row = {
+        displayName: 'An',
+        userId: 'me',
+        me: true,
+        attemptId: 'attempt-1',
+        scores: [
+            { skill: 'READING', rawScore: 30, maxScore: 40, scaledScore: 7.5 },
+        ],
+    };
+    plans.getScores.mockResolvedValue([
+        row,
+        {
+            ...row,
+            userId: 'b',
+            displayName: 'Bình',
+            me: false,
+            attemptId: 'attempt-2',
+            scores: [],
+        },
+    ]);
+    await click('Chia sẻ điểm');
+    expect(plans.shareScore).toHaveBeenCalledWith('room-1', 'a', 'attempt-1');
+    expect(text()).toContain('Đọc 7.5');
+    expect(text()).toContain('BìnhĐang chấm');
+    expect(button('Đổi sang bài mới nhất')).toBeUndefined();
+    await click('Gỡ điểm của tôi');
+    expect(plans.shareScore).toHaveBeenLastCalledWith('room-1', 'a', null);
+});
+
+it('ranks who focused the most this week', async () => {
+    stats.getRanking.mockResolvedValue([
+        { userId: 'b', displayName: 'Bình', me: false, seconds: 12_000 },
+        { userId: 'me', displayName: 'An', me: true, seconds: 40 },
+    ]);
+    await open();
+    expect(text()).toContain('1Bình3 giờ 20 phút');
+    expect(text()).toContain('2An (bạn)Chưa tới 1 phút');
+});
+
+it('keeps what is typed when it no longer is an answer', async () => {
+    chat.getMessages.mockResolvedValue([message('m1', 'b', 'Tối nay nhé?')]);
+    await open();
+    await click('Trả lời Bình');
+    await write(box('Viết tin nhắn'), 'Ừ');
+    await click('Bỏ trả lời');
+    expect(chat.sendMessage).not.toHaveBeenCalled();
+    expect(box('Viết tin nhắn').value).toBe('Ừ');
+    expect(document.activeElement).toBe(box('Viết tin nhắn'));
+});
+
+const reason = (value: string) =>
+    document.querySelector<HTMLElement>(`[role=radio][value=${value}]`)!;
+it('reports a message, which then is gone for the reporter', async () => {
+    chat.getMessages.mockResolvedValue([message('m1', 'b', 'Mua hàng đi')]);
+    await open();
+    await click('Thao tác khác');
+    expect(button('Xoá')).toBeDefined();
+    await click('Báo cáo tin này');
+    expect(text()).toContain('Báo cáo tin nhắn của Bình');
+    expect(button('Gửi báo cáo')!.disabled).toBe(true);
+    await click(reason('SPAM'));
+    await write(
+        document.querySelector<HTMLTextAreaElement>('#report-note')!,
+        ' Quảng cáo ',
+    );
+    chat.getMessages.mockResolvedValue([]);
+    await click('Gửi báo cáo');
+    expect(reports.sendReport).toHaveBeenCalledWith('room-1', {
+        userId: null,
+        messageId: 'm1',
+        reason: 'SPAM',
+        note: 'Quảng cáo',
+    });
+    expect(text()).not.toContain('Mua hàng đi');
+});
+
+it('reports a person or the room itself', async () => {
+    rooms.getRoom.mockResolvedValue(room({ host: false }));
+    rooms.getPeople.mockResolvedValue([
+        person('me', 'An', { me: true }),
+        person('b', 'Bình', { role: 'HOST' }),
+    ]);
+    await open();
+    await click('Thao tác với Bình');
+    await click('Báo cáo');
+    await click(reason('HARASSMENT'));
+    reports.sendReport.mockRejectedValueOnce(new ApiError(429, 'RATE_LIMITED'));
+    await click('Gửi báo cáo');
+    expect(text()).toContain('Báo cáo Bình');
+    await click('Gửi báo cáo');
+    expect(reports.sendReport).toHaveBeenLastCalledWith('room-1', {
+        userId: 'b',
+        messageId: null,
+        reason: 'HARASSMENT',
+        note: null,
+    });
+    await click('Thêm');
+    await click('Báo cáo phòng');
+    await click(reason('OTHER'));
+    await click('Gửi báo cáo');
+    expect(reports.sendReport.mock.calls.at(-1)![1]).toMatchObject({
+        userId: null,
+        messageId: null,
+    });
+});
+
+it('tells of a study time on any page, without being in a room', async () => {
+    features.reminded = true;
+    history.replaceState(null, '', '/review');
+    await render(<RoomLive>Ôn từ</RoomLive>, me);
+    await frame({
+        type: 'reminder',
+        data: {
+            roomId: 'room-1',
+            roomName: 'Tối thứ Năm',
+            title: 'Luyện Đọc',
+            startsAt: '2026-12-26T13:00:00Z',
+        },
+    });
+    expect(toast.success.mock.calls[0][0]).toBe('Luyện Đọc sắp bắt đầu');
+    expect(toast.success.mock.calls[0][1]).toContain('phòng Tối thứ Năm');
+    expect(line.sent).toEqual([]);
+});
+
+it('leaves a room that an administrator closed', async () => {
+    await open();
+    await frame({ type: 'removed', topic: 'room:room-1', reason: 'MODERATED' });
+    expect(router.push).toHaveBeenCalledWith('/rooms');
+    expect(toast.error.mock.calls[0][1]).toContain('Quản trị viên');
 });

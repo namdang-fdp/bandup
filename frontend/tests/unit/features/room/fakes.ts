@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { Message } from '@/features/room/api/chat';
+import type { Plan } from '@/features/room/api/plans';
 import type { Room, RoomCard, RoomPerson } from '@/features/room/api/rooms';
 import type { Task, Timer } from '@/features/room/api/study';
 
@@ -46,6 +47,21 @@ export const chat = {
     react: vi.fn(),
     markRead: vi.fn(),
 };
+export const plans = {
+    getPlans: vi.fn(),
+    savePlan: vi.fn(),
+    dropPlan: vi.fn(),
+    remind: vi.fn(),
+    getScores: vi.fn(),
+    shareScore: vi.fn(),
+    findTests: vi.fn(),
+    findAttempt: vi.fn(),
+};
+export const stats = { getStats: vi.fn(), getRanking: vi.fn() };
+export const reports = {
+    reasons: ['HARASSMENT', 'SEXUAL', 'HATE_OR_VIOLENCE', 'SPAM', 'OTHER'],
+    sendReport: vi.fn(),
+};
 
 export const room = (change: Partial<Room> = {}): Room =>
     ({
@@ -71,6 +87,9 @@ export const card = (change: Partial<RoomCard> = {}): RoomCard =>
         present: 1,
         joined: true,
         unread: 0,
+        focusMinutes: 50,
+        breakMinutes: 10,
+        nextPlanAt: null,
         ...change,
     }) as RoomCard;
 
@@ -141,12 +160,27 @@ export const message = (
         ...change,
     }) as Message;
 
+const hour = 3_600_000;
+export const plan = (id: string, change: Partial<Plan> = {}): Plan => ({
+    id,
+    title: `Buổi ${id}`,
+    startsAt: new Date(Date.now() + hour).toISOString(),
+    endsAt: new Date(Date.now() + 2 * hour).toISOString(),
+    minutes: 60,
+    repeats: 'NONE',
+    test: null,
+    reminding: false,
+    boardSince: null,
+    ...change,
+});
+
 /** A learner with one room, nobody else in it, and a clock that has not started. */
 export function reset() {
-    for (const api of [rooms, study, chat])
+    for (const api of [rooms, study, chat, plans, stats, reports])
         for (const fn of Object.values(api))
             if (typeof fn === 'function') fn.mockReset().mockResolvedValue([]);
     rooms.getRoom.mockResolvedValue(room());
+    plans.findAttempt.mockResolvedValue(null);
     rooms.discoverRooms.mockResolvedValue({
         rooms: [],
         page: 0,

@@ -5,7 +5,7 @@ import { RoomsPage } from '@/features/room/components/rooms-page';
 import { ApiError } from '@/lib/api/errors';
 import { notFound, router } from '../../navigation';
 import { button, click, settle, setup, text, write } from '../../render';
-import { card, reset, room, rooms } from './fakes';
+import { card, reports, reset, room, rooms } from './fakes';
 
 const features = vi.hoisted(() => ({
     now: { rooms: true, calls: false, pending: false },
@@ -19,6 +19,10 @@ vi.mock('@/lib/rooms/use-room-features', () => ({
 vi.mock(
     '@/features/room/api/rooms',
     async () => (await import('./fakes')).rooms,
+);
+vi.mock(
+    '@/features/room/api/reports',
+    async () => (await import('./fakes')).reports,
 );
 
 const { render } = setup();
@@ -35,6 +39,8 @@ const labelled = (label: string) => {
     )!;
     return document.getElementById(found.htmlFor) as HTMLInputElement;
 };
+const reason = (value: string) =>
+    document.querySelector<HTMLElement>(`[role=radio][value=${value}]`)!;
 
 beforeEach(() => {
     vi.clearAllMocks();
@@ -137,4 +143,34 @@ it('explains a link that no longer works', async () => {
     await render(<JoinPage code="ZZZZZZZZ" />, me);
     await settle();
     expect(text()).toContain('Mã phòng không đúng');
+});
+
+it('shows how a room studies and when it meets next', async () => {
+    rooms.listRooms.mockImplementation(async (view: string) =>
+        view === 'MINE'
+            ? [card({ nextPlanAt: new Date(Date.now() - 1000).toISOString() })]
+            : [],
+    );
+    await render(<RoomsPage />, me);
+    expect(text()).toContain('50 phút học, 10 phút nghỉ');
+    expect(text()).toContain('Đang trong buổi học hẹn');
+    expect(button('Thống kê')!.getAttribute('href')).toBe('/rooms/stats');
+});
+
+it('reports a room without going in', async () => {
+    rooms.discoverRooms.mockResolvedValue({
+        rooms: [
+            card({ id: 'room-3', name: 'Bán đề', joined: false }),
+            card({ id: 'room-4', name: 'Của tôi', joined: true }),
+        ],
+        page: 0,
+        size: 20,
+        total: 2,
+    });
+    await render(<RoomsPage />, me);
+    expect(button('Báo cáo phòng Của tôi')).toBeUndefined();
+    await click('Báo cáo phòng Bán đề');
+    await click(reason('SPAM'));
+    await click('Gửi báo cáo');
+    expect(reports.sendReport.mock.calls[0][0]).toBe('room-3');
 });
