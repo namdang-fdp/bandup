@@ -44,6 +44,7 @@ import { useLeaveRoom } from '../hooks/use-leave-room';
 import { useRoom, useRoomList } from '../hooks/use-rooms';
 import { useRoomTimer } from '../hooks/use-timer';
 import { useLive, useRoomSession } from '../stores/room-session';
+import { CallCard } from './call-card';
 import { ChatCard } from './chat-card';
 import { ClockCard } from './clock-card';
 import { InvitePanel } from './invite-panel';
@@ -183,6 +184,9 @@ function Inside({ room }: { room: Room }) {
                                 <ClockCard roomId={room.id} timer={data} />
                             )}
                         </ListState>
+                    </div>
+                    <div className={cn('empty:hidden', on('people'))}>
+                        <CallCard room={room} />
                     </div>
                     <ChatCard
                         roomId={room.id}
