@@ -146,6 +146,22 @@ it('finds a room by its name or its code in the same field', async () => {
     expect(router.push).toHaveBeenCalledWith('/rooms/join/ABCDEFGH');
 });
 
+it('shows a few own rooms first, and all of them when asked or searched', async () => {
+    lists(
+        ['a', 'b', 'c', 'd', 'e', 'f'].map((id) =>
+            card({ id, name: `Phòng ${id}` }),
+        ),
+    );
+    await render(<RoomsPage />, me);
+    expect(text()).toContain('Phòng d');
+    expect(text()).not.toContain('Phòng e');
+    await search('phòng f');
+    expect(text()).toContain('Phòng f');
+    await search('');
+    await click('Xem cả 6 phòng của bạn');
+    expect(text()).toContain('Phòng e');
+});
+
 it('says what to do while no room is open', async () => {
     await render(<RoomsPage />, me);
     expect(text()).toContain('Chưa có phòng nào đang mở.');

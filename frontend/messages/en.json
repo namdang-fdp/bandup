@@ -3451,6 +3451,7 @@
             "byCode": "Go to the room with code {code}",
             "openRoom": "Open room {name}",
             "noOther": "No other room matches.",
+            "allMine": "Show all {count} of your rooms",
             "onlyMine": "There are no other public rooms yet. Make your room public so others can find it and study with you.",
             "createFirst": "Create the first room",
             "focusing": "Focusing",

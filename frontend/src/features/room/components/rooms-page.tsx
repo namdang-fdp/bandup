@@ -171,12 +171,17 @@ const has = (text: string) => {
         `${name}\n${description ?? ''}`.toLowerCase().includes(wanted);
 };
 
+const firstOwn = 4;
+
 /** The learner's own rooms first, then every other one they may enter. */
 function Found({ text, onCreate }: { text: string; onCreate: () => void }) {
     const t = useTranslations('room.list');
     const mine = useRoomList('MINE');
     const others = useDiscover(text);
+    const [all, showAll] = useState(false);
     const own = mine.data?.filter(has(text)) ?? [];
+    // Somebody with many rooms should still meet the others.
+    const few = !all && !text && own.length > firstOwn + 1;
     return (
         <>
             {mine.error && (
@@ -187,12 +192,21 @@ function Found({ text, onCreate }: { text: string; onCreate: () => void }) {
             {own.length > 0 && (
                 <Section title={t('mine')}>
                     <RoomRows>
-                        {own.map((room) => (
+                        {(few ? own.slice(0, firstOwn) : own).map((room) => (
                             <RoomRow key={room.id} room={room}>
                                 <OpenButton room={room} />
                             </RoomRow>
                         ))}
                     </RoomRows>
+                    {few && (
+                        <Button
+                            variant="outline"
+                            className="justify-self-center"
+                            onClick={() => showAll(true)}
+                        >
+                            {t('allMine', { count: own.length })}
+                        </Button>
+                    )}
                 </Section>
             )}
             <Section title={t('discover')}>

@@ -3449,6 +3449,7 @@
             "byCode": "Tới phòng có mã {code}",
             "openRoom": "Vào phòng {name}",
             "noOther": "Không có phòng nào khác khớp.",
+            "allMine": "Xem cả {count} phòng của bạn",
             "onlyMine": "Chưa có phòng công khai nào khác. Đặt phòng của bạn ở chế độ công khai để người khác tìm thấy và vào học cùng.",
             "createFirst": "Tạo phòng đầu tiên",
             "focusing": "Đang tập trung",
