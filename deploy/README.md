@@ -51,9 +51,9 @@ No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` a
 
 ## Study rooms
 
-Two switches on `bandup-backend`, both `"false"`: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API and the socket refuse. Merging a change to a switch takes effect in about a minute.
+Two switches on `bandup-backend`, both `"true"` since 26 December 2026: `ROOM_ENABLED` for the rooms and `ROOM_VIDEO_ENABLED` for calls inside them. While rooms are off, the menu entry is gone and the API and the socket refuse. Merging a change to a switch takes effect in about a minute.
 
-**Let the socket through first.** Rooms keep one WebSocket open at `/api/v1/socket`, and the Nginx on the server is not part of this repository. In its `http` block:
+**Let the socket through first.** The Nginx of dorriss-server already does: its BandUp server passes `Upgrade` on for every path. On another server, add the blocks below. Rooms keep one WebSocket open at `/api/v1/socket`, and the Nginx on the server is not part of this repository. In its `http` block:
 
 ```nginx
 map $http_upgrade $connection_upgrade {
