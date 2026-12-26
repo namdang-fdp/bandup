@@ -10,6 +10,7 @@ import com.bandup.modules.intake.job.PackageJob;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -101,7 +102,11 @@ public abstract class IntakeTestBase extends CatalogApiTestBase {
         var reply = call("POST", PACKAGES, token, request.toString());
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(202);
         String id = reply.data().path("id").asString();
-        packageJob.run(UUID.fromString(id));
+        try {
+            packageJob.run(UUID.fromString(id));
+        } catch (DataIntegrityViolationException e) {
+            // The queue made the same item a moment earlier, and finishes the package.
+        }
         return done(token, id);
     }
 
