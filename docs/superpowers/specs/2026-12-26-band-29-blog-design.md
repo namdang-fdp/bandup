@@ -135,7 +135,7 @@ Lời gọi từ server Next tới Spring không có IP của khách nên không
 
 ## Báo cáo
 
-Lý do: `SPAM`, `OFFENSIVE`, `WRONG`, `COPYRIGHT`, `PRIVATE_INFO`, `OTHER`. Gỡ bài hoặc ẩn bình luận tự đóng mọi báo cáo đang mở về nó. Người duyệt không xử lý báo cáo về nội dung của chính mình, trừ `user:manage`. Báo cáo đã đóng quên người gửi sau 90 ngày.
+Lý do: `SPAM`, `OFFENSIVE`, `WRONG`, `COPYRIGHT`, `PRIVATE_INFO`, `OTHER`. Gỡ bài hoặc ẩn bình luận tự đóng mọi báo cáo đang mở về nó. Người duyệt không xử lý báo cáo về nội dung của chính mình, trừ `user:manage`. Họ đọc lý do và lời nhắn, không thấy ai gửi, giống báo lỗi đề. Báo cáo đã đóng quên người gửi sau 90 ngày.
 
 ## Dữ liệu
 
@@ -145,16 +145,32 @@ Lý do: `SPAM`, `OFFENSIVE`, `WRONG`, `COPYRIGHT`, `PRIVATE_INFO`, `OTHER`. Gỡ
 | community V4 | `saved_post`, `post_view`, `post_view_key`, `post_day_view`; `comment` thêm `part_code`, `edited_at`, `hidden_at` |
 | community V5 | `report` |
 | identity V8 | Quyền `blog:write`, `blog:review`. V7 để cho phòng học |
+| engagement V7 | Năm loại thông báo, `post_id`, `post_slug`, `amount`, bảng `notification_comment`. V6 để cho phòng học |
 
 `post`, `comment` và các bảng liên quan đang trống trên production vì chưa có code nào ghi, nên V3 đổi cột mà không chép dữ liệu.
 
 ## Xoá tài khoản (BAND-79)
 
-Chưa có công cụ. Khi làm, `community` phải: xoá mọi bài của người đó kèm ảnh trong kho, bình luận dưới bài đó và địa chỉ cũ; xoá chữ trong bình luận của người đó ở nơi khác, giữ chỗ khi có câu trả lời; xoá cảm xúc và bài đã lưu; đặt `report.reporter_id` thành trống. Lượt xem không gắn với tài khoản nên không cần xử lý.
+Chưa có công cụ. Khi làm, `community` phải: xoá mọi bài của người đó kèm ảnh trong kho, bình luận dưới bài đó và địa chỉ cũ; xoá chữ trong bình luận của người đó ở nơi khác, giữ chỗ khi có câu trả lời; xoá cảm xúc và bài đã lưu; đặt `report.reporter_id` thành trống. `engagement` xoá `notification` và `notification_comment` của người đó. Lượt xem không gắn với tài khoản nên không cần xử lý.
 
-## Đợt 4: thông báo
+## Thông báo
 
-Chờ #78 vào `main`. Loại mới: `POST_PUBLISHED`, `POST_RETURNED`, `POST_REMOVED`, `POST_COMMENTED`, `COMMENT_REPLIED`. Nhiều bình luận chưa đọc ở cùng một chỗ gộp thành một dòng có số đếm.
+Dùng chuông và bảng `engagement.notification` của BAND-55. `community` phát event, `engagement` nghe.
+
+| Loại | Ai nhận | Mở ra |
+|---|---|---|
+| `POST_PUBLISHED` | Tác giả | Bài trên blog |
+| `POST_RETURNED`, `POST_REMOVED` | Tác giả, kèm lý do | Bài của tôi |
+| `POST_COMMENTED` | Tác giả bài viết | Bình luận dưới bài |
+| `COMMENT_ANSWERED` | Người viết bình luận được trả lời | Bình luận dưới bài hoặc dưới đề |
+
+- Bình luận chưa đọc ở cùng một chỗ gộp thành một dòng: "3 bình luận mới dưới bài …". Đọc rồi mà có thêm thì là dòng mới.
+- Một bình luận chỉ báo một lần cho mỗi người: tác giả được trả lời thì không nhận thêm dòng "bình luận mới".
+- Việc mình tự làm thì không báo. Admin tự duyệt bài của mình cũng vậy.
+- Không ghi ai duyệt, ai bình luận, bình luận viết gì. Bình luận có thể bị xoá hoặc ẩn, và hai người có thể chặn nhau sau đó.
+- Tác giả của **đề** không nhận thông báo về bình luận dưới đề: họ chỉ đọc được khi đã nộp bài.
+- Người từng trả lời trong cùng một bình luận không được báo về câu trả lời sau. Muốn có thì cần nhắc tên, chưa làm.
+- Giữ 90 ngày như mọi thông báo.
 
 ## Màn hình đã chạy
 

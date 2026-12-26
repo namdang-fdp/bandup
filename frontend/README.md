@@ -250,9 +250,9 @@ the reviewers' (`/admin/blog`) and the comments below articles and tests
 ## Notifications
 
 The bell is `features/engagement/components/notification-bell.tsx`. The `(menu)` layout hands it to `WorkspaceShell`,
-so `identity` knows nothing about it. The shell asks for the number of unread ones every minute
-(`lib/notifications/use-unread.ts`); on a phone the menu button shows a dot. A new type needs an icon, a text
-and a place to open in that one component.
+so `identity` knows nothing about it. The layout of `/blog` does the same through `OpenShell`, for signed-in readers
+only. The shell asks for the number of unread ones every minute (`lib/notifications/use-unread.ts`); on a phone the
+menu button shows a dot. A new type needs an icon, a text and a place to open in that one component.
 
 ## Taking a test
 
