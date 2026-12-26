@@ -26,8 +26,10 @@ const encodings = (source: CallSource, focusing: boolean) =>
           ? [{ maxBitrate: 600_000, maxFramerate: 5 }]
           : [{ maxBitrate: 32_000 }];
 
-/** Connecting and healing after a short break take less than this. */
-const healing = 10_000;
+/** Connecting takes less than this. */
+const connecting = 10_000;
+/** A short break heals by itself in this time. After it a new seat is faster. */
+const healing = 4000;
 /** Cloudflare gives a track to others only while it carries media. */
 const longestStart = 10_000;
 /** Somebody else's track may need a moment longer than its announcement. */
@@ -96,10 +98,16 @@ class CloudflareConnection implements CallConnection {
 
     private changed() {
         const { connectionState: state } = this.pc;
+        const loseIn = (time: number) => {
+            this.healingTimer = setTimeout(() => this.lose(), time);
+        };
         clearTimeout(this.healingTimer);
         if (state === 'connected') this.events.onConnected();
         else if (state === 'failed') this.lose();
-        else this.healingTimer = setTimeout(() => this.lose(), healing);
+        else if (state === 'disconnected') {
+            this.events.onStalled();
+            loseIn(healing);
+        } else loseIn(connecting);
     }
 
     private lose() {

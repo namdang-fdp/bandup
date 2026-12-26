@@ -27,6 +27,8 @@ type CallState = {
     /** Tracks one can hear right now, the own ones too. */
     speaking: string[];
     weakness: Weakness;
+    /** Pictures stand still, and the line may heal by itself. */
+    stalled: boolean;
     shown: Shown;
 };
 
@@ -39,6 +41,7 @@ export const outside: CallState = {
     media: {},
     speaking: [],
     weakness: 0,
+    stalled: false,
     shown: {},
 };
 

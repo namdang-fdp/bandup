@@ -84,7 +84,11 @@ export class CallSession {
             this.network = new NetworkWatch();
             this.connection = this.connect(place, seat, {
                 onMedia: (trackId, media) => this.receive(trackId, media),
-                onConnected: () => (this.tries = 0),
+                onConnected: () => {
+                    this.tries = 0;
+                    this.store.setState({ stalled: false });
+                },
+                onStalled: () => this.store.setState({ stalled: true }),
                 onLost: () => {
                     if (visit === this.visit) this.comeBack();
                 },
@@ -154,7 +158,12 @@ export class CallSession {
         this.connection?.close();
         this.connection = null;
         this.heard.clear();
-        this.store.setState({ media: {}, speaking: [], weakness: 0 });
+        this.store.setState({
+            media: {},
+            speaking: [],
+            weakness: 0,
+            stalled: false,
+        });
     }
 
     private readonly vanish = () => {

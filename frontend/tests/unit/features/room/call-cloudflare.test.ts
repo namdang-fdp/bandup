@@ -74,7 +74,12 @@ class FakePeer {
 }
 
 const place = { roomId: 'room', seatId: 'seat' };
-const events = { onMedia: vi.fn(), onConnected: vi.fn(), onLost: vi.fn() };
+const events = {
+    onMedia: vi.fn(),
+    onConnected: vi.fn(),
+    onStalled: vi.fn(),
+    onLost: vi.fn(),
+};
 const media = () => ({ enabled: true }) as MediaStreamTrack;
 const rest = () => new Promise((done) => setTimeout(done));
 const connect = () =>
@@ -199,12 +204,13 @@ it('gives a short break in the network time to heal', async () => {
     connect();
     FakePeer.last.become('connected');
     FakePeer.last.become('disconnected');
-    vi.advanceTimersByTime(5_000);
+    expect(events.onStalled).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(3_000);
     FakePeer.last.become('connected');
     vi.advanceTimersByTime(20_000);
     expect(events.onLost).not.toHaveBeenCalled();
     FakePeer.last.become('disconnected');
-    vi.advanceTimersByTime(20_000);
+    vi.advanceTimersByTime(4_000);
     expect(events.onLost).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
 });

@@ -15,6 +15,8 @@ export type ConnectionEvents = {
     /** Media of somebody else, or null when it is over. */
     onMedia: (trackId: string, media: MediaStreamTrack | null) => void;
     onConnected: () => void;
+    /** Nothing arrives right now. It may heal by itself, or `onLost` follows. */
+    onStalled: () => void;
     /** Nothing works on this connection any more. A new seat may. */
     onLost: () => void;
 };

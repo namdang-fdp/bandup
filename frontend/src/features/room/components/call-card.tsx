@@ -358,7 +358,7 @@ function Inside({
 /** The one thing that matters most right now, if anything does. */
 function Notice({ call }: { call: Call }) {
     const t = useTranslations('room.call');
-    const { status, weakness } = useCall();
+    const { status, weakness, stalled } = useCall();
     const { audioOnly, set } = useCallPreferences();
     const say = (text: string, action?: ReactNode) => (
         <div
@@ -371,7 +371,7 @@ function Notice({ call }: { call: Call }) {
         </div>
     );
     if (status === 'entering') return say(t('entering'));
-    if (status === 'reconnecting') return say(t('reconnecting'));
+    if (status === 'reconnecting' || stalled) return say(t('reconnecting'));
     if (call.mode === 'AUDIO_ONLY') return say(t('monthUsed'));
     if (!call.minutesLeft) return say(t('dayUsed'));
     if (audioOnly)

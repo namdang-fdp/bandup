@@ -123,6 +123,17 @@ it('comes back with the same microphone after the line broke', async () => {
     expect(FakeConnection.all[0].closed).toBe(true);
 });
 
+it('says that the line stands still until it moves again', async () => {
+    await session.enter('room');
+    last().events.onStalled();
+    expect(state()).toMatchObject({ status: 'in', stalled: true });
+    last().events.onConnected();
+    expect(state().stalled).toBe(false);
+    last().events.onStalled();
+    last().events.onLost();
+    expect(state()).toMatchObject({ status: 'reconnecting', stalled: false });
+});
+
 it('gives up after many tries instead of trying for ever', async () => {
     await session.enter('room');
     vi.mocked(api.enterCall).mockRejectedValue(
