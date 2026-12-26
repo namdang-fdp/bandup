@@ -53,6 +53,13 @@ bandup:
     user:
       per-minute: 600
       per-day: 50000
+  realtime:
+    enabled: ${ROOM_ENABLED:false} # Only study rooms use the socket.
+    sockets: 5
+    beat: PT25S
+    silence: PT70S
+    grace: PT30S
+    recheck: PT60S
   payos: # Without all three keys the app boots, checkout answers 503 and webhooks are rejected.
     client-id: ${PAYOS_CLIENT_ID:}
     api-key: ${PAYOS_API_KEY:}

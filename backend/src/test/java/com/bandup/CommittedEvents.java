@@ -26,7 +26,8 @@ public final class CommittedEvents<T> implements AutoCloseable {
                             && type.isInstance(payload.getPayload()))
                         events.add(type.cast(payload.getPayload()));
                 });
-        // Modulith records who listens when it first sees an event, and refuses a listener without id.
+        // Modulith records who listens when it first sees an event, and refuses a listener without
+        // id.
         listener.setListenerId(CommittedEvents.class.getName());
         context.addApplicationListener(listener);
     }
