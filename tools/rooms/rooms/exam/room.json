@@ -1,5 +1,5 @@
 {
   "title": "Phòng thi Nói",
-  "camera": { "position": [0, 1.24, 1.72], "target": [0, 1.13, 0], "fov": 40 },
+  "camera": { "position": [0, 1.27, 1.86], "target": [0, 0.98, 0], "fov": 41 },
   "probe": [0, 1.25, 0.2]
 }
