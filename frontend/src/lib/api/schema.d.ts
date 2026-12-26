@@ -15,7 +15,7 @@ export interface paths {
          * Read own XP, badges and personal bests
          * @description Only the learner's own. What was just studied may take a moment to show.
          */
-        get: operations["read_20"];
+        get: operations["read_22"];
         put?: never;
         post?: never;
         delete?: never;
@@ -159,7 +159,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_12"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -263,7 +263,7 @@ export interface paths {
          * Read a lesson
          * @description In any status, with a link to its file.
          */
-        get: operations["read_5"];
+        get: operations["read_6"];
         /**
          * Change a lesson
          * @description Everything but its files. A published lesson must be archived first. Needs Origin and X-XSRF-TOKEN.
@@ -511,7 +511,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_11"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -531,7 +531,7 @@ export interface paths {
          * Read a submitted test
          * @description Any status but DRAFT, with answers, transcripts and problems.
          */
-        get: operations["read_19"];
+        get: operations["read_21"];
         put?: never;
         post?: never;
         delete?: never;
@@ -691,7 +691,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_10"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -775,7 +775,7 @@ export interface paths {
          * Read how sure I was
          * @description A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.
          */
-        get: operations["read_18"];
+        get: operations["read_20"];
         put?: never;
         post?: never;
         delete?: never;
@@ -899,7 +899,7 @@ export interface paths {
          * Read my attempt
          * @description State, deadline and saved answers, to carry on where the learner left.
          */
-        get: operations["read_17"];
+        get: operations["read_19"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1163,7 +1163,7 @@ export interface paths {
          * Read my order
          * @description The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.
          */
-        get: operations["read_16"];
+        get: operations["read_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1287,7 +1287,7 @@ export interface paths {
          * Read my deck
          * @description With all its cards.
          */
-        get: operations["read_4"];
+        get: operations["read_5"];
         /**
          * Rename my deck
          * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
@@ -1423,7 +1423,7 @@ export interface paths {
          * List friends, requests and blocked learners
          * @description Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.
          */
-        get: operations["list_9"];
+        get: operations["list_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1463,7 +1463,7 @@ export interface paths {
          * Read the relation with a learner
          * @description For the buttons on a public page.
          */
-        get: operations["read_15"];
+        get: operations["read_17"];
         put?: never;
         post?: never;
         /**
@@ -1551,7 +1551,7 @@ export interface paths {
          * Read own study habit
          * @description Today, the streak, this week and the settings. What was just studied may take a moment to show.
          */
-        get: operations["read_14"];
+        get: operations["read_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1675,7 +1675,7 @@ export interface paths {
          * Read my answer
          * @description With its feedback once that is ready.
          */
-        get: operations["read_13"];
+        get: operations["read_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1715,7 +1715,7 @@ export interface paths {
          * Read the own group and friends of this week
          * @description Only visible learners are shown, and only to visible learners. There is no way to read another group.
          */
-        get: operations["read_12"];
+        get: operations["read_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1759,7 +1759,7 @@ export interface paths {
          * Read a public page
          * @description A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.
          */
-        get: operations["read_11"];
+        get: operations["read_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1779,7 +1779,7 @@ export interface paths {
          * List clips
          * @description Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.
          */
-        get: operations["list_8"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1799,7 +1799,7 @@ export interface paths {
          * Read a clip
          * @description Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.
          */
-        get: operations["read_10"];
+        get: operations["read_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1943,14 +1943,14 @@ export interface paths {
          * Read one generation
          * @description Ask again until it is done or failed.
          */
-        get: operations["read_9"];
+        get: operations["read_11"];
         put?: never;
         post?: never;
         /**
          * Forget a failed generation
          * @description Its use of the day does not come back. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_1"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2031,14 +2031,14 @@ export interface paths {
          * Read one import
          * @description Ask again until it is done or failed.
          */
-        get: operations["read_8"];
+        get: operations["read_10"];
         put?: never;
         post?: never;
         /**
          * Forget a failed import
          * @description With its files. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_2"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2139,7 +2139,7 @@ export interface paths {
          * Read my test
          * @description Any status, with answers, transcripts and problems.
          */
-        get: operations["read_3"];
+        get: operations["read_4"];
         /**
          * Replace a draft
          * @description Replaces everything, so ids inside the test change. editVersion is the one you last read. Needs Origin and X-XSRF-TOKEN.
@@ -2307,7 +2307,7 @@ export interface paths {
          * List own notifications
          * @description What happened last comes first. meta holds page, size, total.
          */
-        get: operations["list_7"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2366,7 +2366,7 @@ export interface paths {
          * Mark one notification as read
          * @description Again does no harm. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["read_1"];
+        post: operations["read_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2384,7 +2384,7 @@ export interface paths {
          * Read my placement tests
          * @description One for each skill that has one now. Empty until a reviewer chose any.
          */
-        get: operations["read_7"];
+        get: operations["read_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2444,7 +2444,7 @@ export interface paths {
          * Read own profile
          * @description Returns defaults when nothing was saved yet.
          */
-        get: operations["read_2"];
+        get: operations["read_3"];
         /**
          * Replace own profile
          * @description Replaces every listed field; the UI locale is untouched. Needs Origin and X-XSRF-TOKEN.
@@ -2780,7 +2780,7 @@ export interface paths {
          * Read a room
          * @description Only for members.
          */
-        get: operations["read"];
+        get: operations["read_1"];
         /**
          * Change a room
          * @description Only the host. A stricter privacy does not send anybody away.
@@ -3205,7 +3205,7 @@ export interface paths {
          * Delete a message
          * @description By the author or the host. The words are erased, a mark stays.
          */
-        delete: operations["delete_5"];
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3313,7 +3313,7 @@ export interface paths {
          * Delete a plan
          * @description Only the host. Its scores go with it.
          */
-        delete: operations["delete_6"];
+        delete: operations["delete_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3355,13 +3355,13 @@ export interface paths {
          * Show the own score
          * @description One submitted attempt at the planned test, no older than an hour before the start. Another one replaces it.
          */
-        put: operations["share"];
+        put: operations["share_1"];
         post?: never;
         /**
          * Take the own score back
          * @description The room no longer sees it. Repeating it changes nothing.
          */
-        delete: operations["unshare"];
+        delete: operations["unshare_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3419,7 +3419,7 @@ export interface paths {
          * Note what has been read
          * @description Never goes back to an older message.
          */
-        put: operations["read_6"];
+        put: operations["read_2"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3489,6 +3489,74 @@ export interface paths {
          * @description For the host, and for everybody when guestsControl is on. A button that does not fit the state changes nothing.
          */
         post: operations["act_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-decks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List shared decks
+         * @description Newest first. meta holds page, size, total.
+         */
+        get: operations["list_8"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-decks/{deckId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read a shared deck
+         * @description With all its cards.
+         */
+        get: operations["read"];
+        /**
+         * Share my deck
+         * @description Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        put: operations["share"];
+        post?: never;
+        /**
+         * Take down a shared deck
+         * @description Anyone's. The deck stays with its owner, and copies stay with their learners. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["unshare"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shared-decks/{deckId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy a shared deck
+         * @description Makes a deck of my own with the same cards and no progress. Later changes to the shared deck do not reach it. Every call makes one more copy. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["copy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3607,74 +3675,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/shared-decks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List shared decks
-         * @description Newest first. meta holds page, size, total.
-         */
-        get: operations["list_13"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shared-decks/{deckId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read a shared deck
-         * @description With all its cards.
-         */
-        get: operations["read_21"];
-        /**
-         * Share my deck
-         * @description Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.
-         */
-        put: operations["share_1"];
-        post?: never;
-        /**
-         * Take down a shared deck
-         * @description Anyone's. The deck stays with its owner, and copies stay with their learners. Needs content:publish, Origin and X-XSRF-TOKEN.
-         */
-        delete: operations["unshare_1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/shared-decks/{deckId}/copy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Copy a shared deck
-         * @description Makes a deck of my own with the same cards and no progress. Later changes to the shared deck do not reach it. Every call makes one more copy. Needs Origin and X-XSRF-TOKEN.
-         */
-        post: operations["copy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/tests": {
         parameters: {
             query?: never;
@@ -3686,7 +3686,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_14"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3706,7 +3706,7 @@ export interface paths {
          * Describe a test
          * @description Parts, times and question counts, never the questions. Replaced versions stay readable.
          */
-        get: operations["read_22"];
+        get: operations["read_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4194,6 +4194,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListSharedDeckSummaryResponse: {
+            data?: components["schemas"]["SharedDeckSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListSharedTaskResponse: {
             data?: components["schemas"]["SharedTaskResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -4208,12 +4214,6 @@ export interface components {
         };
         ApiResponseListTaskResponse: {
             data?: components["schemas"]["TaskResponse"][];
-            error?: components["schemas"]["ApiError"];
-            meta?: unknown;
-            success?: boolean;
-        };
-        ApiResponseListSharedDeckSummaryResponse: {
-            data?: components["schemas"]["SharedDeckSummaryResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -4260,14 +4260,14 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseMessageResponse: {
-            data?: components["schemas"]["MessageResponse"];
+        ApiResponseMatchRecordResponse: {
+            data?: components["schemas"]["MatchRecordResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseMatchRecordResponse: {
-            data?: components["schemas"]["MatchRecordResponse"];
+        ApiResponseMessageResponse: {
+            data?: components["schemas"]["MessageResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -4392,6 +4392,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseSharedDeckResponse: {
+            data?: components["schemas"]["SharedDeckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseStudyPlanResponse: {
             data?: components["schemas"]["StudyPlanResponse"];
             error?: components["schemas"]["ApiError"];
@@ -4422,12 +4428,6 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseSharedDeckResponse: {
-            data?: components["schemas"]["SharedDeckResponse"];
-            error?: components["schemas"]["ApiError"];
-            meta?: unknown;
-            success?: boolean;
-        };
         ApiResponseTestDraftResponse: {
             data?: components["schemas"]["TestDraftResponse"];
             error?: components["schemas"]["ApiError"];
@@ -4446,14 +4446,14 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseTimerResponse: {
-            data?: components["schemas"]["TimerResponse"];
+        ApiResponseTestSourceResponse: {
+            data?: components["schemas"]["TestSourceResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
         };
-        ApiResponseTestSourceResponse: {
-            data?: components["schemas"]["TestSourceResponse"];
+        ApiResponseTimerResponse: {
+            data?: components["schemas"]["TimerResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -4990,6 +4990,13 @@ export interface components {
             /** @example PRO */
             planCode: string;
         };
+        CreateSourceUploadRequest: {
+            /**
+             * @description PDF, DOCX, JPEG, PNG or WebP, up to 20 MB
+             * @example application/pdf
+             */
+            contentType: string;
+        };
         CreateTaskRequest: {
             /** Format: date */
             day: string;
@@ -4999,13 +5006,6 @@ export interface components {
              */
             roomId?: string;
             title: string;
-        };
-        CreateSourceUploadRequest: {
-            /**
-             * @description PDF, DOCX, JPEG, PNG or WebP, up to 20 MB
-             * @example application/pdf
-             */
-            contentType: string;
         };
         CreateUploadRequest: {
             /**
@@ -5571,6 +5571,13 @@ export interface components {
             status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
         };
+        MatchRecordResponse: {
+            /**
+             * Format: int32
+             * @description The best time now, whether this game set it or not
+             */
+            bestMs: number;
+        };
         MessageQuoteResponse: {
             /** @description Null when deleted or not for the reader */
             content: string | null;
@@ -5601,13 +5608,6 @@ export interface components {
             replyTo: components["schemas"]["MessageQuoteResponse"] | null;
             /** Format: uuid */
             userId: string;
-        };
-        MatchRecordResponse: {
-            /**
-             * Format: int32
-             * @description The best time now, whether this game set it or not
-             */
-            bestMs: number;
         };
         MissingTermResponse: {
             /**
@@ -6524,19 +6524,6 @@ export interface components {
             /** Format: uuid */
             attemptId: string;
         };
-        SharedTaskResponse: {
-            displayName: string;
-            done: boolean;
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** Format: uuid */
-            userId: string;
-        };
-        SilenceRequest: {
-            /** @enum {string} */
-            source: "MIC" | "CAMERA" | "SCREEN";
-        };
         SharedCard: {
             collocations: string[];
             exampleEn: string | null;
@@ -6569,6 +6556,19 @@ export interface components {
             /** Format: int64 */
             itemCount: number;
             title: string;
+        };
+        SharedTaskResponse: {
+            displayName: string;
+            done: boolean;
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        SilenceRequest: {
+            /** @enum {string} */
+            source: "MIC" | "CAMERA" | "SCREEN";
         };
         SkillProgressResponse: {
             /** @description Attempts that took the whole skill, oldest first; no placement tests */
@@ -7410,7 +7410,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    read_20: {
+    read_22: {
         parameters: {
             query?: never;
             header?: never;
@@ -7864,7 +7864,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_14: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -8277,7 +8277,7 @@ export interface operations {
             };
         };
     };
-    read_5: {
+    read_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -9163,7 +9163,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_13: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -9228,7 +9228,7 @@ export interface operations {
             };
         };
     };
-    read_19: {
+    read_21: {
         parameters: {
             query?: never;
             header?: never;
@@ -9812,7 +9812,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_12: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -10159,7 +10159,7 @@ export interface operations {
             };
         };
     };
-    read_18: {
+    read_20: {
         parameters: {
             query?: never;
             header?: never;
@@ -10612,7 +10612,7 @@ export interface operations {
             };
         };
     };
-    read_17: {
+    read_19: {
         parameters: {
             query?: never;
             header?: never;
@@ -11485,7 +11485,7 @@ export interface operations {
             };
         };
     };
-    read_16: {
+    read_18: {
         parameters: {
             query?: never;
             header?: never;
@@ -11864,7 +11864,7 @@ export interface operations {
             };
         };
     };
-    read_4: {
+    read_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -12542,7 +12542,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -12639,7 +12639,7 @@ export interface operations {
             };
         };
     };
-    read_15: {
+    read_17: {
         parameters: {
             query?: never;
             header?: never;
@@ -12969,7 +12969,7 @@ export interface operations {
             };
         };
     };
-    read_14: {
+    read_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -13371,7 +13371,7 @@ export interface operations {
             };
         };
     };
-    read_13: {
+    read_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -13488,7 +13488,7 @@ export interface operations {
             };
         };
     };
-    read_12: {
+    read_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -13629,7 +13629,7 @@ export interface operations {
             };
         };
     };
-    read_11: {
+    read_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -13678,7 +13678,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_10: {
         parameters: {
             query?: {
                 source?: "VSTEP" | "IELTS" | "LESSON";
@@ -13735,7 +13735,7 @@ export interface operations {
             };
         };
     };
-    read_10: {
+    read_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -14281,7 +14281,7 @@ export interface operations {
             };
         };
     };
-    read_9: {
+    read_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -14339,7 +14339,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -14682,7 +14682,7 @@ export interface operations {
             };
         };
     };
-    read_8: {
+    read_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -14740,7 +14740,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -15170,7 +15170,7 @@ export interface operations {
             };
         };
     };
-    read_3: {
+    read_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -15864,7 +15864,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_9: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -16001,7 +16001,7 @@ export interface operations {
             };
         };
     };
-    read_1: {
+    read_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -16059,7 +16059,7 @@ export interface operations {
             };
         };
     };
-    read_7: {
+    read_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -16246,7 +16246,7 @@ export interface operations {
             };
         };
     };
-    read_2: {
+    read_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -17351,7 +17351,7 @@ export interface operations {
             };
         };
     };
-    read: {
+    read_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -19172,7 +19172,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -19623,7 +19623,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -19800,7 +19800,7 @@ export interface operations {
             };
         };
     };
-    share: {
+    share_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -19872,7 +19872,7 @@ export interface operations {
             };
         };
     };
-    unshare: {
+    unshare_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -20048,7 +20048,7 @@ export interface operations {
             };
         };
     };
-    read_6: {
+    read_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -20444,6 +20444,301 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseTimerResponse"];
+                };
+            };
+        };
+    };
+    list_8: {
+        parameters: {
+            query?: {
+                /** @description Part of the title, in any case */
+                query?: string;
+                /** @description First page is 0; default 0 */
+                page?: number;
+                /** @description Default 20 */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of decks */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
+                };
+            };
+            /** @description Invalid query, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
+                };
+            };
+        };
+    };
+    read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or not shared */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
+                };
+            };
+        };
+    };
+    share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Shared; there is no data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description No content:publish, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description DECK_EMPTY */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    unshare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Taken down; there is no data */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description No content:publish, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown deck, or not shared */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    copy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description My new deck */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or not shared */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description TOO_MANY_DECKS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
                 };
             };
         };
@@ -20981,302 +21276,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
-        parameters: {
-            query?: {
-                /** @description Part of the title, in any case */
-                query?: string;
-                /** @description First page is 0; default 0 */
-                page?: number;
-                /** @description Default 20 */
-                size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description One page of decks */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
-                };
-            };
-            /** @description Invalid query, page or size */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseListSharedDeckSummaryResponse"];
-                };
-            };
-        };
-    };
-    read_21: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description The deck */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
-                };
-            };
-            /** @description Unknown deck, or not shared */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseSharedDeckResponse"];
-                };
-            };
-        };
-    };
-    share_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Shared; there is no data */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description No content:publish, wrong Origin or CSRF token */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description Unknown deck, or not yours */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description DECK_EMPTY */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    unshare_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Taken down; there is no data */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description No content:publish, wrong Origin or CSRF token */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description Unknown deck, or not shared */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description RATE_LIMITED with details.retryAfterSeconds */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-        };
-    };
-    copy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deckId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description My new deck */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
-                };
-            };
-            /** @description Invalid session */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
-                };
-            };
-            /** @description Wrong Origin or CSRF token */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
-                };
-            };
-            /** @description Unknown deck, or not shared */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
-                };
-            };
-            /** @description TOO_MANY_DECKS */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
-                };
-            };
-            /** @description Wrote too fast */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
-                };
-            };
-        };
-    };
-    list_14: {
+    list_7: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";
@@ -21334,7 +21334,7 @@ export interface operations {
             };
         };
     };
-    read_22: {
+    read_8: {
         parameters: {
             query?: never;
             header?: never;
