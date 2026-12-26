@@ -44,8 +44,11 @@ export function connect({ ticket, onMessage, onTrouble, open }: Options) {
     const pings = setInterval(() => send({ type: 'ping' }), PING);
 
     const ready = () => socket?.readyState === WebSocket.OPEN;
+    /** False when there is no connection now, so the message is lost. */
     function send(message: ClientMessage) {
-        if (ready()) socket!.send(JSON.stringify(message));
+        if (!ready()) return false;
+        socket!.send(JSON.stringify(message));
+        return true;
     }
 
     function stop(trouble?: Trouble) {

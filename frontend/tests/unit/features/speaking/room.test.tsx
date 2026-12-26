@@ -91,6 +91,7 @@ const press = (key: string, target: EventTarget = document.body) =>
 
 beforeEach(() => {
     vi.clearAllMocks();
+    calls.leave.mockReturnValue(true);
     usePreferences.setState({ captions: true });
     vi.mocked(canDraw).mockReturnValue(false);
 });
@@ -126,6 +127,24 @@ it('can be used with the keyboard alone', async () => {
         ) as HTMLElement,
     );
     expect(calls.leave).toHaveBeenCalledTimes(1);
+    // The answer of the room leads on.
+    expect(router.push).not.toHaveBeenCalled();
+});
+
+it.each([
+    ['before the start', { started: false }, true],
+    ['without a connection', { trouble: 'lost' as const }, false],
+])('leaves at once %s', async (_, room, told) => {
+    calls.leave.mockReturnValue(told);
+    await open({}, room);
+    await press('Escape');
+    await click(
+        [...document.querySelectorAll('[role=alertdialog] button')].at(
+            -1,
+        ) as HTMLElement,
+    );
+    expect(calls.leave).toHaveBeenCalledTimes(1);
+    expect(router.push).toHaveBeenCalledWith('/speaking');
 });
 
 it('begins early with the same key', async () => {
