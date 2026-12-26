@@ -2095,6 +2095,14 @@
                             "To write the draft and count the tries of the day"
                         ],
                         [
+                            "Tokens you create for a script or agent: name, permission, when it was created, when it expires and when it was last used. A token is shown once; we keep a hash of it",
+                            "To recognise a script that sends for you, and to let you revoke it"
+                        ],
+                        [
+                            "Packages you send with a token: title, source, the content of each item, its files and what the checks found; who opened the samples, what they decided and why",
+                            "To make drafts, review a whole package and tell you what became of each item"
+                        ],
+                        [
                             "Your attempts: answers, scores, time taken",
                             "To show you results and progress"
                         ],
@@ -2147,7 +2155,7 @@
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
                         ],
                         [
-                            "Notifications in the web app about your tests and your plan: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, and whether you read them",
+                            "Notifications in the web app about your tests, packages and plan: the title of the test or package, the reason the reviewer wrote, the name of the plan and when it ends, and whether you read them",
                             "To tell you that a test was published, returned or taken down, and that your plan is about to end"
                         ],
                         [
@@ -2210,6 +2218,7 @@
                 "title": "Who can see it",
                 "list": [
                     "Tests you submit for review: reviewers see the test and your name. If BandUp read the test from files, they also see all the text taken from them, hidden text included, but cannot open the files.",
+                    "Packages you send with a token: only when you ask to publish do reviewers see the package, your name, the name of the token, the source and its tests. They do not see a package you keep for yourself.",
                     "Published tests: signed-in users can take them, and do not see your name.",
                     "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
@@ -2238,7 +2247,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. We do not send your name, email or account number with them"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -2269,6 +2278,7 @@
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
+                    "Packages sent with a token: the original content is deleted after 30 days. The title, source, result of each item and the decisions stay until you ask us to delete them. Tests made from a package are kept like tests you write. Files that were uploaded but not used are deleted after 1 day.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
                     "Audio and images are not backed up yet. Keep your originals."

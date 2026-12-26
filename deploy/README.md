@@ -49,6 +49,23 @@ No feature sends anything to Groq yet. Before one does, add Groq to `/privacy` a
 
 **Turn it off for learners.** Remove `AI_SERVICE_URL` from `bandup-backend`. The site keeps working: grading and the scoring of spoken sentences disappear, and the ideas page says that there is no feedback now.
 
+## Packages from scripts
+
+Scripts send tests to `/api/v1/intake` with a token. The first release with it needs two steps on the server.
+
+**Before you merge its release pull request,** create the schema as the database administrator. The role of the app may not create one, so without it the migration stops with `permission denied` and the new backend does not start:
+
+```sql
+CREATE SCHEMA intake AUTHORIZATION bandup_app;
+REVOKE ALL ON SCHEMA intake FROM public;
+```
+
+If you were too late, run them and start the backend again. Nothing is lost.
+
+**Let large packages through nginx.** A bulk token may send 10 MB in one request, so the site needs `client_max_body_size 11m;` or more. Below that nginx answers 413 before BandUp sees the package. Cloudflare allows 100 MB.
+
+Solving packages again with AI needs no new setting. It stops at 1 USD a day, inside the 2 USD for imports and generated tests: `bandup.content.ai-budget` in `application.yml`.
+
 ## Set up the release bot
 
 1. Create the GitHub environment `release` and allow only the branch `main`. Do this first: GitHub creates a missing environment without any branch rule.

@@ -2095,6 +2095,14 @@
                             "Viết bản nháp, đếm lượt trong ngày"
                         ],
                         [
+                            "Token bạn tạo cho script hoặc agent: tên, quyền, ngày tạo, hạn dùng và lần dùng cuối. Token chỉ hiện một lần, chúng tôi lưu dạng đã băm",
+                            "Nhận ra script gửi thay bạn, và để bạn gỡ token"
+                        ],
+                        [
+                            "Lô bạn gửi bằng token: tên lô, nguồn, nội dung từng mục, file đi kèm, kết quả máy kiểm; ai đã xem mẫu, quyết định gì và vì sao",
+                            "Tạo bản nháp, duyệt cả lô và cho bạn biết từng mục ra sao"
+                        ],
+                        [
                             "Bài làm: câu trả lời, điểm, thời gian làm",
                             "Cho bạn xem kết quả và tiến bộ"
                         ],
@@ -2147,7 +2155,7 @@
                             "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
                         ],
                         [
-                            "Thông báo trong web về đề của bạn và gói của bạn: tên đề, lý do người duyệt viết, tên gói và ngày hết hạn, đã đọc hay chưa",
+                            "Thông báo trong web về đề, lô và gói của bạn: tên đề hoặc lô, lý do người duyệt viết, tên gói và ngày hết hạn, đã đọc hay chưa",
                             "Cho bạn biết đề được xuất bản, trả về hay bị gỡ, và khi gói sắp hết hạn"
                         ],
                         [
@@ -2210,6 +2218,7 @@
                 "title": "Ai xem được",
                 "list": [
                     "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn. Nếu BandUp đọc đề đó từ file, họ còn xem được toàn bộ chữ lấy ra, kể cả chữ ẩn, nhưng không mở được file.",
+                    "Lô bạn gửi bằng token: chỉ khi bạn xin đăng, người duyệt mới xem được lô, tên bạn, tên token, nguồn và các đề trong đó. Lô giữ cho riêng bạn thì họ không thấy.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
                     "Báo lỗi đề bạn gửi: người duyệt và quản trị viên đọc được lý do và ghi chú, không thấy tên bạn. Người đăng đề chỉ thấy câu nào bị báo và lý do, trừ khi họ là quản trị viên.",
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
@@ -2238,7 +2247,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi người duyệt cho AI giải lại đề đang chờ duyệt trong một lô: chữ của đề, không kèm đáp án. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -2269,6 +2278,7 @@
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "File đề bạn nhờ BandUp đọc: 30 ngày, hoặc đến khi bạn xoá bản nháp. Chữ lấy ra: đến khi đề được đăng hoặc bị xoá. Lần đọc hỏng thì cả hai giữ 7 ngày, hoặc đến khi bạn chọn đề khác. Bản tạm ở phần xử lý AI cũng xoá sau 7 ngày.",
+                    "Lô gửi bằng token: nội dung gốc xoá sau 30 ngày. Tên lô, nguồn, kết quả từng mục và các quyết định được giữ tới khi bạn yêu cầu xoá. Đề tạo ra từ lô được giữ như đề bạn soạn. File đã tải lên mà không dùng thì xoá sau 1 ngày.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
                     "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
                     "File âm thanh và ảnh chưa được sao lưu. Bạn nên giữ bản gốc."
