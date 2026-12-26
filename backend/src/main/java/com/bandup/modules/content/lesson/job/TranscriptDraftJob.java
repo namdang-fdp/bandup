@@ -85,7 +85,10 @@ public class TranscriptDraftJob {
                         .filter(lesson -> waitsFor(lesson, draftId))
                         .ifPresent(lesson -> {
                             // Hearing nothing must not wipe out what is already there.
-                            if (usable(text)) lesson.setTranscript(text);
+                            if (usable(text)) {
+                                lesson.setTranscript(text);
+                                lesson.edited();
+                            }
                             lesson.setTranscriptStatus(
                                     usable(text) ? TranscriptStatus.IDLE : TranscriptStatus.FAILED);
                         }));

@@ -136,6 +136,21 @@ class Send(unittest.TestCase):
         self.assertIn(b"sound", upload["bytes"])
         self.assertIsNone(upload["token"])
 
+    def test_a_lesson_names_its_files_by_field(self):
+        for name in ("one.json", "two.json", "a.mp3"):
+            (self.folder / name).unlink()
+        lesson = {"title": "One", "mediaKind": "VIDEO", "mediaFile": "a.mp4", "posterFile": "a.jpg"}
+        (self.folder / "one.json").write_text(json.dumps(lesson))
+        (self.folder / "a.mp4").write_bytes(b"moving")
+        (self.folder / "a.jpg").write_bytes(b"still")
+        said, code = self.run_script("--type", "LESSON")
+        self.assertFalse(code, said)
+        data = self.app.packages["pack-1"]["body"]["items"][0]["data"]
+        keys = {"mediaUploadKey": "tmp/0", "posterUploadKey": "tmp/1"}
+        self.assertEqual(data, {"title": "One", "mediaKind": "VIDEO", **keys})
+        kinds = [(one["request"]["type"], one["request"]["kind"]) for one in self.app.uploads]
+        self.assertEqual(kinds, [("LESSON", "VIDEO"), ("LESSON", "POSTER")])
+
     def test_resend_with_audio_keeps_the_keys(self):
         self.run_script()
         saved = self.folder / send.KEPT

@@ -34,9 +34,12 @@ public interface LessonMapper {
     @Mapping(target = "transcriptStatus", ignore = true)
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "publishedAt", ignore = true)
+    @Mapping(target = "reviewRevision", ignore = true)
+    @Mapping(target = "editVersion", ignore = true)
     Lesson toEntity(
             CreateLessonRequest request,
             UUID createdBy,
+            UUID intakeItemId,
             String mediaObjectKey,
             String posterObjectKey);
 
@@ -47,6 +50,9 @@ public interface LessonMapper {
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
     @Mapping(target = "publishedAt", ignore = true)
+    @Mapping(target = "intakeItemId", ignore = true)
+    @Mapping(target = "reviewRevision", ignore = true)
+    @Mapping(target = "editVersion", ignore = true)
     void update(@MappingTarget Lesson lesson, UpdateLessonRequest request);
 
     @Named("sign")

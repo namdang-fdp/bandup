@@ -106,7 +106,7 @@ public class AdminLessonController {
     public ApiResponse<UploadResponse> createUpload(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody CreateLessonUploadRequest request) {
-        return ApiResponse.ok(lessons.createUpload(actor.id(), request));
+        return ApiResponse.ok(lessons.createUpload(actor.id(), false, request));
     }
 
     @PostMapping

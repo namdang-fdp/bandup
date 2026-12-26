@@ -19,6 +19,7 @@ Token thường gửi được 20 mục một lô. Lô 40 đề mẫu cần toke
 
 - Mỗi file `.json` là một mục, tên file là mã của mục. Hình dạng của một đề và một ví dụ được nhận: `GET /api/v1/intake/types/TEST`.
 - File đi kèm viết là `{"kind": "AUDIO", "file": "a.mp3"}`. Script tải file lên rồi thay `file` bằng `uploadKey`. File phải nằm trong thư mục đó.
+- `--type` chọn loại: `TEST` (mặc định), `DECK`, `IDEA_QUESTION`, `LESSON`. Hai loại sau cần token gửi số lượng lớn. Bài nghe viết file là `"mediaFile": "a.mp4"` và `"posterFile": "a.jpg"`, script thay bằng `mediaUploadKey` và `posterUploadKey`.
 - `--check` chỉ hỏi BandUp có nhận không. Không gửi, không tải file. Muốn biết lô có xin duyệt được không thì viết cả `--check --submit`; chỉ `--check` thì được xét như bản nháp.
 - `--submit` xin duyệt luôn: mục còn lỗi thì không được nhận. Không có `--submit` thì đề nằm ở bản nháp của bạn, còn thiếu cũng được.
 - Chạy lại với cùng `--ref` và cùng nội dung thì nhận lại lô cũ. Cùng `--ref` mà nội dung khác thì bị từ chối với `SENDER_REF_USED`: đổi `--ref`.

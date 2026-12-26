@@ -20,10 +20,16 @@ FRESH = 20 * 3600
 TYPES = {
     ".mp3": "audio/mpeg",
     ".m4a": "audio/mp4",
+    ".mp4": "video/mp4",
     ".png": "image/png",
     ".jpg": "image/jpeg",
     ".jpeg": "image/jpeg",
     ".webp": "image/webp",
+}
+# A lesson names its files by field, not in a list of files.
+FIELDS = {
+    "mediaFile": ("mediaUploadKey", lambda data: data.get("mediaKind")),
+    "posterFile": ("posterUploadKey", lambda data: "POSTER"),
 }
 
 
@@ -143,7 +149,14 @@ class Files:
         if isinstance(data.get("file"), str):
             rest = {name: value for name, value in data.items() if name != "file"}
             return {**rest, "uploadKey": key(data.get("kind"), data["file"])}
-        return {name: self.replace(value, key) for name, value in data.items()}
+        replaced = {}
+        for name, value in data.items():
+            if name in FIELDS and isinstance(value, str):
+                field, kind = FIELDS[name]
+                replaced[field] = key(kind(data), value)
+            else:
+                replaced[name] = self.replace(value, key)
+        return replaced
 
 
 def say(ref, state, findings):
