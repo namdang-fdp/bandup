@@ -532,6 +532,8 @@ function Door({
     onStart: () => void;
 }) {
     const t = useTranslations('speaking.room');
+    const mic = useTranslations('speaking.mic');
+    const { micProblem } = room;
     const [pressed, setPressed] = useState(false);
     const waiting = !room.state;
     return (
@@ -552,11 +554,14 @@ function Door({
                     </p>
                 </div>
             )}
+            {micProblem && (
+                <FormError>{mic(`problem.${micProblem}`)}</FormError>
+            )}
             <MorphButton
                 size="lg"
                 className="w-full"
                 disabled={loading || waiting}
-                phase={pressed ? 'busy' : 'idle'}
+                phase={pressed && !micProblem ? 'busy' : 'idle'}
                 busyLabel={t('asking')}
                 onClick={() => {
                     setPressed(true);

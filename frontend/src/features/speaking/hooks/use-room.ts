@@ -35,6 +35,8 @@ export function useRoom(sessionId: string) {
 
     const now = useRef<RoomState | null>(null);
     const connection = useRef<Connection | null>(null);
+    /** The learner has started, with a microphone that works. */
+    const begun = useRef(false);
     const context = useRef<AudioContext | null>(null);
     const microphone = useRef<Microphone | null>(null);
     const speech = useRef<{ speech: Speech; plan: SpeechPlan } | null>(null);
@@ -43,8 +45,8 @@ export function useRoom(sessionId: string) {
 
     const play = useCallback(() => {
         const line = now.current?.line;
-        if (!context.current || now.current?.phase !== 'SAYING' || !line)
-            return;
+        if (!begun.current || !context.current || !line) return;
+        if (now.current?.phase !== 'SAYING') return;
         speech.current?.speech.stop();
         speech.current = null;
         const done = () => {
@@ -69,7 +71,7 @@ export function useRoom(sessionId: string) {
                 if (message.type === 'say') play();
                 if (message.type === 'end') speech.current?.speech.stop();
                 // A room that lost its page still waits for the start.
-                if (message.type === 'sync' && context.current)
+                if (message.type === 'sync' && begun.current)
                     made.send({ type: 'ready' });
             },
             onTrouble: setTrouble,
@@ -85,16 +87,21 @@ export function useRoom(sessionId: string) {
             microphone.current = null;
             void context.current?.close();
             context.current = null;
+            begun.current = false;
         };
     }, [sessionId, play]);
 
+    /** Whether the microphone is open now. */
     const listen = useCallback(async () => {
         setMicProblem(null);
         try {
             microphone.current?.close();
             const mic = await openMicrophone(context.current!);
             // The page was left while the browser was asking.
-            if (!context.current) return mic.close();
+            if (!context.current) {
+                mic.close();
+                return false;
+            }
             microphone.current = mic;
             mic.listen(
                 (pcm) => {
@@ -104,8 +111,10 @@ export function useRoom(sessionId: string) {
                 },
                 () => setMicProblem('lost'),
             );
+            return true;
         } catch (error) {
             setMicProblem(error instanceof MicError ? error.problem : 'failed');
+            return false;
         }
     }, []);
 
@@ -115,8 +124,14 @@ export function useRoom(sessionId: string) {
         const made = new AudioContext();
         context.current = made;
         await made.resume();
-        await listen();
+        const open = await listen();
         if (context.current !== made) return;
+        if (!open) {
+            // No time runs before the learner can answer.
+            context.current = null;
+            return made.close();
+        }
+        begun.current = true;
         setStarted(true);
         connection.current?.send({ type: 'ready' });
         // The first line may have come already, after a lost page.
