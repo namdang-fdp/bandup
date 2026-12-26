@@ -12,14 +12,10 @@ import org.springframework.data.domain.Page;
 import java.util.UUID;
 
 public interface OrderService {
-    /**
-     * @param unlisted also monthly plans that are not on sale, for an administrator who tries the
-     *     payment
-     */
-    OrderResponse create(UUID userId, String planCode, boolean unlisted);
+    OrderResponse create(UUID userId, String planCode);
 
     /** What the order would do. Refuses whatever {@link #create} refuses. */
-    OrderPreviewResponse preview(UUID userId, String planCode, boolean unlisted);
+    OrderPreviewResponse preview(UUID userId, String planCode);
 
     /** Asks payOS about an open order now. Without an answer the order stays as it is. */
     OrderResponse check(UUID userId, UUID orderId);

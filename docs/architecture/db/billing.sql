@@ -4,8 +4,7 @@ CREATE TABLE billing.plan (
   code        text NOT NULL UNIQUE,           -- FREE | PRO_LITE | PRO | PRO_MAX | PRO_LIFETIME
   name        text NOT NULL,
   price_vnd   bigint NOT NULL,
-  period      text NOT NULL,                  -- MONTH | YEAR | LIFETIME
-  is_active   boolean NOT NULL,               -- đang bán; gói giá 0 không bao giờ bán
+  period      text NOT NULL,                  -- MONTH | YEAR | LIFETIME; gói MONTH luôn bán và phải có giá
   created_at  timestamptz NOT NULL,
   updated_at  timestamptz NOT NULL
 );

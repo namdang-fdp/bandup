@@ -11,6 +11,10 @@ import { makeQueryClient } from '@/providers/query-client';
 import messages from '../../../../messages/vi.json';
 
 const path = vi.hoisted(() => ({ now: '/account' }));
+const billing = vi.hoisted(() => ({ plan: undefined as object | undefined }));
+vi.mock('@/lib/billing/use-my-plan', () => ({
+    useMyPlan: () => ({ data: billing.plan }),
+}));
 vi.mock('next/navigation', () => ({
     usePathname: () => path.now,
     useRouter: () => ({}),
@@ -21,6 +25,7 @@ vi.mock('@/lib/notifications/use-unread', () => ({ useUnread: () => 0 }));
 let root: Root;
 let container: HTMLElement;
 beforeEach(() => {
+    billing.plan = undefined;
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
     vi.stubGlobal('matchMedia', () => ({
         matches: false,
@@ -120,15 +125,18 @@ it('keeps the account pages in the menu of the avatar', async () => {
     expect(pages.map((page) => page.getAttribute('href'))).toEqual([
         '/account',
         '/account/settings',
+        '/account/plan',
     ]);
     expect(pages.map((page) => page.getAttribute('aria-current'))).toEqual([
         null,
         'page',
+        null,
     ]);
     const items = [...document.querySelectorAll('[role=menuitem]')];
     expect(items.map((item) => item.textContent)).toEqual([
         'Trang cá nhân',
         'Cài đặt',
+        'Gói của tôi',
         'English',
         'Đăng xuất',
     ]);
@@ -193,4 +201,52 @@ it('folds a group away and keeps it so on the next page', async () => {
     expect(links()).toContain('/progress');
     await act(async () => name().click());
     expect(links()).toContain('/decks');
+});
+
+const use = (feature: string, used: number, quota: number, other = {}) => ({
+    feature,
+    used,
+    quota,
+    status: 'AVAILABLE',
+    resetsAt: '2027-04-10T03:00:00Z',
+    ...other,
+});
+const account = () =>
+    container.querySelector<HTMLElement>('[data-sidebar=footer] button')!;
+const ring = () => account().querySelector('[data-slot=plan-ring]');
+
+it('shows the uses closest to their limit on the account button', async () => {
+    billing.plan = {
+        planCode: 'PRO',
+        planName: 'Pro',
+        features: [
+            use('AI_WRITING_GRADING', 14, 35),
+            use('AI_SPEAKING_LIVE', 6, 8),
+            // Neither has a place on the ring: no words for one, the other is given once.
+            use('AI_TEST_IMPORT', 4, 4),
+            use('AI_SPEAKING_TRIAL', 1, 1, {
+                status: 'EXHAUSTED',
+                resetsAt: null,
+            }),
+        ],
+    };
+    await open('/home', []);
+    expect(account().textContent).toContain('Pro');
+    expect(ring()!.innerHTML).toContain('stroke-dasharray="25 100"');
+    expect(account().getAttribute('aria-label')).toContain(
+        'Chấm Viết còn 21/35',
+    );
+});
+
+it('has no ring before the free uses are claimed', async () => {
+    billing.plan = {
+        planCode: 'FREE',
+        planName: 'Free',
+        features: [
+            use('AI_WRITING_GRADING', 0, 2, { status: 'CLAIM_REQUIRED' }),
+        ],
+    };
+    await open('/home', []);
+    expect(account().textContent).toContain('Miễn phí');
+    expect(ring()).toBeNull();
 });

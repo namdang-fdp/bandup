@@ -4,7 +4,7 @@
 
 ## Mục đích
 
-Người học xem được gói, mua được, biết mình còn gì và khi nào hết. Admin quản lý được đơn và gói. Quy tắc tiền giữ nguyên theo BAND-23. Epic này **không mở bán**.
+Người học xem được gói, mua được, biết mình còn gì và khi nào hết. Admin quản lý được đơn và gói. Quy tắc tiền giữ nguyên theo BAND-23. **Owner đổi ngày 26/12/2026: bán luôn, bỏ công tắc mở bán.**
 
 ## Đã có và còn thiếu
 
@@ -24,7 +24,7 @@ Người học xem được gói, mua được, biết mình còn gì và khi n�
 
 ## Phương án
 
-**Công tắc mở bán cho trang công khai:**
+**Công tắc mở bán cho trang công khai** (đã bỏ ngày 26/12/2026: `plan.is_active` không còn, mọi gói tháng luôn bán, bảng dưới giữ làm lịch sử):
 
 | Phương án | Đánh đổi |
 |---|---|
@@ -43,10 +43,9 @@ Người học xem được gói, mua được, biết mình còn gì và khi n�
 ## Quyết định kỹ thuật
 
 - Frontend không tự tính tiền hay ngày. Thêm API xem trước, dùng chung `PlanPolicy` với lúc cấp gói (BAND-62 đề xuất).
-- Hiện đủ lượt Viết và Nói như trong bảng gói (owner chốt). Phòng nói chưa chạy khi viết spec này, owner chỉ mở bán khi đã có.
-- `billing:manage` thấy và mua được gói trả tiền cả khi chưa bán (câu 2).
+- Hiện đủ lượt Viết và Nói như trong bảng gói (owner chốt). Phòng nói chưa chạy khi viết spec này.
 - Cảnh báo mất lượt chỉ khi đang có gói trả tiền còn hạn **và** còn lượt. Lượt miễn phí không tính là mất, vì hết gói lại dùng được.
-- Khi chưa mở bán: ai đăng nhập cũng vào được "Gói của tôi" để xem lượt còn, nhận lượt miễn phí và liên kết Google. Không có bảng gói, giá hay nút mua. Lịch sử đơn hiện khi người đó có đơn, không phụ thuộc đang bán hay không.
+- Ai đăng nhập cũng thấy bảng gói. Lịch sử đơn hiện khi người đó có đơn. `/purchase-policy` ai cũng mở được và có đường dẫn ở chân trang chủ.
 - Thêm mã `AI_TEST_IMPORT` theo Q2 của [epic Nguồn đề](2026-12-25-epic-exam-sources-design.md): mỗi tháng `FREE` 1, `PRO_LITE` 2, `PRO` 4, `PRO_MAX` 6, `PRO_LIFETIME` 30, trần ngày cho tài khoản miễn phí là 3. Trang gói và cảnh báo mất lượt chỉ hiện tính năng đã có chữ, nên lượt này ẩn tới khi PR của epic đó thêm chữ.
 - Tên gói giữ như DB: Pro Lite, Pro, Pro Max, Pro Lifetime, Free (hiện là "Miễn phí").
 
@@ -61,7 +60,7 @@ Phác thảo để chốt bố cục và chữ. Bản thật dùng shadcn và to
 | Trang | Ai | Nội dung |
 |---|---|---|
 | `/account/plan` | Đã đăng nhập | Gói hiện tại, ngày hết hạn, lượt còn, ngày làm mới. Gói miễn phí: nút nhận lượt, liên kết Google. Bảng gói khi đang bán. Lịch sử đơn khi có đơn |
-| Hộp xác nhận trước khi trả | Người mua | Giá, hạn mới, ngày được giữ, lượt sẽ mất (ô phải tự đánh dấu), đường dẫn chính sách, "không tự trừ tiền" |
+| Hộp xác nhận trước khi trả | Người mua | Giá, hạn mới, ngày được giữ, lượt sẽ mất (ô phải tự đánh dấu), đường dẫn chính sách |
 | `/account/plan/orders/{id}` | Chủ đơn | Mã đơn và trạng thái: đang chờ, đã trả, huỷ, hết hạn, lỗi, đã hoàn. Mở trang thì gọi `check` một lần, rồi hỏi backend mỗi 3 giây, sau 2 phút thì mỗi 15 giây. Không đọc tham số URL |
 | `/admin/orders` | `billing:manage` | Lọc trạng thái, tìm theo mã đơn, ghi nhận hoàn tiền |
 | `/admin/users` | `billing:manage` | Thêm cột Gói, hộp cấp và thu gói |
@@ -109,15 +108,13 @@ flowchart TD
 
 ## Trang chính sách (BAND-63)
 
-Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không chép vào trang. Bản en dịch từ bản vi dưới đây. `{...}` là chỗ lấy từ cấu hình; thiếu biến `SELLER_*` thì không hiện dòng người bán.
+Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không chép vào trang. Bản en dịch từ bản vi dưới đây. `{email}` là địa chỉ liên hệ chung của trang.
 
 > ### Chính sách mua gói và hoàn tiền
 >
-> **Người bán.** {SELLER_NAME} · {SELLER_ADDRESS} · mã số thuế {SELLER_TAX_CODE} · {email}
->
 > **Bạn mua gì.** Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết và luyện Nói. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại.
 >
-> **Thanh toán.** Chuyển khoản bằng mã QR qua payOS. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, **không tự gia hạn, không tự trừ tiền**. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút.
+> **Thanh toán.** Chuyển khoản bằng mã QR. Giá là toàn bộ số bạn trả. Trả một lần, không lưu thẻ, **không tự gia hạn, không tự trừ tiền**. Hết hạn thì tài khoản về gói miễn phí, bài làm của bạn còn nguyên. Đơn chưa trả hết hạn sau 15 phút.
 >
 > **Lượt dùng.** Mua xong là đủ lượt ngay. Lượt làm mới mỗi tháng tính từ ngày mua. Lượt chưa dùng không cộng dồn. AI chấm hỏng thì lượt được trả lại.
 >
@@ -141,17 +138,15 @@ Câu nào do người làm tay: thời hạn trả lời, chuyển khoản hoàn
 
 ## Mục thêm ở `/privacy`
 
-Phụ lục của BAND-51 chỉ có một dòng "thanh toán qua payOS", chưa có đoạn chữ sẵn. Trang lấy ngày cập nhật từ file chữ, không theo công tắc, nên chia làm hai:
+Phụ lục của BAND-51 chỉ có một dòng "thanh toán qua payOS", chưa có đoạn chữ sẵn. Trang lấy ngày cập nhật từ file chữ, không theo công tắc, nên lúc đầu chia làm hai. Cả hai đã lên trang:
 
 **Đi cùng PR của epic**, vì thư nhắc chạy ngay cho gói admin cấp có hạn (đổi ngày cập nhật):
 
 > Nếu gói của bạn có ngày hết hạn, chúng tôi gửi tối đa hai thư nhắc trước ngày đó.
 
-**Đi cùng PR mở bán** (đổi ngày cập nhật):
+**Khi bán gói** (nội dung, trang chia vào các bảng có sẵn):
 
 > **Khi bạn mua gói.** BandUp lưu gói, số tiền, mã đơn, mã giao dịch, thời điểm và trạng thái, để cấp gói, đối soát và hoàn tiền. BandUp gửi cho payOS mã đơn và số tiền, không gửi tên hay email của bạn. Bạn trả tiền trên trang của payOS và ngân hàng; BandUp không lưu tên và số tài khoản người chuyển. Hồ sơ giao dịch được giữ để đối soát và giải quyết hoàn tiền.
-
-Giao dịch thử của admin trước ngày mở bán chỉ thu dữ liệu của chính admin.
 
 ## Pháp lý: đã đọc tới đâu
 
@@ -166,24 +161,20 @@ Giao dịch thử của admin trước ngày mở bán chỉ thu dữ liệu c�
 
 `/privacy` cũng nên đối chiếu Đ.5 của NĐ 248 trước khi mở bán.
 
-## Các bước mở bán (owner làm, sau khi PR được merge)
+## Trước khi bán cho người ngoài (owner làm)
 
-Hiện chỉ owner và vợ dùng, chưa bán công khai. Owner làm các bước này khi bán thật. Bước 3 đến 5 làm được trước để thử thanh toán.
+Merge PR là bán: không còn bước mở bán nào.
 
 1. Hỏi người có chuyên môn về đăng ký kinh doanh và thuế.
 2. Gửi thông báo nền tảng cho Bộ Công Thương và chờ xác nhận (NĐ 248 Đ.23, 24). Nơi nộp có lẽ là [online.gov.vn](https://online.gov.vn), tôi chưa kiểm.
-   - Xem lại giá theo chi phí chấm thật, và phí payOS sau 31/12/2026 trong my.payos.vn.
-   - Dùng hai kênh payOS riêng cho dev và production.
-3. Thêm vào SOPS và `deploy/compose.prod.yaml`: 3 biến `PAYOS_*` và 3 biến `SELLER_*`. Deploy.
-4. Đăng ký webhook `https://bandup.dorriss.com/api/v1/billing/payos/webhook` bằng `confirm-webhook`.
-5. Bằng tài khoản admin: đọc trang chính sách, mua thật một gói, xem đơn thành `PAID` và gói được cấp, chuyển trả nếu cần rồi ghi nhận hoàn tiền.
-6. Mở bán bằng một PR nhỏ: migration bật `is_active` cho ba gói, mục payOS ở `/privacy` và ngày cập nhật.
-
-Tắt bán: một migration đặt lại `false`. Gói đã mua vẫn chạy.
+3. Xem lại giá theo chi phí chấm thật, và phí payOS sau 31/12/2026 trong my.payos.vn. Dùng hai kênh payOS riêng cho dev và production.
+4. Thêm lại mục người bán (tên, địa chỉ, mã số thuế) vào trang chính sách. Owner đã bỏ mục này ngày 26/12/2026.
+5. Đăng ký webhook `https://bandup.dorriss.com/api/v1/billing/payos/webhook` bằng `confirm-webhook`. Chưa đăng ký thì đơn vẫn được ghi nhận, chậm hơn, nhờ job đối soát.
+6. Mua thật một gói, xem đơn thành `PAID` và gói được cấp, chuyển trả nếu cần rồi ghi nhận hoàn tiền.
 
 ## Kiểm thử
 
-Theo luật chung của [file giao việc](../plans/2026-12-25-epic-plans-billing.md): `mvnw verify`, lint, check-types, test, build, test:smoke, trình duyệt thật qua proxy với payOS giả (mua mới, mua lại, lên gói, bỏ ngang, quá 15 phút, payOS lỗi), vi và en, bàn phím, 390 px, hai tài khoản.
+Theo luật chung của [file giao việc](../plans/2026-12-25-epic-plans-billing.md): `mvnw verify`, lint, check-types, test, build, test:smoke, trình duyệt thật qua proxy (mua mới, mua lại, lên gói, bỏ ngang, quá 15 phút, payOS lỗi), vi và en, bàn phím, 390 px, hai tài khoản.
 
 ## Không làm
 
@@ -194,7 +185,7 @@ Theo luật chung của [file giao việc](../plans/2026-12-25-epic-plans-billin
 | # | Việc | Chốt |
 |---|---|---|
 | 1 | Lượt Nói chưa có gì dùng | Cứ ghi đủ Viết và Nói. Đây là dự án riêng, chưa bán công khai; thủ tục làm khi bán thật |
-| 2 | Admin mua thử khi chưa bán | Có |
+| 2 | Admin mua thử khi chưa bán | Có. Bỏ ngày 26/12/2026 vì đã bán cho mọi người |
 | 3 | Luật hoàn tiền như bản nháp | Có, thêm task riêng BAND-99: owner tự chuyển khoản, hệ thống ghi nhận |
 | 4 | Nhắc khi còn 3 ngày và 24 giờ, chỉ email, gồm gói admin cấp, không nút tắt, chấp nhận hiếm khi lọt thư theo hạn cũ | Đồng ý |
 | 5 | Thông tin người bán ở biến môi trường, thông báo nền tảng trước khi bán | Đồng ý |

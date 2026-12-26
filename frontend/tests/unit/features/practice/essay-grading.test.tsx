@@ -30,6 +30,7 @@ vi.mock('@/lib/api/client', () => ({
 }));
 
 const t = messages.practice.grading;
+const claim = messages.billing.claim;
 const screen = setup();
 /** The paper is read after the result and the plan after both, each once React has drawn. */
 const settle = async () => {
@@ -251,6 +252,13 @@ it.each([
     if ('resetsAt' in access) expect(text()).toContain('24/01/2027');
 });
 
+it('leads to My plan when the plan grades nothing', async () => {
+    essays([{}]);
+    plan({ status: 'LOCKED', quota: 0, used: 0 });
+    await open();
+    expect(document.querySelector('a[href="/account/plan"]')).not.toBeNull();
+});
+
 it('claims the free uses once and can grade right away', async () => {
     plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
     await open();
@@ -270,14 +278,14 @@ it('claims the free uses once and can grade right away', async () => {
             answer = () => done({ data: { data: { features } } });
         }),
     );
-    await click(t.claim);
-    await click(t.claiming);
+    await click(claim.claim);
+    await click(claim.claiming);
     expect(vi.mocked(apiClient.post).mock.calls).toEqual([
         ['/billing/free-ai'],
     ]);
     await act(async () => answer());
     await settle();
-    expect(button(t.claim)).toBeUndefined();
+    expect(button(claim.claim)).toBeUndefined();
     expect(button(t.ask)).toBeDefined();
     expect(focused()!.textContent).toContain('Bạn còn 2 trên 2 lượt.');
 });
@@ -289,10 +297,10 @@ it.each([
     plan({ status: 'CLAIM_REQUIRED', quota: 0, used: 0 });
     vi.mocked(apiClient.post).mockRejectedValue(new ApiError(409, code));
     await open();
-    await click(t.claim);
+    await click(claim.claim);
     expect(text()).toContain(messages.errors[code]);
-    expect(!!button(t.linkGoogle)).toBe(link);
-    expect(!!button(t.claim)).toBe(!link);
+    expect(!!button(claim.linkGoogle)).toBe(link);
+    expect(!!button(claim.claim)).toBe(!link);
 });
 
 it('links Google from the essay and notes where to come back to', async () => {
@@ -305,12 +313,12 @@ it('links Google from the essay and notes where to come back to', async () => {
         .mockRejectedValue(new ApiError(503, 'X'));
     history.replaceState(null, '', '/attempts/7');
     await open();
-    await click(t.claim);
-    await click(t.linkGoogle);
+    await click(claim.claim);
+    await click(claim.linkGoogle);
     expect(link).toHaveBeenCalledWith('/link-social', { provider: 'google' });
     // It failed, so nothing may send the learner away from another page later.
     expect(takeReturn()).toBeNull();
-    expect(button(t.linkGoogle)).toBeDefined();
+    expect(button(claim.linkGoogle)).toBeDefined();
 });
 
 it('lets Spring decide when the plan cannot be read', async () => {

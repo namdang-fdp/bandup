@@ -15,7 +15,7 @@ Chỗ cần để ý (kiểm lại với code, đừng tin sẵn):
 - Đọc [spec BAND-23](../specs/2026-12-24-band-23-billing-payos-design.md) trước, các quy tắc tiền trong đó owner đã chốt.
 - Nút nhận lượt AI miễn phí đã làm trong PR #73. Hook `useClaimFreeAi` ở `frontend/src/lib/billing/use-my-plan.ts` dùng lại được.
 - Khi mở bán, `/privacy` cần thêm mục payOS: chữ có sẵn ở "Phụ lục: đoạn chờ" trong [spec BAND-51](../specs/2026-12-24-band-51-privacy-page-design.md).
-- **Epic này không tự mở bán.** Khi chưa mở bán thì người học không thấy gì về mua gói. Ghi rõ các bước mở bán để owner làm, gồm một giao dịch thật do owner tự thử.
+- *(Owner đổi ngày 26/12/2026: bán luôn, bỏ công tắc.)* **Epic này không tự mở bán.** Khi chưa mở bán thì người học không thấy gì về mua gói. Ghi rõ các bước mở bán để owner làm, gồm một giao dịch thật do owner tự thử.
 - BAND-63: luật phải dẫn nguồn chính thức và nêu chỗ cần người có chuyên môn xem. Không tự điền thông tin cá nhân của owner.
 - BAND-61: thông báo trong web là BAND-55, thuộc epic Nguồn đề. Làm email trước, theo đường gửi mail mà nhắc học (BAND-27) đang dùng, không sửa `modules/engagement`. Kiểm trước đường đó có dùng lại được không.
 - Chưa có bản vẽ cho bảng gói, gói của tôi, kết quả thanh toán và danh sách đơn. Cho owner xem phác thảo cùng spec.

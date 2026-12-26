@@ -56,3 +56,15 @@ CREATE TABLE identity.user_role (
   granted_at  timestamptz NOT NULL,
   PRIMARY KEY (user_id, role_id)
 );
+
+-- Thư nhắc gói sắp hết hạn (BAND-61). Khoá chính là billing.plan_notice.id.
+CREATE TABLE identity.plan_mail (
+  notice_id   uuid PRIMARY KEY,
+  user_id     uuid NOT NULL,                  -- không FK: thiếu người nhận thì SKIPPED
+  plan_name   text NOT NULL,
+  ends_at     timestamptz NOT NULL,
+  last_day    boolean NOT NULL,               -- true: còn dưới 24 giờ
+  status      text NOT NULL,                  -- PENDING | SENT | SKIPPED
+  created_at  timestamptz NOT NULL,
+  updated_at  timestamptz NOT NULL
+);

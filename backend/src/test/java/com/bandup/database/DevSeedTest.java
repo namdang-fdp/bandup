@@ -31,7 +31,6 @@ class DevSeedTest {
     void withoutTheSeedFlagNothingIsSeeded() throws Exception {
         var jdbc = new JdbcTemplate(freshMigrated("seed_off", false));
         assertThat(count(jdbc, "identity.app_user")).isZero();
-        assertThat(count(jdbc, "billing.plan WHERE is_active")).as("nothing is on sale").isZero();
         assertThat(count(jdbc, "content.topic")).isZero();
         for (String module : ModuleMigrations.MODULES) {
             assertThat(seedHistoryExists(jdbc, module)).as(module).isFalse();
@@ -44,7 +43,6 @@ class DevSeedTest {
         var jdbc = new JdbcTemplate(ds);
         assertThat(count(jdbc, "identity.app_user")).isEqualTo(2);
         assertThat(count(jdbc, "identity.user_role")).isEqualTo(2);
-        assertThat(count(jdbc, "billing.plan WHERE is_active")).isEqualTo(3);
         assertThat(count(jdbc, "content.topic")).isEqualTo(2);
         assertThat(count(jdbc, "practice.attempt"))
                 .as("modules without a seed stay empty")
@@ -72,7 +70,7 @@ class DevSeedTest {
                         jdbc.queryForObject(
                                 "SELECT count(*) FROM identity.flyway_schema_history WHERE version IS NOT NULL",
                                 Integer.class))
-                .isEqualTo(5);
+                .isEqualTo(6);
     }
 
     // ---- through the real application: the profile is the only switch --------------------------

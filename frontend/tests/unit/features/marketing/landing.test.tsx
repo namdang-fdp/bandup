@@ -53,6 +53,10 @@ describe.each(['vi', 'en'] as const)('in %s', (locale) => {
             expect(text).toContain(sentence);
     });
 
+    it('links the purchase policy', () => {
+        expect(page(locale)).toContain('href="/purchase-policy"');
+    });
+
     it('promises nothing that is still to come', () => {
         expect(words(page(locale))).not.toMatch(
             /sắp có|mở dần|đang xây|coming soon|being built|one by one/i,

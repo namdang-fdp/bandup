@@ -79,7 +79,7 @@ public class OrderController {
     public ApiResponse<OrderResponse> create(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody CreateOrderRequest request) {
-        return ApiResponse.ok(orders.create(actor.id(), request.planCode(), unlisted(actor)));
+        return ApiResponse.ok(orders.create(actor.id(), request.planCode()));
     }
 
     @GetMapping
@@ -132,7 +132,7 @@ public class OrderController {
     public ApiResponse<OrderPreviewResponse> preview(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @RequestParam @NotBlank String planCode) {
-        return ApiResponse.ok(orders.preview(actor.id(), planCode, unlisted(actor)));
+        return ApiResponse.ok(orders.preview(actor.id(), planCode));
     }
 
     @PostMapping("/{orderId}/check")
@@ -161,11 +161,6 @@ public class OrderController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID orderId) {
         return ApiResponse.ok(orders.check(actor.id(), orderId));
-    }
-
-    /** An administrator tries the payment before plans go on sale. */
-    private static boolean unlisted(Principal actor) {
-        return actor.permissions().contains("billing:manage");
     }
 
     @GetMapping("/{orderId}")

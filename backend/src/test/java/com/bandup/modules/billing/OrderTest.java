@@ -60,9 +60,8 @@ class OrderTest extends BillingTestBase {
     }
 
     @Test
-    void onlyPlansOnSaleCanBeBought() {
-        jdbc.update("UPDATE billing.plan SET is_active = false WHERE code = 'PRO_MAX'");
-        for (String plan : List.of("PRO_MAX", "FREE", "PRO_LIFETIME", "GOLD")) {
+    void onlyMonthlyPlansCanBeBought() {
+        for (String plan : List.of("FREE", "PRO_LIFETIME", "GOLD")) {
             var reply = buy(plan);
             assertThat(reply.status()).as(plan).isEqualTo(409);
             assertThat(reply.error()).isEqualTo("PLAN_NOT_FOR_SALE");
@@ -173,20 +172,6 @@ class OrderTest extends BillingTestBase {
         assertThat(preview("buyer", "GOLD").error()).isEqualTo("PLAN_NOT_FOR_SALE");
         assertThat(preview("buyer", "").status()).isEqualTo(400);
         assertThat(preview(null, "PRO").status()).isEqualTo(401);
-    }
-
-    @Test
-    void onlyAnAdministratorBuysBeforeTheSale() {
-        signUp("admin", "ADMIN");
-        jdbc.update("UPDATE billing.plan SET is_active = false");
-        assertThat(buy("PRO").error()).isEqualTo("PLAN_NOT_FOR_SALE");
-        assertThat(preview("buyer", "PRO").error()).isEqualTo("PLAN_NOT_FOR_SALE");
-        assertThat(preview("admin.nomfa", "PRO").error()).isEqualTo("PLAN_NOT_FOR_SALE");
-        assertThat(preview("admin", "PRO").status()).isEqualTo(200);
-        for (String plan : List.of("FREE", "PRO_LIFETIME"))
-            assertThat(preview("admin", plan).error()).isEqualTo("PLAN_NOT_FOR_SALE");
-        assertThat(api.send("POST", "/billing/orders", "admin", "{\"planCode\":\"PRO\"}").status())
-                .isEqualTo(201);
     }
 
     @Test

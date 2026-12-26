@@ -66,8 +66,8 @@ public class OrderServiceImpl implements OrderService {
     // Not @Transactional: the HTTP call must not hold a DB connection. The order is saved first, so
     // a payment can never arrive for an order we do not know.
     @Override
-    public OrderResponse create(UUID userId, String planCode, boolean unlisted) {
-        var plan = buyable(userId, planCode, unlisted);
+    public OrderResponse create(UUID userId, String planCode) {
+        var plan = buyable(userId, planCode);
         var open =
                 orders
                         .findFirstByUserIdAndPlanIdAndAmountVndAndStatusAndCheckoutUrlNotNullAndExpiresAtAfterOrderByIdDesc(
@@ -105,15 +105,15 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderPreviewResponse preview(UUID userId, String planCode, boolean unlisted) {
-        return subscriptions.preview(userId, buyable(userId, planCode, unlisted));
+    public OrderPreviewResponse preview(UUID userId, String planCode) {
+        return subscriptions.preview(userId, buyable(userId, planCode));
     }
 
-    private Plan buyable(UUID userId, String planCode, boolean unlisted) {
+    private Plan buyable(UUID userId, String planCode) {
         if (!payOs.configured()) throw new ApiException(BillingError.PAYMENT_UNAVAILABLE, null);
         var plan =
                 plans.findByCode(planCode)
-                        .filter(found -> found.isOnSale() || unlisted && !found.isLifetime())
+                        .filter(found -> !found.isLifetime())
                         .orElseThrow(() -> new ApiException(BillingError.PLAN_NOT_FOR_SALE, null));
         subscriptions
                 .current(userId)

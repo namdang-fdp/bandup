@@ -58,14 +58,14 @@ class ConstraintsTest {
     }
 
     private static String plan(String code, String period, long price) {
-        return "INSERT INTO billing.plan (id, code, name, price_vnd, period, is_active, created_at, updated_at)"
+        return "INSERT INTO billing.plan (id, code, name, price_vnd, period, created_at, updated_at)"
                 + " VALUES (gen_random_uuid(), '"
                 + code
                 + "', 'n', "
                 + price
                 + ", '"
                 + period
-                + "', true, "
+                + "', "
                 + NOW
                 + ", "
                 + NOW
@@ -131,11 +131,9 @@ class ConstraintsTest {
     }
 
     @Test
-    void plansWithoutAPriceCanNeverBeOnSale() {
-        assertThat(run(plan("p_gift", "LIFETIME", 0))).isEqualTo(CHECK);
-        for (String code : new String[] {"FREE", "PRO_LIFETIME"})
-            assertThat(run("UPDATE billing.plan SET is_active = true WHERE code = '" + code + "'"))
-                    .isEqualTo(CHECK);
+    void aMonthlyPlanNeedsAPrice() {
+        assertThat(run(plan("p_month", "MONTH", 0))).isEqualTo(CHECK);
+        assertThat(run(plan("p_gift", "LIFETIME", 0))).isNull();
     }
 
     @Test

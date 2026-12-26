@@ -42,9 +42,15 @@ function withEmail(text: string) {
 const paragraphs = (texts?: string[]) =>
     texts?.map((text) => <p key={text}>{withEmail(text)}</p>);
 
-/** A long legal text: the whole of it comes from the `privacy` messages. */
-export function PolicyPage({ language }: { language: ReactNode }) {
-    const t = useTranslations('privacy');
+/** A long legal text: the whole of it comes from the messages of its name. */
+export function PolicyPage({
+    language,
+    name = 'privacy',
+}: {
+    language: ReactNode;
+    name?: 'privacy' | 'purchasePolicy';
+}) {
+    const t = useTranslations(name);
     const sections = t.raw('sections') as Section[];
     return (
         <div className="mx-auto grid max-w-3xl gap-10 px-5 pt-4 pb-20">
@@ -56,9 +62,12 @@ export function PolicyPage({ language }: { language: ReactNode }) {
                 <div className="grid gap-4">
                     <h1 className="text-4xl">{t('title')}</h1>
                     <p className="text-muted-foreground">{t('updated')}</p>
-                    <p className="bg-brand-soft rounded-2xl p-5">
-                        <strong>{t('summaryLabel')}</strong> {t('summary')}
-                    </p>
+                    {name === 'privacy' && (
+                        <p className="bg-brand-soft rounded-2xl p-5">
+                            <strong>{t('summaryLabel' as 'title')}</strong>{' '}
+                            {t('summary' as 'title')}
+                        </p>
+                    )}
                 </div>
                 {sections.map(
                     ({ title, id, text, table, list, steps, after }) => (

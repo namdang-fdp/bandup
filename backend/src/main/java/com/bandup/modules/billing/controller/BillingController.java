@@ -39,10 +39,7 @@ public class BillingController {
 
     @GetMapping("/plans")
     @PreAuthorize("permitAll()")
-    @Operation(
-            summary = "List plans on sale",
-            description =
-                    "Public. Cheapest first. Empty while nothing is on sale, except for billing:manage, which sees every monthly plan.")
+    @Operation(summary = "List plans on sale", description = "Public. Cheapest first.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",
@@ -51,11 +48,8 @@ public class BillingController {
                 responseCode = "401",
                 description = "The session cookie is not valid")
     })
-    public ApiResponse<List<PlanResponse>> plans(
-            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor) {
-        return ApiResponse.ok(
-                subscriptions.plans(
-                        actor != null && actor.permissions().contains("billing:manage")));
+    public ApiResponse<List<PlanResponse>> plans() {
+        return ApiResponse.ok(subscriptions.plans());
     }
 
     @GetMapping("/me")

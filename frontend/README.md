@@ -55,7 +55,7 @@ Create a folder when it gets its first file.
   feature's internals.
 - TanStack Query owns server data, React Hook Form and Zod own forms, Zustand
   holds only client state. Do not copy server data into a store.
-- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,ear,eye,eye-off,history,layers,mail-check,shield-check,square-pen,user,users}.tsx`
+- Icons come from `lucide-react`; `components/ui/{book-text,clipboard-check,ear,eye,eye-off,hand-coins,history,layers,mail-check,shield-check,square-pen,user,users}.tsx`
   are the animated versions from [lucide-animated](https://lucide-animated.com). It has no `ear`; ours has the same interface.
 - Colours, fonts and shadows are tokens in `src/app/globals.css`, with the values of
   [design/system](../design/README.md). Use the shadcn components and those tokens
@@ -168,8 +168,26 @@ http://localhost:3000/alley.
 `/privacy` is the `privacy` messages, drawn by `features/legal/`
 ([design](../docs/superpowers/specs/2026-12-24-band-51-privacy-page-design.md)). It says only what
 runs today. A change to what is collected, who receives it or how long it is kept updates both
-languages and the date in the same pull request. The design lists the text waiting for AI and
-payments.
+languages and the date in the same pull request.
+
+## Plans and payments
+
+`features/billing/` has My plan (`/account/plan`) and the page payOS sends a buyer back to
+(`/account/plan/orders/[id]`); `/purchase-policy` is the `purchasePolicy` messages
+([design](../docs/superpowers/specs/2026-12-25-band-62-plans-billing-design.md)).
+
+- Every monthly plan is sold to everyone. `/purchase-policy` is public and linked from the landing page.
+- Dates and money come from `GET /billing/orders/preview`. The screens work none of them out.
+- The order page never reads its address: it asks Spring to ask payOS once, then reads the order.
+- A feature is shown only when `lib/billing/features.ts` names it and `billing.features` has its words.
+- `/admin/orders` finds orders and records refunds: it sends no money. `/admin/users` shows each plan
+  and grants or takes one. Both need `billing:manage`.
+- `components/plan-meters.tsx` draws the uses left, on the plan page and in the account menu. The ring on
+  the account button shows the feature with the smallest share left.
+
+payOS has no test mode: with real `PAYOS_*` keys an order moves real money. payOS cannot call a
+developer machine, so there an order is settled when its page opens, or by the job that asks payOS every
+minute.
 
 ## Writing and reviewing tests
 

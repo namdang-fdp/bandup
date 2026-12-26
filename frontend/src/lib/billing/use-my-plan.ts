@@ -17,6 +17,18 @@ export const useMyPlan = (enabled = true) =>
         enabled,
     });
 
+/** The monthly plans, cheapest first. */
+export const usePlans = () =>
+    useQuery({
+        queryKey: ['billing', 'plans'],
+        queryFn: () =>
+            apiClient
+                .get<{ data: components['schemas']['PlanResponse'][] }>(
+                    '/billing/plans',
+                )
+                .then(({ data }) => data.data),
+    });
+
 /** Claims the free AI uses. Asking twice is safe: Spring answers with the plan as it is. */
 export function useClaimFreeAi() {
     const queries = useQueryClient();

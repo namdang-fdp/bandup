@@ -63,6 +63,7 @@ bandup:
     url: ${AI_SERVICE_URL:}
     service-key: ${AI_SERVICE_KEY:}
   billing:
+    plan-notice-interval: PT1H # How often ending plans are looked for.
     free-ai: # Per day for all free users together, so extra accounts cannot raise the bill.
       writing-per-day: 20
       speaking-per-day: 3

@@ -3,7 +3,6 @@ package com.bandup.modules.billing.entity;
 import com.bandup.infrastructure.persistence.BaseEntity;
 import com.bandup.modules.billing.enumType.PlanPeriod;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -34,9 +33,6 @@ public class Plan extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private PlanPeriod period;
-
-    @Column(name = "is_active")
-    private boolean onSale;
 
     @OneToMany(mappedBy = "plan")
     @OrderBy("featureCode DESC")
