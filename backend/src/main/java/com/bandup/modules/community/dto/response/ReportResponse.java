@@ -15,7 +15,6 @@ public record ReportResponse(
                         types = {"string", "null"},
                         description = "Plain text of a reader")
                 String note,
-        String reporterName,
         Instant createdAt,
         @Schema(description = "Who wrote what was reported") UUID authorId,
         String authorName,

@@ -109,7 +109,6 @@ public class ReportServiceImpl implements ReportService {
         var names =
                 identity.displayNames(
                         Stream.of(
-                                        page.stream().map(Report::getReporterId),
                                         reported.values().stream().map(Comment::getAuthorId),
                                         articles.values().stream().map(Post::getAuthorId))
                                 .flatMap(Function.identity())
@@ -122,7 +121,6 @@ public class ReportServiceImpl implements ReportService {
                     report.getId(),
                     report.getReason(),
                     report.getNote(),
-                    names.getOrDefault(report.getReporterId(), ""),
                     report.getCreatedAt(),
                     authorId,
                     names.getOrDefault(authorId, ""),
