@@ -396,7 +396,6 @@ class Room:
         listening = Listening(
             number, Silence(self._now(), before=self._pace.before, after=self._pace.after)
         )
-        started = self._now()
         self._hear(listening, seconds)
         self._listening = listening
         self._enter("LISTENING", seconds)
@@ -415,7 +414,8 @@ class Room:
                 question_id=turn.question_id,
                 follow_up=follow_up,
                 question=question,
-                seconds=round((self._now() - started) / self._pace.second, 1),
+                # What there is to hear, without the time that the clock stood still.
+                seconds=round(len(listening.pcm) / PCM_BYTES_PER_SECOND, 1),
             )
             self._keep(self._store(answer, bytes(listening.pcm), hearing))
         self._enter("THINKING", math.inf)

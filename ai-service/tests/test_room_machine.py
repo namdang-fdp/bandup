@@ -455,6 +455,7 @@ async def test_the_clock_of_an_answer_can_wait() -> None:
     await visit.ends()
     # Nothing was heard while it waited.
     assert len(visit.speech.heard[0]) == len(loud(0.2))
+    assert visit.spring.answers[0].seconds == 0.2
 
 
 async def test_nobody_keeps_the_room_by_waiting() -> None:
