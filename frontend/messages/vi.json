@@ -2207,10 +2207,6 @@
                         ],
                         [
                             "Báo lỗi đề bạn gửi: đề, câu, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",
-                            [
-                                "Bộ thẻ bạn xin chia sẻ: bản chép lúc bạn gửi, các bước duyệt và lý do. Báo lỗi bộ thẻ chung bạn gửi: bộ thẻ, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",
-                                "Cho người duyệt đọc trước khi chia sẻ, và gỡ bộ có lỗi"
-                            ],
                             "Cho người duyệt kiểm tra và sửa đề, chặn báo lỗi trùng hoặc phá"
                         ],
                         [

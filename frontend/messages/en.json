@@ -2207,10 +2207,6 @@
                         ],
                         [
                             "Mistakes you report in a test: the test, the question, the reason, your note, the account that sent it and what the reviewer decided",
-                            [
-                                "Decks you ask to share: a copy of the deck as you sent it, the steps of its review and the reasons. Shared decks you report: the deck, the reason, your note, the account that sent it and what the reviewer decided",
-                                "So reviewers can read a deck before it is shared, and take down one with mistakes"
-                            ],
                             "So reviewers can check and fix the test, and to stop repeated or abusive reports"
                         ],
                         [
