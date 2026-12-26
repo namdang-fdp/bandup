@@ -1,0 +1,15 @@
+meta {
+  name: List the tasks of a day
+  type: http
+  seq: 559
+}
+
+get {
+  url: http://localhost:3000/api/v1/study/tasks?day=2026-12-26
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Only the own ones.
+}

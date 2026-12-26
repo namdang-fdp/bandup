@@ -1,0 +1,15 @@
+meta {
+  name: Read the chat
+  type: http
+  seq: 548
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/messages
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Up to 50 at a time, from the first stay of the reader on. Messages of learners with a block between them are left out.
+}

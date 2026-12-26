@@ -17,6 +17,9 @@
     "description" : "Answer a question in English, with Vietnamese where a word is missing. AI fills the gaps in, and the missing words can become cards.",
     "name" : "Ideas"
   }, {
+    "description" : "Studying alone, minutes of focus and tasks of a day",
+    "name" : "Study"
+  }, {
     "description" : "Who the signed-in learner knows, asked and blocked",
     "name" : "Friends"
   }, {
@@ -77,6 +80,9 @@
     "description" : "Short tests that tell learners where they start",
     "name" : "Placement"
   }, {
+    "description" : "Messages and tasks the members of a study room share",
+    "name" : "Room chat"
+  }, {
     "description" : "Have AI write one part of an exam as a draft of yours. Works in the background, ten times a day, without limit for administrators. Needs content:review.",
     "name" : "Test generation"
   }, {
@@ -97,6 +103,9 @@
   }, {
     "description" : "My word decks. Others see one only while it is shared.",
     "name" : "Decks"
+  }, {
+    "description" : "The Pomodoro a study room shares",
+    "name" : "Room clock"
   } ],
   "paths" : {
     "/api/v1/achievements" : {
@@ -1010,7 +1019,7 @@
       },
       "post" : {
         "description" : "Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_4",
+        "operationId" : "create_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1180,7 +1189,7 @@
     "/api/v1/admin/lessons/{lessonId}" : {
       "get" : {
         "description" : "In any status, with a link to its file.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "lessonId",
@@ -1257,7 +1266,7 @@
       },
       "put" : {
         "description" : "Everything but its files. A published lesson must be archived first. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_4",
+        "operationId" : "update_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "lessonId",
@@ -4353,7 +4362,7 @@
       },
       "post" : {
         "description" : "Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_3",
+        "operationId" : "create_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4812,7 +4821,7 @@
       },
       "post" : {
         "description" : "Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_2",
+        "operationId" : "create_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4972,7 +4981,7 @@
     "/api/v1/decks/{deckId}" : {
       "delete" : {
         "description" : "Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete_1",
+        "operationId" : "delete_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -5039,7 +5048,7 @@
       },
       "get" : {
         "description" : "With all its cards.",
-        "operationId" : "read_3",
+        "operationId" : "read_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -5096,7 +5105,7 @@
       },
       "put" : {
         "description" : "Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_3",
+        "operationId" : "update_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -6352,7 +6361,7 @@
     "/api/v1/habit/settings" : {
       "put" : {
         "description" : "The goal counts from today; earlier days keep theirs. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -7914,7 +7923,7 @@
     "/api/v1/my/test-generations/{generationId}" : {
       "delete" : {
         "description" : "Its use of the day does not come back. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete_3",
+        "operationId" : "delete_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "generationId",
@@ -8646,7 +8655,7 @@
       },
       "post" : {
         "description" : "Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -8916,7 +8925,7 @@
     "/api/v1/my/tests/{testId}" : {
       "delete" : {
         "description" : "Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete",
+        "operationId" : "delete_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -8993,7 +9002,7 @@
       },
       "get" : {
         "description" : "Any status, with answers, transcripts and problems.",
-        "operationId" : "read_2",
+        "operationId" : "read_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -9902,7 +9911,7 @@
     "/api/v1/notifications/{notificationId}/read" : {
       "post" : {
         "description" : "Again does no harm. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "read_5",
+        "operationId" : "read_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "notificationId",
@@ -10189,7 +10198,7 @@
     "/api/v1/profile" : {
       "get" : {
         "description" : "Returns defaults when nothing was saved yet.",
-        "operationId" : "read_1",
+        "operationId" : "read_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -10227,7 +10236,7 @@
       },
       "put" : {
         "description" : "Replaces every listed field; the UI locale is untouched. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_1",
+        "operationId" : "update_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -11232,7 +11241,7 @@
       },
       "post" : {
         "description" : "The learner becomes its host and first member.",
-        "operationId" : "create",
+        "operationId" : "create_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -11614,7 +11623,7 @@
       },
       "put" : {
         "description" : "Only the host. A stricter privacy does not send anybody away.",
-        "operationId" : "update",
+        "operationId" : "update_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "roomId",
@@ -12324,6 +12333,429 @@
         "tags" : [ "Rooms" ]
       }
     },
+    "/api/v1/rooms/{roomId}/messages" : {
+      "get" : {
+        "description" : "Up to 50 at a time, from the first stay of the reader on. Messages of learners with a block between them are left out.",
+        "operationId" : "messages",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "before",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMessageResponse"
+                }
+              }
+            },
+            "description" : "Newest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMessageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMessageResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMessageResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room, or no such message"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMessageResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the chat",
+        "tags" : [ "Room chat" ]
+      },
+      "post" : {
+        "description" : "Plain text. The same clientId again returns the first message, so a lost answer is safe to repeat.",
+        "operationId" : "send",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "The message"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "No text, or more than 1000 characters"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room, or no such message"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "More than 20 a minute or 1000 a day"
+          }
+        },
+        "summary" : "Send a message",
+        "tags" : [ "Room chat" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/messages/{messageId}" : {
+      "delete" : {
+        "description" : "By the author or the host. The words are erased, a mark stays.",
+        "operationId" : "delete_5",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "messageId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted, also when it was before"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room, or no such message"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete a message",
+        "tags" : [ "Room chat" ]
+      },
+      "put" : {
+        "description" : "Only the author, for 15 minutes.",
+        "operationId" : "edit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "messageId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "The message"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room, or no such message"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "MESSAGE_TOO_OLD"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Too many changes"
+          }
+        },
+        "summary" : "Edit a message",
+        "tags" : [ "Room chat" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/messages/{messageId}/reaction" : {
+      "put" : {
+        "description" : "One reaction per person. Without a kind it goes away.",
+        "operationId" : "react",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "messageId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReactRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "The message"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room, or no such message"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMessageResponse"
+                }
+              }
+            },
+            "description" : "Too many changes"
+          }
+        },
+        "summary" : "React to a message",
+        "tags" : [ "Room chat" ]
+      }
+    },
     "/api/v1/rooms/{roomId}/people" : {
       "get" : {
         "description" : "Whoever is present comes first. Learners with a block between them do not see each other here.",
@@ -12476,6 +12908,958 @@
         },
         "summary" : "Leave, or show somebody the door",
         "tags" : [ "Room people" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/read" : {
+      "put" : {
+        "description" : "Never goes back to an older message.",
+        "operationId" : "read_6",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReadMessagesRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Noted"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room, or no such message"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Note what has been read",
+        "tags" : [ "Room chat" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/tasks" : {
+      "get" : {
+        "description" : "Everybody by their own today. Private tasks never appear.",
+        "operationId" : "tasks_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedTaskResponse"
+                }
+              }
+            },
+            "description" : "Oldest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedTaskResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedTaskResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedTaskResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room, or no such message"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedTaskResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List what the members show of their day",
+        "tags" : [ "Room chat" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/timer" : {
+      "get" : {
+        "description" : "The page counts on from these moments by itself. A phase that ended meanwhile is already left behind.",
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "The clock now"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the clock",
+        "tags" : [ "Room clock" ]
+      },
+      "post" : {
+        "description" : "For the host, and for everybody when guestsControl is on. A button that does not fit the state changes nothing.",
+        "operationId" : "act_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimerActionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "The clock after it"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "TIMER_MOVED: somebody else was faster, load the clock again"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "Too many presses"
+          }
+        },
+        "summary" : "Press a button",
+        "tags" : [ "Room clock" ]
+      },
+      "put" : {
+        "description" : "They apply from the next phase on. Only the host changes guestsControl.",
+        "operationId" : "configure_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimerSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "The clock after it"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "A length outside its range"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "TIMER_RUNNING: the mode only changes while the clock is stopped"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTimerResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Change the lengths",
+        "tags" : [ "Room clock" ]
+      }
+    },
+    "/api/v1/study" : {
+      "get" : {
+        "description" : "The own clock, the session that runs in a room or alone, and the focus of their day.",
+        "operationId" : "get_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "The learner now"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Not a task of the reader"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read how the learner is doing",
+        "tags" : [ "Study" ]
+      }
+    },
+    "/api/v1/study/tasks" : {
+      "get" : {
+        "description" : "Only the own ones.",
+        "operationId" : "tasks",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "day",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTaskResponse"
+                }
+              }
+            },
+            "description" : "Oldest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTaskResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTaskResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTaskResponse"
+                }
+              }
+            },
+            "description" : "Not a task of the reader"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListTaskResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the tasks of a day",
+        "tags" : [ "Study" ]
+      },
+      "post" : {
+        "description" : "With a roomId the members of that room see it today.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateTaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "The task"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "No title, or a day more than a year away"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Not a task of the reader"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_TASKS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Too many changes"
+          }
+        },
+        "summary" : "Add a task",
+        "tags" : [ "Study" ]
+      }
+    },
+    "/api/v1/study/tasks/{taskId}" : {
+      "delete" : {
+        "description" : "It is gone for good.",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not a task of the reader"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete a task",
+        "tags" : [ "Study" ]
+      },
+      "put" : {
+        "description" : "Also ticks it off, moves it to another day, or shows it to a room.",
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "taskId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateTaskRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "The task"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "No title, or a day more than a year away"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Not a task of the reader"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_TASKS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTaskResponse"
+                }
+              }
+            },
+            "description" : "Too many changes"
+          }
+        },
+        "summary" : "Change a task",
+        "tags" : [ "Study" ]
+      }
+    },
+    "/api/v1/study/timer" : {
+      "post" : {
+        "description" : "Starting it ends a session in a room: nobody studies twice at the same time.",
+        "operationId" : "act",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimerActionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "The learner after it"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Not a task of the reader"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "TIMER_MOVED: another tab was faster"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Too many presses"
+          }
+        },
+        "summary" : "Press a button on the own clock",
+        "tags" : [ "Study" ]
+      },
+      "put" : {
+        "description" : "They apply from the next phase on.",
+        "operationId" : "configure",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TimerSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "The learner after it"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "A length outside its range"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "Not a task of the reader"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "TIMER_RUNNING: the mode only changes while the clock is stopped"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseStudyResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Change the lengths of the own clock",
+        "tags" : [ "Study" ]
       }
     },
     "/api/v1/shared-decks" : {
@@ -12632,7 +14016,7 @@
       },
       "get" : {
         "description" : "With all its cards.",
-        "operationId" : "read_6",
+        "operationId" : "read_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -12956,7 +14340,7 @@
     "/api/v1/tests/{testId}" : {
       "get" : {
         "description" : "Parts, times and question counts, never the questions. Replaced versions stay readable.",
-        "operationId" : "read_21",
+        "operationId" : "read_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -13802,6 +15186,24 @@
           }
         }
       },
+      "ApiResponseListMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListMissingTermResponse" : {
         "type" : "object",
         "properties" : {
@@ -13964,6 +15366,42 @@
           }
         }
       },
+      "ApiResponseListSharedTaskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SharedTaskResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListTaskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TaskResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListSharedDeckSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -14098,6 +15536,21 @@
             "items" : {
               "$ref" : "#/components/schemas/WordResponse"
             }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MessageResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -14393,6 +15846,36 @@
           }
         }
       },
+      "ApiResponseStudyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/StudyResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseTaskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TaskResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseSharedDeckResponse" : {
         "type" : "object",
         "properties" : {
@@ -14443,6 +15926,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/TestReviewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseTimerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TimerResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -15400,6 +16898,26 @@
         },
         "required" : [ "planCode" ]
       },
+      "CreateTaskRequest" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The room to show it to; left out, only the learner sees it"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "day", "title" ]
+      },
       "CreateSourceUploadRequest" : {
         "type" : "object",
         "properties" : {
@@ -15566,6 +17084,17 @@
           }
         },
         "required" : [ "card", "deckId", "goodDays", "hardDays", "sameMeaning" ]
+      },
+      "EditMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "content" ]
       },
       "FeatureAccess" : {
         "type" : "object",
@@ -16532,6 +18061,90 @@
         },
         "required" : [ "coverUrl", "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
       },
+      "MessageQuoteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when deleted or not for the reader"
+          },
+          "displayName" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "content", "displayName", "id" ]
+      },
+      "MessageReactionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "LIKE", "LOVE", "LAUGH", "WOW", "SAD", "CHEER" ]
+          },
+          "userIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        },
+        "required" : [ "kind", "userIds" ]
+      },
+      "MessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "content" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when deleted"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "displayName" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when the account is gone"
+          },
+          "editedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reactions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MessageReactionResponse"
+            }
+          },
+          "replyTo" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MessageQuoteResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "clientId", "content", "createdAt", "deleted", "displayName", "editedAt", "id", "reactions", "replyTo", "userId" ]
+      },
       "MatchRecordResponse" : {
         "type" : "object",
         "properties" : {
@@ -17297,6 +18910,26 @@
         },
         "required" : [ "changeCount", "confirmed", "correct", "inferred", "medianMs", "questionId", "revisitCount", "signs", "skill", "totalTimeMs" ]
       },
+      "ReactRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "description" : "Left out, the reaction goes away",
+            "enum" : [ "LIKE", "LOVE", "LAUGH", "WOW", "SAD", "CHEER" ]
+          }
+        }
+      },
+      "ReadMessagesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "messageId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "messageId" ]
+      },
       "ReadinessResponse" : {
         "type" : "object",
         "properties" : {
@@ -17581,9 +19214,14 @@
           "privacy" : {
             "type" : "string",
             "enum" : [ "PUBLIC", "FRIENDS", "PRIVATE" ]
+          },
+          "unread" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Messages the reader has not seen; 0 outside"
           }
         },
-        "required" : [ "description", "hostName", "id", "joined", "maxMembers", "members", "name", "present", "privacy" ]
+        "required" : [ "description", "hostName", "id", "joined", "maxMembers", "members", "name", "present", "privacy", "unread" ]
       },
       "RoomFeaturesResponse" : {
         "type" : "object",
@@ -17904,6 +19542,27 @@
         },
         "required" : [ "action", "code", "reason" ]
       },
+      "SendMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "clientId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "Drawn by the client; the same one again returns the first message"
+          },
+          "content" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "replyToId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The message this answers, if any"
+          }
+        },
+        "required" : [ "clientId", "content" ]
+      },
       "SentenceDictationRequest" : {
         "type" : "object",
         "properties" : {
@@ -18061,6 +19720,29 @@
           }
         },
         "required" : [ "ipa", "text" ]
+      },
+      "SharedTaskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "displayName", "done", "id", "title", "userId" ]
       },
       "SharedCard" : {
         "type" : "object",
@@ -18383,6 +20065,57 @@
         },
         "required" : [ "exam", "score", "source", "takenOn" ]
       },
+      "StudyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "now" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The server's clock"
+          },
+          "session" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/StudySessionResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null when not studying"
+          },
+          "timer" : {
+            "$ref" : "#/components/schemas/TimerResponse",
+            "description" : "The own clock for studying without a room"
+          },
+          "todaySeconds" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Focus of the learner's own day so far"
+          }
+        },
+        "required" : [ "now", "session", "timer", "todaySeconds" ]
+      },
+      "StudySessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "focusing" : {
+            "type" : "boolean"
+          },
+          "idleAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it ends unless somebody touches the page"
+          },
+          "roomId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Null when alone"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "focusing", "idleAt", "roomId", "startedAt" ]
+      },
       "SubmitIdeaRequest" : {
         "type" : "object",
         "properties" : {
@@ -18402,6 +20135,31 @@
           }
         },
         "required" : [ "answer", "questionId", "targetLevel" ]
+      },
+      "TaskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "roomId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The room that sees it"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "day", "done", "id", "roomId", "title" ]
       },
       "TestDraftExplanation" : {
         "type" : "object",
@@ -19366,6 +21124,133 @@
         },
         "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
       },
+      "TimerActionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string",
+            "enum" : [ "START", "PAUSE", "RESUME", "SKIP", "RESET" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Of the clock the learner saw when pressing",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "action" ]
+      },
+      "TimerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "elapsedMillis" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "What ran before the last pause"
+          },
+          "endsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null unless a Pomodoro runs"
+          },
+          "focusMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "guestsControl" : {
+            "type" : "boolean"
+          },
+          "longBreakMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mayControl" : {
+            "type" : "boolean",
+            "description" : "Whether the reader may press the buttons"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "POMODORO", "FREE" ]
+          },
+          "now" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The server's clock"
+          },
+          "phase" : {
+            "type" : "string",
+            "enum" : [ "FOCUS", "SHORT_BREAK", "LONG_BREAK" ]
+          },
+          "phaseSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "round" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rounds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "runningSince" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null unless running"
+          },
+          "shortBreakMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "IDLE", "RUNNING", "PAUSED" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "elapsedMillis", "endsAt", "focusMinutes", "guestsControl", "longBreakMinutes", "mayControl", "mode", "now", "phase", "phaseSeconds", "round", "rounds", "runningSince", "shortBreakMinutes", "status", "version" ]
+      },
+      "TimerSettingsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "focusMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 120,
+            "minimum" : 5
+          },
+          "guestsControl" : {
+            "type" : "boolean",
+            "description" : "Whether guests may use the clock too; ignored when studying alone"
+          },
+          "longBreakMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "POMODORO", "FREE" ]
+          },
+          "rounds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 1
+          },
+          "shortBreakMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 30,
+            "minimum" : 1
+          }
+        },
+        "required" : [ "mode" ]
+      },
       "TransferHostRequest" : {
         "type" : "object",
         "properties" : {
@@ -19522,6 +21407,29 @@
           }
         },
         "required" : [ "handle" ]
+      },
+      "UpdateTaskRequest" : {
+        "type" : "object",
+        "properties" : {
+          "day" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "done" : {
+            "type" : "boolean"
+          },
+          "roomId" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "The room to show it to; left out, only the learner sees it"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "day", "title" ]
       },
       "UpdateUiLocaleRequest" : {
         "type" : "object",
