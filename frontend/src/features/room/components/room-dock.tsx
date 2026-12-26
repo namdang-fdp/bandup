@@ -1,10 +1,11 @@
 'use client';
 
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { useRoomFeatures } from '@/lib/rooms/use-room-features';
 import type { Timer } from '../api/study';
 import { useRoom, useRoomList } from '../hooks/use-rooms';
@@ -35,6 +36,7 @@ function OfRoom({ id }: { id: string }) {
             name={room.name}
             timer={timer}
             unread={mine?.find((one) => one.id === id)?.unread ?? 0}
+            onLeave={() => useRoomSession.getState().leave()}
         />
     );
 }
@@ -51,21 +53,24 @@ function Dock({
     name,
     timer,
     unread = 0,
+    onLeave,
 }: {
     href: string;
     name: string;
     timer?: Timer;
     unread?: number;
+    /** Without it there is nothing to step out of. */
+    onLeave?: () => void;
 }) {
     const t = useTranslations('room.dock');
     return (
         <aside
             aria-label={t('label')}
-            className="animate-in slide-in-from-bottom-4 fade-in fixed right-4 bottom-4 z-40 max-w-[calc(100vw-2rem)]"
+            className="bg-card animate-in slide-in-from-bottom-4 fade-in fixed right-4 bottom-4 z-40 flex max-w-[calc(100vw-2rem)] items-center rounded-full border shadow-lg"
         >
             <Link
                 href={href}
-                className="bg-card focus-visible:ring-ring/50 hover:bg-accent flex items-center gap-3 rounded-full border py-2 pr-4 pl-3 shadow-lg outline-none focus-visible:ring-[3px]"
+                className="focus-visible:ring-ring/50 hover:bg-accent flex min-w-0 items-center gap-3 rounded-full py-2 pr-4 pl-3 outline-none focus-visible:ring-[3px]"
             >
                 {timer && timer.status !== 'IDLE' && <Time timer={timer} />}
                 <span className="max-w-40 truncate font-bold">{name}</span>
@@ -79,6 +84,18 @@ function Dock({
                     className="text-muted-foreground size-4"
                 />
             </Link>
+            {onLeave && (
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    className="text-muted-foreground"
+                    aria-label={t('out')}
+                    title={t('out')}
+                    onClick={onLeave}
+                >
+                    <X aria-hidden />
+                </Button>
+            )}
         </aside>
     );
 }
