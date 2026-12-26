@@ -27,6 +27,7 @@ services:
       PGPASSWORD: ${PG_PASS}
       PGDATABASE: ${PG_DB}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:-${APP_DB_PASSWORD}}
     volumes:
       - ./auth/provision.sql:/provision.sql:ro
     command: ["psql", "-X", "-f", "/provision.sql"]
@@ -161,7 +162,7 @@ services:
     healthcheck:
       disable: true
     environment: &ai-db
-      AI_DATABASE_URL: postgresql+psycopg://bandup_app:${APP_DB_PASSWORD}@postgres:5432/${PG_DB}
+      AI_DATABASE_URL: postgresql+psycopg://bandup_ai:${AI_DB_PASSWORD:-${APP_DB_PASSWORD}}@postgres:5432/${PG_DB}
     depends_on:
       provision:
         condition: service_completed_successfully
