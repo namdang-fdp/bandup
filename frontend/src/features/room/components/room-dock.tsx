@@ -4,14 +4,17 @@ import { ArrowUpRight, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useRoomFeatures } from '@/lib/rooms/use-room-features';
 import type { Timer } from '../api/study';
 import { useRoom, useRoomList } from '../hooks/use-rooms';
 import { useClock, useRoomTimer, useStudy } from '../hooks/use-timer';
+import { useCall } from '../stores/call';
 import { useRoomSession } from '../stores/room-session';
 import { clockText } from '../utils/clock';
+import { DeviceButton } from './call-buttons';
 import { usePhaseText } from './clock-card';
 
 /** The room in a corner of every other page: what the clock says, and the way back. */
@@ -29,6 +32,7 @@ function OfRoom({ id }: { id: string }) {
     const { data: room } = useRoom(id);
     const { data: timer } = useRoomTimer(id);
     const { data: mine } = useRoomList('MINE');
+    const calling = useCall(({ status }) => status !== 'out');
     if (!room) return null;
     return (
         <Dock
@@ -37,7 +41,9 @@ function OfRoom({ id }: { id: string }) {
             timer={timer}
             unread={mine?.find((one) => one.id === id)?.unread ?? 0}
             onLeave={() => useRoomSession.getState().leave()}
-        />
+        >
+            {calling && <DeviceButton source="MIC" small />}
+        </Dock>
     );
 }
 
@@ -54,6 +60,7 @@ function Dock({
     timer,
     unread = 0,
     onLeave,
+    children,
 }: {
     href: string;
     name: string;
@@ -61,6 +68,7 @@ function Dock({
     unread?: number;
     /** Without it there is nothing to step out of. */
     onLeave?: () => void;
+    children?: ReactNode;
 }) {
     const t = useTranslations('room.dock');
     return (
@@ -84,6 +92,7 @@ function Dock({
                     className="text-muted-foreground size-4"
                 />
             </Link>
+            {children}
             {onLeave && (
                 <Button
                     size="icon"
