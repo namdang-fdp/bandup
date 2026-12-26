@@ -29,6 +29,8 @@ export function FocusChart({
         <>
             <ChartContainer className="aspect-auto h-64 w-full" aria-hidden>
                 <BarChart
+                    // The table below says the same, and what is hidden may not take the focus.
+                    accessibilityLayer={false}
                     data={bars.map((bar, at) => ({ ...bar, at }))}
                     margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
                 >
