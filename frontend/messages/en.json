@@ -2335,7 +2335,15 @@
                 "name": "Test",
                 "text": "Submit to see your score"
             },
-            "locked": "Needs at least 4 cards with different words and meanings"
+            "locked": {
+                "options": "Needs at least 4 cards with different words and meanings",
+                "example": "Needs cards whose example contains the word"
+            },
+            "cloze": {
+                "name": "Fill the gap",
+                "text": "Type the word a sentence is missing",
+                "some": "{count} of {total} cards can be asked"
+            }
         },
         "card": {
             "title": "Edit card",
@@ -2508,7 +2516,12 @@
             "copy": "Save to my decks",
             "copying": "Saving…"
         },
-        "listen": "Listen to {term}"
+        "listen": "Listen to {term}",
+        "cloze": {
+            "label": "Type what is missing",
+            "gap": "blank",
+            "near": "Almost. Compare it with the sentence"
+        }
     },
     "engagement": {
         "title": "Study habit",

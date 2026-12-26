@@ -25,7 +25,7 @@ import { Verdict } from './verdict';
 export function ChoiceRound({ id }: { id: string }) {
     const direction = useDirection();
     return (
-        <StudyPage id={id} direction={direction} withOptions>
+        <StudyPage id={id} direction={direction} need="options">
             {(study) => <Choice study={study} />}
         </StudyPage>
     );

@@ -3,6 +3,7 @@ import { act, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/vocabulary/api/decks';
 import { ChoiceRound } from '@/features/vocabulary/components/choice-round';
+import { ClozeRound } from '@/features/vocabulary/components/cloze-round';
 import { DeckTest } from '@/features/vocabulary/components/deck-test';
 import { FlipRound } from '@/features/vocabulary/components/flip-round';
 import { TypeRound } from '@/features/vocabulary/components/type-round';
@@ -182,6 +183,46 @@ it('lets the learner try again after another word with the same meaning', async 
     expect(given()).toEqual(['c-begin TYPING GOOD begin']);
 });
 
+it('asks for the word that is missing in an example, and only where there is one', async () => {
+    backend = server(
+        deck([
+            card('take up', 'bắt đầu', {
+                ipa: '/teɪk/',
+                exampleEn: 'She took up yoga.',
+                exampleVi: 'Cô ấy bắt đầu tập yoga.',
+            }),
+            card('landfill', 'bãi chôn rác', {
+                exampleEn: 'It ends up in landfill.',
+            }),
+            card('renewable', 'tái tạo được'),
+        ]),
+    );
+    vi.mocked(api.sendAnswers).mockImplementation(backend.send);
+    await open(<ClozeRound id="d-1" />);
+    expect(text()).toContain('0/2');
+    expect(text()).toContain('She chỗ trống yoga.');
+    expect(text()).toContain('Cô ấy bắt đầu tập yoga.');
+    expect(text()).not.toContain('took');
+    await submit('take up');
+    expect(text()).toContain(t.cloze.near);
+    expect(text()).toContain('Đáp án: took up');
+    expect(text()).not.toContain('/teɪk/');
+    await next();
+    // Without a translation the meaning has to do.
+    expect(text()).toContain('bãi chôn rác');
+    await submit('landfill');
+    await next();
+    expect(text()).toContain('Xong 2 thẻ');
+    expect(backend.answers.map(({ direction }) => direction)).toEqual([
+        'VI_EN',
+        'VI_EN',
+    ]);
+    expect(given()).toEqual([
+        'c-take-up CLOZE HARD take up',
+        'c-landfill CLOZE GOOD landfill',
+    ]);
+});
+
 it('goes on when the card on screen is deleted elsewhere', async () => {
     const client = await open(<FlipRound id="d-1" />);
     await press(' ');
@@ -265,11 +306,12 @@ it('marks a test only after it is submitted, and leaves blanks out', async () =>
     expect(button(t.test.submit)).toBeUndefined();
 });
 
-const evil = (n: number) => `<img src=x onerror=alert(${n})>`;
+const evil = (n: number) => `<img src=x onerror=alert\`${n}\`>`;
 it.each([
     ['flip', FlipRound],
     ['choice', ChoiceRound],
     ['type', TypeRound],
+    ['cloze', ClozeRound],
     ['test', DeckTest],
 ])('shows HTML as text: %s', async (_name, Page) => {
     backend = server(
@@ -278,7 +320,7 @@ it.each([
                 card(evil(n), evil(n + 10), {
                     id: `c-${n}`,
                     ipa: evil(20),
-                    exampleEn: evil(21),
+                    exampleEn: `${evil(21)} ${evil(n)}`,
                     exampleVi: evil(22),
                 }),
             ),
@@ -293,10 +335,11 @@ it.each([
 });
 
 it.each([
-    ['choice', ChoiceRound, t.modes.locked],
-    ['test', DeckTest, t.modes.locked],
+    ['choice', ChoiceRound, t.modes.locked.options],
+    ['test', DeckTest, t.modes.locked.options],
+    ['cloze', ClozeRound, t.modes.locked.example],
 ])('explains a deck too small for %s', async (_name, Page, why) => {
-    backend = server(deck(words().slice(0, 3)));
+    backend = server(deck(words().slice(0, 1)));
     await open(<Page id="d-1" />);
     expect(text()).toContain(why);
 });

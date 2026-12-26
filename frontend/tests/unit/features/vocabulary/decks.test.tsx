@@ -159,7 +159,7 @@ it('links to the ways to study in the chosen direction', async () => {
 it('closes the choices of a small deck and says why', async () => {
     vi.mocked(api.getDeck).mockResolvedValue(deck(words().slice(0, 3)));
     await screen.render(<DeckPage id="d-1" />);
-    expect(text()).toContain(t.modes.locked);
+    expect(text()).toContain(t.modes.locked.options);
     const links = [...document.querySelectorAll('a')].map((a) =>
         a.getAttribute('href'),
     );

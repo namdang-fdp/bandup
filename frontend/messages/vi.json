@@ -2333,7 +2333,15 @@
                 "name": "Kiểm tra",
                 "text": "Nộp rồi mới xem điểm"
             },
-            "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
+            "locked": {
+                "options": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau",
+                "example": "Cần thẻ có câu ví dụ chứa từ đó"
+            },
+            "cloze": {
+                "name": "Điền chỗ trống",
+                "text": "Gõ từ còn thiếu trong câu",
+                "some": "{count} trên {total} thẻ chơi được"
+            }
         },
         "card": {
             "title": "Sửa thẻ",
@@ -2506,7 +2514,12 @@
             "copy": "Lưu về bộ của tôi",
             "copying": "Đang lưu…"
         },
-        "listen": "Nghe {term}"
+        "listen": "Nghe {term}",
+        "cloze": {
+            "label": "Gõ phần còn thiếu",
+            "gap": "chỗ trống",
+            "near": "Gần đúng, so lại với câu nhé"
+        }
     },
     "engagement": {
         "title": "Thói quen học",

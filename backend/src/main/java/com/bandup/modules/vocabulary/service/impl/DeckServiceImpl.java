@@ -296,8 +296,9 @@ public class DeckServiceImpl implements DeckService {
 
     /** The details fit the way the answer was given, so the history can be trusted later. */
     private static boolean makesSense(ReviewItemsRequest.Review review) {
-        if (review.typedAnswer() != null && review.activity() != ReviewActivity.TYPING)
-            return false;
+        if (review.typedAnswer() != null
+                && review.activity() != ReviewActivity.TYPING
+                && review.activity() != ReviewActivity.CLOZE) return false;
         return review.confusedItemId() == null
                 || review.activity() == ReviewActivity.CHOICE
                         && review.rating() == ReviewRating.AGAIN

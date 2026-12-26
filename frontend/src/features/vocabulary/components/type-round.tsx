@@ -2,7 +2,7 @@
 
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ import { useAnswerTime } from '../hooks/use-answer-time';
 import { useKeys } from '../hooks/use-keys';
 import { useRound } from '../hooks/use-round';
 import { pickRound } from '../utils/progress';
+import { judgeCloze, type Cloze } from '../utils/cloze';
 import { judge, plain } from '../utils/text';
 import { maxLength } from '../schemas/deck';
 import { Example, wordSize } from './flip-card';
@@ -55,6 +56,7 @@ function Typing({ study }: { study: Study }) {
 export function TypeQuestion({
     card,
     cards,
+    cloze,
     days,
     onAnswer,
     onNext,
@@ -62,6 +64,8 @@ export function TypeQuestion({
     card: VocabCard;
     /** What else could be typed: other words, some with the same meaning. */
     cards: Pick<VocabCard, 'term' | 'meaningVi'>[];
+    /** Asks for the gap in the example instead of the word for a meaning. */
+    cloze?: Cloze;
     /** When the word comes back after a slip and after a right answer, if that is known. */
     days?: { HARD: number; GOOD: number };
     onAnswer: (answer: NewAnswer) => void;
@@ -77,6 +81,7 @@ export function TypeQuestion({
     const answered = rating !== undefined;
     const right = answered ? rating !== 'AGAIN' : undefined;
     const near = rating === 'HARD';
+    const word = cloze?.answer ?? card.term;
 
     function answer(rating: 'AGAIN' | 'HARD' | 'GOOD', typedAnswer?: string) {
         setOther(false);
@@ -84,7 +89,7 @@ export function TypeQuestion({
         onAnswer({
             itemId: card.id,
             direction: 'VI_EN',
-            activity: 'TYPING',
+            activity: cloze ? 'CLOZE' : 'TYPING',
             rating,
             typedAnswer,
             durationMs: time(),
@@ -92,7 +97,9 @@ export function TypeQuestion({
     }
     function check() {
         if (answered || !plain(typed)) return;
-        const verdict = judge(typed, card, cards);
+        const verdict = cloze
+            ? judgeCloze(typed, cloze, card, cards)
+            : judge(typed, card, cards);
         if (verdict === 'other') setOther(true);
         else answer(ratings[verdict], typed);
     }
@@ -111,18 +118,22 @@ export function TypeQuestion({
             }}
         >
             <Card className="animate-in fade-in slide-in-from-right-3 gap-5 px-5 py-6 duration-200 motion-reduce:animate-none md:px-8 md:py-8">
-                <h2
-                    lang="vi"
-                    className={cn(
-                        'text-center break-words whitespace-pre-line',
-                        wordSize(card.meaningVi),
-                    )}
-                >
-                    {card.meaningVi}
-                </h2>
+                {cloze ? (
+                    <GappedSentence card={card} cloze={cloze} />
+                ) : (
+                    <h2
+                        lang="vi"
+                        className={cn(
+                            'text-center break-words whitespace-pre-line',
+                            wordSize(card.meaningVi),
+                        )}
+                    >
+                        {card.meaningVi}
+                    </h2>
+                )}
                 <label className="grid gap-2">
                     <span className="text-muted-foreground text-sm font-semibold">
-                        {t('type.label')}
+                        {t(cloze ? 'cloze.label' : 'type.label')}
                     </span>
                     <Input
                         autoFocus
@@ -156,13 +167,15 @@ export function TypeQuestion({
                 </p>
                 <Verdict right={right} near={near}>
                     <p>
-                        {right && `${t(near ? 'type.near' : 'study.right')}. `}
+                        {right &&
+                            `${t(near ? (cloze ? 'cloze.near' : 'type.near') : 'study.right')}. `}
                         {t.rich('type.answer', {
                             b: (text) => <b lang="en">{text}</b>,
-                            term: card.term,
+                            term: word,
                         })}
-                        {card.ipa && ` ${card.ipa}`}
-                        <SpeakButton text={card.term} className="-my-2 ml-1" />
+                        {/* It is written for the word itself, not for another form. */}
+                        {word === card.term && card.ipa && ` ${card.ipa}`}
+                        <SpeakButton text={word} className="-my-2 ml-1" />
                     </p>
                     <Example card={card} />
                     {(!right || days) && (
@@ -211,5 +224,37 @@ export function TypeQuestion({
                 </div>
             )}
         </form>
+    );
+}
+
+function GappedSentence({ card, cloze }: { card: VocabCard; cloze: Cloze }) {
+    const t = useTranslations('vocabulary.cloze');
+    return (
+        <div className="grid gap-3 text-center">
+            <h2
+                lang="en"
+                className={cn(
+                    'leading-relaxed break-words whitespace-pre-line',
+                    card.exampleEn!.length > 120 ? 'text-lg' : 'text-2xl',
+                )}
+            >
+                {cloze.parts.map((part, index) => (
+                    <Fragment key={index}>
+                        {index > 0 && (
+                            <span className="border-primary inline-block w-24 border-b-3">
+                                <span className="sr-only">{t('gap')}</span>
+                            </span>
+                        )}
+                        {part}
+                    </Fragment>
+                ))}
+            </h2>
+            <p
+                lang="vi"
+                className="text-muted-foreground text-lg break-words whitespace-pre-line"
+            >
+                {card.exampleVi ?? card.meaningVi}
+            </p>
+        </div>
     );
 }

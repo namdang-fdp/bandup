@@ -306,9 +306,10 @@ sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowi
 ## Studying words
 
 `features/vocabulary/` has the decks (`/decks`), a deck and its cards (`/decks/[id]`), adding many cards
-at once (`/decks/[id]/add`) and four ways to study: `flip`, `choice`, `type` and `test`
-([design](../docs/superpowers/specs/2026-12-24-band-64-vocabulary-screens-design.md)). Studying has no
-sidebar, so those four live outside `(menu)`.
+at once (`/decks/[id]/add`) and the ways to study: `flip`, `choice`, `type`, `cloze`, `match` and
+`test` ([design](../docs/superpowers/specs/2026-12-24-band-64-vocabulary-screens-design.md),
+[games](../docs/superpowers/specs/2026-12-26-covers-and-word-games-design.md)). Studying has no sidebar, so
+those live outside `(menu)`.
 
 - `hooks/use-answer-queue.ts` keeps every answer in `localStorage` until Spring has it, and sends them
   every ten seconds, at the end of a round and when the page is left. Every page about decks uses it
@@ -320,6 +321,11 @@ sidebar, so those four live outside `(menu)`.
 - Progress on screen is the server's copy with the waiting answers on top (`utils/progress.ts`).
 - Choices need three other cards that differ in both word and meaning (`utils/choices.ts`). A card
   without them is left out, and a deck without any such card has `choice` and `test` closed.
+- `utils/cloze.ts` finds the word of a card in its example, also when it is inflected. A card without a
+  match is not asked. An irregular verb it does not know goes into its table.
+- `match` is a game against the clock and sends no answers: a pair may be right by elimination. It only
+  keeps the best time of the owner on the deck.
+- `hooks/use-voice.ts` reads words with a voice of the browser. A question never offers to read its answer.
 - `utils/text.ts` cleans text the way Spring does (`VocabItemRequest`). Change both together.
 
 ## Turning ideas into sentences

@@ -35,12 +35,7 @@ import {
     type VocabCard,
 } from '../api/decks';
 import { useAnswerQueue, type AnswerQueue } from '../hooks/use-answer-queue';
-import {
-    useAskable,
-    useDeck,
-    useDeckAction,
-    useStudied,
-} from '../hooks/use-decks';
+import { useDeck, useDeckAction, useStudied } from '../hooks/use-decks';
 import { directionQuery, useDirection } from '../hooks/use-direction';
 import { useToast } from '../hooks/use-toast';
 import {
@@ -75,7 +70,6 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
     const router = useRouter();
     const direction = useDirection();
     const { items } = useStudied(deck, queue.pending);
-    const locked = !useAskable(deck.items, direction).size;
     const count = items.length;
     const add = (
         <Button variant={count ? 'secondary' : 'default'} asChild>
@@ -138,7 +132,7 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
                             <ModeTiles
                                 deckId={deck.id}
                                 direction={direction}
-                                locked={locked}
+                                cards={deck.items}
                             />
                         </section>
                     </div>

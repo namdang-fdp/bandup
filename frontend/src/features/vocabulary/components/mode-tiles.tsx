@@ -3,11 +3,19 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import type { Direction } from '../api/decks';
+import type { Direction, VocabCard } from '../api/decks';
+import { usePlayable } from '../hooks/use-decks';
 import { directionQuery } from '../hooks/use-direction';
+import type { Need } from '../utils/playable';
 
 const bar = 'bg-card h-2.5 w-16 rounded-full';
-const modes: { mode: 'flip' | 'choice' | 'type' | 'test'; art: ReactNode }[] = [
+const modes: {
+    mode: 'flip' | 'choice' | 'type' | 'cloze' | 'test';
+    need?: Need;
+    /** Always asked in the same direction. */
+    oneWay?: boolean;
+    art: ReactNode;
+}[] = [
     {
         mode: 'flip',
         art: (
@@ -21,6 +29,7 @@ const modes: { mode: 'flip' | 'choice' | 'type' | 'test'; art: ReactNode }[] = [
     },
     {
         mode: 'choice',
+        need: 'options',
         art: (
             <span className="grid gap-1.5">
                 <span className={bar} />
@@ -31,6 +40,7 @@ const modes: { mode: 'flip' | 'choice' | 'type' | 'test'; art: ReactNode }[] = [
     },
     {
         mode: 'type',
+        oneWay: true,
         art: (
             <span className="bg-card border-primary flex h-9 items-center rounded-lg border-2 px-3 text-sm font-bold">
                 cut d
@@ -39,7 +49,22 @@ const modes: { mode: 'flip' | 'choice' | 'type' | 'test'; art: ReactNode }[] = [
         ),
     },
     {
+        mode: 'cloze',
+        need: 'example',
+        oneWay: true,
+        art: (
+            <span className="bg-card grid gap-2 rounded-lg px-3 py-2.5 shadow-xs">
+                <span className="bg-input h-1 w-16 rounded-full" />
+                <span className="flex items-end gap-1.5">
+                    <span className="bg-input h-1 w-4 rounded-full" />
+                    <span className="border-primary group-hover:bg-primary/20 h-3 w-9 border-b-2 transition-colors duration-250 motion-reduce:transition-none" />
+                </span>
+            </span>
+        ),
+    },
+    {
         mode: 'test',
+        need: 'options',
         art: (
             <span className="bg-card relative grid h-12 w-14 content-center gap-1.5 rounded-lg px-2.5 shadow-xs">
                 <span className="bg-input h-1 rounded-full" />
@@ -55,22 +80,34 @@ const modes: { mode: 'flip' | 'choice' | 'type' | 'test'; art: ReactNode }[] = [
 const tile =
     'bg-card grid content-start gap-3 rounded-3xl border p-3 shadow-sm';
 
-/** Four ways to study a deck, each with a small picture of what it asks for. */
+/** The ways to study a deck, each with a small picture of what it asks for. */
 export function ModeTiles({
     deckId,
     direction,
-    locked,
+    cards,
 }: {
     deckId: string;
     direction: Direction;
-    /** Too few cards to offer four different answers. */
-    locked: boolean;
+    /** The deck as it was read. */
+    cards: VocabCard[];
 }) {
     const t = useTranslations('vocabulary.modes');
+    const counts = {
+        options: usePlayable(cards, direction, 'options').size,
+        example: usePlayable(cards, direction, 'example').size,
+    };
     return (
         <ul className="grid grid-cols-2 gap-3">
-            {modes.map(({ mode, art }) => {
-                const closed = locked && (mode === 'choice' || mode === 'test');
+            {modes.map(({ mode, need, oneWay, art }) => {
+                const closed = need !== undefined && !counts[need];
+                const text = closed
+                    ? t(`locked.${need}`)
+                    : mode === 'cloze' && counts.example < cards.length
+                      ? t('cloze.some', {
+                            count: counts.example,
+                            total: cards.length,
+                        })
+                      : t(`${mode}.text`);
                 const body = (
                     <>
                         <span
@@ -84,7 +121,7 @@ export function ModeTiles({
                                 {t(`${mode}.name`)}
                             </span>
                             <span className="text-muted-foreground block text-sm text-pretty">
-                                {t(closed ? 'locked' : `${mode}.text`)}
+                                {text}
                             </span>
                         </span>
                     </>
@@ -97,8 +134,7 @@ export function ModeTiles({
                             </div>
                         ) : (
                             <Link
-                                // Typing is always from the meaning.
-                                href={`/decks/${deckId}/${mode}${mode === 'type' ? '' : directionQuery(direction)}`}
+                                href={`/decks/${deckId}/${mode}${oneWay ? '' : directionQuery(direction)}`}
                                 className={cn(
                                     tile,
                                     'group hover:border-ring focus-visible:ring-ring/50 transition-colors outline-none focus-visible:ring-[3px]',

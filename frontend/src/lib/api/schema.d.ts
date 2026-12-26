@@ -4472,7 +4472,7 @@ export interface components {
         };
         ReviewRequest: {
             /** @enum {string} */
-            activity: "FLASHCARD" | "CHOICE" | "TYPING";
+            activity: "FLASHCARD" | "CHOICE" | "TYPING" | "CLOZE";
             /**
              * Format: uuid
              * @description Made by the client, new for every answer. Sending an answer again with the same id does not count it again
@@ -4502,7 +4502,7 @@ export interface components {
              * @enum {string}
              */
             rating: "AGAIN" | "HARD" | "GOOD" | "EASY";
-            /** @description What was typed, right or wrong; only for TYPING */
+            /** @description What was typed, right or wrong; only for TYPING and CLOZE */
             typedAnswer?: string;
         };
         ReviewTodayResponse: {

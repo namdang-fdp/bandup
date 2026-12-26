@@ -15590,7 +15590,7 @@
         "properties" : {
           "activity" : {
             "type" : "string",
-            "enum" : [ "FLASHCARD", "CHOICE", "TYPING" ]
+            "enum" : [ "FLASHCARD", "CHOICE", "TYPING", "CLOZE" ]
           },
           "answerId" : {
             "type" : "string",
@@ -15628,7 +15628,7 @@
           },
           "typedAnswer" : {
             "type" : "string",
-            "description" : "What was typed, right or wrong; only for TYPING",
+            "description" : "What was typed, right or wrong; only for TYPING and CLOZE",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
