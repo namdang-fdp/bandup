@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/identity/api/tokens';
+import { ConnectAi } from '@/features/identity/components/connect-ai';
 import { Tokens } from '@/features/identity/components/tokens';
 import messages from '../../../../messages/vi.json';
 import { button, click, setup, text, write } from '../../render';
@@ -112,4 +113,14 @@ it('asks before it takes a token back', async () => {
     await click(t.revokeNow);
     expect(vi.mocked(api.revokeToken).mock.lastCall![0]).toBe('t-1');
     expect(text()).toContain(t.emptyTitle);
+});
+
+it('gives the address of this site to an AI', async () => {
+    await screen.render(<ConnectAi />);
+    const url = `${location.origin}/api/v1/mcp`;
+    expect(text()).toContain(`http bandup ${url} --header`);
+    await click(
+        `${messages.identity.connect.copy}: ${messages.identity.connect.address}`,
+    );
+    expect(copied).toHaveBeenCalledWith(url);
 });

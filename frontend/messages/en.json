@@ -843,7 +843,46 @@
         },
         "myPosts": "My articles",
         "reviewBlog": "Review the blog",
-        "reviewDecks": "Review decks"
+        "reviewDecks": "Review decks",
+        "connect": {
+            "title": "Connect your AI",
+            "text": "The AI you already use can send decks, tests and articles straight to BandUp. You still look them over, and a reviewer still decides what is published.",
+            "back": "Tokens",
+            "before": "Before you connect",
+            "beforeText": "Create a token and use it in place of bup_… below. An AI with the token can only send content and read the results of packages you sent.",
+            "address": "Address",
+            "toTokens": "Create a token",
+            "tried": "Tried by BandUp",
+            "untried": "Not tried by BandUp",
+            "command": "Run this command",
+            "copy": "Copy",
+            "copied": "Copied",
+            "claudeCode": {
+                "title": "Claude Code",
+                "text": "Run it once in a terminal. BandUp is there the next time you open Claude Code."
+            },
+            "codex": {
+                "title": "Codex",
+                "text": "Put the token in the environment variable BANDUP_TOKEN first, then run the command. Codex reads the variable whenever it starts."
+            },
+            "claudeWeb": {
+                "title": "Claude on the web",
+                "text": "From the instructions of Claude. The free plan can add one connector.",
+                "open": "In Claude, open Customize, Connectors, then choose Add custom connector.",
+                "url": "Paste the address above and press Continue.",
+                "key": "Under Sign-in method choose API key, paste the token, send it as “Authorization: Bearer”, then press Add."
+            },
+            "say": {
+                "title": "What to say to the AI",
+                "text": "A few sentences to start with. Change them as you like.",
+                "deckLabel": "Make a deck",
+                "deck": "Make me a deck of 20 B2 words about the environment, with examples and Vietnamese meanings, and send it to BandUp.",
+                "testLabel": "Bring in a test",
+                "test": "Read this test file, turn it into the format of BandUp, check it first, then send it to BandUp as a draft of mine.",
+                "fixLabel": "Mend refused items",
+                "fix": "Look at the package you just sent to BandUp, mend the items that were refused and send those again."
+            }
+        }
     },
     "home": {
         "title": "Home",

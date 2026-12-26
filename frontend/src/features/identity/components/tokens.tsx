@@ -113,11 +113,18 @@ export function Tokens() {
                         }
                     </ListState>
                     <div className="flex flex-wrap justify-between gap-3">
-                        <Button variant="ghost" asChild>
-                            <Link href="/my/packages">
-                                {t('tokens.toPackages')}
-                            </Link>
-                        </Button>
+                        <div className="flex flex-wrap gap-3">
+                            <Button variant="secondary" asChild>
+                                <Link href="/account/tokens/connect">
+                                    {t('connect.title')}
+                                </Link>
+                            </Button>
+                            <Button variant="ghost" asChild>
+                                <Link href="/my/packages">
+                                    {t('tokens.toPackages')}
+                                </Link>
+                            </Button>
+                        </div>
                         {start}
                     </div>
                 </CardContent>

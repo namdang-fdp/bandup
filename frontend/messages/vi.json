@@ -843,7 +843,46 @@
         },
         "myPosts": "Bài viết của tôi",
         "reviewBlog": "Duyệt blog",
-        "reviewDecks": "Duyệt bộ thẻ"
+        "reviewDecks": "Duyệt bộ thẻ",
+        "connect": {
+            "title": "Nối AI của bạn",
+            "text": "AI bạn đang dùng gửi được bộ thẻ, đề và bài viết thẳng vào BandUp. Bạn vẫn là người xem lại, và người duyệt vẫn là người bấm đăng.",
+            "back": "Token",
+            "before": "Trước khi nối",
+            "beforeText": "Tạo một token rồi dùng nó thay cho bup_… ở dưới. AI cầm token chỉ gửi được nội dung và xem kết quả các lô bạn đã gửi.",
+            "address": "Địa chỉ",
+            "toTokens": "Tạo token",
+            "tried": "BandUp đã thử",
+            "untried": "BandUp chưa thử",
+            "command": "Chạy lệnh này",
+            "copy": "Chép",
+            "copied": "Đã chép",
+            "claudeCode": {
+                "title": "Claude Code",
+                "text": "Chạy một lần trong terminal. Lần mở Claude Code sau sẽ có BandUp."
+            },
+            "codex": {
+                "title": "Codex",
+                "text": "Đặt token vào biến môi trường BANDUP_TOKEN trước, rồi chạy lệnh. Codex đọc biến này mỗi lần mở."
+            },
+            "claudeWeb": {
+                "title": "Claude trên web",
+                "text": "Theo hướng dẫn của Claude. Gói miễn phí thêm được một kết nối.",
+                "open": "Trong Claude, mở Customize, Connectors, rồi chọn Add custom connector.",
+                "url": "Dán địa chỉ ở trên và bấm Continue.",
+                "key": "Ở Sign-in method chọn API key, dán token, chọn gửi dạng “Authorization: Bearer”, rồi bấm Add."
+            },
+            "say": {
+                "title": "Nói gì với AI",
+                "text": "Vài câu để bắt đầu. Bạn sửa theo ý mình.",
+                "deckLabel": "Làm bộ thẻ",
+                "deck": "Tạo cho tôi một bộ thẻ 20 từ về môi trường trình độ B2, có ví dụ và nghĩa tiếng Việt, rồi gửi vào BandUp.",
+                "testLabel": "Nhập một đề",
+                "test": "Đọc file đề này, chuyển đúng định dạng của BandUp, kiểm thử trước, rồi gửi vào BandUp thành đề nháp của tôi.",
+                "fixLabel": "Sửa mục bị báo lỗi",
+                "fix": "Xem lô vừa gửi vào BandUp, sửa những mục bị báo lỗi rồi gửi lại các mục đó."
+            }
+        }
     },
     "home": {
         "title": "Trang chủ",
