@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { IconTile, skillLooks } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Markdown } from '@/components/markdown';
@@ -31,17 +31,34 @@ import { AttemptScores } from './attempt-scores';
 import { OpenAttempt } from './open-attempt';
 
 /** Choosing the parts of one test, and whether a clock runs. */
-export function PracticeTest({ id }: { id: string }) {
+export function PracticeTest({
+    id,
+    children,
+}: {
+    id: string;
+    /** Shown below everything else. */
+    children?: ReactNode;
+}) {
     const t = useTranslations('practice');
     const test = useTest(id);
     return (
         <OpenPage query={test} back={{ href: '/practice', text: t('title') }}>
-            {(data) => <Parts key={data.id} test={data} />}
+            {(data) => (
+                <Parts key={data.id} test={data}>
+                    {children}
+                </Parts>
+            )}
         </OpenPage>
     );
 }
 
-function Parts({ test }: { test: TestOverview }) {
+function Parts({
+    test,
+    children,
+}: {
+    test: TestOverview;
+    children?: ReactNode;
+}) {
     const t = useTranslations('practice');
     const content = useTranslations('content');
     const text = useAttemptText();
@@ -302,6 +319,7 @@ function Parts({ test }: { test: TestOverview }) {
                     {action}
                 </div>
             )}
+            {children}
         </Workspace>
     );
 }

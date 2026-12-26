@@ -33,16 +33,24 @@ import { Submitted } from './submitted';
 /** What an attempt scored, and the way to each question of it. */
 export function AttemptResult({
     id,
+    below,
     children,
 }: {
     id: string;
+    /** Shown last, for the test this was an attempt at. */
+    below?: (testId: string) => ReactNode;
     /** Shown below the scores. */
     children?: ReactNode;
 }) {
     return (
         <Submitted id={id}>
             {(result, paper, _renew, offline) => (
-                <Marked result={result} paper={paper} offline={offline}>
+                <Marked
+                    result={result}
+                    paper={paper}
+                    offline={offline}
+                    below={below}
+                >
                     {children}
                 </Marked>
             )}
@@ -54,11 +62,13 @@ function Marked({
     result,
     paper,
     offline,
+    below,
     children,
 }: {
     result: Result;
     paper: Paper;
     offline: boolean;
+    below?: (testId: string) => ReactNode;
     children?: ReactNode;
 }) {
     const t = useTranslations('practice.result');
@@ -190,6 +200,7 @@ function Marked({
                     {grading('disclaimer')}
                 </p>
             )}
+            {below?.(result.testId)}
         </Workspace>
     );
 }
