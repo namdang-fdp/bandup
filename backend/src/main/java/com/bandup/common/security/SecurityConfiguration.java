@@ -56,9 +56,16 @@ public class SecurityConfiguration {
     /** Calls from outside the site that need no session. */
     static final RequestMatcher PUBLIC_WRITES = new OrRequestMatcher(PAYMENT_WEBHOOK, UNSUBSCRIBE);
 
+    /** For AIs. Only a token opens it, never a session. */
+    static final RequestMatcher MCP =
+            PathPatternRequestMatcher.withDefaults().matcher(ApiConfiguration.V1 + "/mcp");
+
     /** All that a token opens. */
     static final RequestMatcher TOKEN_ROUTES =
-            PathPatternRequestMatcher.withDefaults().matcher(ApiConfiguration.V1 + "/intake/**");
+            new OrRequestMatcher(
+                    PathPatternRequestMatcher.withDefaults()
+                            .matcher(ApiConfiguration.V1 + "/intake/**"),
+                    MCP);
 
     ObjectMapper mapper;
 
@@ -103,6 +110,8 @@ public class SecurityConfiguration {
                                 .requestMatchers(
                                         HttpMethod.GET, ApiConfiguration.V1 + "/billing/plans")
                                 .permitAll()
+                                .requestMatchers(MCP)
+                                .hasAuthority("intake:send")
                                 // @PreAuthorize on each route decides the rest.
                                 .requestMatchers(ApiConfiguration.V1 + "/**")
                                 .authenticated()

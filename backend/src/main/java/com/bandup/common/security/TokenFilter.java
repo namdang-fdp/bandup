@@ -23,7 +23,7 @@ import java.util.Set;
 /**
  * Machines with a token. A request with an Authorization header is theirs alone: its cookie is
  * ignored, and it opens nothing outside the gate. Stands before the CSRF check, so a token sent to
- * another route is answered 401 and not 403.
+ * another route is answered 401 and not 403. MCP is for tokens only, so it always counts here.
  */
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -37,6 +37,7 @@ class TokenFilter extends OncePerRequestFilter {
     SecurityConfiguration errors;
 
     static boolean claims(HttpServletRequest request) {
+        if (SecurityConfiguration.MCP.matches(request)) return true;
         return request.getHeader(HttpHeaders.AUTHORIZATION) != null
                 && request.getServletPath().startsWith("/api/")
                 && !SecurityConfiguration.PUBLIC_WRITES.matches(request);
@@ -54,7 +55,9 @@ class TokenFilter extends OncePerRequestFilter {
         if (limits.addressRefused(request, response)) return;
         String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         var caller =
-                SecurityConfiguration.TOKEN_ROUTES.matches(request) && header.startsWith(BEARER)
+                SecurityConfiguration.TOKEN_ROUTES.matches(request)
+                                && header != null
+                                && header.startsWith(BEARER)
                         ? authenticator.authenticate(header.substring(BEARER.length())).orElse(null)
                         : null;
         if (caller == null) {
