@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.Predicate;
 
@@ -248,6 +249,26 @@ class PackageReviewTest extends PackageReviewTestBase {
         assertThat(reason(found, "n1")).isEqualTo("DUPLICATE");
         assertThat(item(found, "n1").path("group").asString()).isEqualTo("NEEDS_REVIEW");
         assertThat(finding(item(found, "n1"))).isEqualTo("DUPLICATE");
+    }
+
+    @Test
+    void twoPackagesWithTheSameTestsPublishThemOnce() {
+        String token = token("sender", false);
+        var ids = List.of(tests(token, "first", 3), tests(token, "second", 3));
+        for (var id : ids) readSamples("reviewer", id);
+        var started =
+                ids.stream()
+                        .map(id -> act("reviewer", id, "publish", review("reviewer", id), null))
+                        .toList();
+        // At the same time, like two workers of the queue.
+        CompletableFuture.allOf(
+                        started.stream()
+                                .map(one -> CompletableFuture.runAsync(() -> carryOut(one)))
+                                .toArray(CompletableFuture[]::new))
+                .join();
+        long published =
+                ids.stream().mapToLong(id -> count(finished("reviewer", id), "PUBLISHED")).sum();
+        assertThat(published).isEqualTo(3);
     }
 
     @Test

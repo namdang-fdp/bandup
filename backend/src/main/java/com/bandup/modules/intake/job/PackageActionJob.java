@@ -35,6 +35,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -56,6 +57,11 @@ public class PackageActionJob {
     IntakeTypeService types;
     List<IntakeSolver> solvers;
     PackageReviewService reviews;
+
+    // Two packages with the same tests must not both look before one of them has published.
+    // shortcut: the lock lives in this process, use a database lock before running a second backend
+    // instance.
+    ReentrantLock publishing = new ReentrantLock();
 
     @Job(name = "Carry out package action %0", retries = RETRIES)
     public void run(UUID actionId, JobContext context) {
@@ -114,9 +120,14 @@ public class PackageActionJob {
         try {
             switch (action.getKind()) {
                 case PUBLISH -> {
-                    var news = handler.recheck(id);
-                    if (!news.isEmpty()) return leave(item, news);
-                    handler.publish(actor, packageId, id, target.revision());
+                    publishing.lock();
+                    try {
+                        var news = handler.recheck(id);
+                        if (!news.isEmpty()) return leave(item, news);
+                        handler.publish(actor, packageId, id, target.revision());
+                    } finally {
+                        publishing.unlock();
+                    }
                 }
                 case RETURN ->
                         handler.giveBack(actor, packageId, id, target.revision(), action.getNote());

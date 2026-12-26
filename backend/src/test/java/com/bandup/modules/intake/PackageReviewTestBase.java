@@ -68,16 +68,22 @@ abstract class PackageReviewTestBase extends IntakeTestBase {
     protected JsonNode acted(String user, String id, String action, JsonNode seen, String note) {
         var reply = act(user, id, action, seen, note);
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(202);
-        // The queue looks every five seconds. Whoever takes the job out of it runs it, never both.
+        carryOut(reply);
+        var found = finished(user, id);
+        assertThat(found.at("/action/status").asString()).isEqualTo("COMPLETED");
+        return found;
+    }
+
+    /** Without waiting for the queue, which looks every few seconds. */
+    protected void carryOut(Reply started) {
+        String action = started.data().path("id").asString();
+        // Whoever takes the job out of the queue runs it, never both.
         int taken =
                 jdbc.update(
                         "DELETE FROM platform.jobrunr_jobs"
                                 + " WHERE state = 'ENQUEUED' AND jobasjson LIKE ?",
-                        "%" + reply.data().path("id").asString() + "%");
-        if (taken == 1) actionJob.run(UUID.fromString(reply.data().path("id").asString()), false);
-        var found = finished(user, id);
-        assertThat(found.at("/action/status").asString()).isEqualTo("COMPLETED");
-        return found;
+                        "%" + action + "%");
+        if (taken == 1) actionJob.run(UUID.fromString(action), false);
     }
 
     protected JsonNode published(String user, String id) {
