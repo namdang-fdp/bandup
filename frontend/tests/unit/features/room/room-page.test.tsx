@@ -541,3 +541,21 @@ it('leaves a room that an administrator closed', async () => {
     expect(router.push).toHaveBeenCalledWith('/rooms');
     expect(toast.error.mock.calls[0][1]).toContain('Quản trị viên');
 });
+
+it.each(['Mời', 'Đổi giờ'])(
+    'gives the focus back to the button of "%s"',
+    async (label) => {
+        await open();
+        const opener = button(label)!;
+        opener.focus();
+        await click(label);
+        expect(opener).not.toBe(document.activeElement);
+        await act(async () =>
+            document.activeElement!.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+            ),
+        );
+        await settle();
+        expect(document.activeElement).toBe(opener);
+    },
+);

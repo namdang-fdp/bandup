@@ -41,6 +41,7 @@ import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import type { Room } from '../api/rooms';
+import { useFocusBack } from '../hooks/use-focus-back';
 import { useLeaveRoom } from '../hooks/use-leave-room';
 import { useRoom, useRoomList } from '../hooks/use-rooms';
 import { useRoomTimer } from '../hooks/use-timer';
@@ -102,6 +103,7 @@ function Inside({ room }: { room: Room }) {
     const timer = useRoomTimer(room.id);
     const router = useRouter();
     const menu = useRef<HTMLButtonElement>(null);
+    const focusBack = useFocusBack(menu);
     const [dialog, open] = useState<'invite' | 'settings' | 'report' | null>(
         null,
     );
@@ -148,7 +150,10 @@ function Inside({ room }: { room: Room }) {
                                 <MoreHorizontal aria-hidden />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent
+                            align="end"
+                            aria-labelledby={menuId}
+                        >
                             {room.host && (
                                 <DropdownMenuItem
                                     onSelect={() => open('settings')}
@@ -244,7 +249,7 @@ function Inside({ room }: { room: Room }) {
                 open={dialog === 'invite' || dialog === 'settings'}
                 onOpenChange={() => open(null)}
             >
-                <DialogContent closeLabel={t('close')}>
+                <DialogContent closeLabel={t('close')} {...focusBack}>
                     {dialog === 'invite' && <InvitePanel room={room} />}
                     {dialog === 'settings' && (
                         <RoomSettings room={room} onDone={() => open(null)} />

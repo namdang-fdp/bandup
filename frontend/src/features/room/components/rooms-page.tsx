@@ -32,6 +32,7 @@ import {
     useRoomAction,
     useRoomList,
 } from '../hooks/use-rooms';
+import { useFocusBack } from '../hooks/use-focus-back';
 import { useMinute } from '../hooks/use-minute';
 import { useToast } from '../hooks/use-toast';
 import { toCode } from '../utils/messages';
@@ -49,6 +50,7 @@ function Rooms() {
     const t = useTranslations('room.list');
     const router = useRouter();
     const [creating, create] = useState(false);
+    const focusBack = useFocusBack();
     const mine = useRoomList('MINE');
     const invited = useRoomList('INVITED');
     return (
@@ -119,7 +121,7 @@ function Rooms() {
             </Section>
             <Discover />
             <Dialog open={creating} onOpenChange={create}>
-                <DialogContent closeLabel={t('close')}>
+                <DialogContent closeLabel={t('close')} {...focusBack}>
                     <RoomForm
                         onDone={(room) => router.push(`/rooms/${room.id}`)}
                     />

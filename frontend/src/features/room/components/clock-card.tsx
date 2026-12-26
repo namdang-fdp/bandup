@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import type { Timer, TimerAction } from '../api/study';
+import { useFocusBack } from '../hooks/use-focus-back';
 import { useClock, useStudy, useTimerActions } from '../hooks/use-timer';
 import { useRoomPreferences } from '../stores/room-preferences';
 import { clockText, toSpan } from '../utils/clock';
@@ -26,6 +27,7 @@ export function ClockCard({
     const scene = useRoomPreferences((preferences) => preferences.scene);
     const { press } = useTimerActions(roomId);
     const [changing, change] = useState(false);
+    const focusBack = useFocusBack();
     const go = (action: TimerAction) =>
         press.mutate({ action, version: timer.version });
     const { mode, status, mayControl } = timer;
@@ -118,7 +120,7 @@ export function ClockCard({
                 <Today />
             </div>
             <Dialog open={changing} onOpenChange={change}>
-                <DialogContent closeLabel={t('close')}>
+                <DialogContent closeLabel={t('close')} {...focusBack}>
                     <ClockForm
                         roomId={roomId}
                         timer={timer}
