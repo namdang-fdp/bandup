@@ -59,7 +59,14 @@ const panel =
     'bg-card/90 supports-backdrop-filter:bg-card/80 rounded-3xl shadow-lg backdrop-blur-xl';
 
 /** The way to the result, or into the room while the session is open. */
-export function Room({ id }: { id: string }) {
+export function Room({
+    id,
+    next = `/speaking/${id}`,
+}: {
+    id: string;
+    /** Where to go when the session is over. A mock exam goes on somewhere else. */
+    next?: string;
+}) {
     const t = useTranslations('speaking');
     const router = useRouter();
     const session = useSession(id, false);
@@ -67,8 +74,8 @@ export function Room({ id }: { id: string }) {
     // Someone comes back with an old link, or with the back button.
     const [entered, setEntered] = useState(false);
     useEffect(() => {
-        if (over && !entered) router.replace(`/speaking/${id}`);
-    }, [over, entered, router, id]);
+        if (over && !entered) router.replace(next);
+    }, [over, entered, router, next]);
     return (
         <OpenPage
             bare
@@ -77,7 +84,11 @@ export function Room({ id }: { id: string }) {
         >
             {(data) =>
                 over && !entered ? null : (
-                    <OpenRoom session={data} onEnter={() => setEntered(true)} />
+                    <OpenRoom
+                        session={data}
+                        next={next}
+                        onEnter={() => setEntered(true)}
+                    />
                 )
             }
         </OpenPage>
@@ -86,9 +97,11 @@ export function Room({ id }: { id: string }) {
 
 function OpenRoom({
     session,
+    next,
     onEnter,
 }: {
     session: Session;
+    next: string;
     onEnter: () => void;
 }) {
     const t = useTranslations('speaking.room');
@@ -261,7 +274,7 @@ function OpenRoom({
                     }}
                 />
             )}
-            <Finish session={session} room={room} />
+            <Finish session={session} room={room} next={next} />
 
             <AlertDialog open={leaving} onOpenChange={setLeaving}>
                 <AlertDialogContent>
@@ -562,19 +575,26 @@ function Door({
 /** Milliseconds to read the last words before the result opens. */
 const PAUSE = 2_500;
 
-function Finish({ session, room }: { session: Session; room: RoomControls }) {
+function Finish({
+    session,
+    room,
+    next,
+}: {
+    session: Session;
+    room: RoomControls;
+    next: string;
+}) {
     const t = useTranslations('speaking.room');
     const router = useRouter();
     const reason = room.state?.reason;
     const refunded = reason === 'BUSY' || reason === 'FAILED';
-    const result = `/speaking/${session.id}`;
     const open =
         (reason && !refunded) || (room.trouble === 'gone' && !refunded);
     useEffect(() => {
         if (!open) return;
-        const timer = setTimeout(() => router.replace(result), PAUSE);
+        const timer = setTimeout(() => router.replace(next), PAUSE);
         return () => clearTimeout(timer);
-    }, [open, router, result]);
+    }, [open, router, next]);
     if (room.trouble === 'replaced')
         return (
             <Curtain>
@@ -602,7 +622,7 @@ function Finish({ session, room }: { session: Session; room: RoomControls }) {
                         {t('back')}
                     </Link>
                 ) : (
-                    <Link href={result} replace>
+                    <Link href={next} replace>
                         {t('result')}
                     </Link>
                 )}
