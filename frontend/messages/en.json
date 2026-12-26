@@ -2557,8 +2557,8 @@
     "billing": {
         "title": "My plan",
         "free": "Free",
-        "active": "Active",
-        "until": "{plan} · until {date}",
+        "until": "Runs until {date}",
+        "forever": "Never ends",
         "leftOf": "{left}/{quota} left",
         "resets": "Renews on {date}.",
         "noRenewal": "It does not renew by itself and nothing is charged automatically.",
@@ -2588,7 +2588,8 @@
         "plans": {
             "title": "Plans",
             "price": "{price, number} VND",
-            "month": "one month",
+            "month": "/ month",
+            "current": "Your plan",
             "buy": "Buy this plan",
             "renew": "Buy another month",
             "upgrade": "Upgrade",
@@ -2650,10 +2651,6 @@
         "title": "Purchase and refund policy",
         "description": "What you buy with a BandUp plan, how you pay and when you get your money back.",
         "updated": "Last updated: 25 December 2026",
-        "seller": {
-            "title": "Seller",
-            "line": "{name} · {address} · tax code {taxCode} · "
-        },
         "sections": [
             {
                 "title": "What you buy",

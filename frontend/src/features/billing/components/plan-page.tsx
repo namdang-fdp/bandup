@@ -1,15 +1,16 @@
 'use client';
 
+import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { PlanMeters } from '@/components/plan-meters';
 import { ClaimFreeAi } from '@/components/claim-free-ai';
 import { FormError } from '@/components/form-error';
 import { ListState } from '@/components/list-state';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
 import {
     Table,
     TableBody,
@@ -30,12 +31,6 @@ import { statusLooks } from './status-looks';
 import { usePlanText } from './use-plan-text';
 
 type MyPlan = components['schemas']['MyPlanResponse'];
-
-const bars = {
-    AI_WRITING_GRADING: '*:data-[slot=progress-indicator]:bg-skill-writing',
-    AI_SPEAKING_LIVE: '*:data-[slot=progress-indicator]:bg-skill-speaking',
-    AI_SPEAKING_TRIAL: '*:data-[slot=progress-indicator]:bg-skill-speaking',
-};
 
 export function PlanPage() {
     const t = useTranslations('billing');
@@ -91,29 +86,38 @@ function Current({ mine }: { mine: MyPlan }) {
         heading.current?.focus();
     }, [unclaimed.length]);
     return (
-        <Card className="gap-4 px-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="bg-brand grid gap-x-12 gap-y-8 rounded-4xl p-6 md:p-8 lg:grid-cols-[2fr_3fr] lg:items-center">
+            <div className="grid gap-2">
                 <h2
                     ref={heading}
                     tabIndex={-1}
-                    className="text-xl outline-none"
+                    className="text-4xl outline-none md:text-5xl"
                 >
-                    {mine.endsAt
-                        ? t('until', {
-                              plan: text.name(mine),
-                              date: text.date(mine.endsAt),
-                          })
-                        : text.name(mine)}
+                    {text.name(mine)}
                 </h2>
                 {mine.planCode !== 'FREE' && (
-                    <Badge className="bg-success-soft text-success">
-                        {t('active')}
-                    </Badge>
+                    <p className="text-lg font-bold">
+                        {mine.endsAt
+                            ? t('until', { date: text.date(mine.endsAt) })
+                            : t('forever')}
+                    </p>
                 )}
+                <p className="text-sm empty:hidden">
+                    {[
+                        !unclaimed.length &&
+                            resetsAt &&
+                            // Uses that would come back when the plan ends do not.
+                            (!mine.endsAt || resetsAt < mine.endsAt) &&
+                            t('resets', { date: text.date(resetsAt) }),
+                        mine.endsAt && t('noRenewal'),
+                    ]
+                        .filter(Boolean)
+                        .join(' ')}
+                </p>
             </div>
             {unclaimed.length ? (
                 <ClaimFreeAi onClaim={() => (claimed.current = true)}>
-                    <p>
+                    <p className="text-lg">
                         {t('claim.text', {
                             uses: text.uses(
                                 unclaimed,
@@ -124,37 +128,9 @@ function Current({ mine }: { mine: MyPlan }) {
                     </p>
                 </ClaimFreeAi>
             ) : (
-                features.map(({ feature, quota, used }) => {
-                    const left = Math.max(0, quota - used);
-                    return (
-                        <div key={feature} className="grid gap-2">
-                            <p className="flex justify-between gap-3">
-                                <span>{t(`features.${feature}.name`)}</span>
-                                <strong className="tabular-nums">
-                                    {t('leftOf', { left, quota })}
-                                </strong>
-                            </p>
-                            <Progress
-                                value={quota ? (left / quota) * 100 : 0}
-                                aria-label={t(`features.${feature}.name`)}
-                                aria-valuetext={t('leftOf', { left, quota })}
-                                className={cn('bg-muted', bars[feature])}
-                            />
-                        </div>
-                    );
-                })
+                <PlanMeters features={mine.features} large />
             )}
-            <p className="text-muted-foreground text-sm empty:hidden">
-                {[
-                    !unclaimed.length &&
-                        resetsAt &&
-                        t('resets', { date: text.date(resetsAt) }),
-                    mine.endsAt && t('noRenewal'),
-                ]
-                    .filter(Boolean)
-                    .join(' ')}
-            </p>
-        </Card>
+        </section>
     );
 }
 
@@ -171,49 +147,54 @@ function Plans({
     const lifetime = mine.planCode !== 'FREE' && !mine.endsAt;
     // Spring compares prices too. A plan that is not sold has none here, and Spring then refuses.
     const price = plans.find(({ code }) => code === mine.planCode)?.priceVnd;
+    // One button stands out: the next step up.
+    const next = plans.find(({ priceVnd }) => priceVnd > (price ?? 0));
     return (
-        <section aria-labelledby="plans" className="grid gap-3">
-            <h2 id="plans" className="text-xl">
+        <section aria-labelledby="plans" className="mt-4 grid gap-4">
+            <h2 id="plans" className="text-2xl">
                 {t('plans.title')}
             </h2>
-            <ul className="grid gap-3 md:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
-                {plans.map((plan) => {
-                    const lower = price !== undefined && plan.priceVnd < price;
-                    return (
-                        <li key={plan.code} className="grid">
-                            <Card className="content-start gap-4 px-5">
-                                <div>
-                                    <h3 className="text-lg font-bold">
-                                        {plan.name}
-                                    </h3>
-                                    <p className="font-heading text-3xl font-extrabold">
-                                        {t('plans.price', {
-                                            price: plan.priceVnd,
-                                        })}
-                                    </p>
-                                    <p className="text-muted-foreground text-sm">
-                                        {t('plans.month')}
+            <Card className="@container overflow-hidden py-0">
+                <ul className="grid divide-y @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:divide-x @2xl:divide-y-0">
+                    {plans.map((plan) => {
+                        const lower =
+                            price !== undefined && plan.priceVnd < price;
+                        const current = plan.code === mine.planCode;
+                        return (
+                            <li
+                                key={plan.code}
+                                className={cn(
+                                    'grid content-start gap-5 p-6',
+                                    current && 'bg-brand-soft',
+                                )}
+                            >
+                                <div className="grid gap-1">
+                                    <div className="flex min-h-7 flex-wrap items-center gap-2">
+                                        <h3 className="text-xl font-bold">
+                                            {plan.name}
+                                        </h3>
+                                        {current && (
+                                            <Badge>{t('plans.current')}</Badge>
+                                        )}
+                                    </div>
+                                    <p className="flex flex-wrap items-baseline gap-x-1.5">
+                                        <span className="font-heading text-3xl font-extrabold">
+                                            {t('plans.price', {
+                                                price: plan.priceVnd,
+                                            })}
+                                        </span>{' '}
+                                        <span className="text-muted-foreground text-sm">
+                                            {t('plans.month')}
+                                        </span>
                                     </p>
                                 </div>
-                                <ul>
-                                    {shownFeatures(plan.features).map(
-                                        ({ feature, quota }) => (
-                                            <li key={feature}>
-                                                {t(
-                                                    `features.${feature}.count`,
-                                                    {
-                                                        count: quota,
-                                                    },
-                                                )}
-                                            </li>
-                                        ),
-                                    )}
-                                </ul>
                                 {!lifetime && (
                                     <Button
-                                        className="mt-auto h-auto min-h-11 self-start justify-self-start whitespace-normal"
+                                        className="h-auto min-h-11 w-full whitespace-normal"
                                         variant={
-                                            lower ? 'secondary' : 'default'
+                                            plan === next
+                                                ? 'default'
+                                                : 'outline'
                                         }
                                         disabled={lower}
                                         onClick={() => onChoose(plan)}
@@ -221,7 +202,7 @@ function Plans({
                                         {t(
                                             lower
                                                 ? 'plans.lower'
-                                                : plan.code === mine.planCode
+                                                : current
                                                   ? 'plans.renew'
                                                   : mine.planCode === 'FREE'
                                                     ? 'plans.buy'
@@ -229,11 +210,40 @@ function Plans({
                                         )}
                                     </Button>
                                 )}
-                            </Card>
-                        </li>
-                    );
-                })}
-            </ul>
+                                <ul className="grid gap-2">
+                                    {shownFeatures(plan.features).map(
+                                        ({ feature, quota }) => (
+                                            <li
+                                                key={feature}
+                                                className="flex items-center gap-2"
+                                            >
+                                                <Check
+                                                    aria-hidden
+                                                    className="text-brand-text size-4 shrink-0"
+                                                />
+                                                {t(
+                                                    `features.${feature}.count`,
+                                                    { count: quota },
+                                                )}
+                                            </li>
+                                        ),
+                                    )}
+                                </ul>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </Card>
+            <p className="text-muted-foreground text-sm">
+                {t('buy.once')}{' '}
+                <Link
+                    href="/purchase-policy"
+                    prefetch={false}
+                    className="text-brand-text font-bold underline underline-offset-4"
+                >
+                    {t('buy.policy')}
+                </Link>
+            </p>
         </section>
     );
 }
@@ -242,8 +252,8 @@ function Orders({ orders }: { orders: Order[] }) {
     const t = useTranslations('billing');
     const text = usePlanText();
     return (
-        <Card className="gap-3 px-4 md:px-6">
-            <h2 className="text-lg">{t('orders.title')}</h2>
+        <section className="mt-4 grid gap-2">
+            <h2 className="text-2xl">{t('orders.title')}</h2>
             <Table>
                 <TableHeader className="sr-only">
                     <TableRow>
@@ -255,20 +265,20 @@ function Orders({ orders }: { orders: Order[] }) {
                 <TableBody>
                     {orders.map((order) => (
                         <TableRow key={order.id}>
-                            <TableCell className="px-1 whitespace-normal">
+                            <TableCell className="w-full px-1 py-3 whitespace-normal">
                                 <Link
                                     href={`/account/plan/orders/${order.id}`}
                                     prefetch={false}
                                     className="focus-visible:ring-ring/50 rounded-sm font-bold underline-offset-4 outline-none hover:underline focus-visible:ring-[3px]"
                                 >
-                                    {text.date(order.createdAt)} ·{' '}
                                     {order.planName}
                                 </Link>
-                                <span className="text-muted-foreground block break-all tabular-nums">
-                                    {order.orderCode}
+                                <span className="text-muted-foreground flex flex-wrap gap-x-3 tabular-nums">
+                                    <span>{text.date(order.createdAt)}</span>
+                                    <span>{order.orderCode}</span>
                                 </span>
                             </TableCell>
-                            <TableCell className="px-1 tabular-nums">
+                            <TableCell className="px-3 text-right font-bold tabular-nums">
                                 {t('plans.price', { price: order.amountVnd })}
                             </TableCell>
                             <TableCell className="px-1 text-right whitespace-normal">
@@ -287,6 +297,6 @@ function Orders({ orders }: { orders: Order[] }) {
                     ))}
                 </TableBody>
             </Table>
-        </Card>
+        </section>
     );
 }

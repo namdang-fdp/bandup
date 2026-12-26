@@ -102,6 +102,20 @@ it('leaves out a feature it has no words for', async () => {
     expect(text()).not.toContain('features.');
 });
 
+it.each([
+    ['2027-04-10T03:00:00Z', false],
+    ['2027-06-10T03:00:00Z', true],
+    [null, true],
+])(
+    'with an end of %s, names the day uses come back: %s',
+    async (endsAt, named) => {
+        answers.me = { ...pro, endsAt };
+        await show();
+
+        expect(text().includes('Làm mới ngày 10/4/2027')).toBe(named);
+    },
+);
+
 it('turns off the plans below the running one', async () => {
     await show();
 

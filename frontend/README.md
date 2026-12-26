@@ -185,20 +185,13 @@ payments.
 - A feature is shown only when `lib/billing/features.ts` names it and `billing.features` has its words.
 - `/admin/orders` finds orders and records refunds: it sends no money. `/admin/users` shows each plan
   and grants or takes one. Both need `billing:manage`.
-- The seller line of the policy is `SELLER_NAME`, `SELLER_ADDRESS` and `SELLER_TAX_CODE` of the
-  Next.js server; without all three it is left out.
+- `components/plan-meters.tsx` draws the uses left, on the plan page and in the account menu. The ring on
+  the account button shows the feature with the smallest share left.
 
-To try a payment there is no payOS test mode: use made-up `PAYOS_*` keys that start with `fake`,
-and from the repository root, with `compose.dev.yml` in use:
-
-```bash
-export BANDUP_PAYOS_BASE_URL=http://fake-payos:36309
-docker compose --profile payos up -d fake-payos backend
-```
-
-The payment page of `tools/fake-payos.ts` can pay, cancel, pay without a webhook or let an order
-expire; `http://localhost:36309/control` makes it fail or answer late. Open a sale in the
-development database with `UPDATE billing.plan SET is_active = true WHERE period = 'MONTH';`.
+payOS has no test mode: with real `PAYOS_*` keys an order moves real money. payOS cannot call a
+developer machine, so there an order is settled when its page opens, or by the job that asks payOS every
+minute. Open a sale in the development database with
+`UPDATE billing.plan SET is_active = true WHERE period = 'MONTH';`.
 
 ## Writing and reviewing tests
 

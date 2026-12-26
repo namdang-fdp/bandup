@@ -2533,8 +2533,8 @@
     "billing": {
         "title": "Gói của tôi",
         "free": "Miễn phí",
-        "active": "Đang dùng",
-        "until": "{plan} · đến {date}",
+        "until": "Dùng đến {date}",
+        "forever": "Không có ngày hết hạn",
         "leftOf": "còn {left}/{quota}",
         "resets": "Làm mới ngày {date}.",
         "noRenewal": "Không tự gia hạn, không tự trừ tiền.",
@@ -2564,7 +2564,8 @@
         "plans": {
             "title": "Các gói",
             "price": "{price, number}đ",
-            "month": "một tháng",
+            "month": "/ tháng",
+            "current": "Gói của bạn",
             "buy": "Mua gói này",
             "renew": "Mua thêm tháng",
             "upgrade": "Lên gói",
@@ -2626,10 +2627,6 @@
         "title": "Chính sách mua gói và hoàn tiền",
         "description": "Bạn mua gì khi mua gói BandUp, thanh toán ra sao và khi nào được hoàn tiền.",
         "updated": "Cập nhật lần cuối: 25/12/2026",
-        "seller": {
-            "title": "Người bán",
-            "line": "{name} · {address} · mã số thuế {taxCode} · "
-        },
         "sections": [
             {
                 "title": "Bạn mua gì",

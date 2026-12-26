@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, type ReactNode } from 'react';
 import { Logo } from '@/components/logo';
+import { leastLeft, PlanMeters, PlanRing } from '@/components/plan-meters';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -61,6 +62,8 @@ import { UsersRoundIcon } from '@/components/ui/users-round';
 import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
 import { cn } from '@/lib/utils';
 import { useAccount } from '@/lib/auth/use-account';
+import { shownFeatures } from '@/lib/billing/features';
+import { useMyPlan } from '@/lib/billing/use-my-plan';
 import { useChangeLocale } from '../hooks/use-change-locale';
 import { useSignOut } from '../hooks/use-sign-out';
 import { OtherLocaleItem } from './locale-switcher';
@@ -385,7 +388,13 @@ const accountPages = [
 
 function AccountMenu() {
     const t = useTranslations('identity');
+    const billing = useTranslations('billing');
     const { profile } = useAccount();
+    // Without an answer the menu is as it was: the plan is only an extra here.
+    const { data: plan } = useMyPlan();
+    const share = plan && leastLeft(plan.features);
+    const planName =
+        plan && (plan.planCode === 'FREE' ? billing('free') : plan.planName);
     const { state, isMobile, setOpenMobile } = useSidebar();
     const path = usePathname();
     const signOut = useSignOut();
@@ -396,25 +405,56 @@ function AccountMenu() {
                 <SidebarMenuButton
                     size="lg"
                     isActive={path.startsWith('/account')}
-                    aria-label={`${profile.displayName}. ${t('accountMenu')}`}
+                    aria-label={[
+                        profile.displayName,
+                        t('accountMenu'),
+                        planName,
+                        ...(plan && share !== undefined
+                            ? shownFeatures(plan.features).map(
+                                  ({ feature, quota, used }) =>
+                                      `${billing(`features.${feature}.name`)} ${billing('leftOf', { left: Math.max(0, quota - used), quota })}`,
+                              )
+                            : []),
+                    ]
+                        .filter(Boolean)
+                        .join('. ')}
                     className="hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent h-14 gap-3 rounded-full p-1 pr-4 group-data-[collapsible=icon]:size-12! group-data-[collapsible=icon]:p-1!"
                 >
                     <UserAvatar size={40} className="size-10! shrink-0" />
-                    <span className={cn(label, 'text-[0.9375rem] font-bold')}>
-                        {profile.displayName}
+                    <span className={label}>
+                        <span className="block truncate text-[0.9375rem] font-bold">
+                            {profile.displayName}
+                        </span>
+                        {planName && (
+                            <span className="text-muted-foreground block truncate text-xs font-semibold">
+                                {planName}
+                            </span>
+                        )}
                     </span>
-                    <ChevronsUpDown className="text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                    {share === undefined ? (
+                        <ChevronsUpDown className="text-muted-foreground group-data-[collapsible=icon]:hidden" />
+                    ) : (
+                        <PlanRing
+                            share={share}
+                            className="size-6! group-data-[collapsible=icon]:hidden"
+                        />
+                    )}
                 </SidebarMenuButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent
                 side={state === 'collapsed' && !isMobile ? 'right' : 'top'}
                 align="start"
                 sideOffset={12}
-                className="min-w-52"
+                className="min-w-64"
             >
                 <DropdownMenuLabel className="max-w-64 truncate">
                     {profile.displayName}
                 </DropdownMenuLabel>
+                {plan && share !== undefined && (
+                    <div className="px-2 pt-1 pb-3 text-sm">
+                        <PlanMeters features={plan.features} />
+                    </div>
+                )}
                 <DropdownMenuSeparator />
                 {accountPages.map(({ href, text, icon: Icon }) => (
                     <DropdownMenuItem key={href} asChild>
