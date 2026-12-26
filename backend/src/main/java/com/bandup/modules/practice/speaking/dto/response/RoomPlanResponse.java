@@ -1,4 +1,4 @@
-package com.bandup.modules.practice.speaking.entity;
+package com.bandup.modules.practice.speaking.dto.response;
 
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
 
@@ -9,7 +9,7 @@ import java.util.UUID;
  * What ai-service does in one session. It knows no exam: everything it says and waits for is here.
  * Contract: ai-service/tests/contract/speaking-room.json.
  */
-public record RoomPlan(
+public record RoomPlanResponse(
         UUID sessionId,
         UUID userId,
         SpeakingMode mode,
