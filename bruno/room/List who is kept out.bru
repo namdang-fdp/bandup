@@ -1,0 +1,15 @@
+meta {
+  name: List who is kept out
+  type: http
+  seq: 538
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/bans
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Only for the host.
+}

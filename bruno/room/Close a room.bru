@@ -1,0 +1,20 @@
+meta {
+  name: Close a room
+  type: http
+  seq: 535
+}
+
+delete {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Only the host. Everybody leaves, and it does not open again.
+}

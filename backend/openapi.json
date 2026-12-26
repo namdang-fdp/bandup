@@ -11,6 +11,9 @@
     "description" : "Tests their authors submitted. Needs content:review. Drafts stay private.",
     "name" : "Admin tests"
   }, {
+    "description" : "Study rooms: find, open, run and enter them",
+    "name" : "Rooms"
+  }, {
     "description" : "Answer a question in English, with Vietnamese where a word is missing. AI fills the gaps in, and the missing words can become cards.",
     "name" : "Ideas"
   }, {
@@ -64,6 +67,9 @@
   }, {
     "description" : "The signed-in learner's XP, badges and personal bests",
     "name" : "Achievements"
+  }, {
+    "description" : "Who is in a study room, invited or kept out",
+    "name" : "Room people"
   }, {
     "description" : "How learners work and progress. They see their own only.",
     "name" : "Analytics"
@@ -905,7 +911,7 @@
     "/api/v1/admin/lessons" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_4",
+        "operationId" : "list_5",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1004,7 +1010,7 @@
       },
       "post" : {
         "description" : "Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_3",
+        "operationId" : "create_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1251,7 +1257,7 @@
       },
       "put" : {
         "description" : "Everything but its files. A published lesson must be archived first. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_3",
+        "operationId" : "update_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "lessonId",
@@ -3275,7 +3281,7 @@
     "/api/v1/attempts" : {
       "get" : {
         "description" : "Newest first, open ones included. meta holds page, size, total.",
-        "operationId" : "list_3",
+        "operationId" : "list_4",
         "parameters" : [ {
           "description" : "One or more; all when left out",
           "in" : "query",
@@ -4275,7 +4281,7 @@
     "/api/v1/billing/orders" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -4347,7 +4353,7 @@
       },
       "post" : {
         "description" : "Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_2",
+        "operationId" : "create_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4437,7 +4443,7 @@
     "/api/v1/billing/orders/preview" : {
       "get" : {
         "description" : "What paying now would do: the new end, the days kept and the unused AI uses that would be gone. Changes nothing.",
-        "operationId" : "preview",
+        "operationId" : "preview_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "planCode",
@@ -4724,7 +4730,7 @@
     "/api/v1/decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -4806,7 +4812,7 @@
       },
       "post" : {
         "description" : "Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -5090,7 +5096,7 @@
       },
       "put" : {
         "description" : "Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -6346,7 +6352,7 @@
     "/api/v1/habit/settings" : {
       "put" : {
         "description" : "The goal counts from today; earlier days keep theirs. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update_1",
+        "operationId" : "update_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -8532,7 +8538,7 @@
     "/api/v1/my/tests" : {
       "get" : {
         "description" : "Any status, newest first. meta holds page, size, total.",
-        "operationId" : "list",
+        "operationId" : "list_1",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -8640,7 +8646,7 @@
       },
       "post" : {
         "description" : "Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create",
+        "operationId" : "create_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -10221,7 +10227,7 @@
       },
       "put" : {
         "description" : "Replaces every listed field; the UI locale is untouched. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "update",
+        "operationId" : "update_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -11134,6 +11140,1344 @@
         "tags" : [ "Word reviews" ]
       }
     },
+    "/api/v1/rooms" : {
+      "get" : {
+        "description" : "MINE and INVITED come whole. DISCOVER has pages of 20 with public rooms and those of friends, busy ones first. Rooms of learners with a block between them are left out.",
+        "operationId" : "list",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "view",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "MINE", "INVITED", "DISCOVER" ]
+          }
+        }, {
+          "description" : "Part of the name or the description",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "description" : "Part of the name or the description",
+            "maxLength" : 60,
+            "minLength" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "maximum" : 1000,
+            "minimum" : 0
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomCardResponse"
+                }
+              }
+            },
+            "description" : "Rooms, with the page in meta"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomCardResponse"
+                }
+              }
+            },
+            "description" : "Unknown view or page"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomCardResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomCardResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomCardResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List rooms",
+        "tags" : [ "Rooms" ]
+      },
+      "post" : {
+        "description" : "The learner becomes its host and first member.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRoomRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "The new room"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid name, description or number of seats"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Runs or is in too many rooms"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Open a room",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/codes/{code}" : {
+      "get" : {
+        "description" : "What a link shows before entering. Case, spaces and dashes do not matter.",
+        "operationId" : "preview",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "code",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomCardResponse"
+                }
+              }
+            },
+            "description" : "The room from outside"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomCardResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomCardResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomCardResponse"
+                }
+              }
+            },
+            "description" : "No open room has this code"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomCardResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Look up a room by its code",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/connections" : {
+      "delete" : {
+        "description" : "Called right before signing out, which the auth service handles alone.",
+        "operationId" : "disconnect",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Closed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Close the sockets of this session",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/features" : {
+      "get" : {
+        "description" : "Always answers, so the web knows whether to show rooms and calls.",
+        "operationId" : "features",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomFeaturesResponse"
+                }
+              }
+            },
+            "description" : "Both switches"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomFeaturesResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomFeaturesResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomFeaturesResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read what is switched on",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}" : {
+      "delete" : {
+        "description" : "Only the host. Everybody leaves, and it does not open again.",
+        "operationId" : "close",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Closed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not a member"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Close a room",
+        "tags" : [ "Rooms" ]
+      },
+      "get" : {
+        "description" : "Only for members.",
+        "operationId" : "read",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "The room"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Closed, unknown, or the reader is no member"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read a room",
+        "tags" : [ "Rooms" ]
+      },
+      "put" : {
+        "description" : "Only the host. A stricter privacy does not send anybody away.",
+        "operationId" : "update",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveRoomRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "The room"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid name, description or number of seats"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Not a member"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "More members than seats"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Change a room",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/bans" : {
+      "get" : {
+        "description" : "Only for the host.",
+        "operationId" : "bans",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "Newest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List who is kept out",
+        "tags" : [ "Room people" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/bans/{userId}" : {
+      "delete" : {
+        "description" : "Only the host. They still have to enter by themselves.",
+        "operationId" : "liftBan",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not kept out, also when there was no ban"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Let somebody in again",
+        "tags" : [ "Room people" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/code" : {
+      "put" : {
+        "description" : "Only the host. The old code and links stop working at once.",
+        "operationId" : "changeCode",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "The room with its new code"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Not a member"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Draw a new code",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/host" : {
+      "put" : {
+        "description" : "Only the host, to another member.",
+        "operationId" : "transfer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TransferHostRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "The room"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "One of the two is no member"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Hand the room over",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/invites" : {
+      "get" : {
+        "description" : "For every member.",
+        "operationId" : "invited",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "Newest first"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomGuestResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List open invitations",
+        "tags" : [ "Room people" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/invites/{userId}" : {
+      "delete" : {
+        "description" : "Declining needs no membership. Taking back is for the host.",
+        "operationId" : "withdrawInvite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No invitation left"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Decline an invitation or take it back",
+        "tags" : [ "Room people" ]
+      },
+      "put" : {
+        "description" : "Every member may, but only their own friends. It opens the room whatever its privacy, for a week.",
+        "operationId" : "invite",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invited, or already in the room"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not a friend"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Invite a friend",
+        "tags" : [ "Room people" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/join" : {
+      "post" : {
+        "description" : "A private room asks for its code or an invitation. In a full public room the guest who has been away longest, and at least a day, loses the seat. Entering again changes nothing.",
+        "operationId" : "join_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/JoinRoomRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "The room"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "Closed, unknown or not open to this learner"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "The room is full, or the learner is in too many"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Enter a room",
+        "tags" : [ "Rooms" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/people" : {
+      "get" : {
+        "description" : "Whoever is present comes first. Learners with a block between them do not see each other here.",
+        "operationId" : "people",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomPersonResponse"
+                }
+              }
+            },
+            "description" : "Members"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomPersonResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomPersonResponse"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomPersonResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoomPersonResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the members",
+        "tags" : [ "Room people" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/people/{userId}" : {
+      "delete" : {
+        "description" : "With the own id the learner leaves; a leaving host is followed by the oldest member present, and the last one out closes the room. With another id only the host may do it, and ban=true keeps them out.",
+        "operationId" : "remove_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "ban",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : false
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Not in the room, also when they had left before"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Leave, or show somebody the door",
+        "tags" : [ "Room people" ]
+      }
+    },
     "/api/v1/shared-decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
@@ -11288,7 +12632,7 @@
       },
       "get" : {
         "description" : "With all its cards.",
-        "operationId" : "read",
+        "operationId" : "read_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -11503,7 +12847,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_5",
+        "operationId" : "list_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -11612,7 +12956,7 @@
     "/api/v1/tests/{testId}" : {
       "get" : {
         "description" : "Parts, times and question counts, never the questions. Replaced versions stay readable.",
-        "operationId" : "read_6",
+        "operationId" : "read_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -12566,6 +13910,60 @@
           }
         }
       },
+      "ApiResponseListRoomCardResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoomCardResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListRoomGuestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoomGuestResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListRoomPersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RoomPersonResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListSharedDeckSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -12910,6 +14308,51 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/RefundCheckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseRoomCardResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/RoomCardResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseRoomFeaturesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/RoomFeaturesResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseRoomResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/RoomResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -14805,6 +16248,17 @@
         },
         "required" : [ "created", "test" ]
       },
+      "JoinRoomRequest" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "description" : "Only a private room asks for it",
+            "maxLength" : 20,
+            "minLength" : 0
+          }
+        }
+      },
       "LastReviewResponse" : {
         "type" : "object",
         "properties" : {
@@ -16090,6 +17544,146 @@
         },
         "required" : [ "direction", "dueCount", "newCount", "waitingCount" ]
       },
+      "RoomCardResponse" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "hostName" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when the account is gone"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "joined" : {
+            "type" : "boolean",
+            "description" : "Whether the reader is a member"
+          },
+          "maxMembers" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "members" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "present" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Members with the room open now"
+          },
+          "privacy" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "FRIENDS", "PRIVATE" ]
+          }
+        },
+        "required" : [ "description", "hostName", "id", "joined", "maxMembers", "members", "name", "present", "privacy" ]
+      },
+      "RoomFeaturesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "calls" : {
+            "type" : "boolean"
+          },
+          "rooms" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "calls", "rooms" ]
+      },
+      "RoomGuestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "displayName", "userId" ]
+      },
+      "RoomPersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "activity" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when absent or hidden",
+            "enum" : [ "STUDYING", "VOCABULARY", "LISTENING", "READING", "WRITING", "SPEAKING", "MOCK_TEST", "RESTING" ]
+          },
+          "avatarUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "handle" : {
+            "type" : [ "string", "null" ]
+          },
+          "me" : {
+            "type" : "boolean",
+            "description" : "Whether this is the reader"
+          },
+          "present" : {
+            "type" : "boolean"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "HOST", "GUEST" ]
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "activity", "avatarUrl", "displayName", "handle", "me", "present", "role", "userId" ]
+      },
+      "RoomResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "host" : {
+            "type" : "boolean",
+            "description" : "Whether the reader runs the room"
+          },
+          "hostId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxMembers" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "privacy" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "FRIENDS", "PRIVATE" ]
+          },
+          "topic" : {
+            "type" : "string",
+            "description" : "The topic to join on the socket"
+          }
+        },
+        "required" : [ "code", "description", "host", "hostId", "id", "maxMembers", "name", "privacy", "topic" ]
+      },
       "SaveAnswersRequest" : {
         "type" : "object",
         "properties" : {
@@ -16140,6 +17734,32 @@
           }
         },
         "required" : [ "uploadKey" ]
+      },
+      "SaveRoomRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "maxMembers" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 2
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "privacy" : {
+            "type" : "string",
+            "enum" : [ "PUBLIC", "FRIENDS", "PRIVATE" ]
+          }
+        },
+        "required" : [ "name", "privacy" ]
       },
       "SaveTestRequest" : {
         "type" : "object",
@@ -17745,6 +19365,16 @@
           }
         },
         "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
+      },
+      "TransferHostRequest" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "userId" ]
       },
       "UnreadCountResponse" : {
         "type" : "object",
