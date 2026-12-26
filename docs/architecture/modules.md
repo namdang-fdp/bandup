@@ -19,9 +19,9 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
 | Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |
 | (chưa phát triển) | `room` | phòng học, phiên học, task |
-| Quan sát | `community` | bạn bè; blog và bình luận chưa phát triển |
+| Quan sát | `community` | bạn bè, blog, bình luận dưới bài viết và dưới đề |
 
-`room` là module chính thức nhưng tạm thời không phát triển tính năng mới. BAND-11 chặn phụ thuộc tới và từ module nghiệp vụ khác, kể cả sự kiện, đến khi cập nhật thiết kế và test khi port. `community` đã được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md).
+`room` là module chính thức nhưng tạm thời không phát triển tính năng mới. BAND-11 chặn phụ thuộc tới và từ module nghiệp vụ khác, kể cả sự kiện, đến khi cập nhật thiết kế và test khi port. `community` đã được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md), cho blog và bình luận tại [ADR-015](../adr/015-blog.md).
 
 Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter kỹ thuật).
 
