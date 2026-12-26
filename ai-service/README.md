@@ -6,8 +6,7 @@ another model when one fails, and records what each call cost in the `ai_cost` s
 It runs on free **fake providers** by default, or on **real** ones: GPT-5.4 mini on Microsoft
 Foundry, gpt-oss-120b on Groq and Cloudflare Workers AI, and Azure Speech for transcription with
 pronunciation scores and for speech. Writing grading (`writing.py`), feedback on short answers
-(`ideas.py`) and sentence practice, see below, use them. The speaking WebSocket arrives with
-BAND-76.
+(`ideas.py`), sentence practice, making tests and the speaking room, see below, use them.
 
 Design, in Vietnamese: [service and ledger](../docs/superpowers/specs/2026-12-22-band-16-ai-service-design.md),
 [Azure](../docs/superpowers/specs/2026-12-23-band-39-foundry-speech-design.md) and
@@ -30,6 +29,7 @@ from a public proxy.
 | `AI_SERVICE_KEY` | Bearer key for `/internal/*`, at least 32 characters, different from `AUTH_SERVICE_KEY` |
 | `AI_DATABASE_URL` | `postgresql+psycopg://…`, with the `ai_cost` schema created by `auth/provision.sql` |
 | `AI_PROVIDER` | Required: `fake` or `real`. Compose defaults to `fake` |
+| `AI_BACKEND_URL`, `AI_APP_ORIGIN` | Spring, and the site whose pages may open the speaking room, both without a path. Without the two there is no room |
 | `AI_MEDIA_ORIGIN` | Where media links must point, such as `http://minio:9000`, without a path. Without it the media routes answer 503 `MEDIA_OFF`, and the rest works |
 
 With `real` these are required too, and the service refuses to start without them:
@@ -117,6 +117,32 @@ exam. The backend checks the part against the rules of the exam, shuffles the op
 - **Learners first**: the free tier of Azure Speech has one turn for everything. A piece gives way while a learner
   waits, and the pause between two pieces (`PACE`) leaves the turn free.
 - **Memory**: one file is joined at a time, one second of sound at a time.
+
+## Speaking room
+
+`/ws/speaking` is the only public route ([design](../docs/superpowers/specs/2026-12-26-band-76-speaking-room-design.md),
+in Vietnamese). `room/` holds it:
+
+| File | What it does |
+|---|---|
+| `socket.py` | The door: Origin, subprotocol, five seconds to show a ticket |
+| `lobby.py` | Which rooms are open. One at a time, as the free tier listens to one person |
+| `machine.py` | One session: the clock, whose turn it is, and what ends it |
+| `silence.py` | When an answer is over because nobody speaks |
+| `speech.py` | Voice, ears and follow-up questions, through the ledger |
+| `backend.py` | Spring: tickets, access, answers, the end |
+| `script.py`, `protocol.py` | Shapes. `tests/contract/speaking-room.json` has samples for both sides |
+
+- **The script comes from Spring.** Nothing here knows how VSTEP or IELTS is built.
+- **Nothing is kept here.** A session lives in memory. After a restart it cannot go on, and Spring
+  gives the use back.
+- **A learner is never told that a provider failed.** Without a voice the question is shown, without
+  mouth shapes the face follows the sound, without a follow-up question the script goes on.
+- **What was said** goes to Spring only. The ledger gets lengths, the log gets codes.
+- Spring gets every answer again and again for three minutes, long enough for a release.
+
+`POST /internal/v1/speaking-gradings` scores a finished session (`speaking_grading.py`). It gives no
+score for pronunciation: Spring works that out from what the recognizer measured.
 
 ## Choose a model
 
