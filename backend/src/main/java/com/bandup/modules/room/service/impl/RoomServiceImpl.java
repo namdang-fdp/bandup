@@ -19,6 +19,7 @@ import com.bandup.modules.room.entity.RoomInvite;
 import com.bandup.modules.room.entity.RoomMember;
 import com.bandup.modules.room.entity.RoomSeats;
 import com.bandup.modules.room.entity.StudyTimer;
+import com.bandup.modules.room.enumType.CallEnd;
 import com.bandup.modules.room.enumType.RoomPart;
 import com.bandup.modules.room.enumType.RoomPrivacy;
 import com.bandup.modules.room.enumType.RoomRole;
@@ -28,12 +29,14 @@ import com.bandup.modules.room.exception.RoomError;
 import com.bandup.modules.room.mapper.RoomMapper;
 import com.bandup.modules.room.policy.RoomCodePolicy;
 import com.bandup.modules.room.policy.RoomPolicy;
+import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomInviteRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
 import com.bandup.modules.room.repository.StudyTaskRepository;
 import com.bandup.modules.room.repository.StudyTimerRepository;
+import com.bandup.modules.room.service.CallExitService;
 import com.bandup.modules.room.service.FocusService;
 import com.bandup.modules.room.service.MessageService;
 import com.bandup.modules.room.service.RoomAccessService;
@@ -87,7 +90,9 @@ public class RoomServiceImpl implements RoomService {
     FocusService focus;
     MessageService messages;
     RoomLiveService live;
+    CallExitService calls;
     RoomPolicy policy;
+    RoomSwitchPolicy switches;
     RoomMapper mapper;
     CommunityApi community;
     IdentityApi identity;
@@ -96,7 +101,7 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public RoomFeaturesResponse features() {
-        return new RoomFeaturesResponse(policy.enabled(), false);
+        return new RoomFeaturesResponse(switches.open(), switches.calling());
     }
 
     @Override
@@ -341,6 +346,7 @@ public class RoomServiceImpl implements RoomService {
         members.saveAndFlush(member);
         focus.leave(member.getUserId(), member.getRoomId(), now);
         tasks.hide(member.getRoomId(), member.getUserId());
+        calls.leave(member.getRoomId(), member.getUserId(), CallEnd.REMOVED);
         live.remove(member.getRoomId(), member.getUserId(), reason);
         live.changed(member.getRoomId(), RoomPart.PEOPLE);
     }
@@ -349,6 +355,7 @@ public class RoomServiceImpl implements RoomService {
         var now = Instant.now();
         timers.findLockedByRoomId(room.getId())
                 .ifPresent(timer -> focus.follow(timer, timer.reset(now)));
+        calls.leaveAll(room.getId(), CallEnd.REMOVED);
         members.findActive(room.getId())
                 .forEach(member -> live.remove(room.getId(), member.getUserId(), reason));
         members.endAll(room.getId(), now);
@@ -422,6 +429,7 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public void signOut(UUID actorId, String cookie) {
+        calls.signOut(actorId, cookie);
         live.signOut(actorId, cookie);
     }
 

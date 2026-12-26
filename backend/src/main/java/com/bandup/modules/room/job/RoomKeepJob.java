@@ -1,5 +1,6 @@
 package com.bandup.modules.room.job;
 
+import com.bandup.modules.room.service.CallBudgetService;
 import com.bandup.modules.room.service.RoomService;
 
 import lombok.AccessLevel;
@@ -18,10 +19,12 @@ import java.time.Instant;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class RoomKeepJob {
     RoomService rooms;
+    CallBudgetService calls;
 
     @Recurring(id = "room.keep", interval = "${bandup.room.keep-interval}")
     @Job(name = "Keep study rooms tidy", retries = 0)
     public void run() {
         rooms.keep(Instant.now());
+        calls.keep(Instant.now());
     }
 }
