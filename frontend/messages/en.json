@@ -2270,7 +2270,7 @@
         "history": {
             "title": "Earlier sessions",
             "mode": {
-                "PRACTICE": "Natural practice",
+                "PRACTICE": "Practice",
                 "EXAM": "Mock exam"
             },
             "live": "Open",
