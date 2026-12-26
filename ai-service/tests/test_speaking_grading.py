@@ -182,4 +182,20 @@ def test_a_new_prompt_needs_a_new_version() -> None:
     )
     digest = hashlib.sha256(json.dumps(content).encode()).hexdigest()[:16]
     # Changed the prompt? Raise PROMPT_VERSION, then put the new pair here.
-    assert (PROMPT_VERSION, digest) == (1, "508e08e7a7c6466d")
+    assert (PROMPT_VERSION, digest) == (2, "493cb50dd534e605")
+
+
+@pytest.mark.parametrize(
+    ("written", "shown"),
+    [
+        ("Các từ weakWords như “enjoy” khó đọc.", "Các từ như “enjoy” khó đọc."),
+        ('Your "wordsPerMinute" is good.', "Your is good."),
+        ("Bạn nói đều.", "Bạn nói đều."),
+        ("Practise weak words slowly.", "Practise weak words slowly."),
+    ],
+)
+async def test_names_of_our_fields_never_reach_the_learner(
+    database_url: str, written: str, shown: str
+) -> None:
+    answer = await send(database_url, Watched([reply(pronunciation=written)], flags()))
+    assert answer.json()["data"]["result"]["pronunciation"] == shown

@@ -12,7 +12,7 @@
     "weakWords": ["parent"]
   },
   "result": {
-    "promptVersion": 1,
+    "promptVersion": 2,
     "criteria": [
       { "code": "GRAMMAR", "score": "5.5", "comment": "Còn lỗi số nhiều." },
       { "code": "VOCABULARY", "score": "5.0", "comment": "Đủ dùng." },

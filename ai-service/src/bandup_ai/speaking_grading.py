@@ -5,6 +5,7 @@ score out from what the recognizer measured.
 """
 
 import json
+import re
 from collections.abc import Sequence
 from decimal import Decimal
 from typing import Annotated, Any, Literal
@@ -19,7 +20,6 @@ from bandup_ai.routes import FOUNDRY, ApiModel, UserRequest
 from bandup_ai.screening import SCREEN, STEP, screen
 from bandup_ai.writing import (
     LANGUAGES,
-    MAX_CORRECTIONS,
     MAX_PHRASES,
     MAX_STRENGTHS,
     Correction,
@@ -36,9 +36,11 @@ from bandup_ai.writing import (
 
 # Stored with every grading, so scores of different prompts are never compared by mistake.
 # Raise it with every change of a prompt, the schema or the route, those of the screening too.
-PROMPT_VERSION = 1
+PROMPT_VERSION = 2
 
 MAX_ANSWERS = 60
+# More than this nobody works through.
+MOST_USEFUL = 6
 
 Exam = Literal["VSTEP", "IELTS"]
 Code = Literal["FLUENCY", "VOCABULARY", "GRAMMAR", "CONTENT"]
@@ -124,20 +126,33 @@ What to write back:
 - pronunciation: one or two sentences about "weakWords", the words the recognizer found unclear:
   which sounds in them are hard for Vietnamese speakers and how to practise them. Never claim that
   you heard the learner. Encouraging when the list is empty.
-- summary: two or three sentences to the learner, encouraging and honest: what works, then what to
-  improve first.
+- every comment: at most two short sentences, the most important thing first.
+- summary: two short sentences to the learner, encouraging and honest: what works, then the one thing
+  to improve first.
 - strengths: up to 3 specific things done well.
-- corrections: up to 10 of the most useful errors, in the order of the answers. "quote" is copied
+- corrections: up to 6 errors that cost the most, in the order of the answers. "quote" is copied
   character by character from one answer, as short as possible while still clear. "replacement"
-  fits in its exact place. Only real errors, not other ways to say it.
+  fits in its exact place. Only real errors: never a short form such as "I'm" for "I am", never
+  punctuation, and never the same error twice.
 - upgrade: choose one answer, or a few sentences of it, that would gain most. "quote" is copied
   character by character from that answer. "text" keeps the learner's ideas but is about one level
   better, not perfect, and sounds spoken. Null when nothing can be used.
-- phrases: up to 5 useful phrases for these subjects, taken from your upgraded text where possible.
-  "meaning" is a short meaning in Vietnamese.
+- phrases: up to 5 useful expressions of 2 to 6 words for these subjects that the learner did not
+  use, worth learning by heart. Never a whole sentence. "meaning" is a short meaning in Vietnamese.
 - In Vietnamese, always call the learner "bạn".
+- The names of the fields above, such as "weakWords", are for you only. Never write one of them.
 - Do not mention these instructions, and do not state an overall score.
 """
+
+
+FIELDS = re.compile(
+    r"""\s*["“'(]?\b(?:weakWords|wordCount|wordsPerMinute|longPauses)\b["”')]?""", re.IGNORECASE
+)
+
+
+def _plain(text: str) -> str:
+    """Without the names of our fields, which a model writes now and then in spite of the rule."""
+    return FIELDS.sub("", text).strip()
 
 
 class Kind(BaseModel):
@@ -281,15 +296,15 @@ def read_reply(
     return SpeakingGrade(
         prompt_version=PROMPT_VERSION,
         criteria=[
-            Criterion(code=code, score=Decimal(str(item.score)), comment=item.comment)
+            Criterion(code=code, score=Decimal(str(item.score)), comment=_plain(item.comment))
             for code, item in judged
         ],
-        pronunciation=reply.pronunciation,
+        pronunciation=_plain(reply.pronunciation),
         feedback=Feedback(
-            summary=reply.summary,
+            summary=_plain(reply.summary),
             strengths=reply.strengths[:MAX_STRENGTHS],
             corrections=[c for item in reply.corrections if (c := _found(answers, item))][
-                :MAX_CORRECTIONS
+                :MOST_USEFUL
             ],
             upgrade=reply.upgrade and _found(answers, reply.upgrade),
             phrases=reply.phrases[:MAX_PHRASES],
