@@ -52,7 +52,7 @@ Số câu từng phần Nghe (thường gặp là 8/12/15) phải xác minh lạ
 - Không dùng model realtime giọng-ra-giọng bản đầy đủ (quá đắt).
 - Thu phí qua payOS theo ba gói tháng, tài khoản thường có ít lượt AI miễn phí. Owner đổi ngày 2026-12-24, thay câu "không thu phí ở v2": [BAND-23](2026-12-24-band-23-billing-payos-design.md). Chỉ mở bán khi BAND-24 chạy thật.
 - Owner đổi ngày 2026-12-23: ai cũng tạo tài khoản và dùng thử được. Hệ quả theo mục bản quyền bên dưới, cách làm chưa chốt: đề từ sách và đề cộng đồng phải ẩn với người ngoài.
-- Không đầu tư thêm cho blog, phòng học chung, phần IELTS; giữ nguyên, không xoá.
+- Không đầu tư thêm cho phòng học chung, phần IELTS; giữ nguyên, không xoá. Blog được làm đủ từ ngày 26/12/2026 ([BAND-29](2026-12-26-band-29-blog-design.md)).
 
 **Điều phải tránh (làm đúng kỹ thuật vẫn là thất bại nếu dính vào)**
 - Thêm thao tác bắt người dùng bấm trong lúc làm bài (phá cảm giác phòng thi).
@@ -282,7 +282,7 @@ Không ép thời gian (chủ dự án đánh giá khi tập trung build thì nh
 - Ghi sự kiện ngay từ đầu; ngưỡng so với nhịp **của chính người dùng**; với Nghe dựa vào đổi đáp án hơn là thời gian.
 - Viết: tóm tắt các lần dừng/xoá ở trình duyệt thay vì ghi từng phím.
 - Phòng nói bản đầu là 2D; 3D để E7.
-- Blog, phòng học chung, flashcard IELTS: giữ nguyên, không đầu tư, không xoá.
+- Phòng học chung, flashcard IELTS: giữ nguyên, không đầu tư, không xoá.
 - BAND-9 gỡ `aws-infrastructure/` theo quyết định của owner. Mã hạ tầng AWS v1 chỉ còn trong lịch sử Git.
 - Hạ tầng: dùng chung Postgres 18 / Redis / MinIO sẵn có trên VPS, tách theo database/DB index/bucket riêng; build ở GitHub Actions → GHCR, triển khai qua doco-cd; đi vào qua Cloudflare Tunnel + `core_nginx`; giới hạn bộ nhớ từng container.
 - Thứ tự giai đoạn ở mục 7.

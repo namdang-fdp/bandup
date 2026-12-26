@@ -17,6 +17,7 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /** Learners' requests always name the owner, so another's attempt looks like an unknown id. */
@@ -46,6 +47,15 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
     List<Attempt> findByUserIdAndModeOrderByIdDesc(UUID userId, AttemptMode mode);
 
     boolean existsByUserIdAndTestIdAndSubmittedAtNotNull(UUID userId, UUID testId);
+
+    @Query(
+            """
+            SELECT DISTINCT s.partCode FROM AttemptSection s
+            WHERE s.attempt.userId = :userId
+              AND s.attempt.testId IN :testIds
+              AND s.attempt.submittedAt IS NOT NULL
+            """)
+    Set<String> findSubmittedParts(UUID userId, Collection<UUID> testIds);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);

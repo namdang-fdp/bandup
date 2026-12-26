@@ -1,0 +1,20 @@
+meta {
+  name: Delete comment
+  type: http
+  seq: 609
+}
+
+delete {
+  url: http://localhost:3000/api/v1/comments/{{commentId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs its author.
+}

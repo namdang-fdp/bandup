@@ -17,7 +17,8 @@
             "signIn": "Sign in",
             "signUp": "Create an account",
             "start": "Start climbing",
-            "account": "Open Workspace"
+            "account": "Open Workspace",
+            "blog": "Blog"
         },
         "climb": {
             "label": "From B1 to C1",
@@ -248,6 +249,23 @@
         "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
         "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
+        "CONTENT_REFUSED": "The article holds formatting that is not supported. Remove what you pasted last and try again.",
+        "PICTURE_REFUSED": "This picture cannot be used. Try another one.",
+        "POST_CHANGED": "This article was just changed in another tab.",
+        "POST_NOT_EDITABLE": "The article is no longer in a state that allows this.",
+        "POST_INCOMPLETE": "The article is not ready to be submitted.",
+        "POST_OUTDATED": "The author just submitted a newer version. Read it before you publish.",
+        "POST_NOT_SAVED": "The article you just left was not saved completely. Open it again to see what was.",
+        "OWN_POST": "This is your own content, so someone else has to decide.",
+        "TOO_MANY_POSTS": "You have 20 unpublished articles. Finish or delete one, then try again.",
+        "TOO_MANY_IN_REVIEW": "Three of your articles are waiting for review. Wait for one of them first.",
+        "TOO_MANY_PICTURES": "An article can have up to 40 pictures.",
+        "TOO_MANY_FEATURED": "Three articles are featured already. Remove one first.",
+        "TAG_EXISTS": "There is a tag with this name.",
+        "COMMENTS_CLOSED": "Comments are closed here for now.",
+        "COMMENTS_NEED_ATTEMPT": "Submit this part of the test before you comment on it.",
+        "TOO_MANY_LINKS": "A comment can hold up to two links.",
+        "REPORT_CLOSED": "Somebody else just closed this report.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
         "FLAG_CLOSED": "Someone else has just handled this report.",
         "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
@@ -692,7 +710,8 @@
             "words": "Vocabulary",
             "together": "Compete",
             "write": "Write tests",
-            "manage": "Manage"
+            "manage": "Manage",
+            "blog": "Blog"
         },
         "privacyLink": "Privacy policy",
         "settings": "Settings",
@@ -734,7 +753,9 @@
             "reportSubject": "Report of the page /u/{handle}",
             "takeDown": "Take down",
             "takeDownText": "The page is hidden at once. Its picture, cover, introduction and address are deleted and the name goes back to “Người học”. This cannot be undone. The learner can set up a page again; lock the account to stop that."
-        }
+        },
+        "myPosts": "My articles",
+        "reviewBlog": "Review the blog"
     },
     "home": {
         "title": "Home",
@@ -2091,7 +2112,7 @@
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
                         ],
                         [
-                            "Notifications in the web app about your tests and your plan: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, and whether you read them",
+                            "Notifications in the web app about your tests, articles, comments and plan: the title of the test or article, the reason the reviewer wrote, how many comments are new, the name of the plan and when it ends, and whether you read them",
                             "To tell you that a test was published, returned or taken down, and that your plan is about to end"
                         ],
                         [
@@ -2105,6 +2126,22 @@
                         [
                             "Your division and the result of each week, if you join the league",
                             "To form groups and work out who moves up or down"
+                        ],
+                        [
+                            "Blog articles you write, their pictures and the review history. The place, the time and the camera details in a photo are removed before it is stored",
+                            "To review and publish them, and to let you keep writing"
+                        ],
+                        [
+                            "Comments below articles and tests, your reactions, and articles you save for later",
+                            "To show the conversation, count reactions and let you find saved articles again"
+                        ],
+                        [
+                            "Article views, also when you are not signed in: a hash made from your account, or from your IP address and browser name, with a key that changes every day. When the day is over the key and the hash are deleted and only the number stays",
+                            "To count everyone once a day. Nobody, including us, can look up what you read"
+                        ],
+                        [
+                            "Reports you send about articles or comments",
+                            "So that reviewers can handle them"
                         ],
                         [
                             "The browser and device type of each sign-in session",
@@ -2155,6 +2192,9 @@
                 "list": [
                     "Tests you submit for review: reviewers see the test and your name. If BandUp read the test from files, they also see all the text taken from them, hidden text included, but cannot open the files.",
                     "Published tests: signed-in users can take them, and do not see your name.",
+                    "Articles published on the blog: everyone can read them, also people without an account and search engines, together with your name. Your picture and the address of your page show only to people who are signed in, while your public page is on. Drafts and “Only me” articles: only you. Submitted articles: reviewers see the article and your name.",
+                    "Comments below articles: people who are signed in read them with your name. Comments below a test: only people who submitted that part of the test. Two people, one of whom blocked the other, do not see each other's comments.",
+                    "Reports about articles and comments: reviewers read the reason and your note, and do not see your name. The person you reported is not told.",
                     "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
@@ -2203,6 +2243,7 @@
                 "title": "How long we keep it",
                 "list": [
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
+                    "Articles and comments: until you delete them. When others answered a comment, its words are deleted and an empty place stays. Handled reports: after 90 days they no longer say who sent them.",
                     "Security log: 90 days.",
                     "Notifications in the web app: 90 days.",
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
@@ -2231,7 +2272,7 @@
                     "Your data is deleted within 20 days. Backups keep it for about 3 months at most, then it is gone."
                 ],
                 "after": [
-                    "Tests you have published are deleted at the same time."
+                    "Tests you have published, your articles and your comments are deleted at the same time."
                 ]
             },
             {
@@ -3004,7 +3045,7 @@
         "title": "Notifications",
         "titleUnread": "Notifications, {count} unread",
         "readAll": "Mark all as read",
-        "empty": "Nothing new yet. When your tests are reviewed, you will see it here.",
+        "empty": "Nothing new yet. When your tests or articles are reviewed, or someone comments, you will see it here.",
         "loading": "Loading notifications…",
         "retry": "Try again",
         "more": "Show more",
@@ -3013,7 +3054,12 @@
             "TEST_PUBLISHED": "Your test “{title}” was published",
             "TEST_RETURNED": "Your test “{title}” was returned for changes",
             "TEST_ARCHIVED": "Your test “{title}” was taken down",
-            "PLAN_ENDING": "End of your {plan} plan: {when}"
+            "PLAN_ENDING": "End of your {plan} plan: {when}",
+            "POST_PUBLISHED": "Your article “{title}” was published",
+            "POST_RETURNED": "Your article “{title}” was returned for changes",
+            "POST_REMOVED": "Your article “{title}” was taken down",
+            "POST_COMMENTED": "{count, plural, one {# new comment} other {# new comments}} below “{title}”",
+            "COMMENT_ANSWERED": "{count, plural, one {# new answer} other {# new answers}} to your comment below “{title}”"
         }
     },
     "adminBilling": {
@@ -3220,5 +3266,370 @@
                 ]
             }
         ]
+    },
+    "blog": {
+        "title": "Blog",
+        "write": "Write",
+        "edit": "Edit",
+        "manage": "Manage article",
+        "featured": "Featured",
+        "someone": "A learner",
+        "minutes": "{count} min read",
+        "updated": "updated {day}",
+        "viewCount": "{count, plural, one {# view} other {# views}}",
+        "reactionCount": "{count, plural, one {# reaction} other {# reactions}}",
+        "commentCount": "{count, plural, one {# comment} other {# comments}}",
+        "tags": "Tags",
+        "contents": "In this article",
+        "related": "Related articles",
+        "postsOf": "Articles",
+        "reactions": "Reactions",
+        "save": "Save for later",
+        "share": "Share",
+        "more": "More actions",
+        "locked": "Comments locked",
+        "onlyMe": "Only me",
+        "stillPublic": "Old version is public",
+        "returnedOn": "Returned by a reviewer, {date}:",
+        "removedOn": "Taken down by a reviewer, {date}:",
+        "steps": "History",
+        "retry": "Try again",
+        "cancel": "Cancel",
+        "reaction": {
+            "like": "Like",
+            "love": "Love",
+            "insightful": "Insightful"
+        },
+        "list": {
+            "description": "Experience with VSTEP and IELTS, written by BandUp learners.",
+            "tagTitle": "Articles about {tag}",
+            "search": "Search articles",
+            "tags": "Filter by tag",
+            "all": "All",
+            "found": "{count, plural, one {# article} other {# articles}} for “{q}”",
+            "empty": "No articles yet",
+            "emptyText": "Do you have something to tell about your exam? Yours would be the first article here.",
+            "noMatch": "No articles found",
+            "clear": "Clear filters",
+            "pages": "Pages",
+            "previous": "Previous page",
+            "next": "Next page"
+        },
+        "status": {
+            "DRAFT": "Draft",
+            "IN_REVIEW": "In review",
+            "PUBLISHED": "Published",
+            "REMOVED": "Taken down",
+            "RETURNED": "Needs changes"
+        },
+        "step": {
+            "SUBMIT": "Submitted",
+            "WITHDRAW": "Withdrawn",
+            "RETURN": "Returned",
+            "PUBLISH": "Published",
+            "UNPUBLISH": "Made private",
+            "REMOVE": "Taken down"
+        },
+        "rows": {
+            "status": "Status",
+            "search": "Search by title",
+            "noMatch": "No articles match the filters.",
+            "changedOn": "changed {date}",
+            "actionsFor": "Actions for {title}"
+        },
+        "mine": {
+            "title": "My articles",
+            "description": "Someone else reads an article before everyone can.",
+            "starting": "Opening",
+            "open": "Open the public version",
+            "delete": "Delete article",
+            "deleting": "Deleting",
+            "deleteTitle": "Delete this article?",
+            "deleteText": "“{title}”, its pictures and all comments below it will be gone for good.",
+            "emptyTitle": "Write your first article",
+            "emptyText": "Tell others how you studied, what you wish you had known, or about your exam day. Your words are saved as you type."
+        },
+        "saved": {
+            "title": "Saved articles",
+            "empty": "Nothing saved yet",
+            "emptyText": "Press the bookmark below an article to find it here again.",
+            "open": "Open the blog"
+        },
+        "stats": {
+            "title": "Article numbers",
+            "views": "Views",
+            "saved": "Saved",
+            "comments": "Comments",
+            "days": "Views in the last 30 days",
+            "noViews": "No views in the last 30 days.",
+            "readers": "{count, plural, one {# view} other {# views}}",
+            "table": "Show as a table",
+            "day": "Day",
+            "how": "Everyone counts once a day, after ten seconds with the article open. Your own visits do not count. BandUp does not know who read it."
+        },
+        "editor": {
+            "newTitle": "New article",
+            "editTitle": "Edit article",
+            "untitled": "Untitled article",
+            "title": "Title",
+            "text": "Text",
+            "toolbar": "Formatting",
+            "saving": "Saving",
+            "saved": "Saved",
+            "savedAt": "Draft saved {time}",
+            "notSaved": "Not saved",
+            "preview": "Preview",
+            "write": "Keep writing",
+            "submit": "Submit",
+            "waiting": "The article is waiting for review and cannot be changed. Withdraw it to keep writing.",
+            "withdraw": "Withdraw and edit",
+            "withdrawing": "Withdrawing",
+            "stillPublic": "Everyone reads the old version until these changes are approved.",
+            "discard": "Discard changes",
+            "discarding": "Discarding",
+            "bold": "Bold",
+            "italic": "Italic",
+            "link": "Link",
+            "heading": "Heading {level}",
+            "bullets": "Bulleted list",
+            "numbers": "Numbered list",
+            "quote": "Quote",
+            "callout": "Note box",
+            "calloutOff": "Remove the box",
+            "image": "Add a picture",
+            "uploading": "Uploading the picture",
+            "alt": "Description for people who cannot see it",
+            "caption": "Caption",
+            "imageRemove": "Remove the picture",
+            "table": "Add a table",
+            "tableMenu": "Change the table",
+            "rowAdd": "Add a row",
+            "columnAdd": "Add a column",
+            "rowRemove": "Remove the row",
+            "columnRemove": "Remove the column",
+            "tableRemove": "Remove the table",
+            "line": "Line",
+            "undo": "Undo",
+            "redo": "Redo",
+            "address": "Address",
+            "addressWrong": "Only https:// addresses or paths inside BandUp, such as /practice.",
+            "linkSet": "Set link",
+            "linkRemove": "Remove link",
+            "tags": "Tags, up to 5",
+            "cover": "Cover",
+            "coverNow": "Cover of the article",
+            "coverAdd": "Choose a cover",
+            "coverChange": "Change the cover",
+            "coverRemove": "Remove the cover",
+            "visibility": "Who can read it",
+            "hideTitle": "Make it private?",
+            "hideText": "The article leaves the blog at once. To bring it back you have to submit it again.",
+            "hide": "Only I can read it",
+            "keep": "Keep it public",
+            "conflictTitle": "This article was just changed in another tab",
+            "conflictText": "Taking the newest version loses what you have not saved in this tab. Keeping this tab replaces what the other one saved.",
+            "takeLatest": "Take the newest version",
+            "keepMine": "Keep this tab",
+            "closed": "This article cannot be changed any more. You may have submitted or deleted it in another tab. Copy what you want to keep before you leave.",
+            "toList": "Back to the list",
+            "failed": "Not saved. {reason} Your words are still on this page.",
+            "retry": "Save again",
+            "tone": {
+                "NOTE": "Note",
+                "TIP": "Tip",
+                "WARNING": "Warning"
+            },
+            "who": {
+                "EVERYONE": "Everyone",
+                "ONLY_ME": "Only me"
+            },
+            "whoText": {
+                "EVERYONE": "On the blog after a review, also for people without an account.",
+                "ONLY_ME": "Nobody else can read it, and no review is needed."
+            }
+        },
+        "submit": {
+            "title": "Submit for review?",
+            "notReady": "Not ready yet",
+            "text": "Someone else will read it. You cannot change it meanwhile, but you can withdraw it at any time.",
+            "name": "Once published, the article shows the name <b>{name}</b> to everyone, also to people without an account. Your public page is not turned on by this.",
+            "same": "This is what everyone reads already. There is nothing new to review.",
+            "removed": "A reviewer took this article down. Change it as the note on this page says, then submit it again.",
+            "todo": "To do",
+            "done": "Done",
+            "notSaved": "The article is not saved yet, so it cannot be submitted. Close this to see why.",
+            "back": "Back",
+            "send": "Submit",
+            "sending": "Submitting",
+            "checking": "Checking",
+            "check": {
+                "TITLE_LENGTH": "The title has at least 10 characters",
+                "TEXT_SHORT": "The text has at least 300 characters",
+                "TAG_MISSING": "At least one tag",
+                "NOT_FOR_EVERYONE": "The article is set to “Only me”. Change that to “Everyone” first."
+            }
+        },
+        "review": {
+            "title": "Review the blog",
+            "empty": "No articles are waiting",
+            "emptyText": "When someone submits an article, you read it and decide here.",
+            "read": "Read",
+            "view": "View",
+            "old": "Public version",
+            "hint": "Once published, everyone can read it at once, also without an account.",
+            "publish": "Publish",
+            "publishing": "Publishing",
+            "return": "Return",
+            "remove": "Take down",
+            "returnTitle": "Return to the author",
+            "returnText": "The author reads this note to know what to change. They do not see your name.",
+            "removeTitle": "Take the article down",
+            "removeText": "Nobody can read it any more. The author reads the reason and may change it and submit it again.",
+            "note": "Reason",
+            "sending": "Sending",
+            "own": "This is your own content, so someone else has to decide.",
+            "feature": "Featured",
+            "lock": "Lock comments",
+            "notPublic": "Not on the blog now"
+        },
+        "reports": {
+            "title": "Reports",
+            "empty": "No open reports",
+            "emptyText": "When someone reports an article or a comment, you handle it here.",
+            "first": "First page",
+            "post": "Article",
+            "comment": "Comment below",
+            "testComment": "Comment below the test",
+            "by": "Written by {author}",
+            "resolve": "Mark resolved",
+            "dismiss": "Dismiss",
+            "count": "{count, plural, one {# open report} other {# open reports}}",
+            "urgent": "Look first",
+            "closing": "Saving",
+            "own": "This is yours, so someone else will handle it."
+        },
+        "tagsAdmin": {
+            "title": "Tags",
+            "text": "Authors choose from this list.",
+            "new": "New tag",
+            "add": "Add tag",
+            "adding": "Adding",
+            "posts": "{count, plural, one {# article} other {# articles}}",
+            "rename": "Rename {name}",
+            "delete": "Delete {name}",
+            "deleteTitle": "Delete {name}?",
+            "deleteText": "{count, plural, one {# article loses this tag. The article stays.} other {# articles lose this tag. The articles stay.}}"
+        },
+        "report": {
+            "open": "Report article",
+            "post": "Report this article",
+            "comment": "Report this comment",
+            "text": "Reviewers will look at it and do not see your name. The writer is not told.",
+            "reasonLabel": "Reason",
+            "note": "More, if you like",
+            "send": "Send report",
+            "sending": "Sending",
+            "reason": {
+                "SPAM": "Advertising or spam",
+                "OFFENSIVE": "Insults or harassment",
+                "WRONG": "Wrong information",
+                "COPYRIGHT": "Copied from someone else",
+                "PRIVATE_INFO": "Gives away private information",
+                "OTHER": "Something else"
+            }
+        },
+        "comments": {
+            "title": "Comments",
+            "order": "Order",
+            "newest": "Newest first",
+            "oldest": "Oldest first",
+            "signIn": "<link>Sign in</link> to read and write comments.",
+            "needAttempt": "Comments below a test may give answers away. Submit at least one part to read and write about it.",
+            "onlyParts": "You only see comments about the parts you submitted, so nothing gives away the others.",
+            "closed": "Comments are closed here for now.",
+            "empty": "No comments yet. Yours can be the first.",
+            "write": "Write a comment",
+            "send": "Send",
+            "sending": "Sending",
+            "part": "About which part",
+            "left": "{count} characters left",
+            "more": "More comments",
+            "moreAnswers": "{count, plural, one {# more answer} other {# more answers}}",
+            "answer": "Answer",
+            "answerTo": "Answer {name}",
+            "edit": "Edit",
+            "saveEdit": "Save",
+            "edited": "edited",
+            "delete": "Delete",
+            "report": "Report",
+            "hide": "Hide comment",
+            "show": "Show again",
+            "hidden": "This comment was hidden.",
+            "hiddenNow": "Hidden",
+            "deleted": "This comment was deleted.",
+            "otherVersion": "Written on another version",
+            "actions": "Actions for the comment by {name}",
+            "deleteTitle": "Delete this comment?",
+            "deleteText": "Your words are gone for good. The answers stay.",
+            "cancel": "Cancel",
+            "retry": "Try again"
+        },
+        "toast": {
+            "copied": {
+                "title": "Link copied",
+                "text": "Paste it anywhere."
+            },
+            "commented": {
+                "title": "Comment sent",
+                "text": "Others can see it now."
+            },
+            "reported": {
+                "title": "Report sent",
+                "text": "Thank you. A reviewer will look at it."
+            },
+            "submitted": {
+                "title": "Submitted",
+                "text": "Someone else will read your article."
+            },
+            "discarded": {
+                "title": "Changes discarded",
+                "text": "The article is what everyone reads again."
+            },
+            "deleted": {
+                "title": "Article deleted",
+                "text": "The article, its pictures and comments are gone."
+            },
+            "published": {
+                "title": "Published",
+                "text": "Everyone can read it now."
+            },
+            "returned": {
+                "title": "Returned",
+                "text": "The author reads the reason in their list."
+            },
+            "removed": {
+                "title": "Taken down",
+                "text": "The article is not on the blog any more."
+            },
+            "hidden": {
+                "title": "Comment hidden",
+                "text": "The reports about it are closed too."
+            },
+            "reportResolved": {
+                "title": "Report closed",
+                "text": "Noted as handled."
+            },
+            "reportDismissed": {
+                "title": "Report closed",
+                "text": "Noted as nothing wrong."
+            },
+            "wrongPicture": {
+                "title": "This picture did not open",
+                "text": "Try another JPEG or PNG."
+            }
+        },
+        "read": "Read the blog",
+        "signIn": "Sign in",
+        "signUp": "Create account"
     }
 }

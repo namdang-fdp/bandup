@@ -1,0 +1,15 @@
+meta {
+  name: List test comments
+  type: http
+  seq: 605
+}
+
+get {
+  url: http://localhost:3000/api/v1/tests/{{testId}}/comments
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and a submitted part of the test, 403 COMMENTS_NEED_ATTEMPT without.
+}

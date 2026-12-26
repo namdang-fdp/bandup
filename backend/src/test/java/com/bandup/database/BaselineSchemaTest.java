@@ -34,11 +34,11 @@ class BaselineSchemaTest {
                     "analytics",
                     7,
                     "engagement",
-                    13,
+                    14,
                     "room",
                     6,
                     "community",
-                    7);
+                    16);
 
     private static DataSource ds;
     private static JdbcTemplate jdbc;
@@ -65,7 +65,7 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(91);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(101);
     }
 
     @Test
@@ -106,16 +106,16 @@ class BaselineSchemaTest {
                     .as(module)
                     .isEqualTo(
                             switch (module) {
-                                case "identity" -> List.of("1", "2", "3", "4", "5", "6");
+                                case "identity" -> List.of("1", "2", "3", "4", "5", "6", "8");
                                 case "vocabulary", "billing" -> List.of("1", "2", "3", "4", "5");
                                 case "practice" -> List.of("1", "2", "3", "4", "5", "6");
                                 case "content" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
                                                 "11");
-                                case "engagement" -> List.of("1", "2", "3", "4", "5");
+                                case "engagement" -> List.of("1", "2", "3", "4", "5", "7");
                                 case "analytics" -> List.of("1", "2", "3");
-                                case "community" -> List.of("1", "2");
+                                case "community" -> List.of("1", "2", "3", "4", "5");
                                 default -> List.of("1");
                             });
         }
@@ -132,9 +132,9 @@ class BaselineSchemaTest {
                                         + " GROUP BY r.code ORDER BY r.code",
                                 String.class))
                 .containsExactly(
-                        "ADMIN:billing:manage,content:publish,content:review,user:manage",
-                        "CONTENT_REVIEWER:content:publish,content:review",
-                        "USER:content:write");
+                        "ADMIN:billing:manage,blog:review,content:publish,content:review,user:manage",
+                        "CONTENT_REVIEWER:blog:review,content:publish,content:review",
+                        "USER:blog:write,content:write");
     }
 
     @Test

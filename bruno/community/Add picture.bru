@@ -1,0 +1,25 @@
+meta {
+  name: Add picture
+  type: http
+  seq: 584
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/posts/{{postId}}/images
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"uploadKey":"{{uploadKey}}"}
+}
+
+docs {
+  Needs the author.
+}

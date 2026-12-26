@@ -1,0 +1,25 @@
+meta {
+  name: Publish article
+  type: http
+  seq: 587
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/blog/posts/{{postId}}/publish
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"submissionId":"{{submissionId}}"}
+}
+
+docs {
+  Needs blog:review, and an article someone else wrote.
+}

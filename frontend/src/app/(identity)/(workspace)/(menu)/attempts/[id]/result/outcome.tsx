@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ConfidenceStep } from '@/features/analytics/components/confidence-step';
 import { Feelings } from '@/features/analytics/components/feelings';
+import { Comments } from '@/features/blog/components/comments';
 import { AttemptResult } from '@/features/practice/components/attempt-result';
 import { useAttemptQuestions } from '@/features/practice/hooks/use-attempt-questions';
 
@@ -16,7 +17,12 @@ export function Outcome({ id }: { id: string }) {
             onDone={() => router.replace(`/attempts/${id}/result`)}
         />
     ) : (
-        <AttemptResult id={id}>
+        <AttemptResult
+            id={id}
+            below={(testId) => (
+                <Comments target={{ kind: 'test', id: testId }} />
+            )}
+        >
             <Feelings attemptId={id} />
         </AttemptResult>
     );

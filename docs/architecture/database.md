@@ -17,9 +17,9 @@
 - **Không có khoá ngoại xuyên module**: cột trỏ sang module khác (`user_id`, `test_id`, `question_id`, ...) chỉ lưu ID.
 - Khoá ngoại trong cùng module luôn có index.
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
-- `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
+- `room` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 89 bảng
+## Tổng quan: 9 module, 101 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -29,11 +29,11 @@
 | practice | 12 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 8 | deck, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
-| engagement | 13 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, push_device |
+| engagement | 14 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, notification_comment, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
-| community | 7 | post, tag, post_tag, post_reaction, comment, friendship, block |
+| community | 16 | post, post_publication, post_slug, post_review, post_image, tag, post_tag, post_reaction, saved_post, post_view_key, post_view, post_day_view, comment, report, friendship, block |
 
-Không tính trong 89 bảng:
+Không tính trong 101 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -62,6 +62,7 @@ Không tính trong 89 bảng:
 - V3 của engagement (BAND-93) thêm `xp_item`: XP của một thẻ, câu hoặc đề trong một ngày, khoá chính bảo đảm mỗi thứ chỉ tính một lần mỗi ngày. `daily_activity.xp` là tổng của ngày sau khi áp trần. `xp_total` là tổng của người học, đồng thời là dòng bị khoá khi ghi hoạt động. `badge` chỉ thêm, không thu lại. Huy hiệu mới thêm giá trị vào `CHECK` của `code`.
 - V4 của engagement (BAND-96) thêm giải đấu tuần. `league_week` có tối đa một dòng đang mở, và đó là dòng bị khoá khi xếp nhóm hay chốt tuần. `league_place` giữ nhóm, rồi XP, thứ hạng và kết quả khi chốt; sau đó không đổi dù XP đến muộn. `league_member` giữ hạng cả khi người học đã rời. `friend_pair` là bản sao từ `FriendshipChangedEvent`, chỉ nhận `revision` lớn hơn. `activity.studied_at` chỉ có ở câu nghe chép và nói theo, để mỗi phút đồng hồ không tính quá một phút học.
 - V5 của engagement (BAND-55) thêm `notification`: khoá chính là id của việc đã xảy ra (dòng `test_review` hoặc `plan_notice`), nên event đến hai lần không ra hai dòng và không làm dòng đã đọc thành chưa đọc. Xếp theo `occurred_at`. Giữ 90 ngày. Không có cột nào cho biết ai duyệt.
+- V7 của engagement (BAND-29) thêm năm loại thông báo của blog, `post_id`, `post_slug` và `amount`. Bình luận chưa đọc ở cùng một bài hoặc đề nằm chung một dòng nhờ index duy nhất một phần, `amount` là số bình luận. `notification_comment` ghi bình luận nào đã báo cho ai, nên event đến hai lần chỉ tính một. V6 để cho phòng học (BAND-28). Migration nào sửa `ck_notification_type` sau này phải giữ mọi loại đang có.
 - V2 của content (BAND-21) thêm `import_job.content_hash`, `UNIQUE (requested_by, content_hash)`: mỗi người nhập cùng một nội dung chỉ ra một đề. Có index cho `test.created_by`. FK từ `test_review` và `import_job` tới `test` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`. Hai bảng chỉ là sổ ghi của một đề và thuộc mảng con khác, nên `catalog` không tự xoá chúng được. Chỉ bản nháp mới xoá được, nên lịch sử của đề đã xuất bản không mất.
 - V5 của content (BAND-59) thêm `WITHDRAW` vào `CHECK` của `test_review.action`: người đăng rút đề đang chờ duyệt về nháp.
 - V6 của content (BAND-60) thêm `test_snapshot`: bản chụp JSON (record `TestContent`) của hai lần gửi duyệt gần nhất, xoá khi đề được xuất bản. `test_snapshot_file` là các file bản chụp đang giữ. File chỉ bị xoá khi cả `media_asset` lẫn bảng này không còn trỏ tới. Cả hai `ON DELETE CASCADE` theo đề. Lần gửi bị rút không giữ bản chụp khi còn bản cũ hơn.
@@ -87,9 +88,11 @@ Không tính trong 89 bảng:
 - `deck.visibility = PUBLIC` là bộ trong kho chung (BAND-69), không cần migration mới. Người học chép về thành bộ riêng, nên mỗi bộ vẫn chỉ có một người ôn và lịch sử không dùng chung. Câu mới của `idea_question` được thêm qua API: người thêm khoá dòng đầu tiên để `position` không trùng, và FK từ `idea_exercise` chặn xoá câu đã có người trả lời.
 - V2 của analytics (BAND-26) thêm bảng `attempt_analysis`, một dòng mỗi bài làm: khoá dòng này thì mọi lần tính của bài chạy lần lượt. `attempt_event` thêm `schema_version`, `session_id`, `seq`, `elapsed_ms`, đổi `attempt_section_id` thành `section_id` và thay danh sách loại sự kiện; `id` do trình duyệt đặt nên gửi lại không tính hai lần. `question_signal` thêm `part_code`, `reasons`; `inferred_confidence` được phép trống khi thiếu dữ liệu. `question_type` ở đây là dạng trả lời (`ONE`, `MANY`, `TEXT`, `OPEN`), thứ duy nhất `ContentApi` cho biết.
 - V2 của community (BAND-94) thêm bảng `block` có chiều, nên `friendship` không còn trạng thái `BLOCKED`. Dòng `friendship` ở lại với trạng thái `ENDED` khi hết quan hệ: nó là khoá của cặp đó và giữ `quiet_until`, hạn 30 ngày sau khi bị từ chối. `revision` tăng mỗi lần phát event, để bên nghe bỏ qua event cũ.
+- V3 đến V5 của community (BAND-29) thêm blog, bình luận và báo cáo. `post` là bản tác giả đang làm, `post_publication` là bản mọi người đọc và chỉ có dòng khi bài đang công khai: danh sách, tìm kiếm, sitemap và ảnh chỉ đọc từ bảng này, nên bài nháp, riêng tư hay bị gỡ không thể lọt ra. `post` đổi cột mà không chép dữ liệu vì chưa có gì từng ghi vào đó. FK trong nhóm bài viết là `ON DELETE CASCADE`: xoá bài là xoá hết những gì của bài. `post_view` giữ người đã được tính trong ngày dưới dạng HMAC với khoá của ngày đó. Hết ngày thì khoá bị xoá và các dòng đi theo, còn `post_day_view` giữ tổng. Bình luận dưới đề luôn có `part_code`: người mới nộp một phần không đọc được bình luận về phần khác. Chi tiết trong [spec BAND-29](../superpowers/specs/2026-12-26-band-29-blog-design.md).
+- V8 của identity (BAND-29) thêm quyền `blog:write` cho role `USER`, `blog:review` cho `CONTENT_REVIEWER` và `ADMIN`. V7 để cho phòng học (BAND-28).
 - V6 của practice và V3 của analytics (BAND-95) thêm điểm xuất phát. `attempt.mode` nhận thêm `PLACEMENT`, `score_result.scoring_policy` nhận thêm `VSTEP_PLACEMENT_V1`. Unique index một phần giữ mỗi người chỉ có một bài đầu vào chưa bỏ cho mỗi đề. `placement_paper` giữ đề đang dùng cho mỗi kỹ năng. `reported_score` giữ điểm thi cũ do người học nhập và chỉ thêm dòng: bộ có `reported_at` mới nhất của một kỳ thi được dùng.
 - Seed dev ở `db/dev/<module>/`, ghi vào `flyway_seed_history` (có hàng baseline version 0), chỉ chạy khi profile `dev`. Bật `dev` cùng `prod` thì ứng dụng từ chối khởi động.
-- Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
+- Ràng buộc thêm so với thiết kế: `CHECK` cho mọi cột có tập giá trị đóng (không gồm cột do adapter kiểm: `part_code`, `question_type`, `difficulty`, `target_level`), `UNIQUE` cho idempotency, một gói ACTIVE mỗi người, `community.comment` và `community.report` thuộc đúng một đối tượng, `friendship` một dòng cho mỗi cặp. Mọi FK trong module có index. Chi tiết trong [spec BAND-12](../superpowers/specs/2026-12-21-band-12-flyway-v1-design.md).
 - Chưa có index cho truy vấn nghiệp vụ (ví dụ theo `user_id`); thêm bằng migration mới khi module được port và có truy vấn đo được.
 - Sau V1 chỉ thêm migration mới, không sửa V1.
 

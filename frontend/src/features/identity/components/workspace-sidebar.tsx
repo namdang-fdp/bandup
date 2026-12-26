@@ -82,6 +82,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
     const billing = useTranslations('adminBilling');
+    const blog = useTranslations('blog');
     const { session } = useAccount();
     const path = usePathname();
     const may = (permission: string) =>
@@ -125,6 +126,21 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
             ],
         },
         {
+            key: 'blog' as const,
+            items: [
+                { href: '/blog', text: blog('read'), icon: BookTextIcon },
+                ...(may('blog:write')
+                    ? [
+                          {
+                              href: '/my/posts',
+                              text: t('myPosts'),
+                              icon: SquarePenIcon,
+                          },
+                      ]
+                    : []),
+            ],
+        },
+        {
             key: 'write' as const,
             items: may('content:write')
                 ? [
@@ -150,6 +166,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                               href: '/admin/lessons',
                               text: lessons('title'),
                               icon: EarIcon,
+                          },
+                      ]
+                    : []),
+                ...(may('blog:review')
+                    ? [
+                          {
+                              href: '/admin/blog',
+                              text: t('reviewBlog'),
+                              icon: ClipboardCheckIcon,
                           },
                       ]
                     : []),
@@ -234,7 +259,7 @@ function Group({
     current,
     children,
 }: {
-    name: 'exam' | 'words' | 'together' | 'write' | 'manage';
+    name: 'exam' | 'words' | 'together' | 'blog' | 'write' | 'manage';
     current: boolean;
     children: ReactNode;
 }) {

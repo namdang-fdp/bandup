@@ -20,8 +20,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.net.InetAddress;
-import java.util.HexFormat;
 import java.util.Set;
 
 @RequiredArgsConstructor
@@ -45,7 +43,7 @@ class SessionFilter extends OncePerRequestFilter {
             throws IOException, ServletException {
         // Counted before the session check, which calls the auth service, and given back once there
         // is a session. Only looking first would let parallel requests through.
-        String address = clientAddress(request);
+        String address = ClientAddress.of(request);
         if (address != null && refused(response, anonymousLimit, address)) return;
         if (SecurityConfiguration.PUBLIC_WRITES.matches(request)) {
             chain.doFilter(request, response);
@@ -97,22 +95,6 @@ class SessionFilter extends OncePerRequestFilter {
         } catch (ApiException e) {
             errors.write(response, e.code(), e.details());
             return true;
-        }
-    }
-
-    /**
-     * The visitor's address, set by the proxy. Null for calls from the web server itself, which
-     * must not share one limit.
-     */
-    private static String clientAddress(HttpServletRequest request) {
-        String value = request.getHeader("X-Bandup-Client-Ip");
-        if (value == null) return null;
-        try {
-            byte[] bytes = InetAddress.ofLiteral(value).getAddress();
-            // One IPv6 visitor usually owns a whole /64.
-            return HexFormat.of().formatHex(bytes, 0, Math.min(bytes.length, 8));
-        } catch (IllegalArgumentException e) {
-            return null;
         }
     }
 }

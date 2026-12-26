@@ -108,6 +108,17 @@ it('offers tests to authors and the queue to reviewers', async () => {
     expect(links()).toContain('/admin/lessons');
 });
 
+it('offers the blog to everyone, writing to authors and the queue to reviewers', async () => {
+    await open('/blog/some-article', []);
+    expect(current()).toEqual(['/blog']);
+    expect(links()).not.toContain('/my/posts');
+    await open('/my/posts/some-id', ['blog:write']);
+    expect(current()).toEqual(['/my/posts']);
+    expect(links()).not.toContain('/admin/blog');
+    await open('/admin/blog/reports', ['blog:review']);
+    expect(current()).toEqual(['/admin/blog']);
+});
+
 it('keeps the account pages in the menu of the avatar', async () => {
     await open('/account/security', []);
     expect(current()).toEqual([]);
@@ -156,6 +167,7 @@ it('starts with the home page, for everyone', async () => {
         '/achievements',
         '/league',
         '/friends',
+        '/blog',
     ]);
     expect(current()).toEqual(['/practice']);
     await open('/listening', []);
@@ -182,6 +194,7 @@ const learner = [
     ['Luyện thi', 4],
     ['Từ vựng', 3],
     ['Thi đua', 3],
+    ['Blog', 1],
 ];
 
 it('groups the menu and leaves out groups with nothing in them', async () => {

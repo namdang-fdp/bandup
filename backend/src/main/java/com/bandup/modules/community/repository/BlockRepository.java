@@ -28,6 +28,15 @@ public interface BlockRepository extends JpaRepository<Block, Block.Key> {
 
     boolean existsByBlockerIdAndBlockedId(UUID blockerId, UUID blockedId);
 
+    /** In either direction. */
+    @Query(
+            """
+            SELECT count(b) > 0 FROM Block b
+            WHERE (b.blockerId = :userId AND b.blockedId = :otherId)
+               OR (b.blockerId = :otherId AND b.blockedId = :userId)
+            """)
+    boolean existsBetween(UUID userId, UUID otherId);
+
     /** Newest first. */
     @Query("SELECT b.blockedId FROM Block b WHERE b.blockerId = :userId ORDER BY b.createdAt DESC")
     List<UUID> blockedBy(UUID userId);

@@ -18,7 +18,15 @@ public record NotificationResponse(
                 UUID testId,
         @Schema(
                         types = {"string", "null"},
-                        description = "Title of the test at that time")
+                        description = "The article it is about; it may be gone by now")
+                UUID postId,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Address of the article, when it was public at that time")
+                String postSlug,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Title of the test or the article at that time")
                 String title,
         @Schema(
                         types = {"string", "null"},
@@ -31,4 +39,6 @@ public record NotificationResponse(
         @Schema(
                         types = {"string", "null"},
                         description = "When the plan ends")
-                Instant endsAt) {}
+                Instant endsAt,
+        @Schema(description = "How many comments it stands for, 1 for everything else")
+                int amount) {}

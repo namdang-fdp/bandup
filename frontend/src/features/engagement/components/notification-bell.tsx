@@ -6,6 +6,8 @@ import {
     CalendarClock,
     CheckCheck,
     CircleCheck,
+    MessageCircle,
+    Reply,
     Undo2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -33,7 +35,30 @@ const kinds = {
     TEST_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
     TEST_ARCHIVED: { icon: Archive, tone: 'bg-muted text-muted-foreground' },
     PLAN_ENDING: { icon: CalendarClock, tone: 'bg-info-soft text-info' },
+    POST_PUBLISHED: { icon: CircleCheck, tone: 'bg-success-soft text-success' },
+    POST_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
+    POST_REMOVED: { icon: Archive, tone: 'bg-muted text-muted-foreground' },
+    POST_COMMENTED: { icon: MessageCircle, tone: 'bg-info-soft text-info' },
+    COMMENT_ANSWERED: { icon: Reply, tone: 'bg-info-soft text-info' },
 };
+
+/** Where it happened. */
+function placeOf({ type, testId, postId, postSlug }: Notification) {
+    switch (type) {
+        case 'PLAN_ENDING':
+            return '/account/plan';
+        case 'POST_PUBLISHED':
+            return `/blog/${postSlug}`;
+        case 'POST_RETURNED':
+        case 'POST_REMOVED':
+            return `/my/posts/${postId}`;
+        case 'POST_COMMENTED':
+        case 'COMMENT_ANSWERED':
+            return `${testId ? `/practice/${testId}` : `/blog/${postSlug}`}#comments`;
+        default:
+            return `/my/tests/${testId}`;
+    }
+}
 
 /** The bell of the sidebar, next to the account menu. */
 export function NotificationBell() {
@@ -158,18 +183,14 @@ function Row({
     const t = useTranslations('notifications');
     const text = useExamText();
     const { setOpenMobile } = useSidebar();
-    const { type, testId, title, note, planName, endsAt, occurredAt, read } =
+    const { type, title, note, planName, endsAt, occurredAt, read, amount } =
         notification;
     const { icon: Icon, tone } = kinds[type];
     const when = (value: string) => `${text.time(value)}, ${text.date(value)}`;
     return (
         <DropdownMenuItem asChild>
             <Link
-                href={
-                    type === 'PLAN_ENDING'
-                        ? '/account/plan'
-                        : `/my/tests/${testId}`
-                }
+                href={placeOf(notification)}
                 className="items-start gap-3"
                 onClick={() => {
                     onOpen();
@@ -196,7 +217,10 @@ function Row({
                                   plan: planName ?? '',
                                   when: when(endsAt ?? occurredAt),
                               })
-                            : t(`type.${type}`, { title: title ?? '' })}
+                            : t(`type.${type}`, {
+                                  title: title ?? '',
+                                  count: amount,
+                              })}
                     </span>
                     {note && (
                         <span className="text-muted-foreground line-clamp-2 text-sm font-semibold break-words">

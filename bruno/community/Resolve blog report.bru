@@ -1,0 +1,20 @@
+meta {
+  name: Resolve blog report
+  type: http
+  seq: 612
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/blog/reports/{{reportId}}/resolve
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs blog:review.
+}

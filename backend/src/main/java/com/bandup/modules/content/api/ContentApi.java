@@ -45,6 +45,12 @@ public interface ContentApi {
     /** Unknown ids are absent from the result. */
     Map<UUID, String> titles(Collection<UUID> testIds);
 
+    /**
+     * This test and every published or archived version before and after it, oldest first. A new
+     * version of a test has its own id.
+     */
+    List<UUID> versions(UUID testId);
+
     /** Every open test with a listening part and every published lesson. */
     List<ListeningSource> listeningSources();
 

@@ -1,0 +1,15 @@
+meta {
+  name: Open article picture
+  type: http
+  seq: 574
+}
+
+get {
+  url: http://localhost:3000/api/v1/blog/images/{{imageId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Works without a session. 302 to a link for 15 minutes; 404 unless a public article shows it.
+}

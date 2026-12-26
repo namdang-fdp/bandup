@@ -34,6 +34,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -134,6 +135,20 @@ public class ContentApiServiceImpl implements ContentApi {
         return tests.findAllById(testIds).stream()
                 .filter(ExamTest::isVisible)
                 .collect(Collectors.toMap(ExamTest::getId, ExamTest::getTitle));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> versions(UUID testId) {
+        UUID first = visible(testId).getId();
+        for (var before = Optional.of(first); before.isPresent(); ) {
+            first = before.get();
+            before = tests.findDerivedFrom(first);
+        }
+        List<UUID> versions = new ArrayList<>(List.of(first));
+        for (int i = 0; i < versions.size(); i++)
+            versions.addAll(tests.findVisibleVersions(versions.get(i)));
+        return versions;
     }
 
     @Override

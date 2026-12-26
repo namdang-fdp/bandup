@@ -93,6 +93,20 @@ public class SecurityConfiguration {
                                 .requestMatchers(
                                         HttpMethod.GET, ApiConfiguration.V1 + "/billing/plans")
                                 .permitAll()
+                                // The blog is open to visitors and search engines.
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        ApiConfiguration.V1 + "/blog/posts",
+                                        ApiConfiguration.V1 + "/blog/posts/{slug}",
+                                        ApiConfiguration.V1 + "/blog/tags",
+                                        ApiConfiguration.V1 + "/blog/sitemap",
+                                        ApiConfiguration.V1 + "/blog/images/{imageId}")
+                                .permitAll()
+                                // Visitors are counted too. Origin and CSRF token are checked.
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        ApiConfiguration.V1 + "/blog/posts/{postId}/views")
+                                .permitAll()
                                 // @PreAuthorize on each route decides the rest.
                                 .requestMatchers(ApiConfiguration.V1 + "/**")
                                 .authenticated()

@@ -1,0 +1,274 @@
+package com.bandup.modules.community.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.ratelimit.RateLimit;
+import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.modules.community.dto.request.ListMyPostsRequest;
+import com.bandup.modules.community.dto.request.SavePostRequest;
+import com.bandup.modules.community.dto.response.MyPostResponse;
+import com.bandup.modules.community.dto.response.PostDraftResponse;
+import com.bandup.modules.community.dto.response.PostReactionsResponse;
+import com.bandup.modules.community.entity.Post;
+import com.bandup.modules.community.entity.PostReview;
+import com.bandup.modules.community.entity.PostTag;
+import com.bandup.modules.community.entity.RichNode;
+import com.bandup.modules.community.enumType.PostProblem;
+import com.bandup.modules.community.enumType.PostReviewAction;
+import com.bandup.modules.community.enumType.PostStatus;
+import com.bandup.modules.community.enumType.PostVisibility;
+import com.bandup.modules.community.exception.CommunityError;
+import com.bandup.modules.community.mapper.PostMapper;
+import com.bandup.modules.community.policy.RichTextPolicy;
+import com.bandup.modules.community.repository.PostImageRepository;
+import com.bandup.modules.community.repository.PostPublicationRepository;
+import com.bandup.modules.community.repository.PostRepository;
+import com.bandup.modules.community.repository.PostReviewRepository;
+import com.bandup.modules.community.repository.TagRepository;
+import com.bandup.modules.community.service.BlogService;
+import com.bandup.modules.community.service.PostPictureService;
+import com.bandup.modules.community.service.PostPublishingService;
+import com.bandup.modules.community.service.PostService;
+import com.bandup.modules.identity.api.IdentityApi;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class PostServiceImpl implements PostService {
+    private static final RateLimit SUBMIT_LIMIT = new RateLimit("post-submit", 5, 10);
+    private static final PostReactionsResponse NO_REACTIONS = new PostReactionsResponse(0, 0, 0);
+    private static final int MAX_UNPUBLISHED = 20;
+    private static final int MAX_IN_REVIEW = 3;
+    private static final int MIN_TITLE = 10;
+    private static final int MIN_TEXT = 300;
+
+    PostRepository posts;
+    PostPublicationRepository publications;
+    PostReviewRepository reviews;
+    PostImageRepository images;
+    TagRepository tags;
+    PostPublishingService publishing;
+    PostPictureService pictures;
+    BlogService blog;
+    IdentityApi identity;
+    RateLimiter limiter;
+    PostMapper mapper;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<MyPostResponse> listMine(UUID actorId, ListMyPostsRequest request) {
+        return describe(
+                posts.findMine(
+                        actorId, request.status(), PageRequest.of(request.page(), request.size())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<MyPostResponse> listSubmitted(ListMyPostsRequest request) {
+        return describe(
+                posts.findSubmitted(
+                        request.status(),
+                        request.title(),
+                        PageRequest.of(request.page(), request.size())));
+    }
+
+    private Page<MyPostResponse> describe(Page<Post> page) {
+        var ids = page.map(Post::getId).getContent();
+        var published = publications.findPublic(ids);
+        var names = identity.displayNames(page.map(Post::getAuthorId).toSet());
+        var steps =
+                reviews.findLast(ids).stream()
+                        .collect(
+                                Collectors.toMap(
+                                        PostReview::getPostId,
+                                        step -> mapper.toResponse(step, null)));
+        var reactions = blog.reactions(ids);
+        var comments = blog.commentCounts(ids);
+        return page.map(post ->
+                mapper.toMine(
+                        post,
+                        published.contains(post.getId()),
+                        names.getOrDefault(post.getAuthorId(), ""),
+                        steps.get(post.getId()),
+                        reactions.getOrDefault(post.getId(), NO_REACTIONS).total(),
+                        comments.getOrDefault(post.getId(), 0L)));
+    }
+
+    // shortcut: two calls at once may pass a limit by one, lock per author if that matters.
+    @Override
+    @Transactional
+    public PostDraftResponse create(UUID actorId) {
+        var blank = posts.findFirstByAuthorIdAndStatusAndEditVersion(actorId, PostStatus.DRAFT, 0);
+        if (blank.isPresent()) return describe(blank.get(), false);
+        if (posts.countUnpublished(actorId) >= MAX_UNPUBLISHED)
+            throw new ApiException(CommunityError.TOO_MANY_POSTS, null);
+        return describe(posts.saveAndFlush(new Post(actorId)), false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PostDraftResponse get(UUID actorId, UUID postId) {
+        return describe(own(posts.findById(postId), actorId), false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PostDraftResponse getSubmitted(UUID postId) {
+        return posts.findById(postId)
+                .filter(post ->
+                        post.getStatus() != PostStatus.DRAFT || publications.existsById(postId))
+                .map(post -> describe(post, true))
+                .orElseThrow(PostServiceImpl::notFound);
+    }
+
+    @Override
+    @Transactional
+    public PostDraftResponse save(
+            UUID actorId, UUID postId, int editVersion, SavePostRequest request) {
+        var post = own(posts.findLockedById(postId), actorId);
+        if (post.getStatus() == PostStatus.IN_REVIEW) throw notEditable();
+        if (post.getEditVersion() != editVersion)
+            throw new ApiException(CommunityError.POST_CHANGED, null);
+        var content = RichTextPolicy.read(request.content());
+        requireOwnPictures(post, content, request.coverImageId());
+        post.setTitle(request.title());
+        post.setContent(content);
+        post.setTagIds(List.copyOf(request.tagIds()));
+        post.setCoverImageId(request.coverImageId());
+        post.setVisibility(request.visibility());
+        // Before anything is flushed: a private article cannot be PUBLISHED.
+        post.setStatus(PostStatus.DRAFT);
+        if (request.visibility() == PostVisibility.ONLY_ME && publications.existsById(postId)) {
+            publishing.retract(post);
+            reviews.save(new PostReview(postId, PostReviewAction.UNPUBLISH, actorId, null));
+        }
+        return change(post, PostStatus.DRAFT);
+    }
+
+    @Override
+    @Transactional
+    public void delete(UUID actorId, UUID postId) {
+        var post = own(posts.findLockedById(postId), actorId);
+        pictures.deleteAllBut(postId, Set.of());
+        posts.delete(post);
+    }
+
+    @Override
+    @Transactional
+    public PostDraftResponse submit(UUID actorId, UUID postId) {
+        var post = own(posts.findLockedById(postId), actorId);
+        if (post.getStatus() != PostStatus.DRAFT) throw notEditable();
+        var problems = problems(post);
+        if (!problems.isEmpty())
+            throw new ApiException(CommunityError.POST_INCOMPLETE, Map.of("problems", problems));
+        if (posts.countByAuthorIdAndStatus(actorId, PostStatus.IN_REVIEW) >= MAX_IN_REVIEW)
+            throw new ApiException(CommunityError.TOO_MANY_IN_REVIEW, null);
+        limiter.check(SUBMIT_LIMIT, actorId);
+        reviews.save(new PostReview(postId, PostReviewAction.SUBMIT, actorId, null));
+        return change(post, PostStatus.IN_REVIEW);
+    }
+
+    @Override
+    @Transactional
+    public PostDraftResponse withdraw(UUID actorId, UUID postId) {
+        var post = own(posts.findLockedById(postId), actorId);
+        if (post.getStatus() != PostStatus.IN_REVIEW) throw notEditable();
+        reviews.save(new PostReview(postId, PostReviewAction.WITHDRAW, actorId, null));
+        return change(post, PostStatus.DRAFT);
+    }
+
+    @Override
+    @Transactional
+    public PostDraftResponse discard(UUID actorId, UUID postId) {
+        var post = own(posts.findLockedById(postId), actorId);
+        if (post.getStatus() != PostStatus.DRAFT) throw notEditable();
+        var live = publications.findById(postId).orElseThrow(PostServiceImpl::notEditable);
+        post.setTitle(live.getTitle());
+        post.setContent(live.getContent());
+        post.setCoverImageId(live.getCoverImageId());
+        post.setVisibility(PostVisibility.EVERYONE);
+        post.setTagIds(tags.findByPosts(List.of(postId)).stream().map(PostTag::getTagId).toList());
+        return change(post, PostStatus.PUBLISHED);
+    }
+
+    private PostDraftResponse change(Post post, PostStatus status) {
+        post.setStatus(status);
+        post.changed();
+        // Flushed, so the response carries the time the database keeps.
+        return describe(posts.saveAndFlush(post), false);
+    }
+
+    private PostDraftResponse describe(Post post, boolean forReviewer) {
+        var steps = reviews.findByPostIdOrderById(post.getId());
+        var people = new HashSet<>(Set.of(post.getAuthorId()));
+        if (forReviewer) steps.forEach(step -> people.add(step.getActorId()));
+        var names = identity.displayNames(people);
+        return mapper.toDraft(
+                post,
+                publications.existsById(post.getId()),
+                names.getOrDefault(post.getAuthorId(), ""),
+                pictures.list(post.getId()),
+                problems(post),
+                steps.stream()
+                        .map(step ->
+                                mapper.toResponse(
+                                        step, forReviewer ? names.get(step.getActorId()) : null))
+                        .toList());
+    }
+
+    private List<PostProblem> problems(Post post) {
+        List<PostProblem> problems = new ArrayList<>();
+        String title = post.getTitle();
+        if (title.codePointCount(0, title.length()) < MIN_TITLE)
+            problems.add(PostProblem.TITLE_LENGTH);
+        if (RichTextPolicy.text(post.getContent()).length() < MIN_TEXT)
+            problems.add(PostProblem.TEXT_SHORT);
+        if (tags.findAllById(post.getTagIds()).isEmpty()) problems.add(PostProblem.TAG_MISSING);
+        if (post.getVisibility() != PostVisibility.EVERYONE)
+            problems.add(PostProblem.NOT_FOR_EVERYONE);
+        return problems;
+    }
+
+    private void requireOwnPictures(Post post, RichNode content, UUID cover) {
+        var used =
+                Stream.concat(RichTextPolicy.imageIds(content).stream(), Stream.ofNullable(cover))
+                        .collect(Collectors.toSet());
+        images.findByPostIdOrderById(post.getId()).forEach(image -> used.remove(image.getId()));
+        if (!used.isEmpty())
+            throw new ApiException(
+                    CommunityError.CONTENT_REFUSED, Map.of("reason", "IMAGE", "path", "content"));
+    }
+
+    /** Someone else's article looks like one that does not exist. */
+    private static Post own(Optional<Post> post, UUID actorId) {
+        return post.filter(p -> p.getAuthorId().equals(actorId))
+                .orElseThrow(PostServiceImpl::notFound);
+    }
+
+    private static ApiException notEditable() {
+        return new ApiException(CommunityError.POST_NOT_EDITABLE, null);
+    }
+
+    private static ApiException notFound() {
+        return new ApiException(CommonError.NOT_FOUND, null);
+    }
+}
