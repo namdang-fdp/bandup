@@ -52,6 +52,9 @@ public class ExamTest extends BaseEntity {
     private UUID createdBy;
     private Instant publishedAt;
 
+    /** The item of a package it came from, the same in every later version. */
+    private UUID intakeItemId;
+
     /** Goes up with every save, so a save based on an older copy can be refused. */
     private int editVersion;
 
@@ -96,6 +99,7 @@ public class ExamTest extends BaseEntity {
         draft.sourceRef = sourceRef;
         draft.derivedFromTestId = getId();
         draft.createdBy = author;
+        draft.intakeItemId = intakeItemId;
         draft.replaceSections(sections.stream().map(TestSection::copy).toList());
         return draft;
     }

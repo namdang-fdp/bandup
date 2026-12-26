@@ -1,0 +1,225 @@
+package com.bandup.modules.content.importing.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.entity.ExamTest;
+import com.bandup.modules.content.catalog.enumType.ExamCode;
+import com.bandup.modules.content.catalog.enumType.QuestionType;
+import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.service.TestDraftService;
+import com.bandup.modules.content.review.service.TestReviewService;
+import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.dto.IntakeActor;
+import com.bandup.modules.intake.api.dto.IntakeContent;
+import com.bandup.modules.intake.api.dto.IntakeFinding;
+import com.bandup.modules.intake.api.dto.IntakeUpload;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+
+import org.springframework.stereotype.Service;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/** Tests at the gate: the drafts and the review of the web, reached with the id of an item. */
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
+    /** "path CODE". The path leads to a section, group or question, or else names a part. */
+    private static final Pattern PROBLEM =
+            Pattern.compile(
+                    "(?:sections\\[(?<section>\\d+)](?:\\.groups\\[(?<group>\\d+)]"
+                            + "(?:\\.questions\\[(?<question>\\d+)])?)?|(?<part>\\S*)) (?<code>\\S+)");
+
+    TestDraftService drafts;
+    TestReviewService reviews;
+
+    @Override
+    public String type() {
+        return "TEST";
+    }
+
+    @Override
+    public Class<SaveTestRequest> dataType() {
+        return SaveTestRequest.class;
+    }
+
+    @Override
+    public SaveTestRequest example() {
+        var question =
+                new SaveTestRequest.Question(
+                        1,
+                        new SaveTestRequest.Prompt(
+                                "When does the library open on Saturday?",
+                                List.of(
+                                        new SaveTestRequest.Option("A", "At eight"),
+                                        new SaveTestRequest.Option("B", "At nine"),
+                                        new SaveTestRequest.Option("C", "At ten"),
+                                        new SaveTestRequest.Option("D", "It stays closed"))),
+                        List.of("B"),
+                        new SaveTestRequest.Explanation(
+                                "Bài đọc nói thư viện mở cửa lúc chín giờ vào thứ Bảy.",
+                                "The passage says it opens at nine on Saturdays."),
+                        List.of());
+        var group =
+                new SaveTestRequest.Group(
+                        QuestionType.MCQ_SINGLE,
+                        "Choose the correct answer A, B, C or D.",
+                        null,
+                        List.of(),
+                        List.of(question));
+        var section =
+                new SaveTestRequest.Section(
+                        "READING_PASSAGE_1",
+                        "The library",
+                        null,
+                        null,
+                        new SaveTestRequest.SectionContent(
+                                "The library opens at eight on weekdays and at nine on Saturdays.",
+                                null),
+                        List.of(),
+                        List.of(group));
+        return new SaveTestRequest(
+                ExamCode.VSTEP,
+                TestKind.PART,
+                "Reading passage 1: The library",
+                null,
+                600,
+                SourceType.COMMUNITY,
+                "Written for this example",
+                List.of(section));
+    }
+
+    @Override
+    public String sendPermission() {
+        return "content:write";
+    }
+
+    @Override
+    public String publishPermission() {
+        return "content:publish";
+    }
+
+    @Override
+    public List<List<IntakeFinding>> check(boolean submit, List<SaveTestRequest> items) {
+        return items.stream().map(test -> check(submit, test)).toList();
+    }
+
+    /** A draft may be incomplete, as on the web. */
+    private List<IntakeFinding> check(boolean submit, SaveTestRequest test) {
+        try {
+            return drafts.check(test).stream()
+                    .map(problem -> finding(submit, test, problem))
+                    .toList();
+        } catch (ApiException e) {
+            return List.of(
+                    new IntakeFinding(
+                            true,
+                            e.code().name(),
+                            null,
+                            null,
+                            null,
+                            "Files need an uploadKey and no id, a part has one cover at most, and"
+                                    + " sourceType cannot be AI_GENERATED",
+                            null));
+        }
+    }
+
+    /** People look for a question by the number printed in the test, not by its place. */
+    private static IntakeFinding finding(boolean blocking, SaveTestRequest test, String problem) {
+        var found = PROBLEM.matcher(problem);
+        if (!found.matches()) throw new IllegalStateException(problem);
+        String code = found.group("code");
+        if (found.group("section") == null) {
+            String part = found.group("part").isEmpty() ? null : found.group("part");
+            return new IntakeFinding(blocking, code, part, null, null, null, null);
+        }
+        var section = test.sections().get(Integer.parseInt(found.group("section")));
+        Integer group = found.group("group") == null ? null : Integer.valueOf(found.group("group"));
+        Integer question = null;
+        if (found.group("question") != null) {
+            int index = Integer.parseInt(found.group("question"));
+            question = section.groups().get(group).questions().get(index).number();
+        }
+        return new IntakeFinding(blocking, code, section.partCode(), group, question, null, null);
+    }
+
+    @Override
+    public void create(UUID senderId, boolean limited, UUID itemId, SaveTestRequest data) {
+        drafts.createFromIntake(senderId, limited, itemId, data);
+    }
+
+    @Override
+    public void submit(UUID senderId, UUID itemId) {
+        drafts.oneAtATime(
+                senderId,
+                () -> {
+                    var test = current(itemId);
+                    if (test.getStatus() == TestStatus.DRAFT)
+                        reviews.submit(senderId, test.getId());
+                    return null;
+                });
+    }
+
+    @Override
+    public Map<UUID, IntakeContent> contents(Collection<UUID> itemIds) {
+        var tests = drafts.findByIntakeItems(itemIds);
+        var submissions =
+                reviews.submissions(
+                        tests.values().stream()
+                                .filter(test -> test.getStatus() == TestStatus.IN_REVIEW)
+                                .map(ExamTest::getId)
+                                .toList());
+        return tests.entrySet().stream()
+                .collect(
+                        Collectors.toMap(
+                                Map.Entry::getKey,
+                                entry -> {
+                                    var test = entry.getValue();
+                                    return new IntakeContent(
+                                            test.getId(),
+                                            test.getTitle(),
+                                            test.getStatus().name(),
+                                            submissions.get(test.getId()),
+                                            test.getEditVersion());
+                                }));
+    }
+
+    @Override
+    public void publish(IntakeActor actor, UUID packageId, UUID itemId, UUID revision) {
+        reviews.publish(
+                actor.id(), actor.ownAllowed(), current(itemId).getId(), revision, packageId);
+    }
+
+    @Override
+    public void giveBack(
+            IntakeActor actor, UUID packageId, UUID itemId, UUID revision, String note) {
+        reviews.requestChanges(actor.id(), current(itemId).getId(), revision, note, packageId);
+    }
+
+    @Override
+    public void retract(IntakeActor actor, UUID packageId, UUID itemId, String note) {
+        reviews.archive(actor.id(), current(itemId).getId(), note, packageId);
+    }
+
+    private ExamTest current(UUID itemId) {
+        return Optional.ofNullable(drafts.findByIntakeItems(List.of(itemId)).get(itemId))
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    public IntakeUpload upload(UUID senderId, boolean bulk, String kind, String contentType) {
+        throw new ApiException(CommonError.NOT_FOUND, null);
+    }
+}

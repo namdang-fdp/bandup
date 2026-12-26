@@ -1,7 +1,6 @@
 package com.bandup.modules.content.review.service.impl;
 
 import com.bandup.common.exception.ApiException;
-import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
 import com.bandup.modules.content.event.TestArchivedEvent;
@@ -24,8 +23,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -55,7 +57,7 @@ public class TestReviewServiceImpl implements TestReviewService {
     @Override
     @Transactional
     public TestReviewResponse requestChanges(
-            UUID actorId, UUID testId, UUID submissionId, String note) {
+            UUID actorId, UUID testId, UUID submissionId, String note, UUID packageId) {
         var test = publishing.returnToDraft(testId);
         requireNewest(testId, submissionId);
         var step = record(testId, ReviewAction.REQUEST_CHANGES, actorId, note);
@@ -67,32 +69,33 @@ public class TestReviewServiceImpl implements TestReviewService {
                         test.getTitle(),
                         note,
                         actorId.equals(test.getCreatedBy()),
-                        step.createdAt()));
+                        step.createdAt(),
+                        packageId));
         return step;
     }
 
     @Override
     @Transactional
-    public TestReviewResponse publish(Principal actor, UUID testId, UUID submissionId) {
-        // Only ADMIN has this permission, and only with MFA and a sign-in under 12 hours old.
-        boolean admin = actor.permissions().contains("user:manage");
-        var test = publishing.publish(actor.id(), testId, admin);
+    public TestReviewResponse publish(
+            UUID actorId, boolean ownAllowed, UUID testId, UUID submissionId, UUID packageId) {
+        var test = publishing.publish(actorId, testId, ownAllowed);
         requireNewest(testId, submissionId);
-        var step = record(testId, ReviewAction.PUBLISH, actor.id(), null);
+        var step = record(testId, ReviewAction.PUBLISH, actorId, null);
         events.publishEvent(
                 new TestPublishedEvent(
                         step.id(),
                         testId,
                         test.getCreatedBy(),
                         test.getTitle(),
-                        actor.id().equals(test.getCreatedBy()),
-                        step.createdAt()));
+                        actorId.equals(test.getCreatedBy()),
+                        step.createdAt(),
+                        packageId));
         return step;
     }
 
     @Override
     @Transactional
-    public TestReviewResponse archive(UUID actorId, UUID testId, String note) {
+    public TestReviewResponse archive(UUID actorId, UUID testId, String note, UUID packageId) {
         var test = publishing.archive(testId);
         var step = record(testId, ReviewAction.ARCHIVE, actorId, note);
         events.publishEvent(
@@ -103,8 +106,18 @@ public class TestReviewServiceImpl implements TestReviewService {
                         test.getTitle(),
                         note,
                         actorId.equals(test.getCreatedBy()),
-                        step.createdAt()));
+                        step.createdAt(),
+                        packageId));
         return step;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, UUID> submissions(Collection<UUID> testIds) {
+        return reviews.findByTestIdInAndActionOrderById(testIds, ReviewAction.SUBMIT).stream()
+                .collect(
+                        Collectors.toMap(
+                                TestReview::getTestId, TestReview::getId, (older, newer) -> newer));
     }
 
     @Override

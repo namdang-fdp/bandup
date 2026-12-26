@@ -9,12 +9,14 @@ import com.bandup.modules.content.catalog.dto.response.ExamPartResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
+import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 
 import org.springframework.data.domain.Page;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -45,6 +47,24 @@ public interface TestDraftService {
      */
     TestDraftResponse createGenerated(
             UUID actorId, boolean limited, SaveTestRequest request, StoredObject recording);
+
+    /**
+     * Like {@link #create} for one item of a package. Does nothing when the item already has a
+     * test.
+     */
+    void createFromIntake(UUID actorId, boolean limited, UUID itemId, SaveTestRequest request);
+
+    /**
+     * What each item of a package is now: the published version, or else the newest. Items whose
+     * test was deleted are left out.
+     */
+    Map<UUID, ExamTest> findByIntakeItems(Collection<UUID> itemIds);
+
+    /**
+     * What would stop this test from being submitted, as "path CODE". Stores nothing, and copies no
+     * file.
+     */
+    List<String> check(SaveTestRequest request);
 
     /** Does any test, or a published version of one, have this file? */
     boolean isUsed(String objectKey);

@@ -97,7 +97,7 @@ public abstract class CatalogApiTestBase {
                         "generation_job",
                         "generation_try",
                         "import_file")) jdbc.update("DELETE FROM content." + table);
-        jdbc.update("UPDATE content.test SET derived_from_test_id = NULL");
+        jdbc.update("UPDATE content.test SET derived_from_test_id = NULL, intake_item_id = NULL");
         jdbc.update("DELETE FROM content.test");
         jdbc.update("DELETE FROM identity.user_role");
         jdbc.update("DELETE FROM identity.learner_profile");

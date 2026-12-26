@@ -108,7 +108,7 @@ class NotificationTest extends HabitTestBase {
 
     TestReturnedEvent returned(Instant at) {
         return new TestReturnedEvent(
-                UUID.randomUUID(), UUID.randomUUID(), learner, "Reading A", NOTE, false, at);
+                UUID.randomUUID(), UUID.randomUUID(), learner, "Reading A", NOTE, false, at, null);
     }
 
     @Test
@@ -148,6 +148,7 @@ class NotificationTest extends HabitTestBase {
                             "title",
                             "note",
                             "byAuthor",
+                            "packageId",
                             "publishedAt",
                             "returnedAt",
                             "archivedAt");
@@ -208,7 +209,13 @@ class NotificationTest extends HabitTestBase {
         var now = Instant.now();
         var last =
                 new TestPublishedEvent(
-                        UUID.randomUUID(), UUID.randomUUID(), learner, "Reading A", false, now);
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        learner,
+                        "Reading A",
+                        false,
+                        now,
+                        null);
         publish(last);
         var early = returned(now.minus(Duration.ofDays(2)));
         publish(early);

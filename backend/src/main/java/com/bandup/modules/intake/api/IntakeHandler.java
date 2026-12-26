@@ -36,11 +36,11 @@ public interface IntakeHandler<T> {
     List<List<IntakeFinding>> check(boolean submit, List<T> items);
 
     /**
-     * Makes a private draft. With an {@code itemId} that already has one, returns that draft.
+     * Makes a private draft. Does nothing when the item already has one.
      *
      * @param limited whether the limits of an ordinary person apply
      */
-    IntakeContent create(UUID senderId, boolean limited, UUID itemId, T data);
+    void create(UUID senderId, boolean limited, UUID itemId, T data);
 
     /** Asks for a review. Does nothing when the draft is already in review or published. */
     void submit(UUID senderId, UUID itemId);

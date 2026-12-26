@@ -83,20 +83,18 @@ public class NoteHandler implements IntakeHandler<NoteHandler.Note> {
     }
 
     @Override
-    public IntakeContent create(UUID senderId, boolean limited, UUID itemId, Note data) {
+    public void create(UUID senderId, boolean limited, UUID itemId, Note data) {
         if (data.text().equals(FULL)) throw new ApiException(CommonError.FORBIDDEN, null);
-        var stored =
-                NOTES.computeIfAbsent(
-                        itemId,
-                        id ->
-                                new Stored(
-                                        senderId,
-                                        limited,
-                                        new IntakeContent(
-                                                UUID.randomUUID(), data.text(), "DRAFT", null, 0)));
+        NOTES.computeIfAbsent(
+                itemId,
+                id ->
+                        new Stored(
+                                senderId,
+                                limited,
+                                new IntakeContent(
+                                        UUID.randomUUID(), data.text(), "DRAFT", null, 0)));
         if (TRIES.merge(itemId, 1, Integer::sum) == 1 && data.text().equals(KILLED))
             throw new IllegalStateException("killed");
-        return stored.content();
     }
 
     static void change(UUID itemId, String state, UUID revision, int more) {

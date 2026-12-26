@@ -63,6 +63,11 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             """)
     List<ListeningSource> findListeningSources();
 
+    boolean existsByIntakeItemId(UUID itemId);
+
+    /** Oldest first: ids are UUIDv7. */
+    List<ExamTest> findByIntakeItemIdInOrderById(Collection<UUID> itemIds);
+
     long countByCreatedByAndStatusIn(UUID createdBy, Collection<TestStatus> statuses);
 
     /** Bytes of all files in these tests. Versions share files, and a shared one counts once. */
