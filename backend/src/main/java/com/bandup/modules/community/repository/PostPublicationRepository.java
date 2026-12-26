@@ -54,6 +54,10 @@ public interface PostPublicationRepository extends JpaRepository<PostPublication
     @Query("SELECT live.postId FROM PostPublication live WHERE live.postId IN :postIds")
     Set<UUID> findPublic(Collection<UUID> postIds);
 
+    /** In lower case. */
+    @Query("SELECT live FROM PostPublication live WHERE LOWER(live.title) IN :titles")
+    List<PostPublication> findByTitles(Collection<String> titles);
+
     /** Articles that share the most tags, then the newest. */
     @Query(
             """

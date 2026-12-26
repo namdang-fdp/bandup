@@ -132,7 +132,7 @@ public class LessonIntakeServiceImpl implements IntakeHandler<CreateLessonReques
     }
 
     @Override
-    public void submit(UUID senderId, UUID itemId) {
+    public void submit(UUID senderId, boolean limited, UUID itemId) {
         service.submit(current(itemId).getId());
     }
 

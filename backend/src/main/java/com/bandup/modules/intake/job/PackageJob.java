@@ -90,7 +90,7 @@ public class PackageJob {
         }
         if (sent.isSubmit())
             try {
-                handler.submit(sent.getSenderId(), item.getId());
+                handler.submit(sent.getSenderId(), !sent.isBulk(), item.getId());
             } catch (ApiException e) {
                 // It stays a draft of the sender.
                 findings.addFirst(refusal(e));

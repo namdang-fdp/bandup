@@ -175,7 +175,7 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
     }
 
     @Override
-    public void submit(UUID senderId, UUID itemId) {
+    public void submit(UUID senderId, boolean limited, UUID itemId) {
         reviews.submitFromIntake(senderId, current(itemId).getId());
     }
 

@@ -4,9 +4,11 @@ import com.bandup.modules.community.dto.request.ListMyPostsRequest;
 import com.bandup.modules.community.dto.request.SavePostRequest;
 import com.bandup.modules.community.dto.response.MyPostResponse;
 import com.bandup.modules.community.dto.response.PostDraftResponse;
+import com.bandup.modules.community.entity.RichNode;
 
 import org.springframework.data.domain.Page;
 
+import java.util.List;
 import java.util.UUID;
 
 /** The author's side of articles. Someone else's article looks like one that does not exist. */
@@ -31,6 +33,22 @@ public interface PostService {
     void delete(UUID actorId, UUID postId);
 
     PostDraftResponse submit(UUID actorId, UUID postId);
+
+    /**
+     * The article of one item of a package. Does nothing when the item has one already.
+     *
+     * @param limited whether the limits of an ordinary person apply
+     */
+    void createFromIntake(
+            UUID authorId,
+            boolean limited,
+            UUID itemId,
+            String title,
+            RichNode content,
+            List<UUID> tagIds);
+
+    /** Does nothing unless it is a draft. Packages have a limit of their own for how often. */
+    void submitFromIntake(UUID authorId, boolean limited, UUID postId);
 
     PostDraftResponse withdraw(UUID actorId, UUID postId);
 

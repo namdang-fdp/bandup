@@ -56,8 +56,12 @@ public interface IntakeHandler<T> {
      */
     void create(UUID senderId, boolean limited, UUID itemId, T data);
 
-    /** Asks for a review. Does nothing when the draft is already in review or published. */
-    void submit(UUID senderId, UUID itemId);
+    /**
+     * Asks for a review. Does nothing when the draft is already in review or published.
+     *
+     * @param limited as for {@link #create}
+     */
+    void submit(UUID senderId, boolean limited, UUID itemId);
 
     /** What each item is now. An item whose content was deleted is not in the map. */
     Map<UUID, IntakeContent> contents(Collection<UUID> itemIds);

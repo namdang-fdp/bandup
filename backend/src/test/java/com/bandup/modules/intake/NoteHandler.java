@@ -128,7 +128,7 @@ public class NoteHandler implements IntakeHandler<NoteHandler.Note> {
     }
 
     @Override
-    public void submit(UUID senderId, UUID itemId) {
+    public void submit(UUID senderId, boolean limited, UUID itemId) {
         if (NOTES.get(itemId).content().state().equals("DRAFT"))
             change(itemId, "IN_REVIEW", UUID.randomUUID(), 0);
     }

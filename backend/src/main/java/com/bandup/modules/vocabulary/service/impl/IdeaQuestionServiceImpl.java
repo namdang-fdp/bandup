@@ -202,7 +202,7 @@ public class IdeaQuestionServiceImpl
 
     @Override
     @Transactional
-    public void submit(UUID senderId, UUID itemId) {
+    public void submit(UUID senderId, boolean limited, UUID itemId) {
         var question = current(itemId);
         if (question.getStatus() == IdeaQuestionStatus.DRAFT)
             question.setStatus(IdeaQuestionStatus.IN_REVIEW);

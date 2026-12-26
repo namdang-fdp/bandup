@@ -199,7 +199,7 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
     }
 
     @Override
-    public void submit(UUID senderId, UUID itemId) {
+    public void submit(UUID senderId, boolean limited, UUID itemId) {
         drafts.oneAtATime(
                 senderId,
                 () -> {

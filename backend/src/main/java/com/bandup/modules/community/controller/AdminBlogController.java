@@ -3,6 +3,7 @@ package com.bandup.modules.community.controller;
 import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
+import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.community.dto.request.ListMyPostsRequest;
 import com.bandup.modules.community.dto.request.PostNoteRequest;
@@ -131,7 +132,8 @@ public class AdminBlogController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID postId,
             @Valid @RequestBody PublishPostRequest request) {
-        return ApiResponse.ok(reviews.publish(actor, postId, request.submissionId()));
+        return ApiResponse.ok(
+                reviews.publish(actor.id(), admin(actor), postId, request.submissionId(), null));
     }
 
     @PostMapping("/posts/{postId}/return")
@@ -163,7 +165,7 @@ public class AdminBlogController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID postId,
             @Valid @RequestBody PostNoteRequest request) {
-        reviews.sendBack(actor, postId, request.note());
+        reviews.sendBack(actor.id(), admin(actor), postId, null, request.note(), null);
         return ApiResponse.ok(null);
     }
 
@@ -196,7 +198,8 @@ public class AdminBlogController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID postId,
             @Valid @RequestBody PostNoteRequest request) {
-        return ApiResponse.ok(reviews.remove(actor, postId, request.note()));
+        return ApiResponse.ok(
+                reviews.remove(actor.id(), admin(actor), postId, request.note(), null));
     }
 
     @PutMapping("/posts/{postId}/featured")
@@ -322,5 +325,9 @@ public class AdminBlogController {
     public ApiResponse<Void> deleteTag(@PathVariable UUID tagId) {
         tags.delete(tagId);
         return ApiResponse.ok(null);
+    }
+
+    private static boolean admin(Principal actor) {
+        return actor.adminAccess() == AdminAccess.GRANTED;
     }
 }
