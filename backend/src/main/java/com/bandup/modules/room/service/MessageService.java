@@ -2,6 +2,7 @@ package com.bandup.modules.room.service;
 
 import com.bandup.modules.room.dto.request.SendMessageRequest;
 import com.bandup.modules.room.dto.response.MessageResponse;
+import com.bandup.modules.room.entity.RoomMessage;
 import com.bandup.modules.room.enumType.ReactionKind;
 
 import java.time.Instant;
@@ -30,4 +31,13 @@ public interface MessageService {
     Map<UUID, Integer> unread(UUID actorId);
 
     void deleteOld(Instant now);
+
+    /**
+     * A message this learner may answer, react to or report: not deleted, not from somebody
+     * blocked, not one they reported. Otherwise 404.
+     */
+    RoomMessage readable(UUID actorId, UUID roomId, UUID messageId);
+
+    /** Deletes a message in the name of an administrator. One that is gone already is fine. */
+    void moderate(UUID messageId);
 }

@@ -19,12 +19,12 @@ public interface RoomMessageRepository extends JpaRepository<RoomMessage, UUID> 
 
     Optional<RoomMessage> findByUserIdAndClientId(UUID userId, UUID clientId);
 
-    /** Newest first. {@code hidden} may not be empty. */
+    /** Newest first. {@code hidden} holds people and messages and may not be empty. */
     @Query(
             """
             SELECT m FROM RoomMessage m
             WHERE m.roomId = :roomId AND m.id < :before AND m.createdAt >= :since
-              AND m.userId NOT IN :hidden
+              AND m.userId NOT IN :hidden AND m.id NOT IN :hidden
             ORDER BY m.id DESC
             """)
     List<RoomMessage> findPage(

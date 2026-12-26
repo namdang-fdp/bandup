@@ -18,6 +18,7 @@ import com.bandup.modules.room.policy.RoomPolicy;
 import com.bandup.modules.room.repository.MessageReactionRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomMessageRepository;
+import com.bandup.modules.room.repository.RoomReportRepository;
 import com.bandup.modules.room.service.MessageService;
 import com.bandup.modules.room.service.RoomAccessService;
 import com.bandup.modules.room.service.RoomLiveService;
@@ -58,6 +59,7 @@ public class MessageServiceImpl implements MessageService {
     RoomMessageRepository messages;
     MessageReactionRepository reactions;
     RoomMemberRepository members;
+    RoomReportRepository reports;
     RoomAccessService access;
     RoomLiveService live;
     CommunityApi community;
@@ -133,6 +135,12 @@ public class MessageServiceImpl implements MessageService {
         erase(message);
     }
 
+    @Override
+    @Transactional
+    public void moderate(UUID messageId) {
+        messages.findById(messageId).ifPresent(this::erase);
+    }
+
     private void erase(RoomMessage message) {
         if (message.isDeleted()) return;
         reactions.deleteByMessageId(message.getId());
@@ -178,12 +186,13 @@ public class MessageServiceImpl implements MessageService {
         messages.deleteBefore(now.minus(policy.messagesKept()));
     }
 
-    /** A message this learner may answer or react to: not deleted, not from somebody blocked. */
-    private RoomMessage readable(UUID actorId, UUID roomId, UUID messageId) {
+    @Override
+    @Transactional(readOnly = true)
+    public RoomMessage readable(UUID actorId, UUID roomId, UUID messageId) {
         var hidden = hidden(actorId);
         var since = members.firstJoined(roomId, actorId);
         return messages.findByIdAndRoomId(messageId, roomId)
-                .filter(found -> !found.isDeleted() && !hidden.contains(found.getUserId()))
+                .filter(found -> !found.isDeleted() && isShown(found, hidden))
                 .filter(found -> !found.getCreatedAt().isBefore(since))
                 .orElseThrow(MessageServiceImpl::notFound);
     }
@@ -193,24 +202,24 @@ public class MessageServiceImpl implements MessageService {
      * without the quoted words.
      */
     private void broadcast(RoomMessage message) {
-        var notForAuthor = community.blocked(message.getUserId());
+        var notForIt = kept(message);
         var full = response(message, Set.of());
         var quoted =
                 message.getReplyToId() == null
                         ? null
                         : messages.findById(message.getReplyToId()).orElse(null);
-        Set<UUID> notForQuoted = quoted == null ? Set.of() : community.blocked(quoted.getUserId());
+        Set<UUID> notForQuoted = quoted == null ? Set.of() : kept(quoted);
         live.publish(
                 message.getRoomId(),
                 "message",
                 full,
-                reader -> !notForAuthor.contains(reader) && !notForQuoted.contains(reader));
+                reader -> !notForIt.contains(reader) && !notForQuoted.contains(reader));
         if (!notForQuoted.isEmpty())
             live.publish(
                     message.getRoomId(),
                     "message",
                     response(message, Set.of(quoted.getUserId())),
-                    reader -> !notForAuthor.contains(reader) && notForQuoted.contains(reader));
+                    reader -> !notForIt.contains(reader) && notForQuoted.contains(reader));
     }
 
     private MessageResponse response(RoomMessage message, Set<UUID> hidden) {
@@ -253,7 +262,7 @@ public class MessageServiceImpl implements MessageService {
     private static MessageResponse.Quote quote(
             RoomMessage quoted, Map<UUID, String> names, Set<UUID> hidden) {
         if (quoted == null) return null;
-        boolean shown = !hidden.contains(quoted.getUserId());
+        boolean shown = isShown(quoted, hidden);
         return new MessageResponse.Quote(
                 quoted.getId(),
                 shown ? names.get(quoted.getUserId()) : null,
@@ -269,11 +278,22 @@ public class MessageServiceImpl implements MessageService {
                 .toList();
     }
 
-    /** Never empty, as queries need. */
+    /** People and messages this learner does not see. Never empty, as queries need. */
     private Set<UUID> hidden(UUID userId) {
         var hidden = new HashSet<>(community.blocked(userId));
+        hidden.addAll(reports.findMessagesOf(userId));
         if (hidden.isEmpty()) hidden.add(new UUID(0, 0));
         return hidden;
+    }
+
+    private static boolean isShown(RoomMessage message, Set<UUID> hidden) {
+        return !hidden.contains(message.getUserId()) && !hidden.contains(message.getId());
+    }
+
+    private Set<UUID> kept(RoomMessage message) {
+        var kept = new HashSet<>(community.blocked(message.getUserId()));
+        kept.addAll(reports.findReporters(message.getId()));
+        return kept;
     }
 
     private static ApiException notFound() {
