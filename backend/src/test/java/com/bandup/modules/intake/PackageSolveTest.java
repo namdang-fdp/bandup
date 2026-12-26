@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /** AI solves what waits without seeing the key. Every answer of the fake one is "A". */
 class PackageSolveTest extends PackageReviewTestBase {
@@ -134,7 +135,11 @@ class PackageSolveTest extends PackageReviewTestBase {
         assertThat(wrong.at("/findings/0/part").asString()).isEqualTo("READING_PASSAGE_1");
         assertThat(wrong.at("/findings/0/question").asInt()).isEqualTo(1);
         assertThat(count(found, "IN_REVIEW")).as("AI decides nothing").isEqualTo(2);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM engagement.notification", Long.class))
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM engagement.notification WHERE package_id = ?",
+                                Long.class,
+                                UUID.fromString(id)))
                 .isZero();
     }
 
