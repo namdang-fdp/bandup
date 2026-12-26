@@ -44,7 +44,10 @@ beforeEach(() => {
     vi.clearAllMocks();
     reset();
     localStorage.clear();
-    useRoomPreferences.setState(useRoomPreferences.getInitialState());
+    useRoomPreferences.setState({
+        ...useRoomPreferences.getInitialState(),
+        scene: 'rain',
+    });
     pictures.listPictures.mockResolvedValue([]);
 });
 
@@ -89,7 +92,7 @@ it('takes a picture of the learner, darkens it and lets it go again', async () =
     pictures.listPictures.mockResolvedValue([]);
     await click('Xoá Ảnh của bạn 1');
     expect(pictures.removePicture.mock.calls[0][0]).toBe('p1');
-    expect(scene()).toBe('dusk');
+    expect(scene()).toBe(firstScene);
 });
 
 it('says when a file is not a picture', async () => {
@@ -97,7 +100,7 @@ it('says when a file is not a picture', async () => {
     await render(<SpacePanel />, me);
     await attach(field('Thêm ảnh của bạn'), new File(['x'], 'bai-tap.pdf'));
     expect(toast.error.mock.calls[0][0]).toBe('Không mở được ảnh này');
-    expect(scene()).toBe('dusk');
+    expect(scene()).toBe('rain');
 });
 
 it('keeps links to music, once each', async () => {

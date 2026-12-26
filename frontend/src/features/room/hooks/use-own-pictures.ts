@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAccount } from '@/lib/auth/use-account';
 import * as pictures from '../live/own-pictures';
+import { firstScene } from '../scene-collection';
 import { useRoomPreferences, type Scene } from '../stores/room-preferences';
 import { useToast } from './use-toast';
 
@@ -38,7 +39,7 @@ export function useOwnPictures() {
         onMutate: (id) => {
             const own: Scene = `own:${id}`;
             const { scene, set } = useRoomPreferences.getState();
-            if (scene === own) set({ scene: 'dusk' });
+            if (scene === own) set({ scene: firstScene });
         },
         onSettled: reload,
     });

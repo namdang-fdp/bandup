@@ -449,7 +449,7 @@ function Collected({ file, small }: { file: string; small?: boolean }) {
             fill
             src={`/scenes/${file}`}
             alt=""
-            sizes={small ? '12rem' : '100vw'}
+            sizes={small ? '12rem' : 'max(100vw, 178vh)'}
             preload={!small}
             className="object-cover"
         />
