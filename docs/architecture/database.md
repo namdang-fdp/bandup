@@ -19,14 +19,14 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 10 module, 96 bảng
+## Tổng quan: 10 module, 97 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 8 | app_user, learner_profile, role, permission, role_permission, user_role, plan_mail, api_token |
 | intake | 4 | package, item, item_view, package_action |
 | billing | 10 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice |
-| content | 21 | test, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
+| content | 22 | test, question_print, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
 | practice | 12 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 8 | deck, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
@@ -34,7 +34,7 @@
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 7 | post, tag, post_tag, post_reaction, comment, friendship, block |
 
-Không tính trong 96 bảng:
+Không tính trong 97 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -72,6 +72,7 @@ Không tính trong 96 bảng:
 - V10 của content (BAND-57) thêm `generation_audio`: mỗi đoạn đọc của phần Nghe và file ghép là một dòng, có `object_key` từ trước khi đọc nên không object nào thiếu dòng. `size_bytes` trống nghĩa là chưa có trong kho, chạy lại chỉ đọc những dòng đó. `GenerationUpkeepJob` dọn khi việc đã xong hoặc đã mất và 15 phút không cấp URL ghi nào: xoá object trước, dòng sau, trừ file mà một đề đang dùng.
 - V12 của content (BAND-97) thêm loại file `COVER` vào `media_asset`: ảnh bìa của một phần, tối đa một ảnh mỗi phần nhờ index duy nhất một phần. Bìa của đề là ảnh của phần đầu tiên có ảnh. API đề cho người làm bài không trả file này.
 - V13 của content (BAND-100) thêm `test.intake_item_id`: đề vào từ mục nào của lô. Không có FK vì là module khác. Bản mới của đề giữ nguyên cột này, nên unique chỉ áp cho bản đầu: job nhận lô chạy hai lần vẫn chỉ ra một đề.
+- V14 của content (BAND-100) thêm `question_print`: băm chữ của từng câu trong đề đã đăng, để báo câu trùng. Không chứa chữ của câu hỏi. `test.prints_version` là phiên bản luật băm; đề đăng trước đó là 0 và `QuestionPrintJob` băm dần. Đổi luật thì tăng `QuestionPrintPolicy.VERSION`.
 - V11 của content (BAND-54) cho `question_flag.reporter_id` trống khi báo lỗi đã đóng. `ReporterForgetJob` xoá người báo sau 90 ngày kể từ lúc đóng, giữ lại câu, lý do và ghi chú. Báo lỗi đang mở luôn có người báo.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, V5 đã xoá.
 - V4 của content và V5 của practice (BAND-85) thêm bài ngắn và luyện từng câu. `content.lesson` không phải đề thi nên đứng riêng, một dòng một file nghe. `practice.clip` chép tên và lời từ content, `id` là ID của section, question_group hoặc lesson. Mốc câu trống khi chưa có AI. `clip.preparation_id` là khoá yêu cầu gửi ai-service. `sentence_practice.last_result` giữ chữ đã gõ hoặc điểm từng âm, không bao giờ có âm thanh. `sentence_try` giữ mọi lần thử, chỉ thêm không sửa, theo ADR-008. Mỗi dòng phát một `SentencePracticedEvent` cùng `id`. Lời đổi thì `sentence_practice` bị xoá, `sentence_try` thì không. V5 xoá bảng `dictation_sentence` mà không chép dữ liệu sang: trước khi deploy phải kiểm bảng này trên VPS còn trống.

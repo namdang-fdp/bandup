@@ -7,9 +7,13 @@ import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -22,7 +26,9 @@ import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /** One exam paper. Only a DRAFT may change; learners see PUBLISHED and ARCHIVED ones. */
@@ -64,6 +70,20 @@ public class ExamTest extends BaseEntity {
     @Setter(AccessLevel.NONE)
     private List<TestSection> sections = new ArrayList<>();
 
+    /** See QuestionPrintPolicy. Empty before the test is published. */
+    @ElementCollection
+    @CollectionTable(
+            schema = "content",
+            name = "question_print",
+            joinColumns = @JoinColumn(name = "test_id"))
+    @Column(name = "hash")
+    @Setter(AccessLevel.NONE)
+    private Set<UUID> prints = new HashSet<>();
+
+    /** Which rules made the prints; 0 for none. */
+    @Setter(AccessLevel.NONE)
+    private int printsVersion;
+
     /** Learners may read it. A replaced version stays readable for those who took it. */
     public boolean isVisible() {
         return status == TestStatus.PUBLISHED || status == TestStatus.ARCHIVED;
@@ -85,6 +105,12 @@ public class ExamTest extends BaseEntity {
             section.setOrderIndex(sections.size());
             sections.add(section);
         }
+    }
+
+    public void setPrints(Set<UUID> found, int version) {
+        prints.clear();
+        prints.addAll(found);
+        printsVersion = version;
     }
 
     /** A draft of the next version. It shares the stored files, never the rows. */

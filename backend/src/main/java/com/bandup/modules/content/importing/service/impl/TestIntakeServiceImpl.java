@@ -4,6 +4,7 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.DuplicateResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
@@ -11,6 +12,7 @@ import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.SourceType;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.service.DuplicateService;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.importing.exception.ImportError;
 import com.bandup.modules.content.review.service.TestReviewService;
@@ -26,6 +28,7 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -34,6 +37,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /** Tests at the gate: the drafts and the review of the web, reached with the id of an item. */
 @Service
@@ -48,6 +52,7 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
 
     TestDraftService drafts;
     TestReviewService reviews;
+    DuplicateService duplicates;
 
     @Override
     public String type() {
@@ -117,7 +122,29 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
 
     @Override
     public List<List<IntakeFinding>> check(boolean submit, List<SaveTestRequest> items) {
-        return items.stream().map(test -> check(submit, test)).toList();
+        var findings = items.stream().map(test -> check(submit, test)).toList();
+        // A refused test will not exist, so nothing is a copy of it.
+        var kept =
+                IntStream.range(0, items.size())
+                        .filter(i -> findings.get(i).stream().noneMatch(IntakeFinding::blocking))
+                        .boxed()
+                        .toList();
+        var copies = duplicates.find(kept.stream().map(items::get).toList());
+        for (int i = 0; i < kept.size(); i++)
+            findings.get(kept.get(i))
+                    .addAll(copies.get(i).stream().map(TestIntakeServiceImpl::finding).toList());
+        return findings;
+    }
+
+    private static IntakeFinding finding(DuplicateResponse copy) {
+        return new IntakeFinding(
+                false,
+                copy.testId() == null ? "DUPLICATE_IN_PACKAGE" : "DUPLICATE",
+                null,
+                null,
+                null,
+                copy.same() + "/" + copy.total() + " · " + copy.title(),
+                copy.testId());
     }
 
     /** A draft may be incomplete, as on the web. */
@@ -125,7 +152,7 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
         try {
             return drafts.check(test).stream()
                     .map(problem -> finding(submit, test, problem))
-                    .toList();
+                    .collect(Collectors.toCollection(ArrayList::new));
         } catch (ApiException e) {
             return List.of(
                     new IntakeFinding(

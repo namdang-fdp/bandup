@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog.repository;
 
 import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.catalog.entity.ExamTest;
+import com.bandup.modules.content.catalog.entity.SharedQuestions;
 import com.bandup.modules.content.catalog.entity.TestSkill;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
@@ -11,6 +12,7 @@ import com.bandup.modules.content.review.entity.TestReview;
 
 import jakarta.persistence.LockModeType;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -67,6 +69,25 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
 
     /** Oldest first: ids are UUIDv7. */
     List<ExamTest> findByIntakeItemIdInOrderById(Collection<UUID> itemIds);
+
+    /** Published tests with any of these prints, the one with most of them first. */
+    @Query(
+            """
+            SELECT t.id, t.title, COUNT(p) FROM ExamTest t
+            JOIN t.prints p
+            WHERE t.status = PUBLISHED AND p IN :prints
+            GROUP BY t.id, t.title
+            ORDER BY COUNT(p) DESC, t.id
+            """)
+    List<SharedQuestions> findSharing(Collection<UUID> prints, Limit limit);
+
+    @Query(
+            """
+            SELECT t.id FROM ExamTest t
+            WHERE t.status = PUBLISHED AND t.printsVersion < :version
+            ORDER BY t.id
+            """)
+    List<UUID> findUnprinted(int version, Limit limit);
 
     long countByCreatedByAndStatusIn(UUID createdBy, Collection<TestStatus> statuses);
 
