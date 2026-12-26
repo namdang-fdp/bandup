@@ -42,6 +42,9 @@ export function Footer({ signedIn }: { signedIn: boolean }) {
                     <a href="#words">{nav('words')}</a>
                     <a href="#daily">{nav('daily')}</a>
                     <a href="#exam">{nav('exam')}</a>
+                    <Link href="/blog" prefetch={false}>
+                        {nav('blog')}
+                    </Link>
                 </nav>
                 <nav aria-labelledby="footer-account">
                     <h2 id="footer-account">{t('account')}</h2>
