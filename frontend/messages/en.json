@@ -248,6 +248,18 @@
         "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
         "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
+        "ROOM_FULL": "This room is full. Pick another one.",
+        "ROOM_BANNED": "The host has barred you from this room.",
+        "ROOM_FRIENDS_ONLY": "This room is only for friends of the host and people they invited.",
+        "TOO_MANY_ROOMS": "You have 5 open rooms. Close one and try again.",
+        "TOO_MANY_MEMBERSHIPS": "You are in 30 rooms. Leave one and try again.",
+        "TOO_FEW_SEATS": "The room already has more people than that.",
+        "NOT_HOST": "Only the host can do this.",
+        "NOT_A_FRIEND": "You can only invite friends. Others can use the link or the code.",
+        "TIMER_MOVED": "Someone else just pressed the clock. Have a look and try again.",
+        "TIMER_RUNNING": "The clock is running. Reset it before you change the mode.",
+        "TOO_MANY_TASKS": "A day holds up to 50 tasks. Delete some and try again.",
+        "MESSAGE_TOO_OLD": "You can only edit a message within 15 minutes of sending it.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
         "FLAG_CLOSED": "Someone else has just handled this report.",
         "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
@@ -3270,5 +3282,336 @@
                 ]
             }
         ]
+    },
+    "room": {
+        "toast": {
+            "kicked": {
+                "title": "You are out of the room",
+                "text": "The host asked you to leave."
+            },
+            "banned": {
+                "title": "You are out of the room",
+                "text": "The host has barred you from coming back."
+            },
+            "closed": {
+                "title": "The room is closed",
+                "text": "Your study minutes are safe."
+            },
+            "saved": {
+                "title": "Room saved",
+                "text": "Everyone in the room sees it right away."
+            },
+            "newCode": {
+                "title": "New room code",
+                "text": "The old code and link no longer work."
+            },
+            "copied": {
+                "title": "Copied",
+                "text": "Send it to your study buddies."
+            }
+        },
+        "validation": {
+            "name": "Give the room a name.",
+            "nameLong": "Use up to 60 characters.",
+            "descriptionLong": "Use up to 300 characters.",
+            "seats": "Enter a number from 2 to 50.",
+            "range": "Enter a number from {min} to {max}."
+        },
+        "list": {
+            "title": "Study rooms",
+            "text": "Start a clock, study with friends and see how long you stayed focused.",
+            "alone": "Study alone",
+            "create": "New room",
+            "invited": "Invitations ({count})",
+            "mine": "Your rooms",
+            "none": "You are not in a room yet. Open one and send the link to friends, or join a public room below.",
+            "open": "Enter",
+            "close": "Close",
+            "unread": "{count, plural, one {# new message} other {# new messages}}",
+            "present": "{count} here now",
+            "seats": "{members}/{max} seats",
+            "host": "Host: {name}",
+            "join": "Join",
+            "joinRoom": "Join {name}",
+            "joining": "Joining",
+            "decline": "Decline",
+            "declineRoom": "Decline the invitation to {name}",
+            "discover": "Find a room",
+            "search": "Search by room name",
+            "more": "Show more",
+            "noMatch": "No room matches. Try another word.",
+            "nobody": "No open rooms yet. Want to open the first one?",
+            "code": "Enter a room code",
+            "enter": "Go",
+            "wrongCode": "That code does not work",
+            "wrongCodeText": "The room is closed, or the host changed the code. Ask for a new link.",
+            "doorTitle": "Join a study room",
+            "doorText": "People in the room will see your display name and what you are practising."
+        },
+        "form": {
+            "newTitle": "New study room",
+            "editTitle": "Room settings",
+            "text": "You are the host: you invite people, run the clock and can change all of this later.",
+            "name": "Room name",
+            "nameExample": "VSTEP B2 on Thursday nights",
+            "description": "Description",
+            "descriptionExample": "Reading practice from 8 to 10 pm",
+            "privacy": "Who can join?",
+            "privacies": {
+                "PRIVATE": {
+                    "name": "Private",
+                    "text": "People with the link, the code or an invitation."
+                },
+                "FRIENDS": {
+                    "name": "Friends",
+                    "text": "Your friends see this room and can walk in."
+                },
+                "PUBLIC": {
+                    "name": "Public",
+                    "text": "Anyone can find it and walk in."
+                }
+            },
+            "seats": "Seats",
+            "seatsHint": "2 to 50 people, including you.",
+            "open": "Open room",
+            "save": "Save",
+            "saving": "Saving"
+        },
+        "page": {
+            "back": "All rooms",
+            "invite": "Invite",
+            "settings": "Room settings",
+            "more": "More",
+            "out": "Step out",
+            "outHint": "You stay a member and can come back any time.",
+            "leave": "Leave for good",
+            "leaveTitle": "Leave {name} for good?",
+            "leaveText": "You give up your seat and can no longer read the messages. Your study minutes stay.",
+            "leaveHost": "Someone else becomes the host. If nobody is left, the room closes.",
+            "keep": "Stay",
+            "gone": "You cannot open this room",
+            "goneText": "It is closed, or you are not in it.",
+            "parts": "Parts of the room",
+            "study": "Study",
+            "chat": "Chat",
+            "chatUnread": "Chat ({count})",
+            "people": "People",
+            "close": "Close",
+            "reconnecting": "Lost the connection to the room. Reconnecting, the clock keeps going.",
+            "elsewhere": "BandUp is open in too many places, so this tab stopped updating.",
+            "useHere": "Use it here"
+        },
+        "clock": {
+            "free": "Free study",
+            "lengths": "{focus} min focus, {rest} min break, {rounds} rounds, then {long} min off",
+            "start": "Start",
+            "pause": "Pause",
+            "resume": "Resume",
+            "skip": "Skip",
+            "reset": "Reset",
+            "stop": "Finish",
+            "change": "Change",
+            "close": "Close",
+            "hostOnly": "The host runs the clock.",
+            "ready": "Ready",
+            "paused": "Paused",
+            "phase": {
+                "FOCUS": "Focus",
+                "SHORT_BREAK": "Short break",
+                "LONG_BREAK": "Long break"
+            },
+            "left": "{minutes} minutes {seconds} seconds left",
+            "elapsed": "{minutes} minutes {seconds} seconds so far",
+            "round": "Round {round} of {rounds}",
+            "today": "You focused for {minutes} min today",
+            "todayHours": "You focused for {hours} h {minutes} min today",
+            "counting": "still counting",
+            "formTitle": "Clock",
+            "formText": "Choose how to study and how long each part is.",
+            "formRunning": "The clock is running. New lengths start with the next part.",
+            "mode": "Mode",
+            "pomodoro": "Pomodoro",
+            "freeMode": "Free",
+            "freeText": "The clock just counts up until you finish.",
+            "focusMinutes": "Focus (minutes)",
+            "shortBreakMinutes": "Short break (minutes)",
+            "longBreakMinutes": "Long break (minutes)",
+            "rounds": "Rounds",
+            "guestsControl": "Anyone can run the clock",
+            "guestsControlHint": "When off, only the host can.",
+            "save": "Save",
+            "saving": "Saving",
+            "ended": {
+                "rest": {
+                    "title": "Break time",
+                    "text": "Stand up and have some water."
+                },
+                "focus": {
+                    "title": "Back to focus",
+                    "text": "A new round just started."
+                },
+                "over": {
+                    "title": "All done!",
+                    "text": "You finished every round. Well done."
+                }
+            }
+        },
+        "stillThere": {
+            "title": "Still studying?",
+            "text": "We have not seen you do anything for a while. In 5 minutes BandUp ends the session so your minutes stay right.",
+            "yes": "I am still here"
+        },
+        "tasks": {
+            "title": "To do",
+            "private": "Only you see these, unless you show one to the room.",
+            "done": "{done} of {all} done",
+            "before": "Previous day",
+            "after": "Next day",
+            "today": "Today",
+            "new": "Add a task",
+            "add": "Add task",
+            "edit": "Edit {title}",
+            "remove": "Delete {title}",
+            "show": "Show {title} to the room",
+            "shown": "The room can see this",
+            "hidden": "Show to the room",
+            "others": "What others are doing",
+            "finished": "done"
+        },
+        "people": {
+            "title": "In the room ({count})",
+            "me": "{name} (you)",
+            "host": "Host",
+            "away": "Away",
+            "here": "Here",
+            "myActivity": "What the room sees you doing",
+            "actions": "Actions for {name}",
+            "profile": "View profile",
+            "keep": "Cancel",
+            "activity": {
+                "AUTO": "Follow the page I am on",
+                "HIDDEN": "Hide what I am doing",
+                "STUDYING": "Studying",
+                "VOCABULARY": "Reviewing words",
+                "LISTENING": "Practising Listening",
+                "READING": "Practising Reading",
+                "WRITING": "Practising Writing",
+                "SPEAKING": "Practising Speaking",
+                "MOCK_TEST": "Taking a mock test",
+                "RESTING": "On a break"
+            },
+            "handOver": {
+                "action": "Make host",
+                "title": "Make {name} the host?",
+                "text": "You stay in the room but no longer run it.",
+                "yes": "Make host"
+            },
+            "remove": {
+                "action": "Remove from room",
+                "title": "Remove {name}?",
+                "text": "They can come back with the code, or if the room is public.",
+                "yes": "Remove"
+            },
+            "ban": {
+                "action": "Remove and bar",
+                "title": "Bar {name} from this room?",
+                "text": "They leave right away and cannot return until you lift the ban in the room settings.",
+                "yes": "Bar"
+            }
+        },
+        "chat": {
+            "title": "Chat",
+            "write": "Write a message",
+            "send": "Send",
+            "older": "Older messages",
+            "beginning": "Messages are kept for 90 days.",
+            "empty": "No messages yet. Say hello.",
+            "newest": "Newest",
+            "typing": "{names} typing…",
+            "manyTyping": "Several people are typing…",
+            "nobody": "BandUp user",
+            "deleted": "Message deleted",
+            "edited": "(edited)",
+            "editLabel": "Edit message",
+            "edit": "Edit",
+            "delete": "Delete",
+            "more": "More actions",
+            "save": "Save",
+            "cancel": "Cancel",
+            "replyTo": "Reply to {name}",
+            "noReply": "Cancel reply",
+            "reactTo": "React to {name}",
+            "reacted": "{kind}: {count}",
+            "reaction": {
+                "LIKE": "Like",
+                "LOVE": "Love",
+                "LAUGH": "Haha",
+                "WOW": "Wow",
+                "SAD": "Sad",
+                "CHEER": "Cheer"
+            },
+            "sending": "Sending",
+            "failed": "Not sent.",
+            "again": "Try again",
+            "drop": "Discard"
+        },
+        "space": {
+            "title": "Study space",
+            "text": "Only you hear and see this.",
+            "scene": "Scene",
+            "scenes": {
+                "none": "None",
+                "rain": "Rainy day",
+                "cafe": "Coffee shop",
+                "night": "Starry night",
+                "dawn": "Sunrise"
+            },
+            "noises": {
+                "rain": "Rain",
+                "cafe": "Coffee shop",
+                "white": "White noise"
+            },
+            "volume": "{name} volume",
+            "chime": "Chime when time is up"
+        },
+        "invite": {
+            "title": "Invite people",
+            "text": {
+                "PRIVATE": "Anyone with the link or the code can join.",
+                "FRIENDS": "The link only works for friends of the host and people who are invited.",
+                "PUBLIC": "Anyone can join. The link just gets them here faster."
+            },
+            "code": "Room code",
+            "link": "Link",
+            "copy": "Copy {label}",
+            "friends": "Invite friends",
+            "none": "No friends left to invite. Send the link instead.",
+            "ask": "Invite",
+            "askFriend": "Invite {name}",
+            "takeBack": "Take back",
+            "takeBackFrom": "Take back the invitation to {name}"
+        },
+        "settings": {
+            "code": "Room code",
+            "codeText": "Change it if the link reached strangers. People in the room stay.",
+            "renewCode": "Change code",
+            "bans": "Barred people",
+            "lift": "Lift ban",
+            "liftFor": "Lift the ban for {name}",
+            "close": "Close room",
+            "closeTitle": "Close {name}?",
+            "closeText": "Everyone leaves and nobody can come back. Study minutes stay.",
+            "keep": "Cancel"
+        },
+        "alone": {
+            "title": "Study alone",
+            "text": "The clock keeps going on other pages and when your screen is off.",
+            "back": "Study rooms"
+        },
+        "dock": {
+            "label": "Your open room",
+            "unread": "{count, plural, one {# new message} other {# new messages}}",
+            "out": "Step out"
+        }
     }
 }
