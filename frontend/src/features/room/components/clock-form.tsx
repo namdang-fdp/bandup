@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { useForm, useWatch } from 'react-hook-form';
 import { FormError } from '@/components/form-error';
 import { Segments } from '@/components/segments';
+import { Button } from '@/components/ui/button';
 import {
     DialogDescription,
     DialogHeader,
@@ -22,6 +23,12 @@ const lengths = [
     'longBreakMinutes',
     'rounds',
 ] as const;
+
+const presets = [
+    [25, 5, 15, 4],
+    [50, 10, 20, 4],
+    [15, 3, 10, 4],
+];
 
 /** Lives inside an open dialog only, so it always starts from the clock as it is. */
 export function ClockForm({
@@ -47,7 +54,10 @@ export function ClockForm({
             guestsControl: timer.guestsControl,
         },
     });
-    const mode = useWatch({ control: form.control, name: 'mode' });
+    const [mode, ...own] = useWatch({
+        control: form.control,
+        name: ['mode', ...lengths],
+    });
     return (
         <>
             <DialogHeader>
@@ -74,6 +84,44 @@ export function ClockForm({
                             ]}
                             onChange={(value) => form.setValue('mode', value)}
                         />
+                    )}
+                    {mode === 'POMODORO' && (
+                        <div
+                            role="group"
+                            aria-label={t('presets')}
+                            className="flex flex-wrap gap-2"
+                        >
+                            {presets.map((preset) => {
+                                const [focus, rest, long] = preset;
+                                return (
+                                    <Button
+                                        key={focus}
+                                        type="button"
+                                        size="sm"
+                                        variant="outline"
+                                        aria-pressed={preset.every(
+                                            (value, i) =>
+                                                value === Number(own[i]),
+                                        )}
+                                        aria-label={t('presetLong', {
+                                            focus,
+                                            rest,
+                                            long,
+                                        })}
+                                        className="aria-pressed:border-primary aria-pressed:text-brand-text tabular-nums"
+                                        onClick={() =>
+                                            lengths.forEach((name, i) =>
+                                                form.setValue(name, preset[i], {
+                                                    shouldValidate: true,
+                                                }),
+                                            )
+                                        }
+                                    >
+                                        {t('preset', { focus, rest })}
+                                    </Button>
+                                );
+                            })}
+                        </div>
                     )}
                     {mode === 'POMODORO' ? (
                         <div className="grid grid-cols-2 items-start gap-4">

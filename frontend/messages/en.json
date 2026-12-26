@@ -3580,7 +3580,10 @@
                     "title": "All done!",
                     "text": "You finished every round. Well done."
                 }
-            }
+            },
+            "presets": "Ready-made",
+            "preset": "{focus}/{rest}",
+            "presetLong": "{focus} minutes of focus, {rest} of break, {long} of long break"
         },
         "stillThere": {
             "title": "Still studying?",
