@@ -24,7 +24,8 @@ def provisioned_url() -> Iterator[str]:
         PostgresContainer(
             "postgres:18", username="bootstrap", password=secrets.token_hex(16), dbname="bandup"
         )
-        .with_env("APP_DB_PASSWORD", password)
+        .with_env("APP_DB_PASSWORD", secrets.token_hex(16))
+        .with_env("AI_DB_PASSWORD", password)
         # Throwaway data: keep it in memory and skip disk syncs.
         .with_tmpfs_mount("/var/lib/postgresql")
         .with_command("postgres -c fsync=off -c synchronous_commit=off")
@@ -37,7 +38,7 @@ def provisioned_url() -> Iterator[str]:
         )
         assert code == 0, output.decode()
         host, port = container.get_container_host_ip(), container.get_exposed_port(5432)
-        yield f"postgresql+psycopg://bandup_app:{password}@{host}:{port}/bandup"
+        yield f"postgresql+psycopg://bandup_ai:{password}@{host}:{port}/bandup"
 
 
 @pytest.fixture(scope="session")
