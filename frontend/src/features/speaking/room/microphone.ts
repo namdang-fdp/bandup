@@ -13,6 +13,16 @@ const problems: Record<string, MicProblem> = {
     OverconstrainedError: 'missing',
 };
 
+/** Some browsers name a blocked microphone like a broken one. */
+async function blocked() {
+    try {
+        const name = 'microphone' as PermissionName;
+        return (await navigator.permissions.query({ name })).state === 'denied';
+    } catch {
+        return false;
+    }
+}
+
 export type Microphone = Awaited<ReturnType<typeof openMicrophone>>;
 
 /** Listens until it is closed. Nothing is kept here: each piece goes to `onSound` once. */
@@ -31,7 +41,8 @@ export async function openMicrophone(context: AudioContext, deviceId?: string) {
         });
     } catch (error) {
         // Also without mediaDevices at all, on a page that is not secure.
-        throw new MicError(problems[(error as Error)?.name] ?? 'failed');
+        const known = problems[(error as Error)?.name];
+        throw new MicError(known ?? ((await blocked()) ? 'denied' : 'failed'));
     }
     const close = () => {
         stream.getTracks().forEach((track) => track.stop());
