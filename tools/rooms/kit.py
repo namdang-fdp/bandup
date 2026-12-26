@@ -322,6 +322,9 @@ def model(
 def anchor(name: str, p: Point) -> None:
     """A named point for the browser: where somebody sits, looks or stands."""
     made = bpy.data.objects.new(name, None)
+    if made.name != name:
+        # Blender would call it Seat.001, and the browser would not find it.
+        raise ValueError(f"{name} is taken, for example by a material")
     bpy.context.scene.collection.objects.link(made)
     made.location = at(p)
 
