@@ -17,9 +17,9 @@
 - **Không có khoá ngoại xuyên module**: cột trỏ sang module khác (`user_id`, `test_id`, `question_id`, ...) chỉ lưu ID.
 - Khoá ngoại trong cùng module luôn có index.
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
-- `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
+- `room` và `community` theo cùng quy ước. `room` đã phát triển ở BAND-28, `community` có bạn bè từ BAND-94, phần blog chưa làm.
 
-## Tổng quan: 9 module, 89 bảng
+## Tổng quan: 9 module, 107 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
@@ -30,10 +30,10 @@
 | vocabulary | 8 | deck, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
 | engagement | 13 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, push_device |
-| room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
+| room | 22 | room, room_member, room_ban, room_invite, room_message, message_reaction, study_timer, study_session, study_interval, study_task, call_seat, call_track, call_view, call_hidden, call_lock, call_usage, call_measure, call_minutes, study_plan, plan_reminder, plan_score, room_report |
 | community | 7 | post, tag, post_tag, post_reaction, comment, friendship, block |
 
-Không tính trong 89 bảng:
+Không tính trong 107 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -62,6 +62,12 @@ Không tính trong 89 bảng:
 - V3 của engagement (BAND-93) thêm `xp_item`: XP của một thẻ, câu hoặc đề trong một ngày, khoá chính bảo đảm mỗi thứ chỉ tính một lần mỗi ngày. `daily_activity.xp` là tổng của ngày sau khi áp trần. `xp_total` là tổng của người học, đồng thời là dòng bị khoá khi ghi hoạt động. `badge` chỉ thêm, không thu lại. Huy hiệu mới thêm giá trị vào `CHECK` của `code`.
 - V4 của engagement (BAND-96) thêm giải đấu tuần. `league_week` có tối đa một dòng đang mở, và đó là dòng bị khoá khi xếp nhóm hay chốt tuần. `league_place` giữ nhóm, rồi XP, thứ hạng và kết quả khi chốt; sau đó không đổi dù XP đến muộn. `league_member` giữ hạng cả khi người học đã rời. `friend_pair` là bản sao từ `FriendshipChangedEvent`, chỉ nhận `revision` lớn hơn. `activity.studied_at` chỉ có ở câu nghe chép và nói theo, để mỗi phút đồng hồ không tính quá một phút học.
 - V5 của engagement (BAND-55) thêm `notification`: khoá chính là id của việc đã xảy ra (dòng `test_review` hoặc `plan_notice`), nên event đến hai lần không ra hai dòng và không làm dòng đã đọc thành chưa đọc. Xếp theo `occurred_at`. Giữ 90 ngày. Không có cột nào cho biết ai duyệt.
+- V6 của engagement (BAND-28) thêm hai loại thông báo `ROOM_INVITATION` và `STUDY_REMINDER`, bốn cột `room_id`, `room_name`, `person_name`, `starts_at`, và nguồn học `FOCUS`. Dòng `FOCUS` chỉ làm ngày đó có trong chuỗi ngày học khi đủ 5 phút tập trung. Nó không cộng phút vào mục tiêu ngày, không có XP và không tính giải đấu.
+- V2 của room (BAND-28) thêm quyền vào kiểu bạn bè, mã 8 ký tự, giờ có mặt cuối, `room_ban` và `room_invite`. Bảng của V1 chưa có dòng nào ở production nên ràng buộc được đổi thẳng. Vào phòng thì khoá dòng `room`, nên hai người giành chỗ cuối chỉ một người được.
+- V3 của room thêm `study_timer`: một dòng cho mỗi phòng hoặc mỗi người học một mình, giữ mốc hết giai đoạn, đọc lúc nào cũng tính lại được. `version` khiến hai người cùng bấm thì một lần bấm có hiệu lực. `room_message.client_id` do trình duyệt đặt nên gửi lại không ra tin đôi. Xoá tin là xoá chữ khỏi dòng, dòng ở lại.
+- V4 của room thêm cuộc gọi. `call_seat` có tối đa một dòng đang mở cho mỗi người. `call_track` là thứ một người gửi, `call_view` là thứ một người nhận. `cut = DUE` nghĩa là backend còn phải bảo nhà cung cấp cắt luồng, `CallClockJob` làm lại tới khi được. `call_usage` cộng byte ước tính theo giờ, `call_measure` là số nhà cung cấp đo.
+- V5 của room thêm lịch học, lời nhắc, điểm chia sẻ và báo cáo. `study_plan.starts_at` là buổi đang diễn ra hoặc sắp tới, tính từ `first_at` theo múi giờ của người tạo, nên đổi giờ mùa hè không làm lệch. `plan_score` chỉ trỏ tới bài làm, điểm đọc từ `practice` lúc xem. `RoomKeepJob` dọn: lịch một lần sau 7 ngày, điểm chia sẻ sau 30 ngày, tin nhắn sau 90 ngày, chỗ trong cuộc gọi sau 30 ngày, và người báo, ghi chú, chữ của báo cáo 90 ngày sau khi xử lý.
+- V7 của identity (BAND-28) thêm quyền `room:moderate` cho role `ADMIN`.
 - V2 của content (BAND-21) thêm `import_job.content_hash`, `UNIQUE (requested_by, content_hash)`: mỗi người nhập cùng một nội dung chỉ ra một đề. Có index cho `test.created_by`. FK từ `test_review` và `import_job` tới `test` là `ON DELETE CASCADE`, ngoại lệ so với mặc định `NO ACTION`. Hai bảng chỉ là sổ ghi của một đề và thuộc mảng con khác, nên `catalog` không tự xoá chúng được. Chỉ bản nháp mới xoá được, nên lịch sử của đề đã xuất bản không mất.
 - V5 của content (BAND-59) thêm `WITHDRAW` vào `CHECK` của `test_review.action`: người đăng rút đề đang chờ duyệt về nháp.
 - V6 của content (BAND-60) thêm `test_snapshot`: bản chụp JSON (record `TestContent`) của hai lần gửi duyệt gần nhất, xoá khi đề được xuất bản. `test_snapshot_file` là các file bản chụp đang giữ. File chỉ bị xoá khi cả `media_asset` lẫn bảng này không còn trỏ tới. Cả hai `ON DELETE CASCADE` theo đề. Lần gửi bị rút không giữ bản chụp khi còn bản cũ hơn.

@@ -53,6 +53,49 @@ bandup:
     user:
       per-minute: 600
       per-day: 50000
+  realtime:
+    enabled: ${ROOM_ENABLED:false} # Only study rooms use the socket.
+    sockets: 5
+    beat: PT25S
+    silence: PT70S
+    grace: PT30S
+    recheck: PT60S
+  room:
+    enabled: ${ROOM_ENABLED:false}
+    keep-interval: PT5M
+    hosted: 5
+    joined: 30
+    seat-kept: PT24H
+    idle: P60D
+    invite-lasts: P7D
+    messages-kept: P90D
+    sweep: PT10S
+    focus:
+      absent: PT3M
+      idle: PT60M
+      settled: PT5M
+    call:
+      enabled: ${ROOM_VIDEO_ENABLED:false} # Also needs the keys below.
+      people: 12
+      cameras: 6
+      silence: PT45S
+      video-minutes: 180 # Per person and day.
+      video-cap-gb: ${ROOM_VIDEO_CAP_GB:900} # Per month. From here on every room only hears each other.
+      audio-cap-gb: ${ROOM_AUDIO_CAP_GB:980} # From here on there are no calls until next month.
+      sweep: PT10S
+      meter: PT60S
+      measure: PT10M
+      kept: P30D
+  video:
+    cloudflare: # Without the app's two values rooms work without calls.
+      base-url: https://rtc.live.cloudflare.com/v1
+      graphql-url: https://api.cloudflare.com/client/v4/graphql
+      app-id: ${CLOUDFLARE_SFU_APP_ID:}
+      app-token: ${CLOUDFLARE_SFU_APP_TOKEN:}
+      turn-key-id: ${CLOUDFLARE_TURN_KEY_ID:} # Optional: a way through networks that block UDP.
+      turn-token: ${CLOUDFLARE_TURN_TOKEN:}
+      account-id: ${CLOUDFLARE_ANALYTICS_ACCOUNT_ID:} # Optional: reads what Cloudflare counted.
+      analytics-token: ${CLOUDFLARE_ANALYTICS_TOKEN:}
   payos: # Without all three keys the app boots, checkout answers 503 and webhooks are rejected.
     client-id: ${PAYOS_CLIENT_ID:}
     api-key: ${PAYOS_API_KEY:}

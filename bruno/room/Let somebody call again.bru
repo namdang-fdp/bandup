@@ -1,0 +1,20 @@
+meta {
+  name: Let somebody call again
+  type: http
+  seq: 569
+}
+
+delete {
+  url: http://localhost:3000/api/v1/admin/rooms/call-locks/{{userId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs room:moderate. Repeating it changes nothing.
+}

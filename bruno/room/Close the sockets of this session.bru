@@ -1,0 +1,20 @@
+meta {
+  name: Close the sockets of this session
+  type: http
+  seq: 533
+}
+
+delete {
+  url: http://localhost:3000/api/v1/rooms/connections
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Called right before signing out, which the auth service handles alone.
+}

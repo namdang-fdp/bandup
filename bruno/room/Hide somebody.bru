@@ -1,0 +1,20 @@
+meta {
+  name: Hide somebody
+  type: http
+  seq: 567
+}
+
+put {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call/hidden/{{userId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true. The reader gets neither picture nor voice of them, in every room, until they show them again. Nobody is told.
+}

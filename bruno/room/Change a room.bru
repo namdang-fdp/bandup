@@ -1,0 +1,29 @@
+meta {
+  name: Change a room
+  type: http
+  seq: 537
+}
+
+put {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "name": "Học VSTEP buổi sáng",
+    "description": null,
+    "privacy": "FRIENDS",
+    "maxMembers": 12
+  }
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Only the host. A stricter privacy does not send anybody away.
+}

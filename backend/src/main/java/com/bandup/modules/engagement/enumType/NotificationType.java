@@ -4,5 +4,7 @@ public enum NotificationType {
     TEST_PUBLISHED,
     TEST_RETURNED,
     TEST_ARCHIVED,
-    PLAN_ENDING
+    PLAN_ENDING,
+    ROOM_INVITATION,
+    STUDY_REMINDER
 }

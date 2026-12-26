@@ -39,6 +39,38 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
             """)
     int insertAboutPlan(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
 
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, roomId, roomName, personName, endsAt, occurredAt)
+            VALUES (:id, :userId, ROOM_INVITATION, :roomId, :roomName, :inviterName, :endsAt, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertInvitation(
+            UUID id,
+            UUID userId,
+            UUID roomId,
+            String roomName,
+            String inviterName,
+            Instant endsAt,
+            Instant occurredAt);
+
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, roomId, roomName, title, startsAt, occurredAt)
+            VALUES (:id, :userId, STUDY_REMINDER, :roomId, :roomName, :title, :startsAt, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertStudyReminder(
+            UUID id,
+            UUID userId,
+            UUID roomId,
+            String roomName,
+            String title,
+            Instant startsAt,
+            Instant occurredAt);
+
     Page<Notification> findByUserIdOrderByOccurredAtDescIdDesc(UUID userId, Pageable page);
 
     long countByUserIdAndReadAtIsNull(UUID userId);

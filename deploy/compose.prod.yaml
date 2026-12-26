@@ -56,6 +56,16 @@ services:
       # Without this address every AI feature is off for learners.
       AI_SERVICE_URL: http://bandup-ai:8000
       AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      # Study rooms, and calls inside them. README.md says what to do before turning them on.
+      ROOM_ENABLED: "false"
+      ROOM_VIDEO_ENABLED: "false"
+      # Add the values to the secrets file first, then uncomment. The last two pairs are optional.
+      # CLOUDFLARE_SFU_APP_ID: "${CLOUDFLARE_SFU_APP_ID:?Required}"
+      # CLOUDFLARE_SFU_APP_TOKEN: "${CLOUDFLARE_SFU_APP_TOKEN:?Required}"
+      # CLOUDFLARE_TURN_KEY_ID: "${CLOUDFLARE_TURN_KEY_ID:?Required}"
+      # CLOUDFLARE_TURN_TOKEN: "${CLOUDFLARE_TURN_TOKEN:?Required}"
+      # CLOUDFLARE_ANALYTICS_ACCOUNT_ID: "${CLOUDFLARE_ANALYTICS_ACCOUNT_ID:?Required}"
+      # CLOUDFLARE_ANALYTICS_TOKEN: "${CLOUDFLARE_ANALYTICS_TOKEN:?Required}"
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
     networks: [infrastructure]
     # MinIO rejects a Host header with an underscore, so core_minio needs an alias.

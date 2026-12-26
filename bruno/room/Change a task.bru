@@ -1,0 +1,29 @@
+meta {
+  name: Change a task
+  type: http
+  seq: 562
+}
+
+put {
+  url: http://localhost:3000/api/v1/study/tasks/{{taskId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "title": "Làm xong đề đọc số 3",
+    "day": "2026-12-26",
+    "done": true,
+    "roomId": null
+  }
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Also ticks it off, moves it to another day, or shows it to a room.
+}

@@ -33,7 +33,18 @@ public class Notification {
     /** About a plan. */
     private String planName;
 
+    /** When the plan or the invitation ends. */
     private Instant endsAt;
+
+    /** About a study room: an invitation, or a study time that {@code title} names. */
+    private UUID roomId;
+
+    private String roomName;
+
+    /** Who invited. */
+    private String personName;
+
+    private Instant startsAt;
 
     private Instant occurredAt;
     private Instant readAt;

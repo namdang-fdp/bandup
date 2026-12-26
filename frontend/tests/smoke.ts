@@ -46,7 +46,7 @@ const threeChunks = process.env.SMOKE_URL
 const checks: Check[] = [
     ...routes.map((path) => ({
         path,
-        status: /^\/(home|account|ideas|placement|friends|achievements|league|admin|my|practice|attempts|decks|dictation|listening|progress|review|u)\b/.test(
+        status: /^\/(home|account|ideas|placement|friends|achievements|league|admin|my|practice|attempts|decks|dictation|listening|progress|review|rooms|u)\b/.test(
             path,
         )
             ? 307
