@@ -15,7 +15,11 @@ public enum RoomError implements ErrorCode {
     TOO_MANY_MEMBERSHIPS(HttpStatus.CONFLICT, "Member of too many rooms"),
     TOO_FEW_SEATS(HttpStatus.CONFLICT, "More people are in the room than that"),
     NOT_HOST(HttpStatus.FORBIDDEN, "Only the host may do this"),
-    NOT_A_FRIEND(HttpStatus.CONFLICT, "Only friends can be invited");
+    NOT_A_FRIEND(HttpStatus.CONFLICT, "Only friends can be invited"),
+    TIMER_MOVED(HttpStatus.CONFLICT, "The clock changed meanwhile"),
+    TIMER_RUNNING(HttpStatus.CONFLICT, "Stop the clock before changing its mode"),
+    TOO_MANY_TASKS(HttpStatus.CONFLICT, "Too many tasks on one day"),
+    MESSAGE_TOO_OLD(HttpStatus.CONFLICT, "Too late to edit this message");
 
     private final HttpStatus status;
     private final String message;
