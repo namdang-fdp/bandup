@@ -196,7 +196,7 @@ services:
     ports:
       - "127.0.0.1:${AI_PORT:-8000}:8000"
 
-  # Blender, for learners who make their own examiner. Internal only, and large: about 1.5 GB.
+  # Blender, for learners who make their own examiner. Internal only, and large: about 2 GB.
   avatar-service:
     build: ./avatar-service
     image: bandup-avatar:${AVATAR_IMAGE_TAG:-local}
