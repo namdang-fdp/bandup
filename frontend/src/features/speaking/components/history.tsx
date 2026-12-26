@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { SessionSummary } from '../api/speaking';
 import { isOpen, useSessions } from '../hooks/use-sessions';
+import { topicOf } from '../utils/topic';
 
 const STEP = 10;
 
@@ -51,8 +52,16 @@ export function History() {
 function Row({ session }: { session: SessionSummary }) {
     const t = useTranslations('speaking.history');
     const text = useExamText();
-    const { id, testTitle, mode, parts, createdAt, grading, score, maxScore } =
-        session;
+    const {
+        id,
+        testTitle,
+        examCode,
+        mode,
+        createdAt,
+        grading,
+        score,
+        maxScore,
+    } = session;
     const live = isOpen(session);
     return (
         <li className="py-1">
@@ -66,11 +75,11 @@ function Row({ session }: { session: SessionSummary }) {
                 />
                 <span className="min-w-0 flex-1">
                     <span className="block text-lg leading-snug font-extrabold break-words">
-                        {testTitle}
+                        {topicOf(testTitle)}
                     </span>
                     <span className="text-muted-foreground block text-sm font-semibold">
-                        {t(`mode.${mode}`)} · {t('parts', { count: parts })} ·{' '}
-                        {text.date(createdAt)} {text.time(createdAt)}
+                        {examCode} · {t(`mode.${mode}`)} ·{' '}
+                        {text.date(createdAt)}
                     </span>
                 </span>
                 <span className="shrink-0 text-right font-extrabold tabular-nums">
