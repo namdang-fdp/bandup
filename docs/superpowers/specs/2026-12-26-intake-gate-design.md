@@ -189,6 +189,23 @@ Pipeline chạy ngoài BandUp, trên máy của owner, và chỉ biết API ở 
 
 **Thứ tự với PR đang mở:** #80, #81 cùng sửa `SecurityConfiguration`, #81 sửa ADR-002, #80 và #83 thêm migration `identity` V7, V8. Nhánh này dùng V9 trở đi và phải merge sau hai PR đó, vì Flyway không nhận số nhỏ hơn đến sau.
 
+## Kết quả bước 0 (26/12/2026)
+
+Thử trên bản sao tạm của backend, không giữ code. Cả ba chỗ đều được.
+
+| Chỗ thử | Kết quả |
+|---|---|
+| `IntakeHandler` và ranh giới module | Được, với một chỉnh sửa: `intake` phải đứng **trên** `identity` một bậc. `ArchitectureRulesTest` chỉ cho gọi API của tầng thấp hơn hẳn, nên để cùng tầng Nền như mục 1 thì `intake` không gọi được `identity` |
+| Schema `intake` trên database đã có dữ liệu | Được. Ở máy, chạy lại `provision.sql` mới là đủ. Trên server, thiếu schema thì migration dừng với `permission denied`; chạy hai lệnh SQL của quản trị rồi chạy lại thì xong, dữ liệu cũ còn nguyên |
+| Spring AI MCP dưới `/api/v1/mcp` | Được, với `spring-ai-starter-mcp-server-webmvc` 2.1.1 trên Spring Boot 4.2.1. Đặt `spring.ai.mcp.server.protocol=STATELESS` và `spring.ai.mcp.server.streamable-http.mcp-endpoint=/api/v1/mcp`. Công cụ đọc được người gọi từ `SecurityContext`. Mới thử `initialize`, `tools/list`, `tools/call` bằng HTTP, chưa nối bằng Claude Code |
+
+Hai điều phát hiện thêm:
+
+- Lớp CSRF chạy trước `SessionFilter`, nên token gửi tới route ghi khác nhận 403 chứ không phải 401. Token cần một filter riêng đứng trước lớp CSRF; đã thử, nhận đúng 401. Filter này phải tự làm phần trừ rồi trả lượt theo IP.
+- Gọi MCP không kèm token nhận 403. BAND-103 cần xem AI có cần 401 để hỏi đăng nhập không.
+
+[Plan từng bước](../plans/2026-12-26-band-100-101-implementation.md).
+
 ## Rủi ro
 
 - **Lộ token:** chỉ tạo được nháp, có hạn, thu hồi được, có giới hạn mỗi ngày.
