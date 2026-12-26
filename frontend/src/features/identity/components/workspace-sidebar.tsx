@@ -15,7 +15,7 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Logo } from '@/components/logo';
 import { leastLeft, PlanMeters, PlanRing } from '@/components/plan-meters';
 import { ArmchairIcon } from '@/components/ui/armchair';
@@ -84,6 +84,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
     const billing = useTranslations('adminBilling');
+    const blog = useTranslations('blog');
     const room = useTranslations('room');
     const { rooms } = useRoomFeatures();
     const { session } = useAccount();
@@ -138,6 +139,21 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
             ],
         },
         {
+            key: 'blog' as const,
+            items: [
+                { href: '/blog', text: blog('read'), icon: BookTextIcon },
+                ...(may('blog:write')
+                    ? [
+                          {
+                              href: '/my/posts',
+                              text: t('myPosts'),
+                              icon: SquarePenIcon,
+                          },
+                      ]
+                    : []),
+            ],
+        },
+        {
             key: 'write' as const,
             items: may('content:write')
                 ? [
@@ -163,6 +179,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                               href: '/admin/lessons',
                               text: lessons('title'),
                               icon: EarIcon,
+                          },
+                      ]
+                    : []),
+                ...(may('blog:review')
+                    ? [
+                          {
+                              href: '/admin/blog',
+                              text: t('reviewBlog'),
+                              icon: ClipboardCheckIcon,
                           },
                       ]
                     : []),
@@ -199,15 +224,25 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const open = groups
         .flatMap(({ items }) => items)
         .find(({ href }) => path === href || path.startsWith(`${href}/`));
+    const nav = useRef<HTMLElement>(null);
+    // Some items come later, once it is known what is switched on, and move the others.
+    const count = groups.flatMap(({ items }) => items).length;
+    useEffect(() => {
+        nav.current
+            ?.querySelector('[aria-current=page]')
+            ?.scrollIntoView({ block: 'nearest' });
+    }, [open?.href, count]);
     return (
         <Sidebar variant="floating" collapsible="icon" label={t('menu.label')}>
             <SidebarHeader className="p-3 pb-0">
                 <Brand />
             </SidebarHeader>
-            <SidebarContent className="[scrollbar-width:none]">
+            {/* What goes on above or below fades out, and the padding inside is as deep as the fade. */}
+            <SidebarContent className="[scrollbar-width:none] mask-[linear-gradient(transparent,black_1.25rem,black_calc(100%-1.25rem),transparent)]">
                 <nav
+                    ref={nav}
                     aria-label={t('menu.label')}
-                    className="relative isolate pt-5 pb-5 pl-3"
+                    className="relative isolate pt-5 pb-5 pl-3 md:pt-4"
                 >
                     {groups.map(({ key, items }) => {
                         const list = (
@@ -215,7 +250,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                                 aria-labelledby={
                                     key ? `menu-${key}` : undefined
                                 }
-                                className="gap-1 pr-3 pb-1"
+                                className="gap-1 pr-3 pb-1 md:gap-0.5"
                             >
                                 {items.map((item) => (
                                     <NavigationItem
@@ -242,9 +277,11 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                     })}
                 </nav>
             </SidebarContent>
-            <SidebarFooter className="p-3">
+            <SidebarFooter className="flex-row items-center gap-1 p-3 pt-2 group-data-[collapsible=icon]:flex-col-reverse">
+                <div className="min-w-0 flex-1">
+                    <AccountMenu />
+                </div>
                 {bell}
-                <AccountMenu />
             </SidebarFooter>
         </Sidebar>
     );
@@ -256,7 +293,7 @@ function Group({
     current,
     children,
 }: {
-    name: 'exam' | 'words' | 'together' | 'write' | 'manage';
+    name: 'exam' | 'words' | 'together' | 'blog' | 'write' | 'manage';
     current: boolean;
     children: ReactNode;
 }) {
@@ -275,7 +312,7 @@ function Group({
                 id={`menu-${name}`}
                 disabled={narrow}
                 className={cn(
-                    'focus-visible:ring-ring/50 enabled:hover:bg-sidebar-accent relative flex h-10 w-[calc(100%-0.75rem)] items-center gap-2 rounded-full px-3 text-sm font-bold outline-none focus-visible:ring-[3px]',
+                    'focus-visible:ring-ring/50 enabled:hover:bg-sidebar-accent relative flex h-10 w-[calc(100%-0.75rem)] items-center gap-2 rounded-full px-3 text-sm font-bold outline-none group-data-[collapsible=icon]:h-5 focus-visible:ring-[3px] md:h-8',
                     // Otherwise nothing would tell where the learner is.
                     current && !open
                         ? 'text-sidebar-primary-foreground'
@@ -362,7 +399,7 @@ function NavigationItem({
                 asChild
                 isActive={selected}
                 tooltip={text}
-                className="hover:bg-sidebar-accent data-[active=true]:text-sidebar-primary-foreground h-12 gap-3 rounded-full text-[0.9375rem] font-bold transition-[background-color,color,scale] duration-150 group-data-[collapsible=icon]:size-12! active:scale-[0.98] data-[active=true]:bg-transparent data-[active=true]:font-extrabold motion-reduce:active:scale-100"
+                className="hover:bg-sidebar-accent data-[active=true]:text-sidebar-primary-foreground h-12 scroll-my-6 gap-3 rounded-full py-1 text-[0.9375rem] font-bold transition-[background-color,color,scale] duration-150 group-data-[collapsible=icon]:h-10! group-data-[collapsible=icon]:w-12! group-data-[collapsible=icon]:py-1! active:scale-[0.98] data-[active=true]:bg-transparent data-[active=true]:font-extrabold motion-reduce:active:scale-100 md:h-10"
             >
                 <Link
                     href={href}
@@ -399,7 +436,7 @@ const Bridge = () => (
         layoutId="sidebar-bridge"
         layout="position"
         transition={{ type: 'spring', stiffness: 460, damping: 38, mass: 0.85 }}
-        className="bg-background pointer-events-none absolute -right-3 left-0 -z-10 h-12 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
+        className="bg-background pointer-events-none absolute inset-y-0 -right-3 left-0 -z-10 rounded-l-full shadow-[0.25rem_0_var(--background)] before:absolute before:right-0 before:bottom-full before:size-5 before:rounded-br-full before:shadow-[0.25rem_0.25rem_0_0.1875rem_var(--background)] after:absolute after:top-full after:right-0 after:size-5 after:rounded-tr-full after:shadow-[0.25rem_-0.25rem_0_0.1875rem_var(--background)]"
     />
 );
 
