@@ -47,8 +47,11 @@ public class OpenApiConfiguration {
     }
 
     private static void requireFields(String name, Schema<?> schema) {
-        // Requests follow their validation annotations; the envelope omits its null fields.
-        if (name.endsWith("Request") || name.startsWith("Api")) return;
+        // Requests follow their validation annotations; the envelope and the nodes of an article
+        // omit
+        // their null fields.
+        if (name.endsWith("Request") || name.startsWith("Api") || name.startsWith("RichNode"))
+            return;
         if (schema.getProperties() == null) return;
         schema.setRequired(new ArrayList<>(schema.getProperties().keySet()));
         schema.getProperties().replaceAll((field, property) -> orNull(property));
