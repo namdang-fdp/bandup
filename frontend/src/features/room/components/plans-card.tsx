@@ -210,7 +210,10 @@ function PlanRow({
                                 <MoreHorizontal aria-hidden />
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent
+                            align="end"
+                            aria-labelledby={menuId(plan)}
+                        >
                             <DropdownMenuItem onSelect={() => onOpen('edit')}>
                                 {t('edit')}
                             </DropdownMenuItem>

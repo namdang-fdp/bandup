@@ -211,7 +211,10 @@ function Person({
                             <MoreHorizontal aria-hidden />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent
+                        align="end"
+                        aria-labelledby={menuId(person)}
+                    >
                         {person.handle && (
                             <DropdownMenuItem asChild>
                                 <Link href={`/u/${person.handle}`}>
