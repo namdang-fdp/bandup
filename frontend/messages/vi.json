@@ -2120,8 +2120,8 @@
                             "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
                         ],
                         [
-                            "Thông báo trong web về đề của bạn và gói của bạn: tên đề, lý do người duyệt viết, tên gói và ngày hết hạn, đã đọc hay chưa",
-                            "Cho bạn biết đề được xuất bản, trả về hay bị gỡ, và khi gói sắp hết hạn"
+                            "Thông báo trong web về đề, gói và phòng học của bạn: tên đề, lý do người duyệt viết, tên gói và ngày hết hạn, tên phòng, ai mời bạn, giờ học bạn đặt nhắc, đã đọc hay chưa",
+                            "Cho bạn biết đề được xuất bản, trả về hay bị gỡ, khi gói sắp hết hạn, khi có lời mời vào phòng và khi buổi học sắp bắt đầu"
                         ],
                         [
                             "XP mỗi ngày, huy hiệu và kỷ lục; thẻ, câu và đề nào đã được tính XP trong ngày",
@@ -2130,6 +2130,26 @@
                         [
                             "Lời mời kết bạn, danh sách bạn và những người bạn đã chặn",
                             "Để bạn và bạn bè thấy nhau, và để người bị chặn không thấy bạn"
+                        ],
+                        [
+                            "Khi bạn học trong phòng học: phòng bạn ở, vai trò, lời mời vào phòng, lịch học, lời nhắc bạn đặt và điểm bạn chọn chia sẻ",
+                            "Cho cả phòng hẹn giờ và học cùng nhau"
+                        ],
+                        [
+                            "Phiên học và phút tập trung theo đồng hồ, việc cần làm bạn ghi",
+                            "Cho bạn xem thống kê, tính chuỗi ngày học và xếp hạng trong phòng"
+                        ],
+                        [
+                            "Tin nhắn và cảm xúc bạn gửi trong phòng",
+                            "Cho người trong phòng đọc"
+                        ],
+                        [
+                            "Khi bạn gọi nhóm: phòng nào, vào và rời lúc nào, bật mic, camera hay màn hình lúc nào, số phút hình trong ngày. Không ghi âm, không ghi hình, không chụp lại cuộc gọi",
+                            "Giữ đúng người trong phòng nghe được nhau và giới hạn chi phí"
+                        ],
+                        [
+                            "Báo cáo bạn gửi về một phòng, một người hay một tin nhắn: lý do, ghi chú và nội dung tin bị báo cáo; những người bạn đã ẩn trong cuộc gọi",
+                            "Cho quản trị viên xử lý và để bạn không phải gặp lại nội dung đó"
                         ],
                         [
                             "Hạng của bạn và kết quả từng tuần, nếu bạn tham gia giải đấu",
@@ -2188,6 +2208,8 @@
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
+                    "Trong phòng học: người trong phòng thấy tên hiển thị, ảnh đại diện, bạn có đang ở đó không, phút tập trung tuần này trong phòng và việc bạn đang làm (bạn ẩn được). Họ đọc được tin nhắn của bạn, và nghe, thấy bạn khi bạn bật mic, camera hay chia sẻ màn hình trong cuộc gọi. Điểm chỉ hiện khi bạn bấm chia sẻ. Ai cũng tìm được phòng công khai và thấy tên phòng, mô tả, tên chủ phòng.",
+                    "Quản trị viên phòng học thấy danh sách phòng và xử lý báo cáo. Họ chỉ đọc được tin nhắn bị báo cáo, và thấy ai báo cáo. Người bị báo cáo không biết ai đã báo.",
                     "Quản trị viên xem được tên, vai trò, trạng thái, ngày tạo tài khoản, gói và đơn mua gói. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
@@ -2199,7 +2221,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
                         ],
                         [
                             "Resend",
@@ -2238,6 +2260,10 @@
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Nhật ký bảo mật: 90 ngày.",
                     "Thông báo trong web: 90 ngày.",
+                    "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
+                    "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
+                    "Thời điểm vào và rời cuộc gọi, số phút hình: 30 ngày. Không có bản ghi cuộc gọi nào.",
+                    "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",
                     "Báo lỗi đề bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi. Câu bị báo, lý do và ghi chú được giữ lại.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
@@ -3076,7 +3102,7 @@
         "title": "Thông báo",
         "titleUnread": "Thông báo, {count} chưa đọc",
         "readAll": "Đánh dấu tất cả đã đọc",
-        "empty": "Chưa có gì mới. Khi đề của bạn được duyệt, bạn sẽ thấy ở đây.",
+        "empty": "Chưa có gì mới. Đề được duyệt, lời mời vào phòng học và giờ học bạn đặt nhắc sẽ hiện ở đây.",
         "loading": "Đang tải thông báo…",
         "retry": "Thử lại",
         "more": "Xem thêm",
@@ -3085,7 +3111,9 @@
             "TEST_PUBLISHED": "Đề “{title}” đã được xuất bản",
             "TEST_RETURNED": "Đề “{title}” được trả về để sửa",
             "TEST_ARCHIVED": "Đề “{title}” đã bị gỡ",
-            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}"
+            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}",
+            "ROOM_INVITATION": "{person} mời bạn vào phòng {room}",
+            "STUDY_REMINDER": "{title} ở phòng {room} bắt đầu lúc {when}"
         }
     },
     "adminBilling": {

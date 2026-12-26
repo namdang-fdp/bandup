@@ -2120,8 +2120,8 @@
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
                         ],
                         [
-                            "Notifications in the web app about your tests and your plan: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, and whether you read them",
-                            "To tell you that a test was published, returned or taken down, and that your plan is about to end"
+                            "Notifications in the web app about your tests, your plan and study rooms: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, the name of the room, who invited you, the study time you want to hear of, and whether you read them",
+                            "To tell you that a test was published, returned or taken down, that your plan is about to end, that a friend invited you to a room and that a study time starts soon"
                         ],
                         [
                             "Your daily XP, badges and personal bests; which cards, sentences and tests earned XP on each day",
@@ -2130,6 +2130,26 @@
                         [
                             "Friend requests, your friends and the people you blocked",
                             "So that you and your friends see each other, and people you blocked do not see you"
+                        ],
+                        [
+                            "When you study in a room: the rooms you are in, your role, invitations, study times, the reminders you set and the scores you choose to share",
+                            "So that a room can plan and study together"
+                        ],
+                        [
+                            "Your study sessions, focus minutes on the clock and the tasks you write down",
+                            "To show your statistics, count your streak and rank the room"
+                        ],
+                        [
+                            "The messages and reactions you send in a room",
+                            "So that people in the room can read them"
+                        ],
+                        [
+                            "When you join a group call: which room, when you came and left, when your microphone, camera or screen was on, and your video minutes of the day. Calls are never recorded, and we take no pictures of them",
+                            "To let only people in the room hear each other, and to keep costs in bounds"
+                        ],
+                        [
+                            "Reports you send about a room, a person or a message: the reason, your note and the text of the reported message; the people you hid in calls",
+                            "So that administrators can act, and you do not have to see it again"
                         ],
                         [
                             "Your division and the result of each week, if you join the league",
@@ -2188,6 +2208,8 @@
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
+                    "In a study room: people in the room see your display name, picture, whether you are there, your focus minutes in that room this week and what you are doing (you can hide it). They read your messages, and hear and see you while your microphone, camera or screen is on in a call. A score shows only after you share it. Everyone can find public rooms and see their name, description and host.",
+                    "Administrators of study rooms see the list of rooms and handle reports. They read only messages somebody reported, and see who reported them. The person reported does not learn who did it.",
                     "Administrators see the name, roles, status, creation date, plan and plan orders of an account. They can lock it, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
                     "Whoever operates the server can access the database to run the service and fix problems."
                 ]
@@ -2199,7 +2221,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation"
+                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. We do not send your name, email or account id, and do not ask them to record anything"
                         ],
                         [
                             "Resend",
@@ -2238,6 +2260,10 @@
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Security log: 90 days.",
                     "Notifications in the web app: 90 days.",
+                    "Messages in study rooms: 90 days. A message you delete is gone from the room at once.",
+                    "A study time that does not repeat: 7 days after it. Scores you share: 30 days, or until you take them back.",
+                    "When you came into and left calls, and your video minutes: 30 days. There is no recording of any call.",
+                    "Reports about study rooms: 90 days after they are handled, the sender, the note and the text of the message are removed.",
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
@@ -3078,7 +3104,7 @@
         "title": "Notifications",
         "titleUnread": "Notifications, {count} unread",
         "readAll": "Mark all as read",
-        "empty": "Nothing new yet. When your tests are reviewed, you will see it here.",
+        "empty": "Nothing new yet. Test reviews, room invitations and study times you want to hear of show up here.",
         "loading": "Loading notifications…",
         "retry": "Try again",
         "more": "Show more",
@@ -3087,7 +3113,9 @@
             "TEST_PUBLISHED": "Your test “{title}” was published",
             "TEST_RETURNED": "Your test “{title}” was returned for changes",
             "TEST_ARCHIVED": "Your test “{title}” was taken down",
-            "PLAN_ENDING": "End of your {plan} plan: {when}"
+            "PLAN_ENDING": "End of your {plan} plan: {when}",
+            "ROOM_INVITATION": "{person} invites you to {room}",
+            "STUDY_REMINDER": "{title} in {room} starts at {when}"
         }
     },
     "adminBilling": {
