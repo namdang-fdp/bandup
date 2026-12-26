@@ -12,6 +12,7 @@ import com.bandup.modules.engagement.repository.XpItemRepository;
 import com.bandup.modules.engagement.repository.XpTotalRepository;
 import com.bandup.modules.engagement.service.AchievementService;
 import com.bandup.modules.engagement.service.ActivityService;
+import com.bandup.modules.engagement.service.ActivityService.Piece;
 import com.bandup.modules.identity.api.IdentityApi;
 
 import lombok.AccessLevel;
@@ -79,7 +80,7 @@ public class ActivityServiceImpl implements ActivityService {
                     source == ActivitySource.SENTENCE ? some.getFirst().at() : null);
             some.forEach(
                     piece -> items.insertOrRaise(userId, day, source, piece.item(), piece.xp()));
-            var all = activities.findByUserIdAndActivityDate(userId, day);
+            var all = activities.practised(userId, day);
             var words = all.stream().filter(a -> a.getSource() == ActivitySource.WORDS).toList();
             int studied = ActivityPolicy.seconds(all);
             daily.count(
@@ -90,6 +91,26 @@ public class ActivityServiceImpl implements ActivityService {
                     now);
         });
         total.count(Math.toIntExact(days.sumXp(userId)), now);
+        achievements.award(userId, LocalDate.ofInstant(now, zone));
+    }
+
+    @Override
+    @Transactional
+    public void recordFocus(UUID sourceId, UUID userId, Instant startedAt, Instant endedAt) {
+        var now = Instant.now();
+        // In turn with the other events of the learner, as above.
+        totals.insertIfAbsent(userId, now);
+        totals.findLockedByUserId(userId).orElseThrow();
+        if (activities.existsBySourceAndSourceId(ActivitySource.FOCUS, sourceId)) return;
+        var zone = identity.timeZone(userId);
+        var target = settings.findById(userId).map(GoalSetting::getTargetMinutes).orElse(null);
+        ActivityPolicy.focus(startedAt, endedAt, zone)
+                .forEach((day, seconds) -> {
+                    activities.insertIfAbsent(
+                            ActivitySource.FOCUS, sourceId, day, userId, seconds, 0, now, null);
+                    if (activities.focused(userId, day) >= ActivityPolicy.FOCUS_DAY)
+                        days.insertIfAbsent(userId, day, target, now);
+                });
         achievements.award(userId, LocalDate.ofInstant(now, zone));
     }
 }
