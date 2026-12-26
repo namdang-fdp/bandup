@@ -2,6 +2,7 @@
 
 import {
     DoorOpen,
+    Flag,
     LogOut,
     MoreHorizontal,
     Settings,
@@ -49,6 +50,9 @@ import { ChatCard } from './chat-card';
 import { ClockCard } from './clock-card';
 import { InvitePanel } from './invite-panel';
 import { PeopleCard } from './people-card';
+import { PlansCard } from './plans-card';
+import { RankingCard } from './ranking-card';
+import { ReportDialog } from './report-dialog';
 import { RoomGate } from './room-gate';
 import { RoomSettings } from './room-settings';
 import { SpaceCard } from './space-card';
@@ -89,6 +93,7 @@ function Open({ id }: { id: string }) {
 }
 
 type Tab = 'study' | 'chat' | 'people';
+const menuId = 'room-menu';
 
 function Inside({ room }: { room: Room }) {
     const t = useTranslations('room.page');
@@ -97,7 +102,9 @@ function Inside({ room }: { room: Room }) {
     const timer = useRoomTimer(room.id);
     const router = useRouter();
     const menu = useRef<HTMLButtonElement>(null);
-    const [dialog, open] = useState<'invite' | 'settings' | null>(null);
+    const [dialog, open] = useState<'invite' | 'settings' | 'report' | null>(
+        null,
+    );
     const [leaving, setLeaving] = useState(false);
     // Phones show one part at a time, wide screens all of them.
     const [tab, setTab] = useState<Tab>('study');
@@ -132,6 +139,7 @@ function Inside({ room }: { room: Room }) {
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button
+                                id={menuId}
                                 ref={menu}
                                 variant="ghost"
                                 size="icon"
@@ -153,6 +161,14 @@ function Inside({ room }: { room: Room }) {
                                 <LogOut aria-hidden />
                                 {t('leave')}
                             </DropdownMenuItem>
+                            {!room.host && (
+                                <DropdownMenuItem
+                                    onSelect={() => open('report')}
+                                >
+                                    <Flag aria-hidden />
+                                    {t('report')}
+                                </DropdownMenuItem>
+                            )}
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </>
@@ -203,14 +219,31 @@ function Inside({ room }: { room: Room }) {
                         <PeopleCard room={room} />
                     </div>
                     <div className={on('study')}>
+                        <PlansCard room={room} />
+                    </div>
+                    <div className={on('study')}>
                         <TasksCard roomId={room.id} />
+                    </div>
+                    <div className={on('people')}>
+                        <RankingCard roomId={room.id} />
                     </div>
                     <div className={on('study')}>
                         <SpaceCard />
                     </div>
                 </div>
             </div>
-            <Dialog open={dialog !== null} onOpenChange={() => open(null)}>
+            {dialog === 'report' && (
+                <ReportDialog
+                    roomId={room.id}
+                    target={{ name: room.name }}
+                    returnTo={menuId}
+                    onClose={() => open(null)}
+                />
+            )}
+            <Dialog
+                open={dialog === 'invite' || dialog === 'settings'}
+                onOpenChange={() => open(null)}
+            >
                 <DialogContent closeLabel={t('close')}>
                     {dialog === 'invite' && <InvitePanel room={room} />}
                     {dialog === 'settings' && (
