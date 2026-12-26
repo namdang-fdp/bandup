@@ -17,6 +17,7 @@ import com.bandup.modules.room.entity.Room;
 import com.bandup.modules.room.entity.RoomBan;
 import com.bandup.modules.room.entity.RoomInvite;
 import com.bandup.modules.room.entity.RoomMember;
+import com.bandup.modules.room.entity.RoomNextPlan;
 import com.bandup.modules.room.entity.RoomSeats;
 import com.bandup.modules.room.entity.StudyTimer;
 import com.bandup.modules.room.enumType.CallEnd;
@@ -34,6 +35,7 @@ import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomInviteRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
 import com.bandup.modules.room.repository.RoomRepository;
+import com.bandup.modules.room.repository.StudyPlanRepository;
 import com.bandup.modules.room.repository.StudyTaskRepository;
 import com.bandup.modules.room.repository.StudyTimerRepository;
 import com.bandup.modules.room.service.CallExitService;
@@ -63,6 +65,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -86,6 +89,7 @@ public class RoomServiceImpl implements RoomService {
     RoomInviteRepository invites;
     StudyTimerRepository timers;
     StudyTaskRepository tasks;
+    StudyPlanRepository plans;
     RoomAccessService access;
     FocusService focus;
     MessageService messages;
@@ -359,6 +363,7 @@ public class RoomServiceImpl implements RoomService {
         members.findActive(room.getId())
                 .forEach(member -> live.remove(room.getId(), member.getUserId(), reason));
         members.endAll(room.getId(), now);
+        plans.deleteOfRoom(room.getId());
         room.setStatus(RoomStatus.CLOSED);
         rooms.save(room);
     }
@@ -497,18 +502,30 @@ public class RoomServiceImpl implements RoomService {
             List<Room> found, boolean joined, Map<UUID, Integer> unread) {
         if (found.isEmpty()) return List.of();
         var names = identity.displayNames(found.stream().map(Room::getHostId).toList());
+        var ids = found.stream().map(Room::getId).toList();
         var seats =
-                members.countActive(found.stream().map(Room::getId).toList()).stream()
+                members.countActive(ids).stream()
                         .collect(Collectors.toMap(RoomSeats::roomId, seat -> (int) seat.taken()));
+        var clocks =
+                timers.findByRoomIdIn(ids).stream()
+                        .collect(Collectors.toMap(StudyTimer::getRoomId, Function.identity()));
+        var next =
+                plans.findNext(ids, Instant.now()).stream()
+                        .collect(Collectors.toMap(RoomNextPlan::roomId, RoomNextPlan::startsAt));
         return found.stream()
-                .map(room ->
-                        mapper.toCard(
-                                room,
-                                names.get(room.getHostId()),
-                                seats.getOrDefault(room.getId(), 0),
-                                live.present(room.getId()).size(),
-                                joined,
-                                unread.getOrDefault(room.getId(), 0)))
+                .map(room -> {
+                    var clock = clocks.get(room.getId());
+                    return mapper.toCard(
+                            room,
+                            names.get(room.getHostId()),
+                            seats.getOrDefault(room.getId(), 0),
+                            live.present(room.getId()).size(),
+                            joined,
+                            unread.getOrDefault(room.getId(), 0),
+                            clock.getFocusMinutes(),
+                            clock.getShortBreakMinutes(),
+                            next.get(room.getId()));
+                })
                 .toList();
     }
 

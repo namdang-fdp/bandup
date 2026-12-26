@@ -11,12 +11,22 @@ import com.bandup.modules.room.enumType.RoomRole;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.time.Instant;
+
 @Mapper(componentModel = "spring")
 public interface RoomMapper {
     RoomResponse toResponse(Room room, boolean host);
 
     RoomCardResponse toCard(
-            Room room, String hostName, int members, int present, boolean joined, int unread);
+            Room room,
+            String hostName,
+            int members,
+            int present,
+            boolean joined,
+            int unread,
+            int focusMinutes,
+            int breakMinutes,
+            Instant nextPlanAt);
 
     @Mapping(target = "userId", source = "card.id")
     @Mapping(target = "avatarUrl", expression = "java(card.visible() ? card.avatarUrl() : null)")

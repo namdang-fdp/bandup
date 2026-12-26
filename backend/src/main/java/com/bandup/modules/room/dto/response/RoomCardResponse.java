@@ -2,6 +2,7 @@ package com.bandup.modules.room.dto.response;
 
 import com.bandup.modules.room.enumType.RoomPrivacy;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,4 +21,10 @@ public record RoomCardResponse(
         int maxMembers,
         @Schema(description = "Members with the room open now") int present,
         @Schema(description = "Whether the reader is a member") boolean joined,
-        @Schema(description = "Messages the reader has not seen; 0 outside") int unread) {}
+        @Schema(description = "Messages the reader has not seen; 0 outside") int unread,
+        @Schema(description = "Minutes of focus in one round of the clock") int focusMinutes,
+        @Schema(description = "Minutes of the break after it") int breakMinutes,
+        @Schema(
+                        description = "When the room studies together next, or since when it does",
+                        types = {"string", "null"})
+                Instant nextPlanAt) {}

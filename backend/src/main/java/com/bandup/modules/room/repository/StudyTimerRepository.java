@@ -10,12 +10,15 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface StudyTimerRepository extends JpaRepository<StudyTimer, UUID> {
     Optional<StudyTimer> findByRoomId(UUID roomId);
+
+    List<StudyTimer> findByRoomIdIn(Collection<UUID> roomIds);
 
     Optional<StudyTimer> findByUserId(UUID userId);
 
