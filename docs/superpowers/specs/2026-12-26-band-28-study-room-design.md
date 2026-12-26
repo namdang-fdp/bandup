@@ -171,11 +171,15 @@ Bộ nhớ còn sống sau khi dọn chỉ 106 MB lúc trống và khoảng 140 
 
 Thiết kế lại ngày 26/12/2026 theo góp ý của owner: danh sách phòng chưa đặt phòng làm chính, màn học có quá nhiều thứ gây xao nhãng. Lấy ý từ BandUp cũ: đồng hồ lớn trên nền ảnh toàn màn hình.
 
+![Tìm phòng](2026-12-26-band-28-rooms.jpg)
+
 **Tìm phòng (`/rooms`)**
 
 - Một ô nhận cả tên, mã và link. Chuỗi 8 chữ và số có thể là tên, nên chỉ hiện thêm nút "Tới phòng có mã…". Link thì Enter là đi.
 - Thứ tự: lời mời, phòng của bạn, phòng đang mở. Chữ trong ô lọc cả phòng của bạn.
 - Mỗi phòng một dòng: tên, mô tả, đồng hồ đang ở đâu, số người đang ở đó, số chỗ. API trả `phase` và `phaseEndsAt` trong danh sách, rỗng khi đồng hồ không chạy. Danh sách tự tải lại mỗi phút.
+
+![Màn học khi không ai chạm vào trang](2026-12-26-band-28-quiet.jpg)
 
 **Màn học (`/rooms/{id}`, `/rooms/alone`)**
 
@@ -183,6 +187,8 @@ Thiết kế lại ngày 26/12/2026 theo góp ý của owner: danh sách phòng 
 - Đang tập trung mà 4 giây không ai chạm vào trang: mọi nút mờ đi, chỉ còn đồng hồ và việc đang làm. Di chuột, chạm hoặc gõ phím là hiện lại. Nút đang giữ focus bàn phím không mờ. Nút của cuộc gọi không bao giờ mờ, vì người đang gọi phải luôn thấy nút tắt mic.
 - Chat, người trong phòng, việc, lịch và không gian học nằm trong **một** bảng bên phải (điện thoại: từ dưới lên), mỗi lúc một thứ. Tin mới chỉ là một con số trên nút chat. Chữ gõ dở còn nguyên khi đổi bảng. Esc đóng bảng và trả focus về nút đã mở nó.
 - Cuộc gọi là một hàng ô nhỏ phía trên đồng hồ, phóng to được để xem hình hoặc màn hình chia sẻ.
+
+![Chọn không gian học](2026-12-26-band-28-space.jpg)
 
 **Không gian học:** mỗi người chọn cho mình, người khác trong phòng không thấy. Lựa chọn được nhớ trong trình duyệt.
 
