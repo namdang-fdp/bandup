@@ -16,6 +16,7 @@ import { answerOf, optionsFor, promptOf } from '../utils/choices';
 import { pickRound } from '../utils/progress';
 import { Example, wordSize } from './flip-card';
 import { RoundDone } from './round-done';
+import { SpeakButton } from './speak-button';
 import { StudyFrame } from './study-frame';
 import { StudyPage, type Study } from './study-page';
 import { Verdict } from './verdict';
@@ -106,8 +107,11 @@ function Question({
                     >
                         {prompt}
                     </h2>
-                    {(direction === 'EN_VI' || picked) && card.ipa && (
-                        <p className="text-muted-foreground">{card.ipa}</p>
+                    {(direction === 'EN_VI' || picked) && (
+                        <div className="text-muted-foreground flex items-center gap-1">
+                            <SpeakButton text={card.term} className="-ml-2" />
+                            {card.ipa}
+                        </div>
                     )}
                 </div>
                 <ol className="grid gap-3 sm:grid-cols-2">

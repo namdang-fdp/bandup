@@ -17,6 +17,7 @@ import { judge, plain } from '../utils/text';
 import { maxLength } from '../schemas/deck';
 import { Example, wordSize } from './flip-card';
 import { RoundDone } from './round-done';
+import { SpeakButton } from './speak-button';
 import { StudyFrame } from './study-frame';
 import { StudyPage, type Study } from './study-page';
 import { Verdict } from './verdict';
@@ -161,6 +162,7 @@ export function TypeQuestion({
                             term: card.term,
                         })}
                         {card.ipa && ` ${card.ipa}`}
+                        <SpeakButton text={card.term} className="-my-2 ml-1" />
                     </p>
                     <Example card={card} />
                     {(!right || days) && (

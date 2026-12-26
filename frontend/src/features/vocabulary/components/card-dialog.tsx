@@ -28,6 +28,7 @@ import { useDeckAction } from '../hooks/use-decks';
 import { useToast } from '../hooks/use-toast';
 import { cardSchema, maxLength, toCard, toForm } from '../schemas/deck';
 import { FieldError } from './field-error';
+import { SpeakButton } from './speak-button';
 
 const fields = [
     'term',
@@ -101,9 +102,17 @@ export function CardDialog({
                                                 : 'content-start sm:col-span-2'
                                         }
                                     >
-                                        <FormLabel>
-                                            {t(`card.${name}`)}
-                                        </FormLabel>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <FormLabel>
+                                                {t(`card.${name}`)}
+                                            </FormLabel>
+                                            {name === 'term' && (
+                                                <SpeakButton
+                                                    text={field.value}
+                                                    className="-my-2"
+                                                />
+                                            )}
+                                        </div>
                                         <FormControl>
                                             {name === 'term' ||
                                             name === 'partOfSpeech' ||

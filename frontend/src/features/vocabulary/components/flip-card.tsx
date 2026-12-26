@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import type { Direction, VocabCard } from '../api/decks';
 import { answerOf, promptOf } from '../utils/choices';
+import { SpeakButton } from './speak-button';
 
 const face =
     'bg-card col-start-1 row-start-1 grid min-w-0 content-center justify-items-center gap-3 rounded-3xl border px-6 py-8 text-center shadow-sm backface-hidden md:px-10';
@@ -25,38 +26,44 @@ export function FlipCard({
 }) {
     const t = useTranslations('vocabulary.deck');
     return (
-        <button
-            type="button"
-            autoFocus={focused}
-            onClick={onFlip}
-            className={cn(
-                'focus-visible:ring-ring/50 grid w-full rounded-3xl outline-none perspective-distant focus-visible:ring-[3px]',
-                className,
-            )}
-        >
-            <span
-                aria-live="polite"
-                className={cn(
-                    'ease-smooth-out grid min-w-0 transition-transform duration-250 transform-3d motion-reduce:transition-none',
-                    flipped && 'rotate-x-180',
-                )}
+        <div className={cn('relative grid', className)}>
+            <button
+                type="button"
+                autoFocus={focused}
+                onClick={onFlip}
+                className="focus-visible:ring-ring/50 grid w-full min-w-0 rounded-3xl outline-none perspective-distant focus-visible:ring-[3px]"
             >
-                <span aria-hidden={flipped} className={face}>
-                    <Prompt card={card} direction={direction} />
-                    <span className="text-muted-foreground text-sm">
-                        {t('flip')}
+                <span
+                    aria-live="polite"
+                    className={cn(
+                        'ease-smooth-out grid min-w-0 transition-transform duration-250 transform-3d motion-reduce:transition-none',
+                        flipped && 'rotate-x-180',
+                    )}
+                >
+                    <span aria-hidden={flipped} className={face}>
+                        <Prompt card={card} direction={direction} />
+                        <span className="text-muted-foreground text-sm">
+                            {t('flip')}
+                        </span>
+                    </span>
+                    <span
+                        aria-hidden={!flipped}
+                        className={cn(face, 'rotate-x-180')}
+                    >
+                        <Prompt card={card} direction={direction} />
+                        <span className="my-1 w-full border-t" />
+                        <CardAnswer card={card} direction={direction} />
                     </span>
                 </span>
-                <span
-                    aria-hidden={!flipped}
-                    className={cn(face, 'rotate-x-180')}
-                >
-                    <Prompt card={card} direction={direction} />
-                    <span className="my-1 w-full border-t" />
-                    <CardAnswer card={card} direction={direction} />
-                </span>
-            </span>
-        </button>
+            </button>
+            {/* Outside the card, which is a button itself. */}
+            {(direction === 'EN_VI' || flipped) && (
+                <SpeakButton
+                    text={card.term}
+                    className="absolute top-3 right-3"
+                />
+            )}
+        </div>
     );
 }
 

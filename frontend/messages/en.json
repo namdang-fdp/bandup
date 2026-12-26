@@ -2191,6 +2191,10 @@
                         [
                             "payOS",
                             "When you buy a plan: the order number and the amount, not your name or email. You pay on the pages of payOS and your bank; BandUp does not keep the name or account number of whoever pays"
+                        ],
+                        [
+                            "The maker of your browser (Google, Apple, Microsoft…)",
+                            "When you listen to a word and your device has no English voice of its own: the text of that word. With a voice on the device, nothing is sent"
                         ]
                     ]
                 },
@@ -2503,7 +2507,8 @@
             "empty": "There are no decks in the library.",
             "copy": "Save to my decks",
             "copying": "Saving…"
-        }
+        },
+        "listen": "Listen to {term}"
     },
     "engagement": {
         "title": "Study habit",

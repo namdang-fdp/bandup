@@ -56,6 +56,7 @@ import { DeleteDialog } from './delete-dialog';
 import { FlipCard } from './flip-card';
 import { ModeTiles } from './mode-tiles';
 import { QueueNotice } from './queue-notice';
+import { SpeakButton } from './speak-button';
 
 /** One deck: a look at its cards, the ways to study it, and every card with its progress. */
 export function DeckPage({ id }: { id: string }) {
@@ -329,6 +330,7 @@ const Row = memo(function Row({
                             {card.ipa}
                         </span>
                     )}
+                    <SpeakButton text={card.term} className="-my-2 ml-1" />
                 </p>
                 <p className="text-muted-foreground line-clamp-3 break-words">
                     {card.meaningVi}

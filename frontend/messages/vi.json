@@ -2191,6 +2191,10 @@
                         [
                             "payOS",
                             "Khi bạn mua gói: mã đơn và số tiền, không gửi tên hay email của bạn. Bạn trả tiền trên trang của payOS và ngân hàng; BandUp không lưu tên và số tài khoản người chuyển"
+                        ],
+                        [
+                            "Hãng làm trình duyệt bạn dùng (Google, Apple, Microsoft…)",
+                            "Khi bạn bấm nghe phát âm một từ mà máy bạn không có sẵn giọng tiếng Anh: chữ của từ đó. Máy có sẵn giọng thì không gửi gì"
                         ]
                     ]
                 },
@@ -2501,7 +2505,8 @@
             "empty": "Kho chưa có bộ nào.",
             "copy": "Lưu về bộ của tôi",
             "copying": "Đang lưu…"
-        }
+        },
+        "listen": "Nghe {term}"
     },
     "engagement": {
         "title": "Thói quen học",
