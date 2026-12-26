@@ -26,8 +26,8 @@ const encodings = (source: CallSource, focusing: boolean) =>
           ? [{ maxBitrate: 600_000, maxFramerate: 5 }]
           : [{ maxBitrate: 32_000 }];
 
-/** A short break in the network heals by itself within this time. */
-const healing = 8_000;
+/** Connecting and healing after a short break take less than this. */
+const healing = 10_000;
 /** Cloudflare gives a track to others only while it carries media. */
 const longestStart = 10_000;
 /** Somebody else's track may need a moment longer than its announcement. */
@@ -98,9 +98,8 @@ class CloudflareConnection implements CallConnection {
         const { connectionState: state } = this.pc;
         clearTimeout(this.healingTimer);
         if (state === 'connected') this.events.onConnected();
-        if (state === 'failed') this.lose();
-        if (state === 'disconnected')
-            this.healingTimer = setTimeout(() => this.lose(), healing);
+        else if (state === 'failed') this.lose();
+        else this.healingTimer = setTimeout(() => this.lose(), healing);
     }
 
     private lose() {
@@ -155,13 +154,24 @@ class CloudflareConnection implements CallConnection {
         return this.pc.localDescription!.sdp;
     }
 
+    /**
+     * Gives a place back for the next track. All media shares the connection of the first place, and
+     * refusing that one ends it for everybody else, so the first place only falls silent.
+     */
+    private free(transceiver: RTCRtpTransceiver) {
+        const { mid } = transceiver;
+        const sdp = this.pc.currentLocalDescription?.sdp;
+        const first = /^a=mid:(\S+)/m.exec(sdp ?? '')?.[1];
+        if (mid !== null && mid === first) transceiver.direction = 'inactive';
+        else transceiver.stop();
+    }
+
     /** Nothing of the last offer happened. */
     private async takeBack(transceiver?: RTCRtpTransceiver) {
         if (this.pc.signalingState === 'have-local-offer')
             await this.pc.setLocalDescription({ type: 'rollback' });
-        // A place that never got a number is gone after the rollback.
         if (transceiver && this.pc.signalingState !== 'closed')
-            transceiver.stop();
+            this.free(transceiver);
     }
 
     private async flows({ transceiver }: Sending) {
@@ -205,7 +215,7 @@ class CloudflareConnection implements CallConnection {
         transceivers: RTCRtpTransceiver[],
         ids: Parameters<typeof api.closeMedia>[2],
     ) {
-        transceivers.forEach((one) => one.stop());
+        transceivers.forEach((one) => this.free(one));
         try {
             const sdp = await this.offer();
             const answer = await api.closeMedia(this.place, sdp, ids);
