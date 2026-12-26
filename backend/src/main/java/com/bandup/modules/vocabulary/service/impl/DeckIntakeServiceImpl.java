@@ -11,11 +11,14 @@ import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.entity.Deck;
 import com.bandup.modules.vocabulary.entity.DeckCopy;
+import com.bandup.modules.vocabulary.entity.DeckReview;
 import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
+import com.bandup.modules.vocabulary.enumType.DeckReviewAction;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.repository.DeckRepository;
+import com.bandup.modules.vocabulary.repository.DeckReviewRepository;
 import com.bandup.modules.vocabulary.repository.DeckSubmissionRepository;
 import com.bandup.modules.vocabulary.repository.SubmittedCardRepository;
 import com.bandup.modules.vocabulary.service.DeckReviewService;
@@ -52,6 +55,7 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
     DeckReviewService reviews;
     DeckRepository decks;
     DeckSubmissionRepository submissions;
+    DeckReviewRepository steps;
     SubmittedCardRepository cards;
 
     @Override
@@ -190,16 +194,34 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
                                         copy -> copy.getDeck().getId(),
                                         copy -> copy,
                                         (first, second) -> first));
+        // The number of a copy that was given back or withdrawn, or the deck would look edited.
+        var sent =
+                steps
+                        .findByDeckIdInAndAction(
+                                found.stream()
+                                        .map(Deck::getId)
+                                        .filter(id -> !copies.containsKey(id))
+                                        .toList(),
+                                DeckReviewAction.SUBMIT)
+                        .stream()
+                        .collect(
+                                Collectors.groupingBy(
+                                        DeckReview::getDeckId, Collectors.counting()));
         return found.stream()
                 .collect(
                         Collectors.toMap(
                                 Deck::getIntakeItemId,
-                                deck -> content(deck, copies.get(deck.getId()))));
+                                deck ->
+                                        content(
+                                                deck,
+                                                copies.get(deck.getId()),
+                                                sent.getOrDefault(deck.getId(), 0L).intValue())));
     }
 
     /** The copy that was sent is what counts: its owner goes on editing the deck itself. */
-    private static IntakeContent content(Deck deck, DeckSubmission copy) {
-        if (copy == null) return new IntakeContent(deck.getId(), deck.getTitle(), "DRAFT", null, 0);
+    private static IntakeContent content(Deck deck, DeckSubmission copy, int sent) {
+        if (copy == null)
+            return new IntakeContent(deck.getId(), deck.getTitle(), "DRAFT", null, sent);
         return new IntakeContent(
                 deck.getId(),
                 copy.getTitle(),

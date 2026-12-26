@@ -102,6 +102,17 @@ class DeckIntakeTest extends IntakeTestBase {
     }
 
     @Test
+    void beingGivenBackIsNoEdit() {
+        var request = submitted(with(packageOf("a"), "one", deck("Trees", "oak")));
+        var item = item(sent(token("learner", false), request), "one");
+        var waiting = decks.contents(List.of(uuid(item))).get(uuid(item));
+        decks.giveBack(reviewer(), UUID.randomUUID(), uuid(item), waiting.revision(), "Thêm ví dụ");
+        var back = decks.contents(List.of(uuid(item))).get(uuid(item));
+        assertThat(back.state()).isEqualTo("DRAFT");
+        assertThat(back.version()).isEqualTo(waiting.version());
+    }
+
+    @Test
     void sayingItTwiceChangesNothing() {
         String token = token("learner", false);
         var request = submitted(with(packageOf("a"), "one", deck("Trees", "oak")));
