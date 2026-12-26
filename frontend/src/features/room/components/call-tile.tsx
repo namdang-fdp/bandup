@@ -72,14 +72,8 @@ export function CallTile({
                 screen && 'bg-foreground col-span-full',
             )}
         >
-            {media ? (
-                <CallPicture
-                    media={media}
-                    label={t(screen ? 'screenOf' : 'cameraOf', { name })}
-                    mirrored={me && !screen}
-                    whole={Boolean(screen)}
-                />
-            ) : (
+            {/* Stays below the picture, which shows nothing until something arrives. */}
+            {!screen && (
                 <LearnerAvatar
                     id={userId}
                     url={card.avatarUrl}
@@ -92,6 +86,14 @@ export function CallTile({
                     }
                     size={56}
                     className={cn(hidden && 'opacity-40')}
+                />
+            )}
+            {media && (
+                <CallPicture
+                    media={media}
+                    label={t(screen ? 'screenOf' : 'cameraOf', { name })}
+                    mirrored={me && !screen}
+                    whole={Boolean(screen)}
                 />
             )}
             {/* Over the picture, so it reads on any background. */}
