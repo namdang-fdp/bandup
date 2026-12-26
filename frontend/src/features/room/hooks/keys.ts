@@ -10,6 +10,7 @@ export const roomKeys = {
     bans: (id: string) => ['rooms', 'one', id, 'PEOPLE', 'bans'],
     timer: (id: string) => ['rooms', 'one', id, 'TIMER'],
     tasks: (id: string) => ['rooms', 'one', id, 'TASKS'],
+    call: (id: string) => ['rooms', 'one', id, 'CALL'],
     messages: (id: string) => ['rooms', 'one', id, 'MESSAGES'],
 } satisfies Record<
     string,
