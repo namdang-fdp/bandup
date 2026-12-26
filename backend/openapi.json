@@ -65,6 +65,9 @@
     "description" : "The signed-in learner's XP, badges and personal bests",
     "name" : "Achievements"
   }, {
+    "description" : "Sessions with the AI examiner. The room itself is the WebSocket /ws/speaking of ai-service. Scores are estimates.",
+    "name" : "Speaking room"
+  }, {
     "description" : "How learners work and progress. They see their own only.",
     "name" : "Analytics"
   }, {
@@ -86,6 +89,9 @@
     "description" : "What AI read a test from, to check the copy against.",
     "name" : "Test source"
   }, {
+    "description" : "Faces and voices for the speaking room. Learners make their own with Avaturn.",
+    "name" : "Speaking examiners"
+  }, {
     "description" : "Create a draft from a JSON file. Needs content:write.",
     "name" : "Test import"
   }, {
@@ -96,7 +102,7 @@
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
-        "operationId" : "read_20",
+        "operationId" : "read_21",
         "responses" : {
           "200" : {
             "content" : {
@@ -664,7 +670,7 @@
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_12",
+        "operationId" : "list_14",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -905,7 +911,7 @@
     "/api/v1/admin/lessons" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_4",
+        "operationId" : "list_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1004,7 +1010,7 @@
       },
       "post" : {
         "description" : "Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_3",
+        "operationId" : "create_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1627,7 +1633,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_11",
+        "operationId" : "list_13",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1737,7 +1743,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_19",
+        "operationId" : "read_20",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -2439,7 +2445,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_10",
+        "operationId" : "list_12",
         "parameters" : [ {
           "description" : "Only these users; unknown ids are left out",
           "in" : "query",
@@ -2888,7 +2894,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_18",
+        "operationId" : "read_19",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3275,7 +3281,7 @@
     "/api/v1/attempts" : {
       "get" : {
         "description" : "Newest first, open ones included. meta holds page, size, total.",
-        "operationId" : "list_3",
+        "operationId" : "list_5",
         "parameters" : [ {
           "description" : "One or more; all when left out",
           "in" : "query",
@@ -3375,7 +3381,7 @@
       },
       "post" : {
         "description" : "Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "start_3",
+        "operationId" : "start_4",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3465,7 +3471,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_17",
+        "operationId" : "read_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3603,7 +3609,7 @@
     "/api/v1/attempts/{attemptId}/answers" : {
       "put" : {
         "description" : "Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save",
+        "operationId" : "save_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3702,7 +3708,7 @@
     "/api/v1/attempts/{attemptId}/answers/{questionId}/grading" : {
       "post" : {
         "description" : "Takes one AI_WRITING_GRADING use and answers at once; read the result every few seconds until the status is no longer QUEUED. Asking again returns the same grading, except after FAILED, which gave the use back. At most 10 per minute and 100 per day. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "grade",
+        "operationId" : "grade_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -4275,7 +4281,7 @@
     "/api/v1/billing/orders" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_2",
+        "operationId" : "list_4",
         "parameters" : [ {
           "description" : "First page is 0",
           "in" : "query",
@@ -4347,7 +4353,7 @@
       },
       "post" : {
         "description" : "Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_2",
+        "operationId" : "create_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4506,7 +4512,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_16",
+        "operationId" : "read_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -4724,7 +4730,7 @@
     "/api/v1/decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_1",
+        "operationId" : "list_3",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -4806,7 +4812,7 @@
       },
       "post" : {
         "description" : "Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -4886,7 +4892,7 @@
     "/api/v1/decks/{deckId}" : {
       "delete" : {
         "description" : "Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -5469,7 +5475,7 @@
     "/api/v1/friends" : {
       "get" : {
         "description" : "Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.",
-        "operationId" : "list_9",
+        "operationId" : "list_11",
         "responses" : {
           "200" : {
             "content" : {
@@ -5638,7 +5644,7 @@
       },
       "get" : {
         "description" : "For the buttons on a public page.",
-        "operationId" : "read_15",
+        "operationId" : "read_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -5971,7 +5977,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_14",
+        "operationId" : "read_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -6441,7 +6447,7 @@
     "/api/v1/ideas/{ideaId}" : {
       "get" : {
         "description" : "With its feedback once that is ready.",
-        "operationId" : "read_13",
+        "operationId" : "read_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -6500,7 +6506,7 @@
     "/api/v1/ideas/{ideaId}/terms/{termId}/card" : {
       "post" : {
         "description" : "Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_1",
+        "operationId" : "save_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -6587,7 +6593,7 @@
     "/api/v1/league" : {
       "get" : {
         "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
-        "operationId" : "read_12",
+        "operationId" : "read_13",
         "responses" : {
           "200" : {
             "content" : {
@@ -6735,7 +6741,7 @@
     "/api/v1/learners/{handle}" : {
       "get" : {
         "description" : "A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.",
-        "operationId" : "read_11",
+        "operationId" : "read_12",
         "parameters" : [ {
           "in" : "path",
           "name" : "handle",
@@ -6793,7 +6799,7 @@
     "/api/v1/listening/clips" : {
       "get" : {
         "description" : "Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.",
-        "operationId" : "list_8",
+        "operationId" : "list_10",
         "parameters" : [ {
           "in" : "query",
           "name" : "source",
@@ -6892,7 +6898,7 @@
     "/api/v1/listening/clips/{clipId}" : {
       "get" : {
         "description" : "Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.",
-        "operationId" : "read_10",
+        "operationId" : "read_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "clipId",
@@ -7295,7 +7301,7 @@
       },
       "post" : {
         "description" : "Takes one use of the day, also when it fails later. Forgets your last failed generation. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "start_2",
+        "operationId" : "start_3",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -7573,7 +7579,7 @@
     "/api/v1/my/test-generations/{generationId}" : {
       "delete" : {
         "description" : "Its use of the day does not come back. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete_3",
+        "operationId" : "delete_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "generationId",
@@ -7608,7 +7614,7 @@
       },
       "get" : {
         "description" : "Ask again until it is done or failed.",
-        "operationId" : "read_9",
+        "operationId" : "read_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "generationId",
@@ -7814,7 +7820,7 @@
       },
       "post" : {
         "description" : "Up to 30 pages, 20 MB and 120000 characters together. Forgets your last failed import. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "start_1",
+        "operationId" : "start_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -8004,7 +8010,7 @@
     "/api/v1/my/test-imports/{importId}" : {
       "delete" : {
         "description" : "With its files. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete_2",
+        "operationId" : "delete_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "importId",
@@ -8039,7 +8045,7 @@
       },
       "get" : {
         "description" : "Ask again until it is done or failed.",
-        "operationId" : "read_8",
+        "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "importId",
@@ -8197,7 +8203,7 @@
     "/api/v1/my/tests" : {
       "get" : {
         "description" : "Any status, newest first. meta holds page, size, total.",
-        "operationId" : "list",
+        "operationId" : "list_2",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -8305,7 +8311,7 @@
       },
       "post" : {
         "description" : "Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "create",
+        "operationId" : "create_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -8575,7 +8581,7 @@
     "/api/v1/my/tests/{testId}" : {
       "delete" : {
         "description" : "Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "delete",
+        "operationId" : "delete_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -9399,7 +9405,7 @@
     "/api/v1/notifications" : {
       "get" : {
         "description" : "What happened last comes first. meta holds page, size, total.",
-        "operationId" : "list_7",
+        "operationId" : "list_9",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -9630,7 +9636,7 @@
     "/api/v1/placement" : {
       "get" : {
         "description" : "One for each skill that has one now. Empty until a reviewer chose any.",
-        "operationId" : "read_7",
+        "operationId" : "read_8",
         "responses" : {
           "200" : {
             "content" : {
@@ -9769,7 +9775,7 @@
     "/api/v1/placement/{skill}/attempts" : {
       "post" : {
         "description" : "Answers with the open attempt if there is one. Take and submit it like any attempt. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "start",
+        "operationId" : "start_1",
         "parameters" : [ {
           "description" : "LISTENING or READING",
           "in" : "path",
@@ -10802,7 +10808,7 @@
     "/api/v1/shared-decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_6",
+        "operationId" : "list_8",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -11010,7 +11016,7 @@
       },
       "put" : {
         "description" : "Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.",
-        "operationId" : "share",
+        "operationId" : "share_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -11165,10 +11171,871 @@
         "tags" : [ "Shared decks" ]
       }
     },
+    "/api/v1/speaking/examiners" : {
+      "get" : {
+        "description" : "The shared ones and mine, the voices they can have, and how many more I can make. Read it again while one is CONVERTING.",
+        "operationId" : "list_1",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerListResponse"
+                }
+              }
+            },
+            "description" : "The examiners"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerListResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerListResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerListResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "List examiners",
+        "tags" : [ "Speaking examiners" ]
+      },
+      "post" : {
+        "description" : "Converts the uploaded Avaturn export, which must have face animations (type T2). It takes seconds to minutes. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateExaminerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "CONVERTING"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Malformed body, unknown voice, or a file of another kind"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "The upload of somebody else"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Nothing was uploaded"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "EXAMINER_LIMIT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "EXAMINER_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Make an examiner",
+        "tags" : [ "Speaking examiners" ]
+      }
+    },
+    "/api/v1/speaking/examiners/uploads" : {
+      "post" : {
+        "description" : "A form for one GLB file of at most 50 MB, for 10 minutes. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "upload",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerUploadResponse"
+                }
+              }
+            },
+            "description" : "The form"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerUploadResponse"
+                }
+              }
+            },
+            "description" : "EXAMINER_LIMIT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerUploadResponse"
+                }
+              }
+            },
+            "description" : "EXAMINER_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare an upload",
+        "tags" : [ "Speaking examiners" ]
+      }
+    },
+    "/api/v1/speaking/examiners/{examinerId}" : {
+      "delete" : {
+        "description" : "The files go too. Old sessions stay, without the face. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examinerId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "401" : {
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "description" : "Unknown, or not mine"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete one of my examiners",
+        "tags" : [ "Speaking examiners" ]
+      },
+      "put" : {
+        "description" : "Only my own. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "save",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examinerId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveExaminerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Changed"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Malformed body or unknown voice"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Change the name and the voice",
+        "tags" : [ "Speaking examiners" ]
+      }
+    },
+    "/api/v1/speaking/examiners/{examinerId}/shared" : {
+      "put" : {
+        "description" : "Needs content:publish. Only somebody who may show this face should do it. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "share",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examinerId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ShareExaminerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Changed"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "EXAMINER_NOT_READY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseExaminerResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Share one of my examiners with everybody",
+        "tags" : [ "Speaking examiners" ]
+      }
+    },
+    "/api/v1/speaking/sessions" : {
+      "get" : {
+        "description" : "Newest first, without those of mock exams. meta holds page, size, total.",
+        "operationId" : "list",
+        "parameters" : [ {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSpeakingSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSpeakingSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSpeakingSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSpeakingSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List my sessions",
+        "tags" : [ "Speaking room" ]
+      },
+      "post" : {
+        "description" : "Holds one AI_SPEAKING_LIVE use, or the one AI_SPEAKING_TRIAL of plans without it, which covers a single part. The use comes back when nothing was said or the room failed. A session that was never entered is closed. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "start",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartSpeakingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "The session, not yet live"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "Malformed body"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "Unknown test or examiner"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN, NO_SPEAKING_PART, TRIAL_ONE_PART, SPEAKING_RUNNING, EXAMINER_NOT_READY, QUOTA_EXCEEDED, FREE_AI_NOT_CLAIMED or FREE_AI_SOLD_OUT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE"
+          }
+        },
+        "summary" : "Open a session",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}" : {
+      "get" : {
+        "description" : "What was asked and said, with the scores once the grading has SUCCEEDED. Read it again while the session is LIVE or the grading QUEUED.",
+        "operationId" : "read_7",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "The session"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Read a session",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}/cancel" : {
+      "post" : {
+        "description" : "Gives the use back. Changes nothing once the room was entered. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Closed, or it had already begun"
+          },
+          "401" : {
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "description" : "Unknown, or not mine"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Give up a session before it begins",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}/grading" : {
+      "post" : {
+        "description" : "Only after the grading FAILED, and free. Otherwise it answers with the session as it is. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "grade",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "The session"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "NOTHING_TO_GRADE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingSessionResponse"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE"
+          }
+        },
+        "summary" : "Grade a session again",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}/recordings" : {
+      "delete" : {
+        "description" : "The words and the scores stay. Recordings are deleted after 30 days in any case. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteRecordings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "401" : {
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "description" : "Unknown, or not mine"
+          },
+          "409" : {
+            "description" : "SPEAKING_RUNNING"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Delete the recordings of a session",
+        "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/sessions/{sessionId}/ticket" : {
+      "post" : {
+        "description" : "Works once, for 30 seconds. Coming back after a lost connection needs a new one. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "ticket",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomTicketResponse"
+                }
+              }
+            },
+            "description" : "The ticket"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomTicketResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomTicketResponse"
+                }
+              }
+            },
+            "description" : "Unknown, or not mine"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomTicketResponse"
+                }
+              }
+            },
+            "description" : "SESSION_OVER"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomTicketResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseRoomTicketResponse"
+                }
+              }
+            },
+            "description" : "AUTH_UNAVAILABLE"
+          }
+        },
+        "summary" : "Get a ticket for the room",
+        "tags" : [ "Speaking room" ]
+      }
+    },
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_5",
+        "operationId" : "list_7",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -11763,6 +12630,51 @@
           }
         }
       },
+      "ApiResponseExaminerListResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ExaminerListResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseExaminerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ExaminerResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseExaminerUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ExaminerUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseFriendResponse" : {
         "type" : "object",
         "properties" : {
@@ -12234,6 +13146,24 @@
           }
         }
       },
+      "ApiResponseListSpeakingSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeakingSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListTestReviewResponse" : {
         "type" : "object",
         "properties" : {
@@ -12555,6 +13485,21 @@
           }
         }
       },
+      "ApiResponseRoomTicketResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/RoomTicketResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseSentenceDictationResponse" : {
         "type" : "object",
         "properties" : {
@@ -12590,6 +13535,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/SharedDeckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSpeakingSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SpeakingSessionResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -13490,6 +14450,30 @@
         },
         "required" : [ "title" ]
       },
+      "CreateExaminerRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "uploadKey" : {
+            "type" : "string",
+            "description" : "The key of a finished upload",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "voice" : {
+            "type" : "string",
+            "example" : "en-US-JennyNeural",
+            "maxLength" : 60,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name", "uploadKey", "voice" ]
+      },
       "CreateLessonRequest" : {
         "type" : "object",
         "properties" : {
@@ -13709,6 +14693,98 @@
           }
         },
         "required" : [ "card", "deckId", "goodDays", "hardDays", "sameMeaning" ]
+      },
+      "ExaminerListResponse" : {
+        "type" : "object",
+        "properties" : {
+          "examiners" : {
+            "type" : "array",
+            "description" : "Shared ones first, then mine",
+            "items" : {
+              "$ref" : "#/components/schemas/ExaminerResponse"
+            }
+          },
+          "left" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many more I can make. 0 also when nobody can make any now"
+          },
+          "voices" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "examiners", "left", "voices" ]
+      },
+      "ExaminerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "error" : {
+            "type" : [ "string", "null" ],
+            "description" : "A short code when it FAILED"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mine" : {
+            "type" : "boolean",
+            "description" : "I made it"
+          },
+          "modelBytes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "modelUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "A VRM file. Signed; works for one hour. Null until READY"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "shared" : {
+            "type" : "boolean",
+            "description" : "Everybody can choose it"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CONVERTING", "READY", "FAILED" ]
+          },
+          "voice" : {
+            "type" : "string",
+            "example" : "en-US-JennyNeural"
+          }
+        },
+        "required" : [ "createdAt", "error", "id", "mine", "modelBytes", "modelUrl", "name", "shared", "status", "voice" ]
+      },
+      "ExaminerUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
       },
       "FeatureAccess" : {
         "type" : "object",
@@ -15661,6 +16737,20 @@
         },
         "required" : [ "direction", "dueCount", "newCount", "waitingCount" ]
       },
+      "RoomTicketResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "ticket" : {
+            "type" : "string",
+            "description" : "Send it in the first frame to /ws/speaking, never in an address. Works once"
+          }
+        },
+        "required" : [ "expiresAt", "ticket" ]
+      },
       "SaveAnswersRequest" : {
         "type" : "object",
         "properties" : {
@@ -15674,6 +16764,24 @@
           }
         },
         "required" : [ "answers" ]
+      },
+      "SaveExaminerRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "\\P{Cntrl}*"
+          },
+          "voice" : {
+            "type" : "string",
+            "example" : "en-US-JennyNeural",
+            "maxLength" : 60,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name", "voice" ]
       },
       "SavePictureRequest" : {
         "type" : "object",
@@ -15988,6 +17096,14 @@
         },
         "required" : [ "ipa", "text" ]
       },
+      "ShareExaminerRequest" : {
+        "type" : "object",
+        "properties" : {
+          "shared" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "SharedCard" : {
         "type" : "object",
         "properties" : {
@@ -16129,6 +17245,316 @@
           }
         },
         "required" : [ "phonemeIndex", "wordIndex" ]
+      },
+      "SpeakingAnswer" : {
+        "type" : "object",
+        "properties" : {
+          "followUp" : {
+            "type" : "boolean",
+            "description" : "The examiner asked it because of the answer before"
+          },
+          "partCode" : {
+            "type" : "string"
+          },
+          "phrases" : {
+            "type" : [ "array", "null" ],
+            "description" : "Empty: silence. Null: it could not be understood",
+            "items" : {
+              "$ref" : "#/components/schemas/SpokenPhrase"
+            }
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "recordingExpiresAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "recordingUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Signed; works for one hour. Null once it is deleted"
+          },
+          "seconds" : {
+            "type" : "number"
+          },
+          "turn" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "followUp", "partCode", "phrases", "question", "recordingExpiresAt", "recordingUrl", "seconds", "turn" ]
+      },
+      "SpeakingCriterionScore" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "FLUENCY", "VOCABULARY", "GRAMMAR", "PRONUNCIATION", "CONTENT" ]
+          },
+          "comment" : {
+            "type" : "string"
+          },
+          "score" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "code", "comment", "score" ]
+      },
+      "SpeakingGrading" : {
+        "type" : "object",
+        "description" : "Scores are estimates",
+        "properties" : {
+          "criteria" : {
+            "type" : "array",
+            "description" : "Empty until SUCCEEDED",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeakingCriterionScore"
+            }
+          },
+          "feedback" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/GradingFeedback"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until SUCCEEDED"
+          },
+          "maxScore" : {
+            "type" : "number",
+            "description" : "10 for VSTEP, 9 for IELTS"
+          },
+          "score" : {
+            "type" : [ "number", "null" ],
+            "description" : "The mean of the criteria, null until SUCCEEDED"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "FAILED can be asked for again, for free",
+            "enum" : [ "QUEUED", "SUCCEEDED", "FAILED" ]
+          }
+        },
+        "required" : [ "criteria", "feedback", "maxScore", "score", "status" ]
+      },
+      "SpeakingMeasures" : {
+        "type" : "object",
+        "properties" : {
+          "fillers" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "longPauses" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Silences of more than a second inside answers"
+          },
+          "weakWords" : {
+            "type" : "array",
+            "description" : "The least clear first",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "words" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wordsPerMinute" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "fillers", "longPauses", "weakWords", "words", "wordsPerMinute" ]
+      },
+      "SpeakingSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeakingAnswer"
+            }
+          },
+          "complete" : {
+            "type" : "boolean",
+            "description" : "All speaking parts of the test are in it"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endReason" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "COMPLETED", "TIME_UP", "LEFT", "DISCONNECTED", "REVOKED", "BUSY", "FAILED", "EXPIRED" ]
+          },
+          "endedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "examiner" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/ExaminerResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null for a room without a face"
+          },
+          "grading" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SpeakingGrading"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null when nothing was said"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "measures" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SpeakingMeasures"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null while nothing counts yet"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "PRACTICE", "EXAM" ]
+          },
+          "partCodes" : {
+            "type" : "array",
+            "description" : "In the order they are asked",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "seconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "LIVE", "ENDED", "FAILED" ]
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "answers", "complete", "createdAt", "endReason", "endedAt", "examCode", "examiner", "grading", "id", "maxSeconds", "measures", "mode", "partCodes", "seconds", "status", "testId", "testTitle" ]
+      },
+      "SpeakingSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "endReason" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "COMPLETED", "TIME_UP", "LEFT", "DISCONNECTED", "REVOKED", "BUSY", "FAILED", "EXPIRED" ]
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "grading" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null when nothing was said, so nothing is graded",
+            "enum" : [ "QUEUED", "SUCCEEDED", "FAILED" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "PRACTICE", "EXAM" ]
+          },
+          "parts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : [ "number", "null" ]
+          },
+          "seconds" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "LIVE", "ENDED", "FAILED" ]
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "endReason", "examCode", "grading", "id", "maxScore", "mode", "parts", "score", "seconds", "status", "testId", "testTitle" ]
+      },
+      "SpeakingWord" : {
+        "type" : "object",
+        "properties" : {
+          "accuracy" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "description" : "0 to 100"
+          },
+          "durationMs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "offsetMs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "accuracy", "durationMs", "offsetMs", "text" ]
+      },
+      "SpokenPhrase" : {
+        "type" : "object",
+        "properties" : {
+          "durationMs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "offsetMs" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "words" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeakingWord"
+            }
+          }
+        },
+        "required" : [ "durationMs", "offsetMs", "text", "words" ]
       },
       "SpokenWordResponse" : {
         "type" : "object",
@@ -16279,6 +17705,35 @@
           }
         },
         "required" : [ "examCode", "level", "partCode", "topic" ]
+      },
+      "StartSpeakingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "examinerId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "A shared examiner or one of mine. Without one the room has no face"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "PRACTICE", "EXAM" ]
+          },
+          "sectionIds" : {
+            "type" : [ "array", "null" ],
+            "description" : "Speaking parts of the test. All of them when left out",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "mode", "testId" ]
       },
       "StartingPointResponse" : {
         "type" : "object",
