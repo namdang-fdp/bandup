@@ -1,0 +1,6 @@
+{
+  "title": "Thư viện buổi tối",
+  "camera": { "position": [0, 1.27, 1.86], "target": [0, 0.98, 0], "fov": 41 },
+  "lamps": { "window": "#ffd8a8", "strength": 1.25, "back": "#ffbf73" },
+  "probe": [0, 1.25, 0.2]
+}
