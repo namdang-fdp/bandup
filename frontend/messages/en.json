@@ -248,6 +248,30 @@
         "LESSON_INCOMPLETE": "A lesson needs a transcript before it is published.",
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
         "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
+        "ROOM_FULL": "This room is full. Pick another one.",
+        "ROOM_BANNED": "The host has barred you from this room.",
+        "ROOM_FRIENDS_ONLY": "This room is only for friends of the host and people they invited.",
+        "TOO_MANY_ROOMS": "You have 5 open rooms. Close one and try again.",
+        "TOO_MANY_MEMBERSHIPS": "You are in 30 rooms. Leave one and try again.",
+        "TOO_FEW_SEATS": "The room already has more people than that.",
+        "NOT_HOST": "Only the host can do this.",
+        "NOT_A_FRIEND": "You can only invite friends. Others can use the link or the code.",
+        "TIMER_MOVED": "Someone else just pressed the clock. Have a look and try again.",
+        "TIMER_RUNNING": "The clock is running. Reset it before you change the mode.",
+        "TOO_MANY_TASKS": "A day holds up to 50 tasks. Delete some and try again.",
+        "MESSAGE_TOO_OLD": "You can only edit a message within 15 minutes of sending it.",
+        "CALL_FULL": "The call is full.",
+        "CALL_SEAT_LOST": "Your place in the call is gone. Please join again.",
+        "CALL_CAMERAS_FULL": "No more cameras fit into this call.",
+        "CALL_SCREEN_TAKEN": "Somebody is already sharing their screen.",
+        "CALL_AUDIO_ONLY": "Calls are sound only for the rest of this month.",
+        "CALL_MINUTES_USED": "You used up today’s video minutes.",
+        "CALL_LOCKED": "Calling is locked for your account.",
+        "CALL_PAUSED": "Calls are paused until next month.",
+        "CALL_UNAVAILABLE": "Could not connect the call. Try again in a few minutes.",
+        "TOO_MANY_PLANS": "The room already has 20 study times. Delete one and try again.",
+        "PLAN_TIME_INVALID": "That time has passed or is too far away. Pick another one.",
+        "ATTEMPT_NOT_PLANNED": "That attempt does not fit this study time. Use a submitted one of the same test.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
         "FLAG_CLOSED": "Someone else has just handled this report.",
         "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
@@ -2096,8 +2120,8 @@
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
                         ],
                         [
-                            "Notifications in the web app about your tests and your plan: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, and whether you read them",
-                            "To tell you that a test was published, returned or taken down, and that your plan is about to end"
+                            "Notifications in the web app about your tests, your plan and study rooms: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, the name of the room, who invited you, the study time you want to hear of, and whether you read them",
+                            "To tell you that a test was published, returned or taken down, that your plan is about to end, that a friend invited you to a room and that a study time starts soon"
                         ],
                         [
                             "Your daily XP, badges and personal bests; which cards, sentences and tests earned XP on each day",
@@ -2106,6 +2130,26 @@
                         [
                             "Friend requests, your friends and the people you blocked",
                             "So that you and your friends see each other, and people you blocked do not see you"
+                        ],
+                        [
+                            "When you study in a room: the rooms you are in, your role, invitations, study times, the reminders you set and the scores you choose to share",
+                            "So that a room can plan and study together"
+                        ],
+                        [
+                            "Your study sessions, focus minutes on the clock and the tasks you write down",
+                            "To show your statistics, count your streak and rank the room"
+                        ],
+                        [
+                            "The messages and reactions you send in a room",
+                            "So that people in the room can read them"
+                        ],
+                        [
+                            "When you join a group call: which room, when you came and left, when your microphone, camera or screen was on, and your video minutes of the day. Calls are never recorded, and we take no pictures of them",
+                            "To let only people in the room hear each other, and to keep costs in bounds"
+                        ],
+                        [
+                            "Reports you send about a room, a person or a message: the reason, your note and the text of the reported message; the people you hid in calls",
+                            "So that administrators can act, and you do not have to see it again"
                         ],
                         [
                             "Your division and the result of each week, if you join the league",
@@ -2164,6 +2208,8 @@
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
+                    "In a study room: people in the room see your display name, picture, whether you are there, your focus minutes in that room this week and what you are doing (you can hide it). They read your messages, and hear and see you while your microphone, camera or screen is on in a call. A score shows only after you share it. Everyone can find public rooms and see their name, description and host.",
+                    "Administrators of study rooms see the list of rooms and handle reports. They read only messages somebody reported, and see who reported them. The person reported does not learn who did it.",
                     "Administrators see the name, roles, status, creation date, plan and plan orders of an account. They can lock it, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
                     "Whoever operates the server can access the database to run the service and fix problems."
                 ]
@@ -2175,7 +2221,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation"
+                            "Every visit goes through Cloudflare, so they can process your IP address and what is exchanged. Encrypted backups are also stored with Cloudflare. The transcripts of published tests and listening lessons are sent to Cloudflare's AI for translation. In a group call, your voice, picture and shared screen go through Cloudflare Realtime to the people in the room. We do not send your name, email or account id, and do not ask them to record anything"
                         ],
                         [
                             "Resend",
@@ -2214,6 +2260,10 @@
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Security log: 90 days.",
                     "Notifications in the web app: 90 days.",
+                    "Messages in study rooms: 90 days. A message you delete is gone from the room at once.",
+                    "A study time that does not repeat: 7 days after it. Scores you share: 30 days, or until you take them back.",
+                    "When you came into and left calls, and your video minutes: 30 days. There is no recording of any call.",
+                    "Reports about study rooms: 90 days after they are handled, the sender, the note and the text of the message are removed.",
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
@@ -3054,7 +3104,7 @@
         "title": "Notifications",
         "titleUnread": "Notifications, {count} unread",
         "readAll": "Mark all as read",
-        "empty": "Nothing new yet. When your tests are reviewed, you will see it here.",
+        "empty": "Nothing new yet. Test reviews, room invitations and study times you want to hear of show up here.",
         "loading": "Loading notifications…",
         "retry": "Try again",
         "more": "Show more",
@@ -3063,7 +3113,9 @@
             "TEST_PUBLISHED": "Your test “{title}” was published",
             "TEST_RETURNED": "Your test “{title}” was returned for changes",
             "TEST_ARCHIVED": "Your test “{title}” was taken down",
-            "PLAN_ENDING": "End of your {plan} plan: {when}"
+            "PLAN_ENDING": "End of your {plan} plan: {when}",
+            "ROOM_INVITATION": "{person} invites you to {room}",
+            "STUDY_REMINDER": "{title} in {room} starts at {when}"
         }
     },
     "adminBilling": {
@@ -3270,5 +3322,654 @@
                 ]
             }
         ]
+    },
+    "room": {
+        "toast": {
+            "kicked": {
+                "title": "You are out of the room",
+                "text": "The host asked you to leave."
+            },
+            "banned": {
+                "title": "You are out of the room",
+                "text": "The host has barred you from coming back."
+            },
+            "closed": {
+                "title": "The room is closed",
+                "text": "Your study minutes are safe."
+            },
+            "saved": {
+                "title": "Room saved",
+                "text": "Everyone in the room sees it right away."
+            },
+            "newCode": {
+                "title": "New room code",
+                "text": "The old code and link no longer work."
+            },
+            "copied": {
+                "title": "Copied",
+                "text": "Send it to your study buddies."
+            },
+            "silencedMIC": {
+                "title": "The host turned off your microphone",
+                "text": "You can turn it on again when you want to speak."
+            },
+            "silencedCAMERA": {
+                "title": "The host turned off your camera",
+                "text": "You can turn it on again when you like."
+            },
+            "silencedSCREEN": {
+                "title": "The host stopped your screen sharing",
+                "text": "Ask the host before you share again."
+            },
+            "deniedDevice": {
+                "title": "The browser did not allow it",
+                "text": "Allow the microphone and camera for this page, then try again."
+            },
+            "missingDevice": {
+                "title": "No device found",
+                "text": "Plug in a microphone or camera and try again."
+            },
+            "busyDevice": {
+                "title": "Could not open the device",
+                "text": "Another app may be using it."
+            },
+            "unsupportedDevice": {
+                "title": "This browser cannot do it",
+                "text": "Try a newer browser."
+            },
+            "hidden": {
+                "title": "Hidden",
+                "text": "You no longer hear or see this person. They are not told."
+            },
+            "blocked": {
+                "title": "Blocked",
+                "text": "You no longer hear or see each other."
+            },
+            "willRemind": {
+                "title": "Reminder set",
+                "text": "BandUp tells you 10 minutes before, on the page and in the bell."
+            },
+            "reminder": {
+                "title": "{title} starts soon",
+                "text": "At {time} in {room}."
+            },
+            "reported": {
+                "title": "Report sent",
+                "text": "You no longer see this. An administrator will look at it."
+            },
+            "moderated": {
+                "title": "The room is closed",
+                "text": "An administrator closed this room. Your study minutes are kept."
+            }
+        },
+        "validation": {
+            "name": "Give the room a name.",
+            "nameLong": "Use up to 60 characters.",
+            "descriptionLong": "Use up to 300 characters.",
+            "seats": "Enter a number from 2 to 50.",
+            "range": "Enter a number from {min} to {max}.",
+            "title": "Give the study time a name.",
+            "titleLong": "Use up to 80 characters.",
+            "time": "Pick a day and time."
+        },
+        "list": {
+            "title": "Study rooms",
+            "text": "Start a clock, study with friends and see how long you stayed focused.",
+            "alone": "Study alone",
+            "create": "New room",
+            "invited": "Invitations ({count})",
+            "mine": "Your rooms",
+            "none": "You are not in a room yet. Open one and send the link to friends, or join a public room below.",
+            "open": "Enter",
+            "close": "Close",
+            "unread": "{count, plural, one {# new message} other {# new messages}}",
+            "present": "{count} here now",
+            "seats": "{members}/{max} seats",
+            "host": "Host: {name}",
+            "join": "Join",
+            "joinRoom": "Join {name}",
+            "joining": "Joining",
+            "decline": "Decline",
+            "declineRoom": "Decline the invitation to {name}",
+            "discover": "Find a room",
+            "search": "Search by room name",
+            "more": "Show more",
+            "noMatch": "No room matches. Try another word.",
+            "nobody": "No open rooms yet. Want to open the first one?",
+            "code": "Enter a room code",
+            "enter": "Go",
+            "wrongCode": "That code does not work",
+            "wrongCodeText": "The room is closed, or the host changed the code. Ask for a new link.",
+            "doorTitle": "Join a study room",
+            "doorText": "People in the room will see your display name and what you are practising.",
+            "stats": "Statistics",
+            "clock": "{focus} min focus, {rest} min break",
+            "next": "Next: {time}",
+            "now": "Studying together now",
+            "report": "Report {name}"
+        },
+        "form": {
+            "newTitle": "New study room",
+            "editTitle": "Room settings",
+            "text": "You are the host: you invite people, run the clock and can change all of this later.",
+            "name": "Room name",
+            "nameExample": "VSTEP B2 on Thursday nights",
+            "description": "Description",
+            "descriptionExample": "Reading practice from 8 to 10 pm",
+            "privacy": "Who can join?",
+            "privacies": {
+                "PRIVATE": {
+                    "name": "Private",
+                    "text": "People with the link, the code or an invitation."
+                },
+                "FRIENDS": {
+                    "name": "Friends",
+                    "text": "Your friends see this room and can walk in."
+                },
+                "PUBLIC": {
+                    "name": "Public",
+                    "text": "Anyone can find it and walk in."
+                }
+            },
+            "seats": "Seats",
+            "seatsHint": "2 to 50 people, including you.",
+            "open": "Open room",
+            "save": "Save",
+            "saving": "Saving"
+        },
+        "page": {
+            "back": "All rooms",
+            "invite": "Invite",
+            "settings": "Room settings",
+            "more": "More",
+            "out": "Step out",
+            "outHint": "You stay a member and can come back any time.",
+            "leave": "Leave for good",
+            "leaveTitle": "Leave {name} for good?",
+            "leaveText": "You give up your seat and can no longer read the messages. Your study minutes stay.",
+            "leaveHost": "Someone else becomes the host. If nobody is left, the room closes.",
+            "keep": "Stay",
+            "gone": "You cannot open this room",
+            "goneText": "It is closed, or you are not in it.",
+            "parts": "Parts of the room",
+            "study": "Study",
+            "chat": "Chat",
+            "chatUnread": "Chat ({count})",
+            "people": "People",
+            "close": "Close",
+            "reconnecting": "Lost the connection to the room. Reconnecting, the clock keeps going.",
+            "elsewhere": "BandUp is open in too many places, so this tab stopped updating.",
+            "useHere": "Use it here",
+            "report": "Report room"
+        },
+        "clock": {
+            "free": "Free study",
+            "lengths": "{focus} min focus, {rest} min break, {rounds} rounds, then {long} min off",
+            "start": "Start",
+            "pause": "Pause",
+            "resume": "Resume",
+            "skip": "Skip",
+            "reset": "Reset",
+            "stop": "Finish",
+            "change": "Change",
+            "close": "Close",
+            "hostOnly": "The host runs the clock.",
+            "ready": "Ready",
+            "paused": "Paused",
+            "phase": {
+                "FOCUS": "Focus",
+                "SHORT_BREAK": "Short break",
+                "LONG_BREAK": "Long break"
+            },
+            "left": "{minutes} minutes {seconds} seconds left",
+            "elapsed": "{minutes} minutes {seconds} seconds so far",
+            "round": "Round {round} of {rounds}",
+            "today": "You focused for {minutes} min today",
+            "todayHours": "You focused for {hours} h {minutes} min today",
+            "counting": "still counting",
+            "formTitle": "Clock",
+            "formText": "Choose how to study and how long each part is.",
+            "formRunning": "The clock is running. New lengths start with the next part.",
+            "mode": "Mode",
+            "pomodoro": "Pomodoro",
+            "freeMode": "Free",
+            "freeText": "The clock just counts up until you finish.",
+            "focusMinutes": "Focus (minutes)",
+            "shortBreakMinutes": "Short break (minutes)",
+            "longBreakMinutes": "Long break (minutes)",
+            "rounds": "Rounds",
+            "guestsControl": "Anyone can run the clock",
+            "guestsControlHint": "When off, only the host can.",
+            "save": "Save",
+            "saving": "Saving",
+            "ended": {
+                "rest": {
+                    "title": "Break time",
+                    "text": "Stand up and have some water."
+                },
+                "focus": {
+                    "title": "Back to focus",
+                    "text": "A new round just started."
+                },
+                "over": {
+                    "title": "All done!",
+                    "text": "You finished every round. Well done."
+                }
+            }
+        },
+        "stillThere": {
+            "title": "Still studying?",
+            "text": "We have not seen you do anything for a while. In 5 minutes BandUp ends the session so your minutes stay right.",
+            "yes": "I am still here"
+        },
+        "tasks": {
+            "title": "To do",
+            "private": "Only you see these, unless you show one to the room.",
+            "done": "{done} of {all} done",
+            "before": "Previous day",
+            "after": "Next day",
+            "today": "Today",
+            "new": "Add a task",
+            "add": "Add task",
+            "edit": "Edit {title}",
+            "remove": "Delete {title}",
+            "show": "Show {title} to the room",
+            "shown": "The room can see this",
+            "hidden": "Show to the room",
+            "others": "What others are doing",
+            "finished": "done"
+        },
+        "people": {
+            "title": "In the room ({count})",
+            "me": "{name} (you)",
+            "host": "Host",
+            "away": "Away",
+            "here": "Here",
+            "myActivity": "What the room sees you doing",
+            "actions": "Actions for {name}",
+            "profile": "View profile",
+            "keep": "Cancel",
+            "activity": {
+                "AUTO": "Follow the page I am on",
+                "HIDDEN": "Hide what I am doing",
+                "STUDYING": "Studying",
+                "VOCABULARY": "Reviewing words",
+                "LISTENING": "Practising Listening",
+                "READING": "Practising Reading",
+                "WRITING": "Practising Writing",
+                "SPEAKING": "Practising Speaking",
+                "MOCK_TEST": "Taking a mock test",
+                "RESTING": "On a break"
+            },
+            "handOver": {
+                "action": "Make host",
+                "title": "Make {name} the host?",
+                "text": "You stay in the room but no longer run it.",
+                "yes": "Make host"
+            },
+            "remove": {
+                "action": "Remove from room",
+                "title": "Remove {name}?",
+                "text": "They can come back with the code, or if the room is public.",
+                "yes": "Remove"
+            },
+            "ban": {
+                "action": "Remove and bar",
+                "title": "Bar {name} from this room?",
+                "text": "They leave right away and cannot return until you lift the ban in the room settings.",
+                "yes": "Bar"
+            },
+            "report": "Report"
+        },
+        "chat": {
+            "title": "Chat",
+            "write": "Write a message",
+            "send": "Send",
+            "older": "Older messages",
+            "beginning": "Messages are kept for 90 days.",
+            "empty": "No messages yet. Say hello.",
+            "newest": "Newest",
+            "typing": "{names} typing…",
+            "manyTyping": "Several people are typing…",
+            "nobody": "BandUp user",
+            "deleted": "Message deleted",
+            "edited": "(edited)",
+            "editLabel": "Edit message",
+            "edit": "Edit",
+            "delete": "Delete",
+            "more": "More actions",
+            "save": "Save",
+            "cancel": "Cancel",
+            "replyTo": "Reply to {name}",
+            "noReply": "Cancel reply",
+            "reactTo": "React to {name}",
+            "reacted": "{kind}: {count}",
+            "reaction": {
+                "LIKE": "Like",
+                "LOVE": "Love",
+                "LAUGH": "Haha",
+                "WOW": "Wow",
+                "SAD": "Sad",
+                "CHEER": "Cheer"
+            },
+            "sending": "Sending",
+            "failed": "Not sent.",
+            "again": "Try again",
+            "drop": "Discard",
+            "report": "Report message"
+        },
+        "space": {
+            "title": "Study space",
+            "text": "Only you hear and see this.",
+            "scene": "Scene",
+            "scenes": {
+                "none": "None",
+                "rain": "Rainy day",
+                "cafe": "Coffee shop",
+                "night": "Starry night",
+                "dawn": "Sunrise"
+            },
+            "noises": {
+                "rain": "Rain",
+                "cafe": "Coffee shop",
+                "white": "White noise"
+            },
+            "volume": "{name} volume",
+            "chime": "Chime when time is up"
+        },
+        "invite": {
+            "title": "Invite people",
+            "text": {
+                "PRIVATE": "Anyone with the link or the code can join.",
+                "FRIENDS": "The link only works for friends of the host and people who are invited.",
+                "PUBLIC": "Anyone can join. The link just gets them here faster."
+            },
+            "code": "Room code",
+            "link": "Link",
+            "copy": "Copy {label}",
+            "friends": "Invite friends",
+            "none": "No friends left to invite. Send the link instead.",
+            "ask": "Invite",
+            "askFriend": "Invite {name}",
+            "takeBack": "Take back",
+            "takeBackFrom": "Take back the invitation to {name}"
+        },
+        "settings": {
+            "code": "Room code",
+            "codeText": "Change it if the link reached strangers. People in the room stay.",
+            "renewCode": "Change code",
+            "bans": "Barred people",
+            "lift": "Lift ban",
+            "liftFor": "Lift the ban for {name}",
+            "close": "Close room",
+            "closeTitle": "Close {name}?",
+            "closeText": "Everyone leaves and nobody can come back. Study minutes stay.",
+            "keep": "Cancel"
+        },
+        "alone": {
+            "title": "Study alone",
+            "text": "The clock keeps going on other pages and when your screen is off.",
+            "back": "Study rooms"
+        },
+        "dock": {
+            "label": "Your open room",
+            "unread": "{count, plural, one {# new message} other {# new messages}}",
+            "out": "Step out"
+        },
+        "call": {
+            "title": "Group call",
+            "empty": "Nobody is in the call yet.",
+            "inside": "{count, plural, one {# person is} other {# people are}} in the call.",
+            "paused": "Calls are paused until next month. The clock and the chat still work.",
+            "join": "Join the call",
+            "moveHere": "Call from here",
+            "close": "Close",
+            "prepare": "Get ready for the call",
+            "prepareText": "Try your microphone and camera here first. Nobody hears or sees you yet.",
+            "noCamera": "Your camera is off",
+            "enter": "Enter the call",
+            "me": "You",
+            "mic": "Microphone",
+            "camera": "Camera",
+            "speaker": "Speaker",
+            "turnOnFirst": "Turn it on to choose a device",
+            "level": "Microphone level",
+            "levelHint": "Say something, the bar should move.",
+            "levelMuted": "Your microphone is off.",
+            "audioOnly": "Sound only",
+            "audioOnlyHint": "Do not load pictures of others, to save data.",
+            "audioOnlyOn": "You only get sound.",
+            "showPictures": "Show pictures",
+            "count": "{count}/{most} people",
+            "controls": "Call controls",
+            "settings": "Device settings",
+            "settingsText": "You can change devices while you talk.",
+            "leave": "Leave the call",
+            "entering": "Entering the call…",
+            "reconnecting": "Connection lost, trying again…",
+            "monthUsed": "This month’s video is used up, so every room is sound only.",
+            "dayUsed": "You used up today’s video minutes. Sound still works.",
+            "minutesLeft": "{count, plural, one {# video minute} other {# video minutes}} left today.",
+            "weak": "Your network is weak, so pictures are smaller for now.",
+            "weakest": "Your network is very weak, so it is sound only for now.",
+            "cameraOf": "{name}: camera",
+            "screenOf": "{name}: screen",
+            "hiddenName": "{name} (hidden)",
+            "quiet": "Muted",
+            "actions": "Actions for {name}",
+            "micOff": "Turn off their microphone",
+            "cameraOff": "Turn off their camera",
+            "screenOff": "Stop their screen sharing",
+            "hide": "Hide from me",
+            "show": "Show again",
+            "block": "Block",
+            "keep": "Go back",
+            "blockTitle": "Block {name}?",
+            "blockText": "You will no longer hear, see or message each other, also outside this room. You can undo this on the Friends page.",
+            "turnOn": {
+                "MIC": "Turn on microphone",
+                "CAMERA": "Turn on camera",
+                "SCREEN": "Share screen"
+            },
+            "turnOff": {
+                "MIC": "Turn off microphone",
+                "CAMERA": "Turn off camera",
+                "SCREEN": "Stop sharing"
+            },
+            "ended": {
+                "MOVED": "You are in the call in another tab or on another device.",
+                "REMOVED": "You are no longer in this call.",
+                "LOCKED": "Calling is locked for your account.",
+                "PAUSED": "Calls are paused until next month.",
+                "FAILED": "Could not reconnect. Check your network and join again.",
+                "FULL": "The call is full. Try again when somebody leaves."
+            },
+            "report": "Report"
+        },
+        "time": {
+            "little": "Under a minute",
+            "minutes": "{minutes} min",
+            "hours": "{hours} h",
+            "both": "{hours} h {minutes} min"
+        },
+        "plans": {
+            "title": "Study times",
+            "text": "Agree on times to sit down together.",
+            "none": "Nothing planned yet. The host sets the times.",
+            "noneHost": "Nothing planned yet. Pick a time for everyone to join.",
+            "add": "Plan a time",
+            "running": "On now",
+            "over": "Over",
+            "actions": "Actions for {title}",
+            "edit": "Edit",
+            "drop": "Delete",
+            "dropTitle": "Delete {title}?",
+            "dropText": "Its reminders and scores go too. Everyone keeps their attempts.",
+            "keep": "Keep",
+            "close": "Close",
+            "remind": "Remind me",
+            "reminding": "You get a reminder",
+            "remindOf": "Remind me of {title}",
+            "openTest": "Open test: {title}",
+            "repeat": {
+                "NONE": "Once",
+                "DAILY": "Every day",
+                "WEEKLY": "Every week"
+            },
+            "newTitle": "Plan a study time",
+            "editTitle": "Change study time",
+            "formText": "Times follow the clock of your device.",
+            "name": "Name",
+            "nameExample": "Thursday reading practice",
+            "start": "Starts",
+            "length": "Length (minutes)",
+            "repeats": "Repeats",
+            "test": "Test to take together",
+            "pickTest": "Add a test",
+            "noTest": "Remove the test",
+            "findTest": "Search by title",
+            "noTests": "No test matches.",
+            "create": "Plan it",
+            "save": "Save",
+            "saving": "Saving",
+            "scores": "Scores",
+            "me": "You",
+            "noScores": "Nobody has shared a score yet.",
+            "share": "Share my score",
+            "shareNewer": "Use my latest attempt",
+            "unshare": "Take my score back",
+            "shareLater": "After the test, you choose whether the room sees your score.",
+            "grading": "Being graded"
+        },
+        "ranking": {
+            "title": "Most focused this week",
+            "text": "Focus time in this room since Monday.",
+            "none": "Nobody has started the clock this week.",
+            "me": "{name} (you)"
+        },
+        "stats": {
+            "title": "Study statistics",
+            "text": "Your focus time on the clock, in rooms and alone.",
+            "back": "Study rooms",
+            "total": "Total focus time",
+            "longest": "Longest session",
+            "tasks": "Tasks done",
+            "over": "Focus time",
+            "range": "Time range",
+            "week": "7 days",
+            "month": "30 days",
+            "year": "12 months",
+            "sum": "{time} in all",
+            "nothing": "No minutes in this time yet. Start the clock once and they show up.",
+            "byDay": "Focus time per day",
+            "byMonth": "Focus time per month",
+            "asTable": "Show as a table",
+            "when": "When",
+            "focus": "Focus",
+            "axisHours": "{count} h",
+            "axisMinutes": "{count}′"
+        },
+        "report": {
+            "room": {
+                "title": "Report {name}",
+                "text": "An administrator will look at it. You no longer find this room in the search."
+            },
+            "person": {
+                "title": "Report {name}",
+                "text": "An administrator will look at it. You no longer hear or see them in calls. They do not learn who reported them."
+            },
+            "message": {
+                "title": "Report a message from {name}",
+                "text": "An administrator can read this message. You no longer see it. The sender does not learn who reported it."
+            },
+            "reason": "Reason",
+            "reasons": {
+                "HARASSMENT": "Harassment or bullying",
+                "SEXUAL": "Sexual content",
+                "HATE_OR_VIOLENCE": "Hate or violence",
+                "SPAM": "Spam or scam",
+                "OTHER": "Something else"
+            },
+            "note": "More details (optional)",
+            "noteExample": "What happened?",
+            "send": "Send report",
+            "sending": "Sending",
+            "close": "Close"
+        },
+        "admin": {
+            "title": "Study room moderation",
+            "text": "Handle reports, close rooms and watch call traffic. Messages show up here only when somebody reported them.",
+            "views": "View",
+            "view": {
+                "reports": "New reports",
+                "handled": "Handled",
+                "rooms": "Rooms",
+                "locks": "Call locks"
+            },
+            "keep": "Cancel",
+            "state": "Room state",
+            "open": "Open",
+            "closed": "Closed",
+            "search": "Search by room name",
+            "noRooms": "No rooms.",
+            "room": "Room",
+            "host": "Host",
+            "members": "Members",
+            "active": "Last active",
+            "actions": "Actions",
+            "nobody": "Deleted user",
+            "forgotten": "no longer kept",
+            "seats": "{members}/{max}, {present} here now",
+            "openReports": "{count, plural, one {# report} other {# reports}}",
+            "close": "Close room",
+            "closeTitle": "Close {name}?",
+            "closeText": "Everyone leaves right away and the call ends. It cannot be opened again.",
+            "lock": "Lock calling",
+            "unlock": "Unlock calling",
+            "lockTitle": "Lock calling for {name}?",
+            "lockText": "They leave the call right away and cannot join one until you unlock them. The clock and the chat still work.",
+            "lockedBy": "Locked by {name} on {date}",
+            "noLocks": "Nobody is locked.",
+            "delete": "Delete message",
+            "deleteTitle": "Delete the message from {name}?",
+            "deleteText": "Nobody in the room sees it any more.",
+            "messageGone": "This message is deleted.",
+            "noReports": "No reports are waiting.",
+            "noHandled": "No reports handled yet.",
+            "about": {
+                "ROOM": "Room {room}",
+                "USER": "{name} in {room}",
+                "MESSAGE": "Message from {name} in {room}"
+            },
+            "sentBy": "Reported by {name}, {time}",
+            "note": "Note:",
+            "handled": {
+                "RESOLVED": "Handled by {name}, {time}",
+                "DISMISSED": "Dismissed by {name}, {time}"
+            },
+            "dismiss": "Dismiss",
+            "resolve": "Mark as handled",
+            "reopen": "Reopen",
+            "total": {
+                "openRooms": "open rooms",
+                "people": "memberships",
+                "present": "in a room now",
+                "calling": "in a call",
+                "focus": "of focus in 30 days",
+                "waiting": "reports waiting"
+            },
+            "calls": {
+                "title": "Call traffic, {month}",
+                "mode": {
+                    "FULL": "Video and sound",
+                    "AUDIO_ONLY": "Sound only",
+                    "OFF": "Calls are off"
+                },
+                "used": "{used} GB",
+                "caps": "At {video} GB every room becomes sound only, at {audio} GB calls stop.",
+                "onlyEstimated": "BandUp estimates this number. The provider has not given one.",
+                "both": "BandUp estimates {estimated} GB, the provider measured {measured} GB. The larger one counts."
+            }
+        }
     }
 }

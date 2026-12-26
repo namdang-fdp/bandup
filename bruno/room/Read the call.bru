@@ -1,0 +1,15 @@
+meta {
+  name: Read the call
+  type: http
+  seq: 565
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true. Who is in it and what they send. Load it again after a CALL change.
+}

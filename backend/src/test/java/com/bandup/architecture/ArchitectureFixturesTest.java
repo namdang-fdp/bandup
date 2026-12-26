@@ -81,7 +81,7 @@ class ArchitectureFixturesTest {
         pair(
                 1,
                 field(impl + "ViewServiceImpl", dto),
-                field("modules.room.service.impl.RoomServiceImpl", api));
+                field("modules.identity.service.impl.UpwardServiceImpl", api));
         pair(
                 1,
                 field("modules.practice.scoring.service.impl.ScoreServiceImpl", service),
@@ -92,6 +92,20 @@ class ArchitectureFixturesTest {
                 field(
                         impl + "RoomServiceImpl",
                         source("modules.room.api.RoomApi", "interface # {}")));
+        // Room sits on top: it calls everyone, and even the layer below only hears its events.
+        String studied = source("modules.room.event.StudiedEvent", "record #() {}");
+        pair(
+                1,
+                field(
+                        "modules.room.service.impl.RoomServiceImpl",
+                        source("modules.community.api.CommunityApi", "interface # {}")),
+                field("modules.engagement.service.impl.PeekServiceImpl", studied));
+        pair(
+                1,
+                field("modules.engagement.event.listener.StudiedListener", studied),
+                field(
+                        "modules.engagement.service.impl.RoomServiceImpl",
+                        "com.bandup.modules.room.api.RoomApi"));
         String friends = "modules.community.service.impl.";
         pair(
                 1,

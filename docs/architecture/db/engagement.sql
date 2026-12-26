@@ -11,7 +11,7 @@ CREATE TABLE engagement.goal_setting (
 );
 
 CREATE TABLE engagement.activity (
-  source         text NOT NULL,                -- WORDS | SENTENCE | ATTEMPT
+  source         text NOT NULL,                -- WORDS | SENTENCE | ATTEMPT | FOCUS (a study room, streak only)
   source_id      uuid NOT NULL,
   activity_date  date NOT NULL,
   user_id        uuid NOT NULL,
@@ -104,12 +104,16 @@ CREATE TABLE engagement.reminder (
 CREATE TABLE engagement.notification (
   id           uuid PRIMARY KEY,               -- the id of what happened
   user_id      uuid NOT NULL,
-  type         text NOT NULL,                  -- TEST_PUBLISHED | TEST_RETURNED | TEST_ARCHIVED | PLAN_ENDING
+  type         text NOT NULL,                  -- TEST_PUBLISHED | TEST_RETURNED | TEST_ARCHIVED | PLAN_ENDING | ROOM_INVITATION | STUDY_REMINDER
   test_id      uuid,
-  title        text,                           -- of the test, at that time
+  title        text,                           -- of the test or the study time, at that time
   note         text,                           -- what the reviewer wrote
   plan_name    text,
-  ends_at      timestamptz,
+  ends_at      timestamptz,                    -- of the plan or the invitation
+  room_id      uuid,
+  room_name    text,
+  person_name  text,                           -- who invited
+  starts_at    timestamptz,                    -- of the study time
   occurred_at  timestamptz NOT NULL,           -- kept for 90 days
   read_at      timestamptz
 );

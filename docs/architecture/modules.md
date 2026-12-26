@@ -11,17 +11,17 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 
 | Tầng | Module | Trách nhiệm |
 |---|---|---|
+| Cùng học | `room` | phòng học, có mặt, đồng hồ và phiên học, việc cần làm, chat, cuộc gọi, lịch phòng, báo cáo |
 | Quan sát | `analytics` | sự kiện làm bài, suy luận độ tự tin, tiến độ, sẵn sàng, thống kê câu hỏi |
-| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push), thông báo trong web |
+| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push), thông báo trong web. Nghe event của `room` cho lời mời, nhắc giờ học và chuỗi ngày |
 | Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
 | Học | `vocabulary` | kho từ cá nhân, kho bộ thẻ chung, ôn lặp lại ngắt quãng, "biến ý thành câu" |
 | Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
 | Nền | `identity` | người dùng (ánh xạ Better Auth), RBAC, hồ sơ học |
 | Nền | `billing` | gói, quyền dùng tính năng AI, thanh toán PayOS |
-| (chưa phát triển) | `room` | phòng học, phiên học, task |
 | Quan sát | `community` | bạn bè; blog và bình luận chưa phát triển |
 
-`room` là module chính thức nhưng tạm thời không phát triển tính năng mới. BAND-11 chặn phụ thuộc tới và từ module nghiệp vụ khác, kể cả sự kiện, đến khi cập nhật thiết kế và test khi port. `community` đã được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md).
+`room` là tầng trên cùng từ [ADR-014](../adr/014-study-rooms.md): module này gọi xuống mọi tầng dưới, không module nào gọi `room`, chỉ nghe event của nó. `community` được mở cho phần bạn bè tại [ADR-013](../adr/013-community-friends.md).
 
 Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter kỹ thuật).
 
@@ -53,6 +53,8 @@ com.bandup
 │   ├── ai/                  client ai-service
 │   ├── mail/                Resend
 │   ├── payment/             payOS: tạo link, hỏi đơn, kiểm chữ ký webhook
+│   ├── realtime/            WebSocket: bắt tay, kênh, phát tin, kiểm lại phiên
+│   ├── video/               VideoProvider: chuyển tiếp hình và tiếng (Cloudflare Realtime)
 │   ├── ratelimit/           RateLimiter: giới hạn tần suất theo người dùng và IP
 │   └── job/                 JobIds, job kỹ thuật (gửi lại publication)
 └── modules/

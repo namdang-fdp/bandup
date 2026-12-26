@@ -53,6 +53,34 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+    @Transactional
+    public void addInvitation(
+            UUID id,
+            UUID userId,
+            UUID roomId,
+            String roomName,
+            String inviterName,
+            Instant endsAt,
+            Instant occurredAt) {
+        notifications.insertInvitation(
+                id, userId, roomId, roomName, inviterName, endsAt, occurredAt);
+    }
+
+    @Override
+    @Transactional
+    public void addStudyReminder(
+            UUID id,
+            UUID userId,
+            UUID roomId,
+            String roomName,
+            String title,
+            Instant startsAt,
+            Instant occurredAt) {
+        notifications.insertStudyReminder(
+                id, userId, roomId, roomName, title, startsAt, occurredAt);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Page<NotificationResponse> list(UUID userId, ListNotificationsRequest request) {
         return notifications

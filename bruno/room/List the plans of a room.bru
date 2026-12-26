@@ -1,0 +1,15 @@
+meta {
+  name: List the plans of a room
+  type: http
+  seq: 569
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/plans
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. The next one first. One that does not repeat stays for a week.
+}

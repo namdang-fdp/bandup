@@ -1,0 +1,15 @@
+meta {
+  name: List who may not call
+  type: http
+  seq: 569
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/rooms/call-locks
+  body: none
+  auth: none
+}
+
+docs {
+  Needs room:moderate. The latest first.
+}

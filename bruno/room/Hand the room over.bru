@@ -1,0 +1,26 @@
+meta {
+  name: Hand the room over
+  type: http
+  seq: 541
+}
+
+put {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/host
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "userId": "{{userId}}"
+  }
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Only the host, to another member.
+}

@@ -1,6 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { writeLocaleCookie } from '@/i18n/locale';
+import {
+    closeRoomConnections,
+    useRoomFeatures,
+} from '@/lib/rooms/use-room-features';
 import { signOut } from '../api/auth';
 import { useToast } from './use-toast';
 
@@ -38,8 +42,11 @@ export function useFarewell() {
 export function useSignOut() {
     const queries = useQueryClient();
     const toast = useToast();
+    const { rooms } = useRoomFeatures();
     return async () => {
         try {
+            // Spring notices the end of a session within a minute; this is at once.
+            if (rooms) await closeRoomConnections().catch(() => {});
             await signOut();
             queries.clear();
             leaveAccount('signedOut');

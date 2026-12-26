@@ -1,0 +1,20 @@
+meta {
+  name: Draw a new code
+  type: http
+  seq: 540
+}
+
+put {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/code
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Only the host. The old code and links stop working at once.
+}

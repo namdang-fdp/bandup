@@ -1,0 +1,15 @@
+meta {
+  name: List rooms to moderate
+  type: http
+  seq: 569
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/rooms
+  body: none
+  auth: none
+}
+
+docs {
+  Needs room:moderate. The latest active first. meta holds page, size, total.
+}

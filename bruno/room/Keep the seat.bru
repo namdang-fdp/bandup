@@ -1,0 +1,20 @@
+meta {
+  name: Keep the seat
+  type: http
+  seq: 569
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call/seats/{{seatId}}/beat
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true. At least every silenceSeconds, or the seat goes to somebody else.
+}

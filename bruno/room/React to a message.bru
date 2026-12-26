@@ -1,0 +1,26 @@
+meta {
+  name: React to a message
+  type: http
+  seq: 552
+}
+
+put {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/messages/{{messageId}}/reaction
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "kind": "CHEER"
+  }
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. One reaction per person. Without a kind it goes away.
+}

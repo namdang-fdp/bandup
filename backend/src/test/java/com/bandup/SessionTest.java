@@ -1,6 +1,8 @@
 package com.bandup;
 
+import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 
 import com.bandup.database.PostgresTestBase;
 
@@ -93,6 +95,26 @@ class SessionTest {
                 .header("X-User-Id", "fake")
                 .header("Cookie", "other=value; bandup.session_token=" + value)
                 .build();
+    }
+
+    @Test
+    void keepsTheCsrfTokenOfTheBrowserSession() throws Exception {
+        var client = HttpClient.newHttpClient();
+        var first = client.send(request("valid"), HttpResponse.BodyHandlers.discarding());
+        assertThat(first.headers().allValues("Set-Cookie"))
+                .singleElement(as(STRING))
+                .startsWith("XSRF-TOKEN=")
+                .doesNotContain("XSRF-TOKEN=;");
+        // A second one would break every write that is on its way meanwhile.
+        var later =
+                HttpRequest.newBuilder(request("valid"), (k, v) -> !k.equalsIgnoreCase("cookie"))
+                        .header("Cookie", "bandup.session_token=valid; XSRF-TOKEN=fixture")
+                        .build();
+        assertThat(
+                        client.send(later, HttpResponse.BodyHandlers.discarding())
+                                .headers()
+                                .allValues("Set-Cookie"))
+                .isEmpty();
     }
 
     @Test

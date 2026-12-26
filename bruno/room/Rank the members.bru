@@ -1,0 +1,15 @@
+meta {
+  name: Rank the members
+  type: http
+  seq: 569
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/ranking
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. By their focus in this room since Monday in Vietnam. Who has none yet is left out.
+}

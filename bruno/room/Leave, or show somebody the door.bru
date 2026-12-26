@@ -1,0 +1,20 @@
+meta {
+  name: Leave, or show somebody the door
+  type: http
+  seq: 547
+}
+
+delete {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/people/{{userId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. With the own id the learner leaves; a leaving host is followed by the oldest member present, and the last one out closes the room. With another id only the host may do it, and ban=true keeps them out.
+}
