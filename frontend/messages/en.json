@@ -260,6 +260,15 @@
         "TIMER_RUNNING": "The clock is running. Reset it before you change the mode.",
         "TOO_MANY_TASKS": "A day holds up to 50 tasks. Delete some and try again.",
         "MESSAGE_TOO_OLD": "You can only edit a message within 15 minutes of sending it.",
+        "CALL_FULL": "The call is full.",
+        "CALL_SEAT_LOST": "Your place in the call is gone. Please join again.",
+        "CALL_CAMERAS_FULL": "No more cameras fit into this call.",
+        "CALL_SCREEN_TAKEN": "Somebody is already sharing their screen.",
+        "CALL_AUDIO_ONLY": "Calls are sound only for the rest of this month.",
+        "CALL_MINUTES_USED": "You used up today’s video minutes.",
+        "CALL_LOCKED": "Calling is locked for your account.",
+        "CALL_PAUSED": "Calls are paused until next month.",
+        "CALL_UNAVAILABLE": "Could not connect the call. Try again in a few minutes.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
         "FLAG_CLOSED": "Someone else has just handled this report.",
         "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
@@ -3308,6 +3317,42 @@
             "copied": {
                 "title": "Copied",
                 "text": "Send it to your study buddies."
+            },
+            "silencedMIC": {
+                "title": "The host turned off your microphone",
+                "text": "You can turn it on again when you want to speak."
+            },
+            "silencedCAMERA": {
+                "title": "The host turned off your camera",
+                "text": "You can turn it on again when you like."
+            },
+            "silencedSCREEN": {
+                "title": "The host stopped your screen sharing",
+                "text": "Ask the host before you share again."
+            },
+            "deniedDevice": {
+                "title": "The browser did not allow it",
+                "text": "Allow the microphone and camera for this page, then try again."
+            },
+            "missingDevice": {
+                "title": "No device found",
+                "text": "Plug in a microphone or camera and try again."
+            },
+            "busyDevice": {
+                "title": "Could not open the device",
+                "text": "Another app may be using it."
+            },
+            "unsupportedDevice": {
+                "title": "This browser cannot do it",
+                "text": "Try a newer browser."
+            },
+            "hidden": {
+                "title": "Hidden",
+                "text": "You no longer hear or see this person. They are not told."
+            },
+            "blocked": {
+                "title": "Blocked",
+                "text": "You no longer hear or see each other."
             }
         },
         "validation": {
@@ -3612,6 +3657,75 @@
             "label": "Your open room",
             "unread": "{count, plural, one {# new message} other {# new messages}}",
             "out": "Step out"
+        },
+        "call": {
+            "title": "Group call",
+            "empty": "Nobody is in the call yet.",
+            "inside": "{count, plural, one {# person is} other {# people are}} in the call.",
+            "paused": "Calls are paused until next month. The clock and the chat still work.",
+            "join": "Join the call",
+            "moveHere": "Call from here",
+            "close": "Close",
+            "prepare": "Get ready for the call",
+            "prepareText": "Try your microphone and camera here first. Nobody hears or sees you yet.",
+            "noCamera": "Your camera is off",
+            "enter": "Enter the call",
+            "me": "You",
+            "mic": "Microphone",
+            "camera": "Camera",
+            "speaker": "Speaker",
+            "turnOnFirst": "Turn it on to choose a device",
+            "level": "Microphone level",
+            "levelHint": "Say something, the bar should move.",
+            "levelMuted": "Your microphone is off.",
+            "audioOnly": "Sound only",
+            "audioOnlyHint": "Do not load pictures of others, to save data.",
+            "audioOnlyOn": "You only get sound.",
+            "showPictures": "Show pictures",
+            "count": "{count}/{most} people",
+            "controls": "Call controls",
+            "settings": "Device settings",
+            "settingsText": "You can change devices while you talk.",
+            "leave": "Leave the call",
+            "entering": "Entering the call…",
+            "reconnecting": "Connection lost, trying again…",
+            "monthUsed": "This month’s video is used up, so every room is sound only.",
+            "dayUsed": "You used up today’s video minutes. Sound still works.",
+            "minutesLeft": "{count, plural, one {# video minute} other {# video minutes}} left today.",
+            "weak": "Your network is weak, so pictures are smaller for now.",
+            "weakest": "Your network is very weak, so it is sound only for now.",
+            "cameraOf": "{name}: camera",
+            "screenOf": "{name}: screen",
+            "hiddenName": "{name} (hidden)",
+            "quiet": "Muted",
+            "actions": "Actions for {name}",
+            "micOff": "Turn off their microphone",
+            "cameraOff": "Turn off their camera",
+            "screenOff": "Stop their screen sharing",
+            "hide": "Hide from me",
+            "show": "Show again",
+            "block": "Block",
+            "keep": "Go back",
+            "blockTitle": "Block {name}?",
+            "blockText": "You will no longer hear, see or message each other, also outside this room. You can undo this on the Friends page.",
+            "turnOn": {
+                "MIC": "Turn on microphone",
+                "CAMERA": "Turn on camera",
+                "SCREEN": "Share screen"
+            },
+            "turnOff": {
+                "MIC": "Turn off microphone",
+                "CAMERA": "Turn off camera",
+                "SCREEN": "Stop sharing"
+            },
+            "ended": {
+                "MOVED": "You are in the call in another tab or on another device.",
+                "REMOVED": "You are no longer in this call.",
+                "LOCKED": "Calling is locked for your account.",
+                "PAUSED": "Calls are paused until next month.",
+                "FAILED": "Could not reconnect. Check your network and join again.",
+                "FULL": "The call is full. Try again when somebody leaves."
+            }
         }
     }
 }

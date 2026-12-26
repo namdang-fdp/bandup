@@ -260,6 +260,15 @@
         "TIMER_RUNNING": "Đồng hồ đang chạy. Đặt lại đồng hồ rồi mới đổi được chế độ.",
         "TOO_MANY_TASKS": "Một ngày có tối đa 50 việc. Xoá bớt rồi thêm lại.",
         "MESSAGE_TOO_OLD": "Chỉ sửa được tin trong 15 phút sau khi gửi.",
+        "CALL_FULL": "Cuộc gọi đã đủ người.",
+        "CALL_SEAT_LOST": "Kết nối cuộc gọi đã đóng. Bạn vào lại nhé.",
+        "CALL_CAMERAS_FULL": "Đã đủ số camera trong cuộc gọi này.",
+        "CALL_SCREEN_TAKEN": "Có người đang chia sẻ màn hình.",
+        "CALL_AUDIO_ONLY": "Tháng này chỉ còn gọi tiếng.",
+        "CALL_MINUTES_USED": "Bạn đã dùng hết phút hình hôm nay.",
+        "CALL_LOCKED": "Tính năng gọi của bạn đang bị khoá.",
+        "CALL_PAUSED": "Cuộc gọi tạm dừng tới đầu tháng sau.",
+        "CALL_UNAVAILABLE": "Chưa nối được cuộc gọi. Thử lại sau ít phút.",
         "OWN_FLAG": "Đây là đề của bạn nên người khác phải xử lý báo lỗi.",
         "FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi.",
         "AI_WORK_UNAVAILABLE": "AI của BandUp đang tạm nghỉ nên chưa nhận việc mới. Bạn thử lại sau nhé.",
@@ -3306,6 +3315,42 @@
             "copied": {
                 "title": "Đã sao chép",
                 "text": "Gửi cho bạn học của bạn nhé."
+            },
+            "silencedMIC": {
+                "title": "Chủ phòng đã tắt mic của bạn",
+                "text": "Khi cần nói, bạn bật lại được."
+            },
+            "silencedCAMERA": {
+                "title": "Chủ phòng đã tắt camera của bạn",
+                "text": "Bạn bật lại được khi muốn."
+            },
+            "silencedSCREEN": {
+                "title": "Chủ phòng đã dừng chia sẻ màn hình",
+                "text": "Hỏi chủ phòng trước khi chia sẻ lại nhé."
+            },
+            "deniedDevice": {
+                "title": "Trình duyệt chưa cho dùng thiết bị",
+                "text": "Mở quyền mic và camera cho trang này rồi thử lại."
+            },
+            "missingDevice": {
+                "title": "Không tìm thấy thiết bị",
+                "text": "Cắm mic hoặc camera vào rồi thử lại."
+            },
+            "busyDevice": {
+                "title": "Không mở được thiết bị",
+                "text": "Có thể ứng dụng khác đang dùng nó."
+            },
+            "unsupportedDevice": {
+                "title": "Trình duyệt này không hỗ trợ",
+                "text": "Thử bằng trình duyệt mới hơn nhé."
+            },
+            "hidden": {
+                "title": "Đã ẩn",
+                "text": "Bạn không còn nghe và thấy người này. Họ không biết điều đó."
+            },
+            "blocked": {
+                "title": "Đã chặn",
+                "text": "Hai bạn không còn nghe và thấy nhau."
             }
         },
         "validation": {
@@ -3610,6 +3655,75 @@
             "label": "Phòng học đang mở",
             "unread": "{count} tin mới",
             "out": "Ra ngoài"
+        },
+        "call": {
+            "title": "Gọi nhóm",
+            "empty": "Chưa có ai trong cuộc gọi.",
+            "inside": "{count} người đang gọi.",
+            "paused": "Cuộc gọi tạm dừng tới đầu tháng sau. Đồng hồ và chat vẫn chạy.",
+            "join": "Tham gia cuộc gọi",
+            "moveHere": "Gọi ở đây",
+            "close": "Đóng",
+            "prepare": "Chuẩn bị vào gọi",
+            "prepareText": "Thử mic và camera ở đây trước. Chưa ai nghe hay thấy bạn.",
+            "noCamera": "Camera đang tắt",
+            "enter": "Vào cuộc gọi",
+            "me": "Bạn",
+            "mic": "Mic",
+            "camera": "Camera",
+            "speaker": "Loa",
+            "turnOnFirst": "Bật lên để chọn thiết bị",
+            "level": "Độ lớn của mic",
+            "levelHint": "Nói thử vài câu, thanh này phải chạy.",
+            "levelMuted": "Mic đang tắt.",
+            "audioOnly": "Chỉ nghe tiếng",
+            "audioOnlyHint": "Không nhận hình của người khác, đỡ tốn mạng.",
+            "audioOnlyOn": "Bạn đang chỉ nghe tiếng.",
+            "showPictures": "Hiện hình",
+            "count": "{count}/{most} người",
+            "controls": "Điều khiển cuộc gọi",
+            "settings": "Cài đặt thiết bị",
+            "settingsText": "Đổi thiết bị được cả khi đang nói.",
+            "leave": "Rời cuộc gọi",
+            "entering": "Đang vào cuộc gọi…",
+            "reconnecting": "Mất kết nối, đang nối lại…",
+            "monthUsed": "Tháng này đã dùng hết phần hình, nên mọi phòng chỉ còn tiếng.",
+            "dayUsed": "Bạn đã dùng hết phút hình hôm nay. Tiếng vẫn bình thường.",
+            "minutesLeft": "Còn {count} phút hình hôm nay.",
+            "weak": "Mạng yếu, hình tạm thời mờ hơn.",
+            "weakest": "Mạng rất yếu, tạm thời chỉ còn tiếng.",
+            "cameraOf": "Camera của {name}",
+            "screenOf": "Màn hình của {name}",
+            "hiddenName": "{name} (đã ẩn)",
+            "quiet": "Mic đang tắt",
+            "actions": "Thao tác với {name}",
+            "micOff": "Tắt mic của người này",
+            "cameraOff": "Tắt camera của người này",
+            "screenOff": "Dừng chia sẻ màn hình của người này",
+            "hide": "Ẩn với mình",
+            "show": "Hiện lại",
+            "block": "Chặn",
+            "keep": "Quay lại",
+            "blockTitle": "Chặn {name}?",
+            "blockText": "Hai bạn không còn nghe, thấy và nhắn tin cho nhau, kể cả ngoài phòng này. Bỏ chặn trong trang Bạn bè.",
+            "turnOn": {
+                "MIC": "Bật mic",
+                "CAMERA": "Bật camera",
+                "SCREEN": "Chia sẻ màn hình"
+            },
+            "turnOff": {
+                "MIC": "Tắt mic",
+                "CAMERA": "Tắt camera",
+                "SCREEN": "Dừng chia sẻ"
+            },
+            "ended": {
+                "MOVED": "Bạn đang gọi ở một tab hoặc thiết bị khác.",
+                "REMOVED": "Bạn không còn trong cuộc gọi này.",
+                "LOCKED": "Tính năng gọi của bạn đang bị khoá.",
+                "PAUSED": "Cuộc gọi tạm dừng tới đầu tháng sau.",
+                "FAILED": "Không nối lại được. Kiểm tra mạng rồi vào lại nhé.",
+                "FULL": "Cuộc gọi đã đủ người. Thử lại khi có người ra."
+            }
         }
     }
 }
