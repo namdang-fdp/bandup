@@ -14,4 +14,10 @@ public interface RoomAccessService {
 
     /** Locked, and only for the host. */
     Room hosted(UUID actorId, UUID roomId);
+
+    /**
+     * Locked, an open room the learner is in or could find without its code: an open door, a
+     * friend's room or an invitation.
+     */
+    Room known(UUID actorId, UUID roomId);
 }
