@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/speaking/api/speaking';
-import { Setup } from '@/features/speaking/components/setup';
+import { NewSession } from '@/features/speaking/components/setup/flow';
 import { usePreferences } from '@/features/speaking/utils/preferences';
 import { ApiError } from '@/lib/api/errors';
 import { apiClient } from '@/lib/api/client';
 import messages from '../../../../messages/vi.json';
+import { router } from '../../navigation';
 import { button, click, setup, text } from '../../render';
-import { examiner, session } from './fixtures';
+import { examiner, session, voices } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/speaking/api/speaking');
@@ -32,21 +34,25 @@ const uses = (feature: string, status: string, left = 2) => ({
 });
 
 async function open(
+    address = '/speaking/new?step=room',
     features = [uses('AI_SPEAKING_LIVE', 'AVAILABLE')],
     profile = {},
 ) {
     vi.spyOn(apiClient, 'get').mockResolvedValue({
         data: { data: { features } },
     });
-    await screen.render(<Setup />, { profile });
+    history.replaceState(null, '', address);
+    await screen.render(<NewSession />, { profile });
 }
 
 beforeEach(() => {
     vi.resetAllMocks();
-    usePreferences.setState({ captions: true, examinerId: null });
+    usePreferences.setState({ examinerId: null, voice: null, room: 'EXAM' });
+    vi.mocked(api.listVoices).mockResolvedValue(voices);
+    vi.stubGlobal('scrollTo', vi.fn());
     vi.mocked(api.listSpeakingTests).mockResolvedValue([
-        { id: 'i-1', title: 'IELTS một', examCode: 'IELTS' },
-        { id: 'v-1', title: 'VSTEP một', examCode: 'VSTEP' },
+        { id: 'i-1', title: 'IELTS Speaking: work', examCode: 'IELTS' },
+        { id: 'v-1', title: 'Nói VSTEP: khu phố', examCode: 'VSTEP' },
     ] as never);
     vi.mocked(api.getTest).mockImplementation(
         async (id) =>
@@ -70,73 +76,187 @@ beforeEach(() => {
             examiner(),
             examiner({ id: 'e-2', name: 'Đang dựng', status: 'CONVERTING' }),
         ],
-        voices: [],
         left: 4,
     });
     vi.mocked(api.listSessions).mockResolvedValue({
-        data: [],
-        meta: { page: 0, size: 10, total: 0 },
-    });
+        data: [
+            { testId: 'v-1', score: 6 },
+            { testId: 'v-1', score: 7.5 },
+            { testId: 'v-1', score: null },
+        ],
+        meta: { page: 0, size: 10, total: 3 },
+    } as never);
     start.mockResolvedValue(session());
 });
 
-it('starts with the exam of the learner, all parts and the first shared examiner', async () => {
-    await open(undefined, { targetExam: 'VSTEP' });
-    expect(text()).toContain('Khoảng 12 phút');
-    // Who is still in Blender cannot be chosen.
-    expect(text()).not.toContain('Đang dựng');
+it('asks for one thing on each screen, and the address knows which', async () => {
+    await open('/speaking/new');
+    expect(document.querySelector('h1')?.textContent).toBe(t.step.topic);
+    await click(t.next);
+    expect(router.push).toHaveBeenCalledWith('/speaking/new?step=examiner', {
+        scroll: false,
+    });
+    await open('/speaking/new?step=voice');
+    // The step before slides out first.
+    await vi.waitFor(() =>
+        expect(document.querySelector('h1')?.textContent).toBe(t.step.voice),
+    );
+    await click(t.back);
+    expect(router.push).toHaveBeenLastCalledWith(
+        '/speaking/new?step=examiner',
+        { scroll: false },
+    );
+});
+
+it('names the topic and the best score, but never the questions', async () => {
+    await open('/speaking/new', undefined, { targetExam: 'VSTEP' });
+    expect(text()).toContain('Khu phố');
+    expect(text()).not.toContain('Nói VSTEP');
+    expect(text()).toContain('7.5');
+    expect(text()).not.toContain('Work');
+    await click('IELTS');
+    expect(text()).toContain('Work');
+});
+
+it('keeps the explanation of the two ways behind a mark', async () => {
+    await open('/speaking/new');
+    expect(text()).not.toContain(t.examText);
+    await click(`Giải thích: ${t.mode}`);
+    expect(text()).toContain(t.examText);
+});
+
+it('starts with the exam of the learner, all parts and the first examiner', async () => {
+    await open(undefined, undefined, { targetExam: 'VSTEP' });
     await click(t.enter);
     expect(start.mock.calls[0][0]).toEqual({
         testId: 'v-1',
         sectionIds: null,
         mode: 'PRACTICE',
         examinerId: 'e-1',
+        voice: null,
+        room: 'EXAM',
     });
 });
 
-it('takes the test of the link, one part, the exam mode and Bu', async () => {
-    history.replaceState(null, '', '/speaking?test=i-1');
-    await open(undefined, { targetExam: 'VSTEP' });
-    await click('Phần 2');
-    await click(
-        document.querySelector<HTMLElement>('[role=radio][value=EXAM]')!,
+it('gives everybody who is ready to choose, and Bu', async () => {
+    await open('/speaking/new?step=examiner');
+    expect(text()).not.toContain('Đang dựng');
+    expect(
+        document.querySelector('a[href="/speaking/examiners?new=1"]'),
+    ).not.toBeNull();
+    usePreferences.setState({ voice: 'en-US-GuyNeural' });
+    await click(document.querySelector<HTMLElement>('[role=radio][value=BU]')!);
+    // Another face starts with its own voice.
+    expect(usePreferences.getState()).toMatchObject({
+        examinerId: 'BU',
+        voice: null,
+    });
+});
+
+it('plays voices and keeps the one that is chosen', async () => {
+    const played: string[] = [];
+    vi.stubGlobal(
+        'Audio',
+        class {
+            constructor(url: string) {
+                played.push(url);
+            }
+            play = async () => {};
+            pause = vi.fn();
+        },
     );
-    await click(t.bu);
+    vi.mocked(api.getVoiceSample).mockImplementation(
+        async (code) => `/${code}.mp3`,
+    );
+    await open('/speaking/new?step=voice');
+    // The accent of the examiner is open: she speaks British English.
+    expect(text()).toContain('Ryan');
+    expect(text()).not.toContain('Jenny');
+    await click('Nghe thử Ryan');
+    expect(played).toEqual(['/en-GB-RyanNeural.mp3']);
+    expect(button('Dừng Ryan')).toBeDefined();
+    // To hear one is not to choose it.
+    expect(usePreferences.getState().voice).toBeNull();
+    await click('Mỹ');
+    await click(
+        document.querySelector<HTMLElement>(
+            '[role=radio][value=en-US-GuyNeural]',
+        )!,
+    );
+    expect(usePreferences.getState().voice).toBe('en-US-GuyNeural');
+});
+
+it('says when a voice cannot be played', async () => {
+    vi.mocked(api.getVoiceSample).mockRejectedValue(new ApiError(503, 'X'));
+    await open('/speaking/new?step=voice');
+    await click('Nghe thử Ryan');
+    expect(text()).toContain(messages.speaking.voice.failed);
+});
+
+it('takes the test of the link, one part, the exam mode, the voice and the room', async () => {
+    usePreferences.setState({ examinerId: 'BU', voice: 'en-US-GuyNeural' });
+    await open('/speaking/new?test=i-1', undefined, { targetExam: 'VSTEP' });
+    await click('Phần 2');
+    await click(t.exam);
+    await act(async () => router.push('/speaking/new?test=i-1&step=room'));
+    await vi.waitFor(() =>
+        expect(
+            document.querySelector('[role=radio][value=CAFE]'),
+        ).not.toBeNull(),
+    );
+    await click(
+        document.querySelector<HTMLElement>('[role=radio][value=CAFE]')!,
+    );
     await click(t.enter);
     expect(start.mock.calls[0][0]).toEqual({
         testId: 'i-1',
         sectionIds: ['i-1-2'],
         mode: 'EXAM',
         examinerId: null,
+        voice: 'en-US-GuyNeural',
+        room: 'CAFE',
     });
 });
 
-it('says before anything else that the session is recorded', async () => {
+it('says before the session that it is recorded, and where to read more', async () => {
     await open();
     expect(text()).toContain('được ghi âm');
+    await click(`Giải thích: ${t.recorded}`);
     expect(text()).toContain('30 ngày');
     expect(document.querySelector('a[href="/privacy"]')).not.toBeNull();
 });
 
 it('lets a free learner try one part', async () => {
-    await open([uses('AI_SPEAKING_TRIAL', 'AVAILABLE', 1)]);
-    expect(button(t.allParts.replace('{count}', '3'))).toBeUndefined();
+    const trial = [
+        uses('AI_SPEAKING_LIVE', 'LOCKED', 0),
+        uses('AI_SPEAKING_TRIAL', 'AVAILABLE', 1),
+    ];
+    await open('/speaking/new', trial);
+    expect(button(t.allParts)).toBeUndefined();
+    await open(undefined, trial);
     await click(t.enter);
     expect(start.mock.calls[0][0].sectionIds).toEqual(['i-1-1']);
 });
 
-it('offers the free part to who has not taken it', async () => {
-    await open([uses('AI_SPEAKING_TRIAL', 'CLAIM_REQUIRED', 1)]);
-    expect(text()).toContain(t.claimTitle);
-    expect((button(t.enter) as HTMLButtonElement).disabled).toBe(true);
-});
-
-it('says when new sessions come to who has used all', async () => {
-    await open([uses('AI_SPEAKING_LIVE', 'EXHAUSTED', 0)]);
-    expect(text()).toContain(t.usedTitle);
-    expect(text()).toContain('25/01');
-    expect((button(t.enter) as HTMLButtonElement).disabled).toBe(true);
-});
+it.each([
+    ['CLAIM_REQUIRED', 'AI_SPEAKING_TRIAL', t.claimTitle],
+    ['EXHAUSTED', 'AI_SPEAKING_LIVE', t.usedTitle],
+])(
+    'says on every step why nothing can start (%s)',
+    async (status, feature, title) => {
+        const features = [
+            ...(feature === 'AI_SPEAKING_LIVE'
+                ? []
+                : [uses('AI_SPEAKING_LIVE', 'LOCKED', 0)]),
+            uses(feature, status, 0),
+        ];
+        await open('/speaking/new', features);
+        expect(text()).toContain(title);
+        await open(undefined, features);
+        expect(text()).toContain(title);
+        expect((button(t.enter) as HTMLButtonElement).disabled).toBe(true);
+    },
+);
 
 it('leads back to a session that is still running', async () => {
     start.mockRejectedValue(
@@ -154,40 +274,4 @@ it('explains a room that is closed', async () => {
     await open();
     await click(t.enter);
     expect(text()).toContain(messages.errors.SPEAKING_UNAVAILABLE);
-});
-
-it('shows earlier sessions with their score or why there is none', async () => {
-    const row = (id: string, changes: object) => ({
-        id,
-        testId: 't',
-        testTitle: `Buổi ${id}`,
-        examCode: 'VSTEP',
-        mode: 'EXAM',
-        parts: 3,
-        status: 'ENDED',
-        endReason: 'COMPLETED',
-        seconds: 100,
-        grading: 'SUCCEEDED',
-        score: 6.5,
-        maxScore: 10,
-        createdAt: '2026-12-26T08:00:00Z',
-        ...changes,
-    });
-    vi.mocked(api.listSessions).mockResolvedValue({
-        data: [
-            row('a', {}),
-            row('b', { grading: null, score: null }),
-            row('c', { status: 'LIVE', grading: null, score: null }),
-        ],
-        meta: { page: 0, size: 10, total: 3 },
-    } as never);
-    await open();
-    const rows = [...document.querySelectorAll('li a')].map((link) => [
-        link.getAttribute('href'),
-        link.textContent,
-    ]);
-    expect(rows[0][0]).toBe('/speaking/a');
-    expect(rows[0][1]).toContain('6.5/10');
-    expect(rows[1][1]).toContain(messages.speaking.history.silent);
-    expect(rows[2][0]).toBe('/speaking/c/room');
 });

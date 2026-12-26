@@ -340,7 +340,7 @@ function Parts({
                                 {t('start.speakingText')}
                             </p>
                             <Button variant="outline" asChild>
-                                <Link href={`/speaking?test=${test.id}`}>
+                                <Link href={`/speaking/new?test=${test.id}`}>
                                     {t('start.speakingOpen')}
                                 </Link>
                             </Button>

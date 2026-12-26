@@ -1,17 +1,19 @@
 'use client';
 
-import { CircleCheck, Mic } from 'lucide-react';
+import { Check, Mic } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormError } from '@/components/form-error';
-import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
     MicError,
     openMicrophone,
     type Microphone,
     type MicProblem,
 } from '../room/microphone';
+import { usePreferences } from '../utils/preferences';
 import { Meter } from './meter';
+import { MicSelect } from './mic-select';
 
 /** Loud enough to be a voice, for a moment and not only a click. */
 const VOICE = 0.16;
@@ -53,7 +55,10 @@ export function MicCheck() {
         open.current = own;
         try {
             await own.context.resume();
-            const mic = await openMicrophone(own.context);
+            const mic = await openMicrophone(
+                own.context,
+                usePreferences.getState().micId,
+            );
             // The page was left while the browser was asking.
             if (open.current !== own) return mic.close();
             open.current.mic = mic;
@@ -66,41 +71,47 @@ export function MicCheck() {
         }
     }
 
+    const Icon = clear ? Check : Mic;
     return (
-        <div className="grid gap-3">
-            <div className="flex items-center gap-4">
-                <span className="bg-skill-speaking-soft text-skill-speaking grid size-12 shrink-0 place-items-center rounded-2xl">
-                    {phase === 'open' ? (
-                        <Meter level={level} className="h-6 gap-[3px]" />
-                    ) : (
-                        <Mic aria-hidden className="size-5" />
-                    )}
-                </span>
-                <p role="status" className="min-w-0 flex-1 font-semibold">
-                    {clear ? (
-                        <span className="text-success flex items-center gap-2 font-bold">
-                            <CircleCheck
-                                aria-hidden
-                                className="size-5 shrink-0"
-                            />
-                            {t('clear')}
-                        </span>
-                    ) : phase === 'open' ? (
-                        t('speak')
-                    ) : (
-                        t('try')
-                    )}
-                </p>
-                {phase !== 'open' && (
-                    <Button
-                        variant="outline"
-                        aria-busy={phase === 'asking'}
-                        onClick={() => void start()}
-                    >
-                        {t(phase === 'asking' ? 'asking' : 'check')}
-                    </Button>
+        <div className="grid w-full justify-items-center gap-4">
+            <button
+                type="button"
+                aria-label={t(phase === 'open' ? 'again' : 'check')}
+                aria-busy={phase === 'asking'}
+                onClick={() => {
+                    setClear(false);
+                    void start();
+                }}
+                className={cn(
+                    'focus-visible:ring-ring/50 grid size-28 place-items-center rounded-full transition-[background-color,color,scale] duration-300 outline-none hover:scale-[1.03] focus-visible:ring-4 motion-reduce:hover:scale-100',
+                    clear
+                        ? 'bg-success text-white'
+                        : phase === 'open'
+                          ? 'bg-skill-speaking text-white'
+                          : 'bg-skill-speaking-soft text-skill-speaking',
                 )}
-            </div>
+            >
+                {phase === 'open' && !clear ? (
+                    <Meter level={level} className="h-12 gap-1.5 *:w-2" />
+                ) : (
+                    <Icon aria-hidden className="size-11" />
+                )}
+            </button>
+            <p
+                role="status"
+                className="font-heading text-xl font-extrabold text-balance"
+            >
+                {t(
+                    clear
+                        ? 'clear'
+                        : phase === 'open'
+                          ? 'speak'
+                          : phase === 'asking'
+                            ? 'asking'
+                            : 'check',
+                )}
+            </p>
+            {phase === 'open' && <MicSelect onChange={() => void start()} />}
             <FormError>{problem && t(`problem.${problem}`)}</FormError>
         </div>
     );
