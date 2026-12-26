@@ -5663,7 +5663,7 @@ export interface components {
         NotificationResponse: {
             /**
              * Format: date-time
-             * @description When the plan ends
+             * @description When the plan or the invitation ends
              */
             endsAt: string | null;
             /** Format: uuid */
@@ -5672,18 +5672,32 @@ export interface components {
             note: string | null;
             /** Format: date-time */
             occurredAt: string;
+            /** @description Who invited to the room */
+            personName: string | null;
             /** @description The plan that ends */
             planName: string | null;
             read: boolean;
             /**
              * Format: uuid
+             * @description The study room it is about; it may be closed by now
+             */
+            roomId: string | null;
+            /** @description Name of the room at that time */
+            roomName: string | null;
+            /**
+             * Format: date-time
+             * @description When the study time starts
+             */
+            startsAt: string | null;
+            /**
+             * Format: uuid
              * @description The test it is about; it may be gone by now
              */
             testId: string | null;
-            /** @description Title of the test at that time */
+            /** @description Title of the test, or of the study time, at that time */
             title: string | null;
             /** @enum {string} */
-            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING";
+            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING" | "ROOM_INVITATION" | "STUDY_REMINDER";
         };
         OpenSentenceResponse: {
             /** @description Positions of the words given on EASY */

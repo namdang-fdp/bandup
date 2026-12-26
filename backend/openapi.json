@@ -44,6 +44,9 @@
     "description" : "Word decks for everybody. Learners study a copy of their own; sharing and taking down need content:publish.",
     "name" : "Shared decks"
   }, {
+    "description" : "What happened to the learner's own tests, plan and study rooms. Kept for 90 days.",
+    "name" : "Notifications"
+  }, {
     "description" : "What learners reported about published tests. Needs content:review.",
     "name" : "Test reports"
   }, {
@@ -52,9 +55,6 @@
   }, {
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
-  }, {
-    "description" : "What happened to the learner's own tests and plan. Kept for 90 days.",
-    "name" : "Notifications"
   }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
@@ -86,20 +86,23 @@
     "description" : "Short tests that tell learners where they start",
     "name" : "Placement"
   }, {
-    "description" : "Messages and tasks the members of a study room share",
-    "name" : "Room chat"
-  }, {
     "description" : "Have AI write one part of an exam as a draft of yours. Works in the background, ten times a day, without limit for administrators. Needs content:review.",
     "name" : "Test generation"
   }, {
     "description" : "Create a draft from files or pasted text. Works in the background and takes one use of AI_TEST_IMPORT, except for administrators. Needs content:write.",
     "name" : "Test import by AI"
   }, {
+    "description" : "Messages and tasks the members of a study room share",
+    "name" : "Room chat"
+  }, {
     "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
     "name" : "Word reviews"
   }, {
     "description" : "Voice, camera and screen in a study room",
     "name" : "Room call"
+  }, {
+    "description" : "The Pomodoro a study room shares",
+    "name" : "Room clock"
   }, {
     "description" : "Plans, AI quotas and payments of the caller",
     "name" : "Billing"
@@ -112,9 +115,6 @@
   }, {
     "description" : "My word decks. Others see one only while it is shared.",
     "name" : "Decks"
-  }, {
-    "description" : "The Pomodoro a study room shares",
-    "name" : "Room clock"
   } ],
   "paths" : {
     "/api/v1/achievements" : {
@@ -21686,7 +21686,7 @@
           "endsAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time",
-            "description" : "When the plan ends"
+            "description" : "When the plan or the invitation ends"
           },
           "id" : {
             "type" : "string",
@@ -21700,12 +21700,30 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "personName" : {
+            "type" : [ "string", "null" ],
+            "description" : "Who invited to the room"
+          },
           "planName" : {
             "type" : [ "string", "null" ],
             "description" : "The plan that ends"
           },
           "read" : {
             "type" : "boolean"
+          },
+          "roomId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The study room it is about; it may be closed by now"
+          },
+          "roomName" : {
+            "type" : [ "string", "null" ],
+            "description" : "Name of the room at that time"
+          },
+          "startsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "When the study time starts"
           },
           "testId" : {
             "type" : [ "string", "null" ],
@@ -21714,14 +21732,14 @@
           },
           "title" : {
             "type" : [ "string", "null" ],
-            "description" : "Title of the test at that time"
+            "description" : "Title of the test, or of the study time, at that time"
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PLAN_ENDING" ]
+            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PLAN_ENDING", "ROOM_INVITATION", "STUDY_REMINDER" ]
           }
         },
-        "required" : [ "endsAt", "id", "note", "occurredAt", "planName", "read", "testId", "title", "type" ]
+        "required" : [ "endsAt", "id", "note", "occurredAt", "personName", "planName", "read", "roomId", "roomName", "startsAt", "testId", "title", "type" ]
       },
       "OpenSentenceResponse" : {
         "type" : "object",
