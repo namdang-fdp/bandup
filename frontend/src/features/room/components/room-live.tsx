@@ -12,7 +12,7 @@ import { useToast } from '../hooks/use-toast';
 import { LiveSocket, type Frame } from '../live/live-socket';
 import { useRoomPreferences } from '../stores/room-preferences';
 import { useLive, useRoomSession } from '../stores/room-session';
-import { guessActivity } from '../utils/activity';
+import { guessActivity, isTest } from '../utils/activity';
 import { withMessage, type MessagePages } from '../utils/messages';
 import { PhaseChime } from './phase-chime';
 import { StillThere } from './still-there';
@@ -40,7 +40,9 @@ export function RoomLive({ children }: { children: ReactNode }) {
 function Connected() {
     const roomId = useRoomSession((session) => session.roomId);
     const alone = useRoomSession((session) => session.alone);
-    useAmbience(Boolean(roomId) || alone);
+    // A test may play its own sound, and its page has no way to turn this one down.
+    const quiet = isTest(usePathname());
+    useAmbience((Boolean(roomId) || alone) && !quiet);
     if (!roomId && !alone) return null;
     return (
         <>
