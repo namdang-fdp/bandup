@@ -25,6 +25,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import tools.jackson.databind.JsonNode;
 
+import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -248,6 +249,41 @@ public abstract class RoomTestBase {
 
     protected boolean focusing(String user) {
         return ok(get(user, "/study")).at("/session/focusing").asBoolean(false);
+    }
+
+    /** A published test, without questions. */
+    protected String test(String title) {
+        var id = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO content.test (id, exam_code, kind, title, status, source_type, created_by,"
+                        + " published_at, created_at, updated_at) VALUES (?, 'VSTEP', 'FULL', ?,"
+                        + " 'PUBLISHED', 'COMMUNITY', ?, now(), now(), now())",
+                id,
+                title,
+                UUID.randomUUID());
+        return id.toString();
+    }
+
+    /** An attempt with 30 of 40 points in reading, or an open one for null. */
+    protected String attempt(String user, String testId, Instant submittedAt) {
+        var id = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO practice.attempt (id, user_id, test_id, exam_code, mode, status, started_at,"
+                        + " submitted_at, created_at, updated_at) VALUES (?, ?::uuid, ?::uuid, 'VSTEP',"
+                        + " 'PRACTICE', ?, now() - interval '3 hours', ?, now(), now())",
+                id,
+                userId(user),
+                testId,
+                submittedAt == null ? "IN_PROGRESS" : "SUBMITTED",
+                submittedAt == null ? null : Timestamp.from(submittedAt));
+        if (submittedAt != null)
+            jdbc.update(
+                    "INSERT INTO practice.score_result (id, attempt_id, skill, scoring_policy, scale,"
+                            + " raw_score, max_score, scaled_score, is_estimate, computed_at)"
+                            + " VALUES (?, ?, 'READING', 'VSTEP_V1', 'VSTEP_10', 30, 40, 7.5, false, now())",
+                    UUID.randomUUID(),
+                    id);
+        return id.toString();
     }
 
     protected static List<String> each(JsonNode list, String field) {
