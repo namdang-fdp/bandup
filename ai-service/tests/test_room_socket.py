@@ -203,6 +203,32 @@ async def test_a_session_of_a_process_that_is_gone_cannot_go_on() -> None:
     assert [end.reason for end in house.spring.ends] == ["FAILED"]
 
 
+async def test_who_comes_back_while_the_answers_are_stored_spoils_nothing() -> None:
+    house = House()
+    stored = asyncio.Event()
+    house.spring.wait = stored
+    async with listening(house.app) as url:
+        async with browser(url) as socket:
+            await send(socket, "join", ticket=house.ticket())
+            await socket.recv()
+            await send(socket, "leave")
+            await closes(socket)
+        session = house.spring.plans[0]
+        # The page was loaded again, and for Spring the session is still open.
+        async with browser(url) as socket:
+            await send(socket, "join", ticket=house.ticket(session_id=session, resumed=True))
+            assert await closes(socket) == (1000, [{"seq": 1, "type": "end", "reason": "LEFT"}])
+        # The next learner does not wait for it.
+        async with browser(url) as socket:
+            await send(socket, "join", ticket=house.ticket())
+            assert json.loads(await socket.recv())["type"] == "sync"
+            assert house.spring.ends == []
+            stored.set()
+            while not house.spring.ends:
+                await asyncio.sleep(0.01)
+    assert house.spring.ends[0].reason == "LEFT"
+
+
 async def test_stopping_the_service_tells_spring() -> None:
     house = House()
     async with listening(house.app) as url, browser(url) as socket:

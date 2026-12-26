@@ -9,7 +9,7 @@ from uuid import UUID
 
 from bandup_ai.media import MediaStore
 from bandup_ai.room.backend import Backend, End, Refused, Unreachable, insist
-from bandup_ai.room.machine import Line, Pace, Reason, Room
+from bandup_ai.room.machine import CLOSES, Line, Pace, Reason, Room
 from bandup_ai.room.protocol import Close
 from bandup_ai.room.script import Plan
 from bandup_ai.room.speech import RoomSpeech
@@ -45,6 +45,8 @@ class Lobby:
         self._capacity = rooms
         self._pace = pace
         self._rooms: dict[UUID, Room] = {}
+        # Over for the learner, but Spring does not know it yet.
+        self._settling: dict[UUID, Reason] = {}
         self._hosts: set[asyncio.Task[None]] = set()
 
     async def enter(self, ticket: str, line: Line) -> Room:
@@ -55,6 +57,8 @@ class Lobby:
             raise Turned(Close.REFUSED) from None
         except Unreachable:
             raise Turned(Close.FAILED) from None
+        if (reason := self._settling.get(plan.session_id)) is not None:
+            raise Turned(CLOSES.get(reason, Close.DONE), reason)
         room = self._rooms.get(plan.session_id)
         if room is None:
             if plan.resumed:
@@ -77,8 +81,12 @@ class Lobby:
         session = room.plan.session_id
         reason = await room.run()
         del self._rooms[session]
+        self._settling[session] = reason
         log.info("%s over: %s", session, reason)
-        await room.settle(reason)
+        try:
+            await room.settle(reason)
+        finally:
+            del self._settling[session]
 
     def _turn_away(self, plan: Plan, reason: Reason) -> Turned:
         async def end() -> None:

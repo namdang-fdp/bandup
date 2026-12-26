@@ -66,12 +66,16 @@ class Spring:
         self.access: list[bool | Exception] = []
         self.answers: list[Answer] = []
         self.ends: list[End] = []
+        self.plans: list[UUID] = []
+        # Set, it holds up the end of every session.
+        self.wait: asyncio.Event | None = None
         # What the next calls to answer raise.
         self.trouble: list[Exception] = []
 
     async def exchange(self, ticket: str) -> Plan:
         if ticket not in self.tickets:
             raise Refused("TICKET_INVALID")
+        self.plans.append(self.tickets[ticket].session_id)
         return self.tickets.pop(ticket)
 
     async def allowed(self, session: UUID) -> bool:
@@ -89,6 +93,8 @@ class Spring:
         self.answers.append(answer)
 
     async def end(self, session: UUID, end: End) -> None:
+        if self.wait is not None:
+            await self.wait.wait()
         self.ends.append(end)
 
 
