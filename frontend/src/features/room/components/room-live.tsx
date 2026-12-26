@@ -1,9 +1,10 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useRoomFeatures } from '@/lib/rooms/use-room-features';
+import { featuresKey, useRoomFeatures } from '@/lib/rooms/use-room-features';
 import type { CallSource } from '../api/call';
 import type { Message } from '../api/chat';
 import type { Timer } from '../api/study';
@@ -28,7 +29,7 @@ const topicOf = (roomId: string) => `room:${roomId}`;
  * the bell at the end of a phase live here, above every page.
  */
 export function RoomLive({ children }: { children: ReactNode }) {
-    const { rooms, calls } = useRoomFeatures();
+    const { rooms, calls, reminded } = useRoomFeatures();
     useEffect(() => {
         void useRoomSession.persist.rehydrate();
         void useRoomPreferences.persist.rehydrate();
@@ -37,24 +38,36 @@ export function RoomLive({ children }: { children: ReactNode }) {
     return (
         <>
             {children}
-            {rooms && <Connected calls={calls} />}
+            {rooms && <Connected calls={calls} reminded={reminded} />}
         </>
     );
 }
 
-function Connected({ calls }: { calls: boolean }) {
+function Connected({
+    calls,
+    reminded,
+}: {
+    calls: boolean;
+    /** Waits for a reminder, wherever the learner is in BandUp. */
+    reminded: boolean;
+}) {
     const roomId = useRoomSession((session) => session.roomId);
     const alone = useRoomSession((session) => session.alone);
     // A test may play its own sound, and its page has no way to turn this one down.
     const quiet = isTest(usePathname());
-    useAmbience((Boolean(roomId) || alone) && !quiet);
-    if (!roomId && !alone) return null;
+    const studying = Boolean(roomId) || alone;
+    useAmbience(studying && !quiet);
+    if (!studying && !reminded) return null;
     return (
         <>
             <Connection roomId={roomId} />
             {calls && roomId && <CallEngine key={roomId} roomId={roomId} />}
-            <PhaseChime roomId={roomId} />
-            <StillThere />
+            {studying && (
+                <>
+                    <PhaseChime roomId={roomId} />
+                    <StillThere />
+                </>
+            )}
         </>
     );
 }
@@ -124,6 +137,7 @@ function useFrames(roomId: string | null) {
     const router = useRouter();
     const path = usePathname();
     const toast = useToast();
+    const locale = useLocale();
     return ({ type, part, reason, data }: Frame) => {
         if (type === 'study')
             void queries.invalidateQueries({ queryKey: studyKeys.now });
@@ -137,6 +151,21 @@ function useFrames(roomId: string | null) {
             const { source } = data as { source: CallSource };
             void callSession.turnOff(source);
             toast.tell(`silenced${source}`);
+        }
+        if (type === 'reminder') {
+            const { title, roomName, startsAt } = data as Record<
+                string,
+                string
+            >;
+            toast.success('reminder', {
+                title,
+                room: roomName,
+                time: new Date(startsAt).toLocaleTimeString(locale, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                }),
+            });
+            void queries.invalidateQueries({ queryKey: featuresKey });
         }
         if (!roomId) return;
         const refresh = (queryKey: string[]) =>
@@ -183,6 +212,7 @@ function useFrames(roomId: string | null) {
                 else if (reason === 'BANNED') toast.tell('banned');
                 else if (reason === 'CLOSED' || reason === 'IDLE')
                     toast.tell('closed');
+                else if (reason === 'MODERATED') toast.tell('moderated');
                 break;
             }
         }
