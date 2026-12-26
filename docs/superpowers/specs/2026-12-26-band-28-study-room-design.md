@@ -37,15 +37,17 @@ Khung JSON trên `/api/v1/socket`.
 
 | Chiều | Khung |
 |---|---|
-| Lên | `join {topic}`, `leave {topic}`, `typing {topic}`, `beat {active}` |
-| Xuống | `joined`, `refused`, `beat {now}`, `changed {topic, what}`, `message {topic, ...}`, `typing`, `removed {topic, reason}` |
+| Lên | `join {topic}`, `leave {topic}`, `typing {topic}`, `activity {topic, activity}`, `beat {active}` |
+| Xuống cho cả phòng | `joined`, `refused`, `beat {now}`, `changed {topic, part}`, `message {topic, data}`, `typing`, `removed {topic, reason}` |
+| Xuống cho một người | `study` (phiên của mình đổi), `call-ended`, `call-silenced`, `reminder {title, roomName, startsAt}` |
 
-- `changed` chỉ báo **cái gì** đổi (`room`, `people`, `timer`, `tasks`, `call`, `schedule`). Client tải lại phần đó qua HTTP. Nhờ vậy mọi luật ai được thấy gì chỉ viết một lần, ở API.
+- `changed` chỉ báo **cái gì** đổi (`ROOM`, `PEOPLE`, `TIMER`, `TASKS`, `CALL`, `PLANS`). Client tải lại phần đó qua HTTP. Nhờ vậy mọi luật ai được thấy gì chỉ viết một lần, ở API.
 - Tin nhắn được đẩy cả nội dung, và bỏ qua người đang chặn người gửi.
 - Server gửi `beat` mỗi 25 giây, client trả lời. Server không nghe gì trong 70 giây thì đóng. Client không thấy `beat` trong 60 giây thì nối lại.
+- Trang chỉ mở socket khi đang ở trong phòng, đang học một mình, hoặc có lời nhắc trong vòng một ngày (`reminded` của `/rooms/features`).
 - Nối lại sau 1, 2, 4... tối đa 30 giây, nhân ngẫu nhiên 0,5 đến 1,5. Nối lại xong thì vào lại kênh và tải lại mọi phần.
 - Rớt mạng dưới 30 giây không làm người khác thấy "đã rời".
-- Mỗi người tối đa 5 socket, khung lên tối đa 1 KB, 60 khung mỗi phút. Người nhận chậm quá 200 khung chờ thì bị đóng và phải nối lại.
+- Mỗi người tối đa 5 socket, khung lên tối đa 1 KB, 120 khung mỗi phút. Người nhận chậm quá 200 khung chờ thì bị đóng và phải nối lại.
 - Đang làm gì: tự đoán theo trang đang mở (`/review` là ôn từ, trang làm bài là luyện kỹ năng tương ứng), tự chọn, hoặc ẩn.
 - Phòng vẫn chạy khi người học sang trang khác trong BandUp. Một thanh nhỏ giữ đồng hồ, mic và nút quay lại.
 
@@ -54,13 +56,14 @@ Khung JSON trên `/api/v1/socket`.
 - Mặc định 25/5/15 phút, 4 vòng. Tập trung 5 đến 120, nghỉ ngắn 1 đến 30, nghỉ dài 1 đến 60, 1 đến 12 vòng. Hết vòng cuối thì nghỉ dài rồi dừng, nên đồng hồ không chạy mãi.
 - Tự chuyển giai đoạn. Chế độ tự do chỉ đếm lên.
 - Trong phòng, chủ phòng bấm đồng hồ. Chủ phòng có thể cho mọi người cùng bấm.
-- Postgres giữ `ends_at`, hoặc số giây còn lại khi tạm dừng. Đọc lúc nào cũng tính lại từ mốc đó, kể cả khi đã qua vài giai đoạn. Một bộ hẹn trong bộ nhớ đẩy thông báo đúng lúc chuyển, và được dựng lại khi khởi động.
+- Postgres giữ `ends_at`, hoặc số giây còn lại khi tạm dừng. Đọc lúc nào cũng tính lại từ mốc đó, kể cả khi đã qua vài giai đoạn. Một job chạy mỗi giây tìm đồng hồ đến hạn, lưu giai đoạn mới và báo cho phòng. Job không giữ gì trong bộ nhớ, nên khởi động lại không cần dựng lại gì.
 - **Phút tập trung** chỉ cộng khi: đồng hồ đang chạy **và** ở giai đoạn tập trung **và** người đó đang trong phiên.
 - **Treo máy:**
   - Không có thao tác nào trong 60 phút thì phiên kết thúc tại phút thứ 60. Trước đó 5 phút màn hình hỏi "Bạn còn học chứ?".
   - Trong phòng, mất kết nối quá 3 phút thì phiên kết thúc tại lúc thấy lần cuối. Nối lại kịp thì không mất phút nào, nên deploy không làm mất phút.
   - Học một mình không cần kết nối, vì điện thoại khoá màn hình vẫn là đang học.
 - Phút được cộng vào ngày theo múi giờ của người học, phiên qua nửa đêm được chia đôi.
+- **Chuỗi ngày học:** ngày có từ 5 phút tập trung trở lên thì tính vào chuỗi. Phút này không cộng vào mục tiêu ngày, không có XP và không tính giải đấu, vì đồng hồ chỉ biết người học ngồi đó chứ không biết đã học gì.
 
 ## 5. Việc cần làm, chat
 
@@ -104,14 +107,14 @@ Mỗi phút backend cộng số luồng đang mở × bitrate của mức đó v
 ## 7. Hẹn giờ, thống kê
 
 - Lịch: tên, giờ bắt đầu, độ dài, lặp lại (không, hằng ngày, hằng tuần), kèm một đề hoặc không. Chủ phòng tạo. Giờ lặp lại giữ theo múi giờ của người tạo.
-- "Đặt nhắc": 10 phút trước giờ học, socket báo cho người đang mở BandUp, và phát event để đợt 5 đưa vào chuông.
-- Cùng làm một đề: mọi người mở đề từ lịch. Nộp xong tự chọn "Chia sẻ điểm". Bảng điểm chỉ có người đã chia sẻ, rút lại được. Chỉ nhận bài của chính mình, đúng đề đó, nộp sau giờ bắt đầu trừ 1 giờ.
+- "Đặt nhắc": 10 phút trước giờ học, socket báo cho người đang mở BandUp, và phát event để `engagement` đưa vào chuông thông báo. Lời mời vào phòng cũng tới chuông.
+- Cùng làm một đề: mọi người mở đề từ lịch. Nộp xong tự chọn "Chia sẻ điểm". Bảng điểm chỉ có người đã chia sẻ, rút lại được. Chỉ nhận bài của chính mình, đúng đề đó, nộp sau giờ bắt đầu trừ 1 giờ. Tối đa 20 lịch mỗi phòng.
 - Thống kê: phút theo ngày (7 ngày, 30 ngày), theo tháng (12 tháng), tổng, phiên dài nhất, việc đã xong.
 - Xếp hạng trong phòng: phút tập trung **trong phòng này** của tuần này, chỉ thành viên hiện tại.
 
 ## 8. An toàn và quản trị
 
-- Báo cáo phòng, người, tin nhắn: 5 lý do và một ô mô tả. Báo cáo tin nhắn lưu bản chụp nội dung chữ, để người gửi xoá tin không làm mất bằng chứng. 10 báo cáo mỗi ngày.
+- Báo cáo phòng, người, tin nhắn: 5 lý do và một ô mô tả. Báo cáo tin nhắn lưu bản chụp nội dung chữ, để người gửi xoá tin không làm mất bằng chứng. 10 báo cáo mỗi ngày. Gửi xong thì tin, phòng hoặc hình của người bị báo ẩn ngay với người báo.
 - Quyền mới `room:moderate`, chỉ role `ADMIN`. Trang `/admin/rooms`: hàng đợi báo cáo, danh sách phòng, đóng phòng, xoá tin, khoá quyền gọi video của một người, số liệu tổng (phòng, người, phút học, GB trong tháng so với hai trần).
 - Quản trị viên không đọc được chat của phòng, trừ tin bị báo cáo.
 - Báo cáo đã xử lý bị xoá người báo và nội dung sau 90 ngày.
@@ -132,14 +135,16 @@ Các con số ở mục 2 đến 8 nằm dưới `bandup.room` trong `applicatio
 
 ## 10. Dữ liệu
 
-Schema `room`: V2 phòng, V3 học cùng nhau, V4 cuộc gọi, V5 lịch và an toàn. `identity` V7 thêm quyền. Các bảng có sẵn chưa có dòng nào trên production, nên V2 được đổi ràng buộc trực tiếp.
+Schema `room`: V2 phòng, V3 học cùng nhau, V4 cuộc gọi, V5 lịch và an toàn. `identity` V7 thêm quyền, `engagement` V6 thêm hai loại thông báo và nguồn `FOCUS`. Các bảng có sẵn chưa có dòng nào trên production, nên V2 được đổi ràng buộc trực tiếp.
 
 | Dữ liệu | Giữ bao lâu |
 |---|---|
 | Tin nhắn | 90 ngày |
 | Phiên và phút học | Tới khi xoá tài khoản |
 | Chỗ trong cuộc gọi, luồng | 30 ngày |
-| Báo cáo | Xoá nội dung và người báo 90 ngày sau khi xử lý |
+| Lịch học một lần | 7 ngày sau buổi học |
+| Điểm chia sẻ | 30 ngày, hoặc tới khi gỡ |
+| Báo cáo | Xoá nội dung, ghi chú và người báo 90 ngày sau khi xử lý |
 
 `/privacy` nói tới tin nhắn, phút học, Cloudflare và địa chỉ IP trong cùng PR, trước khi bật công tắc.
 
@@ -162,3 +167,4 @@ Owner cho phép không dừng hỏi. Các lựa chọn đáng xem lại:
 5. Chủ phòng tắt mic người khác, người đó tự bật lại được.
 6. Người trong phòng thấy tên hiển thị của nhau dù trang cá nhân đang tắt.
 7. Treo máy 60 phút thì phiên kết thúc.
+8. Phút tập trung giữ chuỗi ngày học từ 5 phút mỗi ngày, và không cộng vào mục tiêu ngày.
