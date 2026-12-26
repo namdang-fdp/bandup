@@ -12,7 +12,10 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/components/safe-html.tsx"],
+    files: [
+      "src/components/safe-html.tsx",
+      "src/features/blog/components/json-ld.tsx",
+    ],
     rules: { "react/no-danger": "off" },
   },
 ]);

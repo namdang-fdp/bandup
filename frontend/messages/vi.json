@@ -1,9 +1,14 @@
 {
-    "site": { "description": "Nền tảng ôn thi VSTEP" },
+    "site": {
+        "description": "Nền tảng ôn thi VSTEP"
+    },
     "landing": {
         "title": "BandUp: ôn VSTEP, lên từng bậc",
         "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử.",
-        "news": { "new": "Mới", "text": "Đặt bậc mục tiêu và ngày thi" },
+        "news": {
+            "new": "Mới",
+            "text": "Đặt bậc mục tiêu và ngày thi"
+        },
         "nav": {
             "label": "Điều hướng chính",
             "words": "Từ vựng",
@@ -12,7 +17,8 @@
             "signIn": "Đăng nhập",
             "signUp": "Tạo tài khoản",
             "start": "Bắt đầu lên bậc",
-            "account": "Vào học"
+            "account": "Vào học",
+            "blog": "Blog"
         },
         "climb": {
             "label": "Từ B1 lên C1",
@@ -86,10 +92,22 @@
             "lead": "Bốn kỹ năng, làm trên máy trong một buổi.",
             "minutes": "phút",
             "about": "khoảng",
-            "listening": { "name": "Nghe", "text": "3 phần, 35 câu" },
-            "reading": { "name": "Đọc", "text": "4 bài, 40 câu" },
-            "writing": { "name": "Viết", "text": "1 thư, 1 bài luận" },
-            "speaking": { "name": "Nói", "text": "3 phần" },
+            "listening": {
+                "name": "Nghe",
+                "text": "3 phần, 35 câu"
+            },
+            "reading": {
+                "name": "Đọc",
+                "text": "4 bài, 40 câu"
+            },
+            "writing": {
+                "name": "Viết",
+                "text": "1 thư, 1 bài luận"
+            },
+            "speaking": {
+                "name": "Nói",
+                "text": "3 phần"
+            },
             "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn."
         },
         "ending": {
@@ -106,7 +124,9 @@
             "purchasePolicy": "Chính sách mua gói và hoàn tiền"
         }
     },
-    "locale": { "label": "Ngôn ngữ giao diện" },
+    "locale": {
+        "label": "Ngôn ngữ giao diện"
+    },
     "town": {
         "title": "Hẻm Bậc Thang",
         "loading": "Đang dựng con hẻm…",
@@ -226,7 +246,24 @@
         "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
         "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
         "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
-        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt."
+        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt.",
+        "CONTENT_REFUSED": "Bài có phần định dạng chưa được hỗ trợ. Bỏ phần vừa dán rồi thử lại.",
+        "PICTURE_REFUSED": "Không dùng được ảnh này. Hãy thử ảnh khác.",
+        "POST_CHANGED": "Bài vừa được sửa ở một tab khác.",
+        "POST_NOT_EDITABLE": "Bài không còn ở trạng thái cho phép thao tác đó.",
+        "POST_INCOMPLETE": "Bài chưa đủ để gửi duyệt.",
+        "POST_OUTDATED": "Tác giả vừa gửi bản mới hơn. Hãy đọc lại trước khi đăng.",
+        "POST_NOT_SAVED": "Bài vừa rời đi chưa lưu được hết. Mở lại để xem bản đã lưu.",
+        "OWN_POST": "Đây là nội dung của bạn nên cần người khác quyết định.",
+        "TOO_MANY_POSTS": "Bạn đang có 20 bài chưa đăng. Hoàn thành hoặc xoá bớt một bài rồi thử lại.",
+        "TOO_MANY_IN_REVIEW": "Bạn đang có 3 bài chờ duyệt. Chờ một bài được duyệt rồi gửi tiếp nhé.",
+        "TOO_MANY_PICTURES": "Một bài có tối đa 40 ảnh.",
+        "TOO_MANY_FEATURED": "Đã có 3 bài nổi bật. Bỏ một bài trước khi thêm.",
+        "TAG_EXISTS": "Đã có thẻ tên này.",
+        "COMMENTS_CLOSED": "Hiện không viết bình luận ở đây được.",
+        "COMMENTS_NEED_ATTEMPT": "Nộp phần này của đề trước khi bình luận về nó.",
+        "TOO_MANY_LINKS": "Một bình luận có tối đa 2 đường dẫn.",
+        "REPORT_CLOSED": "Người khác vừa đóng báo cáo này."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -391,7 +428,10 @@
         "goalQuestion": "Chào {name}, bạn muốn chinh phục kỳ thi nào?",
         "goalHint": "Mình dựa vào đây để soạn bài cho bạn. Đổi lúc nào cũng được nhé.",
         "exam": "Kỳ thi",
-        "examHint": { "VSTEP": "Bậc B1, B2, C1", "IELTS": "Band 1.0 – 9.0" },
+        "examHint": {
+            "VSTEP": "Bậc B1, B2, C1",
+            "IELTS": "Band 1.0 – 9.0"
+        },
         "targetLevel": "Bậc mục tiêu",
         "targetBand": "Điểm mục tiêu",
         "examDate": "Ngày thi dự kiến (không bắt buộc)",
@@ -657,7 +697,8 @@
             "words": "Từ vựng",
             "together": "Thi đua",
             "write": "Soạn đề",
-            "manage": "Quản trị"
+            "manage": "Quản trị",
+            "blog": "Blog"
         },
         "privacyLink": "Chính sách riêng tư",
         "settings": "Cài đặt",
@@ -699,7 +740,9 @@
             "reportSubject": "Báo trang /u/{handle}",
             "takeDown": "Gỡ nội dung",
             "takeDownText": "Trang bị ẩn ngay. Ảnh, bìa, lời giới thiệu và đường dẫn bị xoá, tên trở về “Người học”. Không hoàn tác được. Người này vẫn tạo lại trang được, muốn chặn hẳn thì khoá tài khoản."
-        }
+        },
+        "myPosts": "Bài viết của tôi",
+        "reviewBlog": "Duyệt blog"
     },
     "home": {
         "title": "Trang chủ",
@@ -893,7 +936,9 @@
             "AI_GENERATED": "AI tạo",
             "CRAWLED": "Thu thập"
         },
-        "validation": { "title": "Tên đề cần từ 1 đến 200 ký tự." },
+        "validation": {
+            "title": "Tên đề cần từ 1 đến 200 ký tự."
+        },
         "new": {
             "title": "Soạn đề mới",
             "progress": "Tiến độ",
@@ -922,7 +967,10 @@
                     "title": "Một kỹ năng",
                     "text": "Đủ các phần của kỹ năng đó"
                 },
-                "PART": { "title": "Một phần", "text": "Số câu tuỳ bạn" }
+                "PART": {
+                    "title": "Một phần",
+                    "text": "Số câu tuỳ bạn"
+                }
             },
             "details": {
                 "title": "Đề này tên là gì?",
@@ -1696,6 +1744,22 @@
                             "Xếp nhóm và tính lên hạng, xuống hạng"
                         ],
                         [
+                            "Bài viết blog, ảnh trong bài và lịch sử duyệt. Vị trí, giờ chụp và thông tin máy ảnh trong ảnh bị bỏ trước khi lưu",
+                            "Duyệt, đăng và cho bạn sửa tiếp"
+                        ],
+                        [
+                            "Bình luận dưới bài viết và dưới đề; cảm xúc bạn thả; bài bạn lưu để đọc sau",
+                            "Hiện cuộc trò chuyện, đếm cảm xúc, cho bạn mở lại bài đã lưu"
+                        ],
+                        [
+                            "Lượt xem bài viết, kể cả khi bạn chưa đăng nhập: một mã băm tạo từ tài khoản, hoặc từ địa chỉ IP và tên trình duyệt, với khoá đổi mỗi ngày. Hết ngày khoá và mã bị xoá, chỉ còn con số",
+                            "Đếm mỗi người một lần mỗi ngày. Không ai, kể cả chúng tôi, xem lại được bạn đã đọc bài nào"
+                        ],
+                        [
+                            "Báo cáo bạn gửi về bài viết hoặc bình luận",
+                            "Để người duyệt xử lý"
+                        ],
+                        [
                             "Loại trình duyệt và thiết bị của mỗi phiên đăng nhập",
                             "Cho bạn thấy và đăng xuất các thiết bị"
                         ],
@@ -1744,6 +1808,9 @@
                 "list": [
                     "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
+                    "Bài viết đã đăng trên blog: mọi người đọc được, kể cả người chưa đăng nhập và máy tìm kiếm, kèm tên bạn. Ảnh và đường dẫn trang của bạn chỉ hiện với người đã đăng nhập, khi bạn bật trang công khai. Bài nháp và bài “Chỉ mình tôi”: chỉ bạn. Bài gửi duyệt: người duyệt xem được bài và tên bạn.",
+                    "Bình luận dưới bài viết: người đã đăng nhập đọc được cùng tên bạn. Bình luận dưới đề: chỉ người đã nộp phần đó của đề. Hai người chặn nhau không thấy bình luận của nhau.",
+                    "Báo cáo: người duyệt thấy tên bạn, người bị báo cáo thì không.",
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
@@ -1791,6 +1858,7 @@
                 "title": "Giữ bao lâu",
                 "list": [
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
+                    "Bài viết và bình luận: đến khi bạn xoá. Bình luận đã có người trả lời thì chữ bị xoá, chỉ còn chỗ trống. Báo cáo đã xử lý: sau 90 ngày không còn ghi ai gửi.",
                     "Nhật ký bảo mật: 90 ngày.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
@@ -1815,7 +1883,9 @@
                     "Chúng tôi trả lời trong 2 ngày làm việc.",
                     "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
-                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
+                "after": [
+                    "Đề bạn đã đăng công khai, bài viết và bình luận của bạn cũng được xoá cùng lúc."
+                ]
             },
             {
                 "title": "Người dưới 16 tuổi",
@@ -1841,7 +1911,11 @@
             "EN_VI": "Anh → Việt",
             "VI_EN": "Việt → Anh"
         },
-        "status": { "new": "Chưa ôn", "known": "Nhớ", "forgotten": "Quên" },
+        "status": {
+            "new": "Chưa ôn",
+            "known": "Nhớ",
+            "forgotten": "Quên"
+        },
         "list": {
             "create": "Tạo bộ",
             "search": "Tìm theo tên bộ",
@@ -1894,10 +1968,22 @@
             "emptyText": "Thêm vài từ là học được ngay."
         },
         "modes": {
-            "flip": { "name": "Lật thẻ", "text": "Xem, nhớ lại, tự chấm" },
-            "choice": { "name": "Trắc nghiệm", "text": "Sai thì gặp lại" },
-            "type": { "name": "Gõ từ", "text": "Nhìn nghĩa, gõ tiếng Anh" },
-            "test": { "name": "Kiểm tra", "text": "Nộp rồi mới xem điểm" },
+            "flip": {
+                "name": "Lật thẻ",
+                "text": "Xem, nhớ lại, tự chấm"
+            },
+            "choice": {
+                "name": "Trắc nghiệm",
+                "text": "Sai thì gặp lại"
+            },
+            "type": {
+                "name": "Gõ từ",
+                "text": "Nhìn nghĩa, gõ tiếng Anh"
+            },
+            "test": {
+                "name": "Kiểm tra",
+                "text": "Nộp rồi mới xem điểm"
+            },
             "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
         },
         "card": {
@@ -2308,7 +2394,11 @@
             "STAY": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn ở lại hạng {division}.",
             "DOWN": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn xuống hạng {division}."
         },
-        "division": { "BRONZE": "Đồng", "SILVER": "Bạc", "GOLD": "Vàng" },
+        "division": {
+            "BRONZE": "Đồng",
+            "SILVER": "Bạc",
+            "GOLD": "Vàng"
+        },
         "yours": "Hạng {division}",
         "row": {
             "me": "Bạn",
@@ -2702,5 +2792,369 @@
                 ]
             }
         ]
+    },
+    "blog": {
+        "title": "Blog",
+        "write": "Viết bài",
+        "edit": "Sửa bài",
+        "manage": "Quản lý bài",
+        "featured": "Nổi bật",
+        "someone": "Người học",
+        "minutes": "{count} phút đọc",
+        "updated": "cập nhật {day}",
+        "viewCount": "{count, plural, other {# lượt xem}}",
+        "reactionCount": "{count, plural, other {# cảm xúc}}",
+        "commentCount": "{count, plural, other {# bình luận}}",
+        "tags": "Thẻ",
+        "contents": "Nội dung bài",
+        "related": "Bài liên quan",
+        "postsOf": "Bài viết",
+        "reactions": "Cảm xúc",
+        "save": "Lưu để đọc sau",
+        "share": "Chia sẻ",
+        "more": "Thao tác khác",
+        "locked": "Khoá bình luận",
+        "onlyMe": "Chỉ mình tôi",
+        "stillPublic": "Bản cũ đang hiện",
+        "returnedOn": "Người duyệt trả về, {date}:",
+        "removedOn": "Người duyệt đã gỡ bài, {date}:",
+        "steps": "Lịch sử",
+        "retry": "Thử lại",
+        "cancel": "Huỷ",
+        "reaction": {
+            "like": "Thích",
+            "love": "Yêu thích",
+            "insightful": "Hữu ích"
+        },
+        "list": {
+            "description": "Kinh nghiệm thi VSTEP và IELTS do người học BandUp viết.",
+            "tagTitle": "Bài viết về {tag}",
+            "search": "Tìm bài viết",
+            "tags": "Lọc theo thẻ",
+            "all": "Tất cả",
+            "found": "{count, plural, other {# bài}} cho “{q}”",
+            "empty": "Chưa có bài viết nào",
+            "emptyText": "Bạn có kinh nghiệm thi muốn kể? Bài của bạn sẽ là bài đầu tiên ở đây.",
+            "noMatch": "Không tìm thấy bài nào",
+            "clear": "Bỏ bộ lọc",
+            "pages": "Trang",
+            "previous": "Trang trước",
+            "next": "Trang sau"
+        },
+        "status": {
+            "DRAFT": "Nháp",
+            "IN_REVIEW": "Chờ duyệt",
+            "PUBLISHED": "Đã đăng",
+            "REMOVED": "Bị gỡ",
+            "RETURNED": "Cần sửa"
+        },
+        "step": {
+            "SUBMIT": "Gửi duyệt",
+            "WITHDRAW": "Rút lại",
+            "RETURN": "Trả về",
+            "PUBLISH": "Đăng",
+            "UNPUBLISH": "Chuyển thành riêng tư",
+            "REMOVE": "Gỡ"
+        },
+        "rows": {
+            "status": "Trạng thái",
+            "search": "Tìm theo tiêu đề",
+            "noMatch": "Không có bài nào khớp bộ lọc.",
+            "changedOn": "sửa {date}",
+            "actionsFor": "Thao tác với bài {title}"
+        },
+        "mine": {
+            "title": "Bài viết của tôi",
+            "description": "Bài gửi đi được một người khác đọc trước khi mọi người thấy.",
+            "starting": "Đang mở",
+            "open": "Mở bài đã đăng",
+            "delete": "Xoá bài",
+            "deleting": "Đang xoá",
+            "deleteTitle": "Xoá bài này?",
+            "deleteText": "Bài “{title}”, các ảnh và mọi bình luận dưới bài sẽ mất hẳn, không lấy lại được.",
+            "emptyTitle": "Viết bài đầu tiên của bạn",
+            "emptyText": "Kể lại cách bạn ôn, điều bạn ước mình biết sớm hơn, hoặc ngày thi của bạn. Chữ được lưu ngay khi bạn gõ."
+        },
+        "saved": {
+            "title": "Bài đã lưu",
+            "empty": "Chưa lưu bài nào",
+            "emptyText": "Bấm dấu trang ở cuối một bài để đọc lại ở đây.",
+            "open": "Xem blog"
+        },
+        "stats": {
+            "title": "Số liệu bài viết",
+            "views": "Lượt xem",
+            "saved": "Lượt lưu",
+            "comments": "Bình luận",
+            "days": "Lượt xem 30 ngày qua",
+            "noViews": "Chưa có lượt xem nào trong 30 ngày qua.",
+            "readers": "{count, plural, other {# lượt xem}}",
+            "table": "Xem dạng bảng",
+            "day": "Ngày",
+            "how": "Mỗi người được tính một lượt mỗi ngày, sau khi mở bài 10 giây. Lượt của bạn không tính. BandUp không biết ai đã đọc."
+        },
+        "editor": {
+            "newTitle": "Viết bài mới",
+            "editTitle": "Sửa bài",
+            "untitled": "Bài chưa có tiêu đề",
+            "title": "Tiêu đề",
+            "text": "Nội dung",
+            "toolbar": "Định dạng",
+            "saving": "Đang lưu",
+            "saved": "Đã lưu",
+            "savedAt": "Đã lưu nháp {time}",
+            "notSaved": "Chưa lưu",
+            "preview": "Xem trước",
+            "write": "Viết tiếp",
+            "submit": "Gửi duyệt",
+            "waiting": "Bài đang chờ duyệt nên chưa sửa được. Rút lại nếu bạn muốn sửa tiếp.",
+            "withdraw": "Rút lại để sửa",
+            "withdrawing": "Đang rút",
+            "stillPublic": "Mọi người vẫn đọc bản cũ cho tới khi bản sửa này được duyệt.",
+            "discard": "Bỏ bản sửa",
+            "discarding": "Đang bỏ",
+            "bold": "Đậm",
+            "italic": "Nghiêng",
+            "link": "Liên kết",
+            "heading": "Tiêu đề cấp {level}",
+            "bullets": "Danh sách chấm",
+            "numbers": "Danh sách số",
+            "quote": "Trích dẫn",
+            "callout": "Khung ghi chú",
+            "calloutOff": "Bỏ khung",
+            "image": "Thêm ảnh",
+            "uploading": "Đang tải ảnh lên",
+            "alt": "Mô tả ảnh cho người không nhìn thấy",
+            "caption": "Chú thích dưới ảnh",
+            "imageRemove": "Xoá ảnh",
+            "table": "Thêm bảng",
+            "tableMenu": "Sửa bảng",
+            "rowAdd": "Thêm hàng",
+            "columnAdd": "Thêm cột",
+            "rowRemove": "Xoá hàng",
+            "columnRemove": "Xoá cột",
+            "tableRemove": "Xoá bảng",
+            "line": "Đường kẻ",
+            "undo": "Hoàn tác",
+            "redo": "Làm lại",
+            "address": "Địa chỉ",
+            "addressWrong": "Chỉ nhận địa chỉ https:// hoặc đường dẫn trong BandUp, ví dụ /practice.",
+            "linkSet": "Gắn liên kết",
+            "linkRemove": "Bỏ liên kết",
+            "tags": "Thẻ, tối đa 5",
+            "cover": "Ảnh bìa",
+            "coverNow": "Ảnh bìa bài viết",
+            "coverAdd": "Chọn ảnh bìa",
+            "coverChange": "Đổi ảnh bìa",
+            "coverRemove": "Bỏ ảnh bìa",
+            "visibility": "Ai xem được",
+            "hideTitle": "Chuyển thành riêng tư?",
+            "hideText": "Bài biến mất khỏi blog ngay. Muốn hiện lại, bạn phải gửi duyệt lần nữa.",
+            "hide": "Chỉ mình tôi xem",
+            "keep": "Giữ nguyên",
+            "conflictTitle": "Bài này vừa được sửa ở tab khác",
+            "conflictText": "Lấy bản mới nhất thì mất những gì bạn chưa lưu ở tab này. Giữ bản ở tab này thì nó thay bản của tab kia.",
+            "takeLatest": "Lấy bản mới nhất",
+            "keepMine": "Giữ bản ở tab này",
+            "closed": "Bài này không còn sửa được nữa, có thể bạn đã gửi duyệt hoặc xoá ở tab khác. Cần giữ chữ nào thì chép lại trước khi rời trang.",
+            "toList": "Về danh sách bài",
+            "failed": "Chưa lưu được. {reason} Chữ bạn gõ vẫn còn trên trang này.",
+            "retry": "Lưu lại",
+            "tone": {
+                "NOTE": "Ghi chú",
+                "TIP": "Mẹo",
+                "WARNING": "Lưu ý"
+            },
+            "who": {
+                "EVERYONE": "Mọi người",
+                "ONLY_ME": "Chỉ mình tôi"
+            },
+            "whoText": {
+                "EVERYONE": "Hiện trên blog sau khi được duyệt, kể cả với người chưa đăng nhập.",
+                "ONLY_ME": "Không ai khác đọc được, không cần duyệt."
+            }
+        },
+        "submit": {
+            "title": "Gửi bài đi duyệt?",
+            "notReady": "Bài chưa gửi được",
+            "text": "Một người khác sẽ đọc bài. Trong lúc chờ, bạn không sửa được, nhưng rút lại lúc nào cũng được.",
+            "name": "Khi được đăng, bài hiện tên <b>{name}</b> cho mọi người, kể cả người chưa đăng nhập. Trang công khai của bạn không tự bật.",
+            "same": "Bài đang hiện đúng như bản này, không có gì mới để duyệt.",
+            "removed": "Người duyệt đã gỡ bài này. Bạn sửa theo lý do ở đầu trang rồi gửi lại nhé.",
+            "todo": "Chưa xong",
+            "done": "Đã xong",
+            "notSaved": "Bài chưa lưu được nên chưa gửi đi được. Đóng hộp này để xem lý do.",
+            "back": "Quay lại",
+            "send": "Gửi duyệt",
+            "sending": "Đang gửi",
+            "checking": "Đang kiểm tra",
+            "check": {
+                "TITLE_LENGTH": "Tiêu đề có ít nhất 10 ký tự",
+                "TEXT_SHORT": "Nội dung có ít nhất 300 ký tự",
+                "TAG_MISSING": "Có ít nhất một thẻ",
+                "NOT_FOR_EVERYONE": "Bài đang để “Chỉ mình tôi”. Đổi sang “Mọi người” trước khi gửi."
+            }
+        },
+        "review": {
+            "title": "Duyệt blog",
+            "empty": "Không có bài nào đang chờ duyệt",
+            "emptyText": "Khi có người gửi bài, bạn đọc và quyết định ở đây.",
+            "read": "Đọc bài",
+            "view": "Xem bài",
+            "old": "Bản đang hiện",
+            "hint": "Đăng xong, mọi người đọc được ngay, kể cả người chưa đăng nhập.",
+            "publish": "Đăng bài",
+            "publishing": "Đang đăng",
+            "return": "Trả về",
+            "remove": "Gỡ bài",
+            "returnTitle": "Trả bài về cho tác giả",
+            "returnText": "Tác giả đọc lời nhắn này để biết cần sửa gì. Tên bạn không hiện với họ.",
+            "removeTitle": "Gỡ bài khỏi blog",
+            "removeText": "Không ai đọc được bài nữa. Tác giả đọc được lý do và có thể sửa rồi gửi lại.",
+            "note": "Lý do",
+            "sending": "Đang gửi",
+            "own": "Đây là nội dung của bạn nên cần người khác quyết định.",
+            "feature": "Bài nổi bật",
+            "lock": "Khoá bình luận",
+            "notPublic": "Đang không hiện trên blog"
+        },
+        "reports": {
+            "title": "Báo cáo",
+            "empty": "Không có báo cáo nào đang mở",
+            "emptyText": "Khi có người báo cáo bài viết hoặc bình luận, bạn xử lý ở đây.",
+            "first": "Về trang đầu",
+            "post": "Bài viết",
+            "comment": "Bình luận dưới bài",
+            "testComment": "Bình luận dưới đề",
+            "note": "Lời nhắn:",
+            "by": "{author} viết, {reporter} báo cáo {date}",
+            "open": "Mở bài",
+            "resolve": "Đã xử lý",
+            "dismiss": "Không có gì sai",
+            "working": "Đang ẩn"
+        },
+        "tagsAdmin": {
+            "title": "Thẻ",
+            "text": "Tác giả chọn từ danh sách này.",
+            "new": "Thẻ mới",
+            "add": "Thêm thẻ",
+            "adding": "Đang thêm",
+            "posts": "{count, plural, other {# bài}}",
+            "rename": "Đổi tên thẻ {name}",
+            "delete": "Xoá thẻ {name}",
+            "deleteTitle": "Xoá thẻ {name}?",
+            "deleteText": "{count, plural, other {# bài sẽ mất thẻ này. Bài vẫn còn.}}"
+        },
+        "report": {
+            "open": "Báo cáo bài viết",
+            "post": "Báo cáo bài viết",
+            "comment": "Báo cáo bình luận",
+            "text": "Người duyệt sẽ xem. Người viết không biết ai báo cáo.",
+            "reasonLabel": "Lý do",
+            "note": "Nói thêm, không bắt buộc",
+            "send": "Gửi báo cáo",
+            "sending": "Đang gửi",
+            "reason": {
+                "SPAM": "Quảng cáo, nội dung rác",
+                "OFFENSIVE": "Xúc phạm, quấy rối",
+                "WRONG": "Thông tin sai",
+                "COPYRIGHT": "Chép của người khác",
+                "PRIVATE_INFO": "Lộ thông tin riêng",
+                "OTHER": "Lý do khác"
+            }
+        },
+        "comments": {
+            "title": "Bình luận",
+            "order": "Sắp xếp",
+            "newest": "Mới nhất trước",
+            "oldest": "Cũ nhất trước",
+            "signIn": "<link>Đăng nhập</link> để đọc và viết bình luận.",
+            "needAttempt": "Bình luận dưới đề có thể lộ đáp án. Nộp ít nhất một phần của đề để đọc và viết về phần đó.",
+            "onlyParts": "Bạn chỉ thấy bình luận về những phần mình đã nộp, để không lộ đáp án phần khác.",
+            "closed": "Hiện không viết bình luận ở đây được.",
+            "empty": "Chưa có bình luận nào. Bạn viết câu đầu tiên nhé.",
+            "write": "Viết bình luận",
+            "send": "Gửi",
+            "sending": "Đang gửi",
+            "part": "Về phần nào",
+            "left": "Còn {count} ký tự",
+            "more": "Xem thêm bình luận",
+            "moreAnswers": "Xem thêm {count} trả lời",
+            "answer": "Trả lời",
+            "answerTo": "Trả lời {name}",
+            "edit": "Sửa",
+            "saveEdit": "Lưu",
+            "edited": "đã sửa",
+            "delete": "Xoá",
+            "report": "Báo cáo",
+            "hide": "Ẩn bình luận",
+            "show": "Hiện lại",
+            "hidden": "Bình luận này đã bị ẩn.",
+            "hiddenNow": "Đang ẩn",
+            "deleted": "Bình luận này đã bị xoá.",
+            "otherVersion": "Viết ở bản khác của đề",
+            "actions": "Thao tác với bình luận của {name}",
+            "deleteTitle": "Xoá bình luận này?",
+            "deleteText": "Chữ của bạn mất hẳn. Các câu trả lời vẫn còn.",
+            "cancel": "Huỷ",
+            "retry": "Thử lại"
+        },
+        "toast": {
+            "copied": {
+                "title": "Đã chép liên kết",
+                "text": "Dán vào đâu cũng được nhé."
+            },
+            "commented": {
+                "title": "Đã gửi bình luận",
+                "text": "Mọi người thấy được rồi."
+            },
+            "reported": {
+                "title": "Đã gửi báo cáo",
+                "text": "Cảm ơn bạn, người duyệt sẽ xem."
+            },
+            "submitted": {
+                "title": "Đã gửi duyệt",
+                "text": "Một người khác sẽ đọc bài của bạn."
+            },
+            "discarded": {
+                "title": "Đã bỏ bản sửa",
+                "text": "Bài trở lại như bản mọi người đang đọc."
+            },
+            "deleted": {
+                "title": "Đã xoá bài",
+                "text": "Bài, ảnh và bình luận đã được xoá hẳn."
+            },
+            "published": {
+                "title": "Đã đăng bài",
+                "text": "Mọi người đọc được từ bây giờ."
+            },
+            "returned": {
+                "title": "Đã trả về",
+                "text": "Tác giả đọc được lý do trong danh sách bài."
+            },
+            "removed": {
+                "title": "Đã gỡ bài",
+                "text": "Bài không còn trên blog."
+            },
+            "hidden": {
+                "title": "Đã ẩn bình luận",
+                "text": "Các báo cáo về nó cũng đã đóng."
+            },
+            "reportResolved": {
+                "title": "Đã đóng báo cáo",
+                "text": "Ghi nhận là đã xử lý."
+            },
+            "reportDismissed": {
+                "title": "Đã đóng báo cáo",
+                "text": "Ghi nhận là không có gì sai."
+            },
+            "wrongPicture": {
+                "title": "Chưa mở được ảnh này",
+                "text": "Bạn thử một ảnh JPEG hoặc PNG khác nhé."
+            }
+        },
+        "read": "Đọc blog",
+        "signIn": "Đăng nhập",
+        "signUp": "Tạo tài khoản"
     }
 }
