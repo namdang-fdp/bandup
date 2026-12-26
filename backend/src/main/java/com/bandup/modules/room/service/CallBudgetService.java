@@ -1,5 +1,6 @@
 package com.bandup.modules.room.service;
 
+import com.bandup.modules.room.dto.response.CallBudgetResponse;
 import com.bandup.modules.room.enumType.CallMode;
 
 import java.time.Instant;
@@ -8,6 +9,9 @@ import java.util.UUID;
 /** Counts what calls cost and keeps them below the caps. */
 public interface CallBudgetService {
     CallMode mode(Instant now);
+
+    /** For administrators. */
+    CallBudgetResponse budget(Instant now);
 
     /** What this person may still send or watch today. */
     int minutesLeft(UUID userId, Instant now);

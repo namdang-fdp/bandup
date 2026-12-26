@@ -5,6 +5,7 @@ import com.bandup.infrastructure.video.VideoProvider.Incoming;
 import com.bandup.infrastructure.video.VideoProvider.Layer;
 import com.bandup.infrastructure.video.VideoUnavailableException;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.room.dto.response.CallBudgetResponse;
 import com.bandup.modules.room.entity.CallFlow;
 import com.bandup.modules.room.entity.CallMeasure;
 import com.bandup.modules.room.entity.CallMinutes;
@@ -71,11 +72,23 @@ public class CallBudgetServiceImpl implements CallBudgetService {
     @Override
     @Transactional(readOnly = true)
     public CallMode mode(Instant now) {
+        return budget(now).mode();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CallBudgetResponse budget(Instant now) {
         var month = CallPolicy.month(now);
         long estimated = usage.sumSince(month.atStartOfDay(ZoneOffset.UTC).toInstant());
-        long measured = measures.findById(month).map(CallMeasure::getBytes).orElse(0L);
-        // A wrong estimate or a wrong measurement alone cannot let the month run over.
-        return policy.mode(Math.max(estimated, measured));
+        var measured = measures.findById(month).map(CallMeasure::getBytes);
+        return new CallBudgetResponse(
+                month,
+                // A wrong estimate or a wrong measurement alone cannot let the month run over.
+                policy.mode(Math.max(estimated, measured.orElse(0L))),
+                estimated,
+                measured.orElse(null),
+                policy.videoCapGb() * CallPolicy.GB,
+                policy.audioCapGb() * CallPolicy.GB);
     }
 
     @Override
