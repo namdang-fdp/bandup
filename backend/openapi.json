@@ -4883,6 +4883,86 @@
         "tags" : [ "Decks" ]
       }
     },
+    "/api/v1/decks/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one PNG, JPEG or WebP of at most 5 MB straight to storage. At most 10 a minute and 100 a day. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "createCoverUpload_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateDeckCoverUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "Another type of file"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare a deck picture upload",
+        "tags" : [ "Decks" ]
+      }
+    },
     "/api/v1/decks/{deckId}" : {
       "delete" : {
         "description" : "Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.",
@@ -5093,6 +5173,172 @@
           }
         },
         "summary" : "Rename my deck",
+        "tags" : [ "Decks" ]
+      }
+    },
+    "/api/v1/decks/{deckId}/cover" : {
+      "delete" : {
+        "description" : "Copies keep it. Also succeeds without one. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteCover_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Remove the picture of my deck",
+        "tags" : [ "Decks" ]
+      },
+      "put" : {
+        "description" : "Replaces the one before. Learners who copy the shared deck get it along. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveCover_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveDeckCoverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Not a PNG, JPEG or WebP of at most 5 MB"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours, or nothing was uploaded under this key"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Set the picture of my deck",
         "tags" : [ "Decks" ]
       }
     },
@@ -11837,6 +12083,21 @@
           }
         }
       },
+      "ApiResponseDeckCoverUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/DeckCoverUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseDeckResponse" : {
         "type" : "object",
         "properties" : {
@@ -13568,6 +13829,19 @@
         },
         "required" : [ "confidence", "questionId" ]
       },
+      "CreateDeckCoverUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "description" : "image/png, image/jpeg or image/webp",
+            "example" : "image/png",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "contentType" ]
+      },
       "CreateDeckRequest" : {
         "type" : "object",
         "properties" : {
@@ -13713,9 +13987,36 @@
         },
         "required" : [ "contentType", "kind" ]
       },
+      "DeckCoverUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey when saving the picture"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
       "DeckResponse" : {
         "type" : "object",
         "properties" : {
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -13748,7 +14049,7 @@
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "createdAt", "description", "id", "items", "matchBestMs", "title", "visibility" ]
+        "required" : [ "coverUrl", "createdAt", "description", "id", "items", "matchBestMs", "title", "visibility" ]
       },
       "DeckSummaryResponse" : {
         "type" : "object",
@@ -13756,6 +14057,10 @@
           "coverTerm" : {
             "type" : [ "string", "null" ],
             "description" : "The first card's term; null for an empty deck"
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
           },
           "createdAt" : {
             "type" : "string",
@@ -13786,7 +14091,7 @@
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "coverTerm", "createdAt", "description", "id", "itemCount", "knownCount", "title", "visibility" ]
+        "required" : [ "coverTerm", "coverUrl", "createdAt", "description", "id", "itemCount", "knownCount", "title", "visibility" ]
       },
       "DueWordResponse" : {
         "type" : "object",
@@ -15799,6 +16104,18 @@
         },
         "required" : [ "answers" ]
       },
+      "SaveDeckCoverRequest" : {
+        "type" : "object",
+        "properties" : {
+          "uploadKey" : {
+            "type" : "string",
+            "description" : "The key of the finished upload",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "uploadKey" ]
+      },
       "SaveMatchRecordRequest" : {
         "type" : "object",
         "properties" : {
@@ -16162,6 +16479,10 @@
       "SharedDeckResponse" : {
         "type" : "object",
         "properties" : {
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
+          },
           "description" : {
             "type" : [ "string", "null" ]
           },
@@ -16180,7 +16501,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "description", "id", "items", "title" ]
+        "required" : [ "coverUrl", "description", "id", "items", "title" ]
       },
       "SharedDeckSummaryResponse" : {
         "type" : "object",
@@ -16188,6 +16509,10 @@
           "coverTerm" : {
             "type" : [ "string", "null" ],
             "description" : "The first card's term; null for an empty deck"
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
           },
           "description" : {
             "type" : [ "string", "null" ]
@@ -16204,7 +16529,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "coverTerm", "description", "id", "itemCount", "title" ]
+        "required" : [ "coverTerm", "coverUrl", "description", "id", "itemCount", "title" ]
       },
       "SkillProgressResponse" : {
         "type" : "object",

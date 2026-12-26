@@ -328,6 +328,8 @@ those live outside `(menu)`.
   match is not asked. An irregular verb it does not know goes into its table.
 - `match` is a game against the clock and sends no answers: a pair may be right by elimination. It only
   keeps the best time of the owner on the deck.
+- Every deck has a picture: an uploaded one (`components/deck-picture.tsx`, only for `content:publish`; a
+  copy keeps it) or the drawn stack of cards.
 - `hooks/use-voice.ts` reads words with a voice of the browser. A question never offers to read its answer.
 - `utils/text.ts` cleans text the way Spring does (`VocabItemRequest`). Change both together.
 

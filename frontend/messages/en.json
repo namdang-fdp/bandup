@@ -2290,7 +2290,9 @@
             "create": "Create and add cards",
             "creating": "Creating…",
             "save": "Save",
-            "saving": "Saving…"
+            "saving": "Saving…",
+            "picture": "Cover (BandUp draws one if you skip it)",
+            "choosePicture": "Choose a cover"
         },
         "errors": {
             "required": "Fill this in.",

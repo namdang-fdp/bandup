@@ -2288,7 +2288,9 @@
             "create": "Tạo và thêm thẻ",
             "creating": "Đang tạo…",
             "save": "Lưu",
-            "saving": "Đang lưu…"
+            "saving": "Đang lưu…",
+            "picture": "Ảnh bìa (không có thì BandUp tự vẽ)",
+            "choosePicture": "Chọn ảnh bìa"
         },
         "errors": {
             "required": "Hãy điền ô này.",

@@ -1,4 +1,5 @@
 import { blue, mint, numberOf, yellow } from '@/components/covers/drawing';
+import { Picture } from '@/components/covers/picture';
 import { cn } from '@/lib/utils';
 
 const grounds = [
@@ -26,8 +27,19 @@ const layouts = [
 const card =
     'bg-card absolute inset-x-[20%] top-[18%] h-full rounded-2xl shadow-sm transition-transform duration-250 ease-smooth-out motion-reduce:transition-none';
 
-/** A stack of cards with the first word of the deck. Only decoration: the title is next to it. */
-export function DeckCover({ id, term }: { id: string; term: string | null }) {
+/**
+ * The picture of the deck, or a stack of cards with its first word. Only decoration: the title is next
+ * to it.
+ */
+export function DeckCover({
+    id,
+    term,
+    url,
+}: {
+    id: string;
+    term: string | null;
+    url: string | null;
+}) {
     const number = numberOf(id);
     const [left, right] = layouts[number % layouts.length];
     return (
@@ -62,6 +74,7 @@ export function DeckCover({ id, term }: { id: string; term: string | null }) {
                     {term}
                 </span>
             </span>
+            <Picture url={url} />
         </div>
     );
 }

@@ -1092,6 +1092,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/decks/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare a deck picture upload
+         * @description Returns a form, valid for 10 minutes, that posts one PNG, JPEG or WebP of at most 5 MB straight to storage. At most 10 a minute and 100 a day. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        post: operations["createCoverUpload_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/decks/{deckId}": {
         parameters: {
             query?: never;
@@ -1115,6 +1135,30 @@ export interface paths {
          * @description Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.
          */
         delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/decks/{deckId}/cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set the picture of my deck
+         * @description Replaces the one before. Learners who copy the shared deck get it along. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        put: operations["saveCover_1"];
+        post?: never;
+        /**
+         * Remove the picture of my deck
+         * @description Copies keep it. Also succeeds without one. Needs content:publish, Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["deleteCover_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2765,6 +2809,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseDeckCoverUploadResponse: {
+            data?: components["schemas"]["DeckCoverUploadResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseDeckResponse: {
             data?: components["schemas"]["DeckResponse"];
             error?: components["schemas"]["ApiError"];
@@ -3476,6 +3526,13 @@ export interface components {
             /** Format: uuid */
             questionId: string;
         };
+        CreateDeckCoverUploadRequest: {
+            /**
+             * @description image/png, image/jpeg or image/webp
+             * @example image/png
+             */
+            contentType: string;
+        };
         CreateDeckRequest: {
             description?: string;
             items?: components["schemas"]["VocabItemRequest"][];
@@ -3531,7 +3588,19 @@ export interface components {
             /** @enum {string} */
             kind: "AUDIO" | "IMAGE" | "COVER";
         };
+        DeckCoverUploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Send it back as uploadKey when saving the picture */
+            key: string;
+            url: string;
+        };
         DeckResponse: {
+            /** @description The uploaded picture. Signed; works for one hour */
+            coverUrl: string | null;
             /** Format: date-time */
             createdAt: string;
             description: string | null;
@@ -3554,6 +3623,8 @@ export interface components {
         DeckSummaryResponse: {
             /** @description The first card's term; null for an empty deck */
             coverTerm: string | null;
+            /** @description The uploaded picture. Signed; works for one hour */
+            coverUrl: string | null;
             /** Format: date-time */
             createdAt: string;
             description: string | null;
@@ -4567,6 +4638,10 @@ export interface components {
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
         };
+        SaveDeckCoverRequest: {
+            /** @description The key of the finished upload */
+            uploadKey: string;
+        };
         SaveMatchRecordRequest: {
             /**
              * Format: int32
@@ -4736,6 +4811,8 @@ export interface components {
             term: string;
         };
         SharedDeckResponse: {
+            /** @description The uploaded picture. Signed; works for one hour */
+            coverUrl: string | null;
             description: string | null;
             /** Format: uuid */
             id: string;
@@ -4746,6 +4823,8 @@ export interface components {
         SharedDeckSummaryResponse: {
             /** @description The first card's term; null for an empty deck */
             coverTerm: string | null;
+            /** @description The uploaded picture. Signed; works for one hour */
+            coverUrl: string | null;
             description: string | null;
             /** Format: uuid */
             id: string;
@@ -9259,6 +9338,75 @@ export interface operations {
             };
         };
     };
+    createCoverUpload_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDeckCoverUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckCoverUploadResponse"];
+                };
+            };
+            /** @description Another type of file */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckCoverUploadResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckCoverUploadResponse"];
+                };
+            };
+            /** @description No content:publish, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckCoverUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckCoverUploadResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckCoverUploadResponse"];
+                };
+            };
+        };
+    };
     read_3: {
         parameters: {
             query?: never;
@@ -9433,6 +9581,144 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    saveCover_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDeckCoverRequest"];
+            };
+        };
+        responses: {
+            /** @description The deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Not a PNG, JPEG or WebP of at most 5 MB */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description No content:publish, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours, or nothing was uploaded under this key */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+        };
+    };
+    deleteCover_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The deck */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description No content:publish, wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseDeckResponse"];
                 };
             };
         };
