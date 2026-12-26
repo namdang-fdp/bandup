@@ -56,7 +56,7 @@ import { Room } from '@/features/speaking/components/room';
 ```
 
 - Đặt trang ngoài nhóm `(menu)`: phòng chiếm cả màn hình.
-- `next` là nơi tới khi buổi kết thúc. Bỏ trống thì mở trang kết quả của buổi nói.
+- `next` là nơi tới khi buổi kết thúc, và khi người học rời phòng sớm hoặc rời lúc mất mạng. Lúc đó buổi có thể chưa đóng xong, nên trang này phải đọc lại trạng thái. Bỏ trống thì mở trang kết quả của buổi nói.
 - Phòng chỉ mở được sau một cú bấm của người học, vì trình duyệt không cho phát tiếng trước đó. Nút "Bắt đầu" trong phòng lo việc này.
 - Phải cho người học thấy thông báo ghi âm trước khi vào. Chữ có sẵn ở `speaking.setup.privacy`, thử micro có sẵn ở `components/mic-check.tsx`.
 
