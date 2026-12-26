@@ -253,6 +253,18 @@ class PackageTest extends IntakeTestBase {
                     .isEqualTo(202);
     }
 
+    /** Longer than what the other routes read, see TestDraftTest.refusesHugeBodies. */
+    @Test
+    void readsLongPackagesOfBulkTokensOnly() {
+        String body =
+                "{\"ignored\":\""
+                        + "a".repeat(9_000_000)
+                        + "\","
+                        + notes("long", "one").toString().substring(1);
+        assertThat(call("POST", PACKAGES, bulkToken(), body).status()).isEqualTo(202);
+        assertThat(call("POST", PACKAGES, token("busy", false), body).status()).isEqualTo(413);
+    }
+
     @Test
     void refusesAPackageItCannotRead() {
         for (String body :

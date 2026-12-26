@@ -1,5 +1,6 @@
 package com.bandup.modules.intake.dto.request;
 
+import com.bandup.common.config.LargeJson;
 import com.bandup.modules.intake.enumType.SourceKind;
 
 import jakarta.validation.Valid;
@@ -31,7 +32,8 @@ public record SendPackageRequest(
                         description =
                                 "true asks for a review, so everybody can use it. false, the default, keeps it with you")
                 Boolean submit,
-        @NotEmpty @Size(max = 200) List<@NotNull @Valid Item> items) {
+        @NotEmpty @Size(max = 200) List<@NotNull @Valid Item> items)
+        implements LargeJson {
     private static final String LINE = "[^\\p{Cntrl}\\p{Cs}]*";
 
     public SendPackageRequest {
