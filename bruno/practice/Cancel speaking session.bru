@@ -1,0 +1,20 @@
+meta {
+  name: Cancel speaking session
+  type: http
+  seq: 494
+}
+
+post {
+  url: http://localhost:3000/api/v1/speaking/sessions/{{speakingSessionId}}/cancel
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Gives the use back, but only before the room was entered.
+}
