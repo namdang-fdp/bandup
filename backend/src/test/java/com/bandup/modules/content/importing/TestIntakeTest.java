@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -198,5 +199,95 @@ class TestIntakeTest extends IntakeTestBase {
                 call("POST", PACKAGES, token, with(packageOf("a"), "one", reading()).toString());
         assertThat(reply.status()).isEqualTo(403);
         assertThat(count("test")).isZero();
+    }
+
+    private static final String AUDIO =
+            "{\"type\":\"TEST\",\"kind\":\"AUDIO\",\"contentType\":\"audio/mpeg\"}";
+
+    private String upload(String token) throws IOException {
+        var form = call("POST", "/intake/uploads", token, AUDIO);
+        assertThat(form.status()).as(form.body().toString()).isEqualTo(200);
+        return send(form.data(), "sound");
+    }
+
+    private static ObjectNode listening(String uploadKey) {
+        var test = json(TestFixtures.toRequest(TestFixtures.vstep(TestKind.PART, Skill.LISTENING)));
+        attach(test.at("/sections/0"), "AUDIO", uploadKey);
+        return test;
+    }
+
+    @Test
+    void listeningTestArrivesWithItsAudio() throws IOException {
+        String token = token("learner", false);
+        var request = submitted(with(packageOf("a"), "one", listening(upload(token))));
+        var item = item(sent(token, request), "one");
+        assertThat(item.path("findings")).isEmpty();
+        assertThat(state(item)).isEqualTo("IN_REVIEW");
+        assertThat(count("media_asset")).isEqualTo(1);
+    }
+
+    @Test
+    void cannotUseTheUploadOfSomeoneElse() throws IOException {
+        String foreign = upload(token("learner2", false));
+        var request = with(packageOf("a"), "one", listening(foreign));
+        assertThat(finding(item(sent(token("learner", false), request), "one")))
+                .isEqualTo("UPLOAD_MISSING");
+        assertThat(count("test")).isZero();
+    }
+
+    @Test
+    void aMissingUploadRejectsOnlyThatItem() throws IOException {
+        String token = token("learner", false);
+        String key = upload(token);
+        String missing = key.substring(0, key.length() - 36) + unknownId();
+        var request = with(packageOf("a"), "gone", listening(missing));
+        var sent = sent(token, with(request, "there", listening(key)));
+        assertThat(finding(item(sent, "gone"))).isEqualTo("UPLOAD_MISSING");
+        assertThat(state(item(sent, "there"))).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void aFailedItemLeavesNoStoredFile() throws IOException {
+        String token = token("learner", false);
+        String key = upload(token);
+        var before = stored();
+        addDrafts("learner", 100);
+        sent(token, with(packageOf("a"), "over", listening(key)));
+        assertThat(stored()).isEqualTo(before);
+
+        // Refused after its first file was copied.
+        jdbc.update("DELETE FROM content.test");
+        var half = listening(key);
+        attach(half.at("/sections/0"), "AUDIO", key.substring(0, key.length() - 36) + unknownId());
+        var item = item(sent(token, with(packageOf("b"), "half", half)), "half");
+        assertThat(finding(item)).isEqualTo("UPLOAD_MISSING");
+        assertThat(stored()).isEqualTo(before);
+    }
+
+    @Test
+    void bulkMayUploadMoreThanThirty() {
+        String ordinary = token("learner", false);
+        for (int i = 0; i < 20; i++)
+            assertThat(call("POST", "/intake/uploads", ordinary, AUDIO).status()).isEqualTo(200);
+        assertThat(call("POST", "/intake/uploads", ordinary, AUDIO).status()).isEqualTo(429);
+        String bulk = bulkToken();
+        for (int i = 0; i < 40; i++)
+            assertThat(call("POST", "/intake/uploads", bulk, AUDIO).status()).isEqualTo(200);
+    }
+
+    @Test
+    void refusesOtherKindsOfFilesAndOtherSenders() {
+        String token = token("learner", false);
+        for (String kind : List.of("VIDEO", ""))
+            assertThat(
+                            call("POST", "/intake/uploads", token, AUDIO.replace("AUDIO", kind))
+                                    .status())
+                    .as(kind)
+                    .isEqualTo(400);
+        forbidWriting("learner");
+        assertThat(call("POST", "/intake/uploads", token, AUDIO).status()).isEqualTo(403);
+        assertThat(api.send("POST", "/intake/uploads", "learner2", AUDIO).status())
+                .as("a session")
+                .isEqualTo(403);
     }
 }

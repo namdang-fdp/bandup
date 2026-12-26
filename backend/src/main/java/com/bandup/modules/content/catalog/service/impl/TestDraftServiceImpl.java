@@ -82,6 +82,8 @@ public class TestDraftServiceImpl implements TestDraftService {
                             Set.of("image/png", "image/jpeg", "image/webp"),
                             5 * MEGABYTE));
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 30);
+    private static final RateLimit BULK_UPLOAD_LIMIT =
+            new RateLimit("content-bulk-upload", 100, 1000);
     private static final int MAX_UNFINISHED = 100;
     private static final Set<TestStatus> UNFINISHED =
             Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW);
@@ -113,8 +115,8 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public UploadResponse createUpload(UUID actorId, CreateUploadRequest request) {
-        limiter.check(UPLOAD_LIMIT, actorId);
+    public UploadResponse createUpload(UUID actorId, boolean bulk, CreateUploadRequest request) {
+        limiter.check(bulk ? BULK_UPLOAD_LIMIT : UPLOAD_LIMIT, actorId);
         return mapper.toResponse(
                 storage.presignUpload(UPLOADS.get(request.kind()), actorId, request.contentType()));
     }

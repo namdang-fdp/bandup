@@ -110,7 +110,7 @@ public class MyTestController {
     public ApiResponse<UploadResponse> createUpload(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody CreateUploadRequest request) {
-        return ApiResponse.ok(drafts.createUpload(actor.id(), request));
+        return ApiResponse.ok(drafts.createUpload(actor.id(), false, request));
     }
 
     @PostMapping

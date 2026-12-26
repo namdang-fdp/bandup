@@ -8,8 +8,10 @@ import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeContent;
+import com.bandup.modules.intake.dto.request.CreateIntakeUploadRequest;
 import com.bandup.modules.intake.dto.request.ListPackagesRequest;
 import com.bandup.modules.intake.dto.request.SendPackageRequest;
+import com.bandup.modules.intake.dto.response.IntakeUploadResponse;
 import com.bandup.modules.intake.dto.response.PackageCheckResponse;
 import com.bandup.modules.intake.dto.response.PackageResponse;
 import com.bandup.modules.intake.dto.response.PackageSummaryResponse;
@@ -116,9 +118,7 @@ public class PackageServiceImpl implements PackageService {
 
     /** What can be refused before looking at any item. */
     private IntakeHandler<?> accept(UUID senderId, Token token, SendPackageRequest request) {
-        var handler = types.require(request.type());
-        if (!identity.hasPermission(senderId, handler.sendPermission()))
-            throw new ApiException(CommonError.FORBIDDEN, null);
+        var handler = sendable(senderId, request.type());
         int max = PackagePolicy.items(token.bulk());
         if (request.items().size() > max)
             throw new ApiException(IntakeError.TOO_MANY_ITEMS, Map.of("max", max));
@@ -129,6 +129,21 @@ public class PackageServiceImpl implements PackageService {
         if (request.submit() && request.source() == null)
             throw new ApiException(IntakeError.SOURCE_REQUIRED, null);
         return handler;
+    }
+
+    private IntakeHandler<?> sendable(UUID senderId, String type) {
+        var handler = types.require(type);
+        if (!identity.hasPermission(senderId, handler.sendPermission()))
+            throw new ApiException(CommonError.FORBIDDEN, null);
+        return handler;
+    }
+
+    @Override
+    public IntakeUploadResponse upload(
+            UUID senderId, Token token, CreateIntakeUploadRequest request) {
+        return responses.toResponse(
+                sendable(senderId, request.type())
+                        .upload(senderId, token.bulk(), request.kind(), request.contentType()));
     }
 
     private static List<JsonNode> data(SendPackageRequest request) {

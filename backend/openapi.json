@@ -7502,6 +7502,96 @@
         "tags" : [ "Intake" ]
       }
     },
+    "/api/v1/intake/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. An unused file is deleted after a day. An ordinary token shares 20 a minute and 30 a day with the web; a bulk token has 100 and 1000.",
+        "operationId" : "upload",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateIntakeUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeUploadResponse"
+                }
+              }
+            },
+            "description" : "Unsupported kind or content type"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid token"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeUploadResponse"
+                }
+              }
+            },
+            "description" : "Not a token, or you may not send this type"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeUploadResponse"
+                }
+              }
+            },
+            "description" : "UNKNOWN_TYPE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIntakeUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare the upload of a file",
+        "tags" : [ "Intake" ]
+      }
+    },
     "/api/v1/league" : {
       "get" : {
         "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
@@ -12861,6 +12951,21 @@
           }
         }
       },
+      "ApiResponseIntakeUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/IntakeUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseLeagueResponse" : {
         "type" : "object",
         "properties" : {
@@ -14565,6 +14670,32 @@
         },
         "required" : [ "title" ]
       },
+      "CreateIntakeUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "description" : "For TEST: audio/mpeg or audio/mp4 up to 50 MB; image/png, image/jpeg or image/webp up to 5 MB",
+            "example" : "audio/mpeg",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "kind" : {
+            "type" : "string",
+            "description" : "For TEST: AUDIO, IMAGE or COVER",
+            "example" : "AUDIO",
+            "maxLength" : 40,
+            "minLength" : 0
+          },
+          "type" : {
+            "type" : "string",
+            "example" : "TEST",
+            "maxLength" : 40,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "contentType", "kind", "type" ]
+      },
       "CreateLessonRequest" : {
         "type" : "object",
         "properties" : {
@@ -15601,6 +15732,29 @@
           }
         },
         "required" : [ "allowed", "code" ]
+      },
+      "IntakeUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Put it in the data of the item as uploadKey, within a day"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
       },
       "LastReviewResponse" : {
         "type" : "object",

@@ -1,8 +1,10 @@
 package com.bandup.modules.intake.service;
 
 import com.bandup.common.security.TokenAuthenticator.Token;
+import com.bandup.modules.intake.dto.request.CreateIntakeUploadRequest;
 import com.bandup.modules.intake.dto.request.ListPackagesRequest;
 import com.bandup.modules.intake.dto.request.SendPackageRequest;
+import com.bandup.modules.intake.dto.response.IntakeUploadResponse;
 import com.bandup.modules.intake.dto.response.PackageCheckResponse;
 import com.bandup.modules.intake.dto.response.PackageResponse;
 import com.bandup.modules.intake.dto.response.PackageSummaryResponse;
@@ -21,6 +23,9 @@ public interface PackageService {
      * content gives the package that is already there; with other content SENDER_REF_USED.
      */
     PackageResponse send(UUID senderId, Token token, SendPackageRequest request);
+
+    /** Where to put one file before the package that needs it. */
+    IntakeUploadResponse upload(UUID senderId, Token token, CreateIntakeUploadRequest request);
 
     /** Newest first. */
     Page<PackageSummaryResponse> list(UUID senderId, ListPackagesRequest request);

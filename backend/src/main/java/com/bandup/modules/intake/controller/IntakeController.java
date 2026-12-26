@@ -5,10 +5,12 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.common.security.TokenAuthenticator.Token;
+import com.bandup.modules.intake.dto.request.CreateIntakeUploadRequest;
 import com.bandup.modules.intake.dto.request.ListPackagesRequest;
 import com.bandup.modules.intake.dto.request.SendPackageRequest;
 import com.bandup.modules.intake.dto.response.IntakeTypeDetailResponse;
 import com.bandup.modules.intake.dto.response.IntakeTypeResponse;
+import com.bandup.modules.intake.dto.response.IntakeUploadResponse;
 import com.bandup.modules.intake.dto.response.PackageCheckResponse;
 import com.bandup.modules.intake.dto.response.PackageResponse;
 import com.bandup.modules.intake.dto.response.PackageSummaryResponse;
@@ -125,6 +127,43 @@ public class IntakeController {
                     Token token,
             @Valid @RequestBody SendPackageRequest request) {
         return ApiResponse.ok(packages.check(user.id(), token, request));
+    }
+
+    @PostMapping("/uploads")
+    @PreAuthorize("hasAuthority('intake:send')")
+    @Operation(
+            summary = "Prepare the upload of a file",
+            description =
+                    "Returns a form, valid for 10 minutes, that posts one file straight to storage. An unused file is deleted after a day. An ordinary token shares 20 a minute and 30 a day with the web; a bulk token has 100 and 1000.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Signed form"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Unsupported kind or content type"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Not a token, or you may not send this type"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "UNKNOWN_TYPE"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED with details.retryAfterSeconds"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "STORAGE_UNAVAILABLE")
+    })
+    public ApiResponse<IntakeUploadResponse> upload(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
+            @Parameter(hidden = true) @CurrentSecurityContext(expression = "authentication.details")
+                    Token token,
+            @Valid @RequestBody CreateIntakeUploadRequest request) {
+        return ApiResponse.ok(packages.upload(user.id(), token, request));
     }
 
     @PostMapping("/packages")

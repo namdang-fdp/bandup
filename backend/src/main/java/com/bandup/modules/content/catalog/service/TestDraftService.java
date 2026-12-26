@@ -33,7 +33,10 @@ public interface TestDraftService {
     /** What the exam consists of, in the order of the paper. */
     List<ExamPartResponse> parts(ExamCode examCode);
 
-    UploadResponse createUpload(UUID actorId, CreateUploadRequest request);
+    /**
+     * @param bulk whether the higher limit of a bulk token applies, which counts apart
+     */
+    UploadResponse createUpload(UUID actorId, boolean bulk, CreateUploadRequest request);
 
     TestDraftResponse create(UUID actorId, boolean limited, SaveTestRequest request);
 

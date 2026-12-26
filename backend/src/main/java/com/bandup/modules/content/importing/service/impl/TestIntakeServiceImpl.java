@@ -2,14 +2,17 @@ package com.bandup.modules.content.importing.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
+import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.SourceType;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.service.TestDraftService;
+import com.bandup.modules.content.importing.exception.ImportError;
 import com.bandup.modules.content.review.service.TestReviewService;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeActor;
@@ -23,6 +26,7 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -157,7 +161,14 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
 
     @Override
     public void create(UUID senderId, boolean limited, UUID itemId, SaveTestRequest data) {
-        drafts.createFromIntake(senderId, limited, itemId, data);
+        try {
+            drafts.createFromIntake(senderId, limited, itemId, data);
+        } catch (ApiException e) {
+            // Only storage answers these here, and "not found" alone would tell the sender nothing.
+            if (e.code() == CommonError.NOT_FOUND || e.code() == CommonError.FORBIDDEN)
+                throw new ApiException(ImportError.UPLOAD_MISSING, null);
+            throw e;
+        }
     }
 
     @Override
@@ -220,6 +231,12 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
 
     @Override
     public IntakeUpload upload(UUID senderId, boolean bulk, String kind, String contentType) {
-        throw new ApiException(CommonError.NOT_FOUND, null);
+        var media =
+                Arrays.stream(MediaKind.values())
+                        .filter(known -> known.name().equals(kind))
+                        .findFirst()
+                        .orElseThrow(() -> new ApiException(CommonError.INVALID_REQUEST, null));
+        var form = drafts.createUpload(senderId, bulk, new CreateUploadRequest(media, contentType));
+        return new IntakeUpload(form.key(), form.url(), form.fields(), form.expiresAt());
     }
 }

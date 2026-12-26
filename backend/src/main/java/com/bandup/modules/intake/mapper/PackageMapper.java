@@ -2,7 +2,9 @@ package com.bandup.modules.intake.mapper;
 
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
+import com.bandup.modules.intake.api.dto.IntakeUpload;
 import com.bandup.modules.intake.dto.response.FindingResponse;
+import com.bandup.modules.intake.dto.response.IntakeUploadResponse;
 import com.bandup.modules.intake.dto.response.PackageResponse;
 import com.bandup.modules.intake.dto.response.PackageSummaryResponse;
 import com.bandup.modules.intake.entity.IntakePackage;
@@ -20,6 +22,8 @@ public interface PackageMapper {
     List<FindingResponse> toResponses(List<IntakeFinding> findings);
 
     PackageResponse.Content toResponse(IntakeContent content);
+
+    IntakeUploadResponse toResponse(IntakeUpload upload);
 
     @Mapping(target = "state", source = "item.state")
     @Mapping(target = "content", source = "content")
