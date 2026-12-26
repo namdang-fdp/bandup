@@ -1,0 +1,15 @@
+meta {
+  name: Read article for me
+  type: http
+  seq: 596
+}
+
+get {
+  url: http://localhost:3000/api/v1/blog/posts/{{postId}}/me
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session.
+}

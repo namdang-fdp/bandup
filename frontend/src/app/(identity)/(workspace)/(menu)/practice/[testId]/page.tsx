@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { Comments } from '@/features/blog/components/comments';
 import { PracticeTest } from '@/features/practice/components/practice-test';
 
 export async function generateMetadata() {
@@ -10,5 +11,10 @@ export default async function Page({
 }: {
     params: Promise<{ testId: string }>;
 }) {
-    return <PracticeTest id={(await params).testId} />;
+    const id = (await params).testId;
+    return (
+        <PracticeTest id={id}>
+            <Comments target={{ kind: 'test', id }} />
+        </PracticeTest>
+    );
 }

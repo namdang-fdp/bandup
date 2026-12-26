@@ -10,6 +10,7 @@ import { useAuthAction } from '../hooks/use-auth-action';
 import { useEnter } from '../hooks/use-enter';
 import { useToast } from '../hooks/use-toast';
 import { codeSchema } from '../schemas/identity';
+import { takePlace } from '@/lib/auth/return-to';
 import { AuthScreen } from './auth-shell';
 import { FormError } from '@/components/form-error';
 import { CodeField, IdentityForm } from './form-fields';
@@ -27,7 +28,7 @@ export function TwoFactorForm() {
         refused: t('wrongCode'),
         onSuccess: () => {
             toast.success('signedIn');
-            enter('/home');
+            enter(takePlace() ?? '/home');
         },
         onError: () => form.resetField('code'),
     });

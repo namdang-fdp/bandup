@@ -112,6 +112,22 @@ public class SecurityConfiguration {
                                 .permitAll()
                                 .requestMatchers(MCP)
                                 .hasAuthority("intake:send")
+                                // The blog is open to visitors and search engines.
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        ApiConfiguration.V1 + "/blog/posts",
+                                        ApiConfiguration.V1 + "/blog/posts/{slug}",
+                                        ApiConfiguration.V1 + "/blog/posts/{postId}/comments",
+                                        ApiConfiguration.V1 + "/comments/{commentId}/replies",
+                                        ApiConfiguration.V1 + "/blog/tags",
+                                        ApiConfiguration.V1 + "/blog/sitemap",
+                                        ApiConfiguration.V1 + "/blog/images/{imageId}")
+                                .permitAll()
+                                // Visitors are counted too. Origin and CSRF token are checked.
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        ApiConfiguration.V1 + "/blog/posts/{postId}/views")
+                                .permitAll()
                                 // @PreAuthorize on each route decides the rest.
                                 .requestMatchers(ApiConfiguration.V1 + "/**")
                                 .authenticated()

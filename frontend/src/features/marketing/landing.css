@@ -135,6 +135,39 @@
     text-decoration: underline 2px;
     text-underline-offset: 5px;
 }
+/* A shop sign, like those along the hill: it leads to another page. */
+.sign {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 16px 4px 14px;
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--sun);
+    color: var(--ink);
+    font-weight: 800;
+    box-shadow: 0 3px 0 var(--ink);
+    transition:
+        translate 160ms var(--rise),
+        box-shadow 160ms var(--rise);
+}
+.sign svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.75;
+}
+.sign:hover {
+    translate: 0 -2px;
+    box-shadow: 0 5px 0 var(--ink);
+}
+.sign:active {
+    translate: 0 2px;
+    box-shadow: 0 1px 0 var(--ink);
+}
+.landing .sign:focus-visible {
+    border-radius: 999px;
+}
 .landing :focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 3px;
@@ -927,6 +960,81 @@
             }
         }
     }
+}
+
+/* What learners wrote: notices on a wall by the street. */
+.shelf {
+    padding: 0 var(--gutter) clamp(88px, 12vw, 176px);
+}
+.shelf-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px 48px;
+}
+.shelf ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 40px clamp(20px, 2.4vw, 36px);
+    margin-top: clamp(36px, 4vw, 56px);
+}
+/* One or two do not grow as wide as the page. */
+.shelf li {
+    position: relative;
+    max-width: 440px;
+}
+.shelf-cover {
+    position: relative;
+    overflow: clip;
+    aspect-ratio: 8 / 5;
+    border: 3px solid var(--ink);
+    border-radius: 14px 18px 12px 16px;
+    background: var(--tone, var(--reading));
+    box-shadow: 0 5px 0 var(--ink);
+    transition:
+        translate 200ms var(--rise),
+        box-shadow 200ms var(--rise);
+}
+.shelf li:nth-child(2) {
+    --tone: var(--writing);
+}
+.shelf li:nth-child(3) {
+    --tone: var(--listening);
+}
+.shelf-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.shelf-cover .bu {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: 72%;
+    margin: auto;
+}
+.shelf li:hover .shelf-cover {
+    translate: 0 -4px;
+    box-shadow: 0 9px 0 var(--ink);
+}
+.landing .shelf h3 {
+    margin-top: 22px;
+    font-size: clamp(22px, 1.9vw, 28px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+/* The whole notice is the link. */
+.shelf h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+.shelf-meta {
+    margin-top: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--muted-foreground);
 }
 
 /* 5. Back at the first step, in the evening */

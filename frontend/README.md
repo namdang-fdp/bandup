@@ -245,12 +245,39 @@ has the pages around that, in `features/intake/`; the tokens themselves are in `
 - Publishing, returning, taking down and solving run in the background. The page looks again every
   2.5 s until the action has ended, then lists what was left behind and why.
 
+## The blog
+
+`features/blog/` has the public pages (`/blog`, `/blog/[slug]`), the author's (`/my/posts`, `/my/saved-posts`),
+the reviewers' (`/admin/blog`) and the comments below articles and tests
+([design](../docs/superpowers/specs/2026-12-26-band-29-blog-design.md)).
+
+- `api/server.ts` reads articles **without cookies**, so the HTML is the same for everyone and works
+  without JavaScript. What belongs to one reader (reactions, saved, comments) loads in the browser.
+- `OpenShell` puts public pages in the sidebar for people with an account and under a plain header for
+  visitors. Below it `useOpenAccount()` is the account, `null` for a visitor, `undefined` until it is known.
+- An article is a tree of nodes, never HTML. `components/rich-text.tsx` draws the nodes it knows and
+  leaves out the rest. Spring refuses the same things in `RichTextPolicy`, so change both together.
+- Only `components/rich-editor.tsx` imports Tiptap, and only the editor page loads it. The smoke test
+  fails when a reading page does. `components/comments.tsx` loads the thread when the reader comes near it.
+- `hooks/use-post-autosave.ts` saves like the test editor. `POST_CHANGED` stops it until the author picks
+  a version.
+- `utils/picture.ts` turns a photo into an upright JPEG of at most 2 MB, the only kind Spring takes.
+- The page of an article is laid out by its own width (`@container`), because the sidebar changes it.
+- `components/contents.tsx` draws the line beside the headings (`utils/rail.ts`) and moves its bright part
+  to what `hooks/use-reading.ts` finds on the screen. The idea is the "clerk" contents of Fumadocs.
+- Whoever has to sign in first comes back: call `useSignInFirst()`, which remembers the page
+  (`lib/auth/return-to.ts`).
+- `components/blog-shelf.tsx` is the part of the home page with the newest articles. It shows nothing when
+  there are none or Spring does not answer.
+- `components/view-counter.tsx` reports a view after the page was visible for ten seconds.
+- An old address answers with the article and its current `slug`. The page redirects with 308.
+
 ## Notifications
 
 The bell is `features/engagement/components/notification-bell.tsx`. The `(menu)` layout hands it to `WorkspaceShell`,
-so `identity` knows nothing about it. The shell asks for the number of unread ones every minute
-(`lib/notifications/use-unread.ts`); on a phone the menu button shows a dot. A new type needs an icon, a text
-and a place to open in that one component.
+so `identity` knows nothing about it. The layout of `/blog` does the same through `OpenShell`, for signed-in readers
+only. The study room of a learner goes on there the same way (`features/room/components/room-elsewhere.tsx`). The shell asks for the number of unread ones every minute (`lib/notifications/use-unread.ts`); on a phone the
+menu button shows a dot. It opens a popover that is never higher than 32rem. A new type needs an icon, a text and a place to open in that one component.
 
 ## Taking a test
 
@@ -422,7 +449,8 @@ such as a container.
 
 - Text of a test is Markdown by any user. Show it only through `src/components/markdown.tsx`:
   HTML stays text, links open in a new tab, pictures from other sites do not load.
-- Render user or exam HTML only through `src/components/safe-html.tsx`. Lint
-  rejects `dangerouslySetInnerHTML` elsewhere.
+- Render user or exam HTML only through `src/components/safe-html.tsx`. The one other place with
+  `dangerouslySetInnerHTML` is `features/blog/components/json-ld.tsx`, for structured data. Lint rejects
+  it everywhere else.
 - Admin routes need a role check on the server and in the API, not only a hidden
   menu ([ADR-011](../docs/adr/011-web.md)).

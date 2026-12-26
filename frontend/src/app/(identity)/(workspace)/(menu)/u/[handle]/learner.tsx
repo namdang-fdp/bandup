@@ -1,5 +1,6 @@
 'use client';
 
+import { PostsOf } from '@/features/blog/components/posts-of';
 import { FriendButtons } from '@/features/community/components/friend-buttons';
 import { PublicPage } from '@/features/identity/components/public-page';
 
@@ -9,6 +10,8 @@ export function Learner({ handle }: { handle: string }) {
         <PublicPage
             handle={handle}
             friend={({ id }) => <FriendButtons id={id} />}
-        />
+        >
+            {({ id }) => <PostsOf authorId={id} />}
+        </PublicPage>
     );
 }

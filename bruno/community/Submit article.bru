@@ -1,0 +1,20 @@
+meta {
+  name: Submit article
+  type: http
+  seq: 580
+}
+
+post {
+  url: http://localhost:3000/api/v1/my/posts/{{postId}}/submit
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs the author and a finished draft. Everyone will see the author name once it is published.
+}

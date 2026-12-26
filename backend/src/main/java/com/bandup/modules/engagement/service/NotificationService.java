@@ -20,6 +20,16 @@ public interface NotificationService {
             String note,
             Instant occurredAt);
 
+    /** As above. */
+    void addDeck(
+            UUID id,
+            UUID ownerId,
+            NotificationType type,
+            UUID deckId,
+            String title,
+            String note,
+            Instant occurredAt);
+
     /** As above, for many items at once. */
     void addPackage(
             UUID id,
@@ -31,7 +41,29 @@ public interface NotificationService {
             String note,
             Instant occurredAt);
 
-    /** As above. */
+    /** As above. The slug is null while the article is not public. */
+    void addPost(
+            UUID id,
+            UUID authorId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            String title,
+            String note,
+            Instant occurredAt);
+
+    /** Joins an unread one about the same place. Counts a comment once for each learner. */
+    void addComment(
+            UUID commentId,
+            UUID userId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            UUID testId,
+            String title,
+            Instant occurredAt);
+
+    /** As addTest. */
     void addPlanEnding(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
 
     /** As above. */

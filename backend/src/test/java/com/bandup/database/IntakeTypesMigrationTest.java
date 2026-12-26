@@ -11,6 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.util.UUID;
 
+import javax.sql.DataSource;
+
 /** What production holds before BAND-102 must still be there for learners afterwards. */
 class IntakeTypesMigrationTest {
     private static final UUID OWNER = UUID.randomUUID();
@@ -21,17 +23,8 @@ class IntakeTypesMigrationTest {
     @BeforeAll
     static void upgrade() throws Exception {
         var database = PostgresTestBase.freshDatabase("intake_types");
-        Flyway.configure()
-                .configuration(
-                        ModuleMigrations.flyway(
-                                        database,
-                                        "vocabulary",
-                                        ModuleMigrations.MIGRATION_ROOT + "/vocabulary",
-                                        ModuleMigrations.HISTORY_TABLE)
-                                .getConfiguration())
-                .target("6")
-                .load()
-                .migrate();
+        migrate(database, "vocabulary", "6");
+        migrate(database, "engagement", "7");
         jdbc = new JdbcTemplate(database);
         deck(SHARED, "PUBLIC", "media/deck-cover/one");
         deck(PRIVATE, "PRIVATE", null);
@@ -43,6 +36,14 @@ class IntakeTypesMigrationTest {
                 """,
                 OWNER,
                 "00000000-0000-7000-8000-000000000701");
+        jdbc.update(
+                """
+                INSERT INTO engagement.notification
+                  (id, user_id, type, post_id, test_id, title, note, occurred_at)
+                VALUES
+                  (uuidv7(), uuidv7(), 'POST_RETURNED', uuidv7(), NULL, 'Bài', 'Sửa', now()),
+                  (uuidv7(), uuidv7(), 'COMMENT_ANSWERED', NULL, uuidv7(), 'Đề', NULL, now())
+                """);
         ModuleMigrations.migrate(database, ModuleMigrations.MIGRATION_ROOT, false);
     }
 
@@ -59,6 +60,31 @@ class IntakeTypesMigrationTest {
                                         + " JOIN vocabulary.idea_question q ON q.id = e.question_id",
                                 Integer.class))
                 .isEqualTo(1);
+    }
+
+    private static void migrate(DataSource database, String module, String version)
+            throws Exception {
+        Flyway.configure()
+                .configuration(
+                        ModuleMigrations.flyway(
+                                        database,
+                                        module,
+                                        ModuleMigrations.MIGRATION_ROOT + "/" + module,
+                                        ModuleMigrations.HISTORY_TABLE)
+                                .getConfiguration())
+                .target(version)
+                .load()
+                .migrate();
+    }
+
+    /** The blog came first, so its notifications are there when the types of the gate arrive. */
+    @Test
+    void notificationsOfTheBlogStay() {
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT type FROM engagement.notification ORDER BY type",
+                                String.class))
+                .containsExactly("COMMENT_ANSWERED", "POST_RETURNED");
     }
 
     private static void deck(UUID id, String visibility, String cover) {
