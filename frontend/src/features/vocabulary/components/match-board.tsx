@@ -65,7 +65,7 @@ export function MatchBoard({
             <ul
                 aria-label={t('board')}
                 onKeyDown={move}
-                className="grid auto-rows-fr grid-cols-4 gap-1.5 sm:gap-3"
+                className="grid flex-1 auto-rows-fr grid-cols-4 gap-1.5 sm:gap-4"
             >
                 {tiles.map(({ card, side }, place) => {
                     const done = paired.includes(card.id);
@@ -80,7 +80,7 @@ export function MatchBoard({
                                 aria-disabled={done}
                                 onClick={() => pick(place)}
                                 className={cn(
-                                    'border-input focus-visible:ring-ring/50 grid min-h-24 place-items-center rounded-2xl border-2 px-1.5 py-2 text-center text-xs leading-snug transition-[background-color,border-color,opacity] duration-200 outline-none focus-visible:ring-[3px] motion-reduce:transition-none sm:min-h-28 sm:px-3 sm:text-base',
+                                    'border-input focus-visible:ring-ring/50 grid min-h-24 place-items-center rounded-2xl border-2 px-1.5 py-2 text-center text-[0.8125rem] leading-snug transition-[background-color,border-color,opacity] duration-200 outline-none focus-visible:ring-[3px] motion-reduce:transition-none sm:min-h-28 sm:rounded-3xl sm:px-4 sm:text-lg lg:text-2xl lg:leading-snug',
                                     side === 'term'
                                         ? 'bg-card font-extrabold'
                                         : 'bg-muted font-semibold',
@@ -113,7 +113,10 @@ export function MatchBoard({
                     );
                 })}
             </ul>
-            <p role="status" className="min-h-6 text-center font-semibold">
+            <p
+                role="status"
+                className="min-h-7 text-center text-lg font-bold md:text-xl"
+            >
                 {wrong.places.length > 0
                     ? t('wrong')
                     : paired.length > 0 &&

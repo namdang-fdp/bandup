@@ -72,24 +72,37 @@ function Match({ study }: { study: Study }) {
         );
     if (game)
         return (
-            <StudyFrame study={study} action={<Clock />}>
+            <StudyFrame study={study} action={<Clock />} wide>
                 <MatchBoard pairs={game.pairs} onDone={setResult} />
             </StudyFrame>
         );
     return (
-        <StudyFrame study={study}>
-            <Card className="enter items-center gap-4 px-6 py-10 text-center">
-                <Image src="/bu-wow.svg" width={130} height={130} alt="" />
-                <h2 className="text-3xl">{t('board')}</h2>
-                <p className="text-muted-foreground max-w-[45ch] text-pretty">
+        <StudyFrame study={study} wide>
+            <Card className="enter m-auto w-full max-w-4xl items-center gap-6 px-6 py-12 text-center md:py-16">
+                <Image
+                    src="/bu-wow.svg"
+                    width={220}
+                    height={220}
+                    alt=""
+                    className="size-40 md:size-55"
+                />
+                <h2 className="text-4xl text-balance md:text-5xl">
+                    {t('board')}
+                </h2>
+                <p className="text-muted-foreground max-w-[40ch] text-lg text-pretty md:text-xl">
                     {t('rules')}
                 </p>
                 {best !== null && (
-                    <p className="font-bold">
+                    <p className="text-lg font-bold md:text-xl">
                         {t('best', { seconds: best / 1000 })}
                     </p>
                 )}
-                <Button autoFocus size="lg" onClick={start}>
+                <Button
+                    autoFocus
+                    size="lg"
+                    className="h-14 px-10 text-lg"
+                    onClick={start}
+                >
                     {t('start')}
                 </Button>
             </Card>
@@ -113,9 +126,9 @@ function Clock() {
         <span
             role="timer"
             aria-label={t('time')}
-            className="flex items-center gap-1.5 font-extrabold tabular-nums"
+            className="flex items-center gap-1.5 text-xl font-extrabold tabular-nums md:text-2xl"
         >
-            <Timer aria-hidden className="size-5" />
+            <Timer aria-hidden className="size-6" />
             {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </span>
     );

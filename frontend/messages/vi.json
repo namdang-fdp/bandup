@@ -2530,7 +2530,7 @@
             "near": "Gần đúng, so lại với câu nhé"
         },
         "match": {
-            "rules": "Bấm một từ rồi bấm nghĩa của nó. Ghép hết 8 cặp càng nhanh càng tốt. Trò này không tính vào lịch ôn.",
+            "rules": "Bấm một từ rồi bấm nghĩa của nó. Ghép hết 8 cặp càng nhanh càng tốt.",
             "best": "Kỷ lục của bạn: {seconds, number, ::.0} giây",
             "start": "Bắt đầu",
             "board": "Bảng ghép từ và nghĩa",

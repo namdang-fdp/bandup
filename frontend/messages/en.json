@@ -2532,7 +2532,7 @@
             "near": "Almost. Compare it with the sentence"
         },
         "match": {
-            "rules": "Pick a word, then its meaning. Pair up all 8 as fast as you can. This game does not change when words come back.",
+            "rules": "Pick a word, then its meaning. Pair up all 8 as fast as you can.",
             "best": "Your best: {seconds, number, ::.0} seconds",
             "start": "Start",
             "board": "Words and meanings to pair up",

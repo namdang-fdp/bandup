@@ -41,8 +41,8 @@ export function MatchDone({
             <div className="flex flex-col items-center gap-3 text-center">
                 <Image
                     src="/bu-celebrate.svg"
-                    width={150}
-                    height={150}
+                    width={200}
+                    height={200}
                     alt=""
                     className="enter"
                 />
