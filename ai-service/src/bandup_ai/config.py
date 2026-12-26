@@ -14,6 +14,11 @@ def _https(url: SecretStr) -> SecretStr:
     return url
 
 
+def _bare(origin: str | None) -> str | None:
+    """Browsers name an origin without the slash that people like to add."""
+    return origin.removesuffix("/") if origin else origin
+
+
 class RealSettings(BaseModel):
     # Errors must not print a rejected secret.
     model_config = ConfigDict(frozen=True, hide_input_in_errors=True)
@@ -49,7 +54,11 @@ class Settings(BaseModel):
     media_origin: Annotated[str | None, Field(alias="AI_MEDIA_ORIGIN", pattern=ORIGIN)] = None
     # Spring, and the site that may open the speaking room. Without both there is no room.
     backend_url: Annotated[str | None, Field(alias="AI_BACKEND_URL", pattern=ORIGIN)] = None
-    app_origin: Annotated[str | None, Field(alias="AI_APP_ORIGIN", pattern=ORIGIN)] = None
+    app_origin: Annotated[
+        str | None,
+        Field(alias="AI_APP_ORIGIN", pattern=ORIGIN.replace("$", "/?$")),
+        AfterValidator(_bare),
+    ] = None
     # Set exactly when the provider is real.
     real: RealSettings | None = None
 
