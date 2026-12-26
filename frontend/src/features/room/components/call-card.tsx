@@ -125,27 +125,28 @@ function Preview({ call, onEnter }: { call: Call; onEnter: () => void }) {
                 <DialogTitle>{t('prepare')}</DialogTitle>
                 <DialogDescription>{t('prepareText')}</DialogDescription>
             </DialogHeader>
-            <div className="bg-secondary relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl">
-                {camera?.media ? (
-                    <CallPicture
-                        media={camera.media}
-                        label={t('cameraOf', { name: t('me') })}
-                        mirrored
-                    />
-                ) : (
-                    <p className="text-muted-foreground px-6 pb-12 text-center text-sm">
-                        {t('noCamera')}
-                    </p>
-                )}
-                <div className="absolute bottom-3 flex gap-3">
-                    <DeviceButton source="MIC" />
-                    <DeviceButton
-                        source="CAMERA"
-                        disabled={call.mode !== 'FULL' || !call.minutesLeft}
-                    />
+            {/* One row of the dialog: it may scroll, but not squeeze the picture. */}
+            <div className="grid gap-5">
+                <div className="bg-secondary relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl">
+                    {camera?.media ? (
+                        <CallPicture
+                            media={camera.media}
+                            label={t('cameraOf', { name: t('me') })}
+                            mirrored
+                        />
+                    ) : (
+                        <p className="text-muted-foreground px-6 pb-12 text-center text-sm">
+                            {t('noCamera')}
+                        </p>
+                    )}
+                    <div className="absolute bottom-3 flex gap-3">
+                        <DeviceButton source="MIC" />
+                        <DeviceButton
+                            source="CAMERA"
+                            disabled={call.mode !== 'FULL' || !call.minutesLeft}
+                        />
+                    </div>
                 </div>
-            </div>
-            <div className="grid gap-5 pt-1">
                 <CallDevices />
                 <AudioOnly />
             </div>
