@@ -14,10 +14,30 @@ export type Photo = {
  *
  * WebP or JPEG, landscape, best 2560 × 1440, at most 1.5 MB. The clock stands in the middle, so keep
  * that part calm. Learners darken a picture themselves, it does not have to be dark already.
- *
- * { file: 'ha-long.webp', name: { vi: 'Vịnh Hạ Long', en: 'Ha Long Bay' }, by: 'BandUp' },
  */
-export const collection: Photo[] = [];
+export const collection: Photo[] = [
+    {
+        file: 'trang-an.webp',
+        name: { vi: 'Tràng An', en: 'Trang An' },
+        by: 'BandUp',
+    },
+    {
+        file: 'ha-long.webp',
+        name: { vi: 'Vịnh Hạ Long', en: 'Ha Long Bay' },
+        by: 'BandUp',
+    },
+    { file: 'da-lat.webp', name: { vi: 'Đà Lạt', en: 'Da Lat' }, by: 'BandUp' },
+    {
+        file: 'phu-yen.webp',
+        name: { vi: 'Phú Yên', en: 'Phu Yen' },
+        by: 'BandUp',
+    },
+    {
+        file: 'sai-gon.webp',
+        name: { vi: 'Sài Gòn', en: 'Saigon' },
+        by: 'BandUp',
+    },
+];
 
-/** What somebody sees who has not chosen yet. For a picture of the collection: `photo:ha-long.webp`. */
-export const firstScene: Scene = 'dusk';
+/** What somebody sees who has not chosen yet. */
+export const firstScene: Scene = 'photo:trang-an.webp';
