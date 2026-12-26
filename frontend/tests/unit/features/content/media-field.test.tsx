@@ -168,10 +168,12 @@ it('gets a new link once when the old one stopped working', async () => {
     expect(api.getTest).toHaveBeenCalledTimes(1);
 });
 
-it('names the file that makes the test too large', async () => {
-    const tooLarge = new ApiError(422, 'TEST_TOO_LARGE');
-    await screen.render(<Field error={tooLarge} />);
-    expect(text()).not.toContain('200 MB');
+it.each([
+    ['TEST_TOO_LARGE', '200 MB'],
+    ['DRAFTS_TOO_LARGE', '2 GB'],
+])('says %s at the file that was just attached', async (code, limit) => {
+    await screen.render(<Field error={new ApiError(422, code)} />);
+    expect(text()).not.toContain(limit);
     await attach(input(), file('a.mp3', ''));
-    expect(text()).toContain('200 MB');
+    expect(text()).toContain(limit);
 });

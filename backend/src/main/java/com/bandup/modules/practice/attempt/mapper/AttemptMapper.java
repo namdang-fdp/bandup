@@ -1,7 +1,9 @@
 package com.bandup.modules.practice.attempt.mapper;
 
+import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.practice.api.dto.AttemptReport;
+import com.bandup.modules.practice.attempt.dto.response.AttemptFlagResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptResultResponse;
 import com.bandup.modules.practice.attempt.dto.response.AttemptSummaryResponse;
@@ -25,6 +27,8 @@ public interface AttemptMapper {
     @Mapping(target = "choices", source = "answer")
     @Mapping(target = "text", source = "response.text")
     AttemptResponse.Answer toResponse(Answer answer);
+
+    AttemptFlagResponse toResponse(FlagReceipt receipt);
 
     @Mapping(target = "partCodes", source = "attempt.sections")
     AttemptSummaryResponse toSummary(Attempt attempt, String testTitle, List<ScoreResponse> scores);

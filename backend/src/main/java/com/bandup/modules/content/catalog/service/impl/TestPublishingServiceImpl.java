@@ -10,6 +10,8 @@ import com.bandup.modules.content.catalog.policy.ExamPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.catalog.service.TestPublishingService;
+import com.bandup.modules.content.catalog.service.TestSnapshotService;
+import com.bandup.modules.content.review.enumType.ReviewAction;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +33,7 @@ import java.util.function.Predicate;
 public class TestPublishingServiceImpl implements TestPublishingService {
     ExamTestRepository tests;
     TestDraftService drafts;
+    TestSnapshotService snapshots;
     List<ExamPolicy> policies;
     TransactionTemplate transaction;
 
@@ -42,31 +45,44 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         requireStatus(test, TestStatus.DRAFT);
         requireValid(test);
         test.setStatus(TestStatus.IN_REVIEW);
+        snapshots.take(test);
     }
 
     @Override
     @Transactional
-    public void returnToDraft(UUID testId) {
+    public void withdraw(UUID actorId, UUID testId) {
         var test = lock(testId);
+        if (!test.getCreatedBy().equals(actorId)) throw notFound();
         requireStatus(test, TestStatus.IN_REVIEW);
         test.setStatus(TestStatus.DRAFT);
+        snapshots.discardWithdrawn(testId);
     }
 
     @Override
     @Transactional
-    public void archive(UUID testId) {
+    public ExamTest returnToDraft(UUID testId) {
+        var test = lock(testId);
+        requireInReview(test);
+        test.setStatus(TestStatus.DRAFT);
+        return test;
+    }
+
+    @Override
+    @Transactional
+    public ExamTest archive(UUID testId) {
         var test = lock(testId);
         requireStatus(test, TestStatus.PUBLISHED);
         test.setStatus(TestStatus.ARCHIVED);
+        return test;
     }
 
     @Override
     @Transactional
-    public void publish(UUID actorId, UUID testId) {
+    public ExamTest publish(UUID actorId, UUID testId, boolean ownAllowed) {
         // Always lock the new version before the old one, so two publications cannot deadlock.
         var test = lock(testId);
-        requireStatus(test, TestStatus.IN_REVIEW);
-        if (test.getCreatedBy().equals(actorId))
+        requireInReview(test);
+        if (!ownAllowed && test.getCreatedBy().equals(actorId))
             throw new ApiException(CatalogError.OWN_TEST, null);
         requireValid(test);
         if (test.getDerivedFromTestId() != null) {
@@ -77,35 +93,49 @@ public class TestPublishingServiceImpl implements TestPublishingService {
         }
         test.setStatus(TestStatus.PUBLISHED);
         test.setPublishedAt(Instant.now());
+        snapshots.clear(testId);
+        return test;
     }
 
     @Override
-    public TestDraftResponse createRevision(UUID actorId, UUID testId) {
-        return revise(actorId, testId, test -> test.getCreatedBy().equals(actorId));
+    public TestDraftResponse createRevision(UUID actorId, boolean limited, UUID testId) {
+        return revise(actorId, limited, testId, test -> test.getCreatedBy().equals(actorId));
     }
 
     @Override
-    public TestDraftResponse reviseAny(UUID actorId, UUID testId) {
-        return revise(actorId, testId, test -> test.getStatus() != TestStatus.DRAFT);
+    public TestDraftResponse reviseAny(UUID actorId, boolean limited, UUID testId) {
+        return revise(actorId, limited, testId, test -> test.getStatus() != TestStatus.DRAFT);
     }
 
-    private TestDraftResponse revise(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+    private TestDraftResponse revise(
+            UUID actorId, boolean limited, UUID testId, Predicate<ExamTest> visible) {
         return drafts.oneAtATime(
-                actorId, () -> transaction.execute(status -> copy(actorId, testId, visible)));
+                actorId,
+                () -> transaction.execute(status -> copy(actorId, limited, testId, visible)));
     }
 
-    private TestDraftResponse copy(UUID actorId, UUID testId, Predicate<ExamTest> visible) {
+    private TestDraftResponse copy(
+            UUID actorId, boolean limited, UUID testId, Predicate<ExamTest> visible) {
         var original =
                 tests.findById(testId)
                         .filter(visible)
                         .orElseThrow(TestPublishingServiceImpl::notFound);
         requireStatus(original, TestStatus.PUBLISHED);
-        drafts.requireRoom(actorId);
+        if (limited) drafts.requireRoom(actorId);
         return drafts.get(actorId, tests.saveAndFlush(original.revise(actorId)).getId());
     }
 
     private ExamTest lock(UUID testId) {
         return tests.findLockedById(testId).orElseThrow(TestPublishingServiceImpl::notFound);
+    }
+
+    /** Tells a reviewer who still has the test open why it is gone. */
+    private void requireInReview(ExamTest test) {
+        if (test.getStatus() == TestStatus.DRAFT
+                && tests.findLastReviews(List.of(test.getId())).stream()
+                        .anyMatch(last -> last.getAction() == ReviewAction.WITHDRAW))
+            throw new ApiException(CatalogError.TEST_WITHDRAWN, null);
+        requireStatus(test, TestStatus.IN_REVIEW);
     }
 
     private static void requireStatus(ExamTest test, TestStatus expected) {

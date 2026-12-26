@@ -28,7 +28,8 @@ abstract class HabitTestBase extends PracticeApiTestBase {
                         "reminder",
                         "xp_item",
                         "xp_total",
-                        "badge")) jdbc.update("DELETE FROM engagement." + table);
+                        "badge",
+                        "notification")) jdbc.update("DELETE FROM engagement." + table);
         learner = UUID.fromString(userId("learner"));
     }
 

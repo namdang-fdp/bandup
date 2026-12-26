@@ -27,6 +27,7 @@ import { EssayFeedback, MarkedEssay, type Graded } from './essay-feedback';
 import { EssayGrading, GradingNews, GradingUses } from './essay-grading';
 import { Folded, PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar } from './question-bar';
+import { ReportDialog, ReportQuestion, type About } from './report-dialog';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
 
@@ -78,6 +79,8 @@ function Reviewing({
             ? asked
             : 'all',
     );
+
+    const [reporting, report] = useState<About | null>(null);
 
     const { sections } = paper;
     const marks = marksOf(result);
@@ -256,10 +259,18 @@ function Reviewing({
                                         : undefined
                                 }
                                 action={
-                                    <MarkBadge
-                                        mark={marks.get(item.id)!}
-                                        answer={answer}
-                                    />
+                                    <div className="-mr-3 flex shrink-0 items-start">
+                                        <MarkBadge
+                                            mark={marks.get(item.id)!}
+                                            answer={answer}
+                                        />
+                                        <ReportQuestion
+                                            label={item.label}
+                                            onReport={() =>
+                                                report({ question: item })
+                                            }
+                                        />
+                                    </div>
                                 }
                             >
                                 {() => (
@@ -309,6 +320,12 @@ function Reviewing({
             >
                 {progress}
             </QuestionBar>
+            <ReportDialog
+                submitted
+                attemptId={result.attemptId}
+                about={reporting}
+                onClose={() => report(null)}
+            />
         </div>
     );
 }

@@ -1,0 +1,36 @@
+{
+  "path": "/internal/v1/test-parts",
+  "input": {
+    "examCode": "VSTEP",
+    "part": "READING_PASSAGE_1",
+    "questionTypes": ["MCQ_SINGLE"],
+    "text": "READING PASSAGE 1\nRivers move sand.\n\n1. What do rivers move?",
+    "answers": "1 A"
+  },
+  "result": {
+    "partCode": "READING_PASSAGE_1",
+    "title": "Rivers",
+    "instructions": null,
+    "content": { "passage": "Rivers move sand.", "transcript": null },
+    "groups": [
+      {
+        "questionType": "MCQ_SINGLE",
+        "instructions": "Choose A, B, C or D.",
+        "content": { "text": null, "options": [], "transcript": null },
+        "questions": [
+          {
+            "number": 1,
+            "prompt": {
+              "text": "What do rivers move?",
+              "options": [
+                { "key": "A", "text": "sand" },
+                { "key": "B", "text": "trees" }
+              ]
+            },
+            "answers": ["A"]
+          }
+        ]
+      }
+    ]
+  }
+}

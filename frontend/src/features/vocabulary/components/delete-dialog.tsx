@@ -13,11 +13,12 @@ import {
 import { MorphButton } from '@/components/ui/morph-button';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 
-/** Asks before a deck or a card goes for good. Mounted only while it is open. */
+/** Asks before something goes for good, or before everybody sees it. Mounted only while it is open. */
 export function DeleteDialog({
     title,
     text,
     action,
+    confirm,
     onConfirm,
     onClose,
 }: {
@@ -27,6 +28,8 @@ export function DeleteDialog({
         UseMutationResult<unknown, Error, never>,
         'isPending' | 'isSuccess' | 'error'
     >;
+    /** What the button does, when it deletes nothing. */
+    confirm?: { text: string; busy: string };
     onConfirm: () => void;
     onClose: () => void;
 }) {
@@ -49,12 +52,12 @@ export function DeleteDialog({
                         {content('cancel')}
                     </AlertDialogCancel>
                     <MorphButton
-                        variant="destructive"
+                        variant={confirm ? 'default' : 'destructive'}
                         phase={busy ? 'busy' : 'idle'}
-                        busyLabel={t('busy')}
+                        busyLabel={confirm?.busy ?? t('busy')}
                         onClick={onConfirm}
                     >
-                        {t('confirm')}
+                        {confirm?.text ?? t('confirm')}
                     </MorphButton>
                 </AlertDialogFooter>
             </AlertDialogContent>

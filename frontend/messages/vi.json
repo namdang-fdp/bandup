@@ -1,9 +1,14 @@
 {
-    "site": { "description": "Nền tảng ôn thi VSTEP" },
+    "site": {
+        "description": "Nền tảng ôn thi VSTEP"
+    },
     "landing": {
         "title": "BandUp: ôn VSTEP, lên từng bậc",
         "description": "Ôn VSTEP B1, B2, C1 mỗi ngày một ít: đủ Nghe, Đọc, Viết, Nói, từ vựng và thi thử.",
-        "news": { "new": "Mới", "text": "Đặt bậc mục tiêu và ngày thi" },
+        "news": {
+            "new": "Mới",
+            "text": "Đặt bậc mục tiêu và ngày thi"
+        },
         "nav": {
             "label": "Điều hướng chính",
             "words": "Từ vựng",
@@ -86,10 +91,22 @@
             "lead": "Bốn kỹ năng, làm trên máy trong một buổi.",
             "minutes": "phút",
             "about": "khoảng",
-            "listening": { "name": "Nghe", "text": "3 phần, 35 câu" },
-            "reading": { "name": "Đọc", "text": "4 bài, 40 câu" },
-            "writing": { "name": "Viết", "text": "1 thư, 1 bài luận" },
-            "speaking": { "name": "Nói", "text": "3 phần" },
+            "listening": {
+                "name": "Nghe",
+                "text": "3 phần, 35 câu"
+            },
+            "reading": {
+                "name": "Đọc",
+                "text": "4 bài, 40 câu"
+            },
+            "writing": {
+                "name": "Viết",
+                "text": "1 thư, 1 bài luận"
+            },
+            "speaking": {
+                "name": "Nói",
+                "text": "3 phần"
+            },
             "average": "Điểm trung bình bốn kỹ năng quyết định bậc của bạn."
         },
         "ending": {
@@ -106,7 +123,9 @@
             "purchasePolicy": "Chính sách mua gói và hoàn tiền"
         }
     },
-    "locale": { "label": "Ngôn ngữ giao diện" },
+    "locale": {
+        "label": "Ngôn ngữ giao diện"
+    },
     "town": {
         "title": "Hẻm Bậc Thang",
         "loading": "Đang dựng con hẻm…",
@@ -168,11 +187,13 @@
         "NOT_FOUND": "Không tìm thấy nội dung này.",
         "AUTH_UNAVAILABLE": "Chưa kiểm tra được phiên đăng nhập. Vui lòng thử lại sau.",
         "TEST_CHANGED": "Đề vừa được sửa ở một tab khác.",
+        "TEST_WITHDRAWN": "Người đăng vừa rút đề này lại.",
         "TEST_NOT_EDITABLE": "Đề này không còn ở trạng thái cho phép thao tác đó.",
         "TEST_OUTDATED": "Đề gốc đã được thay bằng phiên bản khác hoặc đã bị gỡ.",
-        "TOO_MANY_DRAFTS": "Bạn đang có 10 đề nháp hoặc chờ duyệt. Hoàn thành hoặc xoá bớt một đề rồi thử lại.",
-        "SUBMISSION_OUTDATED": "Người đăng vừa gửi bản mới hơn. Hãy đọc lại đề trước khi xuất bản.",
+        "TOO_MANY_DRAFTS": "Bạn đang có 100 đề nháp hoặc chờ duyệt. Hoàn thành hoặc xoá bớt một đề rồi thử lại.",
+        "SUBMISSION_OUTDATED": "Người đăng vừa gửi bản mới hơn. Hãy đọc lại đề trước khi quyết định.",
         "OWN_TEST": "Đề của bạn cần người khác duyệt.",
+        "DRAFTS_TOO_LARGE": "Các file trong đề nháp và đề chờ duyệt của bạn đã đến 2 GB. Xoá bớt file hoặc đề nháp rồi thử lại.",
         "TEST_TOO_LARGE": "Các file của một đề không được vượt quá 200 MB.",
         "TEST_NOT_OPEN": "Đề này đã bị gỡ hoặc đã có bản mới. Hãy chọn đề khác.",
         "SPEAKING_NOT_AVAILABLE": "Chưa luyện được phần Nói. Hãy chọn phần khác.",
@@ -226,7 +247,18 @@
         "LESSON_PUBLISHED": "Bài đang đăng. Gỡ bài xuống trước khi sửa.",
         "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
         "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
-        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt."
+        "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt.",
+        "OWN_FLAG": "Đây là đề của bạn nên người khác phải xử lý báo lỗi.",
+        "FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi.",
+        "AI_WORK_UNAVAILABLE": "AI của BandUp đang tạm nghỉ nên chưa nhận việc mới. Bạn thử lại sau nhé.",
+        "AI_BUDGET_SPENT": "Hôm nay BandUp đã dùng hết phần AI cho việc nhập và sinh đề. Lần này không tính lượt, mai bạn thử lại nhé.",
+        "AI_WORK_RUNNING": "Bạn đang có một đề chưa xong. Đợi xong rồi làm đề tiếp theo nhé.",
+        "IMPORT_FILES_TOO_LARGE": "Các file cộng lại lớn hơn 20 MB.",
+        "IMPORT_NOT_FAILED": "Lần nhập này đã đổi trạng thái. Bạn tải lại trang nhé.",
+        "GENERATIONS_USED_UP": "Hôm nay bạn đã dùng hết lượt sinh đề. Mai bạn thử lại nhé.",
+        "GENERATION_NOT_FAILED": "Lần sinh đề này đã đổi trạng thái. Bạn tải lại trang nhé.",
+        "DECK_EMPTY": "Bộ này chưa có thẻ nào. Thêm thẻ rồi chia sẻ nhé.",
+        "IDEA_QUESTION_ANSWERED": "Đã có người trả lời câu này nên không xoá được nữa."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -391,7 +423,10 @@
         "goalQuestion": "Chào {name}, bạn muốn chinh phục kỳ thi nào?",
         "goalHint": "Mình dựa vào đây để soạn bài cho bạn. Đổi lúc nào cũng được nhé.",
         "exam": "Kỳ thi",
-        "examHint": { "VSTEP": "Bậc B1, B2, C1", "IELTS": "Band 1.0 – 9.0" },
+        "examHint": {
+            "VSTEP": "Bậc B1, B2, C1",
+            "IELTS": "Band 1.0 – 9.0"
+        },
         "targetLevel": "Bậc mục tiêu",
         "targetBand": "Điểm mục tiêu",
         "examDate": "Ngày thi dự kiến (không bắt buộc)",
@@ -825,9 +860,19 @@
             "deleteTitle": "Xoá đề này?",
             "deleteText": "Đề “{title}” và các file trong đề sẽ mất hẳn, không lấy lại được.",
             "emptyTitle": "Soạn đề đầu tiên của bạn",
-            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang."
+            "emptyText": "Mình chuẩn bị sẵn khung đúng cấu trúc kỳ thi. Bạn điền nội dung, gửi đi, rồi một người khác đọc lại trước khi đề lên trang.",
+            "withdraw": "Rút lại",
+            "withdrawing": "Đang rút",
+            "withdrawTitle": "Rút đề này khỏi hàng chờ duyệt?",
+            "withdrawText": "Đề “{title}” trở về nháp để bạn sửa. Sửa xong bạn gửi duyệt lại nhé.",
+            "goneTitle": "Đề này không còn nữa",
+            "goneText": "Có thể bạn đã xoá đề, hoặc đề thuộc tài khoản khác."
         },
         "toast": {
+            "pasted": {
+                "title": "Đã dán vào đề",
+                "text": "Bạn so lại với bản gốc rồi gắn audio, ảnh nếu cần nhé."
+            },
             "deleted": {
                 "title": "Đã xoá đề",
                 "text": "Đề và các file đã được xoá hẳn."
@@ -842,7 +887,7 @@
             },
             "submitted": {
                 "title": "Đã gửi duyệt",
-                "text": "Một người khác sẽ đọc đề của bạn."
+                "text": "Đề của bạn đang chờ duyệt."
             },
             "published": {
                 "title": "Đã xuất bản",
@@ -855,12 +900,24 @@
             "archived": {
                 "title": "Đã gỡ đề",
                 "text": "Đề không còn trong danh sách của người học."
+            },
+            "withdrawn": {
+                "title": "Đã rút lại đề",
+                "text": "Đề là bản nháp rồi, bạn sửa được ngay."
+            },
+            "resolved": {
+                "title": "Đã đóng báo lỗi",
+                "text": "Báo lỗi được ghi là đã xử lý."
+            },
+            "dismissed": {
+                "title": "Đã bỏ qua báo lỗi",
+                "text": "Đề vẫn giữ nguyên."
             }
         },
         "import": {
-            "open": "Nhập từ file",
-            "title": "Nhập đề từ file",
-            "text": "File .json theo cấu trúc của file mẫu. Audio và ảnh thì bạn gắn sau khi nhập.",
+            "open": "Nhập đề",
+            "title": "Nhập đề",
+            "text": "Chép đề có sẵn vào BandUp mà không phải gõ tay. Audio và ảnh thì bạn gắn sau khi nhập.",
             "choose": "Kéo file vào đây hoặc bấm để chọn",
             "limit": "Tối đa 5 MB",
             "busy": "Đang nhập đề",
@@ -878,7 +935,229 @@
                 "title": "cần tên từ 1 đến 200 ký tự",
                 "media": "file nhập không chứa audio hay ảnh, bạn để trống mục này",
                 "characters": "có ký tự không lưu được"
+            },
+            "ways": "Cách nhập đề",
+            "ai": "Nhờ AI của bạn",
+            "file": "Từ file .json",
+            "read": "BandUp đọc giúp"
+        },
+        "read": {
+            "from": "Đề của bạn ở dạng",
+            "fromFiles": "File Word, PDF, ảnh",
+            "fromText": "Chữ dán vào",
+            "choose": "Kéo file đề và đáp án vào đây hoặc bấm để chọn",
+            "opening": "Đang mở ảnh",
+            "limit": "DOCX, PDF hoặc ảnh chụp trang giấy, tổng cộng tối đa 30 trang và 20 MB",
+            "files": "File đã chọn",
+            "remove": "Bỏ file {file}",
+            "role": "File này có",
+            "roles": {
+                "TEST": "Đề (có thể kèm đáp án)",
+                "ANSWERS": "Chỉ đáp án"
+            },
+            "pages": "Trang cần đọc",
+            "fromPage": "Từ trang",
+            "toPage": "đến trang",
+            "lastPage": "cuối",
+            "refusal": {
+                "type": "Chỉ đọc được DOCX, PDF và ảnh JPG, PNG, WebP mở được. File DOC cũ thì bạn lưu lại thành DOCX nhé.",
+                "size": "Các file cộng lại lớn hơn 20 MB.",
+                "count": "Mỗi lần tối đa 30 file."
+            },
+            "text": "Nội dung đề",
+            "textExample": "Dán cả bài đọc, câu hỏi và các lựa chọn",
+            "answers": "Đáp án, nếu có",
+            "answersExample": "1 A\n2 C\n3 TRUE",
+            "wrong": {
+                "source": "Bạn chưa đưa đề vào.",
+                "range": "Trang bắt đầu phải nhỏ hơn hoặc bằng trang kết thúc.",
+                "long": "Đề dài hơn 120.000 ký tự. Bạn chia ra nhập từng phần nhé."
+            },
+            "privacy": "File và chữ của đề được gửi tới AI của Microsoft Azure để đọc. File gốc tự xoá sau 30 ngày. <link>Xem chính sách riêng tư</link>",
+            "start": "Đọc đề",
+            "starting": "Đang bắt đầu",
+            "sending": "Đang gửi file",
+            "left": "Mỗi đề tốn 1 lượt, bạn còn {left} trên {quota} lượt.",
+            "leftUntil": "Mỗi đề tốn 1 lượt, bạn còn {left} trên {quota} lượt, làm mới ngày {date}.",
+            "free": "Nhờ AI của bạn hoặc nhập file .json thì không tốn lượt.",
+            "unlimited": "Bạn là quản trị viên nên không tốn lượt.",
+            "claimTitle": "Bạn chưa có lượt đọc đề",
+            "claimText": "Nhận lượt miễn phí bằng tài khoản Google đã liên kết. Nhờ AI của bạn hoặc nhập file .json thì không tốn lượt.",
+            "lockedTitle": "Gói hiện tại chưa có đọc đề bằng AI",
+            "usedTitle": "Bạn đã dùng hết {quota} lượt",
+            "usedText": "Lượt làm mới ngày {date}.",
+            "off": "BandUp đang tạm nghỉ đọc đề",
+            "offText": "Bạn vẫn nhập được bằng hai cách bên cạnh.",
+            "status": "Tiến độ đọc đề",
+            "state": {
+                "EXTRACTING": "BandUp đang đọc đề",
+                "COMPLETED": "Đọc xong, đã có bản nháp",
+                "FAILED": "Chưa đọc được đề này"
+            },
+            "step": {
+                "waiting": "Đang chờ tới lượt.",
+                "READING": "Lấy chữ từ file.",
+                "TRANSCRIBING": "Đọc chữ trong ảnh, xong {done} trên {total} trang.",
+                "OUTLINE": "Tìm các phần của đề.",
+                "COPYING": "Chép từng phần, xong {done} trên {total}."
+            },
+            "leave": "Bạn rời trang cũng được, đề vẫn được đọc tiếp.",
+            "offline": "Chưa cập nhật được, có mạng lại là trang tự cập nhật.",
+            "check": "AI có thể chép sai. Bạn đối chiếu với bản gốc trước khi gửi duyệt nhé.",
+            "open": "Mở bản nháp",
+            "another": "Nhập đề khác",
+            "again": "Thử lại",
+            "forget": "Chọn đề khác",
+            "returned": "Lần này không tính lượt.",
+            "failure": {
+                "FILE_TYPE": "“{file}” không phải DOCX, PDF hay ảnh.",
+                "FILE_BROKEN": "“{file}” bị hỏng nên không mở được.",
+                "FILE_LOCKED": "“{file}” có mật khẩu. Bạn bỏ mật khẩu rồi chọn lại nhé.",
+                "FILE_PAGES": "“{file}” không có những trang bạn chọn.",
+                "FILE_TOO_LONG": "“{file}” dài hơn 30 trang. Bạn chọn khoảng trang ngắn hơn nhé.",
+                "FILE_TOO_DETAILED": "“{file}” có hình quá lớn hoặc nội dung quá nặng.",
+                "FILE_TOO_SLOW": "“{file}” mất quá nhiều thời gian để mở.",
+                "TOO_LONG": "Cả đề dài hơn 30 trang hoặc 120.000 ký tự. Bạn nhập từng phần nhé.",
+                "NO_TEXT": "Không thấy chữ nào trong file.",
+                "NO_TEST": "Không thấy phần nào của đề thi trong nội dung này.",
+                "TOO_MANY_DRAFTS": "Bạn đang có 100 đề nháp hoặc chờ duyệt. Bạn hoàn thành hoặc xoá bớt một đề nhé.",
+                "AI_FAILED": "AI chưa đọc được đề này.",
+                "TIMEOUT": "Đọc quá lâu mà chưa xong."
             }
+        },
+        "generate": {
+            "open": "Sinh đề bằng AI",
+            "title": "Sinh đề bằng AI",
+            "lead": "AI viết một phần của đề, rồi tự giải lại để tìm câu đáng ngờ. Bạn nhận một bản nháp để sửa và gửi duyệt như mọi đề khác.",
+            "left": "Mỗi lần sinh tốn 1 lượt, kể cả khi AI viết hỏng. Hôm nay bạn còn {left} trên {quota} lượt.",
+            "unlimited": "Bạn là quản trị viên nên không giới hạn lượt. Trần chi phí mỗi ngày vẫn áp dụng.",
+            "usedTitle": "Hôm nay bạn đã dùng hết {quota} lượt",
+            "usedText": "Lượt làm mới lúc 0 giờ, giờ Việt Nam.",
+            "off": "BandUp đang tạm nghỉ sinh đề",
+            "offText": "Bạn vẫn tự soạn hoặc nhập đề được.",
+            "skill": "Kỹ năng",
+            "topic": "Chủ đề",
+            "topicExample": "Ví dụ: Lịch sử của đồng hồ",
+            "topicWrong": "Chủ đề cần từ 1 đến 200 ký tự, trên một dòng.",
+            "level": "Mức",
+            "samples": "Đề mẫu, nếu muốn",
+            "samplesText": "AI xem độ khó và cách hỏi của tối đa {max} đề đã xuất bản. Để trống thì BandUp tự chọn.",
+            "samplesSearch": "Tìm theo tên đề",
+            "samplesNone": "Chưa có đề nào đã xuất bản với phần này. AI viết theo cấu trúc của kỳ thi.",
+            "samplesNoMatch": "Không có đề nào khớp.",
+            "cost": "Ước tính khoảng {expected}, nhiều nhất {most} nếu AI phải viết lại.",
+            "costBusy": "Đang ước tính chi phí.",
+            "costUnknown": "Chưa ước tính được chi phí lúc này.",
+            "privacy": "Chủ đề và đề mẫu được gửi tới AI của Microsoft Azure.",
+            "start": "Sinh đề",
+            "starting": "Đang bắt đầu",
+            "status": "Tiến độ sinh đề",
+            "state": {
+                "RUNNING": "AI đang viết đề",
+                "COMPLETED": "Viết xong, đã có bản nháp",
+                "FAILED": "Chưa viết được đề này"
+            },
+            "step": {
+                "waiting": "Đang chờ tới lượt.",
+                "WRITING": "Viết bài và câu hỏi, lần {next} trên tối đa {total}.",
+                "SOLVING": "Giải lại đề để tìm câu đáng ngờ.",
+                "SPEAKING": "Đọc thành tiếng, xong {done} trên {total} đoạn.",
+                "JOINING": "Ghép các đoạn thành một file."
+            },
+            "leave": "Bạn rời trang cũng được, AI vẫn viết tiếp.",
+            "offline": "Chưa cập nhật được, có mạng lại là trang tự cập nhật.",
+            "check": "AI có thể viết sai. Bạn đọc kỹ từng câu trước khi gửi duyệt nhé.",
+            "openDraft": "Mở bản nháp",
+            "another": "Sinh đề khác",
+            "again": "Thử lại, tốn 1 lượt",
+            "forget": "Bỏ, sinh đề khác",
+            "failure": {
+                "BROKE_RULES": "AI viết ba lần mà vẫn sai cấu trúc của phần thi. Bạn thử lại hoặc đổi chủ đề nhé.",
+                "SAMPLE_COPIED": "AI viết ba lần mà vẫn chép nguyên văn từ đề mẫu. Bạn đổi chủ đề hoặc đề mẫu nhé.",
+                "TOO_MANY_DRAFTS": "Bạn đang có 100 đề nháp hoặc chờ duyệt. Bạn hoàn thành hoặc xoá bớt một đề nhé.",
+                "DRAFTS_TOO_LARGE": "Đề nháp và chờ duyệt của bạn đã đủ 2 GB nên không còn chỗ cho bài nghe này. Bạn xoá bớt một đề nhé.",
+                "AI_FAILED": "AI chưa viết được đề này.",
+                "TIMEOUT": "Viết quá lâu mà chưa xong."
+            },
+            "locked": "Đề này do AI viết. Người học thấy ghi chú “AI tạo”, và ghi chú này không gỡ được.",
+            "review": {
+                "title": "Kiểm tra đề AI viết",
+                "text": "AI giải lại đề mà không xem đáp án, và chưa đồng ý ở những chỗ dưới đây. Bạn xem lại từng chỗ nhé.",
+                "clean": "AI giải lại và ra đúng mọi đáp án. Bạn vẫn nên đọc kỹ, vì cả hai lần đều có thể sai."
+            }
+        },
+        "origin": {
+            "title": "Đối chiếu với bản gốc",
+            "text": "AI đã chép đề này từ tài liệu của bạn. Bạn xem lại những chỗ dưới đây, vì nó có thể chép sai hoặc sót.",
+            "clean": "Mọi câu chữ AI chép đều có trong chữ lấy ra. Bạn vẫn nên xem lại xem có sót đoạn nào không.",
+            "scanned": "Trang scan và ảnh do AI đọc ra chữ, nên bạn so thẳng với file gốc nhé.",
+            "marks": "Chỗ cần xem lại",
+            "count": "{count} chỗ cần xem lại",
+            "seen": "đã xem",
+            "open": "Mở bản gốc",
+            "close": "Đóng bản gốc",
+            "panel": "Bản gốc",
+            "question": "câu {number}",
+            "group": "nhóm {number}",
+            "mark": {
+                "NOT_IN_SOURCE": "Chữ không có trong bản gốc: “{text}”",
+                "ANSWER_UNCONFIRMED": "Đáp án “{text}” không đứng cạnh số câu trong bản gốc",
+                "NO_ANSWERS": "Tài liệu không có đáp án, bạn điền giúp nhé",
+                "IMAGE": "Chỗ này có hình, bạn gắn hình vào: {text}",
+                "UNREADABLE": "Có chữ không đọc được",
+                "QUESTION_COUNT": "Chép được {text} câu, khác số câu của phần này trong kỳ thi",
+                "SOLVED_DIFFERENTLY": "Giải lại ra đáp án khác: “{text}”",
+                "UNSOLVED": "Giải lại không ra đáp án nào",
+                "SEVERAL_ANSWERS": "Có thể còn đáp án đúng khác: “{text}”",
+                "NO_EVIDENCE": "Không tìm thấy câu nào trong bài làm căn cứ cho đáp án"
+            },
+            "file": "Tài liệu",
+            "pasted": "Nội dung bạn dán",
+            "pastedAnswers": "Đáp án bạn dán",
+            "view": "Cách xem",
+            "review": "AI chép đề này từ tài liệu, xem chữ lấy ra",
+            "reviewHidden": "Trong tài liệu có chữ mà người đọc không thấy. Bạn mở ra xem trước khi duyệt.",
+            "original": "File gốc",
+            "extracted": "Chữ lấy ra",
+            "page": "Trang {number}",
+            "scan": "AI đọc từ ảnh",
+            "noText": "Trang này không có chữ.",
+            "hidden": "Chữ ẩn trong file",
+            "hiddenText": "Người đọc file không thấy những chữ này, nhưng AI thì có:",
+            "hiddenScan": "Lớp chữ nằm dưới ảnh của trang. AI chỉ đọc ảnh, không đọc lớp này:",
+            "download": "Tải file gốc",
+            "gone": "File gốc đã tự xoá sau 30 ngày, chữ lấy ra vẫn còn đây."
+        },
+        "paste": {
+            "exam": "Kỳ thi",
+            "kind": "Đề này có",
+            "first": "Phần làm trước",
+            "others": "Làm từng phần để AI không cắt mất câu trả lời. Các phần còn lại có sẵn khung trống, bạn dán tiếp trong trang soạn đề.",
+            "copyText": "Chép câu lệnh, gửi cho ChatGPT, Gemini hay AI nào bạn có, kèm ảnh trang đề và trang đáp án.",
+            "copy": "Chép câu lệnh",
+            "copied": "Đã chép",
+            "prompt": "Câu lệnh cho AI",
+            "blocked": "Trình duyệt không cho chép tự động. Bạn chọn hết chữ trong ô này rồi chép nhé.",
+            "answer": "Câu trả lời của AI",
+            "answerExample": "Dán nguyên câu trả lời vào đây",
+            "create": "Tạo bản nháp",
+            "invalid": "Câu trả lời có chỗ chưa đúng khuôn. Bạn sửa ngay trong ô trên, hoặc nhờ AI sửa:",
+            "refusal": {
+                "prompt": "Đây là câu lệnh, chưa phải câu trả lời. Bạn gửi nó cho AI rồi dán câu trả lời vào đây nhé.",
+                "none": "Không thấy JSON trong câu trả lời. Bạn chép cả khối mã mà AI trả về nhé.",
+                "cut": "Câu trả lời bị cắt giữa chừng. Bạn nhờ AI làm từng phần một, hoặc viết lại trọn JSON trong một lần trả lời.",
+                "broken": "JSON trong câu trả lời bị hỏng. Bạn nhờ AI viết lại cho đúng JSON nhé.",
+                "size": "Câu trả lời lớn hơn 5 MB."
+            },
+            "open": "Dán kết quả từ AI",
+            "title": "Dán kết quả vào {part}",
+            "text": "Chữ và đáp án của phần này sẽ được thay. Audio và ảnh đã gắn vẫn còn.",
+            "use": "Dán vào phần này",
+            "otherPart": "Câu trả lời này không có câu hỏi của {part}. Bạn xem lại đã gửi đúng câu lệnh của phần này chưa.",
+            "uploading": "Chờ file tải lên xong rồi dán nhé.",
+            "replaceTitle": "Thay nội dung của phần này?",
+            "replaceText": "Chữ và đáp án đang có trong phần này mất hẳn, không lấy lại được. Audio và ảnh đã gắn vẫn còn.",
+            "replace": "Thay"
         },
         "field": {
             "title": "Tên đề",
@@ -893,7 +1172,9 @@
             "AI_GENERATED": "AI tạo",
             "CRAWLED": "Thu thập"
         },
-        "validation": { "title": "Tên đề cần từ 1 đến 200 ký tự." },
+        "validation": {
+            "title": "Tên đề cần từ 1 đến 200 ký tự."
+        },
         "new": {
             "title": "Soạn đề mới",
             "progress": "Tiến độ",
@@ -922,7 +1203,10 @@
                     "title": "Một kỹ năng",
                     "text": "Đủ các phần của kỹ năng đó"
                 },
-                "PART": { "title": "Một phần", "text": "Số câu tuỳ bạn" }
+                "PART": {
+                    "title": "Một phần",
+                    "text": "Số câu tuỳ bạn"
+                }
             },
             "details": {
                 "title": "Đề này tên là gì?",
@@ -1048,7 +1332,8 @@
             "SUBMIT": "{name} gửi duyệt",
             "REQUEST_CHANGES": "{name} trả về",
             "PUBLISH": "{name} xuất bản",
-            "ARCHIVE": "{name} gỡ đề"
+            "ARCHIVE": "{name} gỡ đề",
+            "WITHDRAW": "{name} rút lại"
         },
         "review": {
             "title": "Duyệt đề",
@@ -1070,7 +1355,10 @@
             "archiveText": "Người học không thấy đề nữa. Người đăng đọc được lý do.",
             "note": "Lý do",
             "noteRequired": "Bạn viết lý do giúp nhé.",
-            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé."
+            "changed": "Người đăng vừa gửi bản mới hơn. Trang đã tải bản đó, bạn đọc lại trước khi quyết định nhé.",
+            "withdrawn": "Người đăng vừa rút đề này lại",
+            "withdrawnText": "Họ muốn sửa thêm nên quyết định của bạn chưa được ghi. Khi họ gửi lại, đề sẽ có trong hàng chờ.",
+            "toQueue": "Về hàng chờ duyệt"
         },
         "lessons": {
             "title": "Bài nghe ngắn",
@@ -1174,6 +1462,86 @@
                     "text": "Giờ bạn sửa được bài này."
                 }
             }
+        },
+        "changes": {
+            "views": "Cách xem đề",
+            "tab": "Chỗ đã đổi ({count})",
+            "whole": "Cả đề",
+            "compareWith": "So với",
+            "submission": "Lần gửi trước",
+            "original": "Đề gốc",
+            "since": {
+                "submission": "{count, plural, other {# chỗ}} khác so với lần gửi {date} lúc {time}.",
+                "original": "{count, plural, other {# chỗ}} khác so với đề gốc, xuất bản {date}."
+            },
+            "none": {
+                "submission": "Không có gì thay đổi so với lần gửi {date} lúc {time}.",
+                "original": "Không có gì thay đổi so với đề gốc, xuất bản {date}."
+            },
+            "notKept": "Nội dung lần gửi trước không được lưu lại nên không so được. Bạn đọc cả đề giúp nhé.",
+            "reason": "Lý do trả về lần trước:",
+            "jump": "Đi tới chỗ đã đổi",
+            "open": "Xem trong đề",
+            "openAt": "Xem trong đề: {place}",
+            "movedFrom": "Trước ở: {place}",
+            "kind": {
+                "ADDED": "Thêm",
+                "REMOVED": "Xoá",
+                "CHANGED": "Sửa",
+                "MOVED": "Chuyển chỗ"
+            },
+            "info": "Thông tin đề",
+            "question": "{part}, câu {number}",
+            "range": "{part}, câu {from} đến {to}",
+            "before": "Trước",
+            "after": "Bây giờ",
+            "noFile": "Không có file",
+            "removed": "Đã bỏ:",
+            "added": "Mới:",
+            "scope": {
+                "FULL": "cả đề",
+                "SKILL": "một kỹ năng",
+                "PART": "một phần"
+            },
+            "field": {
+                "title": "Tên",
+                "description": "Mô tả",
+                "minutes": "Thời gian, phút",
+                "exam": "Kỳ thi",
+                "source": "Nguồn",
+                "instructions": "Hướng dẫn",
+                "passage": "Bài đọc",
+                "transcript": "Transcript",
+                "type": "Dạng câu hỏi",
+                "text": "Nội dung",
+                "options": "Lựa chọn",
+                "answers": "Đáp án",
+                "explanationVi": "Lời giải tiếng Việt",
+                "explanationEn": "Lời giải tiếng Anh",
+                "media": "Audio và ảnh"
+            }
+        },
+        "flags": {
+            "title": "Báo lỗi đề",
+            "count": "{count} báo lỗi đang mở",
+            "empty": "Không có báo lỗi nào đang mở",
+            "emptyText": "Khi người học thấy đề có lỗi, báo lỗi của họ nằm ở đây.",
+            "reasons": {
+                "WRONG_ANSWER": "Sai đáp án",
+                "TYPO": "Lỗi chữ",
+                "BROKEN_MEDIA": "Audio hoặc ảnh hỏng",
+                "COPYRIGHT": "Vi phạm bản quyền",
+                "INAPPROPRIATE": "Nội dung không phù hợp"
+            },
+            "urgent": "Xem trước",
+            "replaced": "đã có bản mới",
+            "whole": "Cả đề",
+            "resolve": "Đã xử lý",
+            "dismiss": "Bỏ qua",
+            "closing": "Đang lưu",
+            "own": "Đây là đề của bạn nên người khác sẽ xử lý.",
+            "mine": "Người học báo lỗi",
+            "mineText": "Người duyệt cũng thấy các báo lỗi này. Muốn sửa, bạn tạo phiên bản mới."
         }
     },
     "practice": {
@@ -1312,6 +1680,10 @@
             "timeUp": {
                 "title": "Hết giờ, bài đã được nộp",
                 "text": "Các câu trả lời của bạn đều đã được gửi."
+            },
+            "reported": {
+                "title": "Đã gửi báo lỗi",
+                "text": "Cảm ơn bạn đã chỉ ra giúp."
             }
         },
         "result": {
@@ -1335,7 +1707,8 @@
                 "partly": "Đúng một phần",
                 "wrong": "Sai",
                 "blank": "Bỏ trống"
-            }
+            },
+            "report": "Báo lỗi đề"
         },
         "review": {
             "title": "Xem lại bài",
@@ -1591,6 +1964,28 @@
             "noMatch": "Không có bài nào khớp bộ lọc.",
             "emptyTitle": "Chưa có bài nghe nào",
             "emptyText": "Bài nào được đăng là hiện ở đây sau vài phút."
+        },
+        "report": {
+            "one": "Báo lỗi câu {label}",
+            "title": "Báo lỗi đề",
+            "text": "Người duyệt sẽ đọc báo lỗi này. Câu trả lời và điểm của bạn không đổi.",
+            "about": "Báo về",
+            "question": "Câu {label}",
+            "test": "Cả đề",
+            "reason": "Có gì chưa ổn?",
+            "reasons": {
+                "WRONG_ANSWER": "Sai đáp án",
+                "TYPO": "Lỗi chữ",
+                "BROKEN_MEDIA": "Audio hoặc ảnh hỏng",
+                "COPYRIGHT": "Vi phạm bản quyền",
+                "INAPPROPRIATE": "Nội dung không phù hợp"
+            },
+            "later": "Nếu nghi đáp án sai, bạn báo được sau khi nộp bài.",
+            "missing": "Bạn chọn một lý do nhé.",
+            "note": "Ghi chú (không bắt buộc)",
+            "noteHint": "Chỉ người duyệt đọc được, không kèm tên bạn. Tối đa 500 ký tự.",
+            "send": "Gửi báo lỗi",
+            "sending": "Đang gửi"
         }
     },
     "privacy": {
@@ -1636,8 +2031,20 @@
                             "Duyệt và đăng đề"
                         ],
                         [
+                            "Khi bạn nhờ BandUp đọc đề: file hoặc chữ của đề, và chữ lấy ra từng trang",
+                            "AI chép thành bản nháp, rồi bạn và người duyệt đối chiếu với bản gốc"
+                        ],
+                        [
+                            "Khi người duyệt sinh đề bằng AI: chủ đề, mức, đề mẫu đã chọn, và mỗi lần bấm vào lúc nào",
+                            "Viết bản nháp, đếm lượt trong ngày"
+                        ],
+                        [
                             "Bài làm: câu trả lời, điểm, thời gian làm",
                             "Cho bạn xem kết quả và tiến bộ"
+                        ],
+                        [
+                            "Báo lỗi đề bạn gửi: đề, câu, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",
+                            "Cho người duyệt kiểm tra và sửa đề, chặn báo lỗi trùng hoặc phá"
                         ],
                         [
                             "Bài viết và câu bạn nhờ AI chấm hay góp ý, cùng điểm, nhận xét và chỗ sửa AI trả về",
@@ -1682,6 +2089,10 @@
                         [
                             "Giờ nhắc học và các thư nhắc đã gửi, nếu bạn bật",
                             "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
+                        ],
+                        [
+                            "Thông báo trong web về đề của bạn và gói của bạn: tên đề, lý do người duyệt viết, tên gói và ngày hết hạn, đã đọc hay chưa",
+                            "Cho bạn biết đề được xuất bản, trả về hay bị gỡ, và khi gói sắp hết hạn"
                         ],
                         [
                             "XP mỗi ngày, huy hiệu và kỷ lục; thẻ, câu và đề nào đã được tính XP trong ngày",
@@ -1742,8 +2153,9 @@
             {
                 "title": "Ai xem được",
                 "list": [
-                    "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn.",
+                    "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn. Nếu BandUp đọc đề đó từ file, họ còn xem được toàn bộ chữ lấy ra, kể cả chữ ẩn, nhưng không mở được file.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
+                    "Báo lỗi đề bạn gửi: người duyệt và quản trị viên đọc được lý do và ghi chú, không thấy tên bạn. Người đăng đề chỉ thấy câu nào bị báo và lý do, trừ khi họ là quản trị viên.",
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
@@ -1770,7 +2182,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
+                            "Khi bạn nhờ AI chấm hay góp ý: đề bài và phần bạn viết. Khi bạn luyện nói theo: câu mẫu và bản ghi giọng bạn. Khi người soạn nhờ chép lời hoặc đăng bài nghe: file âm thanh và lời của bài. Khi người duyệt sinh đề bằng AI: chủ đề họ gõ và chữ của đề mẫu đã đăng. Khi bạn nhờ BandUp đọc đề: chữ của đề và đáp án, cùng ảnh của những trang chỉ có hình. Chúng tôi không gửi kèm tên, email hay mã tài khoản"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -1784,7 +2196,7 @@
                 },
                 "after": [
                     "Máy chủ của BandUp đặt tại Việt Nam. Cloudflare, Microsoft, Resend, Google, Facebook và GitHub có máy chủ ngoài Việt Nam. Chúng tôi không bán và không chia sẻ dữ liệu cho quảng cáo.",
-                    "Đừng ghi thông tin riêng, như số điện thoại hay địa chỉ thật, vào bài bạn nhờ AI chấm."
+                    "Đừng ghi thông tin riêng, như số điện thoại hay địa chỉ thật, vào bài bạn nhờ AI chấm hay đề bạn nhờ BandUp đọc."
                 ]
             },
             {
@@ -1792,8 +2204,11 @@
                 "list": [
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Nhật ký bảo mật: 90 ngày.",
+                    "Thông báo trong web: 90 ngày.",
+                    "Báo lỗi đề bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi. Câu bị báo, lý do và ghi chú được giữ lại.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
+                    "File đề bạn nhờ BandUp đọc: 30 ngày, hoặc đến khi bạn xoá bản nháp. Chữ lấy ra: đến khi đề được đăng hoặc bị xoá. Lần đọc hỏng thì cả hai giữ 7 ngày, hoặc đến khi bạn chọn đề khác. Bản tạm ở phần xử lý AI cũng xoá sau 7 ngày.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
                     "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
                     "File âm thanh và ảnh chưa được sao lưu. Bạn nên giữ bản gốc."
@@ -1841,7 +2256,11 @@
             "EN_VI": "Anh → Việt",
             "VI_EN": "Việt → Anh"
         },
-        "status": { "new": "Chưa ôn", "known": "Nhớ", "forgotten": "Quên" },
+        "status": {
+            "new": "Chưa ôn",
+            "known": "Nhớ",
+            "forgotten": "Quên"
+        },
         "list": {
             "create": "Tạo bộ",
             "search": "Tìm theo tên bộ",
@@ -1894,10 +2313,22 @@
             "emptyText": "Thêm vài từ là học được ngay."
         },
         "modes": {
-            "flip": { "name": "Lật thẻ", "text": "Xem, nhớ lại, tự chấm" },
-            "choice": { "name": "Trắc nghiệm", "text": "Sai thì gặp lại" },
-            "type": { "name": "Gõ từ", "text": "Nhìn nghĩa, gõ tiếng Anh" },
-            "test": { "name": "Kiểm tra", "text": "Nộp rồi mới xem điểm" },
+            "flip": {
+                "name": "Lật thẻ",
+                "text": "Xem, nhớ lại, tự chấm"
+            },
+            "choice": {
+                "name": "Trắc nghiệm",
+                "text": "Sai thì gặp lại"
+            },
+            "type": {
+                "name": "Gõ từ",
+                "text": "Nhìn nghĩa, gõ tiếng Anh"
+            },
+            "test": {
+                "name": "Kiểm tra",
+                "text": "Nộp rồi mới xem điểm"
+            },
             "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
         },
         "card": {
@@ -1930,7 +2361,13 @@
             "leaveTitle": "Rời trang khi chưa lưu?",
             "leaveText": "Những thẻ bạn vừa nhập sẽ mất.",
             "leave": "Rời trang",
-            "stay": "Ở lại"
+            "stay": "Ở lại",
+            "ai": {
+                "open": "Dán thẻ từ AI",
+                "text": "Thẻ được điền vào bảng để bạn xem và sửa trước khi lưu.",
+                "copyText": "Chép câu lệnh, gửi cho ChatGPT, Gemini hay AI nào bạn có, kèm danh sách từ, ảnh chụp hoặc tên chủ đề.",
+                "use": "Điền vào bảng"
+            }
         },
         "study": {
             "exit": "Thoát về bộ thẻ",
@@ -2016,12 +2453,54 @@
             "deckGone": {
                 "title": "Bộ thẻ này đã bị xoá",
                 "text": "Vài câu trả lời chưa lưu của bộ đó cũng được bỏ đi."
+            },
+            "deckShared": {
+                "title": "Đã chia sẻ bộ thẻ",
+                "text": "Mọi người thấy bộ này trong kho bộ thẻ."
+            },
+            "deckUnshared": {
+                "title": "Đã ngừng chia sẻ",
+                "text": "Bộ này không còn trong kho nữa."
+            },
+            "deckCopied": {
+                "title": "Đã lưu về bộ của bạn",
+                "text": "Chọn một cách học để bắt đầu nhé."
+            },
+            "questionsAdded": {
+                "title": "Đã thêm câu hỏi",
+                "text": "Người học thấy các câu mới ngay bây giờ."
+            },
+            "questionsSkipped": {
+                "title": "Đã thêm những câu mới",
+                "text": "Câu nào có sẵn rồi thì được bỏ qua."
+            },
+            "questionDeleted": {
+                "title": "Đã xoá câu hỏi",
+                "text": "Người học không còn thấy câu này."
             }
         },
         "stats": {
             "known": "từ đã thuộc",
             "decks": "bộ thẻ",
             "first": "Tạo bộ thẻ đầu tiên"
+        },
+        "share": {
+            "start": "Chia sẻ cho mọi người",
+            "stop": "Ngừng chia sẻ",
+            "startTitle": "Chia sẻ bộ \"{title}\"?",
+            "startText": "Ai dùng BandUp cũng xem và chép được bộ này. Tên và kết quả ôn của bạn không hiện. Sau này bạn sửa thẻ thì người xem thấy ngay, còn bản đã chép không đổi.",
+            "stopTitle": "Ngừng chia sẻ bộ \"{title}\"?",
+            "stopText": "Bộ này không còn trong kho chung. Người đã chép vẫn giữ bản của họ.",
+            "busy": "Đang lưu…",
+            "on": "Đang chia sẻ"
+        },
+        "shared": {
+            "title": "Kho bộ thẻ",
+            "intro": "Chọn một bộ rồi lưu về, bạn sẽ có bản của riêng mình để ôn và sửa thoải mái.",
+            "count": "{count} thẻ",
+            "empty": "Kho chưa có bộ nào.",
+            "copy": "Lưu về bộ của tôi",
+            "copying": "Đang lưu…"
         }
     },
     "engagement": {
@@ -2308,7 +2787,11 @@
             "STAY": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn ở lại hạng {division}.",
             "DOWN": "Tuần trước: thứ {rank}, {xp, number} XP. Bạn xuống hạng {division}."
         },
-        "division": { "BRONZE": "Đồng", "SILVER": "Bạc", "GOLD": "Vàng" },
+        "division": {
+            "BRONZE": "Đồng",
+            "SILVER": "Bạc",
+            "GOLD": "Vàng"
+        },
         "yours": "Hạng {division}",
         "row": {
             "me": "Bạn",
@@ -2501,6 +2984,34 @@
             "GAP": "Viết bằng tiếng Việt",
             "FIX": "Cần sửa",
             "new": "Đổi thành"
+        },
+        "manage": {
+            "add": "Thêm câu hỏi",
+            "text": "Dán câu hỏi từ AI, xem lại rồi thêm một lần cho cả danh sách.",
+            "look": "Xem lại trước khi thêm: người học thấy ngay, và câu đã có người trả lời thì không xoá được.",
+            "copyText": "Chép câu lệnh, gửi cho ChatGPT, Gemini hay AI nào bạn có, kèm trang có câu hỏi hoặc yêu cầu của bạn.",
+            "check": "Xem lại câu hỏi",
+            "back": "Quay lại",
+            "save": "Thêm {count} câu",
+            "busy": "Đang thêm…",
+            "delete": "Xoá câu hỏi: {question}",
+            "deleteTitle": "Xoá câu hỏi này?"
+        }
+    },
+    "notifications": {
+        "title": "Thông báo",
+        "titleUnread": "Thông báo, {count} chưa đọc",
+        "readAll": "Đánh dấu tất cả đã đọc",
+        "empty": "Chưa có gì mới. Khi đề của bạn được duyệt, bạn sẽ thấy ở đây.",
+        "loading": "Đang tải thông báo…",
+        "retry": "Thử lại",
+        "more": "Xem thêm",
+        "unread": "chưa đọc",
+        "type": {
+            "TEST_PUBLISHED": "Đề “{title}” đã được xuất bản",
+            "TEST_RETURNED": "Đề “{title}” được trả về để sửa",
+            "TEST_ARCHIVED": "Đề “{title}” đã bị gỡ",
+            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}"
         }
     },
     "adminBilling": {
@@ -2561,6 +3072,11 @@
                 "name": "Phần Nói thử 4 phút",
                 "count": "{count} phần Nói thử",
                 "claim": "{count} phần Nói 4 phút"
+            },
+            "AI_TEST_IMPORT": {
+                "name": "Nhập đề bằng AI",
+                "count": "{count} lượt nhập đề bằng AI",
+                "claim": "{count} lượt nhập đề bằng AI mỗi tháng"
             }
         },
         "claim": {
@@ -2638,7 +3154,7 @@
             {
                 "title": "Bạn mua gì",
                 "text": [
-                    "Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết và luyện Nói. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại."
+                    "Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết, luyện Nói và nhập đề. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại."
                 ]
             },
             {

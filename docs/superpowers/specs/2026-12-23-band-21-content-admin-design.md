@@ -102,6 +102,8 @@ Các lỗi khác dùng mã sẵn có: sai trạng thái là `TEST_NOT_EDITABLE`,
 
 VPS dùng chung chỉ còn khoảng 58 GB đĩa, mà ai cũng đăng ký được. Tôi chọn các ngưỡng này, áp dụng cho mọi role:
 
+> Từ BAND-56 (25/12/2026): 100 đề và tổng 2 GB file chưa xuất bản mỗi người, admin không bị trần. Xem [spec chung](2026-12-25-epic-exam-sources-design.md). Các số dưới đây là của BAND-21.
+
 - Mỗi người tối đa 10 đề đang nháp hoặc chờ duyệt. Hàng chờ duyệt cũng không bị một người làm ngập.
 - Mỗi đề tối đa 200 MB media, nên phần chưa xuất bản của một người không quá 2 GB.
 - Xin tải file giảm từ 100 xuống 30 lần mỗi ngày, vẫn 20 lần mỗi phút. Một đề đủ bốn kỹ năng cần khoảng 10 file.

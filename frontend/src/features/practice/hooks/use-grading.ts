@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { planKey, useMyPlan } from '@/lib/billing/use-my-plan';
+import { planKey, useFeatureUses } from '@/lib/billing/use-my-plan';
 import {
     requestGrading,
     type AttemptResult,
@@ -53,18 +53,5 @@ const change = (
 });
 
 /** How many essays the plan still grades. Undefined until that is known. */
-export function useGradingUses(enabled: boolean) {
-    const { data, isPending } = useMyPlan(enabled);
-    const access = data?.features.find(
-        ({ feature }) => feature === 'AI_WRITING_GRADING',
-    );
-    return {
-        loading: enabled && isPending,
-        uses: data && {
-            status: access?.status ?? 'LOCKED',
-            quota: access?.quota ?? 0,
-            left: access ? Math.max(0, access.quota - access.used) : 0,
-            resetsAt: access?.resetsAt ?? null,
-        },
-    };
-}
+export const useGradingUses = (enabled: boolean) =>
+    useFeatureUses('AI_WRITING_GRADING', enabled);
