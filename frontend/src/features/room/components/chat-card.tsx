@@ -19,7 +19,9 @@ import { useMessages, useSendMessage } from '../hooks/use-chat';
 import { usePeople } from '../hooks/use-rooms';
 import { useLive } from '../stores/room-session';
 import { ChatMessage, OutgoingMessage } from './chat-message';
+import { ReportDialog } from './report-dialog';
 
+const writeId = 'chat-write';
 const longest = 1000;
 const typingLasts = 4_000;
 const typingEvery = 2_500;
@@ -43,6 +45,7 @@ export function ChatCard({
     const { outgoing, send, again, drop } = useSendMessage(roomId);
     const [replyTo, reply] = useState<Message | null>(null);
     const [draft, write] = useState('');
+    const [reporting, report] = useState<Message | null>(null);
     const input = useRef<HTMLTextAreaElement>(null);
     return (
         <Card className={cn('enter gap-0 overflow-hidden p-0', className)}>
@@ -68,6 +71,7 @@ export function ChatCard({
                                     reply(message);
                                     input.current?.focus();
                                 }}
+                                onReport={() => report(message)}
                             />
                         )}
                     >
@@ -83,6 +87,17 @@ export function ChatCard({
                 )}
             </ListState>
             <Typing roomId={roomId} />
+            {reporting && (
+                <ReportDialog
+                    roomId={roomId}
+                    target={{
+                        name: reporting.displayName ?? t('nobody'),
+                        messageId: reporting.id,
+                    }}
+                    returnTo={writeId}
+                    onClose={() => report(null)}
+                />
+            )}
             <form
                 className="grid gap-2 border-t p-3"
                 onSubmit={(event) => {
@@ -114,6 +129,7 @@ export function ChatCard({
                 )}
                 <div className="flex items-end gap-2">
                     <Textarea
+                        id={writeId}
                         ref={input}
                         rows={1}
                         value={draft}

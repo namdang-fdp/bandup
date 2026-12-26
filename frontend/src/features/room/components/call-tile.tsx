@@ -31,6 +31,7 @@ export function CallTile({
     roomId,
     refetch,
     onBlock,
+    onReport,
 }: {
     person: CallPerson;
     card: RoomPerson;
@@ -40,6 +41,7 @@ export function CallTile({
     roomId: string;
     refetch: () => Promise<{ data?: RoomPerson[] }>;
     onBlock: () => void;
+    onReport: () => void;
 }) {
     const t = useTranslations('room.call');
     const act = useCallAction(roomId);
@@ -155,6 +157,9 @@ export function CallTile({
                         </DropdownMenuItem>
                         <DropdownMenuItem onSelect={onBlock}>
                             {t('block')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={onReport}>
+                            {t('report')}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>

@@ -41,6 +41,7 @@ import { DeviceButton } from './call-buttons';
 import { CallDevices } from './call-devices';
 import { CallPicture } from './call-picture';
 import { CallTile } from './call-tile';
+import { ReportDialog } from './report-dialog';
 
 /** The call of a room. Being in the room never means being in the call. */
 export function CallCard({ room }: { room: Room }) {
@@ -193,6 +194,7 @@ function Inside({
     const { status, own } = useCall();
     const [settings, openSettings] = useState(false);
     const [blocking, block] = useState<RoomPerson | null>(null);
+    const [reporting, report] = useState<RoomPerson | null>(null);
     const cards = new Map(people.map((person) => [person.userId, person]));
     // Somebody may be in the call before the list of members says so.
     const seated = call.people
@@ -242,6 +244,7 @@ function Inside({
                             card={screen.card}
                             screen={screen.track}
                             onBlock={() => block(screen.card)}
+                            onReport={() => report(screen.card)}
                         />
                     )}
                     {seated.map(({ person, card }) => (
@@ -251,6 +254,7 @@ function Inside({
                             person={person}
                             card={card}
                             onBlock={() => block(card)}
+                            onReport={() => report(card)}
                         />
                     ))}
                 </div>
@@ -307,6 +311,16 @@ function Inside({
                     </div>
                 </DialogContent>
             </Dialog>
+            {reporting && (
+                <ReportDialog
+                    roomId={room.id}
+                    target={{
+                        name: reporting.displayName,
+                        userId: reporting.userId,
+                    }}
+                    onClose={() => report(null)}
+                />
+            )}
             <AlertDialog
                 open={blocking !== null}
                 onOpenChange={() => block(null)}

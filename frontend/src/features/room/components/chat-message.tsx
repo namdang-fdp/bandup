@@ -61,6 +61,7 @@ export function ChatMessage({
     follows,
     host,
     onReply,
+    onReport,
 }: {
     roomId: string;
     message: Message;
@@ -68,6 +69,7 @@ export function ChatMessage({
     follows: boolean;
     host: boolean;
     onReply: () => void;
+    onReport: () => void;
 }) {
     const t = useTranslations('room.chat');
     const locale = useLocale();
@@ -227,39 +229,44 @@ export function ChatMessage({
                     >
                         <CornerUpLeft aria-hidden />
                     </Button>
-                    {(mine || host) && (
-                        <DropdownMenu
-                            onOpenChange={() =>
-                                setLate(Date.now() - time.getTime() > editable)
-                            }
-                        >
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className="size-8"
-                                    aria-label={t('more')}
+                    <DropdownMenu
+                        onOpenChange={() =>
+                            setLate(Date.now() - time.getTime() > editable)
+                        }
+                    >
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                size="icon"
+                                variant="ghost"
+                                className="size-8"
+                                aria-label={t('more')}
+                            >
+                                <MoreHorizontal aria-hidden />
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            {mine && (
+                                <DropdownMenuItem
+                                    disabled={late}
+                                    onSelect={() => setEditing(true)}
                                 >
-                                    <MoreHorizontal aria-hidden />
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                {mine && (
-                                    <DropdownMenuItem
-                                        disabled={late}
-                                        onSelect={() => setEditing(true)}
-                                    >
-                                        {t('edit')}
-                                    </DropdownMenuItem>
-                                )}
+                                    {t('edit')}
+                                </DropdownMenuItem>
+                            )}
+                            {(mine || host) && (
                                 <DropdownMenuItem
                                     onSelect={() => remove.mutate(message)}
                                 >
                                     {t('delete')}
                                 </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
-                    )}
+                            )}
+                            {!mine && (
+                                <DropdownMenuItem onSelect={onReport}>
+                                    {t('report')}
+                                </DropdownMenuItem>
+                            )}
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             )}
         </li>

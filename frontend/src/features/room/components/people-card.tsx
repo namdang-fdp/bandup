@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils';
 import type { Room, RoomPerson } from '../api/rooms';
 import { usePeople, useRoomAction } from '../hooks/use-rooms';
 import { useRoomPreferences } from '../stores/room-preferences';
+import { ReportDialog } from './report-dialog';
 
 const activities = [
     'AUTO',
@@ -57,6 +58,7 @@ export function PeopleCard({ room }: { room: Room }) {
     const people = usePeople(room.id);
     const act = useRoomAction(room.id);
     const [asking, ask] = useState<Asking | null>(null);
+    const [reporting, report] = useState<RoomPerson | null>(null);
     const present = people.data?.filter(({ present }) => present).length;
     return (
         <Card className="enter">
@@ -78,12 +80,24 @@ export function PeopleCard({ room }: { room: Room }) {
                                     room={room}
                                     refetch={people.refetch}
                                     onAsk={(type) => ask({ type, person })}
+                                    onReport={() => report(person)}
                                 />
                             ))}
                         </ul>
                     )}
                 </ListState>
             </CardContent>
+            {reporting && (
+                <ReportDialog
+                    roomId={room.id}
+                    target={{
+                        name: reporting.displayName,
+                        userId: reporting.userId,
+                    }}
+                    returnTo={menuId(reporting)}
+                    onClose={() => report(null)}
+                />
+            )}
             {asking && (
                 <AlertDialog open onOpenChange={() => ask(null)}>
                     <AlertDialogContent
@@ -128,11 +142,13 @@ function Person({
     room,
     refetch,
     onAsk,
+    onReport,
 }: {
     person: RoomPerson;
     room: Room;
     refetch: () => Promise<{ data?: RoomPerson[] }>;
     onAsk: (type: Asking['type']) => void;
+    onReport: () => void;
 }) {
     const t = useTranslations('room.people');
     const { userId, displayName: name, present, activity } = person;
@@ -183,7 +199,7 @@ function Person({
                     </p>
                 )}
             </div>
-            {!person.me && (person.handle || room.host) && (
+            {!person.me && (
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
@@ -214,6 +230,9 @@ function Person({
                                     </DropdownMenuItem>
                                 ),
                             )}
+                        <DropdownMenuItem onSelect={onReport}>
+                            {t('report')}
+                        </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
             )}
