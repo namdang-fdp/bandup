@@ -13,7 +13,7 @@ import java.util.Set;
 public final class SpeechMeasurePolicy {
     /**
      * @param accuracy the mean over all words, 0 to 100. Null when nothing was scored
-     * @param weakWords the least clear words, each once
+     * @param weakWords the least clear words, each once. Nobody has to practise "a"
      */
     public record Measures(
             int words,
@@ -26,6 +26,7 @@ public final class SpeechMeasurePolicy {
     static final int LONG_PAUSE_MS = 1000;
     private static final double WEAK = 60;
     private static final int MAX_WEAK_WORDS = 12;
+
     private static final Set<String> FILLERS =
             Set.of("um", "umm", "uh", "uhm", "er", "erm", "ah", "hmm", "mm", "mmm");
 
@@ -63,7 +64,7 @@ public final class SpeechMeasurePolicy {
 
     private static List<String> weak(List<SpokenPhrase.Word> scored) {
         return scored.stream()
-                .filter(word -> word.accuracy() < WEAK && !bare(word.text()).isEmpty())
+                .filter(word -> word.accuracy() < WEAK && bare(word.text()).length() > 2)
                 .sorted(Comparator.comparing(SpokenPhrase.Word::accuracy))
                 .map(word -> bare(word.text()))
                 .distinct()

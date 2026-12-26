@@ -38,14 +38,17 @@ class SpeechMeasurePolicyTest {
                                         word("think", 7000, 50.0),
                                         word("uh", 7500, null)),
                                 answer(),
-                                answer(word("Yes", 0, 80.0), word("sir", 1400, 40.0))));
-        assertThat(measures.words()).isEqualTo(6);
+                                answer(
+                                        word("Yes", 0, 80.0),
+                                        word("sir", 1400, 40.0),
+                                        word("a", 1900, 10.0))));
+        assertThat(measures.words()).isEqualTo(7);
         assertThat(measures.fillers()).isEqualTo(2);
         // Exactly one second between Yes and sir is no long pause, and neither is the start.
         assertThat(measures.longPauses()).isEqualTo(1);
-        // 2.9 and 1.8 seconds of speech; the wait before the first word does not count.
-        assertThat(measures.wordsPerMinute()).isEqualTo(77);
-        assertThat(measures.accuracy()).isCloseTo(72, within(0.001));
+        // 2.9 and 2.3 seconds of speech; the wait before the first word does not count.
+        assertThat(measures.wordsPerMinute()).isEqualTo(81);
+        assertThat(measures.accuracy()).isCloseTo(61.667, within(0.001));
         assertThat(measures.weakWords()).containsExactly("sir", "think");
     }
 
