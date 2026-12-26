@@ -20,8 +20,19 @@ type RoomFacts = {
     /** The live light on the examiner. Daylight when left out. */
     lamps?: Lamps;
 };
-type Lamps = { window: string; strength: number; back: string };
-const DAY: Lamps = { window: '#fff1e2', strength: 2.1, back: '#ffd9b0' };
+type Lamps = {
+    window: string;
+    strength: number;
+    back: string;
+    /** How much of the light all around falls on the examiner. Less in a white room. */
+    around: number;
+};
+const DAY: Lamps = {
+    window: '#fff1e2',
+    strength: 2.1,
+    back: '#ffd9b0',
+    around: 1,
+};
 type Vec = [number, number, number];
 
 export type Room = {

@@ -169,6 +169,7 @@ function Scene({
     return (
         <>
             <primitive object={room.reflections} attach="environment" />
+            <Around share={room.lamps.around} />
             <primitive object={room.root} />
             {vrm && <primitive object={vrm.scene} />}
             {/* The window, only for the examiner: the room has its light already. */}
@@ -210,6 +211,14 @@ function Scene({
             </mesh>
         </>
     );
+}
+
+function Around({ share }: { share: number }) {
+    const get = useThree((state) => state.get);
+    useLayoutEffect(() => {
+        get().scene.environmentIntensity = share;
+    }, [get, share]);
+    return null;
 }
 
 /** The room with the examiner. The page around it works without it. */
