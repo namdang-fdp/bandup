@@ -162,7 +162,9 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
                             null,
                             null,
                             "Files need an uploadKey and no id, a part has one cover at most, and"
-                                    + " sourceType cannot be AI_GENERATED",
+                                    + " only BandUp itself writes the sourceType AI_GENERATED. For a"
+                                    + " test you wrote, use COMMUNITY and name yourself in"
+                                    + " sourceRef",
                             null));
         }
     }

@@ -107,7 +107,7 @@ class IntakeTools {
     @McpTool(
             name = "send_package",
             description =
-                    "Sends items to BandUp. They are worked on in the background: call read_package after about 5 seconds. A refused item does not stop the others; send only the corrected ones again, with a new senderRef. Nothing sent here is published: a person decides that on the web.",
+                    "Sends items to BandUp. They are worked on in the background: call read_package after about 15 seconds. A refused item does not stop the others; send only the corrected ones again, with a new senderRef. Nothing sent here is published: a person decides that on the web.",
             annotations =
                     @McpTool.McpAnnotations(
                             destructiveHint = false,
