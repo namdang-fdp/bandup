@@ -40,7 +40,7 @@ import java.util.regex.Pattern;
 /**
  * Turns Markdown into the tree of an article. {@link RichTextPolicy} then decides, as for the
  * editor, so nothing gets around it. What an article cannot hold is refused with its line and never
- * left out in silence.
+ * left out in silence, except the address of a link that nothing refers to.
  */
 public final class MarkdownPolicy {
     private static final JsonNodeFactory JSON = JsonNodeFactory.instance;
@@ -63,14 +63,21 @@ public final class MarkdownPolicy {
     private MarkdownPolicy() {}
 
     public static RichNode read(String markdown) throws RefusedMarkdown {
-        var document = PARSER.parse(markdown);
+        Node document;
+        try {
+            document = PARSER.parse(markdown);
+        } catch (StackOverflowError e) {
+            // The parser joins the text inside emphasis with one call for each level.
+            throw new RefusedMarkdown(1, "DEPTH");
+        }
+        var source = markdown.split("\\R", -1);
         var doc = JSON.objectNode().put("type", "doc");
         var blocks = doc.putArray("content");
         var lines = new ArrayList<Integer>();
         for (var block = document.getFirstChild(); block != null; block = block.getNext()) {
             if (block instanceof LinkReferenceDefinition) continue;
             lines.add(line(block));
-            blocks.add(block(block, 0));
+            blocks.add(block(block, 0, source));
         }
         try {
             return RichTextPolicy.read(doc);
@@ -82,7 +89,7 @@ public final class MarkdownPolicy {
         }
     }
 
-    private static ObjectNode block(Node node, int depth) throws RefusedMarkdown {
+    private static ObjectNode block(Node node, int depth, String[] source) throws RefusedMarkdown {
         if (depth > MAX_DEPTH) throw new RefusedMarkdown(line(node), "DEPTH");
         return switch (node) {
             case Paragraph paragraph -> inline("paragraph", paragraph);
@@ -93,35 +100,38 @@ public final class MarkdownPolicy {
                 block.putObject("attrs").put("level", heading.getLevel());
                 yield block;
             }
-            case BulletList list -> blocks("bulletList", list, depth);
+            case BulletList list -> blocks("bulletList", list, depth, source);
             case OrderedList list -> {
-                var block = blocks("orderedList", list, depth);
+                var block = blocks("orderedList", list, depth, source);
                 Integer start = list.getMarkerStartNumber();
                 if (start != null && start != 1) block.putObject("attrs").put("start", start);
                 yield block;
             }
-            case ListItem item -> blocks("listItem", item, depth);
-            case BlockQuote quote -> blocks("blockquote", quote, depth);
+            case ListItem item -> blocks("listItem", item, depth, source);
+            case BlockQuote quote -> blocks("blockquote", quote, depth, source);
             case ThematicBreak line -> JSON.objectNode().put("type", "horizontalRule");
-            case TableBlock table -> table(table);
+            case TableBlock table -> table(table, source);
             default -> throw new RefusedMarkdown(line(node), name(node) + " is not possible here");
         };
     }
 
-    private static ObjectNode blocks(String type, Node parent, int depth) throws RefusedMarkdown {
+    private static ObjectNode blocks(String type, Node parent, int depth, String[] source)
+            throws RefusedMarkdown {
         var block = JSON.objectNode().put("type", type);
         var content = block.putArray("content");
         for (var child = parent.getFirstChild(); child != null; child = child.getNext())
-            if (!(child instanceof LinkReferenceDefinition)) content.add(block(child, depth + 1));
+            if (!(child instanceof LinkReferenceDefinition))
+                content.add(block(child, depth + 1, source));
         return block;
     }
 
-    private static ObjectNode table(TableBlock table) throws RefusedMarkdown {
+    private static ObjectNode table(TableBlock table, String[] source) throws RefusedMarkdown {
         var block = JSON.objectNode().put("type", "table");
         var rows = block.putArray("content");
         for (var part = table.getFirstChild(); part != null; part = part.getNext()) {
             if (!(part instanceof TableHead || part instanceof TableBody)) continue;
             for (var row = part.getFirstChild(); row instanceof TableRow; row = row.getNext()) {
+                requireAllCells(row, source);
                 var cells = rows.addObject().put("type", "tableRow").putArray("content");
                 for (var cell = row.getFirstChild(); cell != null; cell = cell.getNext())
                     cells.addObject()
@@ -133,6 +143,22 @@ public final class MarkdownPolicy {
             }
         }
         return block;
+    }
+
+    /** The parser cuts a row where the header ends, so only the source still has the rest. */
+    private static void requireAllCells(Node row, String[] source) throws RefusedMarkdown {
+        int kept = 0;
+        for (var cell = row.getFirstChild(); cell != null; cell = cell.getNext()) kept++;
+        var span = row.getSourceSpans().getFirst();
+        var written =
+                source[span.getLineIndex()]
+                        .substring(span.getColumnIndex())
+                        .strip()
+                        .replace("\\|", "")
+                        .replaceFirst("^\\|", "")
+                        .replaceFirst("\\|$", "");
+        if (written.chars().filter(sign -> sign == '|').count() >= kept)
+            throw new RefusedMarkdown(line(row), "this row has more cells than the header");
     }
 
     private static ObjectNode inline(String type, Node parent) throws RefusedMarkdown {
@@ -157,13 +183,18 @@ public final class MarkdownPolicy {
                         inline(bold, with(marks, "bold", ""), content, line, depth + 1);
                 case Emphasis italic ->
                         inline(italic, with(marks, "italic", ""), content, line, depth + 1);
-                case Link link ->
-                        inline(
-                                link,
-                                with(marks, "link", link.getDestination()),
-                                content,
-                                line,
-                                depth + 1);
+                case Link link -> {
+                    if (link.getTitle() != null)
+                        throw new RefusedMarkdown(line, "links have no titles here");
+                    if (link.getFirstChild() == null)
+                        throw new RefusedMarkdown(line, "a link without text");
+                    inline(
+                            link,
+                            with(marks, "link", link.getDestination()),
+                            content,
+                            line,
+                            depth + 1);
+                }
                 default -> throw new RefusedMarkdown(line, name(node) + " is not possible here");
             }
     }

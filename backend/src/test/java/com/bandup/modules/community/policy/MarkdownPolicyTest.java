@@ -9,6 +9,7 @@ import com.bandup.modules.community.policy.MarkdownPolicy.RefusedMarkdown;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -73,6 +74,8 @@ class MarkdownPolicyTest {
                 "[x](http://example.org) | LINK",
                 "> ## in a quote | BLOCK",
                 "'    indented code' | IndentedCodeBlock",
+                "[x](https://example.org 'title') | titles",
+                "[](https://example.org) | without text",
             })
     void refusesTheRestWithItsLine(String markdown, String reason) {
         assertThatThrownBy(() -> MarkdownPolicy.read("Fine.\n\n" + markdown))
@@ -81,9 +84,22 @@ class MarkdownPolicyTest {
                 .hasMessageContaining(reason);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"| 1 | 2 | 3 |", "1 | 2 | 3", "| 1 | a|b |"})
+    void aTableLosesNoCells(String row) {
+        String table = "| A | B |\n|---|---|\n| 1 | x \\| y |\n| 1 |\n" + row;
+        assertThatThrownBy(() -> MarkdownPolicy.read("Fine.\n\n" + table))
+                .isInstanceOf(RefusedMarkdown.class)
+                .hasMessage("line 7: this row has more cells than the header");
+    }
+
     @Test
     void deepNestingEndsInARefusal() {
-        for (String deep : List.of("> ".repeat(5_000) + "a", "*a **b ".repeat(5_000)))
+        for (String deep :
+                List.of(
+                        "> ".repeat(5_000) + "a",
+                        "*a **b ".repeat(5_000),
+                        "*a ".repeat(16_000) + "b*".repeat(16_000)))
             try {
                 MarkdownPolicy.read(deep);
             } catch (RefusedMarkdown e) {
