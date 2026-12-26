@@ -14,7 +14,8 @@ Web / Android → Cloudflare Tunnel → core_nginx
 
 Spring → Better Auth (xác minh phiên, thao tác bảo mật của admin)
 Spring → ai-service (REST nội bộ) → Foundry / Groq / Cloudflare / Azure Speech
-ai-service → Spring (đổi vé, kiểm lại phiên và gói)
+ai-service → Spring (đổi vé, kiểm lại phiên và gói, gửi câu trả lời)
+Spring → avatar-service (REST nội bộ) → Blender
 ```
 
 Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service riêng và không đi qua route công khai. Mobile là client tương lai, luồng dưới đây áp dụng cho web.
@@ -23,7 +24,8 @@ Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service r
 2. **Làm bài** — Practice lấy đề bất biến từ ContentApi, ghi bài và đáp án trong schema riêng. Khi nộp, kiểm chủ bài và trạng thái, lấy khoá chấm nội bộ rồi ghi kết quả và phát event. Analytics nhận lô hành vi riêng. Engagement và analytics cập nhật sau commit, không giữ người học chờ. [ADR-004](../adr/004-exams.md) và [ADR-008](../adr/008-events.md).
 3. **Chấm bất đồng bộ** — Practice kiểm điều kiện, ghi việc chờ và giữ lượt ở billing trong cùng một transaction, vì hai module chung một Postgres. Hỏng một bên thì huỷ cả hai, không cần bù. ID của việc chờ cũng là khoá yêu cầu cho billing và ai-service. Listener tạo job gọi AI ngoài transaction. AI ghi chi phí từng lần thử. Practice lưu kết quả, phát event trong cùng transaction. Listener của practice nghe event đó và gọi billing chốt hoặc trả lượt, vì billing ở tầng dưới, không biết practice. Việc chờ quá 2 giờ bị đánh hỏng và trả lượt. [ADR-003](../adr/003-jobs.md) và [ADR-005](../adr/005-ai.md).
 4. **Luyện từng câu** — Practice đối chiếu với ContentApi mỗi 5 phút, cắt câu, rồi job nhờ ai-service tìm mốc câu, dịch và tra phiên âm. Chấm một câu nói là lời gọi trực tiếp, ngoài transaction, tối đa 12 giây, không lưu bản ghi. [ADR-005](../adr/005-ai.md) và [ADR-006](../adr/006-storage.md).
-5. **Nói live** — Spring cấp vé theo phòng. AI đổi vé, kiểm quyền định kỳ và lưu audio bằng quyền giới hạn. Practice nhận kết quả theo ID phiên qua API nội bộ có chống trùng. [ADR-006](../adr/006-storage.md).
+5. **Nói live** (BAND-76) — Spring giữ lượt, tạo phiên và cấp vé một lần, sống 30 giây, chỉ lưu mã băm trong Postgres. Trình duyệt gửi vé trong frame đầu của `/ws/speaking`. ai-service đổi vé lấy kịch bản, điều khiển cả buổi nói, hỏi lại quyền mỗi 60 giây. Bản ghi đi thẳng vào MinIO bằng link ký, không qua Spring. Câu trả lời và lúc kết thúc gửi về `/internal/v1/speaking`, gửi hai lần vẫn đúng. Practice chốt hoặc trả lượt rồi tạo job chấm. Phiên không ai kết thúc thì job mỗi phút tự đóng. Cách gắn vào tính năng khác: [phòng nói](../integration/speaking-room.md). [ADR-002](../adr/002-session.md) và [ADR-006](../adr/006-storage.md).
+6. **Giám khảo 3D** (BAND-76) — Người học tạo gương mặt trong khung Avaturn, file GLB lên thẳng MinIO, job nhờ avatar-service đổi sang VRM bằng Blender. Phòng dựng sẵn bằng code ở [tools/rooms](../../tools/rooms/README.md), ánh sáng tính trước nên trình duyệt chỉ phải vẽ.
 
 ## Dữ liệu và migration
 
