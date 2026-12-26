@@ -1561,7 +1561,6 @@
         },
         "list": {
             "skill": "Skill",
-            "choose": "Choose parts",
             "emptyTitle": "No tests yet",
             "emptyText": "Every test shows up here as soon as it is approved.",
             "noExam": "No {exam} tests yet.",

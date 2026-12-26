@@ -1561,7 +1561,6 @@
         },
         "list": {
             "skill": "Kỹ năng",
-            "choose": "Chọn phần",
             "emptyTitle": "Chưa có đề nào",
             "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
             "noExam": "Chưa có đề {exam} nào.",

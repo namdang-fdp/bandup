@@ -63,7 +63,7 @@ it.each([
         skill: undefined,
         title: undefined,
         page: 0,
-        size: 20,
+        size: 24,
     });
 });
 

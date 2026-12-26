@@ -14,6 +14,7 @@ export function Workspace({
     title,
     description,
     back,
+    cover,
     actions,
     sticky = false,
     wide = false,
@@ -23,6 +24,8 @@ export function Workspace({
     description?: ReactNode;
     /** The list this page was opened from. */
     back?: { href: string; text: string };
+    /** A Thumbnail of what the page is about. */
+    cover?: ReactNode;
     actions?: ReactNode;
     /** Keeps the title and actions in sight on a long page. Phones have no room for that. */
     sticky?: boolean;
@@ -76,6 +79,7 @@ export function Workspace({
                         </Link>
                     </Button>
                 )}
+                {cover && <div className="mr-2">{cover}</div>}
                 <div className="min-w-0 flex-1 basis-40">
                     <h1
                         className={cn(

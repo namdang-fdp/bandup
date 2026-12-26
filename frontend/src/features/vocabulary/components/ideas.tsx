@@ -4,6 +4,7 @@ import { ChevronRight, CircleAlert, Clock, Check, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
+import { Thumbnail } from '@/components/covers/drawing';
 import { known, Pager, useListFilters } from '@/components/list-filters';
 import { ListState } from '@/components/list-state';
 import { Segments } from '@/components/segments';
@@ -24,6 +25,7 @@ import { useIdeas, useMissing } from '../hooks/use-ideas';
 import { useToast } from '../hooks/use-toast';
 import { kinds, topics } from '../utils/ai-prompt';
 import { AddQuestions } from './add-questions';
+import { IdeaCover } from './idea-cover';
 import { DeleteDialog } from './delete-dialog';
 import { IdeasOff } from './ideas-off';
 import { MissingWord } from './missing-word';
@@ -140,32 +142,40 @@ function Question({
         <li className="flex items-center gap-1">
             <Link
                 href={latest ? `/ideas/${latest.id}` : `/ideas/questions/${id}`}
-                className="bg-card focus-visible:ring-ring/50 grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-2xl px-5 py-4 shadow-sm transition-shadow outline-none hover:shadow-lg focus-visible:ring-[3px]"
+                className="group bg-card focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-4 rounded-2xl p-3 pr-4 shadow-sm transition-shadow outline-none hover:shadow-lg focus-visible:ring-[3px]"
             >
-                <span className="text-muted-foreground text-sm font-semibold">
-                    {t(`topic.${topic}`)} · {t(`kind.${kind}`)}
-                </span>{' '}
-                <span lang="en" className="col-start-1 font-bold break-words">
-                    {promptEn}
-                </span>{' '}
-                {state && (
-                    <span
-                        className={cn(
-                            'col-start-1 flex items-center gap-1.5 text-sm font-semibold',
-                            state.color,
-                        )}
-                    >
-                        <state.icon aria-hidden className="size-4 shrink-0" />
-                        {latest.missingCount
-                            ? t('state.missing', {
-                                  count: latest.missingCount,
-                              })
-                            : t(`state.${latest.status}`)}
-                    </span>
-                )}
+                <Thumbnail>
+                    <IdeaCover topic={topic} kind={kind} />
+                </Thumbnail>
+                <span className="grid min-w-0 flex-1 gap-1">
+                    <span className="text-muted-foreground text-sm font-semibold">
+                        {t(`topic.${topic}`)} · {t(`kind.${kind}`)}
+                    </span>{' '}
+                    <span lang="en" className="font-bold break-words">
+                        {promptEn}
+                    </span>{' '}
+                    {state && (
+                        <span
+                            className={cn(
+                                'flex items-center gap-1.5 text-sm font-semibold',
+                                state.color,
+                            )}
+                        >
+                            <state.icon
+                                aria-hidden
+                                className="size-4 shrink-0"
+                            />
+                            {latest.missingCount
+                                ? t('state.missing', {
+                                      count: latest.missingCount,
+                                  })
+                                : t(`state.${latest.status}`)}
+                        </span>
+                    )}
+                </span>
                 <ChevronRight
                     aria-hidden
-                    className="text-muted-foreground col-start-2 row-span-3 row-start-1 size-5"
+                    className="text-muted-foreground size-5 shrink-0"
                 />
             </Link>
             {/* Nobody can delete a question with an answer, so not one with mine. */}

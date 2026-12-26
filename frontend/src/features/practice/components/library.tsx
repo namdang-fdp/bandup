@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+import { Picture } from '@/components/covers/picture';
 import { useExamText } from '@/components/exam/exam-labels';
 import { exams, known, Pager, useListFilters } from '@/components/list-filters';
 import { ListState } from '@/components/list-state';
@@ -241,10 +242,7 @@ function ClipCard({ clip }: { clip: Clip }) {
                             {part(clip.partCode, false)}
                         </span>
                     )}
-                    {/* A link that ran out leaves the drawing. */}
-                    {clip.posterUrl && (
-                        <Poster key={clip.posterUrl} url={clip.posterUrl} />
-                    )}
+                    <Picture url={clip.posterUrl} />
                     {clip.durationMs !== null && (
                         <span className="bg-card text-foreground absolute bottom-4 left-5 rounded-full px-2.5 py-0.5 text-xs font-extrabold tabular-nums">
                             <span className="sr-only">{t('duration')} </span>
@@ -334,21 +332,6 @@ function ClipCard({ clip }: { clip: Clip }) {
                 </ul>
             </DialogContent>
         </Dialog>
-    );
-}
-
-function Poster({ url }: { url: string }) {
-    const [broken, setBroken] = useState(false);
-    if (broken) return null;
-    return (
-        <Image
-            unoptimized
-            fill
-            src={url}
-            alt=""
-            onError={() => setBroken(true)}
-            className="object-cover"
-        />
     );
 }
 
