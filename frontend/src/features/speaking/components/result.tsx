@@ -253,8 +253,7 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 
 function Advice({ feedback }: { feedback: NonNullable<Grading['feedback']> }) {
     const t = useTranslations('speaking.result');
-    const { strengths, corrections, upgrade, phrases } = feedback;
-    const ignored = (feedback as { ignored?: string[] }).ignored ?? [];
+    const { strengths, corrections, upgrade, phrases, ignored } = feedback;
     return (
         <Card className="gap-7 px-6 font-medium break-words">
             {ignored.length > 0 && (
