@@ -1164,6 +1164,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/decks/{deckId}/match-record": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save my matching time
+         * @description The time of one finished game, measured by the browser. Kept only when it beats my best on this deck, so it is safe to repeat. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["saveMatchRecord"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/decks/{deckId}/reviews": {
         parameters: {
             query?: never;
@@ -2961,6 +2981,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseMatchRecordResponse: {
+            data?: components["schemas"]["MatchRecordResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseMissingTermResponse: {
             data?: components["schemas"]["MissingTermResponse"];
             error?: components["schemas"]["ApiError"];
@@ -3513,6 +3539,11 @@ export interface components {
             id: string;
             /** @description In the order they were added */
             items: components["schemas"]["VocabItemResponse"][];
+            /**
+             * Format: int32
+             * @description My fastest matching game; null before the first
+             */
+            matchBestMs: number | null;
             title: string;
             /**
              * @description PUBLIC: everybody can read and copy it
@@ -4020,6 +4051,13 @@ export interface components {
             status: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
         };
+        MatchRecordResponse: {
+            /**
+             * Format: int32
+             * @description The best time now, whether this game set it or not
+             */
+            bestMs: number;
+        };
         MissingTermResponse: {
             /**
              * Format: uuid
@@ -4526,6 +4564,13 @@ export interface components {
         };
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
+        };
+        SaveMatchRecordRequest: {
+            /**
+             * Format: int32
+             * @description How long the whole board took. Nobody finds eight pairs in under three seconds
+             */
+            ms: number;
         };
         SavePictureRequest: {
             /** @description The key of the finished upload */
@@ -9593,6 +9638,77 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    saveMatchRecord: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deckId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveMatchRecordRequest"];
+            };
+        };
+        responses: {
+            /** @description My best time */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMatchRecordResponse"];
+                };
+            };
+            /** @description Under three seconds or over an hour */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMatchRecordResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMatchRecordResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMatchRecordResponse"];
+                };
+            };
+            /** @description Unknown deck, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMatchRecordResponse"];
+                };
+            };
+            /** @description Wrote too fast */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseMatchRecordResponse"];
                 };
             };
         };

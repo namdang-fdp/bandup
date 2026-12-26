@@ -2335,12 +2335,18 @@
             },
             "locked": {
                 "options": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau",
-                "example": "Cần thẻ có câu ví dụ chứa từ đó"
+                "example": "Cần thẻ có câu ví dụ chứa từ đó",
+                "pairs": "Cần ít nhất 8 thẻ có từ và nghĩa khác nhau"
             },
             "cloze": {
                 "name": "Điền chỗ trống",
                 "text": "Gõ từ còn thiếu trong câu",
                 "some": "{count} trên {total} thẻ chơi được"
+            },
+            "match": {
+                "name": "Ghép cặp",
+                "text": "Ghép 8 cặp thật nhanh",
+                "best": "Kỷ lục {seconds, number, ::.0} giây"
             }
         },
         "card": {
@@ -2519,6 +2525,25 @@
             "label": "Gõ phần còn thiếu",
             "gap": "chỗ trống",
             "near": "Gần đúng, so lại với câu nhé"
+        },
+        "match": {
+            "rules": "Bấm một từ rồi bấm nghĩa của nó. Ghép hết 8 cặp càng nhanh càng tốt. Trò này không tính vào lịch ôn.",
+            "best": "Kỷ lục của bạn: {seconds, number, ::.0} giây",
+            "start": "Bắt đầu",
+            "board": "Bảng ghép từ và nghĩa",
+            "time": "Thời gian",
+            "paired": "đã ghép",
+            "right": "Đúng rồi, còn {left} cặp",
+            "wrong": "Chưa đúng, chọn lại nhé",
+            "doneTitle": "Xong trong {seconds, number, ::.0} giây",
+            "doneUntimed": "Xong 8 cặp",
+            "record": "Kỷ lục mới của bạn ở bộ này.",
+            "notRecord": "Kỷ lục của bạn vẫn là {seconds, number, ::.0} giây.",
+            "away": "Bạn đã rời trang giữa ván nên ván này không tính kỷ lục.",
+            "notSaved": "Chưa lưu được kỷ lục. {reason}",
+            "missed": "{count} từ đã ghép sai",
+            "study": "Học lại các từ này",
+            "again": "Chơi ván nữa"
         }
     },
     "engagement": {

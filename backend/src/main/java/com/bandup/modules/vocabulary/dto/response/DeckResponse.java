@@ -14,4 +14,8 @@ public record DeckResponse(
         @Schema(types = {"string", "null"}) String description,
         @Schema(description = "PUBLIC: everybody can read and copy it") DeckVisibility visibility,
         Instant createdAt,
+        @Schema(
+                        types = {"integer", "null"},
+                        description = "My fastest matching game; null before the first")
+                Integer matchBestMs,
         @Schema(description = "In the order they were added") List<VocabItemResponse> items) {}

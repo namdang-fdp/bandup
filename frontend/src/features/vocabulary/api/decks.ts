@@ -63,6 +63,12 @@ export const sendAnswers = (id: string, reviews: Answer[]) =>
         )
         .then(unwrap);
 
+/** Answers with the best time on this deck, which may be an older one. */
+export const saveMatchRecord = (id: string, ms: number) =>
+    apiClient
+        .put<{ data: { bestMs: number } }>(`${at(id)}/match-record`, { ms })
+        .then(unwrap);
+
 const shared = (id: string) => `/shared-decks/${encodeURIComponent(id)}`;
 
 /** Newest first. */

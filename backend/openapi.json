@@ -5367,6 +5367,95 @@
         "tags" : [ "Decks" ]
       }
     },
+    "/api/v1/decks/{deckId}/match-record" : {
+      "put" : {
+        "description" : "The time of one finished game, measured by the browser. Kept only when it beats my best on this deck, so it is safe to repeat. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveMatchRecord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMatchRecordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "My best time"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Under three seconds or over an hour"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Save my matching time",
+        "tags" : [ "Decks" ]
+      }
+    },
     "/api/v1/decks/{deckId}/reviews" : {
       "post" : {
         "description" : "Up to 100 answers in the order they were given. Records all of them or none; send them in batches. An answerId that was already recorded is skipped, so a batch without a reply can be sent again. Needs Origin and X-XSRF-TOKEN.",
@@ -12360,6 +12449,21 @@
           }
         }
       },
+      "ApiResponseMatchRecordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MatchRecordResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseMissingTermResponse" : {
         "type" : "object",
         "properties" : {
@@ -13630,6 +13734,11 @@
               "$ref" : "#/components/schemas/VocabItemResponse"
             }
           },
+          "matchBestMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "My fastest matching game; null before the first"
+          },
           "title" : {
             "type" : "string"
           },
@@ -13639,7 +13748,7 @@
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "createdAt", "description", "id", "items", "title", "visibility" ]
+        "required" : [ "createdAt", "description", "id", "items", "matchBestMs", "title", "visibility" ]
       },
       "DeckSummaryResponse" : {
         "type" : "object",
@@ -14660,6 +14769,17 @@
         },
         "required" : [ "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
       },
+      "MatchRecordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bestMs" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The best time now, whether this game set it or not"
+          }
+        },
+        "required" : [ "bestMs" ]
+      },
       "MissingTermResponse" : {
         "type" : "object",
         "properties" : {
@@ -15674,6 +15794,19 @@
           }
         },
         "required" : [ "answers" ]
+      },
+      "SaveMatchRecordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How long the whole board took. Nobody finds eight pairs in under three seconds",
+            "maximum" : 3600000,
+            "minimum" : 3000
+          }
+        },
+        "required" : [ "ms" ]
       },
       "SavePictureRequest" : {
         "type" : "object",

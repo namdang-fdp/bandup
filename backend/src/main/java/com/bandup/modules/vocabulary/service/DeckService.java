@@ -4,10 +4,12 @@ import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
@@ -43,6 +45,9 @@ public interface DeckService {
 
     /** Records all answers or none. Returns every card that was answered once, in deck order. */
     List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request);
+
+    /** Keeps the time when it beats the one before. */
+    MatchRecordResponse saveMatchRecord(UUID actorId, UUID deckId, SaveMatchRecordRequest request);
 
     /** Newest first. */
     Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request);

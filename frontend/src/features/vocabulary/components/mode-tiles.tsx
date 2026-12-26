@@ -3,14 +3,14 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import type { Direction, VocabCard } from '../api/decks';
+import type { Deck, Direction } from '../api/decks';
 import { usePlayable } from '../hooks/use-decks';
 import { directionQuery } from '../hooks/use-direction';
 import type { Need } from '../utils/playable';
 
 const bar = 'bg-card h-2.5 w-16 rounded-full';
 const modes: {
-    mode: 'flip' | 'choice' | 'type' | 'cloze' | 'test';
+    mode: 'flip' | 'choice' | 'type' | 'cloze' | 'match' | 'test';
     need?: Need;
     /** Always asked in the same direction. */
     oneWay?: boolean;
@@ -63,6 +63,26 @@ const modes: {
         ),
     },
     {
+        mode: 'match',
+        need: 'pairs',
+        oneWay: true,
+        art: (
+            <span className="grid grid-cols-4 gap-1">
+                {Array.from({ length: 12 }, (_, index) => (
+                    <span
+                        key={index}
+                        className={cn(
+                            'bg-card h-3 w-5 rounded-sm transition-colors duration-250 motion-reduce:transition-none',
+                            (index === 1 || index === 10) && 'bg-primary',
+                            (index === 4 || index === 7) &&
+                                'group-hover:bg-success',
+                        )}
+                    />
+                ))}
+            </span>
+        ),
+    },
+    {
         mode: 'test',
         need: 'options',
         art: (
@@ -82,19 +102,18 @@ const tile =
 
 /** The ways to study a deck, each with a small picture of what it asks for. */
 export function ModeTiles({
-    deckId,
+    deck: { id, items: cards, matchBestMs },
     direction,
-    cards,
 }: {
-    deckId: string;
+    /** As it was read. */
+    deck: Deck;
     direction: Direction;
-    /** The deck as it was read. */
-    cards: VocabCard[];
 }) {
     const t = useTranslations('vocabulary.modes');
     const counts = {
         options: usePlayable(cards, direction, 'options').size,
         example: usePlayable(cards, direction, 'example').size,
+        pairs: usePlayable(cards, direction, 'pairs').size,
     };
     return (
         <ul className="grid grid-cols-2 gap-3">
@@ -107,7 +126,9 @@ export function ModeTiles({
                             count: counts.example,
                             total: cards.length,
                         })
-                      : t(`${mode}.text`);
+                      : mode === 'match' && matchBestMs !== null
+                        ? t('match.best', { seconds: matchBestMs / 1000 })
+                        : t(`${mode}.text`);
                 const body = (
                     <>
                         <span
@@ -134,7 +155,7 @@ export function ModeTiles({
                             </div>
                         ) : (
                             <Link
-                                href={`/decks/${deckId}/${mode}${oneWay ? '' : directionQuery(direction)}`}
+                                href={`/decks/${id}/${mode}${oneWay ? '' : directionQuery(direction)}`}
                                 className={cn(
                                     tile,
                                     'group hover:border-ring focus-visible:ring-ring/50 transition-colors outline-none focus-visible:ring-[3px]',

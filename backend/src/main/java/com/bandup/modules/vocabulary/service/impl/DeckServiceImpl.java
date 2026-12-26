@@ -8,10 +8,12 @@ import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
@@ -229,6 +231,17 @@ public class DeckServiceImpl implements DeckService {
                 .filter(item -> answered.contains(item.getId()))
                 .map(mapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public MatchRecordResponse saveMatchRecord(
+            UUID actorId, UUID deckId, SaveMatchRecordRequest request) {
+        var deck = locked(actorId, deckId);
+        limiter.check(WRITE_LIMIT, actorId);
+        if (deck.getMatchBestMs() == null || request.ms() < deck.getMatchBestMs())
+            deck.setMatchBestMs(request.ms());
+        return new MatchRecordResponse(deck.getMatchBestMs());
     }
 
     @Override

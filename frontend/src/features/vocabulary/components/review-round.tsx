@@ -23,6 +23,7 @@ import { FlipQuestion } from './flip-round';
 import { FocusedTitle } from './focused-title';
 import { StudyFrame } from './study-frame';
 import { TypeQuestion } from './type-round';
+import { WordList } from './word-list';
 
 /** The server has every answer, or will not get them soon. Until then it would ask them again. */
 const isSettled = ({ pending, state }: AnswerQueue) =>
@@ -208,29 +209,10 @@ function Done({
                 ))}
             </dl>
             {missed.length > 0 && (
-                <Card className="enter gap-2 px-5 py-5 [--i:3]">
-                    <h3 className="font-extrabold">
-                        {t('done.missed', { count: missed.length })}
-                    </h3>
-                    <ul className="divide-y border-t">
-                        {missed.map((card) => (
-                            <li
-                                key={card.id}
-                                className="flex flex-wrap justify-between gap-x-6 py-2.5"
-                            >
-                                <span
-                                    lang="en"
-                                    className="max-w-full font-bold break-words"
-                                >
-                                    {card.term}
-                                </span>
-                                <span className="text-muted-foreground max-w-full break-words">
-                                    {card.meaningVi}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </Card>
+                <WordList
+                    title={t('done.missed', { count: missed.length })}
+                    cards={missed}
+                />
             )}
             <div className="enter flex flex-wrap justify-center gap-3 [--i:4]">
                 <Button variant="outline" asChild>

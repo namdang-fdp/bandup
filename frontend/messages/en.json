@@ -2337,12 +2337,18 @@
             },
             "locked": {
                 "options": "Needs at least 4 cards with different words and meanings",
-                "example": "Needs cards whose example contains the word"
+                "example": "Needs cards whose example contains the word",
+                "pairs": "Needs at least 8 cards with different words and meanings"
             },
             "cloze": {
                 "name": "Fill the gap",
                 "text": "Type the word a sentence is missing",
                 "some": "{count} of {total} cards can be asked"
+            },
+            "match": {
+                "name": "Match",
+                "text": "Pair up 8 words, fast",
+                "best": "Best time {seconds, number, ::.0} seconds"
             }
         },
         "card": {
@@ -2521,6 +2527,25 @@
             "label": "Type what is missing",
             "gap": "blank",
             "near": "Almost. Compare it with the sentence"
+        },
+        "match": {
+            "rules": "Pick a word, then its meaning. Pair up all 8 as fast as you can. This game does not change when words come back.",
+            "best": "Your best: {seconds, number, ::.0} seconds",
+            "start": "Start",
+            "board": "Words and meanings to pair up",
+            "time": "Time",
+            "paired": "paired",
+            "right": "Right, {left} to go",
+            "wrong": "Not a pair, try again",
+            "doneTitle": "Done in {seconds, number, ::.0} seconds",
+            "doneUntimed": "All 8 pairs done",
+            "record": "A new best for you on this deck.",
+            "notRecord": "Your best is still {seconds, number, ::.0} seconds.",
+            "away": "You left the page during this game, so it does not count as a best time.",
+            "notSaved": "Your best time was not saved. {reason}",
+            "missed": "{count, plural, one {# word} other {# words}} paired wrongly",
+            "study": "Study these words",
+            "again": "Play again"
         }
     },
     "engagement": {

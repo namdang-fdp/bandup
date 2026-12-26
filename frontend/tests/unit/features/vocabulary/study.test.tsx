@@ -6,6 +6,7 @@ import { ChoiceRound } from '@/features/vocabulary/components/choice-round';
 import { ClozeRound } from '@/features/vocabulary/components/cloze-round';
 import { DeckTest } from '@/features/vocabulary/components/deck-test';
 import { FlipRound } from '@/features/vocabulary/components/flip-round';
+import { MatchRound } from '@/features/vocabulary/components/match-round';
 import { TypeRound } from '@/features/vocabulary/components/type-round';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
@@ -338,6 +339,7 @@ it.each([
     ['choice', ChoiceRound, t.modes.locked.options],
     ['test', DeckTest, t.modes.locked.options],
     ['cloze', ClozeRound, t.modes.locked.example],
+    ['match', MatchRound, t.modes.locked.pairs],
 ])('explains a deck too small for %s', async (_name, Page, why) => {
     backend = server(deck(words().slice(0, 1)));
     await open(<Page id="d-1" />);

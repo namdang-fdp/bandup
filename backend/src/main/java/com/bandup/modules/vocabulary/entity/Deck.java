@@ -25,4 +25,7 @@ public class Deck extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private DeckVisibility visibility = DeckVisibility.PRIVATE;
+
+    /** The owner's fastest matching game; null before the first. */
+    private Integer matchBestMs;
 }

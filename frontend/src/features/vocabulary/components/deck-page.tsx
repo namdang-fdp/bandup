@@ -129,11 +129,7 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
                                     }
                                 />
                             </div>
-                            <ModeTiles
-                                deckId={deck.id}
-                                direction={direction}
-                                cards={deck.items}
-                            />
+                            <ModeTiles deck={deck} direction={direction} />
                         </section>
                     </div>
                     <Cards deckId={deck.id} cards={items} add={add} />
