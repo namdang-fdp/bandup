@@ -52,7 +52,7 @@ Mỗi loại khai báo:
 | Quyền | Ai được gửi, và quyền nào được đăng, gỡ. Câu hỏi "Biến ý thành câu" cần `idea:manage`, nên người duyệt không đăng được |
 | Trạng thái | Hỏi trực tiếp module, cổng không chép lại. Đăng lẻ ở trang cũ thì lô vẫn hiện đúng |
 
-Loại không có bản nháp (câu hỏi "Biến ý thành câu") nằm chờ trong cổng, tới lúc đăng mới tạo.
+Câu hỏi "Biến ý thành câu" không có bản nháp cho người gửi, nên chỉ gửi được khi xin đăng. Câu chờ duyệt nằm trong bảng câu hỏi với trạng thái `IN_REVIEW`, không nằm trong cổng (đổi khi làm BAND-102, để mọi loại đi cùng một đường).
 
 Bảng: `intake.package` (người gửi, token, loại, tên, nguồn, mã riêng của người gửi), `intake.item` (nội dung JSON, băm, trạng thái, mã bản đã tạo, phát hiện), `intake.package_action` (ai đăng, gỡ, lúc nào, kết quả). Nội dung JSON bị xoá 30 ngày sau khi tạo nháp xong.
 
@@ -104,9 +104,9 @@ Mỗi mục là một transaction trong job nền. Mục 7 hỏng thì 39 mục 
 |---|---|---|---|
 | Đề, part | Ai cũng được | Có sẵn | 1 |
 | Bộ thẻ (từ nằm trong bộ thẻ) | Ai cũng được | Bộ cá nhân | 3 |
-| Câu hỏi "Biến ý thành câu" | Token nạp lớn | Chờ trong cổng, chỉ admin đăng | 3 |
+| Câu hỏi "Biến ý thành câu" | Token nạp lớn | Không có; chờ duyệt ngay, chỉ admin đăng | 3 |
 | Bài nghe cho chép và nhại | Token nạp lớn | Có sẵn | 3 |
-| Blog | Ai cũng được | Có trong PR #80 | 4, sau khi #80 merge |
+| Blog, viết bằng Markdown, không có ảnh | Ai cũng được | Có sẵn | 4 |
 
 Trên web, câu hỏi "Biến ý thành câu" chỉ còn admin thêm và xoá, không cần duyệt: thêm quyền `idea:manage` cho ADMIN, bỏ `content:publish` ở ba chỗ đang dùng (thêm, xoá, nút trên màn hình).
 
@@ -147,7 +147,7 @@ Sách X, chương 1-5 · 40 đề · nguồn: Sách · gửi bằng token "pipel
 ### 7. Chia sẻ bộ thẻ có duyệt
 
 - Bấm "Chia sẻ" là gửi duyệt, ai cũng dùng được. Người duyệt đăng hoặc trả về kèm lý do.
-- Người học thấy **bản chụp lúc được duyệt**. Chủ bộ sửa thì bản chung chưa đổi, muốn đổi thì gửi lại.
+- Người học thấy **bản chụp lúc gửi duyệt**, đúng bản người duyệt đã đọc. Chủ bộ sửa thì bản chung chưa đổi, muốn đổi thì gửi lại.
 - Admin chia sẻ bộ của mình: vẫn gửi, rồi tự duyệt được, như với đề.
 - Bộ đang chia sẻ trên production được chuyển thành bản đã duyệt, không biến mất.
 - Người học báo lỗi được bộ chung. Chưa hiện tên người đăng, như hiện nay.

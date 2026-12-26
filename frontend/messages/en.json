@@ -2146,7 +2146,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 26 December 2026",
+        "updated": "Last updated: 27 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -2207,7 +2207,15 @@
                         ],
                         [
                             "Mistakes you report in a test: the test, the question, the reason, your note, the account that sent it and what the reviewer decided",
+                            [
+                                "Decks you ask to share: a copy of the deck as you sent it, the steps of its review and the reasons. Shared decks you report: the deck, the reason, your note, the account that sent it and what the reviewer decided",
+                                "So reviewers can read a deck before it is shared, and take down one with mistakes"
+                            ],
                             "So reviewers can check and fix the test, and to stop repeated or abusive reports"
+                        ],
+                        [
+                            "Decks you ask to share: a copy of the deck as you sent it, the steps of its review and the reasons. Shared decks you report: the deck, the reason, your note, the account that sent it and what the reviewer decided",
+                            "So reviewers can read a deck before it is shared, and take down one with mistakes"
                         ],
                         [
                             "Writing and sentences you ask AI to grade or comment on, with the scores, comments and corrections it returns",
@@ -2254,7 +2262,7 @@
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
                         ],
                         [
-                            "Notifications in the web app about your tests, articles, comments, packages, plan and study rooms: the title of the test, article or package, the reason the reviewer wrote, how many comments are new, the name of the plan and when it ends, the name of the room, who invited you, the study time you want to be reminded of, and whether you read them",
+                            "Notifications in the web app about your tests, decks, articles, comments, packages, plan and study rooms: the title of the test, article or package, the reason the reviewer wrote, how many comments are new, the name of the plan and when it ends, the name of the room, who invited you, the study time you want to be reminded of, and whether you read them",
                             "To tell you that a test or an article was published, returned or taken down, that there are new comments, that your plan is about to end, that a friend invited you to a room and that a study time starts soon"
                         ],
                         [
@@ -2353,12 +2361,13 @@
                 "title": "Who can see it",
                 "list": [
                     "Tests you submit for review: reviewers see the test and your name. If BandUp read the test from files, they also see all the text taken from them, hidden text included, but cannot open the files.",
-                    "Packages you send with a token: only when you ask to publish do reviewers see the package, your name, the name of the token, the source and its tests. They do not see a package you keep for yourself.",
+                    "Packages you send with a token: only when you ask to publish do reviewers see the package, your name, the name of the token, the source and what is in it. They do not see a package you keep for yourself.",
                     "Published tests: signed-in users can take them, and do not see your name.",
                     "Articles published on the blog: everyone can read them, also people without an account and search engines, together with your name. Your picture and the address of your page show only to people who are signed in, while your public page is on. Drafts and “Only me” articles: only you. Submitted articles: reviewers see the article and your name.",
                     "Comments below articles: everyone reads them with your name, also people without an account. Your picture and the way to your page only show to people who are signed in, while your public page is on. Comments below a test: only people who submitted that part of the test. While they are signed in, two people, one of whom blocked the other, do not see each other's comments.",
                     "Reports about articles and comments: reviewers read the reason and your note, and do not see your name. The person you reported is not told.",
                     "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
+                    "Decks you ask to share: reviewers see the copy you sent and your name. Once it is published, people who are signed in can read and copy it, and do not see your name. Nobody sees your review results. Reports about decks: reviewers read the reason and your note, and do not see your name; whoever shared the deck is not told.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
@@ -2420,10 +2429,11 @@
                     "When you came into and left calls, and your video minutes: 30 days. There is no recording of any call.",
                     "Reports about study rooms: 90 days after they are handled, the sender, the note and the text of the message are removed.",
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
+                    "The shared copy of a deck and the history of its review: until you delete the deck. Copies other people made are theirs. Reports about decks: the account that sent one is removed 90 days after it is closed.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
-                    "Packages sent with a token: the original content is deleted after 30 days. The title, source, result of each item and the decisions stay until you ask us to delete them. Tests made from a package are kept like tests you write. Files that were uploaded but not used are deleted after 1 day.",
+                    "Packages sent with a token: the original content is deleted after 30 days. The title, source, result of each item and the decisions stay until you ask us to delete them. Tests, decks and articles made from a package are kept like those you write yourself. Files that were uploaded but not used are deleted after 1 day.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
                     "Audio and images are not backed up yet. Keep your originals."

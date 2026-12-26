@@ -1,6 +1,6 @@
 # ADR-016 — Một cổng nhận chung cho mọi nội dung
 
-Accepted · 2026-12-26 · BAND-100, BAND-101
+Accepted · 2026-12-26, bổ sung 2026-12-27 · BAND-100 đến BAND-103
 
 ## Bối cảnh
 
@@ -16,9 +16,14 @@ Mỗi loại nội dung là một bean `intake.api.IntakeHandler` nằm ở modu
 
 Cổng và module kia không chung transaction. Vì vậy `create` nhận mã mục, và gọi lại với cùng mã thì trả bản đã tạo.
 
+**Mỗi loại tự nói ai được duyệt** (`reviewPermission`): đề, bộ thẻ, bài nghe là `content:review`; câu hỏi là `idea:manage`; bài blog là `blog:review`. Loại chỉ dành cho quản trị viên (câu hỏi, bài nghe) khai báo `bulkOnly`: quyền của ADMIN không bao giờ theo token ([ADR-002](002-session.md)), nên token nạp lớn, chỉ quản trị viên có, là thứ chứng minh.
+
+**MCP là một cửa vào nữa của cùng cổng này**, ở `/api/v1/mcp`, không phải một service riêng. Lớp `intake.mcp` gọi đúng các service mà controller gọi, nên luật chỉ có một chỗ. Năm công cụ dùng chung cho mọi loại; thêm loại mới thì MCP tự có. Không công cụ nào đăng được. Bản stateless: không giữ phiên, không cần đổi proxy.
+
 ## Hệ quả và kiểm chứng
 
-- Thêm loại mới là viết một bean, không sửa `intake`. `PackageTest` chứng minh bằng một loại giả chỉ có trong code test.
+- Thêm loại mới là viết một bean, không sửa `intake`. `PackageTest` chứng minh bằng một loại giả chỉ có trong code test. Năm loại thật: `TEST`, `DECK`, `IDEA_QUESTION`, `LESSON`, `POST`.
+- File không đi qua MCP được. Đề có audio thì gửi bằng [script](../../tools/intake/README.md).
 - Trạng thái của nội dung luôn hỏi trực tiếp module sở hữu, nên đăng lẻ ở trang cũ thì lô vẫn hiện đúng.
 - Schema `intake` phải có trước khi migration chạy trên server đã có dữ liệu: xem `deploy/README.md`.
 - `ModulesTest` và `ArchitectureRulesTest` giữ ranh giới và thứ tự tầng.

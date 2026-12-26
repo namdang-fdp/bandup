@@ -2146,7 +2146,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 26/12/2026",
+        "updated": "Cập nhật lần cuối: 27/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -2207,7 +2207,15 @@
                         ],
                         [
                             "Báo lỗi đề bạn gửi: đề, câu, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",
+                            [
+                                "Bộ thẻ bạn xin chia sẻ: bản chép lúc bạn gửi, các bước duyệt và lý do. Báo lỗi bộ thẻ chung bạn gửi: bộ thẻ, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",
+                                "Cho người duyệt đọc trước khi chia sẻ, và gỡ bộ có lỗi"
+                            ],
                             "Cho người duyệt kiểm tra và sửa đề, chặn báo lỗi trùng hoặc phá"
+                        ],
+                        [
+                            "Bộ thẻ bạn xin chia sẻ: bản chép lúc bạn gửi, các bước duyệt và lý do. Báo lỗi bộ thẻ chung bạn gửi: bộ thẻ, lý do, ghi chú, tài khoản đã gửi và người duyệt xử lý ra sao",
+                            "Cho người duyệt đọc trước khi chia sẻ, và gỡ bộ có lỗi"
                         ],
                         [
                             "Bài viết và câu bạn nhờ AI chấm hay góp ý, cùng điểm, nhận xét và chỗ sửa AI trả về",
@@ -2254,7 +2262,7 @@
                             "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
                         ],
                         [
-                            "Thông báo trong web về đề, bài viết, bình luận, lô, gói và phòng học của bạn: tên đề, tên bài hoặc tên lô, lý do người duyệt viết, số bình luận mới, tên gói và ngày hết hạn, tên phòng, ai mời bạn, giờ học bạn đặt nhắc, đã đọc hay chưa",
+                            "Thông báo trong web về đề, bộ thẻ, bài viết, bình luận, lô, gói và phòng học của bạn: tên đề, tên bài hoặc tên lô, lý do người duyệt viết, số bình luận mới, tên gói và ngày hết hạn, tên phòng, ai mời bạn, giờ học bạn đặt nhắc, đã đọc hay chưa",
                             "Cho bạn biết đề hoặc bài viết được đăng, trả về hay bị gỡ, khi có bình luận mới, khi gói sắp hết hạn, khi có lời mời vào phòng và khi buổi học sắp bắt đầu"
                         ],
                         [
@@ -2353,12 +2361,13 @@
                 "title": "Ai xem được",
                 "list": [
                     "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn. Nếu BandUp đọc đề đó từ file, họ còn xem được toàn bộ chữ lấy ra, kể cả chữ ẩn, nhưng không mở được file.",
-                    "Lô bạn gửi bằng token: chỉ khi bạn xin đăng, người duyệt mới xem được lô, tên bạn, tên token, nguồn và các đề trong đó. Lô giữ cho riêng bạn thì họ không thấy.",
+                    "Lô bạn gửi bằng token: chỉ khi bạn xin đăng, người duyệt mới xem được lô, tên bạn, tên token, nguồn và nội dung trong đó. Lô giữ cho riêng bạn thì họ không thấy.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
                     "Bài viết đã đăng trên blog: mọi người đọc được, kể cả người chưa đăng nhập và máy tìm kiếm, kèm tên bạn. Ảnh và đường dẫn trang của bạn chỉ hiện với người đã đăng nhập, khi bạn bật trang công khai. Bài nháp và bài “Chỉ mình tôi”: chỉ bạn. Bài gửi duyệt: người duyệt xem được bài và tên bạn.",
                     "Bình luận dưới bài viết: mọi người đọc được cùng tên bạn, kể cả người chưa đăng nhập. Ảnh và đường dẫn trang của bạn chỉ hiện với người đã đăng nhập, khi bạn bật trang công khai. Bình luận dưới đề: chỉ người đã nộp phần đó của đề. Khi đang đăng nhập, hai người chặn nhau không thấy bình luận của nhau.",
                     "Báo cáo bài viết hoặc bình luận: người duyệt đọc được lý do và lời nhắn, không thấy tên bạn. Người bị báo cáo không được báo.",
                     "Báo lỗi đề bạn gửi: người duyệt và quản trị viên đọc được lý do và ghi chú, không thấy tên bạn. Người đăng đề chỉ thấy câu nào bị báo và lý do, trừ khi họ là quản trị viên.",
+                    "Bộ thẻ bạn xin chia sẻ: người duyệt thấy bản bạn gửi và tên bạn. Khi được đăng, người đã đăng nhập xem và chép được, không thấy tên bạn. Kết quả ôn của bạn không ai thấy. Báo lỗi bộ thẻ: người duyệt đọc lý do và ghi chú, không thấy tên bạn, và người chia sẻ không được báo.",
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
@@ -2420,10 +2429,11 @@
                     "Thời điểm vào và rời cuộc gọi, số phút hình: 30 ngày. Không có bản ghi cuộc gọi nào.",
                     "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",
                     "Báo lỗi đề bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi. Câu bị báo, lý do và ghi chú được giữ lại.",
+                    "Bản chia sẻ của bộ thẻ và lịch sử duyệt: đến khi bạn xoá bộ thẻ. Bản người khác đã chép về là của họ. Báo lỗi bộ thẻ bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "File đề bạn nhờ BandUp đọc: 30 ngày, hoặc đến khi bạn xoá bản nháp. Chữ lấy ra: đến khi đề được đăng hoặc bị xoá. Lần đọc hỏng thì cả hai giữ 7 ngày, hoặc đến khi bạn chọn đề khác. Bản tạm ở phần xử lý AI cũng xoá sau 7 ngày.",
-                    "Lô gửi bằng token: nội dung gốc xoá sau 30 ngày. Tên lô, nguồn, kết quả từng mục và các quyết định được giữ tới khi bạn yêu cầu xoá. Đề tạo ra từ lô được giữ như đề bạn soạn. File đã tải lên mà không dùng thì xoá sau 1 ngày.",
+                    "Lô gửi bằng token: nội dung gốc xoá sau 30 ngày. Tên lô, nguồn, kết quả từng mục và các quyết định được giữ tới khi bạn yêu cầu xoá. Đề, bộ thẻ và bài viết tạo ra từ lô được giữ như những gì bạn tự soạn. File đã tải lên mà không dùng thì xoá sau 1 ngày.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
                     "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
                     "File âm thanh và ảnh chưa được sao lưu. Bạn nên giữ bản gốc."
