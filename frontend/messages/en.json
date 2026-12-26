@@ -2033,10 +2033,7 @@
             {
                 "title": "What we keep, and why",
                 "table": {
-                    "head": [
-                        "Data",
-                        "Why"
-                    ],
+                    "head": ["Data", "Why"],
                     "rows": [
                         [
                             "Name, email, password (kept only as a hash that cannot be read back)",
@@ -2179,15 +2176,9 @@
                     "Only the cookies the site needs to work. No advertising or tracking cookies."
                 ],
                 "table": {
-                    "head": [
-                        "Purpose",
-                        "Kept for"
-                    ],
+                    "head": ["Purpose", "Kept for"],
                     "rows": [
-                        [
-                            "Keeping you signed in",
-                            "30 days"
-                        ],
+                        ["Keeping you signed in", "30 days"],
                         [
                             "Recognising a browser you have used, so we can tell you about a sign-in from a new one",
                             "1 year"
@@ -2200,14 +2191,8 @@
                             "Blocking forged requests from other sites",
                             "Until you close the browser"
                         ],
-                        [
-                            "Remembering your language",
-                            "1 year"
-                        ],
-                        [
-                            "Remembering whether the sidebar is open",
-                            "7 days"
-                        ]
+                        ["Remembering your language", "1 year"],
+                        ["Remembering whether the sidebar is open", "7 days"]
                     ]
                 },
                 "after": [
@@ -2232,10 +2217,7 @@
             {
                 "title": "Who receives data",
                 "table": {
-                    "head": [
-                        "Who",
-                        "What"
-                    ],
+                    "head": ["Who", "What"],
                     "rows": [
                         [
                             "Cloudflare",
@@ -2301,9 +2283,7 @@
             {
                 "title": "Deleting your account and data",
                 "id": "delete-data",
-                "text": [
-                    "There is no delete-account button yet. To delete:"
-                ],
+                "text": ["There is no delete-account button yet. To delete:"],
                 "steps": [
                     "From the email you signed up with, write to {email} with the subject “Delete my BandUp data”.",
                     "We reply within 2 working days.",
@@ -3420,6 +3400,10 @@
             "moderated": {
                 "title": "The room is closed",
                 "text": "An administrator closed this room. Your study minutes are kept."
+            },
+            "noPicture": {
+                "title": "This picture could not be opened",
+                "text": "Try a JPEG, PNG or WebP file."
             }
         },
         "validation": {
@@ -3516,11 +3500,7 @@
             "keep": "Stay",
             "gone": "You cannot open this room",
             "goneText": "It is closed, or you are not in it.",
-            "parts": "Parts of the room",
-            "study": "Study",
-            "chat": "Chat",
-            "chatUnread": "Chat ({count})",
-            "people": "People",
+            "chatUnread": "Chat, {count} new",
             "close": "Close",
             "reconnecting": "Lost the connection to the room. Reconnecting, the clock keeps going.",
             "elsewhere": "BandUp is open in too many places, so this tab stopped updating.",
@@ -3581,6 +3561,8 @@
                     "text": "You finished every round. Well done."
                 }
             },
+            "todayShort": "{minutes} min today",
+            "todayHoursShort": "{hours} h {minutes} min today",
             "presets": "Ready-made",
             "preset": "{focus}/{rest}",
             "presetLong": "{focus} minutes of focus, {rest} of break, {long} of long break"
@@ -3605,7 +3587,9 @@
             "shown": "The room can see this",
             "hidden": "Show to the room",
             "others": "What others are doing",
-            "finished": "done"
+            "finished": "done",
+            "now": "What are you working on?",
+            "finish": "Finish {title}"
         },
         "people": {
             "title": "In the room ({count})",
@@ -3647,7 +3631,8 @@
                 "text": "They leave right away and cannot return until you lift the ban in the room settings.",
                 "yes": "Bar"
             },
-            "report": "Report"
+            "report": "Report",
+            "invite": "Invite to the room"
         },
         "chat": {
             "title": "Chat",
@@ -3688,14 +3673,13 @@
         },
         "space": {
             "title": "Study space",
-            "text": "Only you hear and see this.",
-            "scene": "Scene",
+            "scene": "Background",
             "scenes": {
-                "none": "None",
-                "rain": "Rainy day",
-                "cafe": "Coffee shop",
-                "night": "Starry night",
-                "dawn": "Sunrise"
+                "none": "Plain",
+                "rain": "Rain",
+                "cafe": "Café",
+                "night": "City at night",
+                "dusk": "Sunset"
             },
             "noises": {
                 "rain": "Rain",
@@ -3703,7 +3687,19 @@
                 "white": "White noise"
             },
             "volume": "{name} volume",
-            "chime": "Chime when time is up"
+            "chime": "Chime when time is up",
+            "own": "Your picture {number}",
+            "addOwn": "Add your own picture",
+            "ownHint": "It stays in this browser. BandUp never receives it.",
+            "removeOwn": "Remove {name}",
+            "dim": "Darkness",
+            "sounds": "Sounds",
+            "music": "Your music",
+            "addMusic": "Paste a YouTube or Spotify link",
+            "saveMusic": "Save the music link",
+            "removeMusic": "Remove the link {link}",
+            "musicHint": "Press a saved link to play it in a new tab.",
+            "wrongMusic": "This is not a link yet."
         },
         "invite": {
             "title": "Invite people",
@@ -3736,7 +3732,6 @@
         },
         "alone": {
             "title": "Study alone",
-            "text": "The clock keeps going on other pages and when your screen is off.",
             "back": "Study rooms"
         },
         "dock": {
@@ -3746,7 +3741,6 @@
         },
         "call": {
             "title": "Group call",
-            "empty": "Nobody is in the call yet.",
             "inside": "{count, plural, one {# person is} other {# people are}} in the call.",
             "paused": "Calls are paused until next month. The clock and the chat still work.",
             "join": "Join the call",
@@ -3768,7 +3762,6 @@
             "audioOnlyHint": "Do not load pictures of others, to save data.",
             "audioOnlyOn": "You only get sound.",
             "showPictures": "Show pictures",
-            "count": "{count}/{most} people",
             "controls": "Call controls",
             "settings": "Device settings",
             "settingsText": "You can change devices while you talk.",
@@ -3812,7 +3805,9 @@
                 "FAILED": "Could not reconnect. Check your network and join again.",
                 "FULL": "The call is full. Try again when somebody leaves."
             },
-            "report": "Report"
+            "report": "Report",
+            "enlarge": "Enlarge the call",
+            "shrink": "Shrink the call"
         },
         "time": {
             "little": "Under a minute",

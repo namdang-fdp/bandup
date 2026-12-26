@@ -2033,10 +2033,7 @@
             {
                 "title": "Chúng tôi lưu gì, để làm gì",
                 "table": {
-                    "head": [
-                        "Dữ liệu",
-                        "Để làm gì"
-                    ],
+                    "head": ["Dữ liệu", "Để làm gì"],
                     "rows": [
                         [
                             "Tên, email, mật khẩu (chỉ lưu dạng đã băm, không đọc ngược được)",
@@ -2179,15 +2176,9 @@
                     "Chỉ có cookie cần để trang chạy. Không có cookie quảng cáo hay theo dõi."
                 ],
                 "table": {
-                    "head": [
-                        "Việc",
-                        "Giữ bao lâu"
-                    ],
+                    "head": ["Việc", "Giữ bao lâu"],
                     "rows": [
-                        [
-                            "Giữ bạn đăng nhập",
-                            "30 ngày"
-                        ],
+                        ["Giữ bạn đăng nhập", "30 ngày"],
                         [
                             "Nhận ra trình duyệt bạn đã dùng, để báo khi có đăng nhập từ trình duyệt lạ",
                             "1 năm"
@@ -2200,14 +2191,8 @@
                             "Chống yêu cầu giả mạo từ trang khác",
                             "Đến khi đóng trình duyệt"
                         ],
-                        [
-                            "Nhớ ngôn ngữ",
-                            "1 năm"
-                        ],
-                        [
-                            "Nhớ thanh bên mở hay đóng",
-                            "7 ngày"
-                        ]
+                        ["Nhớ ngôn ngữ", "1 năm"],
+                        ["Nhớ thanh bên mở hay đóng", "7 ngày"]
                     ]
                 },
                 "after": [
@@ -2232,10 +2217,7 @@
             {
                 "title": "Gửi cho bên nào",
                 "table": {
-                    "head": [
-                        "Bên",
-                        "Nhận gì"
-                    ],
+                    "head": ["Bên", "Nhận gì"],
                     "rows": [
                         [
                             "Cloudflare",
@@ -2301,17 +2283,13 @@
             {
                 "title": "Xoá tài khoản và dữ liệu",
                 "id": "delete-data",
-                "text": [
-                    "Hiện chưa có nút xoá tài khoản. Cách làm:"
-                ],
+                "text": ["Hiện chưa có nút xoá tài khoản. Cách làm:"],
                 "steps": [
                     "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
                     "Chúng tôi trả lời trong 2 ngày làm việc.",
                     "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
-                "after": [
-                    "Đề bạn đã đăng công khai cũng được xoá cùng lúc."
-                ]
+                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
             },
             {
                 "title": "Người dưới 16 tuổi",
@@ -3420,6 +3398,10 @@
             "moderated": {
                 "title": "Phòng đã đóng",
                 "text": "Quản trị viên đã đóng phòng này. Phút học của bạn vẫn được giữ."
+            },
+            "noPicture": {
+                "title": "Không mở được ảnh này",
+                "text": "Thử ảnh JPEG, PNG hoặc WebP nhé."
             }
         },
         "validation": {
@@ -3516,11 +3498,7 @@
             "keep": "Ở lại",
             "gone": "Không vào được phòng này",
             "goneText": "Phòng đã đóng, hoặc bạn không ở trong phòng.",
-            "parts": "Các phần của phòng",
-            "study": "Học",
-            "chat": "Trò chuyện",
-            "chatUnread": "Trò chuyện ({count})",
-            "people": "Mọi người",
+            "chatUnread": "Trò chuyện, {count} tin mới",
             "close": "Đóng",
             "reconnecting": "Mất kết nối với phòng. Đang nối lại, đồng hồ vẫn chạy.",
             "elsewhere": "Bạn đang mở BandUp ở quá nhiều nơi nên tab này không còn cập nhật.",
@@ -3581,6 +3559,8 @@
                     "text": "Bạn đã học đủ các vòng. Giỏi lắm."
                 }
             },
+            "todayShort": "Hôm nay {minutes} phút",
+            "todayHoursShort": "Hôm nay {hours} giờ {minutes} phút",
             "presets": "Mẫu có sẵn",
             "preset": "{focus}/{rest}",
             "presetLong": "{focus} phút học, {rest} phút nghỉ, nghỉ dài {long} phút"
@@ -3605,7 +3585,9 @@
             "shown": "Phòng đang thấy việc này",
             "hidden": "Cho phòng xem",
             "others": "Mọi người đang làm",
-            "finished": "đã xong"
+            "finished": "đã xong",
+            "now": "Bạn định làm gì bây giờ?",
+            "finish": "Xong việc {title}"
         },
         "people": {
             "title": "Trong phòng ({count})",
@@ -3647,7 +3629,8 @@
                 "text": "Người này ra khỏi phòng ngay và không vào lại được, tới khi bạn gỡ cấm trong cài đặt phòng.",
                 "yes": "Cấm vào lại"
             },
-            "report": "Báo cáo"
+            "report": "Báo cáo",
+            "invite": "Mời vào phòng"
         },
         "chat": {
             "title": "Trò chuyện",
@@ -3688,14 +3671,13 @@
         },
         "space": {
             "title": "Không gian học",
-            "text": "Chỉ mình bạn nghe và thấy.",
             "scene": "Ảnh nền",
             "scenes": {
-                "none": "Không có",
+                "none": "Trơn",
                 "rain": "Trời mưa",
                 "cafe": "Quán cà phê",
-                "night": "Đêm sao",
-                "dawn": "Bình minh"
+                "night": "Phố đêm",
+                "dusk": "Hoàng hôn"
             },
             "noises": {
                 "rain": "Tiếng mưa",
@@ -3703,7 +3685,19 @@
                 "white": "Nhiễu trắng"
             },
             "volume": "Âm lượng {name}",
-            "chime": "Chuông khi hết giờ"
+            "chime": "Chuông khi hết giờ",
+            "own": "Ảnh của bạn {number}",
+            "addOwn": "Thêm ảnh của bạn",
+            "ownHint": "Ảnh chỉ nằm trong trình duyệt này, BandUp không nhận được.",
+            "removeOwn": "Xoá {name}",
+            "dim": "Độ tối",
+            "sounds": "Âm thanh",
+            "music": "Nhạc của bạn",
+            "addMusic": "Dán link YouTube, Spotify…",
+            "saveMusic": "Lưu link nhạc",
+            "removeMusic": "Xoá link {link}",
+            "musicHint": "Bấm vào link đã lưu để mở nhạc ở tab mới.",
+            "wrongMusic": "Đây chưa phải là một link."
         },
         "invite": {
             "title": "Mời vào phòng",
@@ -3736,7 +3730,6 @@
         },
         "alone": {
             "title": "Học một mình",
-            "text": "Đồng hồ chạy tiếp khi bạn sang trang khác hoặc tắt màn hình.",
             "back": "Phòng học"
         },
         "dock": {
@@ -3746,7 +3739,6 @@
         },
         "call": {
             "title": "Gọi nhóm",
-            "empty": "Chưa có ai trong cuộc gọi.",
             "inside": "{count} người đang gọi.",
             "paused": "Cuộc gọi tạm dừng tới đầu tháng sau. Đồng hồ và chat vẫn chạy.",
             "join": "Tham gia cuộc gọi",
@@ -3768,7 +3760,6 @@
             "audioOnlyHint": "Không nhận hình của người khác, đỡ tốn mạng.",
             "audioOnlyOn": "Bạn đang chỉ nghe tiếng.",
             "showPictures": "Hiện hình",
-            "count": "{count}/{most} người",
             "controls": "Điều khiển cuộc gọi",
             "settings": "Cài đặt thiết bị",
             "settingsText": "Đổi thiết bị được cả khi đang nói.",
@@ -3812,7 +3803,9 @@
                 "FAILED": "Không nối lại được. Kiểm tra mạng rồi vào lại nhé.",
                 "FULL": "Cuộc gọi đã đủ người. Thử lại khi có người ra."
             },
-            "report": "Báo cáo"
+            "report": "Báo cáo",
+            "enlarge": "Phóng to cuộc gọi",
+            "shrink": "Thu nhỏ cuộc gọi"
         },
         "time": {
             "little": "Chưa tới 1 phút",
