@@ -1,0 +1,181 @@
+package com.bandup.modules.practice.speaking.service.impl;
+
+import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.modules.billing.api.BillingApi;
+import com.bandup.modules.billing.api.dto.FeatureAccess;
+import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.practice.event.SpeakingFinishedEvent;
+import com.bandup.modules.practice.speaking.dto.request.RoomAnswerRequest;
+import com.bandup.modules.practice.speaking.dto.response.RoomPlanResponse;
+import com.bandup.modules.practice.speaking.entity.SpeakingAnswer;
+import com.bandup.modules.practice.speaking.entity.SpeakingSession;
+import com.bandup.modules.practice.speaking.enumType.EndReason;
+import com.bandup.modules.practice.speaking.enumType.SpeakingStatus;
+import com.bandup.modules.practice.speaking.exception.SpeakingError;
+import com.bandup.modules.practice.speaking.mapper.SpeakingMapper;
+import com.bandup.modules.practice.speaking.policy.RoomScriptPolicy;
+import com.bandup.modules.practice.speaking.policy.RoomTicketPolicy;
+import com.bandup.modules.practice.speaking.repository.SpeakingAnswerRepository;
+import com.bandup.modules.practice.speaking.repository.SpeakingSessionRepository;
+import com.bandup.modules.practice.speaking.service.RoomService;
+import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
+
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Set;
+import java.util.UUID;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class RoomServiceImpl implements RoomService {
+    static final Duration RECORDING_AGE = Duration.ofDays(30);
+    private static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
+
+    /** To choose a microphone, and to come back to an open tab. */
+    private static final Duration UNUSED_AGE = Duration.ofMinutes(30);
+
+    /** The longest session, the wait before it starts, and the retries of ai-service after it. */
+    private static final Duration LIVE_AGE = Duration.ofMinutes(25);
+
+    SpeakingSessionRepository sessions;
+    SpeakingAnswerRepository answers;
+    SpeakingGradingService gradings;
+    RoomScriptPolicy scripts;
+    SpeakingMapper mapper;
+    ContentApi content;
+    IdentityApi identity;
+    BillingApi billing;
+    ObjectStorage storage;
+    TransactionTemplate transaction;
+    ApplicationEventPublisher events;
+
+    @Override
+    @Transactional
+    public RoomPlanResponse exchange(String ticket) {
+        var session = sessions.findLockedByTicketHash(RoomTicketPolicy.hash(ticket)).orElse(null);
+        if (session == null) throw new ApiException(SpeakingError.TICKET_INVALID, null);
+        boolean late = session.getTicketExpiresAt().isBefore(Instant.now());
+        session.setTicketHash(null);
+        session.setTicketExpiresAt(null);
+        if (late) throw new ApiException(SpeakingError.TICKET_INVALID, null);
+        boolean resumed = session.getStatus() == SpeakingStatus.LIVE;
+        if (!resumed) {
+            session.setStatus(SpeakingStatus.LIVE);
+            session.setStartedAt(Instant.now());
+        }
+        var paper = content.paper(session.getTestId(), Set.copyOf(session.getSectionIds()));
+        return scripts.plan(session, paper, resumed);
+    }
+
+    // Not @Transactional: asking the auth service must not hold a DB connection.
+    @Override
+    public boolean allowed(UUID sessionId) {
+        var session = found(sessionId);
+        if (session.getStatus() != SpeakingStatus.LIVE) return false;
+        if (!identity.loginActive(session.getUserId(), session.getLoginId())) return false;
+        // The use is held, so a used up plan is fine. One without the feature is not.
+        return session.getFeatureCode() == null
+                || !billing.access(session.getUserId(), session.getFeatureCode())
+                        .status()
+                        .equals(FeatureAccess.LOCKED);
+    }
+
+    @Override
+    public String recordingUrl(UUID sessionId, int turn) {
+        found(sessionId);
+        return storage.presignInternalWrite(recordingKey(sessionId, turn), UPLOAD_TTL);
+    }
+
+    /** The same for every try, so that a repeated upload leaves nothing behind. */
+    private static String recordingKey(UUID sessionId, int turn) {
+        String name = "speaking-recording:" + sessionId + ":" + turn;
+        return ObjectStorage.keyOf(
+                "speaking-recording",
+                UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Override
+    @Transactional
+    public void answer(UUID sessionId, RoomAnswerRequest request) {
+        // Locked, so that the end of the session sees every answer that came before it.
+        var session = sessions.findLockedById(sessionId).orElseThrow(RoomServiceImpl::unknown);
+        if (answers.findBySessionIdAndTurn(sessionId, request.turn()).isPresent()) return;
+        var answer = new SpeakingAnswer();
+        answer.setSession(session);
+        answer.setTurn(request.turn());
+        answer.setPartCode(request.part());
+        answer.setQuestionId(request.questionId());
+        answer.setFollowUp(request.followUp());
+        answer.setQuestion(request.question());
+        answer.setSeconds(request.seconds());
+        answer.setPhrases(mapper.toEntities(request.phrases()));
+        if (request.recorded()) {
+            answer.setRecordingKey(recordingKey(sessionId, request.turn()));
+            answer.setRecordingExpiresAt(Instant.now().plus(RECORDING_AGE));
+        }
+        answers.save(answer);
+    }
+
+    @Override
+    @Transactional
+    public void end(UUID sessionId, EndReason reason, Integer seconds) {
+        var session = sessions.findLockedById(sessionId).orElseThrow(RoomServiceImpl::unknown);
+        if (!session.getStatus().open()) return;
+        session.close(reason, seconds, Instant.now());
+        boolean said =
+                answers.findBySessionIdOrderByTurn(sessionId).stream()
+                        .anyMatch(SpeakingAnswer::spoken);
+        boolean counts = session.getStatus() == SpeakingStatus.ENDED && said;
+        // Written before the use is settled: billing's bulk updates may clear what is not flushed.
+        sessions.saveAndFlush(session);
+        settle(session, counts);
+        log.info("Speaking session {} is over: {}, counts: {}", sessionId, reason, counts);
+        if (counts) gradings.request(session);
+        else
+            events.publishEvent(
+                    new SpeakingFinishedEvent(
+                            sessionId, session.getUserId(), session.getAttemptSectionId(), false));
+    }
+
+    private void settle(SpeakingSession session, boolean counts) {
+        if (session.getFeatureCode() == null) return;
+        if (counts) billing.commit(session.getId());
+        else billing.release(session.getId());
+    }
+
+    @Override
+    public void endForgotten() {
+        var now = Instant.now();
+        for (UUID id : sessions.findForgotten(now.minus(UNUSED_AGE), now.minus(LIVE_AGE)))
+            // Each on its own, so that one that cannot end does not hold up the others.
+            try {
+                transaction.executeWithoutResult(status -> end(id, EndReason.EXPIRED, null));
+            } catch (RuntimeException e) {
+                log.warn("Session {} cannot end: {}", id, e.getClass().getSimpleName());
+            }
+    }
+
+    private SpeakingSession found(UUID sessionId) {
+        return sessions.findById(sessionId).orElseThrow(RoomServiceImpl::unknown);
+    }
+
+    private static ApiException unknown() {
+        return new ApiException(CommonError.NOT_FOUND, null);
+    }
+}

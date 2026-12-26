@@ -42,6 +42,7 @@ import { HomeIcon } from '@/components/ui/home';
 import { TrophyIcon } from '@/components/ui/trophy';
 import { LanguagesIcon } from '@/components/ui/languages';
 import { LayersIcon } from '@/components/ui/layers';
+import { MicIcon } from '@/components/ui/mic';
 import {
     Sidebar,
     SidebarContent,
@@ -80,6 +81,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const league = useTranslations('league');
     const ideas = useTranslations('ideas');
     const library = useTranslations('practice.library');
+    const speaking = useTranslations('speaking');
     const lessons = useTranslations('content.lessons');
     const billing = useTranslations('adminBilling');
     const { session } = useAccount();
@@ -96,6 +98,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
             items: [
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
                 { href: '/listening', text: library('title'), icon: EarIcon },
+                { href: '/speaking', text: speaking('title'), icon: MicIcon },
                 { href: '/attempts', text: t('history'), icon: HistoryIcon },
                 {
                     href: '/progress',

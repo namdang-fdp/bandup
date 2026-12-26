@@ -1,0 +1,25 @@
+meta {
+  name: Make examiner
+  type: http
+  seq: 499
+}
+
+post {
+  url: http://localhost:3000/api/v1/speaking/examiners
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"name":"Ms Lan","voice":"en-GB-SoniaNeural","uploadKey":"{{uploadKey}}"}
+}
+
+docs {
+  Needs a session and a finished upload. The examiner is READY or FAILED a little later.
+}

@@ -23,6 +23,7 @@ jobs:
       frontend: ${{ steps.paths.outputs.frontend }}
       auth: ${{ steps.paths.outputs.auth }}
       ai: ${{ steps.paths.outputs.ai }}
+      avatar: ${{ steps.paths.outputs.avatar }}
       backend: ${{ steps.paths.outputs.backend }}
       workflow: ${{ steps.paths.outputs.workflow }}
       app: ${{ steps.paths.outputs.app }}
@@ -41,7 +42,7 @@ jobs:
             range="$BASE...$HEAD_SHA"
           fi
           git diff --no-renames --name-only -z "$range" > "$RUNNER_TEMP/paths"
-          frontend=false auth=false backend=false ai=false workflow=false
+          frontend=false auth=false backend=false ai=false avatar=false workflow=false
           while IFS= read -r -d '' file; do
             case "$file" in
               frontend/*) frontend=true ;;
@@ -49,19 +50,21 @@ jobs:
               bruno/*) backend=true ;; # ApiContractTest reads them
               auth/provision.sql|compose.yml) auth=true; ai=true ;; # The AI tests and smoke run use both.
               auth/*) auth=true ;;
+              ai-service/tests/contract/*) ai=true; backend=true ;; # Both sides test them.
               ai-service/*) ai=true ;;
+              avatar-service/*) avatar=true ;;
               # The frontend generates types from the document and translates every error code.
               backend/openapi.json|backend/src/main/java/*Error.java) frontend=true; auth=true; backend=true ;;
               backend/*) auth=true; backend=true ;;
-              .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true; ai=true ;;
+              .github/workflows/ci.yml) workflow=true; auth=true; frontend=true; backend=true; ai=true; avatar=true ;;
             esac
           done < "$RUNNER_TEMP/paths"
           echo "auth=$auth" >> "$GITHUB_OUTPUT"
-          # A release is one commit, so any application change builds all four images.
+          # A release is one commit, so any application change builds all five images.
           app=false
-          if [[ "$frontend$auth$backend$ai" == *true* ]]; then app=true; fi
+          if [[ "$frontend$auth$backend$ai$avatar" == *true* ]]; then app=true; fi
           echo "app=$app" >> "$GITHUB_OUTPUT"
-          printf 'frontend=%s\nbackend=%s\nai=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$workflow" >> "$GITHUB_OUTPUT"
+          printf 'frontend=%s\nbackend=%s\nai=%s\navatar=%s\nworkflow=%s\n' "$frontend" "$backend" "$ai" "$avatar" "$workflow" >> "$GITHUB_OUTPUT"
 
   gitleaks:
     needs: changes
@@ -254,6 +257,38 @@ jobs:
       - name: Build the image and smoke test it with the fake provider
         run: sh tests/smoke.sh
 
+  avatar:
+    needs: changes
+    if: needs.changes.outputs.avatar == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: avatar-service
+    env:
+      BLENDER_USER_EXTENSIONS: ${{ github.workspace }}/avatar-service/.venv/extensions
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: '0.14.0'
+          enable-cache: true
+          cache-dependency-glob: avatar-service/uv.lock
+      - name: Install the libraries that Blender needs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgl1 libsm6 libx11-6 libxext6 libxfixes3 libxi6 libxkbcommon0 libxrender1
+      - run: uv sync --locked
+      - run: uv run python addon.py
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+      - name: Build the image and convert a mannequin in it
+        run: sh tests/smoke.sh
+
   trivy-policy:
     runs-on: ubuntu-24.04
     steps:
@@ -327,7 +362,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       matrix:
-        component: [auth, backend, frontend, ai]
+        component: [auth, backend, frontend, ai, avatar]
     steps:
       - *checkout
       - &buildx
@@ -335,7 +370,7 @@ jobs:
       - name: Build without publishing
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: ${{ matrix.component == 'ai' && 'ai-service' || matrix.component }}
+          context: ${{ matrix.component == 'ai' && 'ai-service' || matrix.component == 'avatar' && 'avatar-service' || matrix.component }}
           platforms: linux/amd64
           push: false
           build-args: MVNW_REPOURL=${{ matrix.component == 'backend' && env.MVNW_REPOURL || '' }}
@@ -343,7 +378,7 @@ jobs:
 
   checks:
     if: always()
-    needs: [changes, gitleaks, frontend, auth, backend, ai, trivy-policy, trivy-vuln, deploy-config, images]
+    needs: [changes, gitleaks, frontend, auth, backend, ai, avatar, trivy-policy, trivy-vuln, deploy-config, images]
     runs-on: ubuntu-24.04
     steps:
       - name: Verify required results
@@ -357,6 +392,8 @@ jobs:
           EXPECTED_BACKEND: ${{ needs.changes.outputs.backend == 'true' && 'success' || 'skipped' }}
           AI: ${{ needs.ai.result }}
           EXPECTED_AI: ${{ needs.changes.outputs.ai == 'true' && 'success' || 'skipped' }}
+          AVATAR: ${{ needs.avatar.result }}
+          EXPECTED_AVATAR: ${{ needs.changes.outputs.avatar == 'true' && 'success' || 'skipped' }}
           POLICY: ${{ needs.trivy-policy.result }}
           VULN_SCAN: ${{ needs.trivy-vuln.result }}
           LEAKS: ${{ needs.gitleaks.result }}
@@ -370,6 +407,7 @@ jobs:
           test "$AUTH" = "$EXPECTED_AUTH"
           test "$BACKEND" = "$EXPECTED_BACKEND"
           test "$AI" = "$EXPECTED_AI"
+          test "$AVATAR" = "$EXPECTED_AVATAR"
           test "$POLICY" = success
           test "$VULN_SCAN" = success
           test "$DEPLOY_CONFIG" = success
@@ -388,7 +426,7 @@ jobs:
       packages: write
     strategy:
       matrix:
-        component: [auth, backend, frontend, ai]
+        component: [auth, backend, frontend, ai, avatar]
     env:
       IMAGE: ghcr.io/namdang-fdp/bandup-${{ matrix.component }}
     steps:
@@ -405,7 +443,7 @@ jobs:
         id: build
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: ${{ matrix.component == 'ai' && 'ai-service' || matrix.component }}
+          context: ${{ matrix.component == 'ai' && 'ai-service' || matrix.component == 'avatar' && 'avatar-service' || matrix.component }}
           platforms: linux/amd64
           push: true
           tags: ${{ env.IMAGE }}:sha-${{ github.sha }}

@@ -1,0 +1,25 @@
+meta {
+  name: Change examiner
+  type: http
+  seq: 500
+}
+
+put {
+  url: http://localhost:3000/api/v1/speaking/examiners/{{examinerId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"name":"Ms Lan","voice":"en-US-JennyNeural"}
+}
+
+docs {
+  Needs a session. Only one of my own.
+}

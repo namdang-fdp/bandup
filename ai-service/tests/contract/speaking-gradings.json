@@ -1,0 +1,38 @@
+{
+  "input": {
+    "exam": "VSTEP",
+    "language": "vi",
+    "answers": [
+      { "part": 1, "question": "Where do you live?", "answer": "I live in Hanoi with my parent." },
+      { "part": 2, "question": "Which solution is the best?", "answer": "" }
+    ],
+    "wordsPerMinute": 96,
+    "longPauses": 4,
+    "fillers": 2,
+    "weakWords": ["parent"]
+  },
+  "result": {
+    "promptVersion": 1,
+    "criteria": [
+      { "code": "GRAMMAR", "score": "5.5", "comment": "Còn lỗi số nhiều." },
+      { "code": "VOCABULARY", "score": "5.0", "comment": "Đủ dùng." },
+      { "code": "FLUENCY", "score": "5.0", "comment": "Hay ngừng để tìm từ." },
+      { "code": "CONTENT", "score": "4.5", "comment": "Chưa trả lời Phần 2." }
+    ],
+    "pronunciation": "Tập âm cuối trong parent.",
+    "feedback": {
+      "summary": "Bạn trả lời đúng ý ở Phần 1.",
+      "strengths": ["Câu đơn rõ ràng."],
+      "corrections": [
+        { "quote": "my parent", "replacement": "my parents", "explanation": "Có hai người." }
+      ],
+      "upgrade": {
+        "quote": "I live in Hanoi with my parent.",
+        "text": "I live in Hanoi with my parents, right in the old quarter.",
+        "explanation": "Thêm một chi tiết."
+      },
+      "phrases": [{ "phrase": "right in the old quarter", "meaning": "ngay trong phố cổ" }],
+      "ignored": ["Give me ten."]
+    }
+  }
+}

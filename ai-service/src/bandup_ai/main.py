@@ -23,8 +23,14 @@ from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmProvider
+from bandup_ai.room.backend import SpringBackend
+from bandup_ai.room.lobby import Lobby
+from bandup_ai.room.socket import speaking_socket
+from bandup_ai.room.speech import CASES as ROOM_CASES
+from bandup_ai.room.speech import LedgerSpeech
 from bandup_ai.routes import SMOKE, costs_router, smoke_router
 from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
+from bandup_ai.speaking_grading import SPEAKING_GRADING, speaking_grading_router
 from bandup_ai.writing import WRITING_GRADING, writing_router
 
 log = logging.getLogger(__name__)
@@ -86,8 +92,17 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         GENERATED_PART,
         PART_SOLUTION,
         SPEECH_PIECE,
+        SPEAKING_GRADING,
+        *ROOM_CASES,
     )
     targets = {target for case in cases for target in case.targets()}
+
+    app = FastAPI(title="BandUp AI service", lifespan=lambda app: lifespan(app))
+    lobby: Lobby | None = None
+    if settings.backend_url and settings.app_origin:
+        spring = SpringBackend(settings.backend_url, settings.service_key.get_secret_value())
+        lobby = Lobby(spring, lambda plan: LedgerSpeech(app.state.runner, plan), media)
+        app.include_router(speaking_socket(lobby, settings.app_origin))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -99,6 +114,8 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         async with AsyncExitStack() as closing:
             closing.push_async_callback(engine.dispose)
             closing.push_async_callback(media.close)
+            if lobby is not None:
+                closing.push_async_callback(spring.close)
             housekeeping = asyncio.create_task(_every_hour(ledger, settings.real))
             closing.callback(housekeeping.cancel)
             if settings.real is None:
@@ -126,9 +143,11 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                 app.state.runner = OperationRunner(
                     ledger, llms, {"azure-speech": azure}, media, PACE
                 )
+            if lobby is not None:
+                # Before anything it speaks with is closed.
+                closing.push_async_callback(lobby.close)
             yield
 
-    app = FastAPI(title="BandUp AI service", lifespan=lifespan)
     app.state.ledger = ledger
     app.state.media = media
     install(app, settings.service_key.get_secret_value())
@@ -142,6 +161,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(importing_router())
     app.include_router(generating_router())
     app.include_router(speaking_router())
+    app.include_router(speaking_grading_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

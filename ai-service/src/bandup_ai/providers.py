@@ -1,8 +1,10 @@
 import asyncio
 import io
 import math
+import re
 from array import array
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 from xml.sax.saxutils import escape
@@ -72,6 +74,28 @@ class SpeechText:
 
 
 @dataclass(frozen=True)
+class Viseme:
+    """The shape of the mouth from this moment on. The numbers are Azure's, 0 to 21."""
+
+    id: int
+    offset_ms: int
+
+
+@dataclass(frozen=True)
+class SpokenWord:
+    text: str
+    offset_ms: int
+    duration_ms: int
+
+
+@dataclass(frozen=True)
+class Voiced:
+    audio: bytes
+    visemes: tuple[Viseme, ...]
+    words: tuple[SpokenWord, ...]
+
+
+@dataclass(frozen=True)
 class Sound:
     ipa: str
     score: float
@@ -100,6 +124,18 @@ class Assessment:
     words: tuple[AssessedWord, ...]
 
 
+class Listening(Protocol):
+    """An answer that is recognized while somebody is still speaking."""
+
+    def write(self, pcm: bytes) -> None:
+        """Never waits and never fails: a broken connection shows when the answer is finished."""
+        ...
+
+    async def finish(self) -> tuple[Segment, ...]:
+        """Call it once. No segments means that nobody spoke."""
+        ...
+
+
 class SpeechProvider(Protocol):
     """One call each, no retries. PCM is always 16 kHz, 16-bit, mono.
 
@@ -112,6 +148,10 @@ class SpeechProvider(Protocol):
         """No segments means that nobody spoke."""
         ...
 
+    def listen(self, heard: Callable[[str], None]) -> AbstractAsyncContextManager[Listening]:
+        """heard gets everything understood so far, again and again. Leaving the block hangs up."""
+        ...
+
     async def assess(
         self, pcm: bytes, text: str, example: Callable[[], Assessment]
     ) -> Assessment | None:
@@ -120,6 +160,10 @@ class SpeechProvider(Protocol):
 
     async def synthesize(self, speech: SpeechText) -> bytes: ...
 
+    async def voice(self, speech: SpeechText) -> Voiced:
+        """MP3 with what a face needs to say it."""
+        ...
+
 
 PCM_BYTES_PER_SECOND = 32_000
 MAX_AUDIO_SECONDS = 600
@@ -127,7 +171,7 @@ MAX_AUDIO_SECONDS = 600
 MAX_SPEECH_CHARACTERS = 5000
 
 
-def audio_seconds(pcm: bytes) -> int:
+def audio_seconds(pcm: bytes | bytearray) -> int:
     """What Azure charges for: started seconds."""
     return -(-len(pcm) // PCM_BYTES_PER_SECOND)
 
@@ -235,8 +279,76 @@ def _tone(speech: SpeechText) -> bytes:
     return file.getvalue()
 
 
+FAKE_ANSWER = (
+    "I think this is a good question because people in my city talk about it every day and I have"
+    " a few ideas of my own so let me explain what I mean with a small example from my life"
+).split()
+FAKE_WORD_MS = 400
+
+
+def _spoken(pcm: bytes | bytearray) -> tuple[Segment, ...]:
+    """What the free provider hears: a word for every bit of sound, and nothing in silence."""
+    size = FAKE_WORD_MS * PCM_BYTES_PER_SECOND // 1000
+    loud = [at for at in range(0, len(pcm), size) if any(pcm[at : at + size])]
+    words = [
+        Word(
+            FAKE_ANSWER[number % len(FAKE_ANSWER)],
+            at * 1000 // PCM_BYTES_PER_SECOND,
+            FAKE_WORD_MS - 50,
+            # Every seventh word is hard to say.
+            48 if number % 7 == 6 else 92,
+            "Mispronunciation" if number % 7 == 6 else None,
+        )
+        for number, at in enumerate(loud)
+    ]
+    sentences = [words[at : at + 12] for at in range(0, len(words), 12)]
+    return tuple(
+        Segment(
+            " ".join(word.text for word in sentence) + ".",
+            sentence[0].offset_ms,
+            sentence[-1].offset_ms + sentence[-1].duration_ms - sentence[0].offset_ms,
+            86,
+            80,
+            tuple(sentence),
+        )
+        for sentence in sentences
+    )
+
+
+class _FakeListening:
+    def __init__(self, play: Callable[[str, Any], Any], heard: Callable[[str], None]) -> None:
+        self._play = play
+        self._heard = heard
+        self._pcm = bytearray()
+
+    def write(self, pcm: bytes) -> None:
+        before = audio_seconds(self._pcm)
+        self._pcm += pcm
+        if audio_seconds(self._pcm) > before and (said := _spoken(self._pcm)):
+            self._heard(" ".join(segment.text for segment in said))
+
+    async def finish(self) -> tuple[Segment, ...]:
+        reply: tuple[Segment, ...] = await self._play("listen", _spoken(self._pcm))
+        return reply
+
+
+def _face(speech: SpeechText) -> tuple[tuple[Viseme, ...], tuple[SpokenWord, ...]]:
+    """Fits _tone: 15 characters a second."""
+    words = [
+        SpokenWord(word.group(), word.start() * 1000 // 15, len(word.group()) * 1000 // 15)
+        for word in re.finditer(r"[\w']+", speech.text)
+    ]
+    shapes = [
+        Viseme(1 + ord(char) % 21, at * 1000 // 15)
+        for at, char in enumerate(speech.text)
+        if char.isalpha()
+    ]
+    return tuple(shapes), tuple(words)
+
+
 class FakeSpeech:
-    """Free provider. Scripted like FakeLlm, under "stt", "tts" and "pronunciation"."""
+    """Free provider. Scripted like FakeLlm, under "stt", "listen", "tts", "voice" and
+    "pronunciation"."""
 
     def __init__(self, script: Mapping[str, Sequence[Any]] | None = None) -> None:
         self._script = {model: list(items) for model, items in (script or {}).items()}
@@ -247,6 +359,10 @@ class FakeSpeech:
         hello = Segment("hello", 0, 500, 100, 100, (Word("hello", 0, 500, 100, None),))
         reply: tuple[Segment, ...] = await self._play("stt", example() if example else (hello,))
         return reply
+
+    @asynccontextmanager
+    async def listen(self, heard: Callable[[str], None]) -> AsyncIterator[Listening]:
+        yield _FakeListening(self._play, heard)
 
     async def assess(
         self, pcm: bytes, text: str, example: Callable[[], Assessment]
@@ -259,6 +375,10 @@ class FakeSpeech:
     async def synthesize(self, speech: SpeechText) -> bytes:
         example = _tone(speech) if speech.format == "mp3" else bytes(PCM_BYTES_PER_SECOND)
         reply: bytes = await self._play("tts", example)
+        return reply
+
+    async def voice(self, speech: SpeechText) -> Voiced:
+        reply: Voiced = await self._play("voice", Voiced(_tone(speech), *_face(speech)))
         return reply
 
     async def _play(self, model: str, default: Any) -> Any:

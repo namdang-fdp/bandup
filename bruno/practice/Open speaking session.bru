@@ -1,0 +1,25 @@
+meta {
+  name: Open speaking session
+  type: http
+  seq: 490
+}
+
+post {
+  url: http://localhost:3000/api/v1/speaking/sessions
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"testId":"{{testId}}","sectionIds":["{{sectionId}}"],"mode":"PRACTICE","examinerId":null}
+}
+
+docs {
+  Needs a session. Leave sectionIds out for every speaking part of the test. Takes one use of the plan, which comes back when nothing was said or the room failed.
+}

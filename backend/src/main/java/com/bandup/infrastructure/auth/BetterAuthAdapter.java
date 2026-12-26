@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -132,6 +133,43 @@ public class BetterAuthAdapter {
                             signedInAt,
                             json.path("mfa").asBoolean(),
                             cookie);
+                });
+    }
+
+    /** Better Auth's id of this session, which opens nothing by itself. Null when it has ended. */
+    public String loginId(String value) {
+        String key = properties.serviceKey();
+        if (key.isBlank()) throw new IllegalStateException();
+        return betterAuthClient
+                .get()
+                .uri("/api/auth/get-session?disableCookieCache=true")
+                .header("X-Auth-Service", key)
+                .header(HttpHeaders.COOKIE, cookieName() + "=" + value)
+                .exchange((req, res) -> {
+                    if (res.getStatusCode().value() != 200) throw new IllegalStateException();
+                    var json = mapper.readTree(res.getBody());
+                    if (json.isNull()) return null;
+                    String id = json.at("/session/id").asString("");
+                    if (id.isBlank()) throw new IllegalStateException();
+                    return id;
+                });
+    }
+
+    /** Whether the session with this id is still open and belongs to this open account. */
+    public boolean loginActive(String loginId, String subject) {
+        String key = properties.serviceKey();
+        if (key.isBlank()) throw new IllegalStateException();
+        return betterAuthClient
+                .post()
+                .uri("/internal/session")
+                .header("X-Auth-Service", key)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("id", loginId, "subject", subject))
+                .exchange((req, res) -> {
+                    if (res.getStatusCode().value() != 200) throw new IllegalStateException();
+                    var active = mapper.readTree(res.getBody()).path("active");
+                    if (!active.isBoolean()) throw new IllegalStateException();
+                    return active.asBoolean();
                 });
     }
 

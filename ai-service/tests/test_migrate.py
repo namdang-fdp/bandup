@@ -17,7 +17,7 @@ def empty_schema(provisioned_url: str) -> Iterator[str]:
     """The session database again, with ai_cost emptied before and re-migrated after."""
     plain = provisioned_url.replace("+psycopg", "")
 
-    # bandup_app may not create schemas, so drop only what is inside.
+    # bandup_ai may not create schemas, so drop only what is inside.
     def clear() -> None:
         with psycopg.connect(plain) as db:
             db.execute(
@@ -62,3 +62,14 @@ def test_a_failing_file_leaves_nothing_behind(empty_schema: str, tmp_path: Path)
     with pytest.raises(psycopg.Error):
         migrate(empty_schema, copy)
     assert migrate(empty_schema, MIGRATIONS) == FILES
+
+
+def test_its_role_sees_only_the_costs(provisioned_url: str) -> None:
+    with psycopg.connect(provisioned_url.replace("+psycopg", "")) as db:
+        rows = db.execute(
+            "SELECT nspname FROM pg_namespace"
+            " WHERE nspname NOT LIKE 'pg\\_%' AND has_schema_privilege(oid, 'USAGE')"
+        ).fetchall()
+        assert {name for (name,) in rows} == {"ai_cost", "information_schema", "public"}
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db.execute("SELECT 1 FROM auth.session")

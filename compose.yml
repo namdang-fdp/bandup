@@ -27,6 +27,7 @@ services:
       PGPASSWORD: ${PG_PASS}
       PGDATABASE: ${PG_DB}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:-${APP_DB_PASSWORD}}
     volumes:
       - ./auth/provision.sql:/provision.sql:ro
     command: ["psql", "-X", "-f", "/provision.sql"]
@@ -146,6 +147,8 @@ services:
       # Set to blank to turn AI grading off.
       AI_SERVICE_URL: ${AI_SERVICE_URL-http://ai-service:8000}
       AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}
+      # http://avatar-service:8000 with the profile "avatar". Blank: nobody makes new examiners.
+      AVATAR_SERVICE_URL: ${AVATAR_SERVICE_URL:-}
     depends_on:
       provision:
         condition: service_completed_successfully
@@ -159,12 +162,12 @@ services:
     healthcheck:
       disable: true
     environment: &ai-db
-      AI_DATABASE_URL: postgresql+psycopg://bandup_app:${APP_DB_PASSWORD}@postgres:5432/${PG_DB}
+      AI_DATABASE_URL: postgresql+psycopg://bandup_ai:${AI_DB_PASSWORD:-${APP_DB_PASSWORD}}@postgres:5432/${PG_DB}
     depends_on:
       provision:
         condition: service_completed_successfully
 
-  # Internal only: never route /internal/* here from a proxy.
+  # Never route /internal/* here from a proxy. /ws/speaking is the only way in for browsers.
   ai-service:
     image: bandup-ai:${AI_IMAGE_TAG:-local}
     environment:
@@ -173,6 +176,9 @@ services:
       AI_PROVIDER: ${AI_PROVIDER:-fake}
       # Media files are read from here only, by both providers.
       AI_MEDIA_ORIGIN: http://minio:9000
+      # The speaking room: where sessions are kept, and the only site that may open it.
+      AI_BACKEND_URL: http://backend:8080
+      AI_APP_ORIGIN: http://localhost:${PROXY_PORT:-3000}
       # Only for real, which refuses to start without them.
       AZURE_FOUNDRY_ENDPOINT: ${AZURE_FOUNDRY_ENDPOINT:-}
       AZURE_FOUNDRY_API_KEY: ${AZURE_FOUNDRY_API_KEY:-}
@@ -190,6 +196,22 @@ services:
     stop_grace_period: 40s
     ports:
       - "127.0.0.1:${AI_PORT:-8000}:8000"
+
+  # Blender, for learners who make their own examiner. Internal only, and large: about 2 GB.
+  avatar-service:
+    build: ./avatar-service
+    image: bandup-avatar:${AVATAR_IMAGE_TAG:-local}
+    profiles: [avatar]
+    environment:
+      AI_SERVICE_KEY: ${AI_SERVICE_KEY:-}
+      AI_MEDIA_ORIGIN: http://minio:9000
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    ports:
+      - "127.0.0.1:${AVATAR_PORT:-8001}:8000"
 
   frontend:
     image: ${REGISTRY}/band-up-frontend:${FRONTEND_TAG}

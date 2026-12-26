@@ -19,21 +19,21 @@
 - Bảng "trỏ tới đúng một trong nhiều cha" dùng các cột FK nullable + `CHECK (num_nonnulls(...) = 1)` (`content.media_asset`, `practice.ai_grading`).
 - `room` và `community` vẫn được thiết kế lại theo cùng quy ước dù chưa phát triển thêm.
 
-## Tổng quan: 9 module, 89 bảng
+## Tổng quan: 9 module, 91 bảng
 
 | Module | Số bảng | Bảng |
 |---|---|---|
 | identity | 7 | app_user, learner_profile, role, permission, role_permission, user_role, plan_mail |
 | billing | 10 | plan, plan_feature, subscription, payment_order, payment_webhook_event, feature_usage, feature_hold, free_ai_claim, free_ai_day, plan_notice |
 | content | 21 | test, section, question_group, question, media_asset, test_snapshot, test_snapshot_file, test_review, question_flag, import_job, import_file, generation_job, generation_try, generation_audio, running_ai_work, topic, topic_prompt, topic_idea, topic_expression, sentence_frame, lesson |
-| practice | 12 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
+| practice | 14 | attempt, attempt_section, answer, mock_exam_run, score_result, ai_grading, speaking_session, speaking_answer, examiner, clip, clip_sentence, sentence_practice, sentence_try, placement_paper |
 | vocabulary | 8 | deck, vocab_item, review_state, review_log, vocab_import, idea_question, idea_exercise, missing_term |
 | analytics | 7 | attempt_event, attempt_analysis, question_signal, user_baseline, skill_progress, question_stat, reported_score |
 | engagement | 13 | goal_setting, activity, daily_activity, xp_item, xp_total, badge, league_week, league_member, league_place, friend_pair, reminder, notification, push_device |
 | room | 6 | room, room_member, room_message, study_session, study_interval, study_task |
 | community | 7 | post, tag, post_tag, post_reaction, comment, friendship, block |
 
-Không tính trong 89 bảng:
+Không tính trong 91 bảng:
 
 - Schema `auth` của Better Auth (`user`, `session`, `account`, `verification` + bảng plugin), do service auth quản lý.
 - Schema `ai_cost` của ai-service (BAND-16): `price`, `operation`, `attempt`, cùng bảng `migration_history`.
@@ -50,7 +50,7 @@ Không tính trong 89 bảng:
 
 - Schema `platform` migrate trước tiên từ `db/platform/`. Flyway tạo `event_publication` bằng DDL v2 chép nguyên văn từ Modulith. JobRunr tự migrate `jobrunr_*` vào schema này qua `table-prefix: platform.`. `PlatformDriftTest` đỏ khi nâng Modulith làm đổi DDL đó. JobRunr storage chỉ khởi động sau migration (`ModuleMigrationsInitializerDetector`).
 - Mỗi schema có location `db/migration/<module>/`, bảng `flyway_schema_history` riêng và V1 riêng. Chín bộ chạy tuần tự identity → billing → content → practice → vocabulary → analytics → engagement → room → community, lỗi ở bộ nào thì ứng dụng không khởi động. `clean` tắt.
-- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema nghiệp vụ, schema auth, platform và ai_cost cho một role chung bandup_app (owner đổi ngày 22/12/2026). Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. [Migration ai_cost](../../ai-service/migrations/) theo cùng cách, chạy bằng `python -m bandup_ai.migrate`. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
+- BAND-13 dùng [provision.sql](../../auth/provision.sql) trong Compose để cấp trước chín schema nghiệp vụ, schema auth, platform cho một role chung bandup_app (owner đổi ngày 22/12/2026), và ai_cost cho role riêng bandup_ai (BAND-76). Flyway chỉ quản lý chín schema nghiệp vụ. [Migration auth](../../auth/migrations/) chạy bằng lệnh riêng, có history và checksum. [Migration ai_cost](../../ai-service/migrations/) theo cùng cách, chạy bằng `python -m bandup_ai.migrate`. Spring đọc ghi được bảng auth ở mức DB, ranh giới giữa hai service do code giữ.
 - V1 chỉ có DDL. Dữ liệu tham chiếu của prod (role, permission, plan) được thêm bằng migration V2 ở BAND-19 và task billing.
 - V2 của identity (BAND-19) thêm ba role, ba permission, cho phép `target_exam`, `target_level`, `ui_locale` trống và thêm `role.bootstrapped_at`. Seed dev không còn chứa role và permission, nên checksum của nó đổi: DB từng chạy profile `dev` trước BAND-19 phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
 - Cột JSON của đề thi (BAND-20) có hình dạng cố định, là các record trong `content.catalog.entity`: `section.content` `{passage, transcript}`, `question_group.content` `{text, options, transcript}`, `question.prompt` `{text, options}`, `question.answer_key` `{answers}`, `question.explanation` `{vi, en}`. `options` là mảng `{key, text}`. Chữ là Markdown, giao diện phải tắt HTML khi hiển thị.
@@ -71,6 +71,7 @@ Không tính trong 89 bảng:
 - V10 của content (BAND-57) thêm `generation_audio`: mỗi đoạn đọc của phần Nghe và file ghép là một dòng, có `object_key` từ trước khi đọc nên không object nào thiếu dòng. `size_bytes` trống nghĩa là chưa có trong kho, chạy lại chỉ đọc những dòng đó. `GenerationUpkeepJob` dọn khi việc đã xong hoặc đã mất và 15 phút không cấp URL ghi nào: xoá object trước, dòng sau, trừ file mà một đề đang dùng.
 - V11 của content (BAND-54) cho `question_flag.reporter_id` trống khi báo lỗi đã đóng. `ReporterForgetJob` xoá người báo sau 90 ngày kể từ lúc đóng, giữ lại câu, lý do và ghi chú. Báo lỗi đang mở luôn có người báo.
 - V2 của practice (BAND-22) thêm index `attempt.user_id` và cho phép `scaled_score`, `scale` trống: hai cột cùng có hoặc cùng trống. V3 thêm bảng `dictation_sentence`, V5 đã xoá.
+- V7 đến V9 của practice (BAND-76) thêm phòng nói. `speaking_session` giữ một buổi: đề, chế độ, giám khảo, lượt đã giữ, và mã băm của vé, không bao giờ giữ vé. Mỗi người có tối đa một buổi đang mở (index duy nhất). `speaking_answer` giữ từng câu trả lời: `phrases` trống là im lặng, null là máy không nhận ra. Bản ghi nằm ở MinIO, hết hạn sau 30 ngày. `ai_grading` dùng chung cho Viết và Nói, phân biệt bằng `kind`. `examiner` giữ gương mặt: chỉ `shared` mới hiện cho người khác.
 - V4 của content và V5 của practice (BAND-85) thêm bài ngắn và luyện từng câu. `content.lesson` không phải đề thi nên đứng riêng, một dòng một file nghe. `practice.clip` chép tên và lời từ content, `id` là ID của section, question_group hoặc lesson. Mốc câu trống khi chưa có AI. `clip.preparation_id` là khoá yêu cầu gửi ai-service. `sentence_practice.last_result` giữ chữ đã gõ hoặc điểm từng âm, không bao giờ có âm thanh. `sentence_try` giữ mọi lần thử, chỉ thêm không sửa, theo ADR-008. Mỗi dòng phát một `SentencePracticedEvent` cùng `id`. Lời đổi thì `sentence_practice` bị xoá, `sentence_try` thì không. V5 xoá bảng `dictation_sentence` mà không chép dữ liệu sang: trước khi deploy phải kiểm bảng này trên VPS còn trống.
 - V2 của billing (BAND-23) thêm năm gói, đổi `plan_feature.monthly_quota` thành `quota` không được trống, thêm `quota_period`, đổi `feature_usage.period_start` sang thời điểm, thêm trạng thái `REFUNDED`, ba bảng `feature_hold`, `free_ai_claim`, `free_ai_day`, và index cho `payment_order.user_id`. Gói giá 0 không thể mở bán. Seed dev chỉ còn mở bán ba gói tháng, nên DB từng chạy profile `dev` phải tạo lại. Migration không dùng `ON CONFLICT`: giữ lại giá cũ trong im lặng tệ hơn báo lỗi.
 - V3 của billing (BAND-62) thêm index `feature_hold (user_id, created_at)` để biết người mua đã dùng gì từ lúc trả tiền, và bảng `plan_notice` cho lời nhắc sắp hết hạn (BAND-61).

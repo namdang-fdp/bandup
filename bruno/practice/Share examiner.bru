@@ -1,0 +1,25 @@
+meta {
+  name: Share examiner
+  type: http
+  seq: 501
+}
+
+put {
+  url: http://localhost:3000/api/v1/speaking/examiners/{{examinerId}}/shared
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"shared":true}
+}
+
+docs {
+  Needs a session and content:publish. Only for a face that everybody may see.
+}
