@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -170,6 +170,7 @@ dependencies = [
     { name = "pypdfium2" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "uvicorn" },
+    { name = "websockets" },
 ]
 
 [package.dev-dependencies]
@@ -179,7 +180,6 @@ dev = [
     { name = "pytest-asyncio" },
     { name = "ruff" },
     { name = "testcontainers" },
-    { name = "websockets" },
 ]
 
 [package.metadata]
@@ -193,6 +193,7 @@ requires-dist = [
     { name = "pypdfium2", specifier = ">=5.16.0" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "uvicorn", specifier = ">=0.58.0" },
+    { name = "websockets", specifier = ">=17.4" },
 ]
 
 [package.metadata.requires-dev]
@@ -202,7 +203,6 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
     { name = "ruff", specifier = ">=0.17.8" },
     { name = "testcontainers", specifier = ">=4.15.0" },
-    { name = "websockets", specifier = ">=17.4" },
 ]
 
 [[package]]
