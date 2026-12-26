@@ -13,7 +13,7 @@ Backend là **một ứng dụng Spring Boot (modular monolith)**: deploy một 
 |---|---|---|
 | Cùng học | `room` | phòng học, có mặt, đồng hồ và phiên học, việc cần làm, chat, cuộc gọi, lịch phòng, báo cáo |
 | Quan sát | `analytics` | sự kiện làm bài, suy luận độ tự tin, tiến độ, sẵn sàng, thống kê câu hỏi |
-| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push), thông báo trong web |
+| Quan sát | `engagement` | mục tiêu ngày, chuỗi ngày học, XP, huy hiệu, kỷ lục, giải đấu tuần, nhắc học (email/push), thông báo trong web. Nghe event của `room` cho lời mời, nhắc giờ học và chuỗi ngày |
 | Học | `practice` | bài làm, chấm điểm, chấm AI Viết/Nói, giám khảo Nói live, thi thử |
 | Học | `vocabulary` | kho từ cá nhân, kho bộ thẻ chung, ôn lặp lại ngắt quãng, "biến ý thành câu" |
 | Nội dung | `content` | ngân hàng đề, adapter kỳ thi IELTS/VSTEP, duyệt đề, nhập đề, AI sinh đề, bộ chủ đề |
