@@ -46,12 +46,9 @@ const paragraphs = (texts?: string[]) =>
 export function PolicyPage({
     language,
     name = 'privacy',
-    first,
 }: {
     language: ReactNode;
     name?: 'privacy' | 'purchasePolicy';
-    /** A section that depends on the server, above the others. */
-    first?: Section;
 }) {
     const t = useTranslations(name);
     const sections = t.raw('sections') as Section[];
@@ -72,7 +69,7 @@ export function PolicyPage({
                         </p>
                     )}
                 </div>
-                {[...(first ? [first] : []), ...sections].map(
+                {sections.map(
                     ({ title, id, text, table, list, steps, after }) => (
                         <section key={title} id={id} className="grid gap-4">
                             <h2 className="text-2xl">{title}</h2>

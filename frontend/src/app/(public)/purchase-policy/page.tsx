@@ -19,27 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
     if (!(await showsPolicy())) notFound();
-    const t = await getTranslations('purchasePolicy');
     const signedIn = await hasSessionCookie();
-    const { SELLER_NAME, SELLER_ADDRESS, SELLER_TAX_CODE } = process.env;
     return (
         <PolicyPage
             name="purchasePolicy"
             language={<LocaleSwitcher signedIn={signedIn} />}
-            first={
-                SELLER_NAME && SELLER_ADDRESS && SELLER_TAX_CODE
-                    ? {
-                          title: t('seller.title'),
-                          text: [
-                              `${t('seller.line', {
-                                  name: SELLER_NAME,
-                                  address: SELLER_ADDRESS,
-                                  taxCode: SELLER_TAX_CODE,
-                              })}{email}`,
-                          ],
-                      }
-                    : undefined
-            }
         />
     );
 }

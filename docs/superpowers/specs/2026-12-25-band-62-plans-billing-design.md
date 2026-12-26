@@ -109,11 +109,9 @@ flowchart TD
 
 ## Trang chính sách (BAND-63)
 
-Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không chép vào trang. Bản en dịch từ bản vi dưới đây. `{...}` là chỗ lấy từ cấu hình; thiếu biến `SELLER_*` thì không hiện dòng người bán.
+Dùng chung khung `PolicyPage` với `/privacy`. Giá và số lượt không chép vào trang. Bản en dịch từ bản vi dưới đây. `{email}` là địa chỉ liên hệ chung của trang.
 
 > ### Chính sách mua gói và hoàn tiền
->
-> **Người bán.** {SELLER_NAME} · {SELLER_ADDRESS} · mã số thuế {SELLER_TAX_CODE} · {email}
 >
 > **Bạn mua gì.** Gói dùng trong một tháng, mở thêm lượt AI để chấm bài Viết và luyện Nói. Số lượt và giá từng gói hiện ở trang Gói của tôi trước khi bạn trả. Phần còn lại của BandUp vẫn miễn phí. Dùng trên trình duyệt ở máy tính hoặc điện thoại.
 >
@@ -174,7 +172,7 @@ Hiện chỉ owner và vợ dùng, chưa bán công khai. Owner làm các bướ
 2. Gửi thông báo nền tảng cho Bộ Công Thương và chờ xác nhận (NĐ 248 Đ.23, 24). Nơi nộp có lẽ là [online.gov.vn](https://online.gov.vn), tôi chưa kiểm.
    - Xem lại giá theo chi phí chấm thật, và phí payOS sau 31/12/2026 trong my.payos.vn.
    - Dùng hai kênh payOS riêng cho dev và production.
-3. Thêm vào SOPS và `deploy/compose.prod.yaml`: 3 biến `SELLER_*` (3 biến `PAYOS_*` đã có sẵn). Deploy.
+3. Thêm mục người bán (tên, địa chỉ, mã số thuế) vào trang chính sách. Owner đã bỏ mục này ngày 26/12/2026 vì chưa bán thật. Deploy.
 4. Đăng ký webhook `https://bandup.dorriss.com/api/v1/billing/payos/webhook` bằng `confirm-webhook`.
 5. Bằng tài khoản admin: đọc trang chính sách, mua thật một gói, xem đơn thành `PAID` và gói được cấp, chuyển trả nếu cần rồi ghi nhận hoàn tiền.
 6. Mở bán bằng một PR nhỏ: migration bật `is_active` cho ba gói, mục payOS ở `/privacy` và ngày cập nhật.
@@ -183,7 +181,7 @@ Tắt bán: một migration đặt lại `false`. Gói đã mua vẫn chạy.
 
 ## Kiểm thử
 
-Theo luật chung của [file giao việc](../plans/2026-12-25-epic-plans-billing.md): `mvnw verify`, lint, check-types, test, build, test:smoke, trình duyệt thật qua proxy với payOS giả (mua mới, mua lại, lên gói, bỏ ngang, quá 15 phút, payOS lỗi), vi và en, bàn phím, 390 px, hai tài khoản.
+Theo luật chung của [file giao việc](../plans/2026-12-25-epic-plans-billing.md): `mvnw verify`, lint, check-types, test, build, test:smoke, trình duyệt thật qua proxy (mua mới, mua lại, lên gói, bỏ ngang, quá 15 phút, payOS lỗi), vi và en, bàn phím, 390 px, hai tài khoản.
 
 ## Không làm
 
