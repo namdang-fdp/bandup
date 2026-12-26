@@ -1,6 +1,6 @@
 import { Headphones, PhoneOff, Settings2, Users, Video } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -35,6 +35,7 @@ import type { Room, RoomPerson } from '../api/rooms';
 import { canShareScreen } from '../call/devices';
 import { callSession } from '../call/session';
 import { useCallAction, useRoomCall } from '../hooks/use-call';
+import { useFocusBack } from '../hooks/use-focus-back';
 import { usePeople } from '../hooks/use-rooms';
 import { useCall, useCallPreferences } from '../stores/call';
 import { DeviceButton } from './call-buttons';
@@ -50,6 +51,7 @@ export function CallCard({ room }: { room: Room }) {
     const { data: people, refetch } = usePeople(room.id);
     const { status, ended, roomId } = useCall();
     const [preparing, prepare] = useState(false);
+    const focusBack = useFocusBack();
     if (!call || !people) return null;
     const inside = status !== 'out' && roomId === room.id;
     const others = call.people.filter(({ me }) => !me).length;
@@ -102,7 +104,7 @@ export function CallCard({ room }: { room: Room }) {
                     }
                 }}
             >
-                <DialogContent closeLabel={t('close')}>
+                <DialogContent closeLabel={t('close')} {...focusBack}>
                     <Preview
                         call={call}
                         onEnter={() => {
@@ -178,6 +180,9 @@ function AudioOnly() {
     );
 }
 
+/** Somebody to report or to block, and the menu this came from. */
+type Asked = { type: 'block' | 'report'; person: RoomPerson; menuId: string };
+
 function Inside({
     room,
     call,
@@ -193,8 +198,13 @@ function Inside({
     const act = useCallAction(room.id);
     const { status, own } = useCall();
     const [settings, openSettings] = useState(false);
-    const [blocking, block] = useState<RoomPerson | null>(null);
-    const [reporting, report] = useState<RoomPerson | null>(null);
+    const focusBack = useFocusBack();
+    const card = useRef<HTMLDivElement>(null);
+    const [asked, ask] = useState<Asked | null>(null);
+    // The button to join is gone, so the focus goes to what took its place.
+    useEffect(() => {
+        if (useCall.getState().status === 'entering') card.current?.focus();
+    }, []);
     const cards = new Map(people.map((person) => [person.userId, person]));
     // Somebody may be in the call before the list of members says so.
     const seated = call.people
@@ -214,7 +224,7 @@ function Inside({
     const pictures = call.mode === 'FULL' && call.minutesLeft > 0;
     const tile = { host: room.host, roomId: room.id, refetch };
     return (
-        <Card className="enter">
+        <Card ref={card} tabIndex={-1} className="enter outline-none">
             <CardHeader className="flex flex-row items-center justify-between gap-3">
                 <CardTitle>
                     <h2 className="text-xl">{t('title')}</h2>
@@ -243,8 +253,9 @@ function Inside({
                             person={screen.person}
                             card={screen.card}
                             screen={screen.track}
-                            onBlock={() => block(screen.card)}
-                            onReport={() => report(screen.card)}
+                            onAsk={(type, menuId) =>
+                                ask({ type, menuId, person: screen.card })
+                            }
                         />
                     )}
                     {seated.map(({ person, card }) => (
@@ -253,8 +264,9 @@ function Inside({
                             key={person.userId}
                             person={person}
                             card={card}
-                            onBlock={() => block(card)}
-                            onReport={() => report(card)}
+                            onAsk={(type, menuId) =>
+                                ask({ type, menuId, person: card })
+                            }
                         />
                     ))}
                 </div>
@@ -298,7 +310,7 @@ function Inside({
                 </div>
             </CardContent>
             <Dialog open={settings} onOpenChange={openSettings}>
-                <DialogContent closeLabel={t('close')}>
+                <DialogContent closeLabel={t('close')} {...focusBack}>
                     <DialogHeader>
                         <DialogTitle>{t('settings')}</DialogTitle>
                         <DialogDescription>
@@ -311,46 +323,53 @@ function Inside({
                     </div>
                 </DialogContent>
             </Dialog>
-            {reporting && (
+            {asked?.type === 'report' && (
                 <ReportDialog
                     roomId={room.id}
                     target={{
-                        name: reporting.displayName,
-                        userId: reporting.userId,
+                        name: asked.person.displayName,
+                        userId: asked.person.userId,
                     }}
-                    onClose={() => report(null)}
+                    returnTo={asked.menuId}
+                    onClose={() => ask(null)}
                 />
             )}
-            <AlertDialog
-                open={blocking !== null}
-                onOpenChange={() => block(null)}
-            >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle className="break-words">
-                            {t('blockTitle', {
-                                name: blocking?.displayName ?? '',
-                            })}
-                        </AlertDialogTitle>
-                        <AlertDialogDescription>
-                            {t('blockText')}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>{t('keep')}</AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={() =>
-                                act.mutate({
-                                    type: 'block',
-                                    userId: blocking!.userId,
-                                })
-                            }
-                        >
-                            {t('block')}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            {asked?.type === 'block' && (
+                <AlertDialog open onOpenChange={() => ask(null)}>
+                    <AlertDialogContent
+                        onCloseAutoFocus={() =>
+                            (
+                                document.getElementById(asked.menuId) ??
+                                card.current
+                            )?.focus()
+                        }
+                    >
+                        <AlertDialogHeader>
+                            <AlertDialogTitle className="break-words">
+                                {t('blockTitle', {
+                                    name: asked.person.displayName,
+                                })}
+                            </AlertDialogTitle>
+                            <AlertDialogDescription>
+                                {t('blockText')}
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>{t('keep')}</AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={() =>
+                                    act.mutate({
+                                        type: 'block',
+                                        userId: asked.person.userId,
+                                    })
+                                }
+                            >
+                                {t('block')}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
         </Card>
     );
 }

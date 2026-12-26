@@ -1,5 +1,6 @@
 import { EyeOff, MicOff, MoreHorizontal, ScreenShare } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 import { LearnerAvatar } from '@/components/learner-avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,8 +31,7 @@ export function CallTile({
     host,
     roomId,
     refetch,
-    onBlock,
-    onReport,
+    onAsk,
 }: {
     person: CallPerson;
     card: RoomPerson;
@@ -40,11 +40,12 @@ export function CallTile({
     host: boolean;
     roomId: string;
     refetch: () => Promise<{ data?: RoomPerson[] }>;
-    onBlock: () => void;
-    onReport: () => void;
+    /** The dialog gives the focus back to the menu with this id. */
+    onAsk: (type: 'block' | 'report', menuId: string) => void;
 }) {
     const t = useTranslations('room.call');
     const act = useCallAction(roomId);
+    const menuId = useId();
     const { me, hidden, tracks, userId } = person;
     const of = (source: CallSource) =>
         tracks.find((track) => track.source === source);
@@ -120,6 +121,7 @@ export function CallTile({
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button
+                            id={menuId}
                             size="icon"
                             variant="secondary"
                             aria-label={t('actions', { name })}
@@ -128,7 +130,7 @@ export function CallTile({
                             <MoreHorizontal aria-hidden />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent align="end" aria-labelledby={menuId}>
                         {host &&
                             tracks.map(({ id, source }) => (
                                 <DropdownMenuItem
@@ -155,10 +157,14 @@ export function CallTile({
                         >
                             {t(hidden ? 'show' : 'hide')}
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={onBlock}>
+                        <DropdownMenuItem
+                            onSelect={() => onAsk('block', menuId)}
+                        >
                             {t('block')}
                         </DropdownMenuItem>
-                        <DropdownMenuItem onSelect={onReport}>
+                        <DropdownMenuItem
+                            onSelect={() => onAsk('report', menuId)}
+                        >
                             {t('report')}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
