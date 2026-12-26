@@ -4,14 +4,20 @@ an exam is built."""
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
 from bandup_ai.routes import ApiModel
 
 Line = Annotated[str, Field(min_length=1, max_length=2000)]
 
 
-class Turn(ApiModel):
+class RoomModel(ApiModel):
+    """Read from Spring with its names, and built here with ours."""
+
+    model_config = ConfigDict(validate_by_name=True)
+
+
+class Turn(RoomModel):
     """The examiner speaks, and the learner answers when there is time for it."""
 
     say: Line
@@ -21,7 +27,7 @@ class Turn(ApiModel):
     answer_seconds: Annotated[int, Field(ge=5, le=300)] | None = None
 
 
-class Card(ApiModel):
+class Card(RoomModel):
     """What lies on the desk during a part. The room only passes it on."""
 
     title: Annotated[str, Field(max_length=200)]
@@ -30,7 +36,7 @@ class Card(ApiModel):
     ideas: Annotated[list[Annotated[str, Field(max_length=500)]], Field(max_length=10)] = []
 
 
-class Part(ApiModel):
+class Part(RoomModel):
     number: Annotated[int, Field(ge=1, le=9)]
     code: Annotated[str, Field(pattern=r"^[A-Z0-9_]{1,40}$")]
     # None: only the session has a limit.
@@ -39,7 +45,7 @@ class Part(ApiModel):
     turns: Annotated[list[Turn], Field(min_length=1, max_length=60)]
 
 
-class Plan(ApiModel):
+class Plan(RoomModel):
     session_id: UUID
     user_id: UUID
     # EXAM follows the script. PRACTICE may ask more after an answer.
