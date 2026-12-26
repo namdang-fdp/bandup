@@ -59,12 +59,14 @@ flowchart LR
 ## Vé và phiên
 
 1. `POST /speaking/sessions` tạo buổi nói và giữ một lượt trong cùng transaction.
-2. `POST /speaking/sessions/{id}/ticket` trả vé 32 byte ngẫu nhiên. Redis giữ băm SHA-256 của vé, sống 30 giây, kèm người dùng, buổi nói và ID phiên đăng nhập.
+2. `POST /speaking/sessions/{id}/ticket` trả vé 32 byte ngẫu nhiên. Dòng của buổi nói giữ băm SHA-256 của vé, hạn 30 giây và ID phiên đăng nhập. Vé mới thay vé cũ.
 3. Trình duyệt mở `wss://…/ws/speaking`, subprotocol `bandup.speaking.v1`. ai-service kiểm Origin rồi chờ frame `join` tối đa 5 giây.
-4. ai-service đổi vé với Spring. Spring lấy vé ra bằng `GETDEL`, nên hai lần đổi cùng lúc chỉ một lần được.
+4. ai-service đổi vé với Spring. Spring xoá băm bằng một câu `UPDATE` có điều kiện, nên hai lần đổi cùng lúc chỉ một lần được.
 5. Mỗi 60 giây ai-service hỏi lại Spring. Spring hỏi auth xem phiên đăng nhập còn sống, tài khoản không bị khoá, gói còn tính năng. Mất quyền thì đóng ngay. Không hỏi được hai lần liền thì đóng và trả lượt.
 
-Vé không nằm trong URL và không vào log. Chưa đổi vé thì mọi frame khác, kể cả audio, làm đóng kết nối. Cookie của người học không rời Spring: Redis chỉ giữ ID phiên.
+Vé không nằm trong URL và không vào log. Chưa đổi vé thì mọi frame khác, kể cả audio, làm đóng kết nối. Cookie của người học không rời Spring: database chỉ giữ ID phiên, và xoá khi buổi nói kết thúc.
+
+**Khác với ADR-002:** ADR ghi vé nằm trong Redis. Backend trên production chưa nối Redis, nên dùng Redis sẽ thêm một dịch vụ và một mật khẩu chỉ để giữ một dòng 30 giây. Postgres cho cùng bảo đảm dùng một lần.
 
 ## Giao thức `bandup.speaking.v1`
 
@@ -88,7 +90,8 @@ Frame chữ là JSON. Frame nhị phân là audio: 4 byte số lượt (big-endi
 | `prepare` | Bắt đầu chuẩn bị, còn bao nhiêu giây |
 | `listen` | Tới lượt người học, tối đa bao nhiêu giây |
 | `heard` | Chữ vừa nghe được, chỉ có ở chế độ luyện |
-| `silence` | Im lặng lâu, sắp sang câu sau |
+| `silence` | Im lặng lâu, sắp sang câu sau. Không có số giây là đã nói lại |
+| `over` | Hết lượt nói, tắt mic |
 | `end` | Kết thúc và lý do |
 | `error` | Mã lỗi ngắn |
 
@@ -250,9 +253,8 @@ Route nội bộ dùng `AI_SERVICE_KEY`, chung khoá với chiều ngược lạ
 | `practice/V7` | `speaking_session` thêm đề, phần, giám khảo, tính năng billing, lý do kết thúc. Bảng `speaking_answer`: mỗi câu trả lời một dòng, gồm câu hỏi, bản chép lời, số đo, key audio, hạn xoá |
 | `practice/V8` | `ai_grading` cho Nói: mỗi buổi một lần chấm chưa lỗi |
 | `practice/V9` | Bảng `examiner`: avatar và trạng thái chuyển đổi |
-| `ai-service/005` | Giá của khẩu hình và nghe trực tiếp |
 
-Billing không cần migration mới: mã tính năng và hạn mức đã có, chỉ đổi thời lượng từ 12 lên 15 phút trong mã và chữ.
+ai-service và billing không cần migration mới. Khẩu hình và nghe trực tiếp cùng giá với đọc và nghe đã có trong sổ. Trong billing, mã tính năng và hạn mức đã có, chỉ đổi thời lượng từ 12 lên 15 phút trong mã và chữ.
 
 **Riêng tư:** audio, lời nói và vé không vào log. Trang `/privacy` nói tới bản ghi, avatar và Avaturn trong cùng PR. Màn thử mic nhắc việc lưu bản ghi trước khi thu. Job mỗi ngày xoá bản ghi quá 30 ngày.
 
@@ -269,7 +271,7 @@ Chưa làm bước 2 thì phòng nói báo không kết nối được và trả
 ## Kiểm thử
 
 - **ai-service**, provider giả: vé dùng lại, hết hạn, sai Origin, audio trước khi vào, hai tab, rớt mạng rồi vào lại, im lặng, nói quá giờ, provider lỗi từng khâu, mất quyền giữa buổi, phòng bận.
-- **Backend**, Postgres và Redis thật: hai lần đổi vé cùng lúc, buổi của người khác trả 404, giữ và trả lượt trong từng cách kết thúc, chấm lặp, xoá bản ghi.
+- **Backend**, Postgres thật: hai lần đổi vé cùng lúc, buổi của người khác trả 404, giữ và trả lượt trong từng cách kết thúc, chấm lặp, xoá bản ghi.
 - **Avatar:** chuyển đổi một file GLB tổng hợp, từ chối file sai xương, file hỏng, file quá lớn.
 - **Trình duyệt thật** với mic giả của Chrome: trọn một buổi VSTEP và một buổi IELTS, chỉ dùng bàn phím, và khi không có WebGL.
 - **Đo và ghi vào PR:** RAM của ai-service với một và vài phòng, RAM của Blender, dung lượng tải trang, số tam giác.

@@ -6,7 +6,7 @@
 
 **Architecture:** Spring dựng kịch bản, giữ lượt và kết quả. ai-service chạy máy phiên trong bộ nhớ qua WebSocket. avatar-service chạy Blender để chuyển avatar. Frontend tách phần nói chuyện với máy chủ khỏi phần vẽ 3D.
 
-**Tech Stack:** FastAPI, Azure Speech SDK 1.53.2 · Spring Boot 4, Java 25, Redis, JobRunr · bpy 5.2.2, VRM add-on 4.10.2 · Next 16, three 0.188, @pixiv/three-vrm · bpy 5.3.1 để dựng phòng.
+**Tech Stack:** FastAPI, Azure Speech SDK 1.53.2 · Spring Boot 4, Java 25, JobRunr · bpy 5.2.2, VRM add-on 4.10.2 · Next 16, three 0.188, @pixiv/three-vrm · bpy 5.3.1 để dựng phòng.
 
 **Spec:** [thiết kế](../specs/2026-12-26-band-76-speaking-room-design.md) và [tiêu chí chấm](../specs/2026-12-26-band-76-speaking-rubric.md)
 
@@ -17,7 +17,7 @@
 - Không khoá, giọng người thật, avatar hay chuyển động không rõ giấy phép trong repo.
 - Vé 32 byte, sống 30 giây, dùng một lần. `join` trong 5 giây. Kiểm lại phiên mỗi 60 giây.
 - Trần 900 giây, dùng thử 240 giây. Nối lại trong 60 giây. Audio PCM 16 kHz, 16 bit, mono.
-- Migration `practice` V7–V9, `ai-service` 005. Bruno seq 490–529.
+- Migration `practice` V7–V9. Bruno seq 490–529.
 - JPA, không SQL thô trong Java. Không giữ transaction khi chờ mạng.
 - Lời người nói chỉ đi qua `Untrusted`. Audio, chữ và vé không vào log.
 - Không thêm công tắc.
@@ -38,7 +38,7 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 ### Task 1: Nghe trực tiếp và đọc kèm khẩu hình
 
-**Files:** `providers.py`, `azure_speech.py`, `operations.py`, `migrations/005_speaking_room.sql`, `tests/fake_azure.py`, `tests/test_azure_live.py`, `tests/test_azure_voice.py`
+**Files:** `providers.py`, `azure_speech.py`, `operations.py`, `tests/fake_azure.py`, `tests/test_azure_live.py`, `tests/test_azure_voice.py`
 
 **Produces:**
 - `Listening` (Protocol): `write(pcm: bytes) -> None`, `finish() -> tuple[Segment, ...]`, `cancel() -> None`
@@ -85,7 +85,7 @@ Gói mới `ai-service/src/bandup_ai/room/`. File `speaking.py` sẵn có là đ
 
 ### Task 5: Dữ liệu và phiên nội bộ
 
-**Files:** `practice/V7..V9`, `speaking/entity/*`, `common/security/InternalKeyFilter.java`, `RedisHelper.take`, `auth/src/http/gateway.ts` (`POST /internal/session`)
+**Files:** `practice/V7..V9`, `speaking/entity/*`, `common/security/InternalKeyFilter.java`, `auth/src/http/gateway.ts` (`POST /internal/session`)
 
 - [ ] Test migration, test khoá nội bộ sai trả 401 và cookie người học không mở được route nội bộ.
 
