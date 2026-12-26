@@ -60,6 +60,14 @@ bandup:
     silence: PT70S
     grace: PT30S
     recheck: PT60S
+  room:
+    enabled: ${ROOM_ENABLED:false}
+    keep-interval: PT5M
+    hosted: 5
+    joined: 30
+    seat-kept: PT24H
+    idle: P60D
+    invite-lasts: P7D
   payos: # Without all three keys the app boots, checkout answers 503 and webhooks are rejected.
     client-id: ${PAYOS_CLIENT_ID:}
     api-key: ${PAYOS_API_KEY:}
