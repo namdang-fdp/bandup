@@ -15,7 +15,7 @@ import {
 } from './gestures';
 import { createArm, type Arm } from './limbs';
 import { mouthAt, visemeNames, type Viseme, type Weights } from './lips';
-import { approach, clamp, drift, plateau, pulse, Spring } from './maths';
+import { approach, clamp, drift, ease, plateau, pulse, Spring } from './maths';
 import { silentPlan, speechAt, type SpeechPlan } from './speech';
 
 const { degToRad, radToDeg } = MathUtils;
@@ -447,13 +447,17 @@ export class Examiner {
         this.body.shoulders.follow(raised, 6, dt);
     }
 
-    /** Small strokes along a line, with a pause after some words. */
+    /** Small strokes along a line, then back to the start of the next one. */
     private write(wrist: Vector3) {
         const t = this.time;
-        const busy = plateau((t * 0.42) % 1, 0.05, 0.72, 0.08, 0.1);
-        wrist.x += (((t * 0.42) % 1) * -0.045 + 0.02) * -1;
-        wrist.z += Math.sin(t * 13) * 0.0028 * busy;
+        const line = (t * 0.36) % 1;
+        const busy = plateau(line, 0.04, 0.74, 0.08, 0.08);
+        const along =
+            line < 0.76 ? line / 0.76 : 1 - ease((line - 0.76) / 0.24);
+        // From the left to the right of the examiner.
+        wrist.x += 0.022 - 0.045 * along;
         wrist.y += Math.sin(t * 17 + 1) * 0.0012 * busy + (1 - busy) * 0.004;
+        wrist.z += Math.sin(t * 13) * 0.0028 * busy;
     }
 
     private express({ mood, line }: Cue, dt: number, ms: number, brow: number) {
