@@ -18,7 +18,7 @@ import java.util.UUID;
 public interface IntakeItemRepository extends JpaRepository<IntakeItem, UUID> {
     String SUMMARY =
             """
-            SELECT i.id, i.packageId, i.ref, i.state, i.checkedVersion, i.findings
+            SELECT i.id, i.packageId, i.ref, i.state, i.checkedVersion, i.solvedVersion, i.findings
             FROM IntakeItem i
             """;
 
@@ -45,11 +45,17 @@ public interface IntakeItemRepository extends JpaRepository<IntakeItem, UUID> {
 
     boolean existsByIdAndPackageId(UUID id, UUID packageId);
 
-    /** Something the machine noticed later about an item it had nothing to say about. */
+    /** What the machine noticed, with what it noticed later. */
     @Modifying
     @Transactional
     @Query("UPDATE IntakeItem i SET i.findings = :findings, i.updatedAt = :now WHERE i.id = :id")
     void note(UUID id, List<IntakeFinding> findings, Instant now);
+
+    /** AI has solved all of this version. */
+    @Modifying
+    @Transactional
+    @Query("UPDATE IntakeItem i SET i.solvedVersion = :version WHERE i.id = :id")
+    void solved(UUID id, int version);
 
     @Query(
             """

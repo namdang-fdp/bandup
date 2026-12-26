@@ -2,6 +2,7 @@ package com.bandup.modules.intake.job;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.IntakeSolver;
 import com.bandup.modules.intake.api.dto.IntakeActor;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
@@ -25,10 +26,12 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 
 import org.jobrunr.jobs.annotations.Job;
+import org.jobrunr.jobs.context.JobContext;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -37,22 +40,34 @@ import java.util.stream.Collectors;
 
 /**
  * Publishes, returns or takes down the items of one action, each on its own. The module that owns
- * the content keeps its rules: an item it refuses is left behind with the reason.
+ * the content keeps its rules: an item it refuses is left behind with the reason. SOLVE only asks
+ * AI about them.
  */
 @Slf4j
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PackageActionJob {
+    private static final int RETRIES = 3;
+
     PackageActionRepository actions;
     IntakePackageRepository packages;
     IntakeItemRepository items;
     IntakeTypeService types;
+    List<IntakeSolver> solvers;
     PackageReviewService reviews;
 
-    /** PackageUpkeepJob ends the action when these tries were not enough. */
-    @Job(name = "Carry out package action %0", retries = 3)
-    public void run(UUID actionId) {
+    @Job(name = "Carry out package action %0", retries = RETRIES)
+    public void run(UUID actionId, JobContext context) {
+        run(actionId, context != JobContext.Null && context.currentRetry() >= RETRIES);
+    }
+
+    /**
+     * What a retry may repair leaves this method, so JobRunr tries again.
+     *
+     * @param last no more retry will come
+     */
+    public void run(UUID actionId, boolean last) {
         var action =
                 actions.findById(actionId)
                         .filter(found -> found.getStatus() == ActionStatus.RUNNING)
@@ -69,16 +84,22 @@ public class PackageActionJob {
         for (var target : action.getItems()) {
             if (answered.contains(target.id())) continue;
             try {
-                results.add(decide(handler, action, target, known.get(target.id())));
+                var item = known.get(target.id());
+                results.add(
+                        action.getKind() == ActionKind.SOLVE
+                                ? solve(handler, action, target, item)
+                                : decide(handler, action, target, item));
             } catch (RuntimeException e) {
                 log.warn("Item {} has to wait: {}", target.id(), e.getClass().getName());
                 temporary = e;
+                // AI that is down stays down for the next item, and every try takes minutes.
+                if (action.getKind() == ActionKind.SOLVE) break;
                 continue;
             }
             if (actions.progress(actionId, results, Instant.now()) == 0) return;
         }
-        if (temporary != null) throw temporary;
-        reviews.end(actionId, ActionStatus.COMPLETED);
+        if (temporary != null && !last) throw temporary;
+        reviews.end(actionId, temporary == null ? ActionStatus.COMPLETED : ActionStatus.FAILED);
     }
 
     private ActionResult decide(
@@ -100,6 +121,7 @@ public class PackageActionJob {
                 case RETURN ->
                         handler.giveBack(actor, packageId, id, target.revision(), action.getNote());
                 case RETRACT -> handler.retract(actor, packageId, id, action.getNote());
+                case SOLVE -> throw new IllegalStateException();
             }
         } catch (ApiException e) {
             var status = e.code().status();
@@ -107,6 +129,27 @@ public class PackageActionJob {
             return new ActionResult(id, false, e.code().name(), null);
         }
         return new ActionResult(id, true, null, null);
+    }
+
+    private ActionResult solve(
+            IntakeHandler<?> handler, PackageAction action, ActionTarget target, ItemSummary item) {
+        var id = target.id();
+        var content = handler.contents(List.of(id)).get(id);
+        String reason = reason(ActionKind.SOLVE, target, item, content);
+        if (reason != null) return new ActionResult(id, false, reason, null);
+        if (ItemPolicy.solved(item, content))
+            return new ActionResult(id, true, "ALREADY_SOLVED", null);
+        var solver =
+                solvers.stream()
+                        .filter(one -> one.type().equals(handler.type()))
+                        .findFirst()
+                        .orElseThrow();
+        var solution = solver.solve(action.getActorId(), action.getId(), id);
+        var findings = new LinkedHashSet<>(item.findings());
+        if (findings.addAll(solution.findings()))
+            items.note(id, List.copyOf(findings), Instant.now());
+        if (solution.reason() == null) items.solved(id, content.version());
+        return new ActionResult(id, solution.reason() == null, solution.reason(), solution.text());
     }
 
     /** What stops this item before its module is asked. Null for nothing. */
@@ -117,7 +160,7 @@ public class PackageActionJob {
         if (kind == ActionKind.PUBLISH && ItemPolicy.published(content)) return "ALREADY_PUBLISHED";
         if (!ItemPolicy.waiting(content)) return "NOT_WAITING";
         if (!target.revision().equals(content.revision())) return "CHANGED";
-        if (kind == ActionKind.RETURN) return null;
+        if (kind == ActionKind.RETURN || kind == ActionKind.SOLVE) return null;
         if (ItemPolicy.edited(item, content)) return "CHANGED";
         return ItemPolicy.group(item, content) == ItemGroup.PASSED ? null : "NEEDS_REVIEW";
     }

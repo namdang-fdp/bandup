@@ -217,6 +217,14 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public SaveTestRequest toRequest(UUID testId) {
+        return tests.findById(testId)
+                .map(mapper::toRequest)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
     public List<String> check(SaveTestRequest request) {
         requireCovers(request);
         if (request.sourceType() == SourceType.AI_GENERATED) throw invalid();

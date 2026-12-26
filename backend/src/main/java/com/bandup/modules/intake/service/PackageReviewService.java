@@ -6,6 +6,7 @@ import com.bandup.modules.intake.dto.request.PackageItemsRequest;
 import com.bandup.modules.intake.dto.response.PackageActionResponse;
 import com.bandup.modules.intake.dto.response.ReviewPackageResponse;
 import com.bandup.modules.intake.dto.response.ReviewPackageSummaryResponse;
+import com.bandup.modules.intake.dto.response.SolveCostResponse;
 import com.bandup.modules.intake.enumType.ActionStatus;
 
 import org.springframework.data.domain.Page;
@@ -35,6 +36,17 @@ public interface PackageReviewService {
 
     /** Takes down whatever learners see of this package. */
     PackageActionResponse retract(Principal actor, UUID packageId, String note);
+
+    /** What AI would cost for these items. Those it solved already are free. */
+    SolveCostResponse solveCost(
+            Principal actor, UUID packageId, List<PackageItemsRequest.Item> items);
+
+    /**
+     * Has AI solve items again without the key. A doubt moves the item to NEEDS_REVIEW, and nothing
+     * else changes. Throws what {@code IntakeSolver.requireReady} throws.
+     */
+    PackageActionResponse solve(
+            Principal actor, UUID packageId, List<PackageItemsRequest.Item> items);
 
     /** Ends a running action and tells the sender, once. */
     void end(UUID actionId, ActionStatus status);

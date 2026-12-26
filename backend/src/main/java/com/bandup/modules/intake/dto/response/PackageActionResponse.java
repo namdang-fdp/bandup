@@ -27,7 +27,7 @@ public record PackageActionResponse(
             @Schema(
                             types = {"string", "null"},
                             description =
-                                    "NEEDS_REVIEW, CHANGED, NOT_WAITING, DELETED, ALREADY_PUBLISHED, DUPLICATE, or the code of the module that owns the content")
+                                    "NEEDS_REVIEW, CHANGED, NOT_WAITING, DELETED, ALREADY_PUBLISHED, DUPLICATE; for SOLVE also ALREADY_SOLVED, NOT_SOLVED (no money left), NO_TRANSCRIPT, AI_FAILED; or the code of the module that owns the content")
                     String reason,
             @Schema(types = {"string", "null"}) String text) {}
 }

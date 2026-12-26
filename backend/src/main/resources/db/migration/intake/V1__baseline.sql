@@ -33,6 +33,7 @@ CREATE TABLE intake.item (
   data jsonb,
   state text NOT NULL,
   checked_version int,
+  solved_version int,
   findings jsonb NOT NULL,
   created_at timestamptz NOT NULL,
   updated_at timestamptz NOT NULL,

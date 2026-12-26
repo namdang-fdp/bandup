@@ -40,6 +40,9 @@ public class IntakeItem extends BaseEntity {
     /** The version of the content the machine checked. Content edited since needs a person. */
     private Integer checkedVersion;
 
+    /** The version AI solved again. */
+    private Integer solvedVersion;
+
     @JdbcTypeCode(SqlTypes.JSON)
     private List<IntakeFinding> findings;
 }

@@ -16,7 +16,7 @@ from bandup_ai.budget import AlertFailed, check, send_alert
 from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import RealSettings, Settings
-from bandup_ai.generating import GENERATED_PART, PART_SOLUTION, generating_router
+from bandup_ai.generating import GENERATED_PART, PART_CHECK, PART_SOLUTION, generating_router
 from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
 from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
@@ -85,6 +85,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         TEST_PART,
         GENERATED_PART,
         PART_SOLUTION,
+        PART_CHECK,
         SPEECH_PIECE,
     )
     targets = {target for case in cases for target in case.targets()}

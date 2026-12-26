@@ -1607,6 +1607,214 @@
         "tags" : [ "Package review" ]
       }
     },
+    "/api/v1/admin/intake/packages/{id}/solve" : {
+      "post" : {
+        "description" : "Runs in the background, for money. AI does not see the key; where it disagrees the item needs a review. It stops when packages have cost 1 USD today.",
+        "operationId" : "solve",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PackageItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "The action, still running"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "No items, or more than 200"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Unknown package, or AI cannot solve this type"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "PACKAGE_BUSY, AI_WORK_RUNNING or AI_BUDGET_SPENT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "AI_WORK_UNAVAILABLE"
+          }
+        },
+        "summary" : "Have AI solve items again",
+        "tags" : [ "Package review" ]
+      }
+    },
+    "/api/v1/admin/intake/packages/{id}/solve-cost" : {
+      "post" : {
+        "description" : "Free, and nothing starts. At most 30 a minute and 500 a day.",
+        "operationId" : "solveCost",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PackageItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSolveCostResponse"
+                }
+              }
+            },
+            "description" : "USD"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSolveCostResponse"
+                }
+              }
+            },
+            "description" : "No items, or more than 200"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSolveCostResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSolveCostResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSolveCostResponse"
+                }
+              }
+            },
+            "description" : "Unknown package, or AI cannot solve this type"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSolveCostResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSolveCostResponse"
+                }
+              }
+            },
+            "description" : "AI_WORK_UNAVAILABLE"
+          }
+        },
+        "summary" : "Ask what solving items again would cost",
+        "tags" : [ "Package review" ]
+      }
+    },
     "/api/v1/admin/lessons" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
@@ -14362,6 +14570,21 @@
           }
         }
       },
+      "ApiResponseSolveCostResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SolveCostResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseTestDraftResponse" : {
         "type" : "object",
         "properties" : {
@@ -16946,7 +17169,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "PUBLISH", "RETURN", "RETRACT" ]
+            "enum" : [ "PUBLISH", "RETURN", "RETRACT", "SOLVE" ]
           },
           "note" : {
             "type" : [ "string", "null" ]
@@ -16984,7 +17207,7 @@
           },
           "reason" : {
             "type" : [ "string", "null" ],
-            "description" : "NEEDS_REVIEW, CHANGED, NOT_WAITING, DELETED, ALREADY_PUBLISHED, DUPLICATE, or the code of the module that owns the content"
+            "description" : "NEEDS_REVIEW, CHANGED, NOT_WAITING, DELETED, ALREADY_PUBLISHED, DUPLICATE; for SOLVE also ALREADY_SOLVED, NOT_SOLVED (no money left), NO_TRANSCRIPT, AI_FAILED; or the code of the module that owns the content"
           },
           "text" : {
             "type" : [ "string", "null" ]
@@ -17888,9 +18111,13 @@
           "sample" : {
             "type" : "boolean",
             "description" : "One of your samples"
+          },
+          "solved" : {
+            "type" : "boolean",
+            "description" : "AI solved what waits now; its doubts are findings"
           }
         },
-        "required" : [ "content", "edited", "findings", "group", "id", "read", "ref", "revision", "sample" ]
+        "required" : [ "content", "edited", "findings", "group", "id", "read", "ref", "revision", "sample", "solved" ]
       },
       "ReviewPackageResponse" : {
         "type" : "object",
@@ -17939,6 +18166,10 @@
           "senderName" : {
             "type" : [ "string", "null" ]
           },
+          "solvable" : {
+            "type" : "boolean",
+            "description" : "AI can solve items of this type again"
+          },
           "source" : {
             "$ref" : "#/components/schemas/PackageSourceResponse"
           },
@@ -17952,7 +18183,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "action", "createdAt", "id", "items", "mayPublish", "mayRetract", "own", "processing", "samples", "senderName", "source", "title", "tokenName", "type" ]
+        "required" : [ "action", "createdAt", "id", "items", "mayPublish", "mayRetract", "own", "processing", "samples", "senderName", "solvable", "source", "title", "tokenName", "type" ]
       },
       "ReviewPackageSummaryResponse" : {
         "type" : "object",
@@ -18696,6 +18927,25 @@
           }
         },
         "required" : [ "points", "readiness", "skill", "start", "sureRatio", "weak" ]
+      },
+      "SolveCostResponse" : {
+        "type" : "object",
+        "description" : "USD",
+        "properties" : {
+          "expected" : {
+            "type" : "number",
+            "description" : "When everything goes as usual"
+          },
+          "left" : {
+            "type" : "number",
+            "description" : "What may still be spent today. The work stops there"
+          },
+          "most" : {
+            "type" : "number",
+            "description" : "When every answer is as long as it may be"
+          }
+        },
+        "required" : [ "expected", "left", "most" ]
       },
       "SoundToFixResponse" : {
         "type" : "object",

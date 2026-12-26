@@ -21,6 +21,7 @@ public record ReviewPackageResponse(
         @Schema(description = "You may publish this type, and this package is not your own")
                 boolean mayPublish,
         @Schema(description = "You may take it down") boolean mayRetract,
+        @Schema(description = "AI can solve items of this type again") boolean solvable,
         Samples samples,
         List<Item> items,
         @Schema(
@@ -43,6 +44,8 @@ public record ReviewPackageResponse(
                     UUID revision,
             @Schema(description = "One of your samples") boolean sample,
             @Schema(description = "You opened what waits now") boolean read,
+            @Schema(description = "AI solved what waits now; its doubts are findings")
+                    boolean solved,
             @Schema(
                             types = {"object", "null"},
                             description = "What it became. null when refused, or deleted since")

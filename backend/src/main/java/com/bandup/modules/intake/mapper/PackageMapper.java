@@ -1,6 +1,7 @@
 package com.bandup.modules.intake.mapper;
 
 import com.bandup.modules.intake.api.dto.IntakeContent;
+import com.bandup.modules.intake.api.dto.IntakeCost;
 import com.bandup.modules.intake.api.dto.IntakeFinding;
 import com.bandup.modules.intake.api.dto.IntakeUpload;
 import com.bandup.modules.intake.dto.response.FindingResponse;
@@ -8,6 +9,7 @@ import com.bandup.modules.intake.dto.response.IntakeUploadResponse;
 import com.bandup.modules.intake.dto.response.PackageActionResponse;
 import com.bandup.modules.intake.dto.response.PackageResponse;
 import com.bandup.modules.intake.dto.response.PackageSummaryResponse;
+import com.bandup.modules.intake.dto.response.SolveCostResponse;
 import com.bandup.modules.intake.entity.ActionResult;
 import com.bandup.modules.intake.entity.IntakePackage;
 import com.bandup.modules.intake.entity.ItemSummary;
@@ -38,6 +40,8 @@ public interface PackageMapper {
             IntakePackage sent, boolean processing, List<PackageResponse.Item> items);
 
     PackageSummaryResponse toResponse(IntakePackage sent, int total, int pending, int rejected);
+
+    SolveCostResponse toResponse(IntakeCost cost);
 
     PackageActionResponse.Result toResponse(ActionResult result);
 

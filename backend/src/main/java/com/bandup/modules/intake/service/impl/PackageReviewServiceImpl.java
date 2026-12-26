@@ -3,14 +3,18 @@ package com.bandup.modules.intake.service.impl;
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.infrastructure.ratelimit.RateLimit;
+import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.IntakeSolver;
 import com.bandup.modules.intake.api.dto.IntakeContent;
 import com.bandup.modules.intake.dto.request.ListReviewPackagesRequest;
 import com.bandup.modules.intake.dto.request.PackageItemsRequest;
 import com.bandup.modules.intake.dto.response.PackageActionResponse;
 import com.bandup.modules.intake.dto.response.ReviewPackageResponse;
 import com.bandup.modules.intake.dto.response.ReviewPackageSummaryResponse;
+import com.bandup.modules.intake.dto.response.SolveCostResponse;
 import com.bandup.modules.intake.entity.ActionTarget;
 import com.bandup.modules.intake.entity.IntakePackage;
 import com.bandup.modules.intake.entity.ItemSummary;
@@ -37,6 +41,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.jobrunr.jobs.context.JobContext;
 import org.jobrunr.scheduling.JobScheduler;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -44,20 +49,25 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class PackageReviewServiceImpl implements PackageReviewService {
+    private static final RateLimit COSTS = new RateLimit("intake-solve-cost", 30, 500);
+
     IntakePackageRepository packages;
     IntakeItemRepository items;
     ItemViewRepository views;
@@ -66,6 +76,9 @@ public class PackageReviewServiceImpl implements PackageReviewService {
     IdentityApi identity;
     ApplicationEventPublisher events;
     JobScheduler jobs;
+    TransactionTemplate transaction;
+    List<IntakeSolver> solvers;
+    RateLimiter limiter;
     PackageMapper mapper;
 
     @Override
@@ -189,6 +202,7 @@ public class PackageReviewServiceImpl implements PackageReviewService {
                 own,
                 decides && (!own || admin(actor)),
                 decides,
+                solver(sent).isPresent(),
                 new ReviewPackageResponse.Samples(seen.samples().size(), seen.samplesRead()),
                 seen.items().stream().map(item -> response(item, seen)).toList(),
                 actions.findFirstByPackageIdOrderByIdDesc(packageId)
@@ -207,6 +221,7 @@ public class PackageReviewServiceImpl implements PackageReviewService {
                 ItemPolicy.waiting(content) ? content.revision() : null,
                 seen.samples().contains(item.id()),
                 seen.read().contains(item.id()),
+                ItemPolicy.solved(item, content),
                 mapper.toResponse(content));
     }
 
@@ -248,7 +263,7 @@ public class PackageReviewServiceImpl implements PackageReviewService {
             throw new ApiException(
                     IntakeError.SAMPLES_UNREAD,
                     Map.of("needed", seen.samples().size(), "read", seen.samplesRead()));
-        return start(actor, sent, ActionKind.PUBLISH, seen.items(), targets, null);
+        return start(actor, sent, ActionKind.PUBLISH, seen.items(), targets, null, id -> {});
     }
 
     @Override
@@ -256,7 +271,7 @@ public class PackageReviewServiceImpl implements PackageReviewService {
             Principal actor, UUID packageId, List<PackageItemsRequest.Item> chosen, String note) {
         var sent = require(packageId);
         var all = items.summaries(packageId);
-        return start(actor, sent, ActionKind.RETURN, all, targets(all, chosen), note);
+        return start(actor, sent, ActionKind.RETURN, all, targets(all, chosen), note, id -> {});
     }
 
     @Override
@@ -270,7 +285,53 @@ public class PackageReviewServiceImpl implements PackageReviewService {
                         .filter(item -> ItemPolicy.published(contents.get(item.id())))
                         .map(item -> new ActionTarget(item.id(), null))
                         .toList();
-        return start(actor, sent, ActionKind.RETRACT, all, targets, note);
+        return start(actor, sent, ActionKind.RETRACT, all, targets, note, id -> {});
+    }
+
+    private Optional<IntakeSolver> solver(IntakePackage sent) {
+        return solvers.stream().filter(one -> one.type().equals(sent.getType())).findFirst();
+    }
+
+    private IntakeSolver requireSolver(IntakePackage sent) {
+        return solver(sent).orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    public SolveCostResponse solveCost(
+            Principal actor, UUID packageId, List<PackageItemsRequest.Item> chosen) {
+        var sent = require(packageId);
+        var solver = requireSolver(sent);
+        limiter.check(COSTS, actor.id());
+        var all = items.summaries(packageId);
+        targets(all, chosen);
+        // Those that are solved already cost nothing.
+        var ids = chosen.stream().map(PackageItemsRequest.Item::id).collect(Collectors.toSet());
+        var contents = contents(sent, all);
+        var open =
+                all.stream()
+                        .filter(item -> ids.contains(item.id()))
+                        .filter(item -> !ItemPolicy.solved(item, contents.get(item.id())))
+                        .map(ItemSummary::id)
+                        .toList();
+        return mapper.toResponse(solver.cost(actor.id(), open));
+    }
+
+    @Override
+    public PackageActionResponse solve(
+            Principal actor, UUID packageId, List<PackageItemsRequest.Item> chosen) {
+        var sent = require(packageId);
+        var solver = requireSolver(sent);
+        var all = items.summaries(packageId);
+        var targets = targets(all, chosen);
+        solver.requireReady(actor.id());
+        return start(
+                actor,
+                sent,
+                ActionKind.SOLVE,
+                all,
+                targets,
+                null,
+                id -> solver.start(actor.id(), id));
     }
 
     private void requireDecider(Principal actor, IntakePackage sent) {
@@ -293,7 +354,8 @@ public class PackageReviewServiceImpl implements PackageReviewService {
             ActionKind kind,
             List<ItemSummary> all,
             List<ActionTarget> targets,
-            String note) {
+            String note,
+            Consumer<UUID> stored) {
         // Its samples and its items are not final yet.
         if (pending(all)) throw new ApiException(IntakeError.PACKAGE_BUSY, null);
         var action = new PackageAction();
@@ -306,14 +368,17 @@ public class PackageReviewServiceImpl implements PackageReviewService {
         action.setResults(List.of());
         action.setStatus(ActionStatus.RUNNING);
         try {
-            actions.saveAndFlush(action);
+            transaction.executeWithoutResult(status -> {
+                actions.saveAndFlush(action);
+                stored.accept(action.getId());
+            });
         } catch (DataIntegrityViolationException e) {
             // The unique index lets one action run for each package.
             throw new ApiException(IntakeError.PACKAGE_BUSY, null);
         }
         // Committed by now. If this is lost, PackageUpkeepJob ends the action.
         UUID id = action.getId();
-        jobs.<PackageActionJob>enqueue(job -> job.run(id));
+        jobs.<PackageActionJob>enqueue(job -> job.run(id, JobContext.Null));
         return mapper.toResponse(action);
     }
 
@@ -322,13 +387,18 @@ public class PackageReviewServiceImpl implements PackageReviewService {
     public void end(UUID actionId, ActionStatus status) {
         if (actions.end(actionId, status, Instant.now()) == 0) return;
         var action = actions.findById(actionId).orElseThrow();
+        var sent = packages.findById(action.getPackageId()).orElseThrow();
+        if (action.getKind() == ActionKind.SOLVE) {
+            // Nothing the sender has to know: nobody decided anything.
+            solver(sent).ifPresent(solver -> solver.end(actionId));
+            return;
+        }
         int count =
                 (int)
                         action.getResults().stream()
                                 .filter(result -> result.done() && result.reason() == null)
                                 .count();
         if (count == 0) return;
-        var sent = packages.findById(action.getPackageId()).orElseThrow();
         events.publishEvent(
                 new PackageDecidedEvent(
                         actionId,

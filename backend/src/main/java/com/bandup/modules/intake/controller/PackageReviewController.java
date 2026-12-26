@@ -12,6 +12,7 @@ import com.bandup.modules.intake.dto.request.ViewItemRequest;
 import com.bandup.modules.intake.dto.response.PackageActionResponse;
 import com.bandup.modules.intake.dto.response.ReviewPackageResponse;
 import com.bandup.modules.intake.dto.response.ReviewPackageSummaryResponse;
+import com.bandup.modules.intake.dto.response.SolveCostResponse;
 import com.bandup.modules.intake.service.PackageReviewService;
 
 import jakarta.validation.Valid;
@@ -235,5 +236,75 @@ public class PackageReviewController {
             @PathVariable UUID id,
             @Valid @RequestBody RetractPackageRequest request) {
         return ApiResponse.ok(reviews.retract(actor, id, request.note()));
+    }
+
+    @PostMapping("/{id}/solve-cost")
+    @Operation(
+            summary = "Ask what solving items again would cost",
+            description = "Free, and nothing starts. At most 30 a minute and 500 a day.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "USD"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "No items, or more than 200"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown package, or AI cannot solve this type"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "AI_WORK_UNAVAILABLE")
+    })
+    public ApiResponse<SolveCostResponse> solveCost(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID id,
+            @Valid @RequestBody PackageItemsRequest request) {
+        return ApiResponse.ok(reviews.solveCost(actor, id, request.items()));
+    }
+
+    @PostMapping("/{id}/solve")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @Operation(
+            summary = "Have AI solve items again",
+            description =
+                    "Runs in the background, for money. AI does not see the key; where it disagrees the item needs a review. It stops when packages have cost 1 USD today.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "202",
+                description = "The action, still running"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "No items, or more than 200"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown package, or AI cannot solve this type"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "PACKAGE_BUSY, AI_WORK_RUNNING or AI_BUDGET_SPENT"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "AI_WORK_UNAVAILABLE")
+    })
+    public ApiResponse<PackageActionResponse> solve(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID id,
+            @Valid @RequestBody PackageItemsRequest request) {
+        return ApiResponse.ok(reviews.solve(actor, id, request.items()));
     }
 }

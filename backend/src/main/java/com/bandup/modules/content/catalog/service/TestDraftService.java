@@ -63,6 +63,9 @@ public interface TestDraftService {
      */
     Map<UUID, ExamTest> findByIntakeItems(Collection<UUID> itemIds);
 
+    /** A stored test in the shape of a request, for checks that work on both. */
+    SaveTestRequest toRequest(UUID testId);
+
     /**
      * What would stop this test from being submitted, as "path CODE". Stores nothing, and copies no
      * file.

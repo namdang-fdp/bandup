@@ -33,6 +33,12 @@ public final class ItemPolicy {
                 && item.checkedVersion() != content.version();
     }
 
+    public static boolean solved(ItemSummary item, IntakeContent content) {
+        return content != null
+                && item.solvedVersion() != null
+                && item.solvedVersion() == content.version();
+    }
+
     public static boolean waiting(IntakeContent content) {
         return content != null && IN_REVIEW.equals(content.state());
     }

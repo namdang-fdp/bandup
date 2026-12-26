@@ -71,6 +71,7 @@ bandup:
   content:
     ai-budget:
       usd-per-day: 2 # For all test imports and generations together, one day in Vietnam.
+      packages-usd-per-day: 1 # The part of it that solving packages again may take.
   reminders:
     interval: PT5M
     per-day: 50 # For all learners together: Resend's free plan sends 100 mails a day, sign-up mails included.

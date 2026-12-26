@@ -13,4 +13,5 @@ public record ItemSummary(
         String ref,
         ItemState state,
         Integer checkedVersion,
+        Integer solvedVersion,
         List<IntakeFinding> findings) {}

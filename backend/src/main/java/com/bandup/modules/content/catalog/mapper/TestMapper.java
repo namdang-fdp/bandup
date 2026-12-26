@@ -151,6 +151,15 @@ public interface TestMapper {
     @Mapping(target = "explanationEn", source = "explanation.en")
     TestKey.Question toKey(Question question);
 
+    /** As somebody would send it again. Files keep their ids. */
+    SaveTestRequest toRequest(ExamTest test);
+
+    @Mapping(target = "answers", source = "answerKey")
+    SaveTestRequest.Question toRequest(Question question);
+
+    @Mapping(target = "uploadKey", ignore = true)
+    SaveTestRequest.Media toRequest(MediaAsset asset);
+
     @Mapping(target = "status", ignore = true)
     @Mapping(target = "derivedFromTestId", ignore = true)
     @Mapping(target = "createdBy", ignore = true)
