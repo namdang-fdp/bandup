@@ -84,7 +84,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const library = useTranslations('practice.library');
     const lessons = useTranslations('content.lessons');
     const billing = useTranslations('adminBilling');
-    const room = useTranslations('room.list');
+    const room = useTranslations('room');
     const { rooms } = useRoomFeatures();
     const { session } = useAccount();
     const path = usePathname();
@@ -130,7 +130,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                     ? [
                           {
                               href: '/rooms',
-                              text: room('title'),
+                              text: room('list.title'),
                               icon: ArmchairIcon,
                           },
                       ]
@@ -181,6 +181,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                               href: '/admin/orders',
                               text: billing('orders'),
                               icon: HandCoinsIcon,
+                          },
+                      ]
+                    : []),
+                ...(rooms && may('room:moderate')
+                    ? [
+                          {
+                              href: '/admin/rooms',
+                              text: room('admin.title'),
+                              icon: ArmchairIcon,
                           },
                       ]
                     : []),
