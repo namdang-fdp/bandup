@@ -1,6 +1,7 @@
 package com.bandup.modules.room.dto.response;
 
 import com.bandup.modules.room.enumType.RoomPrivacy;
+import com.bandup.modules.room.enumType.TimerPhase;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -24,6 +25,14 @@ public record RoomCardResponse(
         @Schema(description = "Messages the reader has not seen; 0 outside") int unread,
         @Schema(description = "Minutes of focus in one round of the clock") int focusMinutes,
         @Schema(description = "Minutes of the break after it") int breakMinutes,
+        @Schema(
+                        description = "Null unless the clock runs",
+                        types = {"string", "null"})
+                TimerPhase phase,
+        @Schema(
+                        description = "Null unless a Pomodoro runs",
+                        types = {"string", "null"})
+                Instant phaseEndsAt,
         @Schema(
                         description = "When the room studies together next, or since when it does",
                         types = {"string", "null"})

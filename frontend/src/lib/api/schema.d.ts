@@ -6219,6 +6219,16 @@ export interface components {
              */
             nextPlanAt: string | null;
             /**
+             * @description Null unless the clock runs
+             * @enum {string|null}
+             */
+            phase: "FOCUS" | "SHORT_BREAK" | "LONG_BREAK" | null;
+            /**
+             * Format: date-time
+             * @description Null unless a Pomodoro runs
+             */
+            phaseEndsAt: string | null;
+            /**
              * Format: int32
              * @description Members with the room open now
              */

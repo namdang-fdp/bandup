@@ -99,8 +99,12 @@ public class StudyTimer {
         return timer;
     }
 
+    public boolean isRunning() {
+        return status == TimerStatus.RUNNING;
+    }
+
     public boolean isFocusing() {
-        return status == TimerStatus.RUNNING && phase == TimerPhase.FOCUS;
+        return isRunning() && phase == TimerPhase.FOCUS;
     }
 
     public boolean isIdle() {
@@ -131,7 +135,7 @@ public class StudyTimer {
     }
 
     public List<Shift> pause(Instant now) {
-        if (status != TimerStatus.RUNNING) return List.of();
+        if (!isRunning()) return List.of();
         boolean focusing = isFocusing();
         elapsedMillis += Duration.between(runningSince, now).toMillis();
         status = TimerStatus.PAUSED;
@@ -175,7 +179,7 @@ public class StudyTimer {
         }
         if (phase == TimerPhase.SHORT_BREAK) enter(TimerPhase.FOCUS, round + 1);
         else enter(round < rounds ? TimerPhase.SHORT_BREAK : TimerPhase.LONG_BREAK, round);
-        if (status == TimerStatus.RUNNING) run(at);
+        if (isRunning()) run(at);
         version++;
         return new Shift(at, isFocusing(), false);
     }

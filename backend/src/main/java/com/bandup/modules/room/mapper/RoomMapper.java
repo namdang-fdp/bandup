@@ -7,6 +7,7 @@ import com.bandup.modules.room.dto.response.RoomResponse;
 import com.bandup.modules.room.entity.Room;
 import com.bandup.modules.room.enumType.RoomActivity;
 import com.bandup.modules.room.enumType.RoomRole;
+import com.bandup.modules.room.enumType.TimerPhase;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -26,6 +27,8 @@ public interface RoomMapper {
             int unread,
             int focusMinutes,
             int breakMinutes,
+            TimerPhase phase,
+            Instant phaseEndsAt,
             Instant nextPlanAt);
 
     @Mapping(target = "userId", source = "card.id")

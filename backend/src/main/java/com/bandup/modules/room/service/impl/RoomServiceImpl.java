@@ -517,6 +517,7 @@ public class RoomServiceImpl implements RoomService {
         if (found.isEmpty()) return List.of();
         var names = identity.displayNames(found.stream().map(Room::getHostId).toList());
         var ids = found.stream().map(Room::getId).toList();
+        var now = Instant.now();
         var seats =
                 members.countActive(ids).stream()
                         .collect(Collectors.toMap(RoomSeats::roomId, seat -> (int) seat.taken()));
@@ -524,11 +525,12 @@ public class RoomServiceImpl implements RoomService {
                 timers.findByRoomIdIn(ids).stream()
                         .collect(Collectors.toMap(StudyTimer::getRoomId, Function.identity()));
         var next =
-                plans.findNext(ids, Instant.now()).stream()
+                plans.findNext(ids, now).stream()
                         .collect(Collectors.toMap(RoomNextPlan::roomId, RoomNextPlan::startsAt));
         return found.stream()
                 .map(room -> {
                     var clock = clocks.get(room.getId());
+                    clock.advance(now);
                     return mapper.toCard(
                             room,
                             names.get(room.getHostId()),
@@ -538,6 +540,8 @@ public class RoomServiceImpl implements RoomService {
                             unread.getOrDefault(room.getId(), 0),
                             clock.getFocusMinutes(),
                             clock.getShortBreakMinutes(),
+                            clock.isRunning() ? clock.getPhase() : null,
+                            clock.getEndsAt(),
                             next.get(room.getId()));
                 })
                 .toList();

@@ -12,6 +12,8 @@ import com.bandup.modules.room.service.TimerService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import tools.jackson.databind.JsonNode;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -53,6 +55,28 @@ class RoomClockTest extends RoomTestBase {
         assertThat(seen.path("endsAt")).isEqualTo(started.path("endsAt"));
         assertThat(seen.path("status").asString()).isEqualTo("RUNNING");
         assertThat(seen.path("phase").asString()).isEqualTo("FOCUS");
+    }
+
+    @Test
+    void theListTellsWhatEachRoomIsDoing() {
+        String id = together("anna");
+        visit("anna", id);
+        assertThat(listed().path("phase").isNull()).as("nobody pressed yet").isTrue();
+
+        var started = ok(press("anna", id, "START"));
+        assertThat(listed().path("phase").asString()).isEqualTo("FOCUS");
+        assertThat(listed().path("phaseEndsAt")).isEqualTo(started.path("endsAt"));
+
+        rewind(27);
+        assertThat(listed().path("phase").asString()).isEqualTo("SHORT_BREAK");
+
+        ok(press("anna", id, "PAUSE"));
+        assertThat(listed().path("phase").isNull()).isTrue();
+        assertThat(listed().path("phaseEndsAt").isNull()).isTrue();
+    }
+
+    private JsonNode listed() {
+        return ok(get("anna", "/rooms?view=MINE")).get(0);
     }
 
     @Test

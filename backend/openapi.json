@@ -22792,6 +22792,16 @@
             "format" : "date-time",
             "description" : "When the room studies together next, or since when it does"
           },
+          "phase" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null unless the clock runs",
+            "enum" : [ "FOCUS", "SHORT_BREAK", "LONG_BREAK" ]
+          },
+          "phaseEndsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null unless a Pomodoro runs"
+          },
           "present" : {
             "type" : "integer",
             "format" : "int32",
@@ -22807,7 +22817,7 @@
             "description" : "Messages the reader has not seen; 0 outside"
           }
         },
-        "required" : [ "breakMinutes", "description", "focusMinutes", "hostName", "id", "joined", "maxMembers", "members", "name", "nextPlanAt", "present", "privacy", "unread" ]
+        "required" : [ "breakMinutes", "description", "focusMinutes", "hostName", "id", "joined", "maxMembers", "members", "name", "nextPlanAt", "phase", "phaseEndsAt", "present", "privacy", "unread" ]
       },
       "RoomFeaturesResponse" : {
         "type" : "object",
