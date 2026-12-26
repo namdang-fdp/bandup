@@ -32,6 +32,17 @@ export function withMessage(
     };
 }
 
+export const withoutMessage = (
+    pages: MessagePages | undefined,
+    messageId: string,
+): MessagePages | undefined =>
+    pages && {
+        ...pages,
+        pages: pages.pages.map((page) =>
+            page.filter(({ id }) => id !== messageId),
+        ),
+    };
+
 const link = /(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/g;
 
 /** Splits text at its links. Everything else stays text, whatever it looks like. */

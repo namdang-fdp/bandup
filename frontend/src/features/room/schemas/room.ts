@@ -35,3 +35,14 @@ export const clockSchema = z.object({
     rounds: minutes(...ranges.rounds),
     guestsControl: z.boolean(),
 });
+
+/** The time is what an input of the type datetime-local holds, in the time zone of the browser. */
+export const planSchema = z.object({
+    title: z.string().trim().min(1, 'title').max(80, 'titleLong'),
+    startsAt: z
+        .string()
+        .refine((value) => !Number.isNaN(Date.parse(value)), 'time'),
+    minutes: minutes(10, 480),
+    repeats: z.enum(['NONE', 'DAILY', 'WEEKLY']),
+    test: z.object({ id: z.string(), title: z.string() }).nullable(),
+});

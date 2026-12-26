@@ -16,3 +16,17 @@ export const dayText = (day: string, locale: string) =>
         day: 'numeric',
         month: 'numeric',
     });
+
+/** What an input of the type datetime-local wants, in the time zone of the browser. */
+export function toLocalInput(date: Date) {
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 16);
+}
+
+/** The next full hour that leaves a quarter to get ready. */
+export function nextHour(now: number) {
+    const date = new Date(now + 15 * 60_000);
+    date.setMinutes(0, 0, 0);
+    date.setHours(date.getHours() + 1);
+    return date;
+}
