@@ -56,7 +56,7 @@ Cây JSON theo dạng của ProseMirror. `RichTextPolicy` đọc cây thô và *
 | `table` › `tableRow` › `tableHeader`, `tableCell` | | đoạn, danh sách |
 | `horizontalRule` | | |
 
-Dấu trên chữ: `bold`, `italic`, `link` (`href`). Link chỉ nhận `https://` có tên miền và đường dẫn trong web (`/…`, không `//`). Giới hạn: 12 tầng, 4.000 nút, 60.000 ký tự, 30 link, 30 ảnh, 512 KB.
+Dấu trên chữ: `bold`, `italic`, `link` (`href`). Link chỉ nhận `https://` có tên miền và đường dẫn trong web (`/…`, không `//`). Giới hạn: 12 tầng, 4.000 nút, 60.000 ký tự, 30 link, 30 ảnh.
 
 Frontend vẽ cây bằng component React. Khối lạ thì không vẽ.
 
@@ -69,7 +69,7 @@ Frontend vẽ cây bằng component React. Khối lạ thì không vẽ.
 
 ## Tìm, địa chỉ, SEO
 
-- `search_text` là tiêu đề, thẻ và nội dung đã bỏ dấu và viết thường. Câu tìm được xử lý cùng cách, mọi từ đều phải có mặt.
+- `search_text` là tiêu đề, thẻ và nội dung đã bỏ dấu và viết thường. Câu tìm được xử lý cùng cách, sáu từ đầu đều phải có mặt.
 - `slug` tạo khi đăng, trùng thì thêm số. `post_slug` giữ mọi địa chỉ từng dùng: địa chỉ cũ trả bài kèm `slug` hiện tại, Next chuyển hướng 308.
 - Trang bài viết render ở server bằng lời gọi **không mang cookie**, nên HTML giống nhau cho mọi người. Cảm xúc của tôi, đã lưu, bình luận tải sau ở trình duyệt.
 - Có `sitemap.xml`, `robots.txt`, Open Graph và JSON-LD `BlogPosting`. JSON-LD là chỗ thứ hai được dùng `dangerouslySetInnerHTML`, trong một file riêng: React escape dấu nháy trong thẻ `script` nên không có cách khác. Mọi `<` được đổi thành `\u003c`.

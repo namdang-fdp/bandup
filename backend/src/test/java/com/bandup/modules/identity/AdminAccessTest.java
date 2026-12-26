@@ -94,13 +94,13 @@ class AdminAccessTest {
     void restrictedAdminKeepsLearning() {
         assertThat(grant("owner", "USER")).isEqualTo(1);
         String all =
-                "[\"billing:manage\",\"content:publish\",\"content:review\",\"content:write\",\"user:manage\"]";
+                "[\"billing:manage\",\"blog:review\",\"blog:write\",\"content:publish\",\"content:review\",\"content:write\",\"user:manage\"]";
         expect("owner", "GRANTED", all);
         mfa = false;
-        expect("owner", "MFA_REQUIRED", "[\"content:write\"]");
+        expect("owner", "MFA_REQUIRED", "[\"blog:write\",\"content:write\"]");
         mfa = true;
         signedInAt = Instant.now().minus(Duration.ofHours(12));
-        expect("owner", "REAUTH_REQUIRED", "[\"content:write\"]");
+        expect("owner", "REAUTH_REQUIRED", "[\"blog:write\",\"content:write\"]");
         assertThat(api.send("GET", "/profile", "owner", null).status()).isEqualTo(200);
     }
 
@@ -112,13 +112,13 @@ class AdminAccessTest {
         expect(
                 "owner",
                 "MFA_REQUIRED",
-                "[\"content:publish\",\"content:review\",\"content:write\"]");
+                "[\"blog:review\",\"blog:write\",\"content:publish\",\"content:review\",\"content:write\"]");
     }
 
     @Test
     @Order(4)
     void learnersMayOnlyWriteTests() {
-        expect("learner", "NONE", "[\"content:write\"]");
+        expect("learner", "NONE", "[\"blog:write\",\"content:write\"]");
         assertThat(
                         jdbc.queryForList(
                                 "SELECT r.code FROM identity.user_role ur"

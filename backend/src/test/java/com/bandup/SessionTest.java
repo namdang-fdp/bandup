@@ -117,7 +117,7 @@ class SessionTest {
         assertThat(a.get().statusCode()).isEqualTo(200);
         assertThat(a.get().body())
                 .contains(
-                        "\"displayName\":\"Demo\",\"permissions\":[\"content:write\"],\"adminAccess\":\"NONE\"")
+                        "\"displayName\":\"Demo\",\"permissions\":[\"blog:write\",\"content:write\"],\"adminAccess\":\"NONE\"")
                 .doesNotContain(user, "fake", "example.test")
                 .isEqualTo(b.get().body());
         assertThat(a.get().headers().allValues("Set-Cookie"))
