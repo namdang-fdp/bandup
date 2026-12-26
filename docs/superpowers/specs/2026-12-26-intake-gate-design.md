@@ -1,6 +1,6 @@
 # Cổng nạp dữ liệu
 
-**26/12/2026 · chờ owner duyệt** · nhánh `feature/content-intake` · nối tiếp [Mọi loại nội dung đều có đường nạp](2026-12-26-content-intake-design.md)
+**Owner duyệt ngày 26/12/2026** · Kaneo BAND-100 đến 103 · [plan đợt 1 và 2](../plans/2026-12-26-band-100-intake-gate.md) · nối tiếp [Mọi loại nội dung đều có đường nạp](2026-12-26-content-intake-design.md)
 
 ## Mục đích
 
@@ -183,7 +183,7 @@ Pipeline chạy ngoài BandUp, trên máy của owner, và chỉ biết API ở 
 
 - `IntakeHandler` qua được kiểm tra ranh giới module.
 - Spring AI MCP chạy được dưới `/api/v1` với Spring Boot 4.2.
-- Schema `intake` tạo được trên database đã có dữ liệu, gồm quyền của `bandup_app` trên VPS. Từ sau bản đầu chưa ai thêm schema.
+- Schema `intake` tạo được trên database đã có dữ liệu. Ở máy, `auth/provision.sql` liệt kê tên từng schema nên phải thêm. Trên VPS, quản trị database phải tạo schema **trước khi** merge PR release, như `ai_cost` đã làm trong `deploy/README.md`.
 
 Đợt 1 cũng sửa các test đếm module và đếm bảng, `modules.md`, ADR-002 (thêm token) và viết ADR-016. Số 014, 015 đã thuộc #83 và #80.
 
@@ -197,9 +197,9 @@ Pipeline chạy ngoài BandUp, trên máy của owner, và chỉ biết API ở 
 - **Người duyệt đọc lướt:** mẫu bắt buộc, và báo lỗi của người học dẫn về lô để xem các đề cùng lô.
 - **Riêng tư:** `/privacy` nói thêm về token và lô đã gửi. Xoá tài khoản thì xoá token.
 
-## Chờ owner chốt
+## Owner đã chốt
 
-| # | Câu hỏi | Đề xuất |
+| # | Câu hỏi | Quyết định |
 |---|---|---|
 | Q1 | Cách làm | A: cổng chung, mỗi loại tự khai báo |
 | Q2 | Chia sẻ bộ thẻ | Có duyệt, và người học cũng chia sẻ được. Người học thấy bản đã duyệt |
@@ -208,9 +208,11 @@ Pipeline chạy ngoài BandUp, trên máy của owner, và chỉ biết API ở 
 | Q5 | Trần tiền cho AI giải lại | Tối đa 1 USD trong mức 2 USD/ngày |
 | Q6 | Gộp hay tách PR | Hai PR: A là xương sống và trang duyệt, B là các loại còn lại và MCP |
 
-## Task Kaneo đề xuất, chưa tạo
+## Task Kaneo
 
-1. Cổng nạp dữ liệu và token cho máy (đợt 1)
-2. Duyệt nội dung theo lô (đợt 2)
-3. Nạp và duyệt bộ thẻ, câu hỏi, bài nghe (đợt 3), gồm phần còn lại của BAND-69
-4. MCP cho agent, và blog (đợt 4)
+| Đợt | Task | PR |
+|---|---|---|
+| 1 | BAND-100: cổng nạp dữ liệu và token cho máy | A |
+| 2 | BAND-101: duyệt nội dung theo lô | A |
+| 3 | BAND-102: nạp và duyệt bộ thẻ, câu hỏi, bài nghe, gồm phần còn lại của BAND-69 | B |
+| 4 | BAND-103: MCP cho agent, và nạp blog | B |
