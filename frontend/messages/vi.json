@@ -258,7 +258,16 @@
         "GENERATIONS_USED_UP": "Hôm nay bạn đã dùng hết lượt sinh đề. Mai bạn thử lại nhé.",
         "GENERATION_NOT_FAILED": "Lần sinh đề này đã đổi trạng thái. Bạn tải lại trang nhé.",
         "DECK_EMPTY": "Bộ này chưa có thẻ nào. Thêm thẻ rồi chia sẻ nhé.",
-        "IDEA_QUESTION_ANSWERED": "Đã có người trả lời câu này nên không xoá được nữa."
+        "IDEA_QUESTION_ANSWERED": "Đã có người trả lời câu này nên không xoá được nữa.",
+        "UNKNOWN_TYPE": "BandUp không nhận loại nội dung này.",
+        "TOO_MANY_ITEMS": "Lô có quá nhiều mục.",
+        "DUPLICATE_REF": "Hai mục trong lô có cùng mã.",
+        "SOURCE_REQUIRED": "Lô xin đăng cần ghi nguồn.",
+        "SENDER_REF_USED": "Mã lô này đã dùng cho một lô có nội dung khác.",
+        "TOO_MANY_TOKENS": "Bạn đang có 10 token còn hạn. Thu hồi bớt một token rồi thử lại.",
+        "LENGTH_REQUIRED": "Yêu cầu thiếu độ dài nội dung.",
+        "CONTENT_TOO_LARGE": "Nội dung gửi lên quá lớn.",
+        "UPLOAD_MISSING": "Một file của mục này chưa được tải lên, hoặc do người khác tải."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -358,7 +367,8 @@
             "level": "Chọn bậc hoặc điểm bạn muốn đạt nhé.",
             "reason": "Bạn ghi lý do nhé, tối đa 200 ký tự.",
             "handle": "Dùng 3 đến 30 chữ cái không dấu, chữ số hoặc dấu gạch nối ở giữa.",
-            "bio": "Lời giới thiệu tối đa 160 ký tự."
+            "bio": "Lời giới thiệu tối đa 160 ký tự.",
+            "tokenName": "Đặt tên cho token nhé, tối đa 60 ký tự."
         },
         "checkInbox": "Kiểm tra hộp thư nhé",
         "checkInboxText": "Bấm liên kết trong thư gửi tới <b>{email}</b> là vào học luôn.",
@@ -677,6 +687,10 @@
             "planTaken": {
                 "title": "Đã thu gói",
                 "text": "{user} trở về gói miễn phí."
+            },
+            "tokenRevoked": {
+                "title": "Đã thu hồi token",
+                "text": "Script dùng token này không gửi được nữa."
             }
         },
         "practice": "Luyện đề",
@@ -734,6 +748,37 @@
             "reportSubject": "Báo trang /u/{handle}",
             "takeDown": "Gỡ nội dung",
             "takeDownText": "Trang bị ẩn ngay. Ảnh, bìa, lời giới thiệu và đường dẫn bị xoá, tên trở về “Người học”. Không hoàn tác được. Người này vẫn tạo lại trang được, muốn chặn hẳn thì khoá tài khoản."
+        },
+        "tokens": {
+            "tab": "Token",
+            "title": "Token cho script và agent",
+            "text": "Token cho phép Claude Code, Codex hoặc script của bạn gửi nội dung vào BandUp thay bạn. Token không đọc được bài làm, không duyệt và không đăng được gì.",
+            "new": "Tạo token",
+            "newText": "Đặt tên theo nơi bạn sẽ dùng, để sau này biết token nào cần thu hồi.",
+            "name": "Tên",
+            "lifetime": "Dùng được trong",
+            "days": "{count} ngày",
+            "bulk": "Nạp lớn",
+            "bulkText": "Tối đa 200 mục mỗi lô và không giới hạn số bản nháp.",
+            "create": "Tạo và xem token",
+            "creating": "Đang tạo",
+            "secretTitle": "Chép token này ngay",
+            "secretText": "Token chỉ hiện một lần. Ai có token đều gửi được nội dung dưới tên bạn, nên đừng để trong code hay gửi cho người khác.",
+            "copy": "Chép token",
+            "copied": "Đã chép",
+            "saved": "Tôi đã lưu",
+            "emptyTitle": "Bạn chưa có token nào",
+            "emptyText": "Tạo một token khi bạn muốn để agent hoặc script gửi đề thay mình.",
+            "expiresOn": "hết hạn {date}",
+            "expired": "Đã hết hạn",
+            "usedOn": "dùng lần cuối {date}",
+            "neverUsed": "chưa dùng lần nào",
+            "revoke": "Thu hồi",
+            "revokeTitle": "Thu hồi token này?",
+            "revokeText": "Script dùng token “{name}” sẽ không gửi được nữa. Những gì đã gửi vẫn còn.",
+            "revokeNow": "Thu hồi token",
+            "revoking": "Đang thu hồi",
+            "toPackages": "Xem các lô đã gửi"
         }
     },
     "home": {
@@ -3268,5 +3313,38 @@
                 ]
             }
         ]
+    },
+    "intake": {
+        "processing": "Đang xử lý",
+        "items": "{count} mục",
+        "broken": "{count} hỏng",
+        "question": "Câu {number}",
+        "group": "Nhóm câu {number}",
+        "state": {
+            "PENDING": "Đang chờ",
+            "REJECTED": "Hỏng",
+            "DELETED": "Đã xoá",
+            "DRAFT": "Nháp",
+            "IN_REVIEW": "Chờ duyệt",
+            "PUBLISHED": "Đã xuất bản",
+            "ARCHIVED": "Đã gỡ"
+        },
+        "finding": {
+            "INVALID_DATA": "Dữ liệu sai dạng. {text}",
+            "INVALID_REQUEST": "BandUp không nhận mục này. {text}",
+            "NOT_PROCESSED": "Không xử lý được trong một ngày. Hãy gửi lại bằng mã lô khác.",
+            "DUPLICATE": "Trùng câu hỏi với đề đã đăng: {text}",
+            "DUPLICATE_IN_PACKAGE": "Trùng câu hỏi với một đề trong cùng lô: {text}"
+        },
+        "mine": {
+            "title": "Lô đã gửi",
+            "text": "Những gì script và agent của bạn đã gửi bằng token.",
+            "toTokens": "Quản lý token",
+            "emptyTitle": "Chưa có lô nào",
+            "emptyText": "Tạo token, đưa cho script hoặc agent của bạn, rồi kết quả từng mục sẽ hiện ở đây.",
+            "submitted": "xin đăng",
+            "kept": "giữ cho riêng tôi",
+            "ref": "mã lô {ref}"
+        }
     }
 }

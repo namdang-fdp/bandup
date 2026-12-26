@@ -258,7 +258,16 @@
         "GENERATIONS_USED_UP": "You have used all your generated tests for today. Please try again tomorrow.",
         "GENERATION_NOT_FAILED": "This test has changed meanwhile. Please reload the page.",
         "DECK_EMPTY": "This deck has no cards yet. Add some, then share it.",
-        "IDEA_QUESTION_ANSWERED": "Somebody has answered this question, so it can no longer be deleted."
+        "IDEA_QUESTION_ANSWERED": "Somebody has answered this question, so it can no longer be deleted.",
+        "UNKNOWN_TYPE": "BandUp does not take this type of content.",
+        "TOO_MANY_ITEMS": "The package has too many items.",
+        "DUPLICATE_REF": "Two items of the package have the same reference.",
+        "SOURCE_REQUIRED": "A package that asks to be published needs a source.",
+        "SENDER_REF_USED": "This package reference belongs to a package with other content.",
+        "TOO_MANY_TOKENS": "You have 10 tokens that still work. Revoke one and try again.",
+        "LENGTH_REQUIRED": "The request does not say how long it is.",
+        "CONTENT_TOO_LARGE": "This is too large to send.",
+        "UPLOAD_MISSING": "A file of this item was not uploaded, or by someone else."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -358,7 +367,8 @@
             "level": "Choose the level or band you want.",
             "reason": "Write a reason, up to 200 characters.",
             "handle": "Use 3 to 30 unaccented letters, digits or single hyphens in between.",
-            "bio": "An introduction has at most 160 characters."
+            "bio": "An introduction has at most 160 characters.",
+            "tokenName": "Give the token a name, up to 60 characters."
         },
         "checkInbox": "Check your inbox",
         "checkInboxText": "Open the link we sent to <b>{email}</b> and you’re in.",
@@ -677,6 +687,10 @@
             "planTaken": {
                 "title": "Plan taken away",
                 "text": "{user} is back on the free plan."
+            },
+            "tokenRevoked": {
+                "title": "Token revoked",
+                "text": "Scripts that use it can no longer send."
             }
         },
         "practice": "Practice",
@@ -734,6 +748,37 @@
             "reportSubject": "Report of the page /u/{handle}",
             "takeDown": "Take down",
             "takeDownText": "The page is hidden at once. Its picture, cover, introduction and address are deleted and the name goes back to “Người học”. This cannot be undone. The learner can set up a page again; lock the account to stop that."
+        },
+        "tokens": {
+            "tab": "Tokens",
+            "title": "Tokens for scripts and agents",
+            "text": "A token lets Claude Code, Codex or your own script send content to BandUp for you. It cannot read your work, review or publish anything.",
+            "new": "Create a token",
+            "newText": "Name it after the place you will use it, so you know later which one to revoke.",
+            "name": "Name",
+            "lifetime": "Works for",
+            "days": "{count} days",
+            "bulk": "Large amounts",
+            "bulkText": "Up to 200 items a package, and no limit on drafts.",
+            "create": "Create and show",
+            "creating": "Creating",
+            "secretTitle": "Copy this token now",
+            "secretText": "It is shown only once. Anyone who has it can send content in your name, so keep it out of code and share it with no one.",
+            "copy": "Copy token",
+            "copied": "Copied",
+            "saved": "I saved it",
+            "emptyTitle": "You have no tokens",
+            "emptyText": "Create one when you want an agent or a script to send tests for you.",
+            "expiresOn": "expires {date}",
+            "expired": "Expired",
+            "usedOn": "last used {date}",
+            "neverUsed": "never used",
+            "revoke": "Revoke",
+            "revokeTitle": "Revoke this token?",
+            "revokeText": "Scripts that use “{name}” can no longer send. What they already sent stays.",
+            "revokeNow": "Revoke token",
+            "revoking": "Revoking",
+            "toPackages": "See sent packages"
         }
     },
     "home": {
@@ -3270,5 +3315,38 @@
                 ]
             }
         ]
+    },
+    "intake": {
+        "processing": "Working on it",
+        "items": "{count, plural, one {# item} other {# items}}",
+        "broken": "{count} refused",
+        "question": "Question {number}",
+        "group": "Group {number}",
+        "state": {
+            "PENDING": "Waiting",
+            "REJECTED": "Refused",
+            "DELETED": "Deleted",
+            "DRAFT": "Draft",
+            "IN_REVIEW": "In review",
+            "PUBLISHED": "Published",
+            "ARCHIVED": "Taken down"
+        },
+        "finding": {
+            "INVALID_DATA": "The data has the wrong shape. {text}",
+            "INVALID_REQUEST": "BandUp does not take this item. {text}",
+            "NOT_PROCESSED": "It could not be processed within a day. Send it again with another package reference.",
+            "DUPLICATE": "Shares questions with a published test: {text}",
+            "DUPLICATE_IN_PACKAGE": "Shares questions with a test of the same package: {text}"
+        },
+        "mine": {
+            "title": "Sent packages",
+            "text": "What your scripts and agents sent with a token.",
+            "toTokens": "Manage tokens",
+            "emptyTitle": "No packages yet",
+            "emptyText": "Create a token and give it to your script or agent. The result of each item then shows up here.",
+            "submitted": "asks to be published",
+            "kept": "only for me",
+            "ref": "reference {ref}"
+        }
     }
 }

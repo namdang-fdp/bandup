@@ -4,6 +4,50 @@
  */
 
 export interface paths {
+    "/api/v1/account/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List own tokens
+         * @description Newest first, without the tokens themselves. Revoked ones are left out.
+         */
+        get: operations["list_6"];
+        put?: never;
+        /**
+         * Create a token
+         * @description The answer is the only time the token is shown. Lasts 90 days unless days says otherwise, 365 at most. Ten usable tokens a person. bulk needs user:manage now, and the ADMIN role at every use. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["create_4"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/tokens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Revoke a token
+         * @description Stops it at once. Needs Origin and X-XSRF-TOKEN.
+         */
+        delete: operations["revoke_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/achievements": {
         parameters: {
             query?: never;
@@ -159,7 +203,7 @@ export interface paths {
          * List open reports
          * @description COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.
          */
-        get: operations["list_12"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -219,7 +263,7 @@ export interface paths {
          * List lessons
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         /**
          * Add a lesson
@@ -347,7 +391,7 @@ export interface paths {
          * List submitted tests
          * @description Every test but drafts, newest first. meta holds page, size, total.
          */
-        get: operations["list_11"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -527,7 +571,7 @@ export interface paths {
          * List users
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_10"];
+        get: operations["list_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -711,7 +755,7 @@ export interface paths {
          * List my attempts
          * @description Newest first, open ones included. meta holds page, size, total.
          */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         /**
          * Start an attempt
@@ -955,7 +999,7 @@ export interface paths {
          * List my orders
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         /**
          * Buy one month of a plan
@@ -1021,7 +1065,7 @@ export interface paths {
          * Ask payOS about my order now
          * @description For the return from payOS: an order that was cancelled or paid shows it at once. When payOS does not answer the order comes back unchanged. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["check"];
+        post: operations["check_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1079,7 +1123,7 @@ export interface paths {
          * List my decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         /**
          * Create a deck
@@ -1259,7 +1303,7 @@ export interface paths {
          * List friends, requests and blocked learners
          * @description Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.
          */
-        get: operations["list_9"];
+        get: operations["list_11"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1540,6 +1584,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/intake/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a package without sending it
+         * @description Stores nothing. Takes the body of a package and says for each item whether it would be accepted and what the machine noticed. At most 20 a minute and 500 a day.
+         */
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List own packages
+         * @description Newest first. senderRef finds one. meta holds page, size, total.
+         */
+        get: operations["list_1"];
+        put?: never;
+        /**
+         * Send a package
+         * @description Works in the background: read the package again until processing is false. A bad item does not stop the others. The same senderRef with the same content gives the package that is already there. An ordinary token sends 20 items and 2 MB a package and 20 packages a day; a bulk token 200 items, 10 MB and 500.
+         */
+        post: operations["send"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read an own package
+         * @description What became of every item, as it is now.
+         */
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the types of content
+         * @description allowed says whether you may send it.
+         */
+        get: operations["types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/types/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the shape of a type
+         * @description JSON Schema of the data of one item, and an example that is accepted.
+         */
+        get: operations["type"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare the upload of a file
+         * @description Returns a form, valid for 10 minutes, that posts one file straight to storage. An unused file is deleted after a day. An ordinary token shares 20 a minute and 30 a day with the web; a bulk token has 100 and 1000.
+         */
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/league": {
         parameters: {
             query?: never;
@@ -1615,7 +1783,7 @@ export interface paths {
          * List clips
          * @description Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.
          */
-        get: operations["list_8"];
+        get: operations["list_10"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2023,7 +2191,7 @@ export interface paths {
          * Places to check in your generated test
          * @description Where solving it again did not agree. Same form as the source of an imported test, without files. Empty once the test is published.
          */
-        get: operations["check_1"];
+        get: operations["check_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2143,7 +2311,7 @@ export interface paths {
          * List own notifications
          * @description What happened last comes first. meta holds page, size, total.
          */
-        get: operations["list_7"];
+        get: operations["list_9"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2532,7 +2700,7 @@ export interface paths {
          * List shared decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_6"];
+        get: operations["list_8"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2600,7 +2768,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_5"];
+        get: operations["list_7"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2809,6 +2977,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseCreatedTokenResponse: {
+            data?: components["schemas"]["CreatedTokenResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseDeckCoverUploadResponse: {
             data?: components["schemas"]["DeckCoverUploadResponse"];
             error?: components["schemas"]["ApiError"];
@@ -2875,6 +3049,18 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseIntakeTypeDetailResponse: {
+            data?: components["schemas"]["IntakeTypeDetailResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseIntakeUploadResponse: {
+            data?: components["schemas"]["IntakeUploadResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseLeagueResponse: {
             data?: components["schemas"]["LeagueResponse"];
             error?: components["schemas"]["ApiError"];
@@ -2935,6 +3121,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListIntakeTypeResponse: {
+            data?: components["schemas"]["IntakeTypeResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListLessonResponse: {
             data?: components["schemas"]["LessonResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -2971,6 +3163,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListPackageSummaryResponse: {
+            data?: components["schemas"]["PackageSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListPlanResponse: {
             data?: components["schemas"]["PlanResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -3003,6 +3201,12 @@ export interface components {
         };
         ApiResponseListTestSummaryResponse: {
             data?: components["schemas"]["TestSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListTokenResponse: {
+            data?: components["schemas"]["TokenResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3067,6 +3271,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponsePackageCheckResponse: {
+            data?: components["schemas"]["PackageCheckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponsePictureUploadResponse: {
             data?: components["schemas"]["PictureUploadResponse"];
             error?: components["schemas"]["ApiError"];
@@ -3111,6 +3321,12 @@ export interface components {
         };
         ApiResponseRefundCheckResponse: {
             data?: components["schemas"]["RefundCheckResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseSentPackageResponse: {
+            data?: components["schemas"]["SentPackageResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3538,6 +3754,20 @@ export interface components {
             items?: components["schemas"]["VocabItemRequest"][];
             title: string;
         };
+        CreateIntakeUploadRequest: {
+            /**
+             * @description For TEST: audio/mpeg or audio/mp4 up to 50 MB; image/png, image/jpeg or image/webp up to 5 MB
+             * @example audio/mpeg
+             */
+            contentType: string;
+            /**
+             * @description For TEST: AUDIO, IMAGE or COVER
+             * @example AUDIO
+             */
+            kind: string;
+            /** @example TEST */
+            type: string;
+        };
         CreateLessonRequest: {
             /** @description The picture shows the words, so the player covers them */
             burnedInCaptions: boolean;
@@ -3579,6 +3809,14 @@ export interface components {
              */
             contentType: string;
         };
+        CreateTokenRequest: {
+            /** @description Large amounts. Administrators only */
+            bulk?: boolean;
+            /** Format: int32 */
+            days?: number;
+            /** @example Claude Code */
+            name: string;
+        };
         CreateUploadRequest: {
             /**
              * @description AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE and COVER: image/png, image/jpeg or image/webp, up to 5 MB.
@@ -3587,6 +3825,11 @@ export interface components {
             contentType: string;
             /** @enum {string} */
             kind: "AUDIO" | "IMAGE" | "COVER";
+        };
+        CreatedTokenResponse: {
+            details: components["schemas"]["TokenResponse"];
+            /** @description Shown this once. It cannot be read again */
+            token: string;
         };
         DeckCoverUploadResponse: {
             /** Format: date-time */
@@ -3684,6 +3927,29 @@ export interface components {
              * @description Includes uses held by running requests
              */
             used: number;
+        };
+        /** @description Something the machine noticed. code is stable */
+        FindingResponse: {
+            /** @description The item was refused because of it */
+            blocking: boolean;
+            code: string;
+            /**
+             * Format: uuid
+             * @description Other content it is about
+             */
+            contentId: string | null;
+            /**
+             * Format: int32
+             * @description Counted from 0 within the part
+             */
+            group: number | null;
+            part: string | null;
+            /**
+             * Format: int32
+             * @description The number printed in the test
+             */
+            question: number | null;
+            text: string | null;
         };
         FlagResponse: {
             /** Format: date-time */
@@ -3989,6 +4255,29 @@ export interface components {
             created: boolean;
             test: components["schemas"]["TestDraftResponse"];
         };
+        IntakeTypeDetailResponse: {
+            code: string;
+            /** @description The data of one correct item */
+            example: unknown;
+            /** @description JSON Schema of the data of one item */
+            schema: unknown;
+        };
+        IntakeTypeResponse: {
+            /** @description Whether you may send it */
+            allowed: boolean;
+            /** @example TEST */
+            code: string;
+        };
+        IntakeUploadResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @description Put it in the data of the item as uploadKey, within a day */
+            key: string;
+            url: string;
+        };
         LastReviewResponse: {
             /** @enum {string} */
             action: "SUBMIT" | "REQUEST_CHANGES" | "PUBLISH" | "ARCHIVE" | "WITHDRAW";
@@ -4281,6 +4570,70 @@ export interface components {
              * @enum {string}
              */
             status: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | "FAILED" | "REFUNDED";
+        };
+        PackageCheckItemResponse: {
+            /** @description false: this item would be refused */
+            accepted: boolean;
+            findings: components["schemas"]["FindingResponse"][];
+            ref: string;
+        };
+        PackageCheckResponse: {
+            items: components["schemas"]["PackageCheckItemResponse"][];
+        };
+        PackageContentResponse: {
+            /** Format: uuid */
+            contentId: string;
+            /**
+             * @description What it is now
+             * @enum {string}
+             */
+            state: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
+            title: string;
+        };
+        PackageItemRequest: {
+            /** @description In the shape of GET /intake/types/{code} */
+            data: unknown;
+            /** @description Your own name for it, unique in the package */
+            ref: string;
+        };
+        PackageItemResponse: {
+            /** @description What it became. null when refused, or deleted since */
+            content: components["schemas"]["PackageContentResponse"] | null;
+            findings: components["schemas"]["FindingResponse"][];
+            /** Format: uuid */
+            id: string;
+            ref: string;
+            /** @enum {string} */
+            state: "PENDING" | "CREATED" | "REJECTED";
+        };
+        /** @description Where it comes from */
+        PackageSourceRequest: {
+            /** @enum {string} */
+            kind: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            name: string;
+            url?: string;
+        };
+        PackageSourceResponse: {
+            /** @enum {string} */
+            kind: "OFFICIAL_SAMPLE" | "BOOK" | "COMMUNITY" | "AI_GENERATED" | "CRAWLED";
+            name: string;
+            url: string | null;
+        };
+        PackageSummaryResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            pending: number;
+            /** Format: int32 */
+            rejected: number;
+            senderRef: string;
+            submit: boolean;
+            title: string;
+            /** Format: int32 */
+            total: number;
+            type: string;
         };
         PersonalBest: {
             /** Format: date */
@@ -4710,6 +5063,34 @@ export interface components {
             email?: string | null;
             /** @description Kept in the audit log */
             reason: string;
+        };
+        SendPackageRequest: {
+            items: components["schemas"]["PackageItemRequest"][];
+            /**
+             * @description Your own name for this package. Sending it again gives the same package
+             * @example book-x-ch1-5
+             */
+            senderRef: string;
+            source?: components["schemas"]["PackageSourceRequest"];
+            /** @description true asks for a review, so everybody can use it. false, the default, keeps it with you */
+            submit?: boolean;
+            title: string;
+            /** @example TEST */
+            type: string;
+        };
+        SentPackageResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["PackageItemResponse"][];
+            /** @description Some items are still waiting. Ask again in a few seconds */
+            processing: boolean;
+            senderRef: string;
+            source: components["schemas"]["PackageSourceResponse"] | null;
+            submit: boolean;
+            title: string;
+            type: string;
         };
         SentenceDictationRequest: {
             /** @enum {string} */
@@ -5268,6 +5649,18 @@ export interface components {
             skills: ("LISTENING" | "READING" | "WRITING" | "SPEAKING")[];
             title: string;
         };
+        TokenResponse: {
+            bulk: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastUsedAt: string | null;
+            name: string;
+        };
         UnreadCountResponse: {
             /** Format: int64 */
             unread: number;
@@ -5455,6 +5848,161 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Own tokens */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTokenResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTokenResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTokenResponse"];
+                };
+            };
+        };
+    };
+    create_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description The token and its details */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description bulk without user:manage, or wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description TOO_MANY_TOKENS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseCreatedTokenResponse"];
+                };
+            };
+        };
+    };
+    revoke_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such token, already revoked, or the token of someone else */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     read_20: {
         parameters: {
             query?: never;
@@ -5909,7 +6457,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_14: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -6104,7 +6652,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
@@ -6706,7 +7254,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_13: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -7355,7 +7903,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_12: {
         parameters: {
             query?: {
                 /** @description Only these users; unknown ids are left out */
@@ -8020,7 +8568,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 /** @description One or more; all when left out */
@@ -8841,7 +9389,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -9077,7 +9625,7 @@ export interface operations {
             };
         };
     };
-    check: {
+    check_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9215,7 +9763,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -10085,7 +10633,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -11031,6 +11579,436 @@ export interface operations {
             };
         };
     };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description One result for each item, in the order sent */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST, TOO_MANY_ITEMS with details.max, DUPLICATE_REF with details.ref, or SOURCE_REQUIRED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description Not a token, or you may not send this type */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description CONTENT_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePackageCheckResponse"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                senderRef?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of packages */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPackageSummaryResponse"];
+                };
+            };
+        };
+    };
+    send: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendPackageRequest"];
+            };
+        };
+        responses: {
+            /** @description The package */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description INVALID_REQUEST, TOO_MANY_ITEMS with details.max, DUPLICATE_REF with details.ref, or SOURCE_REQUIRED */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description Not a token, or you may not send this type */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description SENDER_REF_USED: sent before with other content */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description CONTENT_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The package */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description No such package, or the package of someone else */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseSentPackageResponse"];
+                };
+            };
+        };
+    };
+    types: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All types */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListIntakeTypeResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListIntakeTypeResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListIntakeTypeResponse"];
+                };
+            };
+        };
+    };
+    type: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Schema and example */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+            /** @description Invalid token or session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeTypeDetailResponse"];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIntakeUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Signed form */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description Unsupported kind or content type */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description Invalid token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description Not a token, or you may not send this type */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description UNKNOWN_TYPE */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+            /** @description STORAGE_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseIntakeUploadResponse"];
+                };
+            };
+        };
+    };
     read_12: {
         parameters: {
             query?: never;
@@ -11221,7 +12199,7 @@ export interface operations {
             };
         };
     };
-    list_8: {
+    list_10: {
         parameters: {
             query?: {
                 source?: "VSTEP" | "IELTS" | "LESSON";
@@ -13005,7 +13983,7 @@ export interface operations {
             };
         };
     };
-    check_1: {
+    check_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -13407,7 +14385,7 @@ export interface operations {
             };
         };
     };
-    list_7: {
+    list_9: {
         parameters: {
             query?: {
                 /** @description First page is 0; default 0 */
@@ -14612,7 +15590,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_8: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -14907,7 +15885,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_7: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";
