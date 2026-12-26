@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 
+import org.apache.tomcat.websocket.Constants;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
@@ -100,9 +101,7 @@ public class RealtimeConfiguration implements WebSocketConfigurer {
             if (session instanceof NativeWebSocketSession tomcat
                     && tomcat.getNativeSession(Session.class) instanceof Session socket)
                 socket.getUserProperties()
-                        .put(
-                                "org.apache.tomcat.websocket.BLOCKING_SEND_TIMEOUT",
-                                SEND_TIMEOUT_MILLIS);
+                        .put(Constants.BLOCKING_SEND_TIMEOUT_PROPERTY, SEND_TIMEOUT_MILLIS);
             var attributes = session.getAttributes();
             hub.open(session, (UUID) attributes.get("user"), (String) attributes.remove("cookie"));
         }

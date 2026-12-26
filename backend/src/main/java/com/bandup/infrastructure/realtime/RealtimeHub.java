@@ -128,6 +128,18 @@ public class RealtimeHub {
         });
     }
 
+    /** Closes the sockets one session opened, on every tab of that browser. */
+    public void disconnect(UUID userId, String cookie) {
+        for (var connection : of(userId))
+            if (connection.cookie().equals(cookie)) {
+                var topics = List.copyOf(connection.topics());
+                close(connection, SIGNED_OUT);
+                for (String topic : topics)
+                    if (of(userId).stream().noneMatch(other -> other.topics().contains(topic)))
+                        forget(topic, userId);
+            }
+    }
+
     /** Who is there now, once per person whatever number of tabs. */
     public Set<UUID> present(String topic) {
         synchronized (presence) {
@@ -135,11 +147,11 @@ public class RealtimeHub {
         }
     }
 
-    /** Ids of all topics of a channel with somebody present. */
-    public Map<UUID, Set<UUID>> present(RealtimeChannel channel) {
+    /** Who is present, by the ids of all busy topics of a channel. */
+    public Map<UUID, Set<UUID>> presentIn(String channel) {
         synchronized (presence) {
             return presence.entrySet().stream()
-                    .filter(entry -> entry.getKey().startsWith(channel.name() + ":"))
+                    .filter(entry -> entry.getKey().startsWith(channel + ":"))
                     .collect(
                             Collectors.toMap(
                                     entry -> Topic.parse(entry.getKey()).id(),
@@ -229,7 +241,7 @@ public class RealtimeHub {
             return;
         }
         connection.send(text(Map.of("type", "joined", "topic", topic)));
-        if (arrived) channel.present(connection.userId(), id, true);
+        if (arrived) announce(channel, connection.userId(), id, true);
     }
 
     /** One socket stops listening. The person stays present for a while: it may be the network. */
@@ -255,7 +267,18 @@ public class RealtimeHub {
         }
         var parsed = Topic.parse(topic);
         var channel = channel(parsed.name());
-        if (gone && channel != null) channel.present(userId, parsed.id(), false);
+        if (gone && channel != null) announce(channel, userId, parsed.id(), false);
+    }
+
+    /** On a thread of its own: the caller may still be inside a transaction that has committed. */
+    private static void announce(RealtimeChannel channel, UUID userId, UUID id, boolean present) {
+        Thread.startVirtualThread(() -> {
+            try {
+                channel.present(userId, id, present);
+            } catch (RuntimeException e) {
+                log.warn("Presence was not noted: {}", e.toString());
+            }
+        });
     }
 
     private void alive(RealtimeConnection connection, boolean active) {
