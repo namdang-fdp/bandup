@@ -27,12 +27,13 @@ export const isOpen = ({ status }: Pick<Session, 'status'>) =>
 export const isWaiting = (session: Session) =>
     session.status === 'LIVE' || session.grading?.status === 'QUEUED';
 
-export const useSession = (id: string) =>
+/** `follow`: asks again until nothing changes any more. */
+export const useSession = (id: string, follow: boolean) =>
     useQuery({
         queryKey: one(id),
         queryFn: () => getSession(id),
         refetchInterval: ({ state }) =>
-            state.data && isWaiting(state.data) ? 3_000 : false,
+            follow && state.data && isWaiting(state.data) ? 3_000 : false,
         // The links to the recordings work for an hour, and a new one would stop what is playing.
         staleTime: Infinity,
         gcTime: 0,
