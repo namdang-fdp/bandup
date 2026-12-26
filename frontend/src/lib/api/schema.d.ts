@@ -219,13 +219,13 @@ export interface paths {
          * List lessons
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_5"];
+        get: operations["list_6"];
         put?: never;
         /**
          * Add a lesson
          * @description Stores the uploaded files and the details as a draft. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -268,7 +268,7 @@ export interface paths {
          * Change a lesson
          * @description Everything but its files. A published lesson must be archived first. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["update_5"];
+        put: operations["update_6"];
         post?: never;
         delete?: never;
         options?: never;
@@ -331,6 +331,170 @@ export interface paths {
          */
         post: operations["draftTranscript"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List rooms
+         * @description The latest active first. meta holds page, size, total.
+         */
+        get: operations["rooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/call-locks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List who may not call
+         * @description The latest first.
+         */
+        get: operations["locks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/call-locks/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Keep somebody out of calls
+         * @description In every room, until it is taken back. The call they are in ends.
+         */
+        put: operations["lock"];
+        post?: never;
+        /**
+         * Let somebody call again
+         * @description Repeating it changes nothing.
+         */
+        delete: operations["unlock"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List reports
+         * @description The open ones, the oldest first, or the handled ones, the latest first. meta holds page, size, total.
+         */
+        get: operations["reports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/reports/{reportId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Handle a report
+         * @description Repeating it changes nothing. OPEN puts it back into the queue.
+         */
+        put: operations["handle"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/reports/{reportId}/message": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete the reported message
+         * @description The room no longer shows it. The report keeps its copy.
+         */
+        delete: operations["deleteMessage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the totals
+         * @description Rooms, people, focus, and what calls sent this month against the caps.
+         */
+        get: operations["totals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rooms/{roomId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Close a room
+         * @description Everybody leaves, and it does not open again.
+         */
+        delete: operations["close_2"];
         options?: never;
         head?: never;
         patch?: never;
@@ -693,7 +857,7 @@ export interface paths {
          * Report the scores of an earlier exam
          * @description They become my starting point and replace what I reported for this exam before. Send any of the four skills. At most 10 a minute and 50 a day. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["report"];
+        post: operations["report_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -711,7 +875,7 @@ export interface paths {
          * List my attempts
          * @description Newest first, open ones included. meta holds page, size, total.
          */
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         /**
          * Start an attempt
@@ -955,13 +1119,13 @@ export interface paths {
          * List my orders
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         /**
          * Buy one month of a plan
          * @description Open checkoutUrl to pay within 15 minutes, then read the order until it is PAID. Asking again returns the same open order. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1079,13 +1243,13 @@ export interface paths {
          * List my decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         /**
          * Create a deck
          * @description Can bring its first cards along. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1128,13 +1292,13 @@ export interface paths {
          * Rename my deck
          * @description Replaces title and description and keeps the cards. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["update_4"];
+        put: operations["update_5"];
         post?: never;
         /**
          * Delete my deck
          * @description Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1408,7 +1572,7 @@ export interface paths {
          * Change own goal and reminders
          * @description The goal counts from today; earlier days keep theirs. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["update_3"];
+        put: operations["update_4"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1911,13 +2075,13 @@ export interface paths {
          * List my tests
          * @description Any status, newest first. meta holds page, size, total.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         /**
          * Create a draft
          * @description Saves the whole test, complete or not; problems lists what blocks publishing. Needs Origin and X-XSRF-TOKEN.
          */
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1986,7 +2150,7 @@ export interface paths {
          * Delete a draft
          * @description Deletes the draft and its files for good. Needs Origin and X-XSRF-TOKEN.
          */
-        delete: operations["delete_4"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2285,7 +2449,7 @@ export interface paths {
          * Replace own profile
          * @description Replaces every listed field; the UI locale is untouched. Needs Origin and X-XSRF-TOKEN.
          */
-        put: operations["update_2"];
+        put: operations["update_3"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3107,6 +3271,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms/{roomId}/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the plans of a room
+         * @description The next one first. One that does not repeat stays for a week.
+         */
+        get: operations["list_1"];
+        put?: never;
+        /**
+         * Plan a study time
+         * @description Only the host. With a test, members can show each other their scores.
+         */
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{roomId}/plans/{planId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change a plan
+         * @description Only the host. Whoever wanted a reminder gets it at the new time.
+         */
+        put: operations["update_2"];
+        post?: never;
+        /**
+         * Delete a plan
+         * @description Only the host. Its scores go with it.
+         */
+        delete: operations["delete_6"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{roomId}/plans/{planId}/reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Ask for a reminder
+         * @description Ten minutes before the start, every time the plan comes round.
+         */
+        put: operations["remind"];
+        post?: never;
+        /**
+         * Drop the reminder
+         * @description Repeating it changes nothing.
+         */
+        delete: operations["forget"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{roomId}/plans/{planId}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Show the own score
+         * @description One submitted attempt at the planned test, no older than an hour before the start. Another one replaces it.
+         */
+        put: operations["share"];
+        post?: never;
+        /**
+         * Take the own score back
+         * @description The room no longer sees it. Repeating it changes nothing.
+         */
+        delete: operations["unshare"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{roomId}/plans/{planId}/scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare the scores of a plan
+         * @description Only of members who chose to show theirs, the best first. A repeated plan opens a new board each time.
+         */
+        get: operations["scores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{roomId}/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rank the members
+         * @description By their focus in this room since Monday in Vietnam. Who has none yet is left out.
+         */
+        get: operations["ranking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rooms/{roomId}/read": {
         parameters: {
             query?: never;
@@ -3121,6 +3421,26 @@ export interface paths {
          */
         put: operations["read_6"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{roomId}/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report the room, somebody in it or a message
+         * @description Administrators look at it. The reader no longer hears and sees a reported person, or sees a reported message or room. The room itself can be reported from outside.
+         */
+        post: operations["report"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3187,6 +3507,26 @@ export interface paths {
          * @description The own clock, the session that runs in a room or alone, and the focus of their day.
          */
         get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/study/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read what the learner has studied
+         * @description Focus by day and month in their own time zone, with what runs right now.
+         */
+        get: operations["stats"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3278,7 +3618,7 @@ export interface paths {
          * List shared decks
          * @description Newest first. meta holds page, size, total.
          */
-        get: operations["list_6"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3303,13 +3643,13 @@ export interface paths {
          * Share my deck
          * @description Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.
          */
-        put: operations["share"];
+        put: operations["share_1"];
         post?: never;
         /**
          * Take down a shared deck
          * @description Anyone's. The deck stays with its owner, and copies stay with their learners. Needs content:publish, Origin and X-XSRF-TOKEN.
          */
-        delete: operations["unshare"];
+        delete: operations["unshare_1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -3346,7 +3686,7 @@ export interface paths {
          * List tests
          * @description Newest first, without replaced versions. meta holds page, size, total.
          */
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3426,6 +3766,59 @@ export interface components {
             status: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | "FAILED" | "REFUNDED";
             /** Format: uuid */
             userId: string;
+        };
+        AdminReportResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            handledAt: string | null;
+            handledByName: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "ROOM" | "USER" | "MESSAGE";
+            /** @description Whether the reported message can still be deleted */
+            messageShown: boolean;
+            /** @description The text as it was when reported; null 90 days after handling */
+            messageText: string | null;
+            note: string | null;
+            /** @description Whom it is about; null for a room */
+            person: components["schemas"]["ReportedPersonResponse"] | null;
+            /** @enum {string} */
+            reason: "HARASSMENT" | "SEXUAL" | "HATE_OR_VIOLENCE" | "SPAM" | "OTHER";
+            reporterName: string | null;
+            /** Format: uuid */
+            roomId: string;
+            roomName: string;
+            roomOpen: boolean;
+            /** @enum {string} */
+            status: "OPEN" | "RESOLVED" | "DISMISSED";
+        };
+        AdminRoomResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            hostName: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastActiveAt: string;
+            /** Format: int32 */
+            maxMembers: number;
+            /** Format: int32 */
+            members: number;
+            name: string;
+            /** Format: int32 */
+            openReports: number;
+            /**
+             * Format: int32
+             * @description Members with the room open right now
+             */
+            present: number;
+            /** @enum {string} */
+            privacy: "PUBLIC" | "FRIENDS" | "PRIVATE";
+            /** @enum {string} */
+            status: "OPEN" | "CLOSED";
         };
         AiImportFileRequest: {
             /**
@@ -3657,8 +4050,26 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListAdminReportResponse: {
+            data?: components["schemas"]["AdminReportResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListAdminRoomResponse: {
+            data?: components["schemas"]["AdminRoomResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListAttemptSummaryResponse: {
             data?: components["schemas"]["AttemptSummaryResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListCallLockResponse: {
+            data?: components["schemas"]["CallLockResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3747,6 +4158,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListPlanScoreResponse: {
+            data?: components["schemas"]["PlanScoreResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListReviewTodayResponse: {
             data?: components["schemas"]["ReviewTodayResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -3767,6 +4184,12 @@ export interface components {
         };
         ApiResponseListRoomPersonResponse: {
             data?: components["schemas"]["RoomPersonResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseListRoomRankResponse: {
+            data?: components["schemas"]["RoomRankResponse"][];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3885,6 +4308,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponsePlanResponse: {
+            data?: components["schemas"]["PlanResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponsePreviousTestResponse: {
             data?: components["schemas"]["PreviousTestResponse"];
             error?: components["schemas"]["ApiError"];
@@ -3945,6 +4374,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseRoomTotalsResponse: {
+            data?: components["schemas"]["RoomTotalsResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseSentenceDictationResponse: {
             data?: components["schemas"]["SentenceDictationResponse"];
             error?: components["schemas"]["ApiError"];
@@ -3959,6 +4394,12 @@ export interface components {
         };
         ApiResponseStudyResponse: {
             data?: components["schemas"]["StudyResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseStudyStatsResponse: {
+            data?: components["schemas"]["StudyStatsResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -4284,6 +4725,43 @@ export interface components {
             progress: number;
             /** Format: int32 */
             target: number;
+        };
+        CallBudgetResponse: {
+            /**
+             * Format: int64
+             * @description From here on there are no calls
+             */
+            audioCap: number;
+            /**
+             * Format: int64
+             * @description Counted here from who watched what
+             */
+            estimated: number;
+            /**
+             * Format: int64
+             * @description Counted by the provider, null when it cannot be asked
+             */
+            measured: number | null;
+            /** @enum {string} */
+            mode: "FULL" | "AUDIO_ONLY" | "OFF";
+            /**
+             * Format: date
+             * @description First day, UTC like the provider's bill
+             */
+            month: string;
+            /**
+             * Format: int64
+             * @description From here on calls carry no pictures
+             */
+            videoCap: number;
+        };
+        CallLockResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            displayName: string | null;
+            lockedByName: string | null;
+            /** Format: uuid */
+            userId: string;
         };
         CallPersonResponse: {
             /** @description The reader hid them, so there are no tracks */
@@ -4839,6 +5317,13 @@ export interface components {
             /** @description This week, Monday first */
             week: components["schemas"]["HabitDay"][];
         };
+        HandleReportRequest: {
+            /**
+             * @description RESOLVED or DISMISSED; OPEN puts it back into the queue
+             * @enum {string}
+             */
+            status: "OPEN" | "RESOLVED" | "DISMISSED";
+        };
         IceServerResponse: {
             credential: string | null;
             urls: string[];
@@ -5333,26 +5818,43 @@ export interface components {
         PlacementResponse: {
             parts: components["schemas"]["PlacementPart"][];
         };
-        PlanFeature: {
-            /** @example AI_WRITING_GRADING */
-            feature: string;
-            /**
-             * Format: int32
-             * @description Uses per month
-             */
-            quota: number;
-        };
         PlanResponse: {
-            /** @example PRO */
-            code: string;
-            features: components["schemas"]["PlanFeature"][];
-            name: string;
             /**
-             * Format: int64
-             * @description For one month
-             * @example 99000
+             * Format: date-time
+             * @description From when on an attempt counts for the board that is open now. Null before the first.
              */
-            priceVnd: number;
+            boardSince: string | null;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            minutes: number;
+            /** @description Whether the reader hears of it before it starts */
+            reminding: boolean;
+            /** @enum {string} */
+            repeats: "NONE" | "DAILY" | "WEEKLY";
+            /**
+             * Format: date-time
+             * @description The one that runs or comes next; the last one stays for a week
+             */
+            startsAt: string;
+            test: components["schemas"]["PlannedTest"] | null;
+            title: string;
+        };
+        PlanScoreResponse: {
+            /** Format: uuid */
+            attemptId: string;
+            displayName: string;
+            me: boolean;
+            scores: components["schemas"]["SkillScore"][];
+            /** Format: uuid */
+            userId: string;
+        };
+        PlannedTest: {
+            /** Format: uuid */
+            id: string;
+            title: string | null;
         };
         PreviousTestResponse: {
             /** @description The published test this one is a new version of */
@@ -5542,6 +6044,21 @@ export interface components {
             /** @description Within 7 days and nothing used. A refund outside it is allowed */
             withinPolicy: boolean;
         };
+        ReportRequest: {
+            /**
+             * Format: uuid
+             * @description A chat message; left out for a person or the room itself
+             */
+            messageId?: string | null;
+            note?: string | null;
+            /** @enum {string} */
+            reason: "HARASSMENT" | "SEXUAL" | "HATE_OR_VIOLENCE" | "SPAM" | "OTHER";
+            /**
+             * Format: uuid
+             * @description Somebody in the room; left out for a message or the room itself
+             */
+            userId?: string | null;
+        };
         ReportScoresRequest: {
             /** @enum {string} */
             exam: "IELTS" | "VSTEP";
@@ -5552,6 +6069,13 @@ export interface components {
              * @description Not in the future and at most two years ago
              */
             takenOn: string;
+        };
+        ReportedPersonResponse: {
+            /** @description Kept out of all calls */
+            callLocked: boolean;
+            displayName: string | null;
+            /** Format: uuid */
+            userId: string;
         };
         ReportedScoreRequest: {
             /** @description In steps of 0.5. VSTEP: 0 to 10. IELTS: 1 to 9 */
@@ -5650,7 +6174,17 @@ export interface components {
             waitingCount: number;
         };
         RoomCardResponse: {
+            /**
+             * Format: int32
+             * @description Minutes of the break after it
+             */
+            breakMinutes: number;
             description: string | null;
+            /**
+             * Format: int32
+             * @description Minutes of focus in one round of the clock
+             */
+            focusMinutes: number;
             /** @description Null when the account is gone */
             hostName: string | null;
             /** Format: uuid */
@@ -5662,6 +6196,11 @@ export interface components {
             /** Format: int32 */
             members: number;
             name: string;
+            /**
+             * Format: date-time
+             * @description When the room studies together next, or since when it does
+             */
+            nextPlanAt: string | null;
             /**
              * Format: int32
              * @description Members with the room open now
@@ -5701,6 +6240,17 @@ export interface components {
             /** Format: uuid */
             userId: string;
         };
+        RoomRankResponse: {
+            displayName: string;
+            me: boolean;
+            /**
+             * Format: int64
+             * @description Focus in this room since Monday, Vietnam time
+             */
+            seconds: number;
+            /** Format: uuid */
+            userId: string;
+        };
         RoomResponse: {
             code: string;
             description: string | null;
@@ -5717,6 +6267,33 @@ export interface components {
             privacy: "PUBLIC" | "FRIENDS" | "PRIVATE";
             /** @description The topic to join on the socket */
             topic: string;
+        };
+        RoomTotalsResponse: {
+            /**
+             * Format: int32
+             * @description People in a call right now
+             */
+            calling: number;
+            calls: components["schemas"]["CallBudgetResponse"];
+            /**
+             * Format: int64
+             * @description Focus of everybody in the last 30 days, alone and in rooms
+             */
+            focusSeconds: number;
+            /**
+             * Format: int32
+             * @description People who are in at least one room
+             */
+            members: number;
+            /** Format: int32 */
+            openReports: number;
+            /** Format: int32 */
+            openRooms: number;
+            /**
+             * Format: int32
+             * @description People with a room open right now
+             */
+            present: number;
         };
         SaveAnswersRequest: {
             answers: components["schemas"]["AnswerItemRequest"][];
@@ -5735,6 +6312,23 @@ export interface components {
         SavePictureRequest: {
             /** @description The key of the finished upload */
             uploadKey: string;
+        };
+        SavePlanRequest: {
+            /** Format: int32 */
+            minutes?: number;
+            /** @enum {string} */
+            repeats: "NONE" | "DAILY" | "WEEKLY";
+            /**
+             * Format: date-time
+             * @description The first start; a repeated plan keeps its hour in the host's zone
+             */
+            startsAt: string;
+            /**
+             * Format: uuid
+             * @description A published test everybody takes
+             */
+            testId?: string | null;
+            title: string;
         };
         SaveRoomRequest: {
             description?: string;
@@ -5907,6 +6501,10 @@ export interface components {
             /** @description As written, with its punctuation */
             text: string;
         };
+        ShareScoreRequest: {
+            /** Format: uuid */
+            attemptId: string;
+        };
         SharedTaskResponse: {
             displayName: string;
             done: boolean;
@@ -5966,6 +6564,12 @@ export interface components {
             sureRatio: number | null;
             /** @description Null for writing, which has no right and wrong, and before any practice */
             weak: components["schemas"]["WeakPartResponse"] | null;
+        };
+        SkillScore: {
+            maxScore: number;
+            rawScore: number;
+            scaledScore: number | null;
+            skill: string;
         };
         SoundToFixResponse: {
             /**
@@ -6049,6 +6653,18 @@ export interface components {
             /** Format: date */
             takenOn: string;
         };
+        StudyDayResponse: {
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            seconds: number;
+        };
+        StudyMonthResponse: {
+            /** @example 2026-12 */
+            month: string;
+            /** Format: int64 */
+            seconds: number;
+        };
         StudyResponse: {
             /**
              * Format: date-time
@@ -6079,6 +6695,21 @@ export interface components {
             roomId: string | null;
             /** Format: date-time */
             startedAt: string;
+        };
+        StudyStatsResponse: {
+            /** @description The last 30 days with today, the oldest first */
+            days: components["schemas"]["StudyDayResponse"][];
+            /**
+             * Format: int64
+             * @description Focus of the longest session
+             */
+            longestSeconds: number;
+            /** @description The last 12 months with this one, the oldest first */
+            months: components["schemas"]["StudyMonthResponse"][];
+            /** Format: int64 */
+            tasksDone: number;
+            /** Format: int64 */
+            totalSeconds: number;
         };
         SubmitIdeaRequest: {
             /** @description English, with Vietnamese where a word is missing */
@@ -7385,7 +8016,7 @@ export interface operations {
             };
         };
     };
-    list_5: {
+    list_6: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
@@ -7456,7 +8087,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -7670,7 +8301,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -7983,6 +8614,508 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseLessonResponse"];
+                };
+            };
+        };
+    };
+    rooms: {
+        parameters: {
+            query?: {
+                /** @description Part of the name or the description */
+                q?: string;
+                /** @description Default OPEN */
+                status?: "OPEN" | "CLOSED";
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of rooms */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminRoomResponse"];
+                };
+            };
+            /** @description Invalid filter, page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminRoomResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminRoomResponse"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminRoomResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminRoomResponse"];
+                };
+            };
+        };
+    };
+    locks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Everybody kept out of calls */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListCallLockResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListCallLockResponse"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListCallLockResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListCallLockResponse"];
+                };
+            };
+        };
+    };
+    lock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Locked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    unlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Unlocked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    reports: {
+        parameters: {
+            query?: {
+                handled?: boolean;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of reports */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminReportResponse"];
+                };
+            };
+            /** @description Invalid page or size */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminReportResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminReportResponse"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminReportResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListAdminReportResponse"];
+                };
+            };
+        };
+    };
+    handle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandleReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown report */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    deleteMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reportId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted, also when it already was */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Unknown report, or it is not about a message */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    totals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The totals now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTotalsResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTotalsResponse"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTotalsResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRoomTotalsResponse"];
+                };
+            };
+        };
+    };
+    close_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Closed */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Missing permission, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description No open room with this id */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
                 };
             };
         };
@@ -9241,7 +10374,7 @@ export interface operations {
             };
         };
     };
-    report: {
+    report_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9301,7 +10434,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 /** @description One or more; all when left out */
@@ -10122,7 +11255,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: {
                 /** @description First page is 0 */
@@ -10173,7 +11306,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -10496,7 +11629,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -10550,7 +11683,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -10737,7 +11870,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -10808,7 +11941,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -11831,7 +12964,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -13695,7 +14828,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: {
                 status?: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
@@ -13760,7 +14893,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -14161,7 +15294,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -15108,7 +16241,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -18237,6 +19370,641 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Up to 20 plans */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanResponse"];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description The plan */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description PLAN_TIME_INVALID, or another field is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description TOO_MANY_PLANS */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description Too many changes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+        };
+    };
+    update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePlanRequest"];
+            };
+        };
+        responses: {
+            /** @description The plan */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description PLAN_TIME_INVALID, or another field is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+            /** @description Too many changes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponsePlanResponse"];
+                };
+            };
+        };
+    };
+    delete_6: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    remind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reader is reminded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    forget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reader is not reminded */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    share: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShareScoreRequest"];
+            };
+        };
+        responses: {
+            /** @description The room sees it */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description ATTEMPT_NOT_PLANNED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Too many changes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    unshare: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hidden */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    scores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The board that is open now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanScoreResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanScoreResponse"];
+                };
+            };
+            /** @description Rooms are switched off, only the host may do it, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanScoreResponse"];
+                };
+            };
+            /** @description The reader is no member, or the plan is unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanScoreResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListPlanScoreResponse"];
+                };
+            };
+        };
+    };
+    ranking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Most focus first */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRoomRankResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRoomRankResponse"];
+                };
+            };
+            /** @description Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRoomRankResponse"];
+                };
+            };
+            /** @description The reader is not in this room */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRoomRankResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListRoomRankResponse"];
+                };
+            };
+        };
+    };
     read_6: {
         parameters: {
             query?: never;
@@ -18289,6 +20057,77 @@ export interface operations {
                 };
             };
             /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Received; the same report twice counts once */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid reason, or both a person and a message */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description Rooms are switched off, NOT_HOST, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description The reader is not in this room */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description More than ten reports in a day */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -18618,6 +20457,62 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseStudyResponse"];
+                };
+            };
+        };
+    };
+    stats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 30 days, 12 months and the totals */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyStatsResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyStatsResponse"];
+                };
+            };
+            /** @description Rooms are switched off, or a write with a wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyStatsResponse"];
+                };
+            };
+            /** @description Not a task of the reader */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyStatsResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseStudyStatsResponse"];
                 };
             };
         };
@@ -19043,7 +20938,7 @@ export interface operations {
             };
         };
     };
-    list_6: {
+    list_13: {
         parameters: {
             query?: {
                 /** @description Part of the title, in any case */
@@ -19146,7 +21041,7 @@ export interface operations {
             };
         };
     };
-    share: {
+    share_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -19213,7 +21108,7 @@ export interface operations {
             };
         };
     };
-    unshare: {
+    unshare_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -19338,7 +21233,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query?: {
                 examCode?: "IELTS" | "VSTEP";

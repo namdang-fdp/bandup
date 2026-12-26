@@ -1,0 +1,20 @@
+meta {
+  name: Delete the reported message
+  type: http
+  seq: 569
+}
+
+delete {
+  url: http://localhost:3000/api/v1/admin/rooms/reports/{{reportId}}/message
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs room:moderate. The room no longer shows it. The report keeps its copy.
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Handle a report
+  type: http
+  seq: 569
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/rooms/reports/{{reportId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "status": "RESOLVED"
+  }
+}
+
+docs {
+  Needs room:moderate. Repeating it changes nothing. OPEN puts it back into the queue.
+}

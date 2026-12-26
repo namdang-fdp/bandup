@@ -1,0 +1,15 @@
+meta {
+  name: Compare the scores of a plan
+  type: http
+  seq: 569
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/plans/{{planId}}/scores
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Only of members who chose to show theirs, the best first. A repeated plan opens a new board each time.
+}
