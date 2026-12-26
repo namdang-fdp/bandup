@@ -12,6 +12,13 @@ import { usePackage } from '../hooks/use-packages';
 import { Findings } from './findings';
 import { StateBadge } from './state-badge';
 
+/** Where the sender goes on with what they sent. */
+const homes: Record<string, string> = {
+    TEST: '/my/tests',
+    DECK: '/decks',
+    POST: '/my/posts',
+};
+
 /** What the sender has to mend first, then what was only noticed, then the rest. */
 const rank = ({ state, findings }: PackageItem) =>
     state === 'REJECTED' ? 0 : findings.length ? 1 : 2;
@@ -54,7 +61,7 @@ export function MyPackage({ id }: { id: string }) {
                                     <Item
                                         key={item.id}
                                         item={item}
-                                        test={type === 'TEST'}
+                                        home={homes[type]}
                                     />
                                 ))}
                         </ul>
@@ -65,7 +72,7 @@ export function MyPackage({ id }: { id: string }) {
     );
 }
 
-function Item({ item, test }: { item: PackageItem; test: boolean }) {
+function Item({ item, home }: { item: PackageItem; home?: string }) {
     const { content } = item;
     const state =
         item.state === 'CREATED' ? (content?.state ?? 'DELETED') : item.state;
@@ -75,9 +82,9 @@ function Item({ item, test }: { item: PackageItem; test: boolean }) {
                 <div className="min-w-0 flex-1 basis-48">
                     {content && (
                         <p className="font-extrabold break-words">
-                            {test ? (
+                            {home ? (
                                 <Link
-                                    href={`/my/tests/${content.contentId}`}
+                                    href={`${home}/${content.contentId}`}
                                     className="hover:text-brand-text focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-[3px]"
                                 >
                                     {content.title}

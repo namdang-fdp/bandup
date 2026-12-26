@@ -7,6 +7,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { AudioPlayer } from '@/components/exam/audio-player';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
+import { useReading } from '@/components/reading';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
     AlertDialog,
@@ -45,7 +46,6 @@ import { longSentences, maxWords } from '../utils/long-sentences';
 import { LessonFields } from './lesson-fields';
 import { LessonBadges } from './lesson-labels';
 
-const list = '/admin/lessons';
 const toForm = (lesson: Lesson): LessonForm => ({
     title: lesson.title,
     topic: lesson.topic,
@@ -60,7 +60,8 @@ const toForm = (lesson: Lesson): LessonForm => ({
 export function LessonEditor({ id }: { id: string }) {
     const t = useTranslations('content.lessons');
     const query = useLesson(id);
-    const back = { href: list, text: t('title') };
+    const within = useReading(query.data?.reviewRevision);
+    const back = within?.back ?? { href: '/admin/lessons', text: t('title') };
     return (
         <OpenPage query={query} back={back}>
             {(lesson) => {
@@ -71,6 +72,7 @@ export function LessonEditor({ id }: { id: string }) {
                         back={back}
                         actions={<LessonBadges lesson={lesson} />}
                     >
+                        {within?.bar}
                         <div className="grid items-start gap-5 lg:grid-cols-2">
                             {/* shortcut: the player measures the window, not this column, so its slider
                                 gets the row it has on a phone from here. Give AudioPlayer a narrow

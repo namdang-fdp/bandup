@@ -5,6 +5,7 @@ import * as imports from '@/features/content/api/ai-imports';
 import * as api from '@/features/content/api/tests';
 import { MyTest } from '@/features/content/components/my-test';
 import { ReviewQueue } from '@/features/content/components/review-queue';
+import { ReadingContext } from '@/components/reading';
 import { TestReview } from '@/features/content/components/test-review';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
@@ -346,15 +347,16 @@ it('tells a package what was read, and goes on in it', async () => {
     const onRead = vi.fn();
     vi.mocked(api.publishTest).mockResolvedValue({} as never);
     await screen.render(
-        <TestReview
-            id="test-1"
-            within={{
+        <ReadingContext
+            value={{
                 back: { href: '/admin/intake/p-1', text: 'Về lô' },
                 onward: '/admin/tests/test-2',
                 bar: <p>Máy thấy</p>,
                 onRead,
             }}
-        />,
+        >
+            <TestReview id="test-1" />
+        </ReadingContext>,
         reviewer,
     );
     expect(onRead.mock.calls).toEqual([['s-2']]);
@@ -381,15 +383,16 @@ it('returns with R in a package, and has no keys outside of one', async () => {
         null,
     );
     await screen.render(
-        <TestReview
-            id="test-2"
-            within={{
+        <ReadingContext
+            value={{
                 back: { href: '/admin/intake/p-1', text: 'Về lô' },
                 onward: '/admin/intake/p-1',
                 bar: null,
                 onRead: vi.fn(),
             }}
-        />,
+        >
+            <TestReview id="test-2" />
+        </ReadingContext>,
         reviewer,
     );
     await press('r');

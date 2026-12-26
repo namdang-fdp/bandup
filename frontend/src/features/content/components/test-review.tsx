@@ -7,19 +7,14 @@ import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-    useEffect,
-    useEffectEvent,
-    useId,
-    useState,
-    type ReactNode,
-} from 'react';
+import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Thumbnail } from '@/components/covers/drawing';
 import { TestCover } from '@/components/covers/test-cover';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
+import { useReading } from '@/components/reading';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -102,19 +97,8 @@ function useReviewedTest(id: string) {
     return { query, reload };
 }
 
-/** Where a test is read from when that is not the queue. Turns the keys P and R on. */
-export type Reading = {
-    back: { href: string; text: string };
-    /** Where to go once this test is decided. */
-    onward: string;
-    /** On top of the test. */
-    bar: ReactNode;
-    /** The version that waits is on screen. */
-    onRead: (submissionId: string) => void;
-};
-
-/** Reads one submitted test and decides about it. */
-export function TestReview({ id, within }: { id: string; within?: Reading }) {
+/** Reads one submitted test and decides about it. In a package the keys P and R work too. */
+export function TestReview({ id }: { id: string }) {
     const t = useTranslations('content');
     const text = useTestText();
     const router = useRouter();
@@ -133,19 +117,16 @@ export function TestReview({ id, within }: { id: string; within?: Reading }) {
     const revise = useTestAction(() => reviseTest('admin', id));
     const may = (permission: string) =>
         session.permissions.includes(permission);
+    const within = useReading(
+        query.data?.test.status === 'IN_REVIEW'
+            ? query.data.submissionId
+            : undefined,
+    );
     const back = within?.back ?? {
         href: '/admin/tests',
         text: t('review.title'),
     };
     const onward = within?.onward ?? back.href;
-    const waits =
-        query.data?.test.status === 'IN_REVIEW'
-            ? query.data.submissionId
-            : undefined;
-    const onRead = useEffectEvent((shown: string) => within?.onRead(shown));
-    useEffect(() => {
-        if (waits) onRead(waits);
-    }, [waits]);
 
     async function refresh() {
         try {
@@ -333,7 +314,9 @@ export function TestReview({ id, within }: { id: string; within?: Reading }) {
                                         {!own && (
                                             <Decide
                                                 action="return"
-                                                hotkey={within && 'r'}
+                                                hotkey={
+                                                    within ? 'r' : undefined
+                                                }
                                                 onward={onward}
                                                 send={(note) =>
                                                     requestChanges(

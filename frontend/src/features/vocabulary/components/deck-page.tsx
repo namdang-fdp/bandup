@@ -35,6 +35,7 @@ import {
     type VocabCard,
 } from '../api/decks';
 import { useAnswerQueue, type AnswerQueue } from '../hooks/use-answer-queue';
+import { useDeckSteps } from '../hooks/use-deck-reviews';
 import { useDeck, useDeckAction, useStudied } from '../hooks/use-decks';
 import { directionQuery, useDirection } from '../hooks/use-direction';
 import { useToast } from '../hooks/use-toast';
@@ -85,7 +86,9 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
             description={`${t('counts', {
                 count,
                 known: items.filter(isKnown).length,
-            })}${deck.visibility === 'PUBLIC' ? ` · ${t('share.on')}` : ''}`}
+            })}${deck.visibility === 'PUBLIC' ? ` · ${t('share.on')}` : ''}${
+                deck.inReview ? ` · ${t('share.waits')}` : ''
+            }`}
             back={{ href: '/decks', text: t('title') }}
             actions={
                 <DeckMenu
@@ -101,6 +104,7 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
                     {deck.description}
                 </p>
             )}
+            <Refused id={deck.id} />
             <QueueNotice queue={queue} />
             {count ? (
                 <>
@@ -150,6 +154,22 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
                 </Card>
             )}
         </Workspace>
+    );
+}
+
+/** Why a reviewer did not share the deck, or took it down, until its owner sends it again. */
+function Refused({ id }: { id: string }) {
+    const t = useTranslations('vocabulary.share');
+    const last = useDeckSteps(id).data?.at(-1);
+    if (last?.action !== 'REQUEST_CHANGES' && last?.action !== 'ARCHIVE')
+        return null;
+    // An owner who stops sharing leaves no note.
+    if (!last.note) return null;
+    return (
+        <div className="bg-warning-soft grid gap-1 rounded-2xl px-4 py-3">
+            <p className="font-extrabold">{t(last.action)}</p>
+            <p className="break-words whitespace-pre-line">{last.note}</p>
+        </div>
     );
 }
 

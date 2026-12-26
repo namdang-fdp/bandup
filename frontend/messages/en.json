@@ -318,7 +318,16 @@
         "PACKAGE_BUSY": "This package is being worked on. Try again when that is done.",
         "SAMPLES_UNREAD": "Read all samples of this package before you publish.",
         "OWN_PACKAGE": "This is your own package, so somebody else will review it.",
-        "ITEM_CHANGED": "This item was just edited or decided. Reload the page and read the new version."
+        "ITEM_CHANGED": "This item was just edited or decided. Reload the page and read the new version.",
+        "DECK_FLAG_CLOSED": "Somebody else has just closed this report.",
+        "DECK_IN_REVIEW": "This deck is already waiting for review.",
+        "DECK_NOT_IN_REVIEW": "This deck is no longer waiting for review.",
+        "DECK_NOT_SHARED": "This deck is no longer in the library.",
+        "DECK_OUTDATED": "The sender has just sent a newer version. Read it again before you decide.",
+        "IDEA_QUESTION_DECIDED": "Somebody else has decided about this question.",
+        "LESSON_CHANGED": "The lesson was just edited or is no longer waiting. Read it again.",
+        "OWN_DECK": "Somebody else must review your own deck.",
+        "OWN_DECK_FLAG": "This is your own deck, so somebody else must handle the report."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -833,7 +842,8 @@
             "toPackages": "See sent packages"
         },
         "myPosts": "My articles",
-        "reviewBlog": "Review the blog"
+        "reviewBlog": "Review the blog",
+        "reviewDecks": "Review decks"
     },
     "home": {
         "title": "Home",
@@ -2638,10 +2648,6 @@
                 "title": "This deck was deleted",
                 "text": "A few unsaved answers for it were dropped too."
             },
-            "deckShared": {
-                "title": "Deck shared",
-                "text": "Everybody can find it in the deck library."
-            },
             "deckUnshared": {
                 "title": "No longer shared",
                 "text": "The deck is gone from the library."
@@ -2661,6 +2667,42 @@
             "questionDeleted": {
                 "title": "Question deleted",
                 "text": "Learners no longer see it."
+            },
+            "deckSubmitted": {
+                "title": "Deck sent for review",
+                "text": "You will get a notification with the result."
+            },
+            "deckWithdrawn": {
+                "title": "Deck withdrawn",
+                "text": "Edit it and send it again whenever you like."
+            },
+            "deckReported": {
+                "title": "Report sent",
+                "text": "Thank you. Reviewers will look at it."
+            },
+            "deckPublished": {
+                "title": "Deck published",
+                "text": "Everybody sees it in the deck library."
+            },
+            "deckReturned": {
+                "title": "Deck returned",
+                "text": "The sender can read your reason."
+            },
+            "deckArchived": {
+                "title": "Deck taken down",
+                "text": "Whoever copied it keeps their copy."
+            },
+            "flagClosed": {
+                "title": "Report closed",
+                "text": "It is no longer in the list."
+            },
+            "questionPublished": {
+                "title": "Question published",
+                "text": "Learners see it now."
+            },
+            "questionArchived": {
+                "title": "Question taken down",
+                "text": "Learners no longer see it."
             }
         },
         "stats": {
@@ -2672,11 +2714,20 @@
             "start": "Share with everybody",
             "stop": "Stop sharing",
             "startTitle": "Share \"{title}\"?",
-            "startText": "Everybody on BandUp can read and copy this deck. Your name and your progress stay hidden. If you edit a card later, readers see it at once, while copies stay as they are.",
+            "startText": "A reviewer reads the deck as it is now. Once it is published, everybody on BandUp can read and copy it. Learners do not see your name or your progress.",
             "stopTitle": "Stop sharing \"{title}\"?",
             "stopText": "The deck leaves the library. Whoever copied it keeps their copy.",
             "busy": "Saving…",
-            "on": "Shared"
+            "on": "Shared",
+            "again": "Send a new version",
+            "withdraw": "Withdraw",
+            "waits": "Waiting for review",
+            "againTitle": "Send a new version of \"{title}\"?",
+            "againText": "Everybody keeps seeing the old version until the new one is approved.",
+            "withdrawTitle": "Withdraw \"{title}\"?",
+            "withdrawText": "Reviewers no longer see it. Edit it and send it again whenever you like.",
+            "REQUEST_CHANGES": "A reviewer returned it for changes",
+            "ARCHIVE": "A reviewer took this deck out of the library"
         },
         "shared": {
             "title": "Deck library",
@@ -2710,6 +2761,58 @@
             "missed": "{count, plural, one {# word} other {# words}} paired wrongly",
             "study": "Study these words",
             "again": "Play again"
+        },
+        "review": {
+            "title": "Review decks",
+            "open": "Open the review page",
+            "read": "Read the deck",
+            "readTitle": "Read the deck: {title}",
+            "empty": "No decks are waiting",
+            "emptyText": "When somebody asks to share a deck, you read it and decide here.",
+            "sent": "Sent on {date} at {time}",
+            "again": "Everybody sees an older version now. Publishing this one replaces it.",
+            "copies": "The library has a similar deck",
+            "same": "{same} of {total} words are the same",
+            "publish": "Publish",
+            "publishing": "Publishing",
+            "publishHint": "All learners see the deck at once.",
+            "return": "Return",
+            "archive": "Take down",
+            "sending": "Sending",
+            "note": "Reason",
+            "returnTitle": "Return the deck to its sender",
+            "returnText": "The sender reads this to know what to change. They do not see your name.",
+            "archiveTitle": "Take the deck out of the library",
+            "archiveText": "Nobody finds the deck in the library any more. Whoever copied it keeps their copy. The sender can read the reason.",
+            "refused": "That did not work",
+            "step": {
+                "SUBMIT": "{name} sent it for review",
+                "WITHDRAW": "{name} withdrew it",
+                "REQUEST_CHANGES": "{name} returned it",
+                "PUBLISH": "{name} published it",
+                "ARCHIVE": "{name} took it down"
+            }
+        },
+        "flags": {
+            "title": "Deck reports",
+            "count": "{count, plural, one {# open report} other {# open reports}}",
+            "empty": "No open reports",
+            "emptyText": "When learners find a mistake in a shared deck, their reports are here."
+        },
+        "report": {
+            "open": "Report",
+            "title": "Report this deck",
+            "text": "Reviewers will look at it and do not see your name. Whoever shared it is not told.",
+            "reasonLabel": "Reason",
+            "reason": {
+                "WRONG_MEANING": "Wrong meaning",
+                "TYPO": "Typing mistake",
+                "COPYRIGHT": "Copied from somebody else",
+                "INAPPROPRIATE": "Not appropriate"
+            },
+            "note": "Tell us more, such as which card is wrong",
+            "send": "Send report",
+            "sending": "Sending"
         }
     },
     "engagement": {
@@ -3205,6 +3308,13 @@
             "busy": "Adding…",
             "delete": "Delete question: {question}",
             "deleteTitle": "Delete this question?"
+        },
+        "review": {
+            "title": "Review a question",
+            "publish": "Publish",
+            "archive": "Take down",
+            "archiveHint": "Whoever answered it can still read their answer.",
+            "busy": "Saving"
         }
     },
     "notifications": {
@@ -4503,8 +4613,17 @@
             "INVALID_DATA": "The data has the wrong shape. {text}",
             "INVALID_REQUEST": "BandUp does not take this item. {text}",
             "NOT_PROCESSED": "It could not be processed within a day. Send it again with another package reference.",
-            "DUPLICATE": "Shares questions with a published test: {text}",
-            "DUPLICATE_IN_PACKAGE": "Shares questions with a test of the same package: {text}"
+            "DUPLICATE": "Something like it is published already. {text}",
+            "DUPLICATE_IN_PACKAGE": "Much like another item of the same package. {text}",
+            "DUPLICATE_TERM": "This word is in the deck more than once: {text}",
+            "DECK_EMPTY": "A deck to be shared needs at least one card.",
+            "SUBMIT_REQUIRED": "This type can only ask to be published (submit: true).",
+            "LESSON_INCOMPLETE": "The lesson has no transcript.",
+            "TAG_UNKNOWN": "There is no such tag. The one you sent, then those you can use: {text}",
+            "CONTENT_REFUSED": "The article holds something that is not supported. {text}",
+            "TITLE_LENGTH": "The title is too short.",
+            "TEXT_SHORT": "The article is too short.",
+            "TAG_MISSING": "The article has no tags."
         },
         "mine": {
             "title": "Sent packages",
@@ -4522,7 +4641,7 @@
             "NOT_WAITING": "It is no longer waiting for review.",
             "DELETED": "It was deleted.",
             "ALREADY_PUBLISHED": "It was published before.",
-            "DUPLICATE": "Shares questions with a test that was just published.",
+            "DUPLICATE": "Much like something that was just published.",
             "NOT_SOLVED": "Today's AI money ran out before this item.",
             "NO_TRANSCRIPT": "Listening parts without a transcript, which AI cannot solve:",
             "AI_FAILED": "AI gave no usable answer. Try again later."
@@ -4603,7 +4722,7 @@
             "stopped": "This stopped halfway. Press again to go on with the rest.",
             "left": "Left behind",
             "checking": "The checks are still running. You can decide when they are done.",
-            "nothing": "The checks noticed nothing in this test.",
+            "nothing": "The checks noticed nothing.",
             "position": "Item {number} of {total}",
             "next": "Next item",
             "back": "Back to the package",

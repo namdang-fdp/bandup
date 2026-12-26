@@ -101,13 +101,14 @@ function Review({ sent }: { sent: ReviewPackage }) {
     const busy = sent.processing || action?.status === 'RUNNING';
     const locked = samples.read < samples.needed;
     const next = nextToRead(sent);
+    const nextHref = next && readingHref(sent, next);
     const may = (kind: Kind) =>
         !busy && lists[kind].length > 0 && !(kind === 'PUBLISH' && locked);
 
     useKeys((key) => {
         if (asking) return false;
         const pressed = key.toLowerCase();
-        if (pressed === 'j' && next) router.push(readingHref(id, next));
+        if (pressed === 'j' && nextHref) router.push(nextHref);
         else if (pressed === 'p' && may('PUBLISH')) ask('PUBLISH');
         else if (pressed === 'r' && may('RETURN')) ask('RETURN');
         else return false;
@@ -196,12 +197,12 @@ function Review({ sent }: { sent: ReviewPackage }) {
                         </div>
                     )}
                     <div className="grid gap-2.5">
-                        {next && (
+                        {nextHref && (
                             <Button
                                 variant={locked ? 'default' : 'secondary'}
                                 asChild
                             >
-                                <Link href={readingHref(id, next)}>
+                                <Link href={nextHref}>
                                     {t(next.sample ? 'nextSample' : 'nextItem')}
                                     <ArrowRight />
                                     <Key name="J" />
@@ -292,12 +293,7 @@ function Review({ sent }: { sent: ReviewPackage }) {
                                         <Item
                                             key={item.id}
                                             item={item}
-                                            href={
-                                                sent.type === 'TEST' &&
-                                                item.content
-                                                    ? readingHref(id, item)
-                                                    : undefined
-                                            }
+                                            href={readingHref(sent, item)}
                                             selected={selected.has(item.id)}
                                             onSelect={
                                                 item.revision && !own

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/content/api/lessons';
+import { ReadingContext } from '@/components/reading';
 import { LessonEditor } from '@/features/content/components/lesson-editor';
 import { Lessons } from '@/features/content/components/lessons';
 import { NewLesson } from '@/features/content/components/new-lesson';
@@ -42,6 +43,7 @@ const lesson = (changes: Partial<api.Lesson> = {}): api.Lesson => ({
     transcript: 'In a classroom, you start again.',
     transcriptStatus: 'IDLE',
     status: 'DRAFT',
+    reviewRevision: null,
     createdAt: '2026-12-25T03:00:00Z',
     publishedAt: null,
     ...changes,
@@ -284,4 +286,27 @@ it('counts words the way learners write them', () => {
     expect(longSentences(`Hi there. A ${words(300)} – .`)).toEqual([
         { start: expect.stringMatching(/^A well-known/), words: 301 },
     ]);
+});
+
+it('tells a package which version of a lesson was read', async () => {
+    const onRead = vi.fn();
+    vi.mocked(api.getLesson).mockResolvedValue(
+        lesson({ reviewRevision: 'r-1' }),
+    );
+    await screen.render(
+        <ReadingContext
+            value={{
+                back: { href: '/admin/intake/p-1', text: 'Về lô' },
+                onward: '/admin/intake/p-1',
+                bar: <p>Máy thấy</p>,
+                onRead,
+            }}
+        >
+            <LessonEditor id="l-1" />
+        </ReadingContext>,
+        reviewer,
+    );
+    expect(onRead.mock.calls).toEqual([['r-1']]);
+    expect(text()).toContain('Máy thấy');
+    expect(button('Về lô')!.getAttribute('href')).toBe('/admin/intake/p-1');
 });

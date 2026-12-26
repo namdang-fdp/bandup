@@ -1,4 +1,3 @@
-import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { FormError } from '@/components/form-error';
 import {
@@ -16,19 +15,29 @@ import { useErrorMessage } from '@/lib/hooks/use-error-message';
 
 /** Asks a reviewer for the reason, which the author will read. */
 export function NoteDialog({
-    kind,
+    title,
+    text,
+    label,
+    confirm,
+    sending,
+    destructive,
     busy,
     error,
     onSend,
     onClose,
 }: {
-    kind: 'return' | 'remove';
+    title: string;
+    text: string;
+    /** Of the field. */
+    label: string;
+    confirm: string;
+    sending: string;
+    destructive?: boolean;
     busy: boolean;
     error: unknown;
     onSend: (note: string) => void;
     onClose: () => void;
 }) {
-    const t = useTranslations('blog.review');
     const message = useErrorMessage();
     const id = useId();
     const [note, write] = useState('');
@@ -36,11 +45,11 @@ export function NoteDialog({
         <Dialog open onOpenChange={() => !busy && onClose()}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>{t(`${kind}Title`)}</DialogTitle>
-                    <DialogDescription>{t(`${kind}Text`)}</DialogDescription>
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{text}</DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-2">
-                    <Label htmlFor={id}>{t('note')}</Label>
+                    <Label htmlFor={id}>{label}</Label>
                     <Textarea
                         id={id}
                         value={note}
@@ -52,13 +61,13 @@ export function NoteDialog({
                 <FormError>{!!error && message(error)}</FormError>
                 <DialogFooter>
                     <MorphButton
-                        variant={kind === 'remove' ? 'destructive' : 'default'}
+                        variant={destructive ? 'destructive' : 'default'}
                         disabled={!note.trim()}
                         phase={busy ? 'busy' : 'idle'}
-                        busyLabel={t('sending')}
+                        busyLabel={sending}
                         onClick={() => onSend(note.trim())}
                     >
-                        {t(kind)}
+                        {confirm}
                     </MorphButton>
                 </DialogFooter>
             </DialogContent>

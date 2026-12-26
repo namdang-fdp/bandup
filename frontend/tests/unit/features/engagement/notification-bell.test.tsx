@@ -23,6 +23,7 @@ const one = (id: string, more: Partial<Notification> = {}): Notification => ({
     read: false,
     testId: `test-${id}`,
     packageId: null,
+    deckId: null,
     itemCount: null,
     title: `Đề ${id}`,
     note: null,

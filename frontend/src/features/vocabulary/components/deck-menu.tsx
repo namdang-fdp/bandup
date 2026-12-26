@@ -1,4 +1,4 @@
-import { Ellipsis, Pencil, Share2, Trash2 } from 'lucide-react';
+import { Ellipsis, Pencil, Share2, Trash2, Undo2, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -8,12 +8,21 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { deleteDeck, shareDeck, unshareDeck, type Deck } from '../api/decks';
+import { submitDeck, withdrawDeck } from '../api/deck-reviews';
+import { deleteDeck, unshareDeck, type Deck } from '../api/decks';
 import type { AnswerQueue } from '../hooks/use-answer-queue';
-import { decksKey, useDeckAction, useMayPublish } from '../hooks/use-decks';
+import { decksKey, useDeckAction } from '../hooks/use-decks';
 import { useToast } from '../hooks/use-toast';
 import { DeckDialog } from './deck-dialog';
 import { DeleteDialog } from './delete-dialog';
+
+/** The ways a deck comes to everybody and goes from them again. */
+const sharing = {
+    start: { act: submitDeck, icon: Share2, done: 'deckSubmitted' },
+    again: { act: submitDeck, icon: Share2, done: 'deckSubmitted' },
+    withdraw: { act: withdrawDeck, icon: Undo2, done: 'deckWithdrawn' },
+    stop: { act: unshareDeck, icon: X, done: 'deckUnshared' },
+} as const;
 
 /** Renames, shares or deletes a deck, from the list and from its own page. */
 export function DeckMenu({
@@ -24,7 +33,7 @@ export function DeckMenu({
 }: {
     deck: Pick<
         Deck,
-        'id' | 'title' | 'description' | 'visibility' | 'coverUrl'
+        'id' | 'title' | 'description' | 'visibility' | 'inReview' | 'coverUrl'
     >;
     count: number;
     queue: AnswerQueue;
@@ -32,13 +41,22 @@ export function DeckMenu({
 }) {
     const t = useTranslations('vocabulary');
     const toast = useToast();
-    const [open, setOpen] = useState<'edit' | 'share' | 'delete' | null>(null);
+    const [open, setOpen] = useState<
+        'edit' | 'delete' | keyof typeof sharing | null
+    >(null);
     // Only the list is read again: the page of the deck would find nothing.
     const remove = useDeckAction(() => deleteDeck(deck.id), decksKey);
-    const mayPublish = useMayPublish();
     const shared = deck.visibility === 'PUBLIC';
-    const share = useDeckAction(() =>
-        shared ? unshareDeck(deck.id) : shareDeck(deck.id),
+    const ways: (keyof typeof sharing)[] = [
+        ...(deck.inReview
+            ? (['withdraw'] as const)
+            : count
+              ? [shared ? ('again' as const) : ('start' as const)]
+              : []),
+        ...(shared ? (['stop'] as const) : []),
+    ];
+    const share = useDeckAction((way: keyof typeof sharing) =>
+        sharing[way].act(deck.id),
     );
     const close = () => setOpen(null);
     return (
@@ -58,17 +76,21 @@ export function DeckMenu({
                         <Pencil />
                         {t('list.edit')}
                     </DropdownMenuItem>
-                    {mayPublish && (count > 0 || shared) && (
-                        <DropdownMenuItem
-                            onSelect={() => {
-                                share.reset();
-                                setOpen('share');
-                            }}
-                        >
-                            <Share2 />
-                            {t(shared ? 'share.stop' : 'share.start')}
-                        </DropdownMenuItem>
-                    )}
+                    {ways.map((way) => {
+                        const Icon = sharing[way].icon;
+                        return (
+                            <DropdownMenuItem
+                                key={way}
+                                onSelect={() => {
+                                    share.reset();
+                                    setOpen(way);
+                                }}
+                            >
+                                <Icon />
+                                {t(`share.${way}`)}
+                            </DropdownMenuItem>
+                        );
+                    })}
                     <DropdownMenuItem
                         variant="destructive"
                         onSelect={() => {
@@ -91,23 +113,23 @@ export function DeckMenu({
                     }}
                 />
             )}
-            {open === 'share' && (
+            {open && open in sharing && (
                 <DeleteDialog
-                    title={t(shared ? 'share.stopTitle' : 'share.startTitle', {
+                    title={t(`share.${open as 'start'}Title`, {
                         title: deck.title,
                     })}
-                    text={t(shared ? 'share.stopText' : 'share.startText')}
+                    text={t(`share.${open as 'start'}Text`)}
                     action={share}
                     confirm={{
-                        text: t(shared ? 'share.stop' : 'share.start'),
+                        text: t(`share.${open as 'start'}`),
                         busy: t('share.busy'),
                     }}
                     onClose={close}
                     onConfirm={() =>
-                        share.mutate(undefined, {
+                        share.mutate(open as keyof typeof sharing, {
                             onSuccess: () => {
                                 toast.success(
-                                    shared ? 'deckUnshared' : 'deckShared',
+                                    sharing[open as keyof typeof sharing].done,
                                 );
                                 close();
                             },

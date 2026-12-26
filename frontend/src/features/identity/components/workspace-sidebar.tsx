@@ -178,6 +178,11 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                               icon: ClipboardCheckIcon,
                           },
                           {
+                              href: '/admin/decks',
+                              text: t('reviewDecks'),
+                              icon: LayersIcon,
+                          },
+                          {
                               href: '/admin/intake',
                               text: packages('title'),
                               icon: BoxesIcon,

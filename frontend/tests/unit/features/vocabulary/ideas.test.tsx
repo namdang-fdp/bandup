@@ -339,7 +339,7 @@ it('lets staff look over pasted questions before everybody sees them', async () 
     expect(button(t.manage.add)).toBeUndefined();
 
     await screen.render(<Ideas key="staff" />, {
-        permissions: ['content:publish'],
+        permissions: ['idea:manage'],
     });
     await click(t.manage.add);
     const paste = (questions: object[]) =>
@@ -373,7 +373,7 @@ it('asks staff before it deletes a question', async () => {
     api.deleteQuestion.mockRejectedValueOnce(
         new ApiError(409, 'IDEA_QUESTION_ANSWERED'),
     );
-    await screen.render(<Ideas />, { permissions: ['content:publish'] });
+    await screen.render(<Ideas />, { permissions: ['idea:manage'] });
     expect(button('Xoá câu hỏi: Question q-2?')).toBeUndefined();
     await click('Xoá câu hỏi: Question q-1?');
     expect(api.deleteQuestion).not.toHaveBeenCalled();

@@ -44,9 +44,8 @@ export const useSharedDeck = (id: string) =>
         queryFn: () => getSharedDeck(id),
     });
 
-/** Whether this user may show decks and questions to everybody. */
-export const useMayPublish = () =>
-    useAccount().session.permissions.includes('content:publish');
+export const useMay = (permission: string) =>
+    useAccount().session.permissions.includes(permission);
 
 export const useDeck = (id: string) =>
     useQuery({ queryKey: deckKey(id), queryFn: () => getDeck(id) });

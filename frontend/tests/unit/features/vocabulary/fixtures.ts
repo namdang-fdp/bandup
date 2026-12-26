@@ -54,6 +54,7 @@ export const deck = (items = words(), changes: Partial<Deck> = {}): Deck => ({
     title: 'Môi trường',
     description: 'Tuần 1',
     visibility: 'PRIVATE',
+    inReview: false,
     createdAt: '2026-12-24T01:00:00Z',
     matchBestMs: null,
     coverUrl: null,

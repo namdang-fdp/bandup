@@ -318,7 +318,16 @@
         "PACKAGE_BUSY": "Lô này đang được xử lý. Bạn đợi xong rồi bấm lại nhé.",
         "SAMPLES_UNREAD": "Bạn đọc đủ các mẫu của lô rồi mới đăng được nhé.",
         "OWN_PACKAGE": "Đây là lô của bạn nên người khác sẽ duyệt.",
-        "ITEM_CHANGED": "Mục này vừa được sửa hoặc đã có người quyết định. Bạn tải lại trang rồi đọc bản mới nhé."
+        "ITEM_CHANGED": "Mục này vừa được sửa hoặc đã có người quyết định. Bạn tải lại trang rồi đọc bản mới nhé.",
+        "DECK_FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi.",
+        "DECK_IN_REVIEW": "Bộ thẻ này đang chờ duyệt rồi.",
+        "DECK_NOT_IN_REVIEW": "Bộ thẻ này không còn chờ duyệt.",
+        "DECK_NOT_SHARED": "Bộ thẻ này không còn trong kho.",
+        "DECK_OUTDATED": "Người gửi vừa gửi bản mới hơn. Hãy đọc lại trước khi quyết định.",
+        "IDEA_QUESTION_DECIDED": "Câu này đã được người khác quyết định.",
+        "LESSON_CHANGED": "Bài vừa được sửa hoặc không còn chờ duyệt. Hãy đọc lại.",
+        "OWN_DECK": "Bộ thẻ của bạn cần người khác duyệt.",
+        "OWN_DECK_FLAG": "Đây là bộ thẻ của bạn nên người khác phải xử lý báo lỗi."
     },
     "status": {
         "notFoundTitle": "Ối, trang này lạc mất rồi",
@@ -833,7 +842,8 @@
             "toPackages": "Xem các lô đã gửi"
         },
         "myPosts": "Bài viết của tôi",
-        "reviewBlog": "Duyệt blog"
+        "reviewBlog": "Duyệt blog",
+        "reviewDecks": "Duyệt bộ thẻ"
     },
     "home": {
         "title": "Trang chủ",
@@ -2638,10 +2648,6 @@
                 "title": "Bộ thẻ này đã bị xoá",
                 "text": "Vài câu trả lời chưa lưu của bộ đó cũng được bỏ đi."
             },
-            "deckShared": {
-                "title": "Đã chia sẻ bộ thẻ",
-                "text": "Mọi người thấy bộ này trong kho bộ thẻ."
-            },
             "deckUnshared": {
                 "title": "Đã ngừng chia sẻ",
                 "text": "Bộ này không còn trong kho nữa."
@@ -2661,6 +2667,42 @@
             "questionDeleted": {
                 "title": "Đã xoá câu hỏi",
                 "text": "Người học không còn thấy câu này."
+            },
+            "deckSubmitted": {
+                "title": "Đã gửi bộ thẻ để duyệt",
+                "text": "Bạn sẽ nhận thông báo khi có kết quả."
+            },
+            "deckWithdrawn": {
+                "title": "Đã rút bộ thẻ lại",
+                "text": "Bạn sửa rồi gửi lại lúc nào cũng được."
+            },
+            "deckReported": {
+                "title": "Đã gửi báo lỗi",
+                "text": "Cảm ơn bạn. Người duyệt sẽ xem."
+            },
+            "deckPublished": {
+                "title": "Đã đăng bộ thẻ",
+                "text": "Mọi người thấy bộ này trong kho bộ thẻ."
+            },
+            "deckReturned": {
+                "title": "Đã trả bộ thẻ về",
+                "text": "Người gửi đọc được lý do của bạn."
+            },
+            "deckArchived": {
+                "title": "Đã gỡ bộ thẻ khỏi kho",
+                "text": "Người đã chép vẫn giữ bản của họ."
+            },
+            "flagClosed": {
+                "title": "Đã đóng báo lỗi",
+                "text": "Báo lỗi này không còn trong danh sách."
+            },
+            "questionPublished": {
+                "title": "Đã đăng câu hỏi",
+                "text": "Người học thấy câu này ngay bây giờ."
+            },
+            "questionArchived": {
+                "title": "Đã gỡ câu hỏi",
+                "text": "Người học không còn thấy câu này."
             }
         },
         "stats": {
@@ -2672,11 +2714,20 @@
             "start": "Chia sẻ cho mọi người",
             "stop": "Ngừng chia sẻ",
             "startTitle": "Chia sẻ bộ \"{title}\"?",
-            "startText": "Ai dùng BandUp cũng xem và chép được bộ này. Tên và kết quả ôn của bạn không hiện. Sau này bạn sửa thẻ thì người xem thấy ngay, còn bản đã chép không đổi.",
+            "startText": "Người duyệt đọc bản bạn gửi bây giờ. Khi được đăng, ai dùng BandUp cũng xem và chép được. Tên và kết quả ôn của bạn không hiện với người học.",
             "stopTitle": "Ngừng chia sẻ bộ \"{title}\"?",
             "stopText": "Bộ này không còn trong kho chung. Người đã chép vẫn giữ bản của họ.",
             "busy": "Đang lưu…",
-            "on": "Đang chia sẻ"
+            "on": "Đang chia sẻ",
+            "again": "Gửi bản mới",
+            "withdraw": "Rút lại",
+            "waits": "Đang chờ duyệt",
+            "againTitle": "Gửi bản mới của bộ \"{title}\"?",
+            "againText": "Mọi người vẫn thấy bản cũ cho đến khi bản mới được duyệt.",
+            "withdrawTitle": "Rút lại bộ \"{title}\"?",
+            "withdrawText": "Người duyệt không còn thấy bản này. Bạn sửa rồi gửi lại lúc nào cũng được.",
+            "REQUEST_CHANGES": "Người duyệt trả về để bạn sửa",
+            "ARCHIVE": "Người duyệt đã gỡ bộ này khỏi kho"
         },
         "shared": {
             "title": "Kho bộ thẻ",
@@ -2710,6 +2761,58 @@
             "missed": "{count} từ đã ghép sai",
             "study": "Học lại các từ này",
             "again": "Chơi ván nữa"
+        },
+        "review": {
+            "title": "Duyệt bộ thẻ",
+            "open": "Mở trang duyệt",
+            "read": "Đọc bộ thẻ",
+            "readTitle": "Đọc bộ thẻ: {title}",
+            "empty": "Không có bộ thẻ nào đang chờ duyệt",
+            "emptyText": "Khi có người xin chia sẻ bộ thẻ, bạn đọc và quyết định ở đây.",
+            "sent": "Gửi {date} lúc {time}",
+            "again": "Mọi người đang thấy một bản cũ hơn. Đăng bản này thì bản cũ được thay.",
+            "copies": "Kho đã có bộ gần giống",
+            "same": "{same}/{total} từ trùng",
+            "publish": "Đăng vào kho",
+            "publishing": "Đang đăng",
+            "publishHint": "Đăng xong, mọi người học thấy bộ này ngay.",
+            "return": "Trả về",
+            "archive": "Gỡ khỏi kho",
+            "sending": "Đang gửi",
+            "note": "Lý do",
+            "returnTitle": "Trả bộ thẻ về cho người gửi",
+            "returnText": "Người gửi đọc lời nhắn này để biết cần sửa gì. Tên bạn không hiện với họ.",
+            "archiveTitle": "Gỡ bộ thẻ khỏi kho",
+            "archiveText": "Không ai tìm thấy bộ này trong kho nữa. Người đã chép vẫn giữ bản của họ. Người gửi đọc được lý do.",
+            "refused": "Chưa làm được",
+            "step": {
+                "SUBMIT": "{name} gửi duyệt",
+                "WITHDRAW": "{name} rút lại",
+                "REQUEST_CHANGES": "{name} trả về",
+                "PUBLISH": "{name} đăng",
+                "ARCHIVE": "{name} gỡ khỏi kho"
+            }
+        },
+        "flags": {
+            "title": "Báo lỗi bộ thẻ",
+            "count": "{count} báo lỗi đang mở",
+            "empty": "Không có báo lỗi nào đang mở",
+            "emptyText": "Khi người học thấy bộ thẻ trong kho có lỗi, báo lỗi của họ nằm ở đây."
+        },
+        "report": {
+            "open": "Báo lỗi",
+            "title": "Báo lỗi bộ thẻ",
+            "text": "Người duyệt sẽ xem và không thấy tên bạn. Người chia sẻ không được báo.",
+            "reasonLabel": "Lý do",
+            "reason": {
+                "WRONG_MEANING": "Sai nghĩa",
+                "TYPO": "Lỗi chữ",
+                "COPYRIGHT": "Chép của người khác",
+                "INAPPROPRIATE": "Nội dung không phù hợp"
+            },
+            "note": "Nói thêm, ví dụ thẻ nào sai",
+            "send": "Gửi báo lỗi",
+            "sending": "Đang gửi"
         }
     },
     "engagement": {
@@ -3205,6 +3308,13 @@
             "busy": "Đang thêm…",
             "delete": "Xoá câu hỏi: {question}",
             "deleteTitle": "Xoá câu hỏi này?"
+        },
+        "review": {
+            "title": "Duyệt câu hỏi",
+            "publish": "Đăng câu hỏi",
+            "archive": "Gỡ câu hỏi",
+            "archiveHint": "Ai đã trả lời vẫn đọc lại được bài của mình.",
+            "busy": "Đang lưu"
         }
     },
     "notifications": {
@@ -4503,8 +4613,17 @@
             "INVALID_DATA": "Dữ liệu sai dạng. {text}",
             "INVALID_REQUEST": "BandUp không nhận mục này. {text}",
             "NOT_PROCESSED": "Không xử lý được trong một ngày. Hãy gửi lại bằng mã lô khác.",
-            "DUPLICATE": "Trùng câu hỏi với đề đã đăng: {text}",
-            "DUPLICATE_IN_PACKAGE": "Trùng câu hỏi với một đề trong cùng lô: {text}"
+            "DUPLICATE": "Trùng với nội dung đã đăng. {text}",
+            "DUPLICATE_IN_PACKAGE": "Trùng với mục khác trong cùng lô. {text}",
+            "DUPLICATE_TERM": "Từ này có nhiều lần trong bộ: {text}",
+            "DECK_EMPTY": "Bộ thẻ xin chia sẻ cần có ít nhất một thẻ.",
+            "SUBMIT_REQUIRED": "Loại này chỉ gửi được khi xin đăng (submit: true).",
+            "LESSON_INCOMPLETE": "Bài chưa có lời.",
+            "TAG_UNKNOWN": "Nhãn này không có. Nhãn gửi lên, rồi các nhãn dùng được: {text}",
+            "CONTENT_REFUSED": "Bài có phần không được hỗ trợ. {text}",
+            "TITLE_LENGTH": "Tiêu đề quá ngắn.",
+            "TEXT_SHORT": "Bài quá ngắn.",
+            "TAG_MISSING": "Bài chưa có nhãn nào."
         },
         "mine": {
             "title": "Lô đã gửi",
@@ -4522,7 +4641,7 @@
             "NOT_WAITING": "Không còn chờ duyệt.",
             "DELETED": "Đã bị xoá.",
             "ALREADY_PUBLISHED": "Đã được xuất bản từ trước.",
-            "DUPLICATE": "Trùng câu hỏi với đề vừa đăng.",
+            "DUPLICATE": "Trùng với nội dung vừa đăng.",
             "NOT_SOLVED": "Hết tiền AI của hôm nay trước khi tới mục này.",
             "NO_TRANSCRIPT": "Phần nghe không có lời thoại nên AI không giải được:",
             "AI_FAILED": "AI không trả lời được. Bạn thử lại sau nhé."
@@ -4603,7 +4722,7 @@
             "stopped": "Việc này dừng giữa chừng. Bạn bấm lại để làm tiếp phần còn lại nhé.",
             "left": "Để lại",
             "checking": "Máy đang kiểm lô này. Xong thì bạn mới quyết định được.",
-            "nothing": "Máy không thấy gì đáng ngờ ở đề này.",
+            "nothing": "Máy không thấy gì đáng ngờ.",
             "position": "Mục {number}/{total}",
             "next": "Mục tiếp theo",
             "back": "Về lô",

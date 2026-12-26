@@ -16,7 +16,7 @@ import { nextToRead, readingHref } from '../reading';
 import { Findings } from './findings';
 import { Key } from './key';
 
-/** On top of a test that is read for its package: what the machine noticed, and the way on. */
+/** On top of what is read for its package: what the machine noticed, and the way on. */
 export function PackageBar({
     packageId,
     itemId,
@@ -32,9 +32,9 @@ export function PackageBar({
     const message = useErrorMessage();
     const query = useReviewPackage(packageId);
     const next = query.data && nextToRead(query.data, itemId);
-    const href = next
-        ? readingHref(packageId, next)
-        : `/admin/intake/${packageId}`;
+    const href =
+        (next && readingHref(query.data!, next)) ??
+        `/admin/intake/${packageId}`;
     useKeys((key) => {
         if (key.toLowerCase() !== 'j' || !query.data) return false;
         router.push(href);
