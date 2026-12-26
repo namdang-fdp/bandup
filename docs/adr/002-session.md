@@ -1,6 +1,6 @@
 # ADR-002 — Xác minh phiên và cấp quyền nói live
 
-Xác minh phiên **Accepted** (BAND-13, Q14) · Quyền admin **Accepted** (BAND-19) · Khóa tài khoản **Accepted** (BAND-34) · D7 **Proposed** · 2026-12-21 · BAND-4
+Xác minh phiên **Accepted** (BAND-13, Q14) · Quyền admin **Accepted** (BAND-19) · Khóa tài khoản **Accepted** (BAND-34) · D7 **Accepted** (BAND-76) · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -18,7 +18,7 @@ Better Auth standalone sở hữu schema auth. Spring chuyển riêng cookie phi
 
 **Khóa tài khoản và đặt lại 2FA (BAND-34)** — Mã 2FA của admin đi kèm từng thao tác. Auth kiểm mã, thực hiện và ghi audit trong một transaction, Spring không tự xác minh mã. `auth.user.locked` là nguồn quyết định, `identity.app_user.status` là bản sao Spring ghi sau khi auth thành công. Nếu Spring ghi lỗi, tài khoản vẫn bị khóa ở auth và gọi lại là an toàn. Không thao tác được trên tài khoản đang giữ ADMIN hoặc của chính mình. Sau khi đặt lại 2FA, phiên mới chỉ dùng được để cài lại. Không dùng admin plugin của Better Auth. Chi tiết trong [spec BAND-34](../superpowers/specs/2026-12-23-band-34-admin-lock-design.md).
 
-**D7** — Chọn vé opaque một lần, TTL 30 giây. Spring kiểm phiên và gói rồi lưu băm vé gắn user, phiên, speaking session và scope vào Redis. Client gửi vé trong frame đầu qua WSS sau kiểm Origin. AI đổi vé qua API nội bộ Spring có xác thực service, Spring tiêu thụ nguyên tử. Không đưa vé vào URL/log. Không nhận audio trước khi đổi vé. Mỗi 60 giây kiểm lại phiên và gói qua Spring, đóng khi mất quyền hoặc không xác minh được. Kết nối lại cần vé mới.
+**D7** (owner duyệt ngày 26/12/2026) — Chọn vé opaque một lần, TTL 30 giây. Spring kiểm phiên và gói rồi lưu băm vé gắn user, phiên, speaking session và scope vào Redis. Client gửi vé trong frame đầu qua WSS sau kiểm Origin. AI đổi vé qua API nội bộ Spring có xác thực service, Spring tiêu thụ nguyên tử. Không đưa vé vào URL/log. Không nhận audio trước khi đổi vé. Mỗi 60 giây kiểm lại phiên và gói qua Spring, đóng khi mất quyền hoặc không xác minh được. Kết nối lại cần vé mới. Redis chỉ giữ ID phiên đăng nhập, không giữ cookie: Spring hỏi auth theo ID đó. Hai lần liền không hỏi được thì đóng và trả lượt. Chi tiết trong [spec BAND-76](../superpowers/specs/2026-12-26-band-76-speaking-room-design.md).
 
 ## Hệ quả và kiểm chứng
 

@@ -5,9 +5,9 @@
 | ADR | Phạm vi | Câu cần duyệt |
 |---|---|---|
 | [001](001-modules.md) | Module và schema | BAND-5/6 đã chốt |
-| [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, quyền admin tại BAND-19, khóa tài khoản tại BAND-34, D7 chờ duyệt |
+| [002](002-session.md) | Phiên và quyền live | Phiên đã duyệt tại BAND-13, quyền admin tại BAND-19, khóa tài khoản tại BAND-34, D7 tại BAND-76 |
 | [003](003-jobs.md) | Event và JobRunr | Đã duyệt (BAND-14) |
-| [004](004-exams.md) | Adapter thi | Đề thi đã duyệt (BAND-20), điểm Nghe/Đọc đã duyệt (BAND-22), rubric Viết/Nói chờ duyệt |
+| [004](004-exams.md) | Adapter thi | Đề thi đã duyệt (BAND-20), điểm Nghe/Đọc đã duyệt (BAND-22), rubric Viết đã duyệt (BAND-24), rubric Nói đã duyệt (BAND-76) |
 | [005](005-ai.md) | AI và chi phí | D1, D3, D4 đã duyệt (BAND-16) |
 | [006](006-storage.md) | MinIO và nguồn dữ liệu | Đã duyệt (BAND-15), D5 chờ duyệt |
 | [007](007-locale.md) | i18n | Đã duyệt (BAND-19, BAND-18) |
