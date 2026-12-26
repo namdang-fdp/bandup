@@ -106,6 +106,13 @@ describe('the room', () => {
         });
     });
 
+    it('says why nobody was let in, before there is any state', () => {
+        expect(run([{ seq: 1, type: 'end', reason: 'BUSY' }])).toMatchObject({
+            phase: 'ENDED',
+            reason: 'BUSY',
+        });
+    });
+
     it('waits for the first full state and ignores what it does not know', () => {
         expect(run([say])).toBeNull();
         const state = run([sync]);
