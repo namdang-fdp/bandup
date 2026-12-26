@@ -20,6 +20,17 @@ public interface NotificationService {
             String note,
             Instant occurredAt);
 
+    /** As above, for many items at once. */
+    void addPackage(
+            UUID id,
+            UUID senderId,
+            NotificationType type,
+            UUID packageId,
+            String title,
+            int itemCount,
+            String note,
+            Instant occurredAt);
+
     /** As above. */
     void addPlanEnding(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
 

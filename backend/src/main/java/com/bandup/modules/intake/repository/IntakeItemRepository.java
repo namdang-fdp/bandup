@@ -43,6 +43,14 @@ public interface IntakeItemRepository extends JpaRepository<IntakeItem, UUID> {
     int finish(
             UUID id, ItemState state, List<IntakeFinding> findings, Integer version, Instant now);
 
+    boolean existsByIdAndPackageId(UUID id, UUID packageId);
+
+    /** Something the machine noticed later about an item it had nothing to say about. */
+    @Modifying
+    @Transactional
+    @Query("UPDATE IntakeItem i SET i.findings = :findings, i.updatedAt = :now WHERE i.id = :id")
+    void note(UUID id, List<IntakeFinding> findings, Instant now);
+
     @Query(
             """
             SELECT DISTINCT i.packageId FROM IntakeItem i

@@ -86,6 +86,9 @@
     "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
     "name" : "Word reviews"
   }, {
+    "description" : "Decide on many items at once. Needs content:review and a session; a token never reviews. Single tests are decided under Test review.",
+    "name" : "Package review"
+  }, {
     "description" : "Plans, AI quotas and payments of the caller",
     "name" : "Billing"
   }, {
@@ -822,7 +825,7 @@
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_14",
+        "operationId" : "list_15",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -1058,6 +1061,550 @@
         },
         "summary" : "Mark a report as handled",
         "tags" : [ "Test reports" ]
+      }
+    },
+    "/api/v1/admin/intake/packages" : {
+      "get" : {
+        "description" : "Newest first, also those that are done. meta holds page, size, total.",
+        "operationId" : "list_14",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 50,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListReviewPackageSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List packages that ask for a review",
+        "tags" : [ "Package review" ]
+      }
+    },
+    "/api/v1/admin/intake/packages/{id}" : {
+      "get" : {
+        "description" : "Every item with what the machine noticed, your samples and the last action. While processing is true or action.status is RUNNING, ask again in a few seconds.",
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseReviewPackageResponse"
+                }
+              }
+            },
+            "description" : "The package"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseReviewPackageResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseReviewPackageResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseReviewPackageResponse"
+                }
+              }
+            },
+            "description" : "Unknown package, or one that asks for no review"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseReviewPackageResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read a package as a reviewer",
+        "tags" : [ "Package review" ]
+      }
+    },
+    "/api/v1/admin/intake/packages/{id}/items/{itemId}/view" : {
+      "post" : {
+        "description" : "Counts for your samples. Opening another revision of the same item counts apart.",
+        "operationId" : "view",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ViewItemRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Remembered"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown package or item"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "ITEM_CHANGED: this revision does not wait any more"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Say that you opened an item",
+        "tags" : [ "Package review" ]
+      }
+    },
+    "/api/v1/admin/intake/packages/{id}/publish" : {
+      "post" : {
+        "description" : "Runs in the background. Only items the machine had nothing to say about are published; everything else is left behind with a reason. Needs what the type asks for, content:publish for a test.",
+        "operationId" : "publish_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PackageItemsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "The action, still running"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "No items, or more than 200"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Unknown package, or one that asks for no review"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "SAMPLES_UNREAD with details.needed and details.read. OWN_PACKAGE: you sent it and are not an administrator. PACKAGE_BUSY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Publish many items",
+        "tags" : [ "Package review" ]
+      }
+    },
+    "/api/v1/admin/intake/packages/{id}/retract" : {
+      "post" : {
+        "description" : "Runs in the background. Takes down everything learners see of it, newer versions included. Attempts stay. Needs what the type asks for, content:publish for a test.",
+        "operationId" : "retract",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RetractPackageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "The action, still running"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Missing or too long note"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Unknown package, or one that asks for no review"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "PACKAGE_BUSY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take down a package",
+        "tags" : [ "Package review" ]
+      }
+    },
+    "/api/v1/admin/intake/packages/{id}/return" : {
+      "post" : {
+        "description" : "Runs in the background. They become drafts of the sender again, who gets one notification.",
+        "operationId" : "giveBack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReturnPackageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "The action, still running"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "No items, more than 200, or a missing note"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "Unknown package, or one that asks for no review"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "PACKAGE_BUSY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePackageActionResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Return many items with one note",
+        "tags" : [ "Package review" ]
       }
     },
     "/api/v1/admin/lessons" : {
@@ -13302,6 +13849,24 @@
           }
         }
       },
+      "ApiResponseListReviewPackageSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewPackageSummaryResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListReviewTodayResponse" : {
         "type" : "object",
         "properties" : {
@@ -13572,6 +14137,21 @@
           }
         }
       },
+      "ApiResponsePackageActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PackageActionResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponsePackageCheckResponse" : {
         "type" : "object",
         "properties" : {
@@ -13697,6 +14277,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/RefundCheckResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseReviewPackageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ReviewPackageResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -15067,6 +15662,14 @@
             "type" : [ "string", "null" ],
             "description" : "Plain text of a learner. Null on a test you wrote yourself"
           },
+          "packageId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The package the test came in; its other tests may have the same mistake"
+          },
+          "packageTitle" : {
+            "type" : [ "string", "null" ]
+          },
           "partCode" : {
             "type" : [ "string", "null" ]
           },
@@ -15104,7 +15707,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "id", "note", "partCode", "questionId", "questionNumber", "reason", "replaced", "testCreatedBy", "testId", "testStatus", "testTitle" ]
+        "required" : [ "createdAt", "id", "note", "packageId", "packageTitle", "partCode", "questionId", "questionNumber", "reason", "replaced", "testCreatedBy", "testId", "testStatus", "testTitle" ]
       },
       "FlagTestRequest" : {
         "type" : "object",
@@ -16156,6 +16759,11 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "itemCount" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "How many items of the package"
+          },
           "note" : {
             "type" : [ "string", "null" ],
             "description" : "What the reviewer wrote"
@@ -16163,6 +16771,11 @@
           "occurredAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "packageId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The package it is about"
           },
           "planName" : {
             "type" : [ "string", "null" ],
@@ -16178,14 +16791,14 @@
           },
           "title" : {
             "type" : [ "string", "null" ],
-            "description" : "Title of the test at that time"
+            "description" : "Title of the test or the package at that time"
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PLAN_ENDING" ]
+            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PACKAGE_PUBLISHED", "PACKAGE_RETURNED", "PACKAGE_RETRACTED", "PLAN_ENDING" ]
           }
         },
-        "required" : [ "endsAt", "id", "note", "occurredAt", "planName", "read", "testId", "title", "type" ]
+        "required" : [ "endsAt", "id", "itemCount", "note", "occurredAt", "packageId", "planName", "read", "testId", "title", "type" ]
       },
       "OpenSentenceResponse" : {
         "type" : "object",
@@ -16320,6 +16933,65 @@
         },
         "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status" ]
       },
+      "PackageActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "PUBLISH", "RETURN", "RETRACT" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "results" : {
+            "type" : "array",
+            "description" : "Grows while it works",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageActionResultResponse"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "FAILED: stopped without an answer for some items. Start it again for the rest",
+            "enum" : [ "RUNNING", "COMPLETED", "FAILED" ]
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many items it works on"
+          }
+        },
+        "required" : [ "createdAt", "id", "kind", "note", "results", "status", "total" ]
+      },
+      "PackageActionResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "done" : {
+            "type" : "boolean",
+            "description" : "false: left behind, reason says why"
+          },
+          "itemId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "description" : "NEEDS_REVIEW, CHANGED, NOT_WAITING, DELETED, ALREADY_PUBLISHED, DUPLICATE, or the code of the module that owns the content"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "done", "itemId", "reason", "text" ]
+      },
       "PackageCheckItemResponse" : {
         "type" : "object",
         "properties" : {
@@ -16415,6 +17087,35 @@
           }
         },
         "required" : [ "content", "findings", "id", "ref", "state" ]
+      },
+      "PackageItemsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewedItemRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "PackageSamplesResponse" : {
+        "type" : "object",
+        "description" : "What you must read before publishing",
+        "properties" : {
+          "needed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "read" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "needed", "read" ]
       },
       "PackageSourceRequest" : {
         "type" : "object",
@@ -17083,6 +17784,40 @@
         },
         "required" : [ "note", "submissionId" ]
       },
+      "RetractPackageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "note" : {
+            "type" : "string",
+            "description" : "Tells the sender why",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "note" ]
+      },
+      "ReturnPackageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewedItemRequest"
+            },
+            "maxItems" : 200,
+            "minItems" : 0
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "Tells the sender why",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        },
+        "required" : [ "items", "note" ]
+      },
       "ReviewItemsRequest" : {
         "type" : "object",
         "properties" : {
@@ -17108,6 +17843,169 @@
           }
         },
         "required" : [ "note" ]
+      },
+      "ReviewPackageItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PackageContentResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "What it became. null when refused, or deleted since"
+          },
+          "edited" : {
+            "type" : "boolean",
+            "description" : "Somebody edited it after the machine looked"
+          },
+          "findings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/FindingResponse"
+            }
+          },
+          "group" : {
+            "type" : "string",
+            "enum" : [ "PENDING", "REJECTED", "NEEDS_REVIEW", "PASSED" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "read" : {
+            "type" : "boolean",
+            "description" : "You opened what waits now"
+          },
+          "ref" : {
+            "type" : "string"
+          },
+          "revision" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "Send it back when you decide. Null when nothing waits"
+          },
+          "sample" : {
+            "type" : "boolean",
+            "description" : "One of your samples"
+          }
+        },
+        "required" : [ "content", "edited", "findings", "group", "id", "read", "ref", "revision", "sample" ]
+      },
+      "ReviewPackageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/PackageActionResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "The last thing done to many items at once"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReviewPackageItemResponse"
+            }
+          },
+          "mayPublish" : {
+            "type" : "boolean",
+            "description" : "You may publish this type, and this package is not your own"
+          },
+          "mayRetract" : {
+            "type" : "boolean",
+            "description" : "You may take it down"
+          },
+          "own" : {
+            "type" : "boolean",
+            "description" : "You sent it"
+          },
+          "processing" : {
+            "type" : "boolean",
+            "description" : "Some items are still waiting for the machine"
+          },
+          "samples" : {
+            "$ref" : "#/components/schemas/PackageSamplesResponse"
+          },
+          "senderName" : {
+            "type" : [ "string", "null" ]
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/PackageSourceResponse"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "tokenName" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "action", "createdAt", "id", "items", "mayPublish", "mayRetract", "own", "processing", "samples", "senderName", "source", "title", "tokenName", "type" ]
+      },
+      "ReviewPackageSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "needsReview" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "In review, and somebody has to look"
+          },
+          "passed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "In review, and the machine noticed nothing"
+          },
+          "pending" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The machine is not done with them"
+          },
+          "published" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rejected" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "senderName" : {
+            "type" : [ "string", "null" ]
+          },
+          "source" : {
+            "$ref" : "#/components/schemas/PackageSourceResponse"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "id", "needsReview", "passed", "pending", "published", "rejected", "senderName", "source", "title", "total", "type" ]
       },
       "ReviewProgress" : {
         "type" : "object",
@@ -17213,6 +18111,21 @@
           }
         },
         "required" : [ "direction", "dueCount", "newCount", "waitingCount" ]
+      },
+      "ReviewedItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "revision" : {
+            "type" : "string",
+            "format" : "uuid",
+            "description" : "As you read it. An item sent again since is left behind"
+          }
+        },
+        "required" : [ "id", "revision" ]
       },
       "SaveAnswersRequest" : {
         "type" : "object",
@@ -19219,6 +20132,16 @@
           }
         },
         "required" : [ "createdAt", "displayName", "id", "roles", "status" ]
+      },
+      "ViewItemRequest" : {
+        "type" : "object",
+        "properties" : {
+          "revision" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "revision" ]
       },
       "VocabItemRequest" : {
         "type" : "object",

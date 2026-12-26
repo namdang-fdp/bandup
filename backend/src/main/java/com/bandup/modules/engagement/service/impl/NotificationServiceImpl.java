@@ -47,6 +47,21 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
+    public void addPackage(
+            UUID id,
+            UUID senderId,
+            NotificationType type,
+            UUID packageId,
+            String title,
+            int itemCount,
+            String note,
+            Instant occurredAt) {
+        notifications.insertAboutPackage(
+                id, senderId, type, packageId, title, itemCount, note, occurredAt);
+    }
+
+    @Override
+    @Transactional
     public void addPlanEnding(
             UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt) {
         notifications.insertAboutPlan(id, userId, planName, endsAt, occurredAt);

@@ -1,12 +1,15 @@
 package com.bandup.modules.intake.repository;
 
 import com.bandup.modules.intake.entity.IntakePackage;
+import com.bandup.modules.intake.entity.ItemPlace;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,6 +17,16 @@ public interface IntakePackageRepository extends JpaRepository<IntakePackage, UU
     Optional<IntakePackage> findBySenderIdAndSenderRef(UUID senderId, String senderRef);
 
     Optional<IntakePackage> findByIdAndSenderId(UUID id, UUID senderId);
+
+    /** For reviewers: what stays with its sender is not here. */
+    Page<IntakePackage> findBySubmitTrueOrderByIdDesc(Pageable page);
+
+    @Query(
+            """
+            SELECT i.id, p.id, p.title FROM IntakeItem i JOIN IntakePackage p ON p.id = i.packageId
+            WHERE i.id IN :itemIds AND p.submit
+            """)
+    List<ItemPlace> findSubmittedOf(Collection<UUID> itemIds);
 
     /**
      * @param senderRef null for all

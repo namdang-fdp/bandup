@@ -49,6 +49,12 @@ public interface IntakeHandler<T> {
     Map<UUID, IntakeContent> contents(Collection<UUID> itemIds);
 
     /**
+     * What the machine would add today about content in review that it had nothing to say about,
+     * such as a copy that was published since. Asked before a whole package is published.
+     */
+    List<IntakeFinding> recheck(UUID itemId);
+
+    /**
      * @param revision what the reviewer saw, so content sent again since is refused
      */
     void publish(IntakeActor actor, UUID packageId, UUID itemId, UUID revision);

@@ -1,0 +1,15 @@
+meta {
+  name: Read package for review
+  type: http
+  seq: 631
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/intake/packages/{{packageId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Every item, your samples and the last action.
+}

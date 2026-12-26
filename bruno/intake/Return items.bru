@@ -1,0 +1,30 @@
+meta {
+  name: Return items
+  type: http
+  seq: 634
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/intake/packages/{{packageId}}/return
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "items": [
+      { "id": "00000000-0000-0000-0000-000000000000", "revision": "00000000-0000-0000-0000-000000000000" }
+    ],
+    "note": "Question 3 has two right answers."
+  }
+}
+
+docs {
+  202. The sender gets one notification with the note.
+}

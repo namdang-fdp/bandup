@@ -17,8 +17,10 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.stream.Collectors;
 
 /**
@@ -33,6 +35,12 @@ public class NoteHandler implements IntakeHandler<NoteHandler.Note> {
 
     /** Fails once, after the note was made, like a job that is killed there. */
     static final String KILLED = "killed";
+
+    /** What was published somewhere else since the package arrived. */
+    static final Set<String> COPIED = ConcurrentHashMap.newKeySet();
+
+    /** Publishing waits for this one, so a test can look while it runs. */
+    static volatile CountDownLatch gate = new CountDownLatch(0);
 
     record Note(@NotBlank @Size(max = 100_000) String text, Integer number) {}
 
@@ -126,7 +134,18 @@ public class NoteHandler implements IntakeHandler<NoteHandler.Note> {
     }
 
     @Override
+    public List<IntakeFinding> recheck(UUID itemId) {
+        String text = NOTES.get(itemId).content().title();
+        return COPIED.contains(text) ? List.of(finding(false, "DUPLICATE")) : List.of();
+    }
+
+    @Override
     public void publish(IntakeActor actor, UUID packageId, UUID itemId, UUID revision) {
+        try {
+            gate.await();
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
         decide(actor, itemId, revision, "PUBLISHED");
     }
 

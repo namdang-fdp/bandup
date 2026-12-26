@@ -18,12 +18,20 @@ public record NotificationResponse(
                 UUID testId,
         @Schema(
                         types = {"string", "null"},
-                        description = "Title of the test at that time")
+                        description = "Title of the test or the package at that time")
                 String title,
         @Schema(
                         types = {"string", "null"},
                         description = "What the reviewer wrote")
                 String note,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The package it is about")
+                UUID packageId,
+        @Schema(
+                        types = {"integer", "null"},
+                        description = "How many items of the package")
+                Integer itemCount,
         @Schema(
                         types = {"string", "null"},
                         description = "The plan that ends")

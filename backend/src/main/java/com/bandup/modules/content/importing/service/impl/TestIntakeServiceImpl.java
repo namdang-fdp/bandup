@@ -235,6 +235,13 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
     }
 
     @Override
+    public List<IntakeFinding> recheck(UUID itemId) {
+        return duplicates.findPublished(current(itemId).getId()).stream()
+                .map(TestIntakeServiceImpl::finding)
+                .toList();
+    }
+
+    @Override
     public void publish(IntakeActor actor, UUID packageId, UUID itemId, UUID revision) {
         reviews.publish(
                 actor.id(), actor.ownAllowed(), current(itemId).getId(), revision, packageId);

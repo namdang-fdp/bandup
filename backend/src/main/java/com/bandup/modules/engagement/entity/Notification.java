@@ -30,6 +30,11 @@ public class Notification {
     private String title;
     private String note;
 
+    /** About a package: its id, its title and note as above, and how many items it is about. */
+    private UUID packageId;
+
+    private Integer itemCount;
+
     /** About a plan. */
     private String planName;
 

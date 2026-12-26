@@ -1,0 +1,15 @@
+meta {
+  name: List packages for review
+  type: http
+  seq: 630
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/intake/packages?page=0&size=20
+  body: none
+  auth: none
+}
+
+docs {
+  Needs content:review. Newest first.
+}

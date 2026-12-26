@@ -13,6 +13,7 @@ import lombok.experimental.FieldDefaults;
 
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
@@ -58,6 +59,12 @@ public class DuplicateServiceImpl implements DuplicateService {
             result.add(found);
         }
         return result;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<DuplicateResponse> findPublished(UUID testId) {
+        return tests.findById(testId).flatMap(test -> published(QuestionPrintPolicy.prints(test)));
     }
 
     private Optional<DuplicateResponse> published(Set<UUID> prints) {
