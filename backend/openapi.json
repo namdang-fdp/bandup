@@ -92,6 +92,9 @@
     "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
     "name" : "Word reviews"
   }, {
+    "description" : "Voice, camera and screen in a study room",
+    "name" : "Room call"
+  }, {
     "description" : "Plans, AI quotas and payments of the caller",
     "name" : "Billing"
   }, {
@@ -1464,7 +1467,7 @@
     "/api/v1/admin/lessons/{lessonId}/publish" : {
       "post" : {
         "description" : "A draft or an archived lesson. Learners see it within about five minutes. Your own lessons are allowed. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "publish_1",
+        "operationId" : "publish_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "lessonId",
@@ -2009,7 +2012,7 @@
     "/api/v1/admin/tests/{testId}/publish" : {
       "post" : {
         "description" : "Learners see it at once. A new version archives the one it replaces. Administrators may publish their own tests. Needs content:publish, Origin and X-XSRF-TOKEN.",
-        "operationId" : "publish",
+        "operationId" : "publish_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -11865,6 +11868,1213 @@
         "tags" : [ "Room people" ]
       }
     },
+    "/api/v1/rooms/{roomId}/call" : {
+      "get" : {
+        "description" : "Who is in it and what they send. Load it again after a CALL change.",
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallResponse"
+                }
+              }
+            },
+            "description" : "The call now"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallResponse"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the call",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/hidden/{userId}" : {
+      "delete" : {
+        "operationId" : "show",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Shown"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Show somebody again",
+        "tags" : [ "Room call" ]
+      },
+      "put" : {
+        "description" : "The reader gets neither picture nor voice of them, in every room, until they show them again. Nobody is told.",
+        "operationId" : "hide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Hidden"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Hide somebody",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/people/{userId}/silence" : {
+      "post" : {
+        "description" : "Only for the host. The person can turn it on again.",
+        "operationId" : "silence",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SilenceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Off"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Turn off somebody's microphone, camera or screen",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats" : {
+      "post" : {
+        "description" : "A person has one seat, so another page of theirs loses its own. Microphone and camera start later.",
+        "operationId" : "enter",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallSeatResponse"
+                }
+              }
+            },
+            "description" : "The seat and how to reach the video servers"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallSeatResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallSeatResponse"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallSeatResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallSeatResponse"
+                }
+              }
+            },
+            "description" : "CALL_FULL, or CALL_SEAT_LOST when another page was faster"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallSeatResponse"
+                }
+              }
+            },
+            "description" : "Too many attempts"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCallSeatResponse"
+                }
+              }
+            },
+            "description" : "CALL_PAUSED until next month, or CALL_UNAVAILABLE for now"
+          }
+        },
+        "summary" : "Enter the call",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats/{seatId}" : {
+      "delete" : {
+        "description" : "Fine to repeat.",
+        "operationId" : "leave_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Left"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Leave the call",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats/{seatId}/answer" : {
+      "post" : {
+        "operationId" : "answer",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SdpRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Media starts to flow"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "CALL_SEAT_LOST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "CALL_UNAVAILABLE"
+          }
+        },
+        "summary" : "Answer the offer of the views",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats/{seatId}/beat" : {
+      "post" : {
+        "description" : "At least every silenceSeconds, or the seat goes to somebody else.",
+        "operationId" : "beat",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Kept"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "CALL_SEAT_LOST: enter again"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Keep the seat",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats/{seatId}/close" : {
+      "post" : {
+        "description" : "Unknown ids are left out.",
+        "operationId" : "close_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CloseMediaRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCloseMediaResponse"
+                }
+              }
+            },
+            "description" : "The answer to the offer"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCloseMediaResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCloseMediaResponse"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCloseMediaResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCloseMediaResponse"
+                }
+              }
+            },
+            "description" : "CALL_SEAT_LOST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCloseMediaResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCloseMediaResponse"
+                }
+              }
+            },
+            "description" : "CALL_UNAVAILABLE. The server ends them without the browser."
+          }
+        },
+        "summary" : "Stop sending or getting something",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats/{seatId}/tracks" : {
+      "post" : {
+        "description" : "A second one of the same source replaces the first. Others hear of it once its state is set.",
+        "operationId" : "publish",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PublishRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "The answer to the offer"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "No offer, or one source twice"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "CALL_SEAT_LOST, CALL_CAMERAS_FULL, CALL_SCREEN_TAKEN, CALL_AUDIO_ONLY or CALL_MINUTES_USED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "Too many changes"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePublishResponse"
+                }
+              }
+            },
+            "description" : "CALL_PAUSED or CALL_UNAVAILABLE"
+          }
+        },
+        "summary" : "Send a microphone, a camera or a screen",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats/{seatId}/tracks/{trackId}" : {
+      "put" : {
+        "description" : "Call it first when media really flows. Before that nobody else sees it.",
+        "operationId" : "setMuted",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "trackId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TrackStateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Set"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "CALL_SEAT_LOST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Mute or unmute an own track",
+        "tags" : [ "Room call" ]
+      }
+    },
+    "/api/v1/rooms/{roomId}/call/seats/{seatId}/views" : {
+      "post" : {
+        "description" : "Only tracks of this call, never of somebody hidden or blocked. The rest is left out.",
+        "operationId" : "subscribe",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubscribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubscribeResponse"
+                }
+              }
+            },
+            "description" : "An offer to answer, and where each track is in it"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubscribeResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubscribeResponse"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubscribeResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubscribeResponse"
+                }
+              }
+            },
+            "description" : "CALL_SEAT_LOST, CALL_AUDIO_ONLY or CALL_MINUTES_USED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubscribeResponse"
+                }
+              }
+            },
+            "description" : "Too many changes"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSubscribeResponse"
+                }
+              }
+            },
+            "description" : "CALL_PAUSED or CALL_UNAVAILABLE"
+          }
+        },
+        "summary" : "Get what others send",
+        "tags" : [ "Room call" ]
+      },
+      "put" : {
+        "description" : "While the room studies the answer is always LOW.",
+        "operationId" : "setQuality",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "roomId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "seatId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ViewQualityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseViewQualityResponse"
+                }
+              }
+            },
+            "description" : "What they get now"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseViewQualityResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseViewQualityResponse"
+                }
+              }
+            },
+            "description" : "Calls are switched off, NOT_HOST, CALL_LOCKED, or a write with a wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseViewQualityResponse"
+                }
+              }
+            },
+            "description" : "The reader is not in this room"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseViewQualityResponse"
+                }
+              }
+            },
+            "description" : "CALL_SEAT_LOST"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseViewQualityResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseViewQualityResponse"
+                }
+              }
+            },
+            "description" : "CALL_UNAVAILABLE"
+          }
+        },
+        "summary" : "Change how sharp cameras arrive",
+        "tags" : [ "Room call" ]
+      }
+    },
     "/api/v1/rooms/{roomId}/code" : {
       "put" : {
         "description" : "Only the host. The old code and links stop working at once.",
@@ -14796,11 +16006,56 @@
           }
         }
       },
+      "ApiResponseCallResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CallResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseCallSeatResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CallSeatResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseClipDetailResponse" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/ClipDetailResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseCloseMediaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CloseMediaResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -15756,6 +17011,21 @@
           }
         }
       },
+      "ApiResponsePublishResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/PublishResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseRefundCheckResponse" : {
         "type" : "object",
         "properties" : {
@@ -15851,6 +17121,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/StudyResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSubscribeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SubscribeResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -16001,6 +17286,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/UserResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseViewQualityResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/ViewQualityResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -16575,6 +17875,129 @@
         },
         "required" : [ "code", "earnedOn", "kind", "progress", "target" ]
       },
+      "CallPersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "hidden" : {
+            "type" : "boolean",
+            "description" : "The reader hid them, so there are no tracks"
+          },
+          "me" : {
+            "type" : "boolean"
+          },
+          "tracks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CallTrackResponse"
+            }
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "hidden", "me", "tracks", "userId" ]
+      },
+      "CallResponse" : {
+        "type" : "object",
+        "properties" : {
+          "maxCameras" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "maxPeople" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "minutesLeft" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Video minutes the reader has left today"
+          },
+          "mode" : {
+            "type" : "string",
+            "description" : "What this month still allows, for all rooms alike",
+            "enum" : [ "FULL", "AUDIO_ONLY", "OFF" ]
+          },
+          "people" : {
+            "type" : "array",
+            "description" : "Without people the reader blocked or who blocked them",
+            "items" : {
+              "$ref" : "#/components/schemas/CallPersonResponse"
+            }
+          },
+          "quality" : {
+            "type" : "string",
+            "description" : "The best camera picture right now: LOW while the room studies",
+            "enum" : [ "HIGH", "LOW" ]
+          },
+          "seatId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The reader's own seat, or null"
+          }
+        },
+        "required" : [ "maxCameras", "maxPeople", "minutesLeft", "mode", "people", "quality", "seatId" ]
+      },
+      "CallSeatResponse" : {
+        "type" : "object",
+        "properties" : {
+          "iceServers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IceServerResponse"
+            }
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "silenceSeconds" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "The seat is empty this long after the last sign of the page"
+          }
+        },
+        "required" : [ "iceServers", "id", "silenceSeconds" ]
+      },
+      "CallTrackResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "muted" : {
+            "type" : "boolean"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "MIC", "CAMERA", "SCREEN" ]
+          }
+        },
+        "required" : [ "id", "muted", "source" ]
+      },
+      "CallViewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "mid" : {
+            "type" : "string"
+          },
+          "quality" : {
+            "type" : "string",
+            "enum" : [ "HIGH", "LOW" ]
+          },
+          "trackId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "id", "mid", "quality", "trackId" ]
+      },
       "ChoosePaperRequest" : {
         "type" : "object",
         "properties" : {
@@ -16737,6 +18160,48 @@
           }
         },
         "required" : [ "dictation", "endMs", "index", "shadowing", "startMs", "text", "wordCount" ]
+      },
+      "CloseMediaRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sdp" : {
+            "type" : "string",
+            "description" : "The browser's offer without them",
+            "maxLength" : 300000,
+            "minLength" : 0
+          },
+          "trackIds" : {
+            "type" : "array",
+            "description" : "Own tracks",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          },
+          "viewIds" : {
+            "type" : "array",
+            "description" : "What came from others",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "sdp", "trackIds", "viewIds" ]
+      },
+      "CloseMediaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sdp" : {
+            "type" : [ "string", "null" ],
+            "description" : "The answer to the offer, or null when the server had closed all of it"
+          }
+        },
+        "required" : [ "sdp" ]
       },
       "ConfirmConfidenceRequest" : {
         "type" : "object",
@@ -17549,6 +19014,24 @@
           }
         },
         "required" : [ "goalMet", "goalMinutes", "longestStreak", "minutesToday", "reminderEnabled", "reminderTime", "streak", "timezone", "today", "week" ]
+      },
+      "IceServerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "credential" : {
+            "type" : [ "string", "null" ]
+          },
+          "urls" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "username" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "credential", "urls", "username" ]
       },
       "IdeaFeedback" : {
         "type" : "object",
@@ -18848,6 +20331,42 @@
         },
         "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "handle", "id", "joinedMonth" ]
       },
+      "PublishRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sdp" : {
+            "type" : "string",
+            "description" : "The browser's offer",
+            "maxLength" : 300000,
+            "minLength" : 0
+          },
+          "tracks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PublishTrackRequest"
+            },
+            "maxItems" : 3,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "sdp", "tracks" ]
+      },
+      "PublishResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sdp" : {
+            "type" : "string",
+            "description" : "The answer to the offer"
+          },
+          "tracks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CallTrackResponse"
+            }
+          }
+        },
+        "required" : [ "sdp", "tracks" ]
+      },
       "PublishTestRequest" : {
         "type" : "object",
         "properties" : {
@@ -18858,6 +20377,22 @@
           }
         },
         "required" : [ "submissionId" ]
+      },
+      "PublishTrackRequest" : {
+        "type" : "object",
+        "properties" : {
+          "mid" : {
+            "type" : "string",
+            "description" : "Its place in the offer",
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9_-]{1,32}"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "MIC", "CAMERA", "SCREEN" ]
+          }
+        },
+        "required" : [ "mid", "source" ]
       },
       "QuestionSignalResponse" : {
         "type" : "object",
@@ -19514,6 +21049,18 @@
         },
         "required" : [ "estimate", "maxScore", "rawScore", "scale", "scaledScore", "scoringPolicy", "sectionId", "skill" ]
       },
+      "SdpRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sdp" : {
+            "type" : "string",
+            "description" : "The browser's answer",
+            "maxLength" : 300000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "sdp" ]
+      },
       "SecurityActionRequest" : {
         "type" : "object",
         "properties" : {
@@ -19743,6 +21290,16 @@
           }
         },
         "required" : [ "displayName", "done", "id", "title", "userId" ]
+      },
+      "SilenceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string",
+            "enum" : [ "MIC", "CAMERA", "SCREEN" ]
+          }
+        },
+        "required" : [ "source" ]
       },
       "SharedCard" : {
         "type" : "object",
@@ -20135,6 +21692,37 @@
           }
         },
         "required" : [ "answer", "questionId", "targetLevel" ]
+      },
+      "SubscribeRequest" : {
+        "type" : "object",
+        "properties" : {
+          "tracks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/WantedTrackRequest"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "tracks" ]
+      },
+      "SubscribeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sdp" : {
+            "type" : [ "string", "null" ],
+            "description" : "An offer the browser has to answer, or null"
+          },
+          "views" : {
+            "type" : "array",
+            "description" : "Without those that cannot be had right now",
+            "items" : {
+              "$ref" : "#/components/schemas/CallViewResponse"
+            }
+          }
+        },
+        "required" : [ "sdp", "views" ]
       },
       "TaskResponse" : {
         "type" : "object",
@@ -21251,6 +22839,15 @@
         },
         "required" : [ "mode" ]
       },
+      "TrackStateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "muted" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "muted" ]
+      },
       "TransferHostRequest" : {
         "type" : "object",
         "properties" : {
@@ -21522,6 +23119,36 @@
         },
         "required" : [ "createdAt", "displayName", "id", "roles", "status" ]
       },
+      "ViewQualityRequest" : {
+        "type" : "object",
+        "properties" : {
+          "quality" : {
+            "type" : "string",
+            "enum" : [ "HIGH", "LOW" ]
+          },
+          "viewIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 40,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "quality", "viewIds" ]
+      },
+      "ViewQualityResponse" : {
+        "type" : "object",
+        "properties" : {
+          "quality" : {
+            "type" : "string",
+            "description" : "What they really get",
+            "enum" : [ "HIGH", "LOW" ]
+          }
+        },
+        "required" : [ "quality" ]
+      },
       "VocabItemRequest" : {
         "type" : "object",
         "properties" : {
@@ -21617,6 +23244,21 @@
           }
         },
         "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "reviews", "term" ]
+      },
+      "WantedTrackRequest" : {
+        "type" : "object",
+        "properties" : {
+          "quality" : {
+            "type" : "string",
+            "description" : "Only matters for a camera",
+            "enum" : [ "HIGH", "LOW" ]
+          },
+          "trackId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "quality", "trackId" ]
       },
       "WeakPartResponse" : {
         "type" : "object",

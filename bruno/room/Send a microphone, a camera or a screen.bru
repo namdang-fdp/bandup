@@ -1,0 +1,32 @@
+meta {
+  name: Send a microphone, a camera or a screen
+  type: http
+  seq: 569
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call/seats/{{seatId}}/tracks
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "sdp": "v=0",
+    "tracks": [
+      {
+        "mid": "0",
+        "source": "MIC"
+      }
+    ]
+  }
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true. A second one of the same source replaces the first. Others hear of it once its state is set.
+}
