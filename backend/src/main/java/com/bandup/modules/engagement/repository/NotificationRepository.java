@@ -39,6 +39,63 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
             """)
     int insertAboutPlan(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
 
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, postId, postSlug, title, note, occurredAt)
+            VALUES (:id, :userId, :type, :postId, :postSlug, :title, :note, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertAboutPost(
+            UUID id,
+            UUID userId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            String title,
+            String note,
+            Instant occurredAt);
+
+    /** Does nothing while the learner has an unread one about comments at the same place. */
+    @Modifying
+    @Query(
+            """
+            INSERT INTO Notification (id, userId, type, postId, postSlug, testId, title, occurredAt)
+            VALUES (:id, :userId, :type, :postId, :postSlug, :testId, :title, :occurredAt)
+            ON CONFLICT DO NOTHING
+            """)
+    int insertAboutComment(
+            UUID id,
+            UUID userId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            UUID testId,
+            String title,
+            Instant occurredAt);
+
+    /** Counts one more comment in the unread one. */
+    @Modifying
+    @Query(
+            """
+            UPDATE Notification n
+            SET n.amount = n.amount + 1,
+                n.title = :title,
+                n.postSlug = :postSlug,
+                n.occurredAt = greatest(n.occurredAt, :occurredAt)
+            WHERE n.userId = :userId AND n.type = :type AND n.readAt IS NULL
+              AND n.postId IS NOT DISTINCT FROM :postId
+              AND n.testId IS NOT DISTINCT FROM :testId
+            """)
+    int addComment(
+            UUID userId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            UUID testId,
+            String title,
+            Instant occurredAt);
+
     Page<Notification> findByUserIdOrderByOccurredAtDescIdDesc(UUID userId, Pageable page);
 
     long countByUserIdAndReadAtIsNull(UUID userId);

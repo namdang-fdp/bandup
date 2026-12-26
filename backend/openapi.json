@@ -38,6 +38,9 @@
     "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
     "name" : "My tests"
   }, {
+    "description" : "What happened to the learner's own tests, articles, comments and plan. Unread comments at one place share a row. Kept for 90 days.",
+    "name" : "Notifications"
+  }, {
     "description" : "Needs billing:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin billing"
   }, {
@@ -52,9 +55,6 @@
   }, {
     "description" : "The signed-in learner's own profile",
     "name" : "Profile"
-  }, {
-    "description" : "What happened to the learner's own tests and plan. Kept for 90 days.",
-    "name" : "Notifications"
   }, {
     "description" : "Needs user:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin users"
@@ -18843,6 +18843,11 @@
       "NotificationResponse" : {
         "type" : "object",
         "properties" : {
+          "amount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How many comments it stands for, 1 for everything else"
+          },
           "endsAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time",
@@ -18864,6 +18869,15 @@
             "type" : [ "string", "null" ],
             "description" : "The plan that ends"
           },
+          "postId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The article it is about; it may be gone by now"
+          },
+          "postSlug" : {
+            "type" : [ "string", "null" ],
+            "description" : "Address of the article, when it was public at that time"
+          },
           "read" : {
             "type" : "boolean"
           },
@@ -18874,14 +18888,14 @@
           },
           "title" : {
             "type" : [ "string", "null" ],
-            "description" : "Title of the test at that time"
+            "description" : "Title of the test or the article at that time"
           },
           "type" : {
             "type" : "string",
-            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PLAN_ENDING" ]
+            "enum" : [ "TEST_PUBLISHED", "TEST_RETURNED", "TEST_ARCHIVED", "PLAN_ENDING", "POST_PUBLISHED", "POST_RETURNED", "POST_REMOVED", "POST_COMMENTED", "COMMENT_ANSWERED" ]
           }
         },
-        "required" : [ "endsAt", "id", "note", "occurredAt", "planName", "read", "testId", "title", "type" ]
+        "required" : [ "amount", "endsAt", "id", "note", "occurredAt", "planName", "postId", "postSlug", "read", "testId", "title", "type" ]
       },
       "OpenSentenceResponse" : {
         "type" : "object",
@@ -20022,9 +20036,6 @@
             "type" : "string",
             "enum" : [ "SPAM", "OFFENSIVE", "WRONG", "COPYRIGHT", "PRIVATE_INFO", "OTHER" ]
           },
-          "reporterName" : {
-            "type" : "string"
-          },
           "testId" : {
             "type" : [ "string", "null" ],
             "format" : "uuid",
@@ -20035,7 +20046,7 @@
             "description" : "Title of the article or the test"
           }
         },
-        "required" : [ "authorId", "authorName", "comment", "createdAt", "id", "note", "postId", "postSlug", "reason", "reporterName", "testId", "title" ]
+        "required" : [ "authorId", "authorName", "comment", "createdAt", "id", "note", "postId", "postSlug", "reason", "testId", "title" ]
       },
       "ReportScoresRequest" : {
         "type" : "object",

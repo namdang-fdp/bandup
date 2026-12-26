@@ -15,6 +15,7 @@ import com.bandup.modules.community.entity.Post;
 import com.bandup.modules.community.entity.Tally;
 import com.bandup.modules.community.enumType.CommentOrder;
 import com.bandup.modules.community.enumType.CommentState;
+import com.bandup.modules.community.event.CommentAddedEvent;
 import com.bandup.modules.community.exception.CommunityError;
 import com.bandup.modules.community.mapper.CommentMapper;
 import com.bandup.modules.community.repository.BlockRepository;
@@ -32,6 +33,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -74,6 +76,7 @@ public class CommentServiceImpl implements CommentService {
     IdentityApi identity;
     RateLimiter limiter;
     CommentMapper mapper;
+    ApplicationEventPublisher events;
 
     @Override
     @Transactional(readOnly = true)
@@ -138,10 +141,24 @@ public class CommentServiceImpl implements CommentService {
         var post = publicPost(postId);
         if (!isOpen(post, actor.id())) throw closed();
         var reader = reader(actor);
-        parent(request.parentId(), reader, parent -> postId.equals(parent.getPostId()));
+        var parent = parent(request.parentId(), reader, one -> postId.equals(one.getPostId()));
         requireFewLinks(request.text());
         limiter.check(LIMIT, actor.id());
-        return add(Comment.onPost(postId, request.parentId(), actor.id(), request.text()), reader);
+        var added =
+                add(Comment.onPost(postId, request.parentId(), actor.id(), request.text()), reader);
+        events.publishEvent(
+                new CommentAddedEvent(
+                        added.id(),
+                        actor.id(),
+                        parent == null ? null : parent.getAuthorId(),
+                        postId,
+                        post.getAuthorId(),
+                        post.getSlug(),
+                        null,
+                        // Not post.getTitle(): the author may be working on another one.
+                        publications.findById(postId).orElseThrow().getTitle(),
+                        added.createdAt()));
+        return added;
     }
 
     @Override
@@ -156,9 +173,23 @@ public class CommentServiceImpl implements CommentService {
         if (!parts.contains(part)) throw needsAttempt();
         requireFewLinks(request.text());
         limiter.check(LIMIT, actor.id());
-        return add(
-                Comment.onTest(testId, part, request.parentId(), actor.id(), request.text()),
-                reader);
+        var added =
+                add(
+                        Comment.onTest(
+                                testId, part, request.parentId(), actor.id(), request.text()),
+                        reader);
+        events.publishEvent(
+                new CommentAddedEvent(
+                        added.id(),
+                        actor.id(),
+                        parent == null ? null : parent.getAuthorId(),
+                        null,
+                        null,
+                        null,
+                        testId,
+                        content.titles(List.of(testId)).getOrDefault(testId, ""),
+                        added.createdAt()));
+        return added;
     }
 
     private CommentResponse add(Comment comment, Reader reader) {

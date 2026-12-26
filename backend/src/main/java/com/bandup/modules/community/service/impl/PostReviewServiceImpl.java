@@ -8,6 +8,9 @@ import com.bandup.modules.community.entity.Post;
 import com.bandup.modules.community.entity.PostReview;
 import com.bandup.modules.community.enumType.PostReviewAction;
 import com.bandup.modules.community.enumType.PostStatus;
+import com.bandup.modules.community.event.PostPublishedEvent;
+import com.bandup.modules.community.event.PostRemovedEvent;
+import com.bandup.modules.community.event.PostReturnedEvent;
 import com.bandup.modules.community.exception.CommunityError;
 import com.bandup.modules.community.repository.PostPublicationRepository;
 import com.bandup.modules.community.repository.PostRepository;
@@ -21,6 +24,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +43,7 @@ public class PostReviewServiceImpl implements PostReviewService {
     ReportRepository reports;
     PostPublishingService publishing;
     PostService drafts;
+    ApplicationEventPublisher events;
 
     @Override
     @Transactional
@@ -48,7 +53,17 @@ public class PostReviewServiceImpl implements PostReviewService {
                 .filter(last -> last.getId().equals(submissionId))
                 .orElseThrow(() -> new ApiException(CommunityError.POST_OUTDATED, null));
         publishing.publish(post);
-        return record(post, PostReviewAction.PUBLISH, actor, null);
+        var step = record(post, PostReviewAction.PUBLISH, actor, null);
+        events.publishEvent(
+                new PostPublishedEvent(
+                        step.getId(),
+                        postId,
+                        post.getAuthorId(),
+                        post.getTitle(),
+                        post.getSlug(),
+                        post.getAuthorId().equals(actor.id()),
+                        step.getCreatedAt()));
+        return drafts.getSubmitted(postId);
     }
 
     @Override
@@ -57,7 +72,16 @@ public class PostReviewServiceImpl implements PostReviewService {
         var post = waiting(actor, postId);
         post.setStatus(PostStatus.DRAFT);
         post.changed();
-        reviews.save(new PostReview(postId, PostReviewAction.RETURN, actor.id(), note));
+        var step = record(post, PostReviewAction.RETURN, actor, note);
+        events.publishEvent(
+                new PostReturnedEvent(
+                        step.getId(),
+                        postId,
+                        post.getAuthorId(),
+                        post.getTitle(),
+                        note,
+                        post.getAuthorId().equals(actor.id()),
+                        step.getCreatedAt()));
     }
 
     @Override
@@ -65,13 +89,28 @@ public class PostReviewServiceImpl implements PostReviewService {
     public PostDraftResponse remove(Principal actor, UUID postId, String note) {
         var post = lock(postId);
         requireMayDecide(actor, post);
-        requirePublic(postId);
+        // The title readers knew: the author may be working on another one.
+        String title =
+                publications
+                        .findById(postId)
+                        .orElseThrow(PostReviewServiceImpl::notPublic)
+                        .getTitle();
         publishing.retract(post);
         post.setStatus(PostStatus.REMOVED);
         // An editor that is still open must not save over this without noticing.
         post.changed();
         reports.resolveAbout(postId, actor.id(), Instant.now());
-        return record(post, PostReviewAction.REMOVE, actor, note);
+        var step = record(post, PostReviewAction.REMOVE, actor, note);
+        events.publishEvent(
+                new PostRemovedEvent(
+                        step.getId(),
+                        postId,
+                        post.getAuthorId(),
+                        title,
+                        note,
+                        post.getAuthorId().equals(actor.id()),
+                        step.getCreatedAt()));
+        return drafts.getSubmitted(postId);
     }
 
     @Override
@@ -114,14 +153,15 @@ public class PostReviewServiceImpl implements PostReviewService {
     }
 
     private void requirePublic(UUID postId) {
-        if (!publications.existsById(postId))
-            throw new ApiException(CommunityError.POST_NOT_EDITABLE, null);
+        if (!publications.existsById(postId)) throw notPublic();
     }
 
-    private PostDraftResponse record(
-            Post post, PostReviewAction action, Principal actor, String note) {
-        reviews.saveAndFlush(new PostReview(post.getId(), action, actor.id(), note));
-        return drafts.getSubmitted(post.getId());
+    private static ApiException notPublic() {
+        return new ApiException(CommunityError.POST_NOT_EDITABLE, null);
+    }
+
+    private PostReview record(Post post, PostReviewAction action, Principal actor, String note) {
+        return reviews.saveAndFlush(new PostReview(post.getId(), action, actor.id(), note));
     }
 
     private Post lock(UUID postId) {

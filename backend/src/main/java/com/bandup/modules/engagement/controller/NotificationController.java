@@ -38,7 +38,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping(path = ApiConfiguration.V1 + "/notifications", version = ApiConfiguration.VERSION)
 @Tag(
         name = "Notifications",
-        description = "What happened to the learner's own tests and plan. Kept for 90 days.")
+        description =
+                "What happened to the learner's own tests, articles, comments and plan. Unread"
+                        + " comments at one place share a row. Kept for 90 days.")
 @PreAuthorize("isAuthenticated()")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)

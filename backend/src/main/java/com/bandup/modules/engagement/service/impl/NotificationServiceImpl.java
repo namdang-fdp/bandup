@@ -6,6 +6,7 @@ import com.bandup.modules.engagement.dto.request.ListNotificationsRequest;
 import com.bandup.modules.engagement.dto.response.NotificationResponse;
 import com.bandup.modules.engagement.enumType.NotificationType;
 import com.bandup.modules.engagement.mapper.NotificationMapper;
+import com.bandup.modules.engagement.repository.NotificationCommentRepository;
 import com.bandup.modules.engagement.repository.NotificationRepository;
 import com.bandup.modules.engagement.service.NotificationService;
 
@@ -30,6 +31,7 @@ public class NotificationServiceImpl implements NotificationService {
     private static final Duration KEPT = Duration.ofDays(90);
 
     NotificationRepository notifications;
+    NotificationCommentRepository comments;
     NotificationMapper mapper;
 
     @Override
@@ -43,6 +45,53 @@ public class NotificationServiceImpl implements NotificationService {
             String note,
             Instant occurredAt) {
         notifications.insertAboutTest(id, authorId, type, testId, title, note, occurredAt);
+    }
+
+    @Override
+    @Transactional
+    public void addPost(
+            UUID id,
+            UUID authorId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            String title,
+            String note,
+            Instant occurredAt) {
+        notifications.insertAboutPost(
+                id, authorId, type, postId, postSlug, title, note, occurredAt);
+    }
+
+    @Override
+    @Transactional
+    public void addComment(
+            UUID commentId,
+            UUID userId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            UUID testId,
+            String title,
+            Instant occurredAt) {
+        if (comments.insertIfAbsent(userId, commentId, occurredAt) == 0) return;
+        int told;
+        // The learner may read the unread one between the two steps. Then a new one is due.
+        do {
+            told =
+                    notifications.insertAboutComment(
+                            UUID.randomUUID(),
+                            userId,
+                            type,
+                            postId,
+                            postSlug,
+                            testId,
+                            title,
+                            occurredAt);
+            if (told == 0)
+                told =
+                        notifications.addComment(
+                                userId, type, postId, postSlug, testId, title, occurredAt);
+        } while (told == 0);
     }
 
     @Override
@@ -85,5 +134,6 @@ public class NotificationServiceImpl implements NotificationService {
     @Transactional
     public void clear(Instant now) {
         notifications.deleteBefore(now.minus(KEPT));
+        comments.deleteBefore(now.minus(KEPT));
     }
 }

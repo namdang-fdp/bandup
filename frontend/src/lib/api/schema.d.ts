@@ -5025,6 +5025,11 @@ export interface components {
         };
         NotificationResponse: {
             /**
+             * Format: int32
+             * @description How many comments it stands for, 1 for everything else
+             */
+            amount: number;
+            /**
              * Format: date-time
              * @description When the plan ends
              */
@@ -5037,16 +5042,23 @@ export interface components {
             occurredAt: string;
             /** @description The plan that ends */
             planName: string | null;
+            /**
+             * Format: uuid
+             * @description The article it is about; it may be gone by now
+             */
+            postId: string | null;
+            /** @description Address of the article, when it was public at that time */
+            postSlug: string | null;
             read: boolean;
             /**
              * Format: uuid
              * @description The test it is about; it may be gone by now
              */
             testId: string | null;
-            /** @description Title of the test at that time */
+            /** @description Title of the test or the article at that time */
             title: string | null;
             /** @enum {string} */
-            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING";
+            type: "TEST_PUBLISHED" | "TEST_RETURNED" | "TEST_ARCHIVED" | "PLAN_ENDING" | "POST_PUBLISHED" | "POST_RETURNED" | "POST_REMOVED" | "POST_COMMENTED" | "COMMENT_ANSWERED";
         };
         OpenSentenceResponse: {
             /** @description Positions of the words given on EASY */
@@ -5570,7 +5582,6 @@ export interface components {
             postSlug: string | null;
             /** @enum {string} */
             reason: "SPAM" | "OFFENSIVE" | "WRONG" | "COPYRIGHT" | "PRIVATE_INFO" | "OTHER";
-            reporterName: string;
             /**
              * Format: uuid
              * @description Of a comment below a test

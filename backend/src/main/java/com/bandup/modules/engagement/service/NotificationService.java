@@ -20,7 +20,29 @@ public interface NotificationService {
             String note,
             Instant occurredAt);
 
-    /** As above. */
+    /** As above. The slug is null while the article is not public. */
+    void addPost(
+            UUID id,
+            UUID authorId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            String title,
+            String note,
+            Instant occurredAt);
+
+    /** Joins an unread one about the same place. Counts a comment once for each learner. */
+    void addComment(
+            UUID commentId,
+            UUID userId,
+            NotificationType type,
+            UUID postId,
+            String postSlug,
+            UUID testId,
+            String title,
+            Instant occurredAt);
+
+    /** As addTest. */
     void addPlanEnding(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
 
     /** What happened last comes first. */
