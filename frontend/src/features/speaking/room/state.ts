@@ -30,6 +30,18 @@ export type RoomState = {
 const after = (seconds: number | null, now: number) =>
     seconds === null ? null : now + seconds * 1000;
 
+const nowhere: RoomState = {
+    mode: 'PRACTICE',
+    phase: 'ENDED',
+    turn: 0,
+    parts: [],
+    part: null,
+    ends: { session: null, part: null, phase: null, silence: null },
+    line: null,
+    heard: '',
+    reason: null,
+};
+
 /** The room after one more message. Null before the first one, which holds everything. */
 export function reduce(
     state: RoomState | null,
@@ -56,6 +68,9 @@ export function reduce(
             reason: null,
         };
     }
+    // Turned away at the door, because the room is full or the session is over.
+    if (!state && message.type === 'end')
+        return { ...nowhere, reason: message.reason };
     if (!state) return null;
     const enter = (phase: Phase, left: number | null = null): RoomState => ({
         ...state,
