@@ -32,6 +32,7 @@ import com.bandup.modules.room.policy.RoomCodePolicy;
 import com.bandup.modules.room.policy.RoomPolicy;
 import com.bandup.modules.room.policy.RoomSearchPolicy;
 import com.bandup.modules.room.policy.RoomSwitchPolicy;
+import com.bandup.modules.room.repository.PlanReminderRepository;
 import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomInviteRepository;
 import com.bandup.modules.room.repository.RoomMemberRepository;
@@ -58,6 +59,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Comparator;
@@ -91,6 +93,7 @@ public class RoomServiceImpl implements RoomService {
     StudyTimerRepository timers;
     StudyTaskRepository tasks;
     StudyPlanRepository plans;
+    PlanReminderRepository reminders;
     RoomAccessService access;
     FocusService focus;
     MessageService messages;
@@ -105,8 +108,13 @@ public class RoomServiceImpl implements RoomService {
     ApplicationEventPublisher events;
 
     @Override
-    public RoomFeaturesResponse features() {
-        return new RoomFeaturesResponse(switches.open(), switches.calling());
+    @Transactional(readOnly = true)
+    public RoomFeaturesResponse features(UUID actorId) {
+        boolean open = switches.open();
+        return new RoomFeaturesResponse(
+                open,
+                switches.calling(),
+                open && reminders.isDue(actorId, Instant.now().plus(Duration.ofDays(1))));
     }
 
     @Override

@@ -6216,6 +6216,8 @@ export interface components {
         };
         RoomFeaturesResponse: {
             calls: boolean;
+            /** @description Whether the reader is reminded of a study time within a day, so an open page should listen */
+            reminded: boolean;
             rooms: boolean;
         };
         RoomGuestResponse: {
@@ -17270,7 +17272,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Both switches */
+            /** @description Both switches, and whether to listen for reminders */
             200: {
                 headers: {
                     [name: string]: unknown;

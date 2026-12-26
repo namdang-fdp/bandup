@@ -131,6 +131,9 @@ class RoomPlanTest extends RoomTestBase {
         assertThat(ok(get("binh", "/rooms/" + id + "/plans")).get(0).path("reminding").asBoolean())
                 .isTrue();
         // Anywhere in BandUp, the room does not have to be open.
+        assertThat(ok(get("binh", "/rooms/features")).path("reminded").asBoolean()).isTrue();
+        assertThat(ok(get("cuong", "/rooms/features")).path("reminded").asBoolean()).isFalse();
+        assertThat(ok(get("dung", "/rooms/features")).path("reminded").asBoolean()).isFalse();
         var binh = connect("binh");
         var cuong = connect("cuong");
         var dung = connect("dung");

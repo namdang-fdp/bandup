@@ -12096,7 +12096,7 @@
                 }
               }
             },
-            "description" : "Both switches"
+            "description" : "Both switches, and whether to listen for reminders"
           },
           "401" : {
             "content" : {
@@ -22785,11 +22785,15 @@
           "calls" : {
             "type" : "boolean"
           },
+          "reminded" : {
+            "type" : "boolean",
+            "description" : "Whether the reader is reminded of a study time within a day, so an open page should listen"
+          },
           "rooms" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "calls", "rooms" ]
+        "required" : [ "calls", "reminded", "rooms" ]
       },
       "RoomGuestResponse" : {
         "type" : "object",

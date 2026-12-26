@@ -5,6 +5,7 @@ import com.bandup.modules.room.entity.PlanReminder;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -22,4 +23,12 @@ public interface PlanReminderRepository extends JpaRepository<PlanReminder, Plan
               AND m.roomId = p.roomId AND m.userId = r.userId AND m.leftAt IS NULL
             """)
     List<UUID> findPeople(UUID planId);
+
+    @Query(
+            """
+            SELECT count(r) > 0 FROM PlanReminder r, StudyPlan p, RoomMember m
+            WHERE r.userId = :userId AND p.id = r.planId AND p.remindAt < :before
+              AND m.roomId = p.roomId AND m.userId = r.userId AND m.leftAt IS NULL
+            """)
+    boolean isDue(UUID userId, Instant before);
 }

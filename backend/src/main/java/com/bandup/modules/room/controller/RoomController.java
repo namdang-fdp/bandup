@@ -64,9 +64,10 @@ public class RoomController {
             description = "Always answers, so the web knows whether to show rooms and calls.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
-            description = "Both switches")
-    public ApiResponse<RoomFeaturesResponse> features() {
-        return ApiResponse.ok(rooms.features());
+            description = "Both switches, and whether to listen for reminders")
+    public ApiResponse<RoomFeaturesResponse> features(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor) {
+        return ApiResponse.ok(rooms.features(actor.id()));
     }
 
     @GetMapping

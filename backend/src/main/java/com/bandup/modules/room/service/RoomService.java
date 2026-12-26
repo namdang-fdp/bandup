@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /** Rooms and who is in them. Somebody else's room answers 404, like one that never existed. */
 public interface RoomService {
-    RoomFeaturesResponse features();
+    RoomFeaturesResponse features(UUID actorId);
 
     Page<RoomCardResponse> list(UUID actorId, ListRoomsRequest request);
 
