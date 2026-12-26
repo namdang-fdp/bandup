@@ -2,28 +2,12 @@
 
 import math
 
-from kit import (
-    APART,
-    RANDOM,
-    anchor,
-    box,
-    cushion,
-    lamp,
-    material,
-    model,
-    rod,
-    sheet,
-    spin,
-    stand_in,
-    sun,
-    turned,
-)
+from furniture import Look, bunny, chair, clock, somebody, table, things_on_the_desk, vase
+from kit import APART, RANDOM, box, lamp, material, model, rod, sheet, spin, sun, turned
 
 # The room, inside. The examiner faces the candidate across the desk.
 LEFT, RIGHT, BACK, FRONT, TOP = -2.5, 2.7, -1.75, 3.2, 2.85
 WIDTH, DEPTH = RIGHT - LEFT, FRONT - BACK
-# The hips of the examiner, a hand's breadth from the table.
-SEAT_Z = 0.03
 MIDDLE_X, MIDDLE_Z = (LEFT + RIGHT) / 2, (BACK + FRONT) / 2
 
 paint = material("Paint", "f3eee6", rough=0.9, source="beige_wall_001", maps=["nor_gl"], bump=0.5)
@@ -48,6 +32,7 @@ soil = material("Soil", "3b2c23", rough=1.0)
 glow = material("Glow", "ffe9cc", glow=6.0)
 sky = material("Sky", "dcebf7", glow=3.2)
 glass = material("Glass", "ffffff", rough=0.04, alpha=0.16)
+LOOK = Look(desk, oak, seat, steel, brass, white, paper, ink, plum, rose, black, glass)
 
 
 def shell() -> None:
@@ -130,12 +115,12 @@ def back_wall() -> None:
         box(glow, (shelf_x, y - 0.018, BACK + 0.02), (shelf_w - 0.1, 0.008, 0.012), bevel=0, weight=0.05)
     books(1.2, 1.24, (shelf_x - 0.6, shelf_x - 0.05), BACK + 0.13)
     books(1.62, 1.66, (shelf_x + 0.02, shelf_x + 0.58), BACK + 0.13)
-    vase((shelf_x + 0.36, 1.214, BACK + 0.13))
-    bunny((shelf_x - 0.38, 1.634, BACK + 0.13))
+    vase(LOOK, (shelf_x + 0.36, 1.214, BACK + 0.13))
+    bunny(LOOK, (shelf_x - 0.38, 1.634, BACK + 0.13))
     turned(clay, (shelf_x - 0.42, 2.054, BACK + 0.13),
            [(0, 0), (0.05, 0), (0.075, 0.05), (0.07, 0.11), (0.045, 0.15), (0.05, 0.17), (0.04, 0.165), (0, 0.13)])
     lying(2.054, shelf_x + 0.3)
-    clock((-0.0 + 1.86, 2.44, BACK + 0.02))
+    clock(LOOK, (-0.0 + 1.86, 2.44, BACK + 0.02))
 
 
 BOOKS = [
@@ -170,110 +155,6 @@ def lying(shelf: float, x: float) -> None:
         y += thick
 
 
-def vase(p: tuple[float, float, float]) -> None:
-    profile = [(0, 0), (0.04, 0), (0.062, 0.04), (0.066, 0.09), (0.045, 0.16), (0.022, 0.2), (0.024, 0.225),
-               (0.019, 0.22), (0.018, 0.2), (0, 0.19)]
-    turned(white, p, profile, weight=1.0)
-
-
-def bunny(p: tuple[float, float, float]) -> None:
-    """Bu, the rabbit of BandUp, as a small figure of porcelain with her headphones."""
-    x, y, z = p
-    def ball(mat, dx, dy, dz, w, h, d, turn=None):
-        steps = 12
-        profile = [
-            (abs(math.sin(math.pi * i / steps)) * w / 2 if 0 < i < steps else 0, -math.cos(math.pi * i / steps) * h / 2)
-            for i in range(steps + 1)
-        ]
-        turned(mat, (x + dx, y + dy, z + dz), profile, sides=24, turn=turn, weight=1.2)
-    ball(white, 0, 0.05, 0, 0.1, 0.1, 0.1)
-    ball(white, 0, 0.125, 0.004, 0.092, 0.08, 0.09)
-    for side in (-1, 1):
-        ball(white, 0.022 * side, 0.2, 0, 0.026, 0.1, 0.02, spin(z=-6 * side))
-        ball(rose, 0.0225 * side, 0.2, 0.0075, 0.014, 0.074, 0.02, spin(z=-6 * side))
-        ball(rose, 0.05 * side, 0.125, 0, 0.026, 0.044, 0.044)
-        ball(black, 0.016 * side, 0.131, 0.043, 0.009, 0.011, 0.006)
-    ball(rose, 0, 0.12, 0.049, 0.01, 0.007, 0.006)
-
-
-def clock(p: tuple[float, float, float]) -> None:
-    """The browser turns the hands to the time of the learner."""
-    x, y, z = p
-    face = spin(x=90)
-    turned(white, (x, y, z), [(0, 0.012), (0.15, 0.012)], turn=face, weight=1.2)
-    turned(steel, (x, y, z), [(0.15, 0), (0.162, 0.002), (0.162, 0.03), (0.152, 0.034), (0.15, 0.012)],
-           turn=face, sides=48)
-    for i in range(12):
-        angle = math.tau * i / 12
-        long = 0.022 if i % 3 == 0 else 0.012
-        reach = 0.137 - long / 2
-        box(ink, (x + math.sin(angle) * reach, y + math.cos(angle) * reach, z + 0.0135),
-            (0.004, long, 0.002), bevel=0, turn=spin(z=-math.degrees(angle)), weight=0.2)
-    for name, long, wide in (("HourHand", 0.075, 0.008), ("MinuteHand", 0.115, 0.005)):
-        hand = box(ink, (0, long / 2 - 0.015, 0), (wide, long, 0.003), bevel=0)
-        hand.name = name
-        hand["pivot"] = (x, y, z + (0.02 if name == "HourHand" else 0.024))
-
-
-def table() -> None:
-    top, width, depth, z = 0.735, 1.7, 0.74, 0.65
-    box(desk, (0, top - 0.016, z), (width, 0.032, depth), bevel=0.004, grain="x", weight=2.6, segments=3)
-    # The panel towards the candidate hides the legs of the examiner.
-    box(oak, (0, 0.4, z + 0.2), (width - 0.24, 0.6, 0.02), grain="x", weight=0.8)
-    for x in (-width / 2 + 0.1, width / 2 - 0.1):
-        for dz in (-0.27, 0.27):
-            rod(steel, (x, 0, z + dz * 1.06), (x, top - 0.032, z + dz), 0.017)
-        box(steel, (x, top - 0.045, z), (0.03, 0.025, 0.56))
-
-
-def things_on_the_desk() -> None:
-    top = 0.735
-    # The examiner's booklet, the marking sheet and a pen.
-    sheet_of_paper(-0.33, top, 0.53, 9, 0.004)
-    sheet_of_paper(-0.31, top + 0.004, 0.535, 4, 0.0015, heading=True)
-    rod(black, (-0.17, top + 0.006, 0.46), (-0.13, top + 0.006, 0.59), 0.0045, weight=1)
-    rod(brass, (-0.1302, top + 0.006, 0.5895), (-0.127, top + 0.006, 0.6), 0.0032, weight=1)
-    # A small recorder, as every speaking test has one. Its light is on.
-    box(black, (0.36, top + 0.011, 0.62), (0.045, 0.02, 0.12), bevel=0.006, turn=spin(y=-14), segments=4, weight=1.5)
-    box(steel, (0.3605, top + 0.0215, 0.595), (0.034, 0.001, 0.04), bevel=0, turn=spin(y=-14))
-    turned(material("Lamp", "ff3b30", glow=5.0), (0.366, top + 0.021, 0.645), [(0.003, 0), (0.003, 0.0015), (0, 0.002)], sides=12)
-    # Water.
-    turned(glass, (0.52, top, 0.44), [(0, 0.004), (0.03, 0.004), (0.034, 0.115), (0.0355, 0.115), (0.0315, 0), (0, 0)], weight=0.4)
-    turned(material("Water", "e4f0f5", rough=0.02, alpha=0.25), (0.52, top + 0.005, 0.44), [(0.03, 0), (0.0325, 0.07), (0, 0.07)], weight=0.3)
-
-
-def sheet_of_paper(x: float, y: float, z: float, angle: float, thick: float, heading: bool = False) -> None:
-    turn = spin(y=angle)
-    box(paper, (x, y + thick / 2, z), (0.21, thick, 0.297), bevel=0.0004, segments=1, turn=turn, weight=2)
-    if not heading:
-        return
-    radians = math.radians(angle)
-    def printed(mat, dx, dz, w, d):
-        px = x + dx * math.cos(radians) + dz * math.sin(radians)
-        pz = z - dx * math.sin(radians) + dz * math.cos(radians)
-        box(mat, (px, y + thick + 0.0002, pz), (w, 0.0003, d), bevel=0, turn=turn, weight=0.1)
-    # Seen from the examiner's side, like the text itself.
-    printed(plum, 0.05, 0.12, 0.08, 0.008)
-    for i in range(11):
-        printed(ink, 0.0 if i % 4 else 0.02, 0.095 - 0.019 * i, 0.16 if i % 4 else 0.12, 0.0022)
-
-
-def chair() -> None:
-    """Behind the examiner: only the back and the arms are ever seen."""
-    z = SEAT_Z + 0.04
-    cushion(seat, (0, 0.46, z), (0.52, 0.1, 0.5), weight=0.6)
-    cushion(seat, (0, 0.86, z - 0.28), (0.5, 0.66, 0.085), curve=-0.045, turn=spin(x=8), weight=1.2)
-    box(steel, (0, 0.62, z - 0.28), (0.06, 0.36, 0.02), turn=spin(x=4))
-    for side in (-1, 1):
-        rod(steel, (0.285 * side, 0.42, z - 0.04), (0.285 * side, 0.665, z - 0.04), 0.013)
-        cushion(black, (0.285 * side, 0.68, z - 0.02), (0.06, 0.03, 0.27), weight=0.6)
-        box(steel, (0.2 * side, 0.415, z - 0.04), (0.2, 0.02, 0.05))
-    rod(steel, (0, 0.08, z), (0, 0.42, z), 0.028)
-    for i in range(5):
-        a = math.tau * i / 5
-        rod(steel, (0, 0.09, z), (0.3 * math.sin(a), 0.06, z + 0.3 * math.cos(a)), 0.015)
-
-
 def plant() -> None:
     p = (LEFT + 0.52, 0, BACK + 0.55)
     turned(clay, p, [(0, 0), (0.15, 0), (0.19, 0.06), (0.2, 0.34), (0.185, 0.36), (0.175, 0.34), (0.17, 0.3)], weight=0.8)
@@ -301,27 +182,10 @@ def light() -> None:
 shell()
 window()
 back_wall()
-table()
-things_on_the_desk()
-chair()
+table(LOOK)
+things_on_the_desk(LOOK)
+chair(LOOK)
 plant()
 light()
 
-# Head, chest, arms on the desk and legs of somebody who sits here.
-stand_in(
-    [
-        ((0, 1.3, SEAT_Z + 0.08), (0.18, 0.26, 0.22)),
-        ((0, 0.86, SEAT_Z), (0.4, 0.7, 0.24)),
-        ((-0.26, 0.9, SEAT_Z + 0.12), (0.11, 0.34, 0.24)),
-        ((0.26, 0.9, SEAT_Z + 0.12), (0.11, 0.34, 0.24)),
-        ((-0.13, 0.775, 0.33), (0.28, 0.07, 0.12)),
-        ((0.13, 0.775, 0.33), (0.28, 0.07, 0.12)),
-        ((-0.1, 0.56, SEAT_Z + 0.26), (0.17, 0.15, 0.55)),
-        ((0.1, 0.56, SEAT_Z + 0.26), (0.17, 0.15, 0.55)),
-    ]
-)
-
-anchor("Seat", (0, 0.51, SEAT_Z))
-anchor("DeskEdge", (0, 0.735, 0.28))
-anchor("Candidate", (0, 1.24, 1.72))
-anchor("Focus", (0, 1.13, 0))
+somebody()
