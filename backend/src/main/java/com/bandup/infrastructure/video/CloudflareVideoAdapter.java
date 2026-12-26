@@ -192,7 +192,12 @@ public class CloudflareVideoAdapter implements VideoProvider {
     @Override
     public void cut(String line, Set<String> mids) {
         if (mids.isEmpty()) return;
-        put(path(line, "tracks/close"), Map.of("tracks", places(mids), "force", true));
+        try {
+            put(path(line, "tracks/close"), Map.of("tracks", places(mids), "force", true));
+        } catch (VideoUnavailableException e) {
+            // Cloudflare forgets a line by itself, and then nothing flows over it either.
+            if (!"GONE".equals(e.getMessage())) throw e;
+        }
     }
 
     @Override
