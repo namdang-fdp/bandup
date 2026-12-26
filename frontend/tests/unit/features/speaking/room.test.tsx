@@ -193,6 +193,16 @@ it('starts only when the learner presses the button', async () => {
     expect(calls.start).toHaveBeenCalledTimes(1);
 });
 
+it('stays at the door while the microphone is blocked', async () => {
+    await open(
+        { phase: 'WAITING', line: null },
+        { started: false, micProblem: 'denied' },
+    );
+    expect(text()).toContain(messages.speaking.mic.problem.denied);
+    await click(t.start);
+    expect(calls.start).toHaveBeenCalledTimes(1);
+});
+
 it('tells that the connection is lost and the microphone is blocked', async () => {
     await open({}, { trouble: 'lost', micProblem: 'denied' });
     expect(text()).toContain(t.lost);
