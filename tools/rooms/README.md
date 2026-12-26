@@ -51,7 +51,8 @@ light map, and the browser turns them to the time of the learner.
 
 ## Budget of a room
 
-At most 6 MB in all, 60,000 triangles and 50 materials. The exam room has 4.1 MB, 35,700 and 34.
+At most 6 MB in all, 60,000 triangles and 50 materials. The exam room has 4.0 MB and 35,700
+triangles, the library 6.0 and 58,900, the café 4.8 and 39,600. None has more than 35 draws.
 
 Textures and the plant come from [Poly Haven](https://polyhaven.com) under CC0. They are listed in
 `sources.json` with their hashes and stay out of Git.

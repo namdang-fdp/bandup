@@ -318,11 +318,11 @@ Chưa làm bước 2 thì phòng nói báo không kết nối được và trả
 
 ## Kết quả (26/12/2026)
 
-![Chuẩn bị, trong phòng, kết quả, và phòng 3D](2026-12-26-band-76-screens.jpg)
+![Chọn chủ đề, chọn giọng, chọn phòng, trong phòng, kết quả, và phòng thư viện](2026-12-26-band-76-screens.jpg)
 
 ![Trên điện thoại](2026-12-26-band-76-phone.jpg)
 
-Ảnh dùng AI giả. Ảnh cuối của hàng dưới là phòng dựng bằng Blender, chưa có giám khảo: avatar là khuôn mặt thật nên không đưa vào repo công khai.
+Ảnh dùng AI giả. Ảnh cuối là phòng dựng bằng Blender, chưa có giám khảo: avatar là khuôn mặt thật nên không đưa vào repo công khai.
 
 | Đo | Kết quả |
 |---|---|
@@ -330,7 +330,7 @@ Chưa làm bước 2 thì phòng nói báo không kết nối được và trả
 | RAM avatar-service | 40 MiB lúc rảnh, 510 MiB trong khoảng 6 giây để đổi một avatar, 725 MiB trong khoảng 13 giây để chụp chân dung |
 | Trang phòng nói, lần tải đầu | JavaScript 663 kB, phòng 3,0 MB, avatar 10,2 MB. Không có avatar thì không tải mã 3D |
 | Trang khác | Không trang nào tải mã 3D của phòng nói, `test:smoke` kiểm việc này |
-| Phòng | 226 mảnh, khoảng 35.700 tam giác. Tính ánh sáng mất 13 phút trên 4 nhân CPU |
+| Phòng thi, thư viện, quán cà phê | 35.700, 58.900, 39.600 tam giác. 4,0, 6,0, 4,8 MB. Tính ánh sáng mất 8 đến 17 phút mỗi phòng trên 4 nhân CPU |
 | Tính chuyển động và khẩu hình | 0,06 ms mỗi khung hình |
 | Số khung hình mỗi giây | **Chưa đo được**: máy dựng không có card đồ hoạ |
 
@@ -339,3 +339,5 @@ Chưa làm bước 2 thì phòng nói báo không kết nối được và trả
 - Micro không mở được thì buổi nói chưa bắt đầu, thay vì bắt đầu rồi mới báo.
 - Rời phòng trước khi bắt đầu thì phiên đóng ngay và trả lượt, không phải chờ một phút.
 - Tải lại trang trong lúc kết quả đang được lưu không còn làm hỏng buổi nói.
+- Độ dài câu trả lời là độ dài bản ghi, không tính lúc tạm dừng.
+- Nhận xét của AI không còn lẫn tên trường kỹ thuật, và tối đa 6 lỗi mỗi buổi để người học tập trung.
