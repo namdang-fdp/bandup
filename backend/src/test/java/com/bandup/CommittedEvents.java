@@ -1,7 +1,6 @@
 package com.bandup;
 
 import org.springframework.context.ApplicationEvent;
-import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.PayloadApplicationEvent;
 import org.springframework.transaction.event.TransactionalApplicationListenerAdapter;
@@ -17,7 +16,7 @@ import java.util.List;
 public final class CommittedEvents<T> implements AutoCloseable {
     private final List<T> events = Collections.synchronizedList(new ArrayList<>());
     private final ConfigurableApplicationContext context;
-    private final ApplicationListener<ApplicationEvent> listener;
+    private final TransactionalApplicationListenerAdapter<ApplicationEvent> listener;
 
     public CommittedEvents(ConfigurableApplicationContext context, Class<T> type) {
         this.context = context;
@@ -27,6 +26,8 @@ public final class CommittedEvents<T> implements AutoCloseable {
                             && type.isInstance(payload.getPayload()))
                         events.add(type.cast(payload.getPayload()));
                 });
+        // Modulith records who listens when it first sees an event, and refuses a listener without id.
+        listener.setListenerId(CommittedEvents.class.getName());
         context.addApplicationListener(listener);
     }
 
