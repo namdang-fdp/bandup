@@ -30,13 +30,13 @@ from bandup_ai.providers import (
     Segment,
     Word,
 )
-from bandup_ai.routes import SMALL, UserRequest
+from bandup_ai.routes import SMALL, STT, UserRequest
 
 log = logging.getLogger(__name__)
 
 # The backend waits 560 seconds.
 DEADLINE = 540.0
-LISTEN = Route({"azure-speech:stt": 450})
+LISTEN = Route({STT: 450})
 # The order for small jobs, with more time as a batch is longer than their usual answer.
 TRANSLATE = Route(dict(zip(SMALL, (40, 45), strict=True)), 6000, "low")
 # An operation may pay for 6 calls. One is the transcription, and one is left for a second try.

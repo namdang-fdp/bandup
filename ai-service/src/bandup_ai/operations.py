@@ -352,8 +352,10 @@ class Steps:
         *,
         seconds: int,
         patience: float,
+        finish: float,
     ) -> tuple[Segment, ...]:
-        """Recognizes an answer while it is spoken. At most so many seconds of it may come.
+        """Recognizes an answer while it is spoken. At most so many seconds of it may come, and
+        what is still missing at the end may take the seconds of finish.
 
         The step needs exactly one target: the audio comes only once.
         """
@@ -365,7 +367,8 @@ class Steps:
                 async for piece in audio:
                     sent += len(piece)
                     listening.write(piece)
-                return await listening.finish()
+                async with asyncio.timeout(finish):
+                    return await listening.finish()
 
         def bill(price: Price, _: object) -> Bill:
             started = -(-sent // PCM_BYTES_PER_SECOND)
