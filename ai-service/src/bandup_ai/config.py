@@ -4,6 +4,9 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
 
+ORIGIN = r"^https?://[A-Za-z0-9.-]+(:[0-9]+)?$"
+OPTIONAL = ("AI_MEDIA_ORIGIN", "AI_BACKEND_URL", "AI_APP_ORIGIN")
+
 
 def _https(url: SecretStr) -> SecretStr:
     if not url.get_secret_value().startswith("https://"):
@@ -43,9 +46,10 @@ class Settings(BaseModel):
     # Required on purpose: a deployment must never fall back to the fake by accident.
     provider: Annotated[Literal["fake", "real"], Field(alias="AI_PROVIDER")]
     # The only place that media files are read from. Without it their endpoints refuse to work.
-    media_origin: Annotated[
-        str | None, Field(alias="AI_MEDIA_ORIGIN", pattern=r"^https?://[A-Za-z0-9.-]+(:[0-9]+)?$")
-    ] = None
+    media_origin: Annotated[str | None, Field(alias="AI_MEDIA_ORIGIN", pattern=ORIGIN)] = None
+    # Spring, and the site that may open the speaking room. Without both there is no room.
+    backend_url: Annotated[str | None, Field(alias="AI_BACKEND_URL", pattern=ORIGIN)] = None
+    app_origin: Annotated[str | None, Field(alias="AI_APP_ORIGIN", pattern=ORIGIN)] = None
     # Set exactly when the provider is real.
     real: RealSettings | None = None
 
@@ -53,5 +57,5 @@ class Settings(BaseModel):
     def from_env(cls, env: Mapping[str, str]) -> Settings:
         real = RealSettings.model_validate(dict(env)) if env.get("AI_PROVIDER") == "real" else None
         # Compose passes a missing variable as an empty one.
-        origin = env.get("AI_MEDIA_ORIGIN") or None
-        return cls.model_validate({**env, "AI_MEDIA_ORIGIN": origin, "real": real})
+        optional = {name: env.get(name) or None for name in OPTIONAL}
+        return cls.model_validate({**env, **optional, "real": real})

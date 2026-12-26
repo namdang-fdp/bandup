@@ -38,13 +38,22 @@ def test_neither_repr_nor_errors_show_secrets() -> None:
     assert "short-secret" not in str(error.value)
 
 
-def test_the_media_origin_is_optional_and_only_an_origin() -> None:
-    assert Settings.from_env(ENV | {"AI_MEDIA_ORIGIN": ""}).media_origin is None
-    given = {"AI_MEDIA_ORIGIN": "http://minio:9000"}
-    assert Settings.from_env(ENV | given).media_origin == "http://minio:9000"
+@pytest.mark.parametrize(
+    ("name", "field"),
+    [
+        ("AI_MEDIA_ORIGIN", "media_origin"),
+        ("AI_BACKEND_URL", "backend_url"),
+        ("AI_APP_ORIGIN", "app_origin"),
+    ],
+)
+def test_an_origin_is_optional_and_only_an_origin(name: str, field: str) -> None:
+    assert getattr(Settings.from_env(ENV | {name: ""}), field) is None
+    assert getattr(Settings.from_env(ENV | {name: "http://minio:9000"}), field) == (
+        "http://minio:9000"
+    )
     for bad in ("http://minio:9000/", "minio:9000", "http://a@minio", "file:///etc"):
         with pytest.raises(ValidationError):
-            Settings.from_env(ENV | {"AI_MEDIA_ORIGIN": bad})
+            Settings.from_env(ENV | {name: bad})
 
 
 REAL = ENV | {
