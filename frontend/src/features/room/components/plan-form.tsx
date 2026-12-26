@@ -181,6 +181,7 @@ function TestPicker({
                         {test.title}
                     </span>
                     <Button
+                        type="button"
                         size="icon"
                         variant="ghost"
                         aria-label={t('noTest')}
@@ -194,6 +195,7 @@ function TestPicker({
     if (!open)
         return (
             <Button
+                type="button"
                 variant="outline"
                 className="justify-self-start"
                 onClick={() => setOpen(true)}
