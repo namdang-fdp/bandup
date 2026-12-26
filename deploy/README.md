@@ -62,7 +62,7 @@ REVOKE ALL ON SCHEMA intake FROM public;
 
 If you were too late, run them and start the backend again. Nothing is lost.
 
-**Let large packages through nginx.** A bulk token may send 10 MB in one request, so the site needs `client_max_body_size 11m;` or more. Below that nginx answers 413 before BandUp sees the package. Cloudflare allows 100 MB.
+**Let large packages through nginx.** A bulk token may send 10 MB in one request, so give `location /api/v1/intake/` a `client_max_body_size 11m;` and leave the rest of the site as it is. Below that nginx answers 413 before BandUp sees the package. Cloudflare allows 100 MB.
 
 Solving packages again with AI needs no new setting. It stops at 1 USD a day, inside the 2 USD for imports and generated tests: `bandup.content.ai-budget` in `application.yml`.
 

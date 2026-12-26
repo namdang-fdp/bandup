@@ -15,7 +15,7 @@ python3 tools/intake/send.py ~/lo-mau --title "Đề mẫu" --ref mau-1 --source
 python3 tools/intake/send.py ~/lo-mau --title "Đề mẫu" --ref mau-1 --source COMMUNITY --source-name "samples.py" --submit
 ```
 
-Token thường gửi được 20 mục một lô. Lô 40 đề mẫu cần token gửi số lượng lớn, chỉ người duyệt tạo được.
+Token thường gửi được 20 mục một lô. Lô 40 đề mẫu cần token gửi số lượng lớn, chỉ quản trị viên tạo được.
 
 - Mỗi file `.json` là một mục, tên file là mã của mục. Hình dạng của một đề và một ví dụ được nhận: `GET /api/v1/intake/types/TEST`.
 - File đi kèm viết là `{"kind": "AUDIO", "file": "a.mp3"}`. Script tải file lên rồi thay `file` bằng `uploadKey`. File phải nằm trong thư mục đó.
