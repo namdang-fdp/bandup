@@ -129,6 +129,7 @@ in Vietnamese). `room/` holds it:
 | `lobby.py` | Which rooms are open. One at a time, as the free tier listens to one person |
 | `machine.py` | One session: the clock, whose turn it is, and what ends it |
 | `silence.py` | When an answer is over because nobody speaks |
+| `explain.py` | The question again, in easier words |
 | `speech.py` | Voice, ears and follow-up questions, through the ledger |
 | `backend.py` | Spring: tickets, access, answers, the end |
 | `script.py`, `protocol.py` | Shapes. `tests/contract/speaking-room.json` has samples for both sides |
@@ -138,11 +139,17 @@ in Vietnamese). `room/` holds it:
   gives the use back.
 - **A learner is never told that a provider failed.** Without a voice the question is shown, without
   mouth shapes the face follows the sound, without a follow-up question the script goes on.
+- **It never speaks and listens at once.** When a question is repeated or explained inside an answer,
+  listening stops and starts again. The free tier of Azure takes one thing at a time.
 - **What was said** goes to Spring only. The ledger gets lengths, the log gets codes.
 - Spring gets every answer again and again for three minutes, long enough for a release.
 
 `POST /internal/v1/speaking-gradings` scores a finished session (`speaking_grading.py`). It gives no
 score for pronunciation: Spring works that out from what the recognizer measured.
+
+`GET /internal/v1/voices` lists the English voices of Azure, once a day, without those for children and
+the expensive ones. `POST /internal/v1/voice-samples` reads the same sentence with one of them
+(`voices.py`). Spring keeps that file for everybody.
 
 ## Choose a model
 

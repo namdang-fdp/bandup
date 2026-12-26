@@ -85,7 +85,7 @@ curl -s -o /dev/null -w '%{http_code}\n' -H 'Connection: Upgrade' -H 'Upgrade: w
   -H 'Origin: https://example.org' https://<the site>/ws/speaking
 ```
 
-**2. Examiners.** Sign in with an account that has `content:publish`, open `/speaking/examiners`, upload a GLB export of Avaturn (type T2) or a VRM file of RoleCue, and turn on "Share with everybody". Share only a face whose owner agreed.
+**2. Examiners.** Sign in with an account that has `content:publish`, open `/speaking/examiners`, upload a GLB export of Avaturn (type T2) or a VRM file of RoleCue, and choose "Share with everybody" in its menu. Share only a face whose owner agreed.
 
 <a id="the-role-of-the-ai-service"></a>**3. The role of the AI service.** As the database administrator, in the database `bandup`:
 
@@ -120,7 +120,7 @@ Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and m
     restart: unless-stopped
 ```
 
-It needs 2.2 GB of disk. It uses 40 MB while it waits and 510 MB for about six seconds for each face, one at a time. Avaturn's terms for a paid service are not confirmed yet: ask them before you advertise this feature.
+It needs 2.2 GB of disk. It uses 40 MB while it waits, 510 MB for about six seconds to convert a face and 725 MB for about 15 seconds to take its picture, one at a time. Avaturn's terms for a paid service are not confirmed yet: ask them before you advertise this feature.
 
 **What it costs.** The free tier of Azure Speech gives 5 hours of listening a month and takes one person at a time, so one room is open and the next learner is told to come back later. With the paid tier S0, raise `ROOMS` in `ai-service/src/bandup_ai/room/lobby.py`, and `mem_limit` of `bandup-ai` by about 15 MB for each room (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
 

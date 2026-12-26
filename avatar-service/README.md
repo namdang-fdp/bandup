@@ -44,6 +44,9 @@ background. The answers are the same.
 Measured on 26 December 2026 with three Avaturn T2 faces: 6 seconds, 510 MiB at the peak, 14.5 MB in
 and 10.3 MB out.
 
+`POST /internal/v1/portraits` takes a picture of a finished VRM (`portrait.py`): 480×600 pixels, WebP,
+no background. Cycles draws it on the CPU in about 13 seconds with 725 MiB at the peak.
+
 ## Work on it
 
 Python 3.13 exactly, because Blender 5.2 ships as a wheel for that version. It needs X libraries even
