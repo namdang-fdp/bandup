@@ -118,7 +118,7 @@ public class PackageServiceImpl implements PackageService {
 
     /** What can be refused before looking at any item. */
     private IntakeHandler<?> accept(UUID senderId, Token token, SendPackageRequest request) {
-        var handler = sendable(senderId, request.type());
+        var handler = sendable(senderId, token, request.type());
         int max = PackagePolicy.items(token.bulk());
         if (request.items().size() > max)
             throw new ApiException(IntakeError.TOO_MANY_ITEMS, Map.of("max", max));
@@ -131,8 +131,10 @@ public class PackageServiceImpl implements PackageService {
         return handler;
     }
 
-    private IntakeHandler<?> sendable(UUID senderId, String type) {
+    private IntakeHandler<?> sendable(UUID senderId, Token token, String type) {
         var handler = types.require(type);
+        if (handler.bulkOnly() && !token.bulk())
+            throw new ApiException(IntakeError.BULK_TOKEN_REQUIRED, null);
         if (!identity.hasPermission(senderId, handler.sendPermission()))
             throw new ApiException(CommonError.FORBIDDEN, null);
         return handler;
@@ -142,7 +144,7 @@ public class PackageServiceImpl implements PackageService {
     public IntakeUploadResponse upload(
             UUID senderId, Token token, CreateIntakeUploadRequest request) {
         return responses.toResponse(
-                sendable(senderId, request.type())
+                sendable(senderId, token, request.type())
                         .upload(senderId, token.bulk(), request.kind(), request.contentType()));
     }
 

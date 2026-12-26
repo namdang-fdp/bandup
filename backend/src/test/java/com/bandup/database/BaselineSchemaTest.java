@@ -108,9 +108,11 @@ class BaselineSchemaTest {
                     .as(module)
                     .isEqualTo(
                             switch (module) {
-                                case "identity" -> List.of("1", "2", "3", "4", "5", "6", "7", "9");
+                                case "identity" ->
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "9", "10");
                                 case "practice" -> List.of("1", "2", "3", "4", "5", "6");
-                                case "vocabulary" -> List.of("1", "2", "3", "4", "5", "6", "7");
+                                case "vocabulary" ->
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8");
                                 case "engagement" -> List.of("1", "2", "3", "4", "5", "6", "8");
                                 case "billing", "room" -> List.of("1", "2", "3", "4", "5");
                                 case "content" ->
@@ -135,7 +137,7 @@ class BaselineSchemaTest {
                                         + " GROUP BY r.code ORDER BY r.code",
                                 String.class))
                 .containsExactly(
-                        "ADMIN:billing:manage,content:publish,content:review,room:moderate,user:manage",
+                        "ADMIN:billing:manage,content:publish,content:review,idea:manage,room:moderate,user:manage",
                         "CONTENT_REVIEWER:content:publish,content:review",
                         "USER:content:write");
     }

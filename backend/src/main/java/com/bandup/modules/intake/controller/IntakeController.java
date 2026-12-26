@@ -71,8 +71,11 @@ public class IntakeController {
                 description = "Invalid token or session")
     })
     public ApiResponse<List<IntakeTypeResponse>> types(
-            @Parameter(hidden = true) @AuthenticationPrincipal Principal user) {
-        return ApiResponse.ok(types.list(user.id()));
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
+            @Parameter(hidden = true) @CurrentSecurityContext(expression = "authentication.details")
+                    Object details) {
+        boolean bulk = details instanceof Token token && token.bulk();
+        return ApiResponse.ok(types.list(user.id(), bulk));
     }
 
     @GetMapping("/types/{code}")
@@ -113,7 +116,7 @@ public class IntakeController {
                 description = "Invalid token"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "Not a token, or you may not send this type"),
+                description = "Not a token, you may not send this type, or BULK_TOKEN_REQUIRED"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "UNKNOWN_TYPE"),
@@ -147,7 +150,7 @@ public class IntakeController {
                 description = "Invalid token"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "Not a token, or you may not send this type"),
+                description = "Not a token, you may not send this type, or BULK_TOKEN_REQUIRED"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "UNKNOWN_TYPE"),
@@ -186,7 +189,7 @@ public class IntakeController {
                 description = "Invalid token"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "403",
-                description = "Not a token, or you may not send this type"),
+                description = "Not a token, you may not send this type, or BULK_TOKEN_REQUIRED"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "404",
                 description = "UNKNOWN_TYPE"),

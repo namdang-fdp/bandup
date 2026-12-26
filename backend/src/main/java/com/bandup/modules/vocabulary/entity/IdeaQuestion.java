@@ -1,6 +1,8 @@
 package com.bandup.modules.vocabulary.entity;
 
+import com.bandup.modules.vocabulary.dto.request.AddIdeaQuestionsRequest;
 import com.bandup.modules.vocabulary.enumType.IdeaKind;
+import com.bandup.modules.vocabulary.enumType.IdeaQuestionStatus;
 import com.bandup.modules.vocabulary.enumType.IdeaTopic;
 
 import jakarta.persistence.Entity;
@@ -13,17 +15,16 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.UuidGenerator;
 
 import java.time.Instant;
 import java.util.UUID;
 
-/** Never edited: answers point at it. Better words are a new question. */
+/** Only its status changes: answers point at its text. Better words are a new question. */
 @Entity
-@Immutable
 @Table(schema = "vocabulary", name = "idea_question")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -44,14 +45,26 @@ public class IdeaQuestion {
     private String promptEn;
     private String promptVi;
 
+    @Enumerated(EnumType.STRING)
+    @Setter
+    private IdeaQuestionStatus status;
+
+    /** Null when it was written on the web. */
+    private UUID intakeItemId;
+
     @CreationTimestamp private Instant createdAt;
 
     public IdeaQuestion(
-            int position, IdeaTopic topic, IdeaKind kind, String promptEn, String promptVi) {
+            int position,
+            AddIdeaQuestionsRequest.Question question,
+            IdeaQuestionStatus status,
+            UUID intakeItemId) {
         this.position = position;
-        this.topic = topic;
-        this.kind = kind;
-        this.promptEn = promptEn;
-        this.promptVi = promptVi;
+        topic = question.topic();
+        kind = question.kind();
+        promptEn = question.promptEn();
+        promptVi = question.promptVi();
+        this.status = status;
+        this.intakeItemId = intakeItemId;
     }
 }

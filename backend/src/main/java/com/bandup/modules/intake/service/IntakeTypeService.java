@@ -22,7 +22,10 @@ public interface IntakeTypeService {
         }
     }
 
-    List<IntakeTypeResponse> list(UUID userId);
+    /**
+     * @param bulk whether it is asked with a bulk token
+     */
+    List<IntakeTypeResponse> list(UUID userId, boolean bulk);
 
     IntakeTypeDetailResponse get(String code);
 

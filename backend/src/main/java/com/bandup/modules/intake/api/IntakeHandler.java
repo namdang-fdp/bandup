@@ -29,6 +29,15 @@ public interface IntakeHandler<T> {
     /** What the sender must hold when the package arrives, for example {@code content:write}. */
     String sendPermission();
 
+    /**
+     * Whether only a bulk token may send it. Only administrators have one, and they made it with
+     * their second factor, so this is how a type is kept to them: what ADMIN grants does not reach
+     * a token.
+     */
+    default boolean bulkOnly() {
+        return false;
+    }
+
     /** What a reviewer must hold to see its packages and return items. */
     default String reviewPermission() {
         return "content:review";

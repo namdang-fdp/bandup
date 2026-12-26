@@ -45,13 +45,15 @@ public class IntakeTypeServiceImpl implements IntakeTypeService {
     Validator validator;
 
     @Override
-    public List<IntakeTypeResponse> list(UUID userId) {
+    public List<IntakeTypeResponse> list(UUID userId, boolean bulk) {
         return handlers.stream()
                 .sorted(Comparator.comparing(IntakeHandler::type))
                 .map(handler ->
                         new IntakeTypeResponse(
                                 handler.type(),
-                                identity.hasPermission(userId, handler.sendPermission())))
+                                (bulk || !handler.bulkOnly())
+                                        && identity.hasPermission(userId, handler.sendPermission()),
+                                handler.bulkOnly()))
                 .toList();
     }
 

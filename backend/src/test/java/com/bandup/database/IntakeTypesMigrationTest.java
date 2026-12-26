@@ -35,7 +35,30 @@ class IntakeTypesMigrationTest {
         jdbc = new JdbcTemplate(database);
         deck(SHARED, "PUBLIC", "media/deck-cover/one");
         deck(PRIVATE, "PRIVATE", null);
+        jdbc.update(
+                """
+                INSERT INTO vocabulary.idea_exercise
+                  (id, user_id, question_id, target_level, language, answer_text, status, created_at)
+                VALUES (uuidv7(), ?, ?::uuid, 'B2', 'vi', 'Hi', 'FAILED', now())
+                """,
+                OWNER,
+                "00000000-0000-7000-8000-000000000701");
         ModuleMigrations.migrate(database, ModuleMigrations.MIGRATION_ROOT, false);
+    }
+
+    @Test
+    void questionsStayWhereLearnersSeeThem() {
+        assertThat(
+                        jdbc.queryForList(
+                                "SELECT DISTINCT status FROM vocabulary.idea_question",
+                                String.class))
+                .containsExactly("PUBLISHED");
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT count(*) FROM vocabulary.idea_exercise e"
+                                        + " JOIN vocabulary.idea_question q ON q.id = e.question_id",
+                                Integer.class))
+                .isEqualTo(1);
     }
 
     private static void deck(UUID id, String visibility, String cover) {

@@ -20,6 +20,7 @@ public enum VocabularyError implements ErrorCode {
     DECK_FLAG_CLOSED(HttpStatus.CONFLICT, "Somebody already closed this report"),
     CARDS_GONE(HttpStatus.CONFLICT, "Some of these cards are not in the deck"),
     IDEA_QUESTION_ANSWERED(HttpStatus.CONFLICT, "Learners have answered this question"),
+    IDEA_QUESTION_DECIDED(HttpStatus.CONFLICT, "Somebody decided on this question already"),
     IDEA_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "AI feedback is turned off"),
     IDEA_IN_PROGRESS(HttpStatus.CONFLICT, "Another answer is still waiting for its feedback"),
     IDEA_LIMIT_REACHED(HttpStatus.CONFLICT, "No answers left today"),
