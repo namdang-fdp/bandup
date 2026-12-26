@@ -82,7 +82,8 @@ export function CallStage({
     const columns = seated.length > 4 ? 3 : seated.length > 1 ? 2 : 1;
     const rows = Math.ceil(seated.length / columns);
     const alone = big && !screen;
-    const small = 'max-w-44 min-w-28 flex-1';
+    const small =
+        'max-w-44 min-w-28 flex-1 [@media(max-height:26rem)]:max-w-28';
     return (
         <div
             role="group"

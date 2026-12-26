@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AlonePage } from '@/features/room/components/alone-page';
 import { SpacePanel } from '@/features/room/components/space-panel';
@@ -156,6 +157,13 @@ it('gives somebody alone the same clock, tasks and space', async () => {
     expect(button('Trò chuyện')).toBeUndefined();
     await click('Không gian học');
     expect(text()).toContain('Tiếng mưa');
+    // Escape closes it wherever the focus went, for example after its button is gone.
+    await act(async () =>
+        document.body.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        ),
+    );
+    expect(document.querySelector('aside')!.hidden).toBe(true);
     study.pressAlone.mockResolvedValue(timer({ status: 'RUNNING' }));
     await click('Học tiếp');
     expect(study.pressAlone).toHaveBeenCalledWith('RESUME', 0);

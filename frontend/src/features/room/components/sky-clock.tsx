@@ -72,8 +72,9 @@ export function SkyClock({ timer, small }: { timer: Timer; small?: boolean }) {
     return (
         <div
             className={cn(
-                'grid justify-items-center text-center [--size:min(24vw,24svh,13rem)]',
-                seconds >= 3600 && '[--size:min(17vw,22svh,10rem)]',
+                // As large as the page leaves room for, with a task and the buttons below it or beside it.
+                'grid justify-items-center text-center [--size:clamp(2.75rem,min(var(--wide),(100cqh-13rem)/1.6),13rem)] [--wide:24cqw] [@container(min-width:38rem)_and_(max-height:20rem)]:[--size:clamp(2.75rem,min(var(--wide)*0.58,(100cqh-3rem)/1.6),13rem)]',
+                seconds >= 3600 && '[--wide:min(17cqw,10rem)]',
             )}
         >
             <div className="relative grid w-[calc(var(--size)*3.3)] place-items-end justify-items-center pt-[calc(var(--size)*0.62)]">

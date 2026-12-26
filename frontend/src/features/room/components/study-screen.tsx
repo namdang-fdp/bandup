@@ -7,7 +7,13 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+    useEffect,
+    useEffectEvent,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { Timer } from '../api/study';
@@ -124,6 +130,17 @@ export function StudyScreen({
     useEffect(() => {
         if (open) panel.current?.focus();
     }, [open]);
+    const escape = useEffectEvent((event: KeyboardEvent) => {
+        // A menu, a dialog or an input inside takes the first one for itself.
+        if (event.key === 'Escape' && !event.defaultPrevented) close();
+    });
+    useEffect(() => {
+        if (!open) return;
+        // On the window: what had the focus may be gone, like a picture just removed.
+        const listen = (event: KeyboardEvent) => escape(event);
+        window.addEventListener('keydown', listen);
+        return () => window.removeEventListener('keydown', listen);
+    }, [open]);
 
     const button = ({
         name,
@@ -201,40 +218,42 @@ export function StudyScreen({
                             </div>
                         </div>
                     ) : (
-                        <div className="flex min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto">
-                            <div className="m-auto grid w-full justify-items-center gap-[clamp(0.75rem,3.2svh,2rem)] px-4 pb-2">
+                        <div className="[container-type:size] flex min-h-0 flex-1 [scrollbar-width:none] overflow-y-auto">
+                            <div className="m-auto grid w-full justify-items-center gap-[clamp(0.5rem,3.5cqh,2rem)] px-4 pb-2 [@container(min-width:38rem)_and_(max-height:20rem)]:grid-cols-2 [@container(min-width:38rem)_and_(max-height:20rem)]:items-center">
                                 <SkyClock timer={timer} />
-                                <NowTask />
-                                <div
-                                    className={cn(
-                                        'grid justify-items-center gap-3',
-                                        fades,
-                                    )}
-                                >
-                                    <ClockButtons
-                                        roomId={roomId}
-                                        timer={timer}
-                                    />
-                                    {timer.status === 'IDLE' && (
-                                        <Lengths timer={timer} />
-                                    )}
+                                <div className="grid w-full justify-items-center gap-[inherit]">
+                                    <NowTask />
+                                    <div
+                                        className={cn(
+                                            'grid justify-items-center gap-3',
+                                            fades,
+                                        )}
+                                    >
+                                        <ClockButtons
+                                            roomId={roomId}
+                                            timer={timer}
+                                        />
+                                        {timer.status === 'IDLE' && (
+                                            <Lengths timer={timer} />
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     ))}
                 {!timer && <div aria-busy className="flex-1" />}
                 <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-3 pb-3 md:px-5 md:pb-4">
-                    <div className={cn('flex gap-2 md:flex-1', fades)}>
+                    <div className={cn('flex gap-2 sm:flex-1', fades)}>
                         {on('left')}
                     </div>
                     {call?.controls && (
-                        <div className="max-md:order-first max-md:w-full">
+                        <div className="max-sm:order-first max-sm:w-full">
                             {call.controls}
                         </div>
                     )}
                     <div
                         className={cn(
-                            'flex justify-end gap-2 md:flex-1',
+                            'flex justify-end gap-2 sm:flex-1',
                             fades,
                         )}
                     >
@@ -262,11 +281,6 @@ export function StudyScreen({
                     'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-20 max-lg:h-[76dvh] max-lg:rounded-t-3xl',
                     'lg:my-4 lg:mr-4 lg:w-96 lg:shrink-0 lg:rounded-3xl',
                 )}
-                onKeyDown={(event) => {
-                    // A menu or an input inside takes the first one for itself.
-                    if (event.key === 'Escape' && !event.defaultPrevented)
-                        close();
-                }}
             >
                 <header className="flex items-center gap-3 border-b py-3 pr-3 pl-5">
                     <h2 className="min-w-0 flex-1 truncate text-xl">
