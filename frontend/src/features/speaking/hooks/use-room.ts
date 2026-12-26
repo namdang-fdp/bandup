@@ -7,10 +7,11 @@ import {
     type Microphone,
     type MicProblem,
 } from '../room/microphone';
-import { soundFrame } from '../room/protocol';
+import { soundFrame, type Say } from '../room/protocol';
 import { reduce, type RoomState } from '../room/state';
 import { speak, type Speech } from '../room/voice';
 import type { Cue, Mood } from '../stage/examiner';
+import { usePreferences } from '../utils/preferences';
 import { planSpeech, silentPlan, type SpeechPlan } from '../stage/speech';
 
 const moods: Record<RoomState['phase'], Mood> = {
@@ -21,6 +22,8 @@ const moods: Record<RoomState['phase'], Mood> = {
     LISTENING: 'listening',
     ENDED: 'waiting',
 };
+
+const nameOf = ({ turn, take }: Say) => `${turn}.${take}`;
 
 /**
  * One visit to the speaking room. ai-service decides what happens: this plays what it says and sends
@@ -41,7 +44,10 @@ export function useRoom(sessionId: string) {
     const microphone = useRef<Microphone | null>(null);
     const speech = useRef<{ speech: Speech; plan: SpeechPlan } | null>(null);
     /** The last line that was heard to its end. */
-    const played = useRef(0);
+    const played = useRef('');
+    const silent = useRef(false);
+    /** The learner has turned the microphone off. */
+    const [muted, setMuted] = useState(false);
 
     const play = useCallback(() => {
         const line = now.current?.line;
@@ -50,11 +56,12 @@ export function useRoom(sessionId: string) {
         speech.current?.speech.stop();
         speech.current = null;
         const done = () => {
-            played.current = line.turn;
+            played.current = nameOf(line);
+            speech.current = null;
             connection.current?.send({ type: 'played', turn: line.turn });
         };
         // It came again after a lost connection, and the answer to it may have been lost too.
-        if (played.current === line.turn) return done();
+        if (played.current === nameOf(line)) return done();
         speech.current = {
             speech: speak(context.current, line, done),
             plan: planSpeech(line.words, line.text),
@@ -96,7 +103,10 @@ export function useRoom(sessionId: string) {
         setMicProblem(null);
         try {
             microphone.current?.close();
-            const mic = await openMicrophone(context.current!);
+            const mic = await openMicrophone(
+                context.current!,
+                usePreferences.getState().micId,
+            );
             // The page was left while the browser was asking.
             if (!context.current) {
                 mic.close();
@@ -106,7 +116,12 @@ export function useRoom(sessionId: string) {
             mic.listen(
                 (pcm) => {
                     const { phase, turn } = now.current ?? {};
-                    if (phase === 'LISTENING' && turn && pcm.length)
+                    if (
+                        phase === 'LISTENING' &&
+                        turn &&
+                        pcm.length &&
+                        !silent.current
+                    )
                         connection.current?.sendSound(soundFrame(turn, pcm));
                 },
                 () => setMicProblem('lost'),
@@ -140,12 +155,33 @@ export function useRoom(sessionId: string) {
 
     const turn = state?.turn ?? 0;
     const tell = useCallback(
-        (type: 'begin' | 'done') => connection.current?.send({ type, turn }),
+        (type: 'begin' | 'done' | 'repeat' | 'explain') =>
+            connection.current?.send({ type, turn }),
         [turn],
     );
+    /** Enough of this line: the learner has read it already. */
+    const skip = useCallback(() => {
+        const line = now.current?.line;
+        if (now.current?.phase !== 'SAYING' || !line) return;
+        speech.current?.speech.stop();
+        speech.current = null;
+        played.current = nameOf(line);
+        connection.current?.send({ type: 'played', turn: line.turn });
+    }, []);
+    /** When practising, the clock of the answer waits for the microphone. */
+    const mute = useCallback((on: boolean) => {
+        silent.current = on;
+        setMuted(on);
+        connection.current?.send({ type: 'hold', on });
+    }, []);
     /** False without a connection: then nobody will answer, and the room closes by itself. */
     const leave = useCallback(
         () => connection.current?.send({ type: 'leave' }) ?? false,
+        [],
+    );
+
+    const loud = useCallback(
+        () => (silent.current ? 0 : (microphone.current?.level() ?? 0)),
         [],
     );
 
@@ -164,10 +200,9 @@ export function useRoom(sessionId: string) {
                           plan: line.plan ?? silentPlan,
                       }
                     : undefined,
-            learner: () => microphone.current?.level() ?? 0,
+            learner: loud,
         };
-    }, []);
-    const level = useCallback(() => microphone.current?.level() ?? 0, []);
+    }, [loud]);
 
     return {
         state,
@@ -178,9 +213,14 @@ export function useRoom(sessionId: string) {
         retryMic: listen,
         begin: useCallback(() => tell('begin'), [tell]),
         done: useCallback(() => tell('done'), [tell]),
+        repeat: useCallback(() => tell('repeat'), [tell]),
+        explain: useCallback(() => tell('explain'), [tell]),
+        skip,
+        muted,
+        mute,
         leave,
         cue,
-        level,
+        level: loud,
     };
 }
 export type RoomControls = ReturnType<typeof useRoom>;

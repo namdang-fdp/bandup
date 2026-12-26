@@ -15,6 +15,7 @@ const sync: ServerMessage = {
     turn: 0,
     left: null,
     seconds: 900,
+    held: false,
     parts: [{ number: 1, code: 'SPEAKING_PART_1' }],
     part: null,
 };
@@ -22,6 +23,7 @@ const say: ServerMessage = {
     seq: 3,
     type: 'say',
     turn: 1,
+    take: 1,
     text: 'Hello.',
     seconds: 1,
     audio: null,
@@ -104,6 +106,51 @@ describe('the room', () => {
             heard: 'I',
             ends: { phase: 13_500, session: 101_000 },
         });
+    });
+
+    it('keeps everything that was said, and a repeated question only once', () => {
+        const state = run([
+            sync,
+            say,
+            { seq: 4, type: 'heard', turn: 1, text: 'I' },
+            { ...say, take: 2 },
+        ])!;
+        // What the learner has said so far belongs to the same answer.
+        expect(state).toMatchObject({ heard: 'I', line: { take: 2 } });
+        expect(state.talk).toEqual([
+            { turn: 1, take: 1, text: 'Hello.', heard: 'I' },
+        ]);
+        const easier = run(
+            [
+                { seq: 6, type: 'think', turn: 1 },
+                { ...say, take: 3, text: 'Hi.' },
+                { ...say, turn: 2, text: 'Next.' },
+            ],
+            state,
+        )!;
+        expect(easier.talk.map(({ text }) => text)).toEqual([
+            'Hello.',
+            'Hi.',
+            'Next.',
+        ]);
+        expect(easier.heard).toBe('');
+        // They are still there after a lost connection.
+        expect(run([sync], easier)!.talk).toHaveLength(3);
+    });
+
+    it('stops the clock of the answer and lets it run again', () => {
+        let state = run([
+            sync,
+            say,
+            { seq: 4, type: 'listen', turn: 1, left: 40 },
+            { seq: 5, type: 'held', turn: 1, on: true, left: 30 },
+        ])!;
+        expect(state).toMatchObject({ held: true, ends: { phase: null } });
+        state = run(
+            [{ seq: 6, type: 'held', turn: 1, on: false, left: 30 }],
+            state,
+        )!;
+        expect(state).toMatchObject({ held: false, ends: { phase: 31_000 } });
     });
 
     it('says why nobody was let in, before there is any state', () => {

@@ -55,6 +55,7 @@ const sync = (phase: Phase): ServerMessage => ({
     turn: 2,
     left: 800,
     seconds: 900,
+    held: false,
     parts: [],
     part: null,
 });
@@ -134,4 +135,53 @@ it('sends sound only while the learner is asked', async () => {
         hears(new Int16Array(4));
     }
     expect(sound).not.toHaveBeenCalled();
+});
+
+it('sends nothing while the microphone is off, and stops the clock', async () => {
+    open.mockResolvedValueOnce(mic() as never);
+    await act(() => room.start());
+    await act(async () => says(sync('LISTENING')));
+    expect(room.level()).toBe(0.5);
+    await act(async () => room.mute(true));
+    hears(new Int16Array(4));
+    expect(sound).not.toHaveBeenCalled();
+    expect(room.level()).toBe(0);
+    expect(sent).toHaveBeenLastCalledWith({ type: 'hold', on: true });
+    await act(async () => room.mute(false));
+    hears(new Int16Array(4));
+    expect(sound).toHaveBeenCalledTimes(1);
+    expect(sent).toHaveBeenLastCalledWith({ type: 'hold', on: false });
+});
+
+it('asks to repeat, to explain and to go on, and stops a line that was read', async () => {
+    const stop = vi.fn();
+    vi.mocked(speak).mockReturnValue({ stop } as never);
+    open.mockResolvedValueOnce(mic() as never);
+    await act(() => room.start());
+    await act(async () => says(sync('LISTENING')));
+    room.repeat();
+    room.explain();
+    expect(sent).toHaveBeenCalledWith({ type: 'repeat', turn: 2 });
+    expect(sent).toHaveBeenCalledWith({ type: 'explain', turn: 2 });
+    room.skip();
+    expect(types()).not.toContain('played');
+    const line = {
+        seq: 2,
+        type: 'say' as const,
+        turn: 2,
+        take: 2,
+        text: 'Again.',
+        seconds: 1,
+        audio: 'x',
+        visemes: [],
+        words: [],
+    };
+    await act(async () => says(line));
+    expect(speak).toHaveBeenCalledTimes(1);
+    room.skip();
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(sent).toHaveBeenLastCalledWith({ type: 'played', turn: 2 });
+    // The same words once more are spoken once more.
+    await act(async () => says({ ...line, take: 3 }));
+    expect(speak).toHaveBeenCalledTimes(2);
 });

@@ -6,6 +6,13 @@ import type {
     ServerMessage,
 } from './protocol';
 
+/** One line of the examiner, and what the learner said to it. */
+export type Exchange = {
+    turn: number;
+    take: number;
+    text: string;
+    heard: string;
+};
 export type RoomState = {
     mode: 'PRACTICE' | 'EXAM';
     phase: Phase;
@@ -24,6 +31,10 @@ export type RoomState = {
     line: Say | null;
     /** What was understood of the answer so far. Only when practising. */
     heard: string;
+    /** The clock of the answer stands still. */
+    held: boolean;
+    /** Everything since this page was opened, in order. */
+    talk: Exchange[];
     reason: EndReason | null;
 };
 
@@ -39,6 +50,8 @@ const nowhere: RoomState = {
     ends: { session: null, part: null, phase: null, silence: null },
     line: null,
     heard: '',
+    held: false,
+    talk: [],
     reason: null,
 };
 
@@ -49,7 +62,8 @@ export function reduce(
     now: number,
 ): RoomState | null {
     if (message.type === 'sync') {
-        const { mode, phase, turn, parts, part, left, phaseLeft } = message;
+        const { mode, phase, turn, parts, part, left, phaseLeft, held } =
+            message;
         return {
             mode,
             phase,
@@ -65,6 +79,8 @@ export function reduce(
             // After a lost connection the question is still on the screen.
             line: state?.line ?? null,
             heard: state?.turn === turn ? state.heard : '',
+            held,
+            talk: state?.talk ?? [],
             reason: null,
         };
     }
@@ -75,6 +91,7 @@ export function reduce(
     const enter = (phase: Phase, left: number | null = null): RoomState => ({
         ...state,
         phase,
+        held: false,
         ends: { ...state.ends, phase: after(left, now), silence: null },
     });
     switch (message.type) {
@@ -90,23 +107,50 @@ export function reduce(
                 },
             };
         case 'say': {
-            const { turn, text, seconds, audio, visemes, words } = message;
+            const { turn, take, text, seconds, audio, visemes, words } =
+                message;
+            const last = state.talk.at(-1);
+            // A question that is only repeated stands there already.
+            const known = last?.turn === turn && last.text === text;
             return {
                 ...enter('SAYING'),
                 turn,
-                line: { turn, text, seconds, audio, visemes, words },
-                heard: '',
+                line: { turn, take, text, seconds, audio, visemes, words },
+                heard: state.turn === turn ? state.heard : '',
+                talk: known
+                    ? state.talk
+                    : [...state.talk, { turn, take, text, heard: '' }],
             };
         }
         case 'prepare':
             return enter('PREPARING', message.left);
         case 'listen':
             return enter('LISTENING', message.left);
+        case 'think':
         case 'over':
             return enter('THINKING');
+        case 'held':
+            return {
+                ...state,
+                held: message.on,
+                ends: {
+                    ...state.ends,
+                    // It stands still, so there is no moment when it ends.
+                    phase: message.on ? null : after(message.left, now),
+                    silence: null,
+                },
+            };
         case 'heard':
             return message.turn === state.turn
-                ? { ...state, heard: message.text }
+                ? {
+                      ...state,
+                      heard: message.text,
+                      talk: state.talk.map((item, i) =>
+                          i === state.talk.length - 1
+                              ? { ...item, heard: message.text }
+                              : item,
+                      ),
+                  }
                 : state;
         case 'silence':
             return {

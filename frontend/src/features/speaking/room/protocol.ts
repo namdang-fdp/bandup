@@ -29,6 +29,8 @@ export type PartState = {
 };
 export type Say = {
     turn: number;
+    /** 1, then higher when the examiner repeats or explains the question of this turn. */
+    take: number;
     text: string;
     seconds: number;
     /** MP3 in base64. Null when no voice came: then the text has to do. */
@@ -46,6 +48,7 @@ type Body =
           turn: number;
           left: number | null;
           seconds: number;
+          held: boolean;
           parts: { number: number; code: string }[];
           part: PartState | null;
       }
@@ -53,6 +56,10 @@ type Body =
     | ({ type: 'say' } & Say)
     | { type: 'prepare'; turn: number; left: number }
     | { type: 'listen'; turn: number; left: number }
+    /** Looks for easier words. */
+    | { type: 'think'; turn: number }
+    /** The clock of the answer stands still, or goes on. */
+    | { type: 'held'; turn: number; on: boolean; left: number | null }
     | { type: 'heard'; turn: number; text: string }
     | { type: 'silence'; turn: number; left: number | null }
     | { type: 'over'; turn: number }
@@ -62,7 +69,11 @@ export type ServerMessage = { seq: number } & Body;
 export type ClientMessage =
     | { type: 'join'; ticket: string }
     | { type: 'ready' | 'leave' | 'ping' }
-    | { type: 'played' | 'begin' | 'done'; turn: number };
+    | {
+          type: 'played' | 'begin' | 'done' | 'repeat' | 'explain';
+          turn: number;
+      }
+    | { type: 'hold'; on: boolean };
 
 export const closes = {
     protocol: 4000,

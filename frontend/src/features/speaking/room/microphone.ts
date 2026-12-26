@@ -26,7 +26,10 @@ async function blocked() {
 export type Microphone = Awaited<ReturnType<typeof openMicrophone>>;
 
 /** Listens until it is closed. Nothing is kept here: each piece goes to `onSound` once. */
-export async function openMicrophone(context: AudioContext, deviceId?: string) {
+export async function openMicrophone(
+    context: AudioContext,
+    deviceId?: string | null,
+) {
     let stream: MediaStream;
     try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -36,7 +39,8 @@ export async function openMicrophone(context: AudioContext, deviceId?: string) {
                 echoCancellation: true,
                 noiseSuppression: true,
                 autoGainControl: true,
-                ...(deviceId && { deviceId: { exact: deviceId } }),
+                // Not "exact": the one from yesterday may be in a drawer.
+                ...(deviceId && { deviceId: { ideal: deviceId } }),
             },
         });
     } catch (error) {

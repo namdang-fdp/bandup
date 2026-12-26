@@ -2,6 +2,7 @@ import type {
     Answer,
     ExaminerInfo,
     Session,
+    Voice,
 } from '@/features/speaking/api/speaking';
 
 export const word = (text: string, offsetMs = 0, accuracy = 90) => ({
@@ -42,9 +43,27 @@ export const examiner = (
     error: null,
     modelUrl: '/lan.vrm',
     modelBytes: 10,
+    portraitUrl: '/lan.webp',
     createdAt: '2026-12-26T08:00:00Z',
     ...changes,
 });
+
+export const voices: Voice[] = [
+    {
+        code: 'en-US-JennyNeural',
+        name: 'Jenny',
+        locale: 'en-US',
+        gender: 'FEMALE',
+    },
+    { code: 'en-US-GuyNeural', name: 'Guy', locale: 'en-US', gender: 'MALE' },
+    {
+        code: 'en-GB-SoniaNeural',
+        name: 'Sonia',
+        locale: 'en-GB',
+        gender: 'FEMALE',
+    },
+    { code: 'en-GB-RyanNeural', name: 'Ryan', locale: 'en-GB', gender: 'MALE' },
+];
 
 export const session = (changes: Partial<Session> = {}): Session => ({
     id: 's-1',
@@ -61,6 +80,8 @@ export const session = (changes: Partial<Session> = {}): Session => ({
     createdAt: '2026-12-26T08:00:00Z',
     endedAt: '2026-12-26T08:05:12Z',
     examiner: null,
+    voice: 'en-GB-SoniaNeural',
+    room: 'EXAM',
     answers: [answer()],
     measures: {
         words: 60,
