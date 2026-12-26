@@ -128,8 +128,9 @@ export function useRoom(sessionId: string) {
         (type: 'begin' | 'done') => connection.current?.send({ type, turn }),
         [turn],
     );
+    /** False without a connection: then nobody will answer, and the room closes by itself. */
     const leave = useCallback(
-        () => connection.current?.send({ type: 'leave' }),
+        () => connection.current?.send({ type: 'leave' }) ?? false,
         [],
     );
 

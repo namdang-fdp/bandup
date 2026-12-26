@@ -61,12 +61,13 @@ const panel =
 /** The way to the result, or into the room while the session is open. */
 export function Room({
     id,
-    next = `/speaking/${id}`,
+    next,
 }: {
     id: string;
-    /** Where to go when the session is over. A mock exam goes on somewhere else. */
+    /** Where to go afterwards. A mock exam goes on somewhere else than to the result. */
     next?: string;
 }) {
+    const result = next ?? `/speaking/${id}`;
     const t = useTranslations('speaking');
     const router = useRouter();
     const session = useSession(id, false);
@@ -74,8 +75,8 @@ export function Room({
     // Someone comes back with an old link, or with the back button.
     const [entered, setEntered] = useState(false);
     useEffect(() => {
-        if (over && !entered) router.replace(next);
-    }, [over, entered, router, next]);
+        if (over && !entered) router.replace(result);
+    }, [over, entered, router, result]);
     return (
         <OpenPage
             bare
@@ -86,7 +87,8 @@ export function Room({
                 over && !entered ? null : (
                     <OpenRoom
                         session={data}
-                        next={next}
+                        next={result}
+                        exit={next ?? '/speaking'}
                         onEnter={() => setEntered(true)}
                     />
                 )
@@ -98,14 +100,18 @@ export function Room({
 function OpenRoom({
     session,
     next,
+    exit,
     onEnter,
 }: {
     session: Session;
     next: string;
+    /** For who leaves without a result: too early, or without a connection. */
+    exit: string;
     onEnter: () => void;
 }) {
     const t = useTranslations('speaking.room');
     const text = useExamText();
+    const router = useRouter();
     const room = useRoom(session.id);
     const { state, started } = room;
     const { captions, setCaptions } = usePreferences();
@@ -172,8 +178,8 @@ function OpenRoom({
                 </div>
             )}
             {drawn === 'none' && (
-                <div className="absolute inset-x-0 top-[18%] flex justify-center">
-                    <Bu className="h-[34svh] max-h-72" />
+                <div className="absolute inset-x-0 top-[13%] flex justify-center md:top-[18%]">
+                    <Bu className="h-[24svh] max-h-72 md:h-[34svh]" />
                 </div>
             )}
 
@@ -286,22 +292,17 @@ function OpenRoom({
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                         <AlertDialogCancel>{t('stay')}</AlertDialogCancel>
-                        {started && phase !== 'ENDED' && !stopped(room) ? (
-                            <Button
-                                variant="destructive"
-                                onClick={() => {
-                                    setLeaving(false);
-                                    room.leave();
-                                }}
-                            >
-                                {t('leaveNow')}
-                            </Button>
-                        ) : (
-                            // The use comes back by itself when nobody enters.
-                            <Button variant="destructive" asChild>
-                                <Link href="/speaking">{t('leaveNow')}</Link>
-                            </Button>
-                        )}
+                        <Button
+                            variant="destructive"
+                            onClick={() => {
+                                setLeaving(false);
+                                // Also before the start: the room is free for the next session at once.
+                                const told = room.leave();
+                                if (!started || !told) router.push(exit);
+                            }}
+                        >
+                            {t('leaveNow')}
+                        </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
