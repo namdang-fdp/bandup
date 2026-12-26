@@ -61,6 +61,9 @@ bandup:
     app-url: ${APP_URL:http://localhost:3000}
   ai: # Without both values the app boots and grading answers 503.
     url: ${AI_SERVICE_URL:}
+    service-key: ${AI_SERVICE_KEY:} # ai-service calls /internal with the same key.
+  avatar: # Without an address nobody can make a new examiner; the rest works.
+    url: ${AVATAR_SERVICE_URL:}
     service-key: ${AI_SERVICE_KEY:}
   billing:
     plan-notice-interval: PT1H # How often ending plans are looked for.
