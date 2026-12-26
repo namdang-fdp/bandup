@@ -258,7 +258,17 @@
         "GENERATIONS_USED_UP": "You have used all your generated tests for today. Please try again tomorrow.",
         "GENERATION_NOT_FAILED": "This test has changed meanwhile. Please reload the page.",
         "DECK_EMPTY": "This deck has no cards yet. Add some, then share it.",
-        "IDEA_QUESTION_ANSWERED": "Somebody has answered this question, so it can no longer be deleted."
+        "IDEA_QUESTION_ANSWERED": "Somebody has answered this question, so it can no longer be deleted.",
+        "SPEAKING_UNAVAILABLE": "The speaking room is closed for a while. Please try again later.",
+        "NO_SPEAKING_PART": "This test does not have that speaking part.",
+        "TRIAL_ONE_PART": "The trial covers one part. Please choose one.",
+        "SPEAKING_RUNNING": "You have a speaking session that is not finished.",
+        "SESSION_OVER": "This speaking session is over.",
+        "NOTHING_TO_GRADE": "This session has nothing to score again.",
+        "TICKET_INVALID": "The ticket for the room has expired. Please enter again.",
+        "EXAMINER_NOT_READY": "This examiner is not ready. Please choose another one.",
+        "EXAMINER_LIMIT": "You have 5 examiners already. Delete one and try again.",
+        "EXAMINER_UNAVAILABLE": "New examiners cannot be created right now. Please try again later."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -1588,10 +1598,13 @@
             "raw": "The result is the number of correct answers. Take every part of a skill to get an estimated score.",
             "onlyRaw": "The result is the number of correct answers.",
             "writing": "Your writing is saved but not graded.",
-            "onlySpeaking": "This test only has Speaking, which cannot be practised on BandUp yet.",
+            "onlySpeaking": "This test has only a speaking part.",
             "others": "See other tests",
             "open": "You have this test open",
-            "before": "Earlier attempts"
+            "before": "Earlier attempts",
+            "speaking": "Practise speaking in the speaking room",
+            "speakingText": "Talk with an AI examiner about this very test.",
+            "speakingOpen": "Speaking room"
         },
         "audio": {
             "play": "Play",
@@ -1988,6 +2001,258 @@
             "sending": "Sending"
         }
     },
+    "speaking": {
+        "title": "Speaking room",
+        "text": "Talk with an AI examiner through the three parts of VSTEP or IELTS, then see an estimated score and listen again.",
+        "setup": {
+            "emptyTitle": "No test has a speaking part yet",
+            "emptyText": "Once a speaking test is published, choose it here and enter the room.",
+            "mode": "How to practise",
+            "practice": "Natural practice",
+            "practiceText": "The examiner asks more about what you say, like in a real talk. No time limit for each part.",
+            "exam": "Mock exam",
+            "examText": "Follows the script and the time of each part as in the real exam, without extra questions.",
+            "test": "Test",
+            "parts": "Parts to speak",
+            "allParts": "All {count} parts",
+            "length": "About {minutes} minutes.",
+            "lengthOpen": "About {minutes} minutes. Speak longer if you like, up to 15 minutes.",
+            "estimate": "Scores are estimates.",
+            "examiner": "Examiner",
+            "bu": "Bu",
+            "accent": {
+                "US": "American",
+                "GB": "British",
+                "AU": "Australian"
+            },
+            "micTitle": "Test your microphone first",
+            "captions": "Show captions of the examiner",
+            "privacy": "The session is recorded and sent to Microsoft Azure to understand and score your speech. BandUp keeps recordings for 30 days, and you can delete them at any time. <link>Read the privacy policy</link>",
+            "runningTitle": "You have a session that is not finished",
+            "runningBack": "Go back to it",
+            "claimTitle": "Get one speaking part for free",
+            "claimText": "An account linked to Google can try one 4-minute speaking part, with a score.",
+            "usedTitle": "No speaking sessions left",
+            "usedText": "New ones from {date}.",
+            "lockedText": "Your plan has no speaking sessions.",
+            "plan": "See my plan",
+            "left": "{left} of {quota} speaking sessions left. Entering without saying anything costs nothing.",
+            "trialLeft": "{left} of {quota} trial parts left, up to 4 minutes. It costs nothing if you say nothing.",
+            "entering": "Opening the room",
+            "enter": "Enter the room"
+        },
+        "mic": {
+            "try": "Check that we can hear you.",
+            "check": "Test microphone",
+            "asking": "Opening microphone",
+            "speak": "Say “I’m ready”.",
+            "clear": "Loud and clear. You can enter the room.",
+            "problem": {
+                "denied": "The browser blocks the microphone. Click the icon next to the address, allow the microphone and try again.",
+                "missing": "No microphone found. Plug in a microphone or headset and try again.",
+                "failed": "The microphone could not be opened. Another app may be using it: close it and try again.",
+                "lost": "The microphone was disconnected. Plug it in again and press the button next to this."
+            }
+        },
+        "room": {
+            "leave": "Leave the room",
+            "partDone": "Done",
+            "partLeft": "Time left in this part",
+            "sessionLeft": "Time left in this session",
+            "captions": "Captions of the examiner",
+            "card": "Task",
+            "cardTitle": {
+                "Situation": "Situation",
+                "Topic": "Topic",
+                "Your topic": "Your topic"
+            },
+            "examinerSays": "The examiner says:",
+            "phase": {
+                "WAITING": "The examiner is waiting for you",
+                "THINKING": "The examiner is taking notes",
+                "SAYING": "The examiner is speaking",
+                "PREPARING": "You are preparing",
+                "LISTENING": "Your turn to speak",
+                "ENDED": "The session is over"
+            },
+            "silence": "You are quiet. Next question in {seconds} seconds",
+            "prepareLeft": "{time} left to prepare",
+            "answerLeft": "Up to {time} left",
+            "begin": "Speak now",
+            "done": "I’m done",
+            "space": "Space",
+            "lost": "Connection lost, reconnecting. The examiner waits for up to a minute.",
+            "retryMic": "Open the microphone again",
+            "readyTitle": "The examiner is waiting",
+            "readyExam": "The clock starts when you press start. Each part has its own time, as in the real exam.",
+            "readyPractice": "Just talk. The examiner may ask more about what you tell.",
+            "loading": "Building the room",
+            "asking": "Opening microphone",
+            "start": "Start",
+            "keys": "Space: done speaking. Esc: leave the room.",
+            "leaveTitle": "Leave the speaking room?",
+            "leaveText": "The session ends here. What you have said is still scored and counts as one session.",
+            "leaveEarly": "You have not started, so it costs nothing.",
+            "stay": "Stay",
+            "leaveNow": "Leave",
+            "replacedTitle": "This session is open in another tab",
+            "replacedText": "A session can be open in one place only. Go on in the other tab, or move it here.",
+            "comeBack": "Move it here",
+            "goneTitle": "The session is closed",
+            "goneText": "The connection was lost for too long. What you have said is kept.",
+            "result": "See the result",
+            "back": "Back to the start",
+            "end": {
+                "COMPLETED": {
+                    "title": "Well done!",
+                    "text": "Opening your result."
+                },
+                "TIME_UP": {
+                    "title": "Time is up",
+                    "text": "You have used all the time of the session. Opening your result."
+                },
+                "LEFT": {
+                    "title": "You left the room",
+                    "text": "What you have said is still scored. Opening your result."
+                },
+                "DISCONNECTED": {
+                    "title": "Disconnected for too long",
+                    "text": "What you have said is still scored. Opening your result."
+                },
+                "REVOKED": {
+                    "title": "The session had to stop",
+                    "text": "Your sign-in or your plan has just changed. What you have said is kept."
+                },
+                "BUSY": {
+                    "title": "The room is taken",
+                    "text": "Only one person can speak at a time. Try again in a few minutes. It cost you nothing."
+                },
+                "FAILED": {
+                    "title": "Something went wrong in the room",
+                    "text": "It was our fault, so it cost you nothing. Try again in a few minutes."
+                }
+            }
+        },
+        "history": {
+            "title": "Earlier sessions",
+            "mode": {
+                "PRACTICE": "Natural practice",
+                "EXAM": "Mock exam"
+            },
+            "parts": "{count, plural, one {# part} other {# parts}}",
+            "live": "Open",
+            "grading": "Scoring",
+            "failed": "Not scored",
+            "silent": "No score",
+            "more": "Show more"
+        },
+        "result": {
+            "title": "Speaking result",
+            "time": "{minutes} min {seconds} s",
+            "again": "Speak again",
+            "openTitle": "This session is not finished",
+            "open": "Back to the speaking room",
+            "brokenTitle": "The session was stopped by a problem",
+            "brokenText": "It was our fault, so it cost you nothing and has no score.",
+            "silentTitle": "This session has no score",
+            "silentText": "The examiner did not hear any answer, so it cost you nothing.",
+            "gradingTitle": "Scoring your speech",
+            "gradingText": "This usually takes less than a minute. You can close the page: the score will be here.",
+            "failedTitle": "Not scored",
+            "failedText": "AI has a problem right now. Scoring again costs nothing more.",
+            "asking": "Sending",
+            "gradeAgain": "Score again",
+            "estimate": "Estimated by AI, the mean of all criteria",
+            "fewWords": "You said fewer than 30 words, so take this score as a rough guide.",
+            "incomplete": "This session did not have all parts of the test.",
+            "criteria": "{count} criteria",
+            "criterion": {
+                "GRAMMAR": "Grammar",
+                "VOCABULARY": "Vocabulary",
+                "PRONUNCIATION": "Pronunciation",
+                "FLUENCY": "Fluency",
+                "CONTENT": "Development of ideas"
+            },
+            "words": "words spoken",
+            "pace": "words a minute",
+            "pauses": "pauses over 1 second",
+            "fillers": "ums and ers",
+            "ignoredTitle": "What AI did not score",
+            "strengths": "Strengths",
+            "corrections": "{count, plural, one {# thing} other {# things}} to fix",
+            "was": "You said",
+            "better": "Better",
+            "upgrade": "A better way to say it",
+            "phrases": "Phrases to learn",
+            "transcript": "What was said",
+            "part": "Part",
+            "weakTitle": "Words to practise",
+            "weakText": "Words that were hard to understand, the hardest first.",
+            "examiner": "Examiner",
+            "followUp": "follow-up",
+            "you": "You",
+            "unheard": "This answer could not be understood",
+            "silence": "No answer",
+            "accuracy": "Pronunciation {score}/100",
+            "pause": "{seconds} s pause",
+            "listen": "Listen to your answer",
+            "kept": "Recordings are deleted on {date}.",
+            "delete": "Delete recordings",
+            "deleting": "Deleting",
+            "deleteTitle": "Delete the recordings of this session?",
+            "deleteText": "You will not be able to listen again. The words and the scores stay."
+        },
+        "examiners": {
+            "title": "Examiners",
+            "text": "Choose or create the face that talks with you.",
+            "shared": "Shared",
+            "converting": "Building the face. This usually takes less than a minute.",
+            "failed": {
+                "NOT_AVATURN": "This file is not an Avaturn avatar.",
+                "NO_FACE_ANIMATION": "This avatar cannot move its mouth. Choose type T2 when you export it from Avaturn.",
+                "TOO_COMPLEX": "This avatar is too heavy. Remove some accessories and try again.",
+                "INVALID_FILE": "The file is damaged. Export it again.",
+                "UNSUPPORTED_FILE": "The file uses a compression we cannot read. Export it as a plain GLB.",
+                "other": "This face could not be built. Delete it and try again."
+            },
+            "edit": "Edit",
+            "editTitle": "Edit examiner",
+            "editText": "Change the name and the voice, from the next session on.",
+            "saving": "Saving",
+            "save": "Save",
+            "share": "Share with everybody",
+            "name": "Name",
+            "voice": "Voice",
+            "delete": "Delete",
+            "deleting": "Deleting",
+            "deleteTitle": "Delete {name}?",
+            "deleteText": "The face is deleted for good. Earlier sessions stay.",
+            "newTitle": "Create your own examiner",
+            "newText": "Take three photos, and Avaturn turns them into a 3D face. You can create {left} more.",
+            "photosTitle": "Use only photos of yourself or of someone who agreed",
+            "photosText": "Photos go straight to Avaturn; BandUp never gets them. BandUp keeps only the 3D face until you delete it.",
+            "openAvaturn": "Open Avaturn",
+            "closeAvaturn": "Close Avaturn",
+            "file": "Upload a GLB or VRM file",
+            "nameFirst": "Give it a name first.",
+            "sending": "Sending the face",
+            "problem": {
+                "size": "The file is larger than 50 MB.",
+                "type": "Choose a .glb or .vrm file.",
+                "mute": "This avatar cannot move its mouth. Choose type T2 in Avaturn and export it again.",
+                "download": "The avatar could not be fetched from Avaturn. Export it once more."
+            },
+            "fullTitle": "No more examiners for now",
+            "fullText": "You have 5 examiners, or this feature is off for a while. Delete one and try again.",
+            "closedText": "Creating examiners is off for a while. You can still choose a shared one.",
+            "avaturn": {
+                "frame": "Avaturn, the 3D face creator",
+                "loading": "Opening Avaturn",
+                "failed": "Avaturn could not be opened. Check your connection and try again.",
+                "retry": "Try again"
+            }
+        }
+    },
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
@@ -2053,6 +2318,14 @@
                         [
                             "When you practise shadowing: the score and the mispronounced sounds of each sentence. We do not keep the recording of your voice",
                             "To show you which sounds to practise"
+                        ],
+                        [
+                            "When you use the speaking room: a recording of each answer, the words we understood, how clear each word was, scores and feedback",
+                            "To score you, let you listen again and show what to improve. Recordings are deleted after 30 days, and you can delete them at any time"
+                        ],
+                        [
+                            "Examiners you create: the name, the chosen voice and the 3D face. BandUp never gets the photos you take",
+                            "To draw the examiner in your speaking room. Kept until you delete it"
                         ],
                         [
                             "Each use of AI: which feature, when and what it cost",
@@ -2182,7 +2455,11 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
+                        ],
+                        [
+                            "Avaturn (avaturn.me)",
+                            "Only when you create an examiner: the photos you take or upload in Avaturn's own frame, under their policy. BandUp sends no name, email or account id"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -2195,7 +2472,7 @@
                     ]
                 },
                 "after": [
-                    "BandUp's server is in Vietnam. Cloudflare, Microsoft, Resend, Google, Facebook and GitHub have servers outside Vietnam. We do not sell your data or share it for advertising.",
+                    "BandUp's server is in Vietnam. Cloudflare, Microsoft, Resend, Google, Facebook, GitHub and Avaturn have servers outside Vietnam. We do not sell your data or share it for advertising.",
                     "Leave private details, such as a real phone number or address, out of writing you ask AI to grade and tests you ask BandUp to read."
                 ]
             },
@@ -2208,6 +2485,7 @@
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
+                    "Recordings of speaking sessions: 30 days, or until you delete them. Their words, scores and comments: kept like your attempts.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
@@ -3066,9 +3344,9 @@
                 "claim": "{count} AI writing gradings a month"
             },
             "AI_SPEAKING_LIVE": {
-                "name": "12-minute speaking sessions",
+                "name": "Speaking sessions with an AI examiner",
                 "count": "{count} speaking sessions",
-                "claim": "{count} 12-minute speaking sessions a month"
+                "claim": "{count} speaking sessions with an AI examiner a month"
             },
             "AI_SPEAKING_TRIAL": {
                 "name": "4-minute speaking trial",
