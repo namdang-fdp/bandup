@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.ApiClient.Reply;
 import com.bandup.CommittedEvents;
+import com.bandup.modules.community.api.CommunityApi;
 import com.bandup.modules.community.event.FriendshipChangedEvent;
 import com.bandup.modules.content.catalog.CatalogApiTestBase;
 
@@ -24,6 +25,7 @@ import java.util.stream.StreamSupport;
 /** Shares the catalog tests' application. Every learner starts visible as "{name}-page". */
 class FriendsTest extends CatalogApiTestBase {
     @Autowired ConfigurableApplicationContext context;
+    @Autowired CommunityApi community;
 
     @BeforeEach
     void start() {
@@ -419,5 +421,23 @@ class FriendsTest extends CatalogApiTestBase {
                     .as(route[0] + " " + route[1])
                     .isEqualTo(401);
         assertThat(api.send("GET", "/friends/not-an-id", "an", null).status()).isEqualTo(400);
+    }
+
+    @Test
+    void tellsOtherModulesWhoIsAFriendAndWhoIsBlocked() {
+        UUID an = UUID.fromString(userId("an"));
+        UUID binh = UUID.fromString(userId("binh"));
+        UUID chi = UUID.fromString(userId("chi"));
+        befriend("an", "binh");
+        request("chi", "an");
+        assertThat(community.friends(an)).containsExactly(binh);
+        assertThat(community.friends(binh)).containsExactly(an);
+        assertThat(community.friends(chi)).as("only asked").isEmpty();
+        assertThat(community.blocked(an)).isEmpty();
+
+        block("binh", "an");
+        assertThat(community.friends(an)).isEmpty();
+        assertThat(community.blocked(an)).as("both sides see it").containsExactly(binh);
+        assertThat(community.blocked(binh)).containsExactly(an);
     }
 }
