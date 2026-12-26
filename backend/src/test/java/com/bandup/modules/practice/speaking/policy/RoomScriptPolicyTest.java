@@ -7,7 +7,7 @@ import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
-import com.bandup.modules.practice.speaking.entity.RoomPlan;
+import com.bandup.modules.practice.speaking.dto.response.RoomPlanResponse;
 import com.bandup.modules.practice.speaking.entity.SpeakingSession;
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
 
@@ -107,25 +107,28 @@ class RoomScriptPolicyTest {
                                         "Reading is good.\n\n- Memory\n- Your own idea\n\n1. Who reads?\n2. Why?"))));
     }
 
-    private static List<String> says(RoomPlan plan) {
+    private static List<String> says(RoomPlanResponse plan) {
         return plan.parts().stream()
                 .flatMap(part -> part.turns().stream())
-                .map(RoomPlan.Turn::say)
+                .map(RoomPlanResponse.Turn::say)
                 .toList();
     }
 
     @Test
     void aWholeVstepExam() {
         var plan = policy.plan(session(ExamCode.VSTEP, SpeakingMode.EXAM), vstep(), false);
-        assertThat(plan.parts()).extracting(RoomPlan.Part::seconds).containsExactly(180, 240, 300);
-        assertThat(plan.parts()).extracting(RoomPlan.Part::number).containsExactly(1, 2, 3);
+        assertThat(plan.parts())
+                .extracting(RoomPlanResponse.Part::seconds)
+                .containsExactly(180, 240, 300);
+        assertThat(plan.parts()).extracting(RoomPlanResponse.Part::number).containsExactly(1, 2, 3);
         // Twelve minutes, and room for the goodbye before the session ends.
-        assertThat(plan.parts().stream().mapToInt(RoomPlan.Part::seconds).sum()).isEqualTo(720);
+        assertThat(plan.parts().stream().mapToInt(RoomPlanResponse.Part::seconds).sum())
+                .isEqualTo(720);
 
         var first = plan.parts().getFirst();
         assertThat(first.card()).isNull();
         assertThat(first.turns())
-                .extracting(RoomPlan.Turn::say)
+                .extracting(RoomPlanResponse.Turn::say)
                 .containsExactly(
                         "Hello, and welcome to the speaking test. This is part one. I'm going to ask"
                                 + " you some questions about two topics.",
@@ -133,7 +136,7 @@ class RoomScriptPolicyTest {
                         "Do you like it?",
                         "Now let's talk about something else. Do you cook?");
         assertThat(first.turns())
-                .extracting(RoomPlan.Turn::answerSeconds)
+                .extracting(RoomPlanResponse.Turn::answerSeconds)
                 .containsExactly(null, 40, 40, 40);
 
         var second = plan.parts().get(1);
@@ -143,7 +146,7 @@ class RoomScriptPolicyTest {
                                 + " street is dirty.");
         assertThat(second.card())
                 .isEqualTo(
-                        new RoomPlan.Card(
+                        new RoomPlanResponse.Card(
                                 "Situation",
                                 "Your street is dirty.",
                                 List.of("More bins", "Fines", "Clean-up days"),
@@ -153,7 +156,7 @@ class RoomScriptPolicyTest {
         var third = plan.parts().get(2);
         assertThat(third.card().ideas()).containsExactly("Memory", "Your own idea");
         assertThat(third.turns())
-                .extracting(RoomPlan.Turn::say)
+                .extracting(RoomPlanResponse.Turn::say)
                 .endsWith("Who reads?", "Why?")
                 .noneMatch(line -> line.contains("Memory") || line.contains("1."));
     }
@@ -178,7 +181,7 @@ class RoomScriptPolicyTest {
                                                 question("Do cities grow?"),
                                                 question(" ")))),
                         false);
-        assertThat(plan.parts()).extracting(RoomPlan.Part::number).containsExactly(1, 2);
+        assertThat(plan.parts()).extracting(RoomPlanResponse.Part::number).containsExactly(1, 2);
         assertThat(plan.parts().getFirst().card().text())
                 .isEqualTo("Describe a place. You should say:");
         assertThat(plan.parts().getFirst().card().ideas()).containsExactly("where", "why");
@@ -191,7 +194,7 @@ class RoomScriptPolicyTest {
     @Test
     void practiceHasNoWindowsAndAFriendlierVoice() {
         var plan = policy.plan(session(ExamCode.VSTEP, SpeakingMode.PRACTICE), vstep(), true);
-        assertThat(plan.parts()).extracting(RoomPlan.Part::seconds).containsOnlyNulls();
+        assertThat(plan.parts()).extracting(RoomPlanResponse.Part::seconds).containsOnlyNulls();
         assertThat(says(plan).getFirst()).startsWith("Hello, nice to meet you.");
         assertThat(plan.resumed()).isTrue();
         assertThat(plan.closing()).contains("practice");
@@ -240,7 +243,7 @@ class RoomScriptPolicyTest {
                 JSON.readTree(
                         Files.readString(
                                 Path.of("../ai-service/tests/contract/speaking-room.json")));
-        var plan = JSON.treeToValue(sample.path("plan"), RoomPlan.class);
+        var plan = JSON.treeToValue(sample.path("plan"), RoomPlanResponse.class);
         assertThat(JSON.<JsonNode>valueToTree(plan)).isEqualTo(sample.path("plan"));
     }
 }

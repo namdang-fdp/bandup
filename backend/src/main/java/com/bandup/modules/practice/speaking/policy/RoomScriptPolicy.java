@@ -2,7 +2,7 @@ package com.bandup.modules.practice.speaking.policy;
 
 import com.bandup.modules.content.api.dto.TestPaper;
 import com.bandup.modules.practice.enumType.ExamCode;
-import com.bandup.modules.practice.speaking.entity.RoomPlan;
+import com.bandup.modules.practice.speaking.dto.response.RoomPlanResponse;
 import com.bandup.modules.practice.speaking.entity.SpeakingSession;
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
 
@@ -63,9 +63,9 @@ public class RoomScriptPolicy {
     /**
      * @param paper only the parts of this session, in order
      */
-    public RoomPlan plan(SpeakingSession session, TestPaper paper, boolean resumed) {
+    public RoomPlanResponse plan(SpeakingSession session, TestPaper paper, boolean resumed) {
         boolean practice = session.getMode() == SpeakingMode.PRACTICE;
-        var parts = new ArrayList<RoomPlan.Part>();
+        var parts = new ArrayList<RoomPlanResponse.Part>();
         for (var section : paper.sections()) {
             var kind = KINDS.get(session.getExamCode()).get(section.partCode());
             boolean first = parts.isEmpty();
@@ -81,18 +81,18 @@ public class RoomScriptPolicy {
                                         ? topic(section, practice)
                                         : discussion(section, practice);
                     };
-            var turns = new ArrayList<RoomPlan.Turn>();
+            var turns = new ArrayList<RoomPlanResponse.Turn>();
             turns.add(line(opening(first, kind, practice) + script.opening()));
             turns.addAll(script.turns());
             parts.add(
-                    new RoomPlan.Part(
+                    new RoomPlanResponse.Part(
                             parts.size() + 1,
                             section.partCode(),
                             practice ? null : kind.seconds(),
                             script.card(),
                             turns.stream().limit(MAX_TURNS).toList()));
         }
-        return new RoomPlan(
+        return new RoomPlanResponse(
                 session.getId(),
                 session.getUserId(),
                 session.getMode(),
@@ -103,7 +103,8 @@ public class RoomScriptPolicy {
                 resumed);
     }
 
-    private record Script(String opening, RoomPlan.Card card, List<RoomPlan.Turn> turns) {}
+    private record Script(
+            String opening, RoomPlanResponse.Card card, List<RoomPlanResponse.Turn> turns) {}
 
     private static String opening(boolean first, Kind kind, boolean practice) {
         if (!first) return "Thank you. Now let's move on to part " + kind.name() + ". ";
@@ -114,7 +115,7 @@ public class RoomScriptPolicy {
 
     /** Short questions about the learner. VSTEP has two topics here. */
     private static Script interview(ExamCode exam, TestPaper.Section section, boolean practice) {
-        var turns = new ArrayList<RoomPlan.Turn>();
+        var turns = new ArrayList<RoomPlanResponse.Turn>();
         int seconds = practice ? 60 : 40;
         for (var group : section.groups()) {
             boolean next = !turns.isEmpty();
@@ -164,7 +165,7 @@ public class RoomScriptPolicy {
     private static Script topic(TestPaper.Section section, boolean practice) {
         var question = section.groups().getFirst().questions().getFirst();
         var topic = SpokenTextPolicy.topic(question.text());
-        var turns = new ArrayList<RoomPlan.Turn>();
+        var turns = new ArrayList<RoomPlanResponse.Turn>();
         turns.add(
                 turn(
                         "Please talk about this topic. You can use the ideas on your card, or your"
@@ -218,21 +219,21 @@ public class RoomScriptPolicy {
         return text.isEmpty() || text.length() > READ_ALOUD ? instead : before + text;
     }
 
-    private static RoomPlan.Card card(
+    private static RoomPlanResponse.Card card(
             String title, String text, List<String> options, List<String> ideas) {
-        return new RoomPlan.Card(title, cut(text, MAX_CARD), items(options), items(ideas));
+        return new RoomPlanResponse.Card(title, cut(text, MAX_CARD), items(options), items(ideas));
     }
 
     private static List<String> items(List<String> texts) {
         return texts.stream().limit(MAX_ITEMS).map(text -> cut(text, MAX_ITEM)).toList();
     }
 
-    private static RoomPlan.Turn line(String say) {
-        return new RoomPlan.Turn(cut(say, MAX_SAY), null, 0, null);
+    private static RoomPlanResponse.Turn line(String say) {
+        return new RoomPlanResponse.Turn(cut(say, MAX_SAY), null, 0, null);
     }
 
-    private static RoomPlan.Turn turn(String say, UUID question, int prepare, int answer) {
-        return new RoomPlan.Turn(cut(say, MAX_SAY), question, prepare, answer);
+    private static RoomPlanResponse.Turn turn(String say, UUID question, int prepare, int answer) {
+        return new RoomPlanResponse.Turn(cut(say, MAX_SAY), question, prepare, answer);
     }
 
     /** Between words, so that a very long text at least ends well. */
