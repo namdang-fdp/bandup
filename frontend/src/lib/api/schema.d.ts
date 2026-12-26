@@ -3524,12 +3524,12 @@ export interface components {
         };
         CreateUploadRequest: {
             /**
-             * @description AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE: image/png, image/jpeg or image/webp, up to 5 MB.
+             * @description AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE and COVER: image/png, image/jpeg or image/webp, up to 5 MB.
              * @example audio/mpeg
              */
             contentType: string;
             /** @enum {string} */
-            kind: "AUDIO" | "IMAGE";
+            kind: "AUDIO" | "IMAGE" | "COVER";
         };
         DeckResponse: {
             /** Format: date-time */
@@ -4027,6 +4027,8 @@ export interface components {
             left: number;
         };
         ManagedTestResponse: {
+            /** @description The uploaded picture of its first part with one. Signed; works for one hour */
+            coverUrl: string | null;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -4878,7 +4880,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "AUDIO" | "IMAGE";
+            kind: "AUDIO" | "IMAGE" | "COVER";
             mimeType: string;
             /** @description Signed; works for one hour */
             url: string;
@@ -4975,7 +4977,7 @@ export interface components {
             /** Format: uuid */
             id?: string;
             /** @enum {string} */
-            kind: "AUDIO" | "IMAGE";
+            kind: "AUDIO" | "IMAGE" | "COVER";
             uploadKey?: string;
         };
         TestOptionRequest: {
@@ -4985,6 +4987,8 @@ export interface components {
         TestOverviewResponse: {
             /** @description Written by AI, then checked by a person */
             aiGenerated: boolean;
+            /** @description The uploaded picture of its first part with one. Signed; works for one hour */
+            coverUrl: string | null;
             description: string | null;
             /** Format: int32 */
             durationSeconds: number;
@@ -5042,7 +5046,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            kind: "AUDIO" | "IMAGE";
+            kind: "AUDIO" | "IMAGE" | "COVER";
             mimeType: string;
             /** @description Signed; works for one hour */
             url: string;
@@ -5170,6 +5174,8 @@ export interface components {
         TestSummaryResponse: {
             /** @description Written by AI, then checked by a person */
             aiGenerated: boolean;
+            /** @description The uploaded picture of its first part with one. Signed; works for one hour */
+            coverUrl: string | null;
             /** Format: int32 */
             durationSeconds: number;
             /** @enum {string} */

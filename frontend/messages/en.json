@@ -1242,7 +1242,9 @@
                 "remove": "Remove picture"
             },
             "sending": "Uploading {percent}%",
-            "cancel": "Cancel upload"
+            "cancel": "Cancel upload",
+            "cover": "Cover",
+            "coverField": "Cover shown in lists (BandUp draws one if you skip it)"
         },
         "editor": {
             "parts": "Parts of the test",
@@ -1278,7 +1280,7 @@
             "partTitle": "Title of the passage, optional",
             "passage": "Passage",
             "transcript": "Transcript, only you and reviewers see it",
-            "partExtras": "Instructions for the whole part",
+            "partExtras": "Instructions, picture and cover of the part",
             "instructions": "Instructions",
             "groupTitle": "Group {number} · {name}",
             "question": "Question {number}",

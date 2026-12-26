@@ -1066,7 +1066,7 @@ function SectionEditor({
                     label={t('partExtras')}
                     filled={
                         !!initial.instructions ||
-                        initial.media.some(({ kind }) => kind === 'IMAGE')
+                        initial.media.some(({ kind }) => kind !== 'AUDIO')
                     }
                 >
                     <MarkdownField
@@ -1078,6 +1078,11 @@ function SectionEditor({
                         name={`${path}.media`}
                         kind="IMAGE"
                         label={media('image')}
+                    />
+                    <MediaField
+                        name={`${path}.media`}
+                        kind="COVER"
+                        label={media('coverField')}
                     />
                 </Extras>
             </Card>

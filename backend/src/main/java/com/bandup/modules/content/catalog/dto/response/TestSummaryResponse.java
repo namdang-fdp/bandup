@@ -18,4 +18,9 @@ public record TestSummaryResponse(
         Integer durationSeconds,
         List<Skill> skills,
         Instant publishedAt,
-        @Schema(description = "Written by AI, then checked by a person") boolean aiGenerated) {}
+        @Schema(description = "Written by AI, then checked by a person") boolean aiGenerated,
+        @Schema(
+                        types = {"string", "null"},
+                        description =
+                                "The uploaded picture of its first part with one. Signed; works for one hour")
+                String coverUrl) {}

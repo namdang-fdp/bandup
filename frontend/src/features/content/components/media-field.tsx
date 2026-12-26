@@ -16,7 +16,7 @@ import { useEditor, useValue } from '../hooks/use-editor';
 import { useUpload } from '../hooks/use-upload';
 import { freshUrl, type MediaForm, type TestForm } from '../utils/test-form';
 
-const accept: Record<MediaKind, string> = {
+const accept = {
     AUDIO: '.mp3,.m4a',
     IMAGE: '.png,.jpg,.jpeg,.webp',
 };
@@ -38,6 +38,7 @@ export function MediaField({
     const { getValues } = useFormContext<TestForm>();
     const [list, change] = useValue(name);
     const { upload, progress, cancel, error } = useUpload([kind], createUpload);
+    const file = kind === 'AUDIO' ? kind : 'IMAGE';
     const [over, setOver] = useState(false);
     const files = list.filter((media) => media.kind === kind);
     const busy = progress !== null;
@@ -88,7 +89,7 @@ export function MediaField({
         <Input
             id={id}
             type="file"
-            accept={accept[kind]}
+            accept={accept[file]}
             className="sr-only"
             onChange={({ target }) => {
                 void send(target.files?.[0]);
@@ -104,7 +105,7 @@ export function MediaField({
             {files.map((media) => (
                 <div key={media.localId} className="grid gap-2">
                     <MediaPlayer
-                        kind={kind}
+                        kind={file}
                         url={media.url}
                         label={label}
                         renew={() => void renew(media.url)}
@@ -139,7 +140,7 @@ export function MediaField({
                             'text-brand-text focus-within:ring-ring/50 cursor-pointer focus-within:ring-[3px]',
                         )}
                     >
-                        {t(`${kind}.replace`)}
+                        {t(`${file}.replace`)}
                         {input}
                     </Label>
                     <Button
@@ -151,7 +152,7 @@ export function MediaField({
                             change(list.filter((media) => media.kind !== kind))
                         }
                     >
-                        {t(`${kind}.remove`)}
+                        {t(`${file}.remove`)}
                     </Button>
                 </div>
             ) : (
@@ -177,10 +178,10 @@ export function MediaField({
                     />
                     <span className="grid gap-0.5">
                         <span className="font-extrabold">
-                            {t(`${kind}.choose`)}
+                            {t(`${file}.choose`)}
                         </span>
                         <span className="text-muted-foreground text-sm font-semibold">
-                            {t(`${kind}.limit`)}
+                            {t(`${file}.limit`)}
                         </span>
                     </span>
                     {input}
@@ -188,7 +189,7 @@ export function MediaField({
             )}
             <FormError>
                 {error === 'type' || error === 'size'
-                    ? t(`${kind}.${error}`)
+                    ? t(`${file}.${error}`)
                     : error && message(error)}
             </FormError>
         </div>

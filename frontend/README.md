@@ -207,6 +207,8 @@ minute.
   tells one that was cut from one that is damaged. It then goes through `importSchema` like a file.
 - A pasted part keeps the files that were attached (`keepMedia`). When its question numbers jump they are
   left alone, because the AI has probably skipped a question and the next save says where.
+- `COVER` is a third kind of file, at most one for each part, set next to the instructions of the part. It
+  shows in lists only: the paper of a learner never has it, while authors and reviewers see it labelled.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
 - `utils/test-diff.ts` compares a submission with the one before, or a new version with its original.
@@ -278,6 +280,7 @@ sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowi
 
 - A clip of the library opens a dialog to choose between dictation and shadowing (`?mode=shadowing`).
   The clip itself has no switch: each screen has one task.
+- A listening part of a test shows its uploaded cover, if any, like the poster of a lesson.
 - The filter shows only topics that have lessons (`filledTopics` in `library.tsx`). Add a topic there
   together with its first lesson.
 - The library hears of a lesson or a test within five minutes of publishing, when Spring compares

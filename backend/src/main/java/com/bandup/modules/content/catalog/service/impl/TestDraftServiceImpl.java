@@ -75,6 +75,11 @@ public class TestDraftServiceImpl implements TestDraftService {
                     new UploadPolicy(
                             "content-image",
                             Set.of("image/png", "image/jpeg", "image/webp"),
+                            5 * MEGABYTE),
+                    MediaKind.COVER,
+                    new UploadPolicy(
+                            "content-cover",
+                            Set.of("image/png", "image/jpeg", "image/webp"),
                             5 * MEGABYTE));
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 30);
     private static final int MAX_UNFINISHED = 100;
@@ -151,6 +156,7 @@ public class TestDraftServiceImpl implements TestDraftService {
                         PageRequest.of(request.page(), request.size()));
         var ids = found.map(ExamTest::getId).getContent();
         var skills = tests.skillsOf(ids);
+        var covers = media.coversOf(ids);
         var names = identity.displayNames(found.map(ExamTest::getCreatedBy).toSet());
         var reviews =
                 tests.findLastReviews(ids).stream()
@@ -160,7 +166,10 @@ public class TestDraftServiceImpl implements TestDraftService {
                         test,
                         skills.getOrDefault(test.getId(), List.of()),
                         names.get(test.getCreatedBy()),
-                        reviews.get(test.getId())));
+                        reviews.get(test.getId()),
+                        covers.containsKey(test.getId())
+                                ? storage.presignRead(covers.get(test.getId()), READ_TTL)
+                                : null));
     }
 
     @Override
@@ -286,6 +295,7 @@ public class TestDraftServiceImpl implements TestDraftService {
             SaveTestRequest request,
             Map<Upload, StoredObject> ready,
             Supplier<ExamTest> target) {
+        requireCovers(request);
         Map<Upload, StoredObject> stored = new HashMap<>(ready);
         Set<String> replaced = new HashSet<>();
         TestDraftResponse saved;
@@ -418,6 +428,18 @@ public class TestDraftServiceImpl implements TestDraftService {
                                         (a, b) -> a));
         if (sizes.values().stream().mapToLong(Long::longValue).sum() > MAX_TEST_SIZE)
             throw new ApiException(CatalogError.TEST_TOO_LARGE, null);
+    }
+
+    /** Lists show one picture for each part, so nothing else may bring one. */
+    private static void requireCovers(SaveTestRequest request) {
+        long covers = media(request).filter(m -> m.kind() == MediaKind.COVER).count();
+        var bySection =
+                request.sections().stream()
+                        .map(s ->
+                                s.media().stream().filter(m -> m.kind() == MediaKind.COVER).count())
+                        .toList();
+        if (bySection.stream().anyMatch(count -> count > 1)
+                || bySection.stream().mapToLong(Long::longValue).sum() < covers) throw invalid();
     }
 
     /** Someone else's test looks like one that does not exist. */

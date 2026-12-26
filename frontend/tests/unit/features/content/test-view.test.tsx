@@ -3,7 +3,7 @@ import { act } from 'react';
 import { expect, it, vi } from 'vitest';
 import type { TestDraft } from '@/features/content/api/tests';
 import { TestView } from '@/features/content/components/test-view';
-import { draft } from './fixtures';
+import { draft, media } from './fixtures';
 import { click, setup, text } from '../../render';
 
 const screen = setup();
@@ -45,6 +45,14 @@ const test = (groups: Group[]): TestDraft => {
     made.sections[0].content.passage = `Passage ${evil}`;
     return made;
 };
+
+it('says which picture is the cover, because learners do not get it', async () => {
+    const made = test([]);
+    made.sections[0].media = [media('m-9', 'cover', 'COVER')];
+    await screen.render(<TestView renew={vi.fn()} test={made} />);
+    expect(document.querySelector('figure img')).not.toBeNull();
+    expect(document.querySelector('figcaption')?.textContent).toBe('Ảnh bìa');
+});
 
 it('says which answer is right in words, for every kind of question', async () => {
     await screen.render(

@@ -14,6 +14,6 @@ public record CreateUploadRequest(
                 @Size(max = 100)
                 @Schema(
                         description =
-                                "AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE: image/png, image/jpeg or image/webp, up to 5 MB.",
+                                "AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE and COVER: image/png, image/jpeg or image/webp, up to 5 MB.",
                         example = "audio/mpeg")
                 String contentType) {}

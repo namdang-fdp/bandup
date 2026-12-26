@@ -13701,14 +13701,14 @@
         "properties" : {
           "contentType" : {
             "type" : "string",
-            "description" : "AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE: image/png, image/jpeg or image/webp, up to 5 MB.",
+            "description" : "AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE and COVER: image/png, image/jpeg or image/webp, up to 5 MB.",
             "example" : "audio/mpeg",
             "maxLength" : 100,
             "minLength" : 0
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           }
         },
         "required" : [ "contentType", "kind" ]
@@ -14709,6 +14709,10 @@
       "ManagedTestResponse" : {
         "type" : "object",
         "properties" : {
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -14767,7 +14771,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
+        "required" : [ "coverUrl", "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
       },
       "MatchRecordResponse" : {
         "type" : "object",
@@ -16525,7 +16529,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           },
           "mimeType" : {
             "type" : "string"
@@ -16813,7 +16817,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           },
           "uploadKey" : {
             "type" : "string",
@@ -16847,6 +16851,10 @@
           "aiGenerated" : {
             "type" : "boolean",
             "description" : "Written by AI, then checked by a person"
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
           },
           "description" : {
             "type" : [ "string", "null" ]
@@ -16888,7 +16896,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "aiGenerated", "description", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "description", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title" ]
       },
       "TestOverviewSection" : {
         "type" : "object",
@@ -17003,7 +17011,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           },
           "mimeType" : {
             "type" : "string"
@@ -17376,6 +17384,10 @@
             "type" : "boolean",
             "description" : "Written by AI, then checked by a person"
           },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -17407,7 +17419,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "aiGenerated", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
       },
       "UnreadCountResponse" : {
         "type" : "object",

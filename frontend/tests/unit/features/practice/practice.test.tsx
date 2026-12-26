@@ -15,6 +15,7 @@ const screen = setup();
 const test = (changes: Partial<api.TestSummary> = {}): api.TestSummary => ({
     id: 't-1',
     aiGenerated: false,
+    coverUrl: null,
     examCode: 'VSTEP',
     kind: 'SKILL',
     title: 'Chuyến tàu sớm',
@@ -49,6 +50,17 @@ it('starts with the exam of the goal', async () => {
     );
     expect(text()).toContain('Chuyến tàu sớm');
     expect(text()).toContain('60 phút');
+});
+
+it('shows the uploaded cover of a test', async () => {
+    tests.mockResolvedValue({
+        data: [test({ coverUrl: 'https://files.test/cover' })],
+        meta: { total: 1 },
+    });
+    await open();
+    expect(document.querySelector('a img')?.getAttribute('src')).toBe(
+        'https://files.test/cover',
+    );
 });
 
 it.each([

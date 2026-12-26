@@ -22,6 +22,7 @@ import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
+import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
 import com.bandup.modules.content.lesson.service.LessonClipService;
 import com.bandup.modules.content.review.enumType.FlagReason;
 import com.bandup.modules.content.review.service.QuestionFlagService;
@@ -35,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -56,6 +58,7 @@ public class ContentApiServiceImpl implements ContentApi {
             UUID id, TestSection section, String transcript, List<String> objectKeys) {}
 
     ExamTestRepository tests;
+    MediaAssetRepository media;
     LessonClipService lessons;
     QuestionFlagService flags;
     ObjectStorage storage;
@@ -177,7 +180,12 @@ public class ContentApiServiceImpl implements ContentApi {
     public ClipMedia clipMedia(UUID sourceId, UUID clipId) {
         return recording(sourceId, clipId)
                 .map(clip ->
-                        new ClipMedia(clip.objectKeys().stream().map(this::sign).toList(), null))
+                        new ClipMedia(
+                                clip.objectKeys().stream().map(this::sign).toList(),
+                                clip.section()
+                                        .cover()
+                                        .map(cover -> sign(cover.getObjectKey()))
+                                        .orElse(null)))
                 .or(() -> lessons.publishedMedia(clipId))
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
     }
@@ -195,7 +203,9 @@ public class ContentApiServiceImpl implements ContentApi {
     @Override
     @Transactional(readOnly = true)
     public Map<UUID, String> clipPosters(Collection<UUID> clipIds) {
-        return lessons.posters(clipIds);
+        Map<UUID, String> posters = new HashMap<>(lessons.posters(clipIds));
+        media.clipCoversOf(clipIds).forEach((clip, key) -> posters.put(clip, sign(key)));
+        return posters;
     }
 
     private Optional<ExamTest> open(UUID testId) {

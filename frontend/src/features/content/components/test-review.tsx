@@ -179,6 +179,11 @@ export function TestReview({ id }: { id: string }) {
                                 <TestCover
                                     test={{
                                         ...test,
+                                        coverUrl: test.sections
+                                            .flatMap(({ media }) => media)
+                                            .find(
+                                                ({ kind }) => kind === 'COVER',
+                                            )?.url,
                                         skills: [
                                             ...new Set(
                                                 test.sections.map(
