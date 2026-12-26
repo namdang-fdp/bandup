@@ -15,7 +15,7 @@ import { useCall } from '../stores/call';
 import { useRoomSession } from '../stores/room-session';
 import { clockText } from '../utils/clock';
 import { DeviceButton } from './call-buttons';
-import { usePhaseText } from './clock-card';
+import { usePhaseText } from './sky-clock';
 
 /** The room in a corner of every other page: what the clock says, and the way back. */
 export function RoomDock() {

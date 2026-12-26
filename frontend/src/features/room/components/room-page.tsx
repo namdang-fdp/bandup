@@ -1,12 +1,15 @@
 'use client';
 
 import {
+    CalendarClock,
     DoorOpen,
     Flag,
     LogOut,
+    MessageCircle,
     MoreHorizontal,
     Settings,
     UserRoundPlus,
+    Users,
     WifiOff,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -14,8 +17,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ErrorScreen } from '@/components/error-screen';
-import { ListState } from '@/components/list-state';
-import { Segments } from '@/components/segments';
+import { LearnerAvatar } from '@/components/learner-avatar';
 import { StatusScreen } from '@/components/status-screen';
 import {
     AlertDialog,
@@ -33,34 +35,40 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Workspace } from '@/components/workspace';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { cn } from '@/lib/utils';
-import type { Room } from '../api/rooms';
+import type { Room, RoomPerson } from '../api/rooms';
+import { useRoomCall } from '../hooks/use-call';
 import { useFocusBack } from '../hooks/use-focus-back';
 import { useLeaveRoom } from '../hooks/use-leave-room';
-import { useRoom, useRoomList } from '../hooks/use-rooms';
+import { usePeople, useRoom, useRoomList } from '../hooks/use-rooms';
 import { useRoomTimer } from '../hooks/use-timer';
+import { useCall } from '../stores/call';
 import { useLive, useRoomSession } from '../stores/room-session';
-import { CallCard } from './call-card';
-import { ChatCard } from './chat-card';
-import { ClockCard } from './clock-card';
+import { CallDoor } from './call-door';
+import { CallControls, CallNotice, CallStage, StageNotice } from './call-stage';
+import { ChatPanel } from './chat-panel';
 import { InvitePanel } from './invite-panel';
-import { PeopleCard } from './people-card';
-import { PlansCard } from './plans-card';
-import { RankingCard } from './ranking-card';
+import { PeoplePanel } from './people-panel';
+import { PlansPanel } from './plans-panel';
+import { Ranking } from './ranking';
 import { ReportDialog } from './report-dialog';
 import { RoomGate } from './room-gate';
 import { RoomSettings } from './room-settings';
-import { SpaceCard } from './space-card';
-import { TasksCard } from './tasks-card';
+import { SceneButton } from './scene-button';
+import {
+    spaceTool,
+    StudyScreen,
+    StudyWait,
+    tasksTool,
+    type Tool,
+} from './study-screen';
 
 export const RoomPage = ({ id }: { id: string }) => (
-    <RoomGate>
+    <RoomGate wait={<StudyWait />}>
         <Open id={id} />
     </RoomGate>
 );
@@ -72,7 +80,6 @@ function Open({ id }: { id: string }) {
     if (error instanceof ApiError && error.status === 404)
         return (
             <StatusScreen
-                embedded
                 mood="wow"
                 title={t('page.gone')}
                 text={t('page.goneText')}
@@ -84,23 +91,22 @@ function Open({ id }: { id: string }) {
         );
     if (error && !room)
         return <ErrorScreen text={message(error)} home="/rooms" />;
-    if (!room)
-        return (
-            <div aria-busy className="p-8">
-                <Skeleton className="h-96 rounded-3xl" />
-            </div>
-        );
+    if (!room) return <StudyWait />;
     return <Inside room={room} />;
 }
 
-type Tab = 'study' | 'chat' | 'people';
 const menuId = 'room-menu';
 
 function Inside({ room }: { room: Room }) {
-    const t = useTranslations('room.page');
+    const t = useTranslations('room');
     const enter = useRoomSession((session) => session.enter);
     const leave = useLeaveRoom(room.id);
-    const timer = useRoomTimer(room.id);
+    const { data: timer } = useRoomTimer(room.id);
+    const { data: people } = usePeople(room.id);
+    const { data: call } = useRoomCall(room.id);
+    const calling = useCall(
+        ({ status, roomId }) => status !== 'out' && roomId === room.id,
+    );
     const router = useRouter();
     const menu = useRef<HTMLButtonElement>(null);
     const focusBack = useFocusBack(menu);
@@ -108,135 +114,146 @@ function Inside({ room }: { room: Room }) {
         null,
     );
     const [leaving, setLeaving] = useState(false);
-    // Phones show one part at a time, wide screens all of them.
-    const [tab, setTab] = useState<Tab>('study');
-    const wide = useWide();
+    const [atDoor, setAtDoor] = useState(false);
+    const [big, setBig] = useState(false);
     const { data: mine } = useRoomList('MINE');
     const unread = mine?.find(({ id }) => id === room.id)?.unread ?? 0;
     useEffect(() => enter(room.id), [enter, room.id]);
-    const on = (...tabs: Tab[]) => (tabs.includes(tab) ? '' : 'max-lg:hidden');
+    const present = people?.filter(({ present }) => present) ?? [];
+    const tools: Tool[] = [
+        {
+            name: 'people',
+            side: 'top',
+            title: t('people.title', { count: present.length }),
+            icon: Users,
+            face: present.length > 0 && <Faces people={present} />,
+            content: () => (
+                <div className="grid gap-7">
+                    {room.description && (
+                        <p className="text-muted-foreground break-words">
+                            {room.description}
+                        </p>
+                    )}
+                    <PeoplePanel room={room} onInvite={() => open('invite')} />
+                    <Ranking roomId={room.id} />
+                </div>
+            ),
+        },
+        spaceTool(t('space.title')),
+        tasksTool(t('tasks.title'), room.id),
+        {
+            name: 'plans',
+            side: 'left',
+            title: t('plans.title'),
+            icon: CalendarClock,
+            content: () => <PlansPanel room={room} />,
+        },
+        {
+            name: 'chat',
+            side: 'right',
+            title: t('chat.title'),
+            icon: MessageCircle,
+            count: unread,
+            label: unread
+                ? t('page.chatUnread', { count: unread })
+                : t('chat.title'),
+            fills: true,
+            content: (visible) => (
+                <ChatPanel
+                    roomId={room.id}
+                    host={room.host}
+                    visible={visible}
+                />
+            ),
+        },
+    ];
     return (
-        <Workspace
-            wide
+        <StudyScreen
             title={room.name}
-            description={room.description}
-            back={{ href: '/rooms', text: t('back') }}
-            actions={
+            back={t('page.back')}
+            roomId={room.id}
+            timer={timer}
+            tools={tools}
+            notice={
                 <>
-                    <Button variant="outline" onClick={() => open('invite')}>
-                        <UserRoundPlus aria-hidden />
-                        {t('invite')}
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        title={t('outHint')}
-                        onClick={() => {
-                            useRoomSession.getState().leave();
-                            router.push('/rooms');
-                        }}
-                    >
-                        <DoorOpen aria-hidden />
-                        {t('out')}
-                    </Button>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button
-                                id={menuId}
-                                ref={menu}
-                                variant="ghost"
-                                size="icon"
-                                aria-label={t('more')}
-                            >
-                                <MoreHorizontal aria-hidden />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                            align="end"
-                            aria-labelledby={menuId}
-                        >
-                            {room.host && (
-                                <DropdownMenuItem
-                                    onSelect={() => open('settings')}
-                                >
-                                    <Settings aria-hidden />
-                                    {t('settings')}
-                                </DropdownMenuItem>
-                            )}
-                            <DropdownMenuItem onSelect={() => setLeaving(true)}>
-                                <LogOut aria-hidden />
-                                {t('leave')}
-                            </DropdownMenuItem>
-                            {!room.host && (
-                                <DropdownMenuItem
-                                    onSelect={() => open('report')}
-                                >
-                                    <Flag aria-hidden />
-                                    {t('report')}
-                                </DropdownMenuItem>
-                            )}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <ConnectionNotice />
+                    {call && (
+                        <CallNotice
+                            call={call}
+                            inside={calling}
+                            onDoor={() => setAtDoor(true)}
+                        />
+                    )}
                 </>
             }
-        >
-            <ConnectionNotice />
-            <Segments
-                className="lg:hidden"
-                label={t('parts')}
-                value={tab}
-                items={[
-                    { value: 'study', text: t('study') },
-                    {
-                        value: 'chat',
-                        text:
-                            unread && tab !== 'chat'
-                                ? t('chatUnread', { count: unread })
-                                : t('chat'),
-                    },
-                    { value: 'people', text: t('people') },
-                ]}
-                onChange={setTab}
-            />
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(20rem,1fr)]">
-                <div className="grid min-w-0 gap-6">
-                    <div className={on('study')}>
-                        <ListState query={timer} rows={1}>
-                            {(data) => (
-                                <ClockCard roomId={room.id} timer={data} />
-                            )}
-                        </ListState>
-                    </div>
-                    <div className={cn('empty:hidden', on('people'))}>
-                        <CallCard room={room} />
-                    </div>
-                    <ChatCard
-                        roomId={room.id}
-                        host={room.host}
-                        visible={wide || tab === 'chat'}
-                        className={cn(
-                            'h-[70svh] min-h-96 lg:h-[34rem]',
-                            on('chat'),
+            call={
+                call && {
+                    big: calling && big,
+                    stage: calling && (
+                        <CallStage room={room} call={call} big={big} />
+                    ),
+                    controls: calling && (
+                        <CallControls call={call} big={big} onBig={setBig} />
+                    ),
+                    door: !calling && (
+                        <CallDoor
+                            roomId={room.id}
+                            call={call}
+                            open={atDoor}
+                            onOpen={setAtDoor}
+                        />
+                    ),
+                }
+            }
+            menu={
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <SceneButton
+                            id={menuId}
+                            ref={menu}
+                            look="bare"
+                            size="icon"
+                            aria-label={t('page.more')}
+                        >
+                            <MoreHorizontal aria-hidden className="size-5" />
+                        </SceneButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" aria-labelledby={menuId}>
+                        <DropdownMenuItem onSelect={() => open('invite')}>
+                            <UserRoundPlus aria-hidden />
+                            {t('page.invite')}
+                        </DropdownMenuItem>
+                        {room.host && (
+                            <DropdownMenuItem onSelect={() => open('settings')}>
+                                <Settings aria-hidden />
+                                {t('page.settings')}
+                            </DropdownMenuItem>
                         )}
-                    />
-                </div>
-                <div className="grid min-w-0 gap-6">
-                    <div className={on('people')}>
-                        <PeopleCard room={room} />
-                    </div>
-                    <div className={on('study')}>
-                        <PlansCard room={room} />
-                    </div>
-                    <div className={on('study')}>
-                        <TasksCard roomId={room.id} />
-                    </div>
-                    <div className={on('people')}>
-                        <RankingCard roomId={room.id} />
-                    </div>
-                    <div className={on('study')}>
-                        <SpaceCard />
-                    </div>
-                </div>
-            </div>
+                        {!room.host && (
+                            <DropdownMenuItem onSelect={() => open('report')}>
+                                <Flag aria-hidden />
+                                {t('page.report')}
+                            </DropdownMenuItem>
+                        )}
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                            title={t('page.outHint')}
+                            onSelect={() => {
+                                useRoomSession.getState().leave();
+                                router.push('/rooms');
+                            }}
+                        >
+                            <DoorOpen aria-hidden />
+                            {t('page.out')}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => setLeaving(true)}>
+                            <LogOut aria-hidden />
+                            {t('page.leave')}
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            }
+        >
             {dialog === 'report' && (
                 <ReportDialog
                     roomId={room.id}
@@ -249,7 +266,7 @@ function Inside({ room }: { room: Room }) {
                 open={dialog === 'invite' || dialog === 'settings'}
                 onOpenChange={() => open(null)}
             >
-                <DialogContent closeLabel={t('close')} {...focusBack}>
+                <DialogContent closeLabel={t('page.close')} {...focusBack}>
                     {dialog === 'invite' && <InvitePanel room={room} />}
                     {dialog === 'settings' && (
                         <RoomSettings room={room} onDone={() => open(null)} />
@@ -265,56 +282,68 @@ function Inside({ room }: { room: Room }) {
                 >
                     <AlertDialogHeader>
                         <AlertDialogTitle className="break-words">
-                            {t('leaveTitle', { name: room.name })}
+                            {t('page.leaveTitle', { name: room.name })}
                         </AlertDialogTitle>
                         <AlertDialogDescription>
-                            {t('leaveText')} {room.host && t('leaveHost')}
+                            {t('page.leaveText')}{' '}
+                            {room.host && t('page.leaveHost')}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>{t('keep')}</AlertDialogCancel>
+                        <AlertDialogCancel>{t('page.keep')}</AlertDialogCancel>
                         <AlertDialogAction onClick={() => leave.mutate()}>
-                            {t('leave')}
+                            {t('page.leave')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </Workspace>
+        </StudyScreen>
     );
 }
 
-function useWide() {
-    const [wide, setWide] = useState(false);
-    useEffect(() => {
-        const query = matchMedia('(min-width: 64rem)');
-        const read = () => setWide(query.matches);
-        read();
-        query.addEventListener('change', read);
-        return () => query.removeEventListener('change', read);
-    }, []);
-    return wide;
-}
+/** Who is here right now, as a button. */
+const Faces = ({ people }: { people: RoomPerson[] }) => (
+    <span className="flex items-center -space-x-2">
+        {people.slice(0, 3).map(({ userId, avatarUrl }) => (
+            <LearnerAvatar
+                key={userId}
+                id={userId}
+                url={avatarUrl}
+                // The list of people renews links, this only shows what it has.
+                read={async () => null}
+                size={32}
+                className="size-8 rounded-full ring-2 ring-white/80"
+            />
+        ))}
+        {people.length > 3 && (
+            <span className="bg-foreground relative grid h-8 min-w-8 place-items-center rounded-full px-1.5 text-xs tabular-nums ring-2 ring-white/80">
+                +{people.length - 3}
+            </span>
+        )}
+    </span>
+);
 
 /** Only when something is wrong for longer than a moment. */
-export function ConnectionNotice() {
+function ConnectionNotice() {
     const t = useTranslations('room.page');
     const state = useLive((live) => live.state);
     const reconnect = useLive((live) => live.reconnect);
     if (state !== 'waiting' && state !== 'replaced') return null;
     return (
-        <div
-            role="status"
-            className="bg-warning-soft text-warning animate-in fade-in flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold"
-        >
-            <WifiOff aria-hidden className="size-5" />
+        <StageNotice icon={<WifiOff aria-hidden />}>
             <p className="min-w-0 flex-1">
                 {t(state === 'waiting' ? 'reconnecting' : 'elsewhere')}
             </p>
             {state === 'replaced' && (
-                <Button size="sm" variant="outline" onClick={reconnect}>
+                <SceneButton
+                    look="solid"
+                    size="sm"
+                    className="-my-1"
+                    onClick={reconnect}
+                >
                     {t('useHere')}
-                </Button>
+                </SceneButton>
             )}
-        </div>
+        </StageNotice>
     );
 }

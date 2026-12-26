@@ -2,47 +2,42 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
-import { ListState } from '@/components/list-state';
-import { Workspace } from '@/components/workspace';
+import { ErrorScreen } from '@/components/error-screen';
+import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { useStudy } from '../hooks/use-timer';
 import { useRoomSession } from '../stores/room-session';
-import { ClockCard } from './clock-card';
 import { RoomGate } from './room-gate';
-import { SpaceCard } from './space-card';
-import { TasksCard } from './tasks-card';
+import { spaceTool, StudyScreen, StudyWait, tasksTool } from './study-screen';
 
 /** The same clock, tasks and sounds without a room. */
 export const AlonePage = () => (
-    <RoomGate>
+    <RoomGate wait={<StudyWait />}>
         <Alone />
     </RoomGate>
 );
 
 function Alone() {
-    const t = useTranslations('room.alone');
-    const study = useStudy();
+    const t = useTranslations('room');
+    const message = useErrorMessage();
+    const { data: study, error } = useStudy();
     const setAlone = useRoomSession((session) => session.setAlone);
-    const running = study.data && study.data.timer.status !== 'IDLE';
+    const running = study && study.timer.status !== 'IDLE';
     // Started on another device or before a reload.
     useEffect(() => {
         if (running !== undefined) setAlone(running);
     }, [running, setAlone]);
+    if (error && !study)
+        return <ErrorScreen text={message(error)} home="/rooms" />;
     return (
-        <Workspace
-            wide
-            title={t('title')}
-            description={t('text')}
-            back={{ href: '/rooms', text: t('back') }}
-        >
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(20rem,1fr)]">
-                <ListState query={study} rows={1}>
-                    {({ timer }) => <ClockCard roomId={null} timer={timer} />}
-                </ListState>
-                <div className="grid min-w-0 gap-6">
-                    <TasksCard roomId={null} />
-                    <SpaceCard />
-                </div>
-            </div>
-        </Workspace>
+        <StudyScreen
+            title={t('alone.title')}
+            back={t('alone.back')}
+            roomId={null}
+            timer={study?.timer}
+            tools={[
+                spaceTool(t('space.title')),
+                tasksTool(t('tasks.title'), null),
+            ]}
+        />
     );
 }
