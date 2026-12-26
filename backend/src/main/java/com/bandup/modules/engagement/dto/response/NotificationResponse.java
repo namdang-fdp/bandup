@@ -18,7 +18,7 @@ public record NotificationResponse(
                 UUID testId,
         @Schema(
                         types = {"string", "null"},
-                        description = "Title of the test at that time")
+                        description = "Title of the test, or of the study time, at that time")
                 String title,
         @Schema(
                         types = {"string", "null"},
@@ -30,5 +30,21 @@ public record NotificationResponse(
                 String planName,
         @Schema(
                         types = {"string", "null"},
-                        description = "When the plan ends")
-                Instant endsAt) {}
+                        description = "When the plan or the invitation ends")
+                Instant endsAt,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The study room it is about; it may be closed by now")
+                UUID roomId,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Name of the room at that time")
+                String roomName,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "Who invited to the room")
+                String personName,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "When the study time starts")
+                Instant startsAt) {}

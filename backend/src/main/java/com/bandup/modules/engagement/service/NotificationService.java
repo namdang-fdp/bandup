@@ -23,6 +23,26 @@ public interface NotificationService {
     /** As above. */
     void addPlanEnding(UUID id, UUID userId, String planName, Instant endsAt, Instant occurredAt);
 
+    /** As above. */
+    void addInvitation(
+            UUID id,
+            UUID userId,
+            UUID roomId,
+            String roomName,
+            String inviterName,
+            Instant endsAt,
+            Instant occurredAt);
+
+    /** As above. */
+    void addStudyReminder(
+            UUID id,
+            UUID userId,
+            UUID roomId,
+            String roomName,
+            String title,
+            Instant startsAt,
+            Instant occurredAt);
+
     /** What happened last comes first. */
     Page<NotificationResponse> list(UUID userId, ListNotificationsRequest request);
 
