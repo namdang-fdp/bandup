@@ -8,7 +8,7 @@ const ink = '#351d2d';
 const spots = (count: number, width: number, height: number) =>
     Array.from({ length: count }, (_, i) => ({
         x: (i * 137.5) % width,
-        y: (i * 61.8 * 1.7) % height,
+        y: (i * 0.7548 * height) % height,
         size: 1 + ((i * 7) % 5) / 4,
     }));
 
