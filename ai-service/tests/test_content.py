@@ -36,6 +36,7 @@ from bandup_ai.room.follow_up import Answered
 from bandup_ai.room.speech import _unset
 from bandup_ai.routes import SmokeText
 from bandup_ai.speaking import PieceToSpeak
+from bandup_ai.speaking_grading import SpeakingInput
 from bandup_ai.writing import WritingInput
 
 MARK = "canary-of-a-user"
@@ -61,6 +62,17 @@ SAMPLES: dict[str, BaseModel] = {
     ),
     "speaking-follow-up": Answered(
         question=f"What about {MARK}?", answer=f"I like {MARK}.", asked=[f"What about {MARK}?"]
+    ),
+    "speaking-grading": SpeakingInput.model_validate(
+        {
+            "exam": "VSTEP",
+            "language": "vi",
+            "answers": [{"part": 1, "question": f"Why {MARK}?", "answer": f"I like {MARK}."}],
+            "wordsPerMinute": 90,
+            "longPauses": 1,
+            "fillers": 0,
+            "weakWords": [MARK],
+        }
     ),
     # What is written on the page is in LocalMedia.
     "test-import-page": PageInput.model_validate({"mediaUrl": "http://x/y"}),
