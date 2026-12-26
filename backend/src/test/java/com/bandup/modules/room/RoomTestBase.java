@@ -65,14 +65,15 @@ public abstract class RoomTestBase {
         registry.add("bandup.realtime.silence", () -> "PT4S");
         // Tests run the jobs themselves.
         registry.add("bandup.room.keep-interval", () -> "P1D");
+        registry.add("bandup.room.sweep", () -> "P1D");
         registry.add("bandup.rate-limit.user.per-minute", () -> "6000");
     }
 
     @BeforeEach
     void signIn() {
         ENDED.clear();
-        for (String table : List.of("room_invite", "room_ban", "room_member", "room"))
-            jdbc.update("DELETE FROM room." + table);
+        jdbc.execute(
+                "TRUNCATE room.room, room.study_timer, room.study_session, room.study_task CASCADE");
         jdbc.update("DELETE FROM community.block");
         jdbc.update("DELETE FROM community.friendship");
         // New accounts for every test, so none runs into the limits the last one used up.
@@ -178,6 +179,45 @@ public abstract class RoomTestBase {
 
     protected void block(String a, String b) {
         ok(put(a, "/friends/" + userId(b) + "/block", null));
+    }
+
+    protected Reply press(String user, String roomId, String action) {
+        String path = "/rooms/" + roomId + "/timer";
+        return press(user, path, ok(get(user, path)).path("version").asInt(), action);
+    }
+
+    protected Reply press(String user, String path, int version, String action) {
+        return post(user, path, "{\"action\":\"%s\",\"version\":%d}".formatted(action, version));
+    }
+
+    /** As if everything about studying had happened earlier. Who is here now stays here. */
+    protected void rewind(int minutes) {
+        jdbc.update(
+                "UPDATE room.study_timer SET running_since = running_since - make_interval(mins => ?),"
+                        + " ends_at = ends_at - make_interval(mins => ?)",
+                minutes,
+                minutes);
+        jdbc.update(
+                "UPDATE room.study_session SET started_at = started_at - make_interval(mins => ?)",
+                minutes);
+        jdbc.update(
+                "UPDATE room.study_interval SET started_at = started_at - make_interval(mins => ?),"
+                        + " ended_at = ended_at - make_interval(mins => ?)",
+                minutes,
+                minutes);
+    }
+
+    /** Minutes of finished focus. */
+    protected long focused(String user) {
+        return jdbc.queryForObject(
+                "SELECT coalesce(round(sum(extract(epoch FROM ended_at - started_at)) / 60), 0)"
+                        + " FROM room.study_interval WHERE user_id = ?::uuid AND ended_at IS NOT NULL",
+                Long.class,
+                userId(user));
+    }
+
+    protected boolean focusing(String user) {
+        return ok(get(user, "/study")).at("/session/focusing").asBoolean(false);
     }
 
     protected static List<String> each(JsonNode list, String field) {
