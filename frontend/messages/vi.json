@@ -269,6 +269,9 @@
         "CALL_LOCKED": "Tính năng gọi của bạn đang bị khoá.",
         "CALL_PAUSED": "Cuộc gọi tạm dừng tới đầu tháng sau.",
         "CALL_UNAVAILABLE": "Chưa nối được cuộc gọi. Thử lại sau ít phút.",
+        "TOO_MANY_PLANS": "Phòng đã có 20 lịch hẹn. Xoá bớt rồi thử lại nhé.",
+        "PLAN_TIME_INVALID": "Giờ này đã qua hoặc còn quá xa. Chọn giờ khác nhé.",
+        "ATTEMPT_NOT_PLANNED": "Bài làm này không dùng được cho lịch hẹn. Hãy chọn bài đã nộp của đúng đề.",
         "OWN_FLAG": "Đây là đề của bạn nên người khác phải xử lý báo lỗi.",
         "FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi.",
         "AI_WORK_UNAVAILABLE": "AI của BandUp đang tạm nghỉ nên chưa nhận việc mới. Bạn thử lại sau nhé.",
@@ -3351,6 +3354,22 @@
             "blocked": {
                 "title": "Đã chặn",
                 "text": "Hai bạn không còn nghe và thấy nhau."
+            },
+            "willRemind": {
+                "title": "Đã đặt nhắc",
+                "text": "Khi bạn đang mở BandUp, chúng tôi báo trước 10 phút."
+            },
+            "reminder": {
+                "title": "{title} sắp bắt đầu",
+                "text": "Lúc {time} ở phòng {room}."
+            },
+            "reported": {
+                "title": "Đã gửi báo cáo",
+                "text": "Bạn không còn thấy nội dung này. Quản trị viên sẽ xem."
+            },
+            "moderated": {
+                "title": "Phòng đã đóng",
+                "text": "Quản trị viên đã đóng phòng này. Phút học của bạn vẫn được giữ."
             }
         },
         "validation": {
@@ -3358,7 +3377,10 @@
             "nameLong": "Tên dài tối đa 60 ký tự.",
             "descriptionLong": "Mô tả dài tối đa 300 ký tự.",
             "seats": "Nhập số từ 2 đến 50.",
-            "range": "Nhập số từ {min} đến {max}."
+            "range": "Nhập số từ {min} đến {max}.",
+            "title": "Đặt tên cho buổi học.",
+            "titleLong": "Tên tối đa 80 ký tự.",
+            "time": "Chọn ngày và giờ."
         },
         "list": {
             "title": "Phòng học",
@@ -3389,7 +3411,12 @@
             "wrongCode": "Mã phòng không đúng",
             "wrongCodeText": "Phòng đã đóng, hoặc chủ phòng đã đổi mã. Hãy xin lại link mới.",
             "doorTitle": "Vào phòng học",
-            "doorText": "Người trong phòng sẽ thấy tên hiển thị của bạn và bạn đang luyện phần nào."
+            "doorText": "Người trong phòng sẽ thấy tên hiển thị của bạn và bạn đang luyện phần nào.",
+            "stats": "Thống kê",
+            "clock": "{focus} phút học, {rest} phút nghỉ",
+            "next": "Buổi tới: {time}",
+            "now": "Đang trong buổi học hẹn",
+            "report": "Báo cáo phòng {name}"
         },
         "form": {
             "newTitle": "Tạo phòng học",
@@ -3442,7 +3469,8 @@
             "close": "Đóng",
             "reconnecting": "Mất kết nối với phòng. Đang nối lại, đồng hồ vẫn chạy.",
             "elsewhere": "Bạn đang mở BandUp ở quá nhiều nơi nên tab này không còn cập nhật.",
-            "useHere": "Dùng ở đây"
+            "useHere": "Dùng ở đây",
+            "report": "Báo cáo phòng"
         },
         "clock": {
             "free": "Đếm giờ tự do",
@@ -3560,7 +3588,8 @@
                 "title": "Cấm {name} vào lại?",
                 "text": "Người này ra khỏi phòng ngay và không vào lại được, tới khi bạn gỡ cấm trong cài đặt phòng.",
                 "yes": "Cấm vào lại"
-            }
+            },
+            "report": "Báo cáo"
         },
         "chat": {
             "title": "Trò chuyện",
@@ -3596,7 +3625,8 @@
             "sending": "Đang gửi",
             "failed": "Chưa gửi được.",
             "again": "Gửi lại",
-            "drop": "Bỏ tin này"
+            "drop": "Bỏ tin này",
+            "report": "Báo cáo tin này"
         },
         "space": {
             "title": "Không gian học",
@@ -3723,6 +3753,192 @@
                 "PAUSED": "Cuộc gọi tạm dừng tới đầu tháng sau.",
                 "FAILED": "Không nối lại được. Kiểm tra mạng rồi vào lại nhé.",
                 "FULL": "Cuộc gọi đã đủ người. Thử lại khi có người ra."
+            },
+            "report": "Báo cáo"
+        },
+        "time": {
+            "little": "Chưa tới 1 phút",
+            "minutes": "{minutes} phút",
+            "hours": "{hours} giờ",
+            "both": "{hours} giờ {minutes} phút"
+        },
+        "plans": {
+            "title": "Lịch học chung",
+            "text": "Hẹn giờ để cả phòng ngồi học cùng nhau.",
+            "none": "Chưa có buổi nào. Chủ phòng là người đặt lịch.",
+            "noneHost": "Chưa có buổi nào. Đặt một giờ để mọi người cùng vào nhé.",
+            "add": "Đặt lịch",
+            "running": "Đang diễn ra",
+            "over": "Đã xong",
+            "actions": "Thao tác với {title}",
+            "edit": "Sửa",
+            "drop": "Xoá",
+            "dropTitle": "Xoá {title}?",
+            "dropText": "Lời nhắc và bảng điểm của buổi này cũng mất. Bài làm của mọi người vẫn còn.",
+            "keep": "Giữ lại",
+            "close": "Đóng",
+            "remind": "Đặt nhắc",
+            "reminding": "Sẽ nhắc bạn",
+            "remindOf": "Nhắc tôi về {title}",
+            "openTest": "Mở đề: {title}",
+            "repeat": {
+                "NONE": "Một lần",
+                "DAILY": "Mỗi ngày",
+                "WEEKLY": "Mỗi tuần"
+            },
+            "newTitle": "Đặt lịch học",
+            "editTitle": "Sửa lịch học",
+            "formText": "Giờ theo múi giờ trên máy của bạn.",
+            "name": "Tên buổi học",
+            "nameExample": "Luyện Đọc tối thứ Năm",
+            "start": "Bắt đầu",
+            "length": "Kéo dài (phút)",
+            "repeats": "Lặp lại",
+            "test": "Đề làm chung",
+            "pickTest": "Chọn đề làm chung",
+            "noTest": "Bỏ đề",
+            "findTest": "Tìm theo tên đề",
+            "noTests": "Không có đề nào khớp.",
+            "create": "Đặt lịch",
+            "save": "Lưu",
+            "saving": "Đang lưu",
+            "scores": "Bảng điểm",
+            "me": "Bạn",
+            "noScores": "Chưa ai chia sẻ điểm.",
+            "share": "Chia sẻ điểm",
+            "shareNewer": "Đổi sang bài mới nhất",
+            "unshare": "Gỡ điểm của tôi",
+            "shareLater": "Làm xong đề, bạn chọn có chia sẻ điểm với phòng hay không.",
+            "grading": "Đang chấm"
+        },
+        "ranking": {
+            "title": "Chăm nhất tuần này",
+            "text": "Phút tập trung trong phòng này, tính từ thứ Hai.",
+            "none": "Tuần này chưa ai bật đồng hồ.",
+            "me": "{name} (bạn)"
+        },
+        "stats": {
+            "title": "Thống kê học",
+            "text": "Thời gian bạn tập trung theo đồng hồ, trong phòng và khi học một mình.",
+            "back": "Phòng học",
+            "total": "Tổng thời gian tập trung",
+            "longest": "Phiên dài nhất",
+            "tasks": "Việc đã xong",
+            "over": "Thời gian tập trung",
+            "range": "Khoảng thời gian",
+            "week": "7 ngày",
+            "month": "30 ngày",
+            "year": "12 tháng",
+            "sum": "Tổng cộng {time}",
+            "nothing": "Chưa có phút nào trong khoảng này. Bật đồng hồ một lần là có.",
+            "byDay": "Thời gian tập trung mỗi ngày",
+            "byMonth": "Thời gian tập trung mỗi tháng",
+            "asTable": "Xem dạng bảng",
+            "when": "Khi nào",
+            "focus": "Tập trung",
+            "axisHours": "{count} giờ",
+            "axisMinutes": "{count}′"
+        },
+        "report": {
+            "room": {
+                "title": "Báo cáo phòng {name}",
+                "text": "Quản trị viên sẽ xem. Phòng này không còn hiện khi bạn tìm phòng."
+            },
+            "person": {
+                "title": "Báo cáo {name}",
+                "text": "Quản trị viên sẽ xem. Trong cuộc gọi, bạn không còn nghe và thấy người này. Họ không biết ai báo cáo."
+            },
+            "message": {
+                "title": "Báo cáo tin nhắn của {name}",
+                "text": "Quản trị viên đọc được tin này. Bạn không còn thấy nó. Người gửi không biết ai báo cáo."
+            },
+            "reason": "Lý do",
+            "reasons": {
+                "HARASSMENT": "Quấy rối, bắt nạt",
+                "SEXUAL": "Nội dung tình dục",
+                "HATE_OR_VIOLENCE": "Thù ghét, bạo lực",
+                "SPAM": "Tin rác, lừa đảo",
+                "OTHER": "Lý do khác"
+            },
+            "note": "Mô tả thêm (không bắt buộc)",
+            "noteExample": "Chuyện gì đã xảy ra?",
+            "send": "Gửi báo cáo",
+            "sending": "Đang gửi",
+            "close": "Đóng"
+        },
+        "admin": {
+            "title": "Quản lý phòng học",
+            "text": "Xử lý báo cáo, đóng phòng và theo dõi băng thông cuộc gọi. Tin nhắn chỉ hiện ở đây khi có người báo cáo.",
+            "views": "Phần đang xem",
+            "view": {
+                "reports": "Báo cáo mới",
+                "handled": "Đã xử lý",
+                "rooms": "Phòng",
+                "locks": "Khoá gọi"
+            },
+            "keep": "Thôi",
+            "state": "Trạng thái phòng",
+            "open": "Đang mở",
+            "closed": "Đã đóng",
+            "search": "Tìm theo tên phòng",
+            "noRooms": "Không có phòng nào.",
+            "room": "Phòng",
+            "host": "Chủ phòng",
+            "members": "Thành viên",
+            "active": "Hoạt động gần nhất",
+            "actions": "Thao tác",
+            "nobody": "Người dùng đã xoá",
+            "forgotten": "không còn lưu",
+            "seats": "{members}/{max}, {present} đang ở đây",
+            "openReports": "{count} báo cáo",
+            "close": "Đóng phòng",
+            "closeTitle": "Đóng phòng {name}?",
+            "closeText": "Mọi người ra khỏi phòng ngay và cuộc gọi dừng. Không mở lại được.",
+            "lock": "Khoá gọi video",
+            "unlock": "Mở khoá gọi",
+            "lockTitle": "Khoá gọi video của {name}?",
+            "lockText": "Người này rời cuộc gọi ngay và không vào được cuộc gọi nào, tới khi bạn mở khoá. Đồng hồ và chat vẫn dùng được.",
+            "lockedBy": "{name} khoá ngày {date}",
+            "noLocks": "Chưa khoá ai.",
+            "delete": "Xoá tin",
+            "deleteTitle": "Xoá tin của {name}?",
+            "deleteText": "Không ai trong phòng còn thấy tin này.",
+            "messageGone": "Tin này đã xoá.",
+            "noReports": "Không có báo cáo nào đang chờ.",
+            "noHandled": "Chưa có báo cáo nào được xử lý.",
+            "about": {
+                "ROOM": "Phòng {room}",
+                "USER": "{name} ở phòng {room}",
+                "MESSAGE": "Tin nhắn của {name} ở phòng {room}"
+            },
+            "sentBy": "Người báo: {name}, {time}",
+            "note": "Ghi chú:",
+            "handled": {
+                "RESOLVED": "{name} đã xử lý, {time}",
+                "DISMISSED": "{name} đã bỏ qua, {time}"
+            },
+            "dismiss": "Bỏ qua",
+            "resolve": "Đã xử lý",
+            "reopen": "Mở lại",
+            "total": {
+                "openRooms": "phòng đang mở",
+                "people": "chỗ có người",
+                "present": "đang trong phòng",
+                "calling": "đang gọi",
+                "focus": "tập trung trong 30 ngày",
+                "waiting": "báo cáo đang chờ"
+            },
+            "calls": {
+                "title": "Băng thông gọi, tháng {month}",
+                "mode": {
+                    "FULL": "Đủ hình và tiếng",
+                    "AUDIO_ONLY": "Chỉ còn tiếng",
+                    "OFF": "Đã tắt gọi"
+                },
+                "used": "{used} GB",
+                "caps": "Tới {video} GB thì mọi phòng chỉ còn tiếng, tới {audio} GB thì tắt gọi.",
+                "onlyEstimated": "Số này do BandUp ước tính. Nhà cung cấp chưa cho số đo.",
+                "both": "BandUp ước tính {estimated} GB, nhà cung cấp đo {measured} GB. Số lớn hơn được dùng."
             }
         }
     }

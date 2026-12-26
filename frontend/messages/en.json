@@ -269,6 +269,9 @@
         "CALL_LOCKED": "Calling is locked for your account.",
         "CALL_PAUSED": "Calls are paused until next month.",
         "CALL_UNAVAILABLE": "Could not connect the call. Try again in a few minutes.",
+        "TOO_MANY_PLANS": "The room already has 20 study times. Delete one and try again.",
+        "PLAN_TIME_INVALID": "That time has passed or is too far away. Pick another one.",
+        "ATTEMPT_NOT_PLANNED": "That attempt does not fit this study time. Use a submitted one of the same test.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
         "FLAG_CLOSED": "Someone else has just handled this report.",
         "AI_WORK_UNAVAILABLE": "BandUp's AI takes no new work right now. Please try again later.",
@@ -3353,6 +3356,22 @@
             "blocked": {
                 "title": "Blocked",
                 "text": "You no longer hear or see each other."
+            },
+            "willRemind": {
+                "title": "Reminder set",
+                "text": "We tell you 10 minutes before, while BandUp is open."
+            },
+            "reminder": {
+                "title": "{title} starts soon",
+                "text": "At {time} in {room}."
+            },
+            "reported": {
+                "title": "Report sent",
+                "text": "You no longer see this. An administrator will look at it."
+            },
+            "moderated": {
+                "title": "The room is closed",
+                "text": "An administrator closed this room. Your study minutes are kept."
             }
         },
         "validation": {
@@ -3360,7 +3379,10 @@
             "nameLong": "Use up to 60 characters.",
             "descriptionLong": "Use up to 300 characters.",
             "seats": "Enter a number from 2 to 50.",
-            "range": "Enter a number from {min} to {max}."
+            "range": "Enter a number from {min} to {max}.",
+            "title": "Give the study time a name.",
+            "titleLong": "Use up to 80 characters.",
+            "time": "Pick a day and time."
         },
         "list": {
             "title": "Study rooms",
@@ -3391,7 +3413,12 @@
             "wrongCode": "That code does not work",
             "wrongCodeText": "The room is closed, or the host changed the code. Ask for a new link.",
             "doorTitle": "Join a study room",
-            "doorText": "People in the room will see your display name and what you are practising."
+            "doorText": "People in the room will see your display name and what you are practising.",
+            "stats": "Statistics",
+            "clock": "{focus} min focus, {rest} min break",
+            "next": "Next: {time}",
+            "now": "Studying together now",
+            "report": "Report {name}"
         },
         "form": {
             "newTitle": "New study room",
@@ -3444,7 +3471,8 @@
             "close": "Close",
             "reconnecting": "Lost the connection to the room. Reconnecting, the clock keeps going.",
             "elsewhere": "BandUp is open in too many places, so this tab stopped updating.",
-            "useHere": "Use it here"
+            "useHere": "Use it here",
+            "report": "Report room"
         },
         "clock": {
             "free": "Free study",
@@ -3562,7 +3590,8 @@
                 "title": "Bar {name} from this room?",
                 "text": "They leave right away and cannot return until you lift the ban in the room settings.",
                 "yes": "Bar"
-            }
+            },
+            "report": "Report"
         },
         "chat": {
             "title": "Chat",
@@ -3598,7 +3627,8 @@
             "sending": "Sending",
             "failed": "Not sent.",
             "again": "Try again",
-            "drop": "Discard"
+            "drop": "Discard",
+            "report": "Report message"
         },
         "space": {
             "title": "Study space",
@@ -3725,6 +3755,192 @@
                 "PAUSED": "Calls are paused until next month.",
                 "FAILED": "Could not reconnect. Check your network and join again.",
                 "FULL": "The call is full. Try again when somebody leaves."
+            },
+            "report": "Report"
+        },
+        "time": {
+            "little": "Under a minute",
+            "minutes": "{minutes} min",
+            "hours": "{hours} h",
+            "both": "{hours} h {minutes} min"
+        },
+        "plans": {
+            "title": "Study times",
+            "text": "Agree on times to sit down together.",
+            "none": "Nothing planned yet. The host sets the times.",
+            "noneHost": "Nothing planned yet. Pick a time for everyone to join.",
+            "add": "Plan a time",
+            "running": "On now",
+            "over": "Over",
+            "actions": "Actions for {title}",
+            "edit": "Edit",
+            "drop": "Delete",
+            "dropTitle": "Delete {title}?",
+            "dropText": "Its reminders and scores go too. Everyone keeps their attempts.",
+            "keep": "Keep",
+            "close": "Close",
+            "remind": "Remind me",
+            "reminding": "You get a reminder",
+            "remindOf": "Remind me of {title}",
+            "openTest": "Open test: {title}",
+            "repeat": {
+                "NONE": "Once",
+                "DAILY": "Every day",
+                "WEEKLY": "Every week"
+            },
+            "newTitle": "Plan a study time",
+            "editTitle": "Change study time",
+            "formText": "Times follow the clock of your device.",
+            "name": "Name",
+            "nameExample": "Thursday reading practice",
+            "start": "Starts",
+            "length": "Length (minutes)",
+            "repeats": "Repeats",
+            "test": "Test to take together",
+            "pickTest": "Add a test",
+            "noTest": "Remove the test",
+            "findTest": "Search by title",
+            "noTests": "No test matches.",
+            "create": "Plan it",
+            "save": "Save",
+            "saving": "Saving",
+            "scores": "Scores",
+            "me": "You",
+            "noScores": "Nobody has shared a score yet.",
+            "share": "Share my score",
+            "shareNewer": "Use my latest attempt",
+            "unshare": "Take my score back",
+            "shareLater": "After the test, you choose whether the room sees your score.",
+            "grading": "Being graded"
+        },
+        "ranking": {
+            "title": "Most focused this week",
+            "text": "Focus time in this room since Monday.",
+            "none": "Nobody has started the clock this week.",
+            "me": "{name} (you)"
+        },
+        "stats": {
+            "title": "Study statistics",
+            "text": "Your focus time on the clock, in rooms and alone.",
+            "back": "Study rooms",
+            "total": "Total focus time",
+            "longest": "Longest session",
+            "tasks": "Tasks done",
+            "over": "Focus time",
+            "range": "Time range",
+            "week": "7 days",
+            "month": "30 days",
+            "year": "12 months",
+            "sum": "{time} in all",
+            "nothing": "No minutes in this time yet. Start the clock once and they show up.",
+            "byDay": "Focus time per day",
+            "byMonth": "Focus time per month",
+            "asTable": "Show as a table",
+            "when": "When",
+            "focus": "Focus",
+            "axisHours": "{count} h",
+            "axisMinutes": "{count}′"
+        },
+        "report": {
+            "room": {
+                "title": "Report {name}",
+                "text": "An administrator will look at it. You no longer find this room in the search."
+            },
+            "person": {
+                "title": "Report {name}",
+                "text": "An administrator will look at it. You no longer hear or see them in calls. They do not learn who reported them."
+            },
+            "message": {
+                "title": "Report a message from {name}",
+                "text": "An administrator can read this message. You no longer see it. The sender does not learn who reported it."
+            },
+            "reason": "Reason",
+            "reasons": {
+                "HARASSMENT": "Harassment or bullying",
+                "SEXUAL": "Sexual content",
+                "HATE_OR_VIOLENCE": "Hate or violence",
+                "SPAM": "Spam or scam",
+                "OTHER": "Something else"
+            },
+            "note": "More details (optional)",
+            "noteExample": "What happened?",
+            "send": "Send report",
+            "sending": "Sending",
+            "close": "Close"
+        },
+        "admin": {
+            "title": "Study room moderation",
+            "text": "Handle reports, close rooms and watch call traffic. Messages show up here only when somebody reported them.",
+            "views": "View",
+            "view": {
+                "reports": "New reports",
+                "handled": "Handled",
+                "rooms": "Rooms",
+                "locks": "Call locks"
+            },
+            "keep": "Cancel",
+            "state": "Room state",
+            "open": "Open",
+            "closed": "Closed",
+            "search": "Search by room name",
+            "noRooms": "No rooms.",
+            "room": "Room",
+            "host": "Host",
+            "members": "Members",
+            "active": "Last active",
+            "actions": "Actions",
+            "nobody": "Deleted user",
+            "forgotten": "no longer kept",
+            "seats": "{members}/{max}, {present} here now",
+            "openReports": "{count, plural, one {# report} other {# reports}}",
+            "close": "Close room",
+            "closeTitle": "Close {name}?",
+            "closeText": "Everyone leaves right away and the call ends. It cannot be opened again.",
+            "lock": "Lock calling",
+            "unlock": "Unlock calling",
+            "lockTitle": "Lock calling for {name}?",
+            "lockText": "They leave the call right away and cannot join one until you unlock them. The clock and the chat still work.",
+            "lockedBy": "Locked by {name} on {date}",
+            "noLocks": "Nobody is locked.",
+            "delete": "Delete message",
+            "deleteTitle": "Delete the message from {name}?",
+            "deleteText": "Nobody in the room sees it any more.",
+            "messageGone": "This message is deleted.",
+            "noReports": "No reports are waiting.",
+            "noHandled": "No reports handled yet.",
+            "about": {
+                "ROOM": "Room {room}",
+                "USER": "{name} in {room}",
+                "MESSAGE": "Message from {name} in {room}"
+            },
+            "sentBy": "Reported by {name}, {time}",
+            "note": "Note:",
+            "handled": {
+                "RESOLVED": "Handled by {name}, {time}",
+                "DISMISSED": "Dismissed by {name}, {time}"
+            },
+            "dismiss": "Dismiss",
+            "resolve": "Mark as handled",
+            "reopen": "Reopen",
+            "total": {
+                "openRooms": "open rooms",
+                "people": "memberships",
+                "present": "in a room now",
+                "calling": "in a call",
+                "focus": "of focus in 30 days",
+                "waiting": "reports waiting"
+            },
+            "calls": {
+                "title": "Call traffic, {month}",
+                "mode": {
+                    "FULL": "Video and sound",
+                    "AUDIO_ONLY": "Sound only",
+                    "OFF": "Calls are off"
+                },
+                "used": "{used} GB",
+                "caps": "At {video} GB every room becomes sound only, at {audio} GB calls stop.",
+                "onlyEstimated": "BandUp estimates this number. The provider has not given one.",
+                "both": "BandUp estimates {estimated} GB, the provider measured {measured} GB. The larger one counts."
             }
         }
     }
