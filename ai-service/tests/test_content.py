@@ -32,6 +32,8 @@ from bandup_ai.listening import (
 from bandup_ai.media import MediaStore, decode
 from bandup_ai.operations import OperationRunner, UseCase
 from bandup_ai.providers import FakeLlm, FakeSpeech, LlmReply, LlmRequest
+from bandup_ai.room.follow_up import Answered
+from bandup_ai.room.speech import _unset
 from bandup_ai.routes import SmokeText
 from bandup_ai.speaking import PieceToSpeak
 from bandup_ai.writing import WritingInput
@@ -56,6 +58,9 @@ SAMPLES: dict[str, BaseModel] = {
             "sentence": {"text": f"Say {MARK}.", "words": ["Say", MARK]},
             "audio": b64encode(SOUND).decode(),
         }
+    ),
+    "speaking-follow-up": Answered(
+        question=f"What about {MARK}?", answer=f"I like {MARK}.", asked=[f"What about {MARK}?"]
     ),
     # What is written on the page is in LocalMedia.
     "test-import-page": PageInput.model_validate({"mediaUrl": "http://x/y"}),
@@ -133,11 +138,17 @@ class Watched(FakeLlm):
 
 def use_cases() -> dict[str, UseCase[Any, Any]]:
     modules = [
-        import_module(f"{bandup_ai.__name__}.{module.name}")
-        for module in pkgutil.iter_modules(bandup_ai.__path__)
+        import_module(module.name)
+        for module in pkgutil.walk_packages(bandup_ai.__path__, f"{bandup_ai.__name__}.")
+        if not module.ispkg
     ]
     found = [item for module in modules for item in vars(module).values()]
-    return {item.feature: item for item in found if isinstance(item, UseCase)}
+    return {
+        item.feature: item
+        for item in found
+        # The room fills in the run of those that only speak and listen, call by call.
+        if isinstance(item, UseCase) and item.run is not _unset
+    }
 
 
 def test_every_use_case_has_a_sample() -> None:
