@@ -122,7 +122,7 @@ Then put the new role and password into `AI_DATABASE_URL` with `sops edit` and m
 
 It needs 2.2 GB of disk. It uses 40 MB while it waits and 510 MB for about six seconds for each face, one at a time. Avaturn's terms for a paid service are not confirmed yet: ask them before you advertise this feature.
 
-**What it costs.** The free tier of Azure Speech gives 5 hours of listening a month and takes one person at a time, so one room is open and the next learner is told to come back later. With the paid tier S0, raise `ROOMS` in `ai-service/src/bandup_ai/room/lobby.py`, and `mem_limit` of `bandup-ai` by about 30 MB for each room. Every session is in the ledger like all other AI calls.
+**What it costs.** The free tier of Azure Speech gives 5 hours of listening a month and takes one person at a time, so one room is open and the next learner is told to come back later. With the paid tier S0, raise `ROOMS` in `ai-service/src/bandup_ai/room/lobby.py`, and `mem_limit` of `bandup-ai` by about 15 MB for each room (measured: 114 MB at rest, 131 with one room, 179 with six). Every session is in the ledger like all other AI calls.
 
 **Recordings** are deleted after 30 days by a job of the backend. They are not in any backup.
 
