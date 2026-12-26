@@ -9,6 +9,7 @@ import os
 import sys
 import time
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager
 from typing import Any
 from uuid import uuid4
 
@@ -25,10 +26,12 @@ from bandup_ai.operations import OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import (
     PCM_BYTES_PER_SECOND,
     Assessment,
+    Listening,
     LlmReply,
     LlmRequest,
     Segment,
     SpeechText,
+    Voiced,
     audio_seconds,
     billable_characters,
 )
@@ -98,6 +101,12 @@ class Watched:
         self, pcm: bytes, text: str, example: Callable[[], Assessment]
     ) -> Assessment | None:
         return await self._speech.assess(pcm, text, example)
+
+    async def voice(self, speech: SpeechText) -> Voiced:
+        return await self._speech.voice(speech)
+
+    def listen(self, heard: Callable[[str], None]) -> AbstractAsyncContextManager[Listening]:
+        return self._speech.listen(heard)
 
     async def transcribe(
         self, pcm: bytes, example: Callable[[], tuple[Segment, ...]] | None = None
