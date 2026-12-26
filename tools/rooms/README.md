@@ -23,6 +23,7 @@ python3.13 -m venv .venv && .venv/bin/pip install bpy==5.3.1 pillow
 .venv/bin/python fetch.py            # materials from Poly Haven, checked by their hash
 .venv/bin/python build.py exam --look    # 30 seconds: one picture in .cache/exam/look.png
 .venv/bin/python build.py exam --draft   # 1 minute: everything, small and noisy, in .cache/exam/draft
+.venv/bin/python build.py exam --still   # 4 minutes: only still.webp, after a change of the camera
 .venv/bin/python build.py exam           # 13 minutes on 4 cores: the files in frontend/public
 ```
 

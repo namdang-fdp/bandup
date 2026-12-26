@@ -1,9 +1,10 @@
 """Builds one room: geometry, a light map, reflections and a still picture.
 
-Usage: python build.py exam [--look | --draft]
+Usage: python build.py exam [--look | --draft | --still]
 
   --look   only a quick picture from the chair of the candidate
   --draft  everything, small and noisy
+  --still  only the still picture and the camera, after a change of room.json
 
 Needs Blender 5.3 as a module: pip install bpy==5.3.1 pillow
 """
@@ -302,6 +303,19 @@ def export(folder: Path) -> None:
     )
 
 
+def still(meta: dict, folder: Path, size: tuple[int, int], samples: int) -> None:
+    with tempfile.TemporaryDirectory() as staging:
+        path = Path(staging) / "still.png"
+        picture(meta, path, size, samples)
+        Image.open(path).convert("RGB").save(folder / "still.webp", quality=84, method=6)
+
+
+def note(meta: dict, light: float, folder: Path) -> None:
+    """What the browser has to know about the files next to it."""
+    text = json.dumps({**meta, "light": light}, ensure_ascii=False, indent=2)
+    (folder / "room.json").write_text(text + "\n")
+
+
 def main(slug: str, options: set[str]) -> None:
     meta = load(slug)
     cache = HERE / ".cache" / slug
@@ -310,6 +324,11 @@ def main(slug: str, options: set[str]) -> None:
     if "--look" in options:
         picture(meta, cache / "look.png", (960, 540), 24)
         return say("look.png")
+    if "--still" in options:
+        facts = json.loads((PUBLIC / slug / "room.json").read_text())
+        hide_stand_in()
+        still(meta, PUBLIC / slug, (1600, 900), 96)
+        return note(meta, facts["light"], PUBLIC / slug)
     draft = "--draft" in options
     with tempfile.TemporaryDirectory(dir=cache) as staging:
         folder = Path(staging)
@@ -318,14 +337,10 @@ def main(slug: str, options: set[str]) -> None:
         hide_stand_in()
         reflections(meta, folder, 32 if draft else 256)
         say("reflections")
-        size = (960, 540) if draft else (1600, 900)
-        picture(meta, folder / "still.png", size, 24 if draft else 96)
-        Image.open(folder / "still.png").convert("RGB").save(folder / "still.webp", quality=84, method=6)
-        (folder / "still.png").unlink()
+        still(meta, folder, (960, 540) if draft else (1600, 900), 24 if draft else 96)
         say("still picture")
         export(folder)
-        facts = {**meta, "light": round(peak, 4)}
-        (folder / "room.json").write_text(json.dumps(facts, ensure_ascii=False, indent=2) + "\n")
+        note(meta, round(peak, 4), folder)
         target = cache / "draft" if draft else PUBLIC / slug
         target.mkdir(parents=True, exist_ok=True)
         for file in folder.iterdir():
