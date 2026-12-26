@@ -60,3 +60,14 @@ export function toCode(typed: string) {
         .toUpperCase()
         .slice(0, 8);
 }
+
+const invite = /\/join\/([a-z0-9]{8})/i;
+
+/** The code somebody typed or pasted where a name is looked for, too. */
+export function findCode(typed: string) {
+    const linked = invite.exec(typed)?.[1];
+    if (linked) return { code: linked.toUpperCase(), linked: true };
+    const text = typed.replace(/[\s-]/g, '');
+    if (!/^[a-z0-9]{8}$/i.test(text)) return null;
+    return { code: text.toUpperCase(), linked: false };
+}

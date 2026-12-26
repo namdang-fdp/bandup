@@ -10,10 +10,14 @@ import * as api from '../api/rooms';
 import { roomKeys } from './keys';
 import { useToast } from './use-toast';
 
+/** Clocks go on in rooms this page has no line to. */
+const everyMinute = 60_000;
+
 export const useRoomList = (view: 'MINE' | 'INVITED') =>
     useQuery({
         queryKey: roomKeys.list(view),
         queryFn: () => api.listRooms(view),
+        refetchInterval: everyMinute,
     });
 
 export const useDiscover = (q: string) =>
@@ -24,6 +28,7 @@ export const useDiscover = (q: string) =>
         getNextPageParam: ({ page, size, total }) =>
             (page + 1) * size < total ? page + 1 : undefined,
         placeholderData: keepPreviousData,
+        refetchInterval: everyMinute,
     });
 
 export const useRoomByCode = (code: string) =>

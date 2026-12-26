@@ -89,6 +89,8 @@ export const card = (change: Partial<RoomCard> = {}): RoomCard =>
         unread: 0,
         focusMinutes: 50,
         breakMinutes: 10,
+        phase: null,
+        phaseEndsAt: null,
         nextPlanAt: null,
         ...change,
     }) as RoomCard;

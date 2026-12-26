@@ -9,7 +9,8 @@ import { Workspace } from '@/components/workspace';
 import { useRoomByCode } from '../hooks/use-rooms';
 import { toCode } from '../utils/messages';
 import { RoomGate } from './room-gate';
-import { JoinButton, RoomTile } from './rooms-page';
+import { RoomRow, RoomRows } from './room-row';
+import { JoinButton } from './rooms-page';
 
 /** Where a shared link leads: the room from outside, and its door. */
 export const JoinPage = ({ code }: { code: string }) => (
@@ -41,13 +42,13 @@ function Door({ code }: { code: string }) {
             back={{ href: '/rooms', text: t('title') }}
         >
             {room ? (
-                <ul className="grid max-w-md">
-                    <RoomTile room={room}>
+                <RoomRows>
+                    <RoomRow room={room}>
                         <JoinButton room={room} code={code} />
-                    </RoomTile>
-                </ul>
+                    </RoomRow>
+                </RoomRows>
             ) : (
-                <Skeleton aria-busy className="h-48 max-w-md rounded-3xl" />
+                <Skeleton aria-busy className="h-24 rounded-3xl" />
             )}
         </Workspace>
     );

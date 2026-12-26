@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { JoinPage } from '@/features/room/components/join-page';
 import { RoomsPage } from '@/features/room/components/rooms-page';
@@ -117,12 +118,58 @@ it('joins a public room, or says that the last seat is gone', async () => {
     expect(router.push).toHaveBeenCalledWith('/rooms/room-3');
 });
 
-it('takes a code as people paste it', async () => {
+const search = async (typed: string) => {
+    await write(field('Tìm theo tên, mã hoặc link phòng'), typed);
+    await act(async () => new Promise((done) => setTimeout(done, 320)));
+    await settle();
+};
+const submit = () =>
+    act(async () => document.querySelector('form')!.requestSubmit());
+
+it('finds a room by its name or its code in the same field', async () => {
+    lists([card(), card({ id: 'room-5', name: 'Nhóm từ vựng' })]);
     await render(<RoomsPage />, me);
-    expect(button('Tới phòng')!.disabled).toBe(true);
-    await write(field('Nhập mã phòng'), 'abcd-efgh');
-    await click('Tới phòng');
+    await search('từ vựng');
+    expect(rooms.discoverRooms).toHaveBeenLastCalledWith('từ vựng', 0);
+    expect(text()).toContain('Nhóm từ vựng');
+    expect(text()).not.toContain('Tối thứ Năm');
+    expect(text()).toContain('Không có phòng nào khác khớp.');
+    // It could be a name as well, so it is only offered.
+    await search('abcd-efgh');
+    const door = button('Tới phòng có mã ABCDEFGH')!;
+    expect(door.getAttribute('href')).toBe('/rooms/join/ABCDEFGH');
+    await submit();
+    expect(router.push).not.toHaveBeenCalled();
+    await search('https://bandup.vn/rooms/join/abcdefgh');
+    expect(text()).not.toContain('Phòng đang mở');
+    await submit();
     expect(router.push).toHaveBeenCalledWith('/rooms/join/ABCDEFGH');
+});
+
+it('says what to do while no room is open', async () => {
+    await render(<RoomsPage />, me);
+    expect(text()).toContain('Chưa có phòng nào đang mở.');
+    await click('Tạo phòng đầu tiên');
+    expect(labelled('Tên phòng')).toBeDefined();
+});
+
+it('tells where the clock of a room is', async () => {
+    const soon = new Date(Date.now() + 11.5 * 60_000).toISOString();
+    const over = new Date(Date.now() - 1000).toISOString();
+    lists([
+        card({ id: 'a', phase: 'FOCUS', phaseEndsAt: soon }),
+        card({ id: 'b', phase: 'LONG_BREAK', phaseEndsAt: soon }),
+        card({ id: 'c', phase: 'FOCUS' }),
+        card({ id: 'd', phase: 'FOCUS', phaseEndsAt: over }),
+    ]);
+    await render(<RoomsPage />, me);
+    const rows = [...document.querySelectorAll('li')].map(
+        ({ textContent }) => textContent,
+    );
+    expect(rows[0]).toContain('Đang tập trung, còn 12 phút');
+    expect(rows[1]).toContain('Đang nghỉ, còn 12 phút');
+    expect(rows[2]).toContain('Đang tập trung1 người');
+    expect(rows[3]).toContain('50 phút học, 10 phút nghỉ');
 });
 
 it('shows the room behind a link and hands the code over', async () => {

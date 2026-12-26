@@ -2033,7 +2033,10 @@
             {
                 "title": "Chúng tôi lưu gì, để làm gì",
                 "table": {
-                    "head": ["Dữ liệu", "Để làm gì"],
+                    "head": [
+                        "Dữ liệu",
+                        "Để làm gì"
+                    ],
                     "rows": [
                         [
                             "Tên, email, mật khẩu (chỉ lưu dạng đã băm, không đọc ngược được)",
@@ -2176,9 +2179,15 @@
                     "Chỉ có cookie cần để trang chạy. Không có cookie quảng cáo hay theo dõi."
                 ],
                 "table": {
-                    "head": ["Việc", "Giữ bao lâu"],
+                    "head": [
+                        "Việc",
+                        "Giữ bao lâu"
+                    ],
                     "rows": [
-                        ["Giữ bạn đăng nhập", "30 ngày"],
+                        [
+                            "Giữ bạn đăng nhập",
+                            "30 ngày"
+                        ],
                         [
                             "Nhận ra trình duyệt bạn đã dùng, để báo khi có đăng nhập từ trình duyệt lạ",
                             "1 năm"
@@ -2191,8 +2200,14 @@
                             "Chống yêu cầu giả mạo từ trang khác",
                             "Đến khi đóng trình duyệt"
                         ],
-                        ["Nhớ ngôn ngữ", "1 năm"],
-                        ["Nhớ thanh bên mở hay đóng", "7 ngày"]
+                        [
+                            "Nhớ ngôn ngữ",
+                            "1 năm"
+                        ],
+                        [
+                            "Nhớ thanh bên mở hay đóng",
+                            "7 ngày"
+                        ]
                     ]
                 },
                 "after": [
@@ -2217,7 +2232,10 @@
             {
                 "title": "Gửi cho bên nào",
                 "table": {
-                    "head": ["Bên", "Nhận gì"],
+                    "head": [
+                        "Bên",
+                        "Nhận gì"
+                    ],
                     "rows": [
                         [
                             "Cloudflare",
@@ -2283,13 +2301,17 @@
             {
                 "title": "Xoá tài khoản và dữ liệu",
                 "id": "delete-data",
-                "text": ["Hiện chưa có nút xoá tài khoản. Cách làm:"],
+                "text": [
+                    "Hiện chưa có nút xoá tài khoản. Cách làm:"
+                ],
                 "steps": [
                     "Từ đúng email đã đăng ký, gửi thư tới {email}, tiêu đề “Xoá dữ liệu BandUp”.",
                     "Chúng tôi trả lời trong 2 ngày làm việc.",
                     "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
-                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
+                "after": [
+                    "Đề bạn đã đăng công khai cũng được xoá cùng lúc."
+                ]
             },
             {
                 "title": "Người dưới 16 tuổi",
@@ -3412,16 +3434,15 @@
         },
         "list": {
             "title": "Phòng học",
-            "text": "Bật đồng hồ, học cùng bạn bè và thấy mình đã tập trung bao lâu.",
             "alone": "Học một mình",
             "create": "Tạo phòng",
             "invited": "Lời mời ({count})",
             "mine": "Phòng của bạn",
-            "none": "Bạn chưa ở phòng nào. Tạo một phòng rồi gửi link cho bạn bè, hoặc vào một phòng công khai bên dưới.",
             "open": "Vào phòng",
             "close": "Đóng",
             "unread": "{count} tin mới",
-            "present": "{count} người đang học",
+            "present": "{count} người đang ở đây",
+            "empty": "Chưa có ai ở đây",
             "seats": "{members}/{max} chỗ",
             "host": "Chủ phòng: {name}",
             "join": "Tham gia",
@@ -3429,13 +3450,11 @@
             "joining": "Đang vào",
             "decline": "Từ chối",
             "declineRoom": "Từ chối lời mời vào {name}",
-            "discover": "Tìm phòng",
-            "search": "Tìm theo tên phòng",
+            "discover": "Phòng đang mở",
+            "search": "Tìm theo tên, mã hoặc link phòng",
             "more": "Xem thêm",
             "noMatch": "Không có phòng nào khớp. Thử từ khác nhé.",
-            "nobody": "Chưa có phòng nào đang mở. Bạn mở phòng đầu tiên nhé?",
-            "code": "Nhập mã phòng",
-            "enter": "Tới phòng",
+            "nobody": "Chưa có phòng nào đang mở. Mở một phòng rồi gửi link cho bạn bè nhé.",
             "wrongCode": "Mã phòng không đúng",
             "wrongCodeText": "Phòng đã đóng, hoặc chủ phòng đã đổi mã. Hãy xin lại link mới.",
             "doorTitle": "Vào phòng học",
@@ -3444,7 +3463,15 @@
             "clock": "{focus} phút học, {rest} phút nghỉ",
             "next": "Buổi tới: {time}",
             "now": "Đang trong buổi học hẹn",
-            "report": "Báo cáo phòng {name}"
+            "report": "Báo cáo phòng {name}",
+            "byCode": "Tới phòng có mã {code}",
+            "openRoom": "Vào phòng {name}",
+            "noOther": "Không có phòng nào khác khớp.",
+            "onlyMine": "Chưa có phòng công khai nào khác. Đặt phòng của bạn ở chế độ công khai để người khác tìm thấy và vào học cùng.",
+            "createFirst": "Tạo phòng đầu tiên",
+            "focusing": "Đang tập trung",
+            "focusLeft": "Đang tập trung, còn {count} phút",
+            "restLeft": "Đang nghỉ, còn {count} phút"
         },
         "form": {
             "newTitle": "Tạo phòng học",

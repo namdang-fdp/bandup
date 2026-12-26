@@ -2033,7 +2033,10 @@
             {
                 "title": "What we keep, and why",
                 "table": {
-                    "head": ["Data", "Why"],
+                    "head": [
+                        "Data",
+                        "Why"
+                    ],
                     "rows": [
                         [
                             "Name, email, password (kept only as a hash that cannot be read back)",
@@ -2176,9 +2179,15 @@
                     "Only the cookies the site needs to work. No advertising or tracking cookies."
                 ],
                 "table": {
-                    "head": ["Purpose", "Kept for"],
+                    "head": [
+                        "Purpose",
+                        "Kept for"
+                    ],
                     "rows": [
-                        ["Keeping you signed in", "30 days"],
+                        [
+                            "Keeping you signed in",
+                            "30 days"
+                        ],
                         [
                             "Recognising a browser you have used, so we can tell you about a sign-in from a new one",
                             "1 year"
@@ -2191,8 +2200,14 @@
                             "Blocking forged requests from other sites",
                             "Until you close the browser"
                         ],
-                        ["Remembering your language", "1 year"],
-                        ["Remembering whether the sidebar is open", "7 days"]
+                        [
+                            "Remembering your language",
+                            "1 year"
+                        ],
+                        [
+                            "Remembering whether the sidebar is open",
+                            "7 days"
+                        ]
                     ]
                 },
                 "after": [
@@ -2217,7 +2232,10 @@
             {
                 "title": "Who receives data",
                 "table": {
-                    "head": ["Who", "What"],
+                    "head": [
+                        "Who",
+                        "What"
+                    ],
                     "rows": [
                         [
                             "Cloudflare",
@@ -2283,7 +2301,9 @@
             {
                 "title": "Deleting your account and data",
                 "id": "delete-data",
-                "text": ["There is no delete-account button yet. To delete:"],
+                "text": [
+                    "There is no delete-account button yet. To delete:"
+                ],
                 "steps": [
                     "From the email you signed up with, write to {email} with the subject “Delete my BandUp data”.",
                     "We reply within 2 working days.",
@@ -3414,16 +3434,15 @@
         },
         "list": {
             "title": "Study rooms",
-            "text": "Start a clock, study with friends and see how long you stayed focused.",
             "alone": "Study alone",
             "create": "New room",
             "invited": "Invitations ({count})",
             "mine": "Your rooms",
-            "none": "You are not in a room yet. Open one and send the link to friends, or join a public room below.",
             "open": "Enter",
             "close": "Close",
             "unread": "{count, plural, one {# new message} other {# new messages}}",
-            "present": "{count} here now",
+            "present": "{count, plural, one {# person here} other {# people here}}",
+            "empty": "Nobody here yet",
             "seats": "{members}/{max} seats",
             "host": "Host: {name}",
             "join": "Join",
@@ -3431,13 +3450,11 @@
             "joining": "Joining",
             "decline": "Decline",
             "declineRoom": "Decline the invitation to {name}",
-            "discover": "Find a room",
-            "search": "Search by room name",
+            "discover": "Open rooms",
+            "search": "Search by name, code or link",
             "more": "Show more",
             "noMatch": "No room matches. Try another word.",
-            "nobody": "No open rooms yet. Want to open the first one?",
-            "code": "Enter a room code",
-            "enter": "Go",
+            "nobody": "No room is open yet. Open one and send the link to your friends.",
             "wrongCode": "That code does not work",
             "wrongCodeText": "The room is closed, or the host changed the code. Ask for a new link.",
             "doorTitle": "Join a study room",
@@ -3446,7 +3463,15 @@
             "clock": "{focus} min focus, {rest} min break",
             "next": "Next: {time}",
             "now": "Studying together now",
-            "report": "Report {name}"
+            "report": "Report {name}",
+            "byCode": "Go to the room with code {code}",
+            "openRoom": "Open room {name}",
+            "noOther": "No other room matches.",
+            "onlyMine": "There are no other public rooms yet. Make your room public so others can find it and study with you.",
+            "createFirst": "Create the first room",
+            "focusing": "Focusing",
+            "focusLeft": "Focusing, {count} min left",
+            "restLeft": "On a break, {count} min left"
         },
         "form": {
             "newTitle": "New study room",
