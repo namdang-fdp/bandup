@@ -223,7 +223,7 @@ it('shows the uses closest to their limit on the account button', async () => {
             use('AI_WRITING_GRADING', 14, 35),
             use('AI_SPEAKING_LIVE', 6, 8),
             // Neither has a place on the ring: no words for one, the other is given once.
-            use('AI_TEST_IMPORT', 4, 4),
+            use('AI_NOT_NAMED_YET', 4, 4),
             use('AI_SPEAKING_TRIAL', 1, 1, {
                 status: 'EXHAUSTED',
                 resetsAt: null,
