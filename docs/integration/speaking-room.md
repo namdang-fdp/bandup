@@ -16,14 +16,16 @@ Trong module `practice`, gọi `SpeakingService.open(SpeakingOrder)`:
 
 ```java
 var session = speaking.open(
-        new SpeakingOrder(userId, testId, sectionIds, SpeakingMode.EXAM, examinerId, attemptSectionId));
+        new SpeakingOrder(userId, testId, sectionIds, SpeakingMode.EXAM, examinerId, voice, room, attemptSectionId));
 ```
 
 | Trường | Ý nghĩa |
 |---|---|
 | `testId`, `sectionIds` | Đề và các phần Nói. `null` là mọi phần Nói của đề |
-| `mode` | `EXAM`: đúng kịch bản và thời gian từng phần, không hiện chữ nghe được, không hỏi thêm |
+| `mode` | `EXAM`: đúng kịch bản và thời gian từng phần, không hiện chữ nghe được, không hỏi thêm, không giải thích và không tạm dừng |
 | `examinerId` | Giám khảo dùng chung hoặc của người học. `null` thì dùng Bu |
+| `voice` | Mã giọng của Azure. `null` thì dùng giọng của giám khảo |
+| `room` | `EXAM`, `LIBRARY` hoặc `CAFE`. `null` là phòng thi |
 | `attemptSectionId` | Phần của bài làm mà buổi này trả lời. **Bên gọi phải kiểm trước** là nó thuộc người học này |
 
 `open` **không trừ lượt**: bên gọi tự giữ, chốt và trả lượt của mình. Một người chỉ có một buổi đang mở. Buổi chưa vào sẽ bị đóng để nhường chỗ, buổi đang nói thì báo `SPEAKING_RUNNING`.
@@ -58,13 +60,17 @@ import { Room } from '@/features/speaking/components/room';
 - Đặt trang ngoài nhóm `(menu)`: phòng chiếm cả màn hình.
 - `next` là nơi tới khi buổi kết thúc, và khi người học rời phòng sớm hoặc rời lúc mất mạng. Lúc đó buổi có thể chưa đóng xong, nên trang này phải đọc lại trạng thái. Bỏ trống thì mở trang kết quả của buổi nói.
 - Phòng chỉ mở được sau một cú bấm của người học, vì trình duyệt không cho phát tiếng trước đó. Nút "Bắt đầu" trong phòng lo việc này.
-- Phải cho người học thấy thông báo ghi âm trước khi vào. Chữ có sẵn ở `speaking.setup.privacy`, thử micro có sẵn ở `components/mic-check.tsx`.
+- Phải cho người học thấy thông báo ghi âm trước khi vào. Bước cuối của `components/setup/` (`step-room.tsx`) có sẵn thông báo này và phần thử micro.
 
 ## Giới hạn phải biết
 
 - **Mỗi lúc chỉ một người nói được** khi dùng gói miễn phí của Azure Speech. Người vào sau nhận `BUSY` và không mất lượt. Thi thử nhiều người cùng lúc thì phải nâng gói S0 và đổi `ROOMS` trong `ai-service/src/bandup_ai/room/lobby.py`.
 - Một buổi dài tối đa 15 phút (`MAX_SECONDS`), đủ cho cả VSTEP (12 phút) và IELTS (14 phút).
 - `AI_SERVICE_URL` trống thì `open` báo `SPEAKING_UNAVAILABLE`.
+
+## Migration
+
+Phòng nói dùng tới `practice/V10`. Migration tiếp theo của module `practice` bắt đầu từ **V11**.
 
 ## Test
 

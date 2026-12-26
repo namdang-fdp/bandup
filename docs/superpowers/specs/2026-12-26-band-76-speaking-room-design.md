@@ -29,7 +29,7 @@ Không nằm trong task: hẻm 3D và Tom (BAND-72 đến 74), ghép vào thi th
 
 ## Hai đường vào phòng
 
-1. **Luyện nói riêng** (task này): chọn đề, chọn chế độ, chọn giám khảo, thử mic, vào phòng. Mỗi buổi trừ một lượt.
+1. **Luyện nói riêng** (task này): bốn bước, xem mục [Màn hình](#màn-hình). Mỗi buổi trừ một lượt.
 2. **Từ thi thử** (task sau): module thi thử gọi `SpeakingService.open(...)` với phần Nói của bài đang thi. Cách nối ở [tài liệu tích hợp](../../integration/speaking-room.md).
 
 | Gói | Lượt | Buổi dài tối đa |
@@ -79,6 +79,9 @@ Frame chữ là JSON. Frame nhị phân là audio: 4 byte số lượt (big-endi
 | `played {turn}` | Đã phát xong lời giám khảo |
 | `begin {turn}` | Muốn nói sớm, bỏ thời gian chuẩn bị còn lại |
 | `done {turn}` | Nói xong |
+| `repeat {turn}` | Nghe lại câu hỏi. Khi thi, đồng hồ của câu trả lời vẫn chạy |
+| `explain {turn}` | Hỏi lại bằng lời dễ hơn. Chỉ khi luyện |
+| `hold {on}` | Dừng đồng hồ của câu trả lời, chỉ khi luyện, tối đa 3 phút mỗi buổi |
 | `leave` | Rời phòng |
 | `ping` | Giữ kết nối qua Cloudflare, mỗi 20 giây |
 
@@ -86,7 +89,9 @@ Frame chữ là JSON. Frame nhị phân là audio: 4 byte số lượt (big-endi
 |---|---|
 | `sync` | Toàn bộ trạng thái, là tin đầu tiên sau mỗi lần vào |
 | `part` | Sang phần mới: số phần, thẻ đề, thời gian còn lại |
-| `say` | Lời giám khảo: chữ, audio MP3, khẩu hình, mốc từng từ |
+| `say` | Lời giám khảo: chữ, audio MP3, khẩu hình, mốc từng từ. `take` tăng khi cùng một câu được đọc lại hoặc giải thích |
+| `think` | Đang tìm cách nói dễ hơn |
+| `held` | Đồng hồ vừa dừng hoặc chạy lại |
 | `prepare` | Bắt đầu chuẩn bị, còn bao nhiêu giây |
 | `listen` | Tới lượt người học, tối đa bao nhiêu giây |
 | `heard` | Chữ vừa nghe được, chỉ có ở chế độ luyện |
@@ -127,7 +132,8 @@ stateDiagram-v2
 - **Thi (`EXAM`)**: chỉ đọc kịch bản. Mỗi phần có cửa sổ thời gian. Hết cửa sổ thì giám khảo cảm ơn và sang phần sau, kể cả khi đang nói.
 - **Luyện (`PRACTICE`)**: không giới hạn từng phần, chỉ có trần cả buổi. Sau mỗi câu trả lời AI có thể hỏi thêm, tối đa 2 câu mỗi lượt và 8 câu mỗi buổi. AI lỗi thì sang câu tiếp theo của đề, người học không thấy lỗi.
 - **Kết thúc lượt nói** bằng nút, bằng giờ, hoặc im lặng: 10 giây chưa nói gì, hoặc 6 giây sau khi đã nói. Trước đó 3 giây có báo, nói tiếp thì huỷ. Không dùng nhận biết hết lời của nhà cung cấp: [số đo của RoleCue](https://github.com/cog-forge/rolecue/blob/main/docs/benchmarks/voice/2026-12-14-japaneast-01/report.md) cho thấy nó cắt lời khi người nói ngừng 1,5 giây.
-- **Không cho ngắt lời giám khảo.** Mic chỉ gửi khi tới lượt, nên tiếng loa không lọt vào bài nói.
+- **Nói trong lúc giám khảo nói thì không được nghe.** Mic chỉ gửi khi tới lượt, nên tiếng loa không lọt vào bài nói. Người học bấm "Bỏ qua" được khi đã đọc xong câu hỏi.
+- **Nghe lại và giải thích nằm trong cùng một câu trả lời.** Phần đã nói được giữ, nhận giọng dừng trong lúc giám khảo nói rồi mở lại, vì gói Azure miễn phí chỉ làm một việc một lúc.
 
 ### Thời gian
 
@@ -197,6 +203,7 @@ Mô tả từng mức điểm do BandUp tự viết, nằm ở [bản tiêu chí
 2. Trình duyệt kiểm file, tải lên kho tạm bằng form đã ký, rồi gọi `POST /speaking/examiners`.
 3. Một job gọi avatar-service. Blender gắn xương và khẩu hình theo chuẩn VRM 1.0, rồi nén ảnh. Bộ chuyển đổi lấy từ RoleCue.
 4. Xong thì avatar dùng được. Lỗi thì báo lý do và xoá file.
+5. Một job khác chụp ảnh chân dung nền trong suốt để chọn giám khảo không phải tải 3D. Lỗi thì thử lại, tối đa ba lần, và hiện hình thay thế.
 
 - Mỗi người tối đa 5 avatar, 10 lần chuyển đổi mỗi ngày. Mỗi lúc chỉ chuyển một file, quá 3 phút thì dừng.
 - Người có quyền `content:publish` đặt được avatar của mình thành giám khảo chung. Ba giám khảo của owner vào hệ thống bằng đường này, nên không cần thao tác tay trên MinIO.
@@ -215,6 +222,34 @@ Mô tả từng mức điểm do BandUp tự viết, nằm ở [bản tiêu chí
 - `three` chỉ tải ở trang phòng nói. Không có WebGL, máy quá yếu hoặc tải 3D lỗi thì dùng giao diện tĩnh, buổi nói không đổi.
 - Bật giảm chuyển động thì tắt cử chỉ và chuyển máy quay, giữ miệng và chớp mắt.
 
+- Có ba phòng: phòng thi, thư viện buổi tối, quán cà phê.
+
+## Màn hình
+
+Owner xem bản đầu và yêu cầu làm lại (26/12/2026): ít chữ, mỗi màn hình một việc, chuẩn bị theo từng bước như RoleCue. Lời giải thích nằm sau dấu `?`, rê chuột hoặc bấm để đọc.
+
+| Màn hình | Người học thấy gì |
+|---|---|
+| `/speaking` | Nút bắt đầu và các buổi trước |
+| `/speaking/new` | Bốn bước: chủ đề, giám khảo, giọng, phòng và micro. Bước nằm trong địa chỉ nên nút Back của trình duyệt lùi đúng một bước. Giám khảo, giọng, phòng và micro được nhớ cho lần sau |
+| `/speaking/examiners` | Ảnh chân dung, nghe thử giọng, đổi tên và giọng, tạo mới |
+| `/speaking/{id}/room` | Phòng nói. Thanh điều khiển có tắt micro, camera, lời thoại, cài đặt, nghe lại, giải thích, bỏ qua |
+| `/speaking/{id}` | Điểm và lý do, rồi ba tab: cần sửa, nghe lại, cụm từ nên học |
+
+**Cho xem gì của đề?** Chỉ chủ đề và điểm cao nhất đã đạt. Không hiện câu hỏi: người thi thật không biết trước, và câu hỏi hiện từng câu trong phòng.
+
+**Chức năng lấy từ phòng phỏng vấn RoleCue:** nghe lại câu hỏi, xin giải thích, tạm dừng, bỏ qua lời giám khảo, xem lời thoại, camera của mình, chọn micro, góc nhìn gần hoặc xa, phím tắt.
+
+| Chức năng | Luyện | Thi thử |
+|---|---|---|
+| Nghe lại câu hỏi | Có, đồng hồ dừng | Có, đồng hồ vẫn chạy |
+| Giải thích, tạm dừng, lời thoại | Có | Không |
+| Tắt micro, camera, bỏ qua, góc nhìn | Có | Có |
+
+Không làm ô gõ câu trả lời như RoleCue, vì bài Nói chấm cả phát âm. Hình camera chỉ hiện trên máy người học, không gửi đi và không lưu.
+
+**Kết quả:** cụm từ nên học lưu được từng cụm hoặc tất cả vào bộ thẻ có sẵn hoặc bộ mới. "Tải PDF" mở hộp thoại in của trình duyệt với bản in riêng, nên chữ trong file chọn và tìm được.
+
 ## API
 
 | Route `/api/v1/speaking` | Nội dung |
@@ -223,6 +258,8 @@ Mô tả từng mức điểm do BandUp tự viết, nằm ở [bản tiêu chí
 | `GET /sessions`, `GET /sessions/{id}` | Lịch sử, kết quả một buổi |
 | `POST /sessions/{id}/ticket` | Lấy vé vào phòng |
 | `DELETE /sessions/{id}/recordings` | Xoá bản ghi của một buổi |
+| `GET /voices` | Mọi giọng tiếng Anh của Azure. Danh sách lấy lại mỗi ngày |
+| `GET /voices/{voice}/sample` | Link nghe câu mẫu của một giọng |
 | `GET /examiners` | Giám khảo chung và avatar của mình |
 | `POST /examiners/uploads`, `POST /examiners` | Tải file lên, bắt đầu chuyển đổi |
 | `PATCH /examiners/{id}`, `DELETE /examiners/{id}` | Đổi tên và giọng, xoá |
@@ -253,6 +290,7 @@ Route nội bộ dùng `AI_SERVICE_KEY`, chung khoá với chiều ngược lạ
 | `practice/V7` | `speaking_session` thêm đề, phần, giám khảo, tính năng billing, lý do kết thúc. Bảng `speaking_answer`: mỗi câu trả lời một dòng, gồm câu hỏi, bản chép lời, số đo, key audio, hạn xoá |
 | `practice/V8` | `ai_grading` cho Nói: mỗi buổi một lần chấm chưa lỗi |
 | `practice/V9` | Bảng `examiner`: avatar và trạng thái chuyển đổi |
+| `practice/V10` | Phòng của buổi nói, ảnh chân dung của giám khảo, bảng `voice_sample` |
 
 ai-service và billing không cần migration mới. Khẩu hình và nghe trực tiếp cùng giá với đọc và nghe đã có trong sổ. Trong billing, mã tính năng và hạn mức đã có, chỉ đổi thời lượng từ 12 lên 15 phút trong mã và chữ.
 
@@ -289,7 +327,7 @@ Chưa làm bước 2 thì phòng nói báo không kết nối được và trả
 | Đo | Kết quả |
 |---|---|
 | RAM ai-service, SDK Azure thật nối máy chủ giả | 114 MiB lúc rảnh, 131 với 1 phòng, 149 với 3, 179 với 6 |
-| RAM avatar-service | 40 MiB lúc rảnh, 510 MiB trong khoảng 6 giây mỗi avatar |
+| RAM avatar-service | 40 MiB lúc rảnh, 510 MiB trong khoảng 6 giây để đổi một avatar, 725 MiB trong khoảng 13 giây để chụp chân dung |
 | Trang phòng nói, lần tải đầu | JavaScript 663 kB, phòng 3,0 MB, avatar 10,2 MB. Không có avatar thì không tải mã 3D |
 | Trang khác | Không trang nào tải mã 3D của phòng nói, `test:smoke` kiểm việc này |
 | Phòng | 226 mảnh, khoảng 35.700 tam giác. Tính ánh sáng mất 13 phút trên 4 nhân CPU |
