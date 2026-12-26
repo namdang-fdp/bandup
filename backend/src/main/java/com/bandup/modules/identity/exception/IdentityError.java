@@ -15,6 +15,7 @@ public enum IdentityError implements ErrorCode {
     OWN_ROLE_CHANGE(HttpStatus.CONFLICT, "Administrators cannot change their own roles"),
     // Not 401: the web app would take that for the end of the administrator's session.
     INVALID_CODE(HttpStatus.FORBIDDEN, "Wrong or used verification code"),
+    TOO_MANY_TOKENS(HttpStatus.CONFLICT, "Revoke a token before creating another one"),
     OWN_ACCOUNT(HttpStatus.CONFLICT, "Administrators cannot do this to themselves"),
     TARGET_IS_ADMIN(HttpStatus.CONFLICT, "Revoke the ADMIN role first"),
     EMAIL_MISMATCH(HttpStatus.CONFLICT, "The email is not this user's"),

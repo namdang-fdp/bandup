@@ -1,9 +1,6 @@
 package com.bandup.common.security;
 
-import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.infrastructure.ratelimit.RateLimit;
-import com.bandup.infrastructure.ratelimit.RateLimiter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,33 +17,28 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.net.InetAddress;
-import java.util.HexFormat;
 import java.util.Set;
 
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 class SessionFilter extends OncePerRequestFilter {
     SessionAuthenticator authenticator;
-    RateLimiter limiter;
-    RateLimit anonymousLimit;
-    RateLimit userLimit;
+    RequestLimits limits;
     SecurityConfiguration errors;
     String origin;
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getServletPath().startsWith("/api/");
+        return !request.getServletPath().startsWith("/api/")
+                // A bad token must not fall back to the cookie beside it.
+                || TokenFilter.claims(request);
     }
 
     @Override
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        // Counted before the session check, which calls the auth service, and given back once there
-        // is a session. Only looking first would let parallel requests through.
-        String address = clientAddress(request);
-        if (address != null && refused(response, anonymousLimit, address)) return;
+        if (limits.addressRefused(request, response)) return;
         if (SecurityConfiguration.PUBLIC_WRITES.matches(request)) {
             chain.doFilter(request, response);
             return;
@@ -74,8 +66,7 @@ class SessionFilter extends OncePerRequestFilter {
                 errors.write(response, session.error(), null);
                 return;
             }
-            if (address != null) limiter.giveBack(anonymousLimit, address);
-            if (refused(response, userLimit, session.user().id())) return;
+            if (limits.userRefused(request, response, session.user().id())) return;
             var context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(
                     UsernamePasswordAuthenticationToken.authenticated(
@@ -87,32 +78,5 @@ class SessionFilter extends OncePerRequestFilter {
             SecurityContextHolder.setContext(context);
         }
         chain.doFilter(request, response);
-    }
-
-    private boolean refused(HttpServletResponse response, RateLimit limit, Object caller)
-            throws IOException {
-        try {
-            limiter.check(limit, caller);
-            return false;
-        } catch (ApiException e) {
-            errors.write(response, e.code(), e.details());
-            return true;
-        }
-    }
-
-    /**
-     * The visitor's address, set by the proxy. Null for calls from the web server itself, which
-     * must not share one limit.
-     */
-    private static String clientAddress(HttpServletRequest request) {
-        String value = request.getHeader("X-Bandup-Client-Ip");
-        if (value == null) return null;
-        try {
-            byte[] bytes = InetAddress.ofLiteral(value).getAddress();
-            // One IPv6 visitor usually owns a whole /64.
-            return HexFormat.of().formatHex(bytes, 0, Math.min(bytes.length, 8));
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 }

@@ -1,0 +1,20 @@
+meta {
+  name: Revoke token
+  type: http
+  seq: 622
+}
+
+delete {
+  url: http://localhost:3000/api/v1/account/tokens/{{id}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Stops the token at once.
+}

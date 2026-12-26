@@ -25,6 +25,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.session.NullAuthenticatedSessionStrategy;
+import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -55,16 +56,27 @@ public class SecurityConfiguration {
     /** Calls from outside the site that need no session. */
     static final RequestMatcher PUBLIC_WRITES = new OrRequestMatcher(PAYMENT_WEBHOOK, UNSUBSCRIBE);
 
+    /** All that a token opens. */
+    static final RequestMatcher TOKEN_ROUTES =
+            PathPatternRequestMatcher.withDefaults().matcher(ApiConfiguration.V1 + "/intake/**");
+
     ObjectMapper mapper;
 
     @Bean
     SecurityFilterChain defaults(
             HttpSecurity http,
             SessionAuthenticator authenticator,
+            TokenAuthenticator tokens,
             RateLimiter limiter,
             RateLimitProperties limits,
             @Value("${APP_URL:http://localhost:3000}") String origin)
             throws Exception {
+        var requestLimits =
+                new RequestLimits(
+                        limiter,
+                        limits.anonymous().named("anonymous"),
+                        limits.user().named("user"),
+                        this);
         return errors(http)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // Every request signs in anew here, and by default each one would replace the
@@ -74,15 +86,13 @@ public class SecurityConfiguration {
                         csrf.spa()
                                 .sessionAuthenticationStrategy(
                                         new NullAuthenticatedSessionStrategy())
-                                .ignoringRequestMatchers(PUBLIC_WRITES))
+                                .ignoringRequestMatchers(PUBLIC_WRITES)
+                                .ignoringRequestMatchers(request ->
+                                        TOKEN_ROUTES.matches(request)
+                                                && TokenFilter.claims(request)))
+                .addFilterBefore(new TokenFilter(tokens, requestLimits, this), CsrfFilter.class)
                 .addFilterBefore(
-                        new SessionFilter(
-                                authenticator,
-                                limiter,
-                                limits.anonymous().named("anonymous"),
-                                limits.user().named("user"),
-                                this,
-                                origin),
+                        new SessionFilter(authenticator, requestLimits, this, origin),
                         AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth ->
                         auth.requestMatchers(HttpMethod.GET, "/actuator/health")

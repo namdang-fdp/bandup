@@ -26,6 +26,9 @@
     "description" : "Published exam tests. Questions come with an attempt.",
     "name" : "Tests"
   }, {
+    "description" : "Tokens for scripts and agents. A token opens only the intake routes and has none of its owner's permissions",
+    "name" : "Tokens"
+  }, {
     "description" : "Write your own tests. Needs content:write. Other people's tests answer 404.",
     "name" : "My tests"
   }, {
@@ -93,6 +96,158 @@
     "name" : "Decks"
   } ],
   "paths" : {
+    "/api/v1/account/tokens" : {
+      "get" : {
+        "description" : "Newest first, without the tokens themselves. Revoked ones are left out.",
+        "operationId" : "list_5",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListApiTokenResponse"
+                }
+              }
+            },
+            "description" : "Own tokens"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListApiTokenResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListApiTokenResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List own tokens",
+        "tags" : [ "Tokens" ]
+      },
+      "post" : {
+        "description" : "The answer is the only time the token is shown. Lasts 90 days unless days says otherwise, 365 at most. Ten usable tokens a person. bulk needs user:manage now, and the ADMIN role at every use. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "create_4",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateApiTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                }
+              }
+            },
+            "description" : "The token and its details"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                }
+              }
+            },
+            "description" : "bulk without user:manage, or wrong Origin or CSRF token"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_TOKENS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCreatedApiTokenResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Create a token",
+        "tags" : [ "Tokens" ]
+      }
+    },
+    "/api/v1/account/tokens/{id}" : {
+      "delete" : {
+        "description" : "Stops it at once. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "revoke_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Revoked"
+          },
+          "401" : {
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "description" : "No such token, already revoked, or the token of someone else"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Revoke a token",
+        "tags" : [ "Tokens" ]
+      }
+    },
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
@@ -664,7 +819,7 @@
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_12",
+        "operationId" : "list_13",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -1627,7 +1782,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_11",
+        "operationId" : "list_12",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -2439,7 +2594,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_10",
+        "operationId" : "list_11",
         "parameters" : [ {
           "description" : "Only these users; unknown ids are left out",
           "in" : "query",
@@ -5804,7 +5959,7 @@
     "/api/v1/friends" : {
       "get" : {
         "description" : "Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.",
-        "operationId" : "list_9",
+        "operationId" : "list_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -7128,7 +7283,7 @@
     "/api/v1/listening/clips" : {
       "get" : {
         "description" : "Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.",
-        "operationId" : "list_8",
+        "operationId" : "list_9",
         "parameters" : [ {
           "in" : "query",
           "name" : "source",
@@ -9734,7 +9889,7 @@
     "/api/v1/notifications" : {
       "get" : {
         "description" : "What happened last comes first. meta holds page, size, total.",
-        "operationId" : "list_7",
+        "operationId" : "list_8",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -11137,7 +11292,7 @@
     "/api/v1/shared-decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_6",
+        "operationId" : "list_7",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -11503,7 +11658,7 @@
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
-        "operationId" : "list_5",
+        "operationId" : "list_6",
         "parameters" : [ {
           "in" : "query",
           "name" : "examCode",
@@ -12083,6 +12238,21 @@
           }
         }
       },
+      "ApiResponseCreatedApiTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/CreatedApiTokenResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseDeckCoverUploadResponse" : {
         "type" : "object",
         "properties" : {
@@ -12285,6 +12455,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/AdminOrderResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListApiTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ApiTokenResponse"
             }
           },
           "error" : {
@@ -13098,6 +13286,33 @@
           }
         }
       },
+      "ApiTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bulk" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lastUsedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
       "AttemptAnalysisResponse" : {
         "type" : "object",
         "properties" : {
@@ -13829,6 +14044,29 @@
         },
         "required" : [ "confidence", "questionId" ]
       },
+      "CreateApiTokenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "bulk" : {
+            "type" : "boolean",
+            "description" : "Large amounts. Administrators only"
+          },
+          "days" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 365,
+            "minimum" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Claude Code",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "name" ]
+      },
       "CreateDeckCoverUploadRequest" : {
         "type" : "object",
         "properties" : {
@@ -13986,6 +14224,19 @@
           }
         },
         "required" : [ "contentType", "kind" ]
+      },
+      "CreatedApiTokenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "details" : {
+            "$ref" : "#/components/schemas/ApiTokenResponse"
+          },
+          "token" : {
+            "type" : "string",
+            "description" : "Shown this once. It cannot be read again"
+          }
+        },
+        "required" : [ "details", "token" ]
       },
       "DeckCoverUploadResponse" : {
         "type" : "object",

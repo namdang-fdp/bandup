@@ -139,6 +139,17 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
                                         .orElse("vi")));
     }
 
+    @Override
+    public boolean hasPermission(UUID userId, String permission) {
+        return users.findById(userId)
+                        .filter(user -> user.getStatus() == AccountStatus.ACTIVE)
+                        .isPresent()
+                && roles.findByUserId(userId).stream()
+                        .filter(role -> !role.getCode().equals(Role.ADMIN))
+                        .flatMap(role -> role.getPermissions().stream())
+                        .anyMatch(granted -> granted.getCode().equals(permission));
+    }
+
     private Principal principal(AppUser user, BetterAuthAdapter.Result session) {
         List<Role> granted = roles.findByUserId(user.getId());
         if (adminPolicy.isInitialAdmin(session.email()) && !isAdmin(granted)) {

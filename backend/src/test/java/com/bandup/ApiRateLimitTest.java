@@ -11,9 +11,13 @@ import com.bandup.common.security.AdminAccess;
 import com.bandup.common.security.SessionAuthenticator;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.common.security.SessionAuthenticator.Session;
+import com.bandup.common.security.TokenAuthenticator;
+import com.bandup.common.security.TokenAuthenticator.Caller;
+import com.bandup.common.security.TokenAuthenticator.Token;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.ratelimit.RateLimitProperties;
 import com.bandup.modules.identity.api.IdentityApi;
+import com.bandup.modules.identity.service.ApiTokenService;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +36,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.Collections;
+import java.util.Optional;
 import java.util.TreeSet;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -55,6 +60,9 @@ class ApiRateLimitTest {
     @MockitoBean(extraInterfaces = IdentityApi.class)
     SessionAuthenticator authenticator;
 
+    @MockitoBean(extraInterfaces = ApiTokenService.class)
+    TokenAuthenticator tokens;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         PostgresTestBase.register(registry);
@@ -76,6 +84,58 @@ class ApiRateLimitTest {
                                     AdminAccess.NONE);
                     return new Session(user, null, null);
                 });
+        when(tokens.authenticate(anyString()))
+                .thenAnswer(call -> {
+                    String token = call.getArgument(0);
+                    if (token.startsWith("bad")) return Optional.empty();
+                    var user =
+                            new Principal(
+                                    UUID.fromString(token),
+                                    "Demo",
+                                    new TreeSet<>(),
+                                    AdminAccess.NONE);
+                    return Optional.of(
+                            new Caller(user, new Token(UUID.randomUUID(), "script", false)));
+                });
+    }
+
+    /** Nothing lives there, so 404 means that the token was accepted. */
+    private HttpResponse<String> intake(String address, String token) {
+        var request =
+                HttpRequest.newBuilder(
+                                URI.create("http://localhost:" + port + "/api/v1/intake/unlisted"))
+                        .header("X-Bandup-Client-Ip", address)
+                        .header("Authorization", "Bearer " + token);
+        try {
+            return HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Test
+    void parallelBadTokensStayWithinTheAddressLimit() throws Exception {
+        Callable<Integer> call = () -> intake("192.0.2.20", "bad-burst").statusCode();
+        int refused = 0;
+        try (var pool = Executors.newFixedThreadPool(20)) {
+            for (var result : pool.invokeAll(Collections.nCopies(40, call)))
+                if (result.get() == 429) refused++;
+        }
+        assertThat(refused).isEqualTo(35);
+        verify(tokens, times(5)).authenticate("bad-burst");
+    }
+
+    @Test
+    void goodTokensGiveTheAddressBack() {
+        String address = "192.0.2.21";
+        String user = UUID.randomUUID().toString();
+        for (int i = 0; i < 8; i++)
+            assertThat(intake(address, user).statusCode()).as("call " + i).isEqualTo(404);
+        // The limit of the user, shared with their session.
+        assertRefused(intake(address, user));
+        assertRefused(get(ME, address, user));
+        expect(401, 5, address, null);
+        assertRefused(get(ME, address, null));
     }
 
     private HttpResponse<String> get(String path, String address, String cookie) {

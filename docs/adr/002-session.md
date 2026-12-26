@@ -1,6 +1,6 @@
 # ADR-002 — Xác minh phiên và cấp quyền nói live
 
-Xác minh phiên **Accepted** (BAND-13, Q14) · Quyền admin **Accepted** (BAND-19) · Khóa tài khoản **Accepted** (BAND-34) · D7 **Proposed** · 2026-12-21 · BAND-4
+Xác minh phiên **Accepted** (BAND-13, Q14) · Quyền admin **Accepted** (BAND-19) · Khóa tài khoản **Accepted** (BAND-34) · Token cho máy **Accepted** (BAND-100) · D7 **Proposed** · 2026-12-21 · BAND-4
 
 ## Bối cảnh
 
@@ -17,6 +17,10 @@ Better Auth standalone sở hữu schema auth. Spring chuyển riêng cookie phi
 **Quyền nội dung (BAND-21)** — Mọi tài khoản có role `USER` được `content:write`: soạn, nhập và gửi duyệt đề của chính mình. `content:review` đọc đề đã gửi và trả về, `content:publish` xuất bản và gỡ. Đề của người khác trả 404 như ID không tồn tại. Chi tiết trong [spec BAND-21](../superpowers/specs/2026-12-23-band-21-content-admin-design.md).
 
 **Khóa tài khoản và đặt lại 2FA (BAND-34)** — Mã 2FA của admin đi kèm từng thao tác. Auth kiểm mã, thực hiện và ghi audit trong một transaction, Spring không tự xác minh mã. `auth.user.locked` là nguồn quyết định, `identity.app_user.status` là bản sao Spring ghi sau khi auth thành công. Nếu Spring ghi lỗi, tài khoản vẫn bị khóa ở auth và gọi lại là an toàn. Không thao tác được trên tài khoản đang giữ ADMIN hoặc của chính mình. Sau khi đặt lại 2FA, phiên mới chỉ dùng được để cài lại. Không dùng admin plugin của Better Auth. Chi tiết trong [spec BAND-34](../superpowers/specs/2026-12-23-band-34-admin-lock-design.md).
+
+**Token cho máy (BAND-100)** — Script và agent gửi `Authorization: Bearer bup_…`. Database chỉ giữ SHA-256 của token: token là 32 byte ngẫu nhiên nên không cần băm chậm. Token chỉ mở `/api/v1/intake/**` và chỉ có quyền `intake:send`, không mang quyền nào của người tạo. Mọi route khác trả 401.
+
+`TokenFilter` đứng trước lớp CSRF. Request có header này được miễn kiểm `Origin` và CSRF, vì trình duyệt không tự gửi header đó, và cookie đi kèm bị bỏ qua: token sai không rơi xuống phiên đăng nhập. Lượt của IP bị trừ trước khi tra token và trả lại khi token đúng, như với phiên. Token mức nạp lớn chỉ tạo được trong phiên admin đã qua 2FA. Lúc dùng không có phiên nào, nên role ADMIN được đọc lại từ database ở mỗi request. Tài khoản bị khóa thì token hết tác dụng ngay.
 
 **D7** — Chọn vé opaque một lần, TTL 30 giây. Spring kiểm phiên và gói rồi lưu băm vé gắn user, phiên, speaking session và scope vào Redis. Client gửi vé trong frame đầu qua WSS sau kiểm Origin. AI đổi vé qua API nội bộ Spring có xác thực service, Spring tiêu thụ nguyên tử. Không đưa vé vào URL/log. Không nhận audio trước khi đổi vé. Mỗi 60 giây kiểm lại phiên và gói qua Spring, đóng khi mất quyền hoặc không xác minh được. Kết nối lại cần vé mới.
 
