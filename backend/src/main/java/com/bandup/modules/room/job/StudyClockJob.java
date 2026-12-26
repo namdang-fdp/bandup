@@ -3,6 +3,7 @@ package com.bandup.modules.room.job;
 import com.bandup.infrastructure.realtime.RealtimeScheduler;
 import com.bandup.modules.room.policy.RoomPolicy;
 import com.bandup.modules.room.service.FocusService;
+import com.bandup.modules.room.service.PlanService;
 import com.bandup.modules.room.service.RoomService;
 import com.bandup.modules.room.service.TimerService;
 
@@ -31,6 +32,7 @@ public class StudyClockJob {
     TimerService timers;
     FocusService focus;
     RoomService rooms;
+    PlanService plans;
     RoomPolicy policy;
 
     @PostConstruct
@@ -45,6 +47,7 @@ public class StudyClockJob {
                     // Sessions first: they end when their learner was last seen, not now.
                     focus.sweep(now);
                     timers.stopForgotten(now);
+                    plans.tick(now);
                 });
     }
 }
