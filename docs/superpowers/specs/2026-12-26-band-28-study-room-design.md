@@ -167,7 +167,38 @@ Kết quả đo RAM ngày 26/12/2026, socket giả, phòng 8 người, đang nh�
 
 Bộ nhớ còn sống sau khi dọn chỉ 106 MB lúc trống và khoảng 140 MB với 200 socket. Phần còn lại là heap chưa trả lại và mức nền của Spring, có từ trước phòng học. Vì vậy `deploy/README.md` yêu cầu đổi sang cấu hình nhẹ hơn trước khi bật phòng.
 
-## 12. Điểm tự chốt
+## 12. Giao diện
+
+Thiết kế lại ngày 26/12/2026 theo góp ý của owner: danh sách phòng chưa đặt phòng làm chính, màn học có quá nhiều thứ gây xao nhãng. Lấy ý từ BandUp cũ: đồng hồ lớn trên nền ảnh toàn màn hình.
+
+**Tìm phòng (`/rooms`)**
+
+- Một ô nhận cả tên, mã và link. Chuỗi 8 chữ và số có thể là tên, nên chỉ hiện thêm nút "Tới phòng có mã…". Link thì Enter là đi.
+- Thứ tự: lời mời, phòng của bạn, phòng đang mở. Chữ trong ô lọc cả phòng của bạn.
+- Mỗi phòng một dòng: tên, mô tả, đồng hồ đang ở đâu, số người đang ở đó, số chỗ. API trả `phase` và `phaseEndsAt` trong danh sách, rỗng khi đồng hồ không chạy. Danh sách tự tải lại mỗi phút.
+
+**Màn học (`/rooms/{id}`, `/rooms/alone`)**
+
+- Toàn màn hình, không có thanh menu bên. Chính giữa chỉ có đồng hồ, việc đang làm và một nút lớn.
+- Đang tập trung mà 4 giây không ai chạm vào trang: mọi nút mờ đi, chỉ còn đồng hồ và việc đang làm. Di chuột, chạm hoặc gõ phím là hiện lại. Nút đang giữ focus bàn phím không mờ. Nút của cuộc gọi không bao giờ mờ, vì người đang gọi phải luôn thấy nút tắt mic.
+- Chat, người trong phòng, việc, lịch và không gian học nằm trong **một** bảng bên phải (điện thoại: từ dưới lên), mỗi lúc một thứ. Tin mới chỉ là một con số trên nút chat. Chữ gõ dở còn nguyên khi đổi bảng. Esc đóng bảng và trả focus về nút đã mở nó.
+- Cuộc gọi là một hàng ô nhỏ phía trên đồng hồ, phóng to được để xem hình hoặc màn hình chia sẻ.
+
+**Không gian học:** mỗi người chọn cho mình, người khác trong phòng không thấy. Lựa chọn được nhớ trong trình duyệt.
+
+- Ảnh nền: bộ sưu tập chung, ảnh của riêng mình, hoặc năm cảnh vẽ sẵn. Ảnh chụp có thêm thanh chỉnh độ tối.
+- Ảnh riêng (tối đa 12) nằm trong IndexedDB của trình duyệt đó, không gửi lên BandUp. Trình duyệt vẽ lại ảnh, tối đa 2560 px, nên nơi chụp và giờ chụp trong file gốc cũng mất. Xoá dữ liệu trình duyệt là mất ảnh.
+- Tiếng mưa, quán cà phê, nhiễu trắng và chuông hết giờ. Link nhạc của riêng mình (tối đa 20) mở ở tab mới, nên BandUp không nhúng trình phát của bên nào.
+- Mẫu giờ có sẵn: 25/5, 50/10, 15/3.
+
+**Thêm ảnh vào bộ sưu tập chung**
+
+1. Đặt file vào `frontend/public/scenes/`. Tên chỉ gồm chữ thường, số và dấu gạch ngang. WebP, JPEG hoặc AVIF, ảnh ngang, tốt nhất 2560 × 1440, dưới 1,5 MB. Đồng hồ nằm giữa, nên phần giữa ảnh cần thoáng.
+2. Thêm một dòng vào `collection` trong `frontend/src/features/room/scene-collection.ts`: tên file, tên tiếng Việt và tiếng Anh, người làm ảnh.
+
+Muốn ảnh nào hiện ra đầu tiên cho người chưa chọn thì đổi `firstScene` trong cùng file thành `photo:<tên file>`. Test báo lỗi khi quên một trong hai bước hoặc file quá nặng. Repo công khai, nên chỉ thêm ảnh tự làm hoặc có giấy phép cho dùng lại, và ghi nguồn ở `by`. Tám ảnh nền của BandUp cũ không được chép sang vì không rõ giấy phép.
+
+## 13. Điểm tự chốt
 
 Owner cho phép không dừng hỏi. Các lựa chọn đáng xem lại:
 
