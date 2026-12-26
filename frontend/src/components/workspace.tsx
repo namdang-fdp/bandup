@@ -1,12 +1,10 @@
 'use client';
 
-import { ArrowLeft, Menu } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { MenuButton } from '@/components/menu-button';
 import { Button } from '@/components/ui/button';
-import { useSidebar } from '@/components/ui/sidebar';
-import { useUnread } from '@/lib/notifications/use-unread';
 import { cn } from '@/lib/utils';
 
 /** A page inside WorkspaceShell: its title and content. */
@@ -30,10 +28,6 @@ export function Workspace({
     wide?: boolean;
     children: ReactNode;
 }) {
-    const t = useTranslations('identity');
-    const { setOpenMobile } = useSidebar();
-    const news = useTranslations('notifications');
-    const unread = useUnread();
     return (
         <div
             className={cn(
@@ -48,22 +42,7 @@ export function Workspace({
                         'bg-background md:sticky md:top-0 md:z-30 md:-my-3 md:py-3',
                 )}
             >
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="relative -ml-2 md:hidden"
-                    aria-label={
-                        unread
-                            ? `${t('openSidebar')}. ${news('titleUnread', { count: unread })}`
-                            : t('openSidebar')
-                    }
-                    onClick={() => setOpenMobile(true)}
-                >
-                    <Menu className="size-5" />
-                    {unread > 0 && (
-                        <span className="bg-primary border-background absolute top-1 right-1 size-3 rounded-full border-2" />
-                    )}
-                </Button>
+                <MenuButton />
                 {back && (
                     <Button
                         variant="ghost"

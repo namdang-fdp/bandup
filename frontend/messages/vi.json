@@ -2112,7 +2112,7 @@
                             "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
                         ],
                         [
-                            "Thông báo trong web về đề của bạn và gói của bạn: tên đề, lý do người duyệt viết, tên gói và ngày hết hạn, đã đọc hay chưa",
+                            "Thông báo trong web về đề, bài viết, bình luận và gói của bạn: tên đề hoặc tên bài, lý do người duyệt viết, số bình luận mới, tên gói và ngày hết hạn, đã đọc hay chưa",
                             "Cho bạn biết đề được xuất bản, trả về hay bị gỡ, và khi gói sắp hết hạn"
                         ],
                         [
@@ -2194,7 +2194,7 @@
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
                     "Bài viết đã đăng trên blog: mọi người đọc được, kể cả người chưa đăng nhập và máy tìm kiếm, kèm tên bạn. Ảnh và đường dẫn trang của bạn chỉ hiện với người đã đăng nhập, khi bạn bật trang công khai. Bài nháp và bài “Chỉ mình tôi”: chỉ bạn. Bài gửi duyệt: người duyệt xem được bài và tên bạn.",
                     "Bình luận dưới bài viết: người đã đăng nhập đọc được cùng tên bạn. Bình luận dưới đề: chỉ người đã nộp phần đó của đề. Hai người chặn nhau không thấy bình luận của nhau.",
-                    "Báo cáo: người duyệt thấy tên bạn, người bị báo cáo thì không.",
+                    "Báo cáo bài viết hoặc bình luận: người duyệt đọc được lý do và lời nhắn, không thấy tên bạn. Người bị báo cáo không được báo.",
                     "Báo lỗi đề bạn gửi: người duyệt và quản trị viên đọc được lý do và ghi chú, không thấy tên bạn. Người đăng đề chỉ thấy câu nào bị báo và lý do, trừ khi họ là quản trị viên.",
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
@@ -3045,7 +3045,7 @@
         "title": "Thông báo",
         "titleUnread": "Thông báo, {count} chưa đọc",
         "readAll": "Đánh dấu tất cả đã đọc",
-        "empty": "Chưa có gì mới. Khi đề của bạn được duyệt, bạn sẽ thấy ở đây.",
+        "empty": "Chưa có gì mới. Khi đề hoặc bài viết của bạn được duyệt, hay có người bình luận, bạn sẽ thấy ở đây.",
         "loading": "Đang tải thông báo…",
         "retry": "Thử lại",
         "more": "Xem thêm",
@@ -3054,7 +3054,12 @@
             "TEST_PUBLISHED": "Đề “{title}” đã được xuất bản",
             "TEST_RETURNED": "Đề “{title}” được trả về để sửa",
             "TEST_ARCHIVED": "Đề “{title}” đã bị gỡ",
-            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}"
+            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}",
+            "POST_PUBLISHED": "Bài “{title}” đã được đăng",
+            "POST_RETURNED": "Bài “{title}” được trả về để sửa",
+            "POST_REMOVED": "Bài “{title}” đã bị gỡ",
+            "POST_COMMENTED": "{count, plural, other {# bình luận mới}} dưới bài “{title}”",
+            "COMMENT_ANSWERED": "{count, plural, other {# câu trả lời mới}} cho bình luận của bạn dưới “{title}”"
         }
     },
     "adminBilling": {
@@ -3495,12 +3500,13 @@
             "post": "Bài viết",
             "comment": "Bình luận dưới bài",
             "testComment": "Bình luận dưới đề",
-            "note": "Lời nhắn:",
-            "by": "{author} viết, {reporter} báo cáo {date}",
-            "open": "Mở bài",
+            "by": "{author} viết",
             "resolve": "Đã xử lý",
-            "dismiss": "Không có gì sai",
-            "working": "Đang ẩn"
+            "dismiss": "Bỏ qua",
+            "count": "{count} báo cáo đang mở",
+            "urgent": "Xem trước",
+            "closing": "Đang lưu",
+            "own": "Đây là nội dung của bạn nên người khác sẽ xử lý."
         },
         "tagsAdmin": {
             "title": "Thẻ",
@@ -3518,7 +3524,7 @@
             "open": "Báo cáo bài viết",
             "post": "Báo cáo bài viết",
             "comment": "Báo cáo bình luận",
-            "text": "Người duyệt sẽ xem. Người viết không biết ai báo cáo.",
+            "text": "Người duyệt sẽ xem và không thấy tên bạn. Người viết không được báo.",
             "reasonLabel": "Lý do",
             "note": "Nói thêm, không bắt buộc",
             "send": "Gửi báo cáo",

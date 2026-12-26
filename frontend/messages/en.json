@@ -2112,7 +2112,7 @@
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
                         ],
                         [
-                            "Notifications in the web app about your tests and your plan: the title of the test, the reason the reviewer wrote, the name of the plan and when it ends, and whether you read them",
+                            "Notifications in the web app about your tests, articles, comments and plan: the title of the test or article, the reason the reviewer wrote, how many comments are new, the name of the plan and when it ends, and whether you read them",
                             "To tell you that a test was published, returned or taken down, and that your plan is about to end"
                         ],
                         [
@@ -2194,7 +2194,7 @@
                     "Published tests: signed-in users can take them, and do not see your name.",
                     "Articles published on the blog: everyone can read them, also people without an account and search engines, together with your name. Your picture and the address of your page show only to people who are signed in, while your public page is on. Drafts and “Only me” articles: only you. Submitted articles: reviewers see the article and your name.",
                     "Comments below articles: people who are signed in read them with your name. Comments below a test: only people who submitted that part of the test. Two people, one of whom blocked the other, do not see each other's comments.",
-                    "Reports: reviewers see your name, the person you reported does not.",
+                    "Reports about articles and comments: reviewers read the reason and your note, and do not see your name. The person you reported is not told.",
                     "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
@@ -3045,7 +3045,7 @@
         "title": "Notifications",
         "titleUnread": "Notifications, {count} unread",
         "readAll": "Mark all as read",
-        "empty": "Nothing new yet. When your tests are reviewed, you will see it here.",
+        "empty": "Nothing new yet. When your tests or articles are reviewed, or someone comments, you will see it here.",
         "loading": "Loading notifications…",
         "retry": "Try again",
         "more": "Show more",
@@ -3054,7 +3054,12 @@
             "TEST_PUBLISHED": "Your test “{title}” was published",
             "TEST_RETURNED": "Your test “{title}” was returned for changes",
             "TEST_ARCHIVED": "Your test “{title}” was taken down",
-            "PLAN_ENDING": "End of your {plan} plan: {when}"
+            "PLAN_ENDING": "End of your {plan} plan: {when}",
+            "POST_PUBLISHED": "Your article “{title}” was published",
+            "POST_RETURNED": "Your article “{title}” was returned for changes",
+            "POST_REMOVED": "Your article “{title}” was taken down",
+            "POST_COMMENTED": "{count, plural, one {# new comment} other {# new comments}} below “{title}”",
+            "COMMENT_ANSWERED": "{count, plural, one {# new answer} other {# new answers}} to your comment below “{title}”"
         }
     },
     "adminBilling": {
@@ -3495,12 +3500,13 @@
             "post": "Article",
             "comment": "Comment below",
             "testComment": "Comment below the test",
-            "note": "Note:",
-            "by": "Written by {author}, reported by {reporter} on {date}",
-            "open": "Open article",
-            "resolve": "Handled",
-            "dismiss": "Nothing wrong",
-            "working": "Hiding"
+            "by": "Written by {author}",
+            "resolve": "Mark resolved",
+            "dismiss": "Dismiss",
+            "count": "{count, plural, one {# open report} other {# open reports}}",
+            "urgent": "Look first",
+            "closing": "Saving",
+            "own": "This is yours, so someone else will handle it."
         },
         "tagsAdmin": {
             "title": "Tags",
@@ -3518,7 +3524,7 @@
             "open": "Report article",
             "post": "Report this article",
             "comment": "Report this comment",
-            "text": "Reviewers will look at it. The writer does not learn who reported it.",
+            "text": "Reviewers will look at it and do not see your name. The writer is not told.",
             "reasonLabel": "Reason",
             "note": "More, if you like",
             "send": "Send report",

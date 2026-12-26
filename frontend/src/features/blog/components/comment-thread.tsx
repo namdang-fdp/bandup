@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,12 @@ export function CommentThread({ target }: { target: Target }) {
     const needsAttempt =
         thread.error instanceof ApiError &&
         thread.error.code === 'COMMENTS_NEED_ATTEMPT';
+    const shown = !!last || needsAttempt;
+    useEffect(() => {
+        // The browser looked for them when the page opened, and they were not there yet.
+        if (shown && location.hash === '#comments')
+            document.getElementById('comments')?.scrollIntoView();
+    }, [shown]);
     // Without the parts there is nothing to talk about yet, and that is no error.
     if (needsAttempt)
         return (

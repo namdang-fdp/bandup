@@ -1,6 +1,5 @@
 'use client';
 
-import { Flag, Tags } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,7 +12,7 @@ import { PostRows } from './post-rows';
 /** Articles that wait for a decision, and those that had one. */
 export function ReviewPosts() {
     const t = useTranslations('blog');
-    const reports = useReports(0, 20).data?.meta.total;
+    const reports = useReports(0, 1).data?.meta.total;
     return (
         <Workspace
             title={t('review.title')}
@@ -21,18 +20,13 @@ export function ReviewPosts() {
                 <>
                     <Button variant="outline" asChild>
                         <Link href="/admin/blog/reports">
-                            <Flag />
-                            {t('reports.title')}
-                            {!!reports && (
-                                <span className="bg-destructive ml-1 rounded-full px-2 text-sm text-white tabular-nums">
-                                    {reports}
-                                </span>
-                            )}
+                            {reports
+                                ? t('reports.count', { count: reports })
+                                : t('reports.title')}
                         </Link>
                     </Button>
                     <Button variant="outline" asChild>
                         <Link href="/admin/blog/tags">
-                            <Tags />
                             {t('tagsAdmin.title')}
                         </Link>
                     </Button>

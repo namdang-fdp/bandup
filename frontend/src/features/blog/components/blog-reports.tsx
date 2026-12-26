@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Workspace } from '@/components/workspace';
-import { ApiError } from '@/lib/api/errors';
 import { useAccount } from '@/lib/auth/use-account';
 import { hideComment } from '../api/comments';
 import { closeReport, type Report } from '../api/posts';
@@ -113,53 +112,56 @@ function Row({
         report.authorId !== session.id ||
         session.permissions.includes('user:manage');
     const { comment } = report;
-    const refused = (error: unknown) => {
-        toast.error(error);
-        if (error instanceof ApiError && [404, 409].includes(error.status!))
-            onRefused();
-    };
+    const urgent = ['OFFENSIVE', 'COPYRIGHT', 'PRIVATE_INFO'].includes(
+        report.reason,
+    );
     const done = (name: 'reportResolved' | 'reportDismissed' | 'hidden') => ({
         onSuccess: () => {
             toast.success(name);
             onClosed();
         },
-        onError: refused,
+        onError: (error: unknown) => {
+            toast.error(error);
+            onRefused();
+        },
     });
-    const where = report.postSlug ? (
-        <Link
-            href={`/blog/${report.postSlug}${comment ? '#comments' : ''}`}
-            className="hover:text-brand-text underline underline-offset-4"
-        >
-            {report.title}
-        </Link>
-    ) : (
-        report.title
-    );
+    const phase = (as: 'resolve' | 'dismiss') =>
+        close.isPending && close.variables.as === as ? 'busy' : 'idle';
+    const place = `${t(
+        comment
+            ? report.testId
+                ? 'reports.testComment'
+                : 'reports.comment'
+            : 'reports.post',
+    )} “${report.title}”`;
     return (
-        <li className="grid gap-3 py-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
-            <div className="grid min-w-0 gap-2">
-                <p className="flex flex-wrap items-center gap-2">
-                    <Badge
-                        className={
-                            ['OFFENSIVE', 'COPYRIGHT', 'PRIVATE_INFO'].includes(
-                                report.reason,
-                            )
-                                ? 'bg-destructive-soft text-destructive'
-                                : 'bg-warning-soft text-warning'
-                        }
-                    >
+        <li className="grid gap-x-6 gap-y-3 py-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+            <div className="grid min-w-0 gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-lg leading-snug font-extrabold">
                         {t(`report.reason.${report.reason}`)}
-                    </Badge>
-                    <span className="text-lg font-extrabold break-words">
-                        {t(
-                            comment
-                                ? report.testId
-                                    ? 'reports.testComment'
-                                    : 'reports.comment'
-                                : 'reports.post',
-                        )}{' '}
-                        {where}
-                    </span>
+                    </p>
+                    {urgent && (
+                        <Badge className="bg-destructive-soft text-foreground h-7 px-3 text-[0.8125rem]">
+                            {t('reports.urgent')}
+                        </Badge>
+                    )}
+                </div>
+                <p className="min-w-0 font-semibold break-words">
+                    {report.postId ? (
+                        <Link
+                            href={
+                                comment && report.postSlug
+                                    ? `/blog/${report.postSlug}#comments`
+                                    : `/admin/blog/${report.postId}`
+                            }
+                            className="text-brand-text focus-visible:ring-ring/50 rounded-md underline underline-offset-4 outline-none focus-visible:ring-[3px]"
+                        >
+                            {place}
+                        </Link>
+                    ) : (
+                        place
+                    )}
                 </p>
                 {comment && (
                     <blockquote className="border-brand border-l-4 pl-4 break-words whitespace-pre-line">
@@ -167,66 +169,68 @@ function Row({
                     </blockquote>
                 )}
                 {report.note && (
-                    <p className="break-words whitespace-pre-line">
-                        {t('reports.note')} {report.note}
+                    <p className="bg-muted rounded-2xl px-4 py-2.5 break-words whitespace-pre-line">
+                        {report.note}
                     </p>
                 )}
                 <p className="text-muted-foreground text-sm font-semibold break-words">
+                    {`${text.date(report.createdAt)}, ${text.time(report.createdAt)} · `}
                     {t('reports.by', {
                         author: report.authorName || t('someone'),
-                        reporter: report.reporterName || t('someone'),
-                        date: `${text.date(report.createdAt)} ${text.time(report.createdAt)}`,
                     })}
                 </p>
-                {!mayClose && (
-                    <p className="text-sm font-semibold">{t('review.own')}</p>
-                )}
             </div>
-            <div className="flex flex-wrap gap-2">
-                {comment ? (
+            {mayClose ? (
+                <div className="flex flex-wrap gap-2">
+                    {comment && (
+                        <MorphButton
+                            size="sm"
+                            phase={hide.isPending ? 'busy' : 'idle'}
+                            busyLabel={t('reports.closing')}
+                            disabled={busy}
+                            onClick={() =>
+                                hide.mutate(comment.id, done('hidden'))
+                            }
+                        >
+                            {t('comments.hide')}
+                        </MorphButton>
+                    )}
                     <MorphButton
                         size="sm"
-                        disabled={!mayClose || busy}
-                        phase={hide.isPending ? 'busy' : 'idle'}
-                        busyLabel={t('reports.working')}
-                        onClick={() => hide.mutate(comment.id, done('hidden'))}
+                        variant={comment ? 'outline' : 'default'}
+                        phase={phase('resolve')}
+                        busyLabel={t('reports.closing')}
+                        disabled={busy}
+                        onClick={() =>
+                            close.mutate(
+                                { id: report.id, as: 'resolve' },
+                                done('reportResolved'),
+                            )
+                        }
                     >
-                        {t('comments.hide')}
+                        {t('reports.resolve')}
                     </MorphButton>
-                ) : (
-                    <Button size="sm" asChild>
-                        <Link href={`/admin/blog/${report.postId}`}>
-                            {t('reports.open')}
-                        </Link>
-                    </Button>
-                )}
-                <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={!mayClose || busy}
-                    onClick={() =>
-                        close.mutate(
-                            { id: report.id, as: 'resolve' },
-                            done('reportResolved'),
-                        )
-                    }
-                >
-                    {t('reports.resolve')}
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={!mayClose || busy}
-                    onClick={() =>
-                        close.mutate(
-                            { id: report.id, as: 'dismiss' },
-                            done('reportDismissed'),
-                        )
-                    }
-                >
-                    {t('reports.dismiss')}
-                </Button>
-            </div>
+                    <MorphButton
+                        size="sm"
+                        variant="outline"
+                        phase={phase('dismiss')}
+                        busyLabel={t('reports.closing')}
+                        disabled={busy}
+                        onClick={() =>
+                            close.mutate(
+                                { id: report.id, as: 'dismiss' },
+                                done('reportDismissed'),
+                            )
+                        }
+                    >
+                        {t('reports.dismiss')}
+                    </MorphButton>
+                </div>
+            ) : (
+                <p className="bg-info-soft max-w-60 rounded-2xl px-4 py-2.5 text-sm font-semibold">
+                    {t('reports.own')}
+                </p>
+            )}
         </li>
     );
 }

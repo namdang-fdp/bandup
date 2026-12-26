@@ -1,3 +1,4 @@
+import { NotificationBell } from '@/features/engagement/components/notification-bell';
 import { OpenShell } from '@/features/identity/components/open-shell';
 import { hasSessionCookie } from '@/lib/auth/session';
 
@@ -6,7 +7,11 @@ export default async function Layout({
 }: {
     children: React.ReactNode;
 }) {
+    const signedIn = await hasSessionCookie();
     return (
-        <OpenShell signedIn={await hasSessionCookie()}>{children}</OpenShell>
+        // Only named for whoever is signed in, so visitors do not download the bell.
+        <OpenShell signedIn={signedIn} bell={signedIn && <NotificationBell />}>
+            {children}
+        </OpenShell>
     );
 }

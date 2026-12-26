@@ -24,8 +24,11 @@ const one = (id: string, more: Partial<Notification> = {}): Notification => ({
     testId: `test-${id}`,
     title: `Đề ${id}`,
     note: null,
+    postId: null,
+    postSlug: null,
     planName: null,
     endsAt: null,
+    amount: 1,
     ...more,
 });
 const page = (data: Notification[], total = data.length, at = 0) => ({
@@ -81,6 +84,41 @@ it('counts what is unread and opens the right page', async () => {
     ]);
     await click(links[1] as HTMLElement);
     expect(api.markRead).not.toHaveBeenCalled();
+});
+
+it('leads news of the blog to the article, its comments or the draft', async () => {
+    const blog = (id: string, more: Partial<Notification>) =>
+        one(id, { testId: null, postId: `post-${id}`, ...more });
+    api.listNotifications.mockResolvedValue(
+        page([
+            blog('a', { type: 'POST_PUBLISHED', postSlug: 'bai-a' }),
+            blog('b', { type: 'POST_RETURNED', note: 'Thêm nguồn' }),
+            blog('c', { type: 'POST_REMOVED' }),
+            blog('d', {
+                type: 'POST_COMMENTED',
+                postSlug: 'bai-d',
+                amount: 3,
+            }),
+            blog('e', { type: 'COMMENT_ANSWERED', postSlug: 'bai-e' }),
+            one('f', { type: 'COMMENT_ANSWERED', amount: 2 }),
+        ]),
+    );
+    await render(bell);
+    await click('Thông báo, 2 chưa đọc');
+    expect(text()).toContain('3 bình luận mới dưới bài “Đề d”');
+    expect(text()).toContain(
+        '2 câu trả lời mới cho bình luận của bạn dưới “Đề f”',
+    );
+    expect(text()).toContain('Thêm nguồn');
+    const links = [...document.querySelectorAll('[role=menuitem][href]')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+        '/blog/bai-a',
+        '/my/posts/post-b',
+        '/my/posts/post-c',
+        '/blog/bai-d#comments',
+        '/blog/bai-e#comments',
+        '/practice/test-f#comments',
+    ]);
 });
 
 it('marks one as read by opening it', async () => {

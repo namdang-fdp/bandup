@@ -3,6 +3,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { AccountContext, OpenAccountContext } from '@/lib/auth/use-account';
+import { useUnread } from '@/lib/notifications/use-unread';
 import { useWorkspacePreferences } from '@/lib/stores/workspace-preferences';
 import { useProfile, useSession } from '../hooks/use-identity';
 import { WorkspaceSidebar } from './workspace-sidebar';
@@ -10,14 +11,17 @@ import { WorkspaceSidebar } from './workspace-sidebar';
 /** The page with its sidebar. Does not wait for the session: only the sidebar does. */
 export function SignedInShell({
     fallback,
+    bell,
     children,
 }: {
     /** For a cookie whose session is over. */
     fallback: ReactNode;
+    bell?: ReactNode;
     children: ReactNode;
 }) {
     const { data: session } = useSession();
     const { data: profile } = useProfile();
+    useUnread({ watch: !!session });
     const { sidebarCollapsed, setSidebarCollapsed } = useWorkspacePreferences();
     useEffect(() => void useWorkspacePreferences.persist.rehydrate(), []);
     if (session === null) return fallback;
@@ -35,7 +39,7 @@ export function SignedInShell({
         >
             {account ? (
                 <AccountContext.Provider value={account}>
-                    <WorkspaceSidebar />
+                    <WorkspaceSidebar bell={bell} />
                 </AccountContext.Provider>
             ) : (
                 <div

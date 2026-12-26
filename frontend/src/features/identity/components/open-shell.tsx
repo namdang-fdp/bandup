@@ -20,15 +20,20 @@ const SignedInShell = dynamic(() =>
  */
 export function OpenShell({
     signedIn,
+    bell,
     children,
 }: {
     /** Whether there is a session cookie. The session itself may have ended. */
     signedIn: boolean;
+    /** Belongs to another feature, so the layout brings it. */
+    bell?: ReactNode;
     children: ReactNode;
 }) {
     const visitor = <VisitorPage>{children}</VisitorPage>;
     return signedIn ? (
-        <SignedInShell fallback={visitor}>{children}</SignedInShell>
+        <SignedInShell fallback={visitor} bell={bell}>
+            {children}
+        </SignedInShell>
     ) : (
         visitor
     );
