@@ -1,0 +1,68 @@
+package com.bandup.modules.room.repository;
+
+import com.bandup.modules.room.entity.RoomMember;
+import com.bandup.modules.room.entity.RoomSeats;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** "Active" is a stay that has not ended. */
+public interface RoomMemberRepository extends JpaRepository<RoomMember, UUID> {
+    @Query(
+            "SELECT m FROM RoomMember m WHERE m.roomId = :roomId AND m.userId = :userId AND m.leftAt IS NULL")
+    Optional<RoomMember> findActive(UUID roomId, UUID userId);
+
+    @Query(
+            "SELECT m FROM RoomMember m WHERE m.roomId = :roomId AND m.leftAt IS NULL ORDER BY m.joinedAt, m.id")
+    List<RoomMember> findActive(UUID roomId);
+
+    /**
+     * Whether a socket may listen: a member of an open room. Asked for every socket once a minute.
+     */
+    @Query(
+            """
+            SELECT count(m) > 0 FROM RoomMember m, Room r
+            WHERE r.id = m.roomId AND r.status = OPEN
+              AND m.roomId = :roomId AND m.userId = :userId AND m.leftAt IS NULL
+            """)
+    boolean isActive(UUID roomId, UUID userId);
+
+    @Query("SELECT count(m) FROM RoomMember m WHERE m.userId = :userId AND m.leftAt IS NULL")
+    int countActiveOf(UUID userId);
+
+    @Query(
+            """
+            SELECT m.roomId, count(m)
+            FROM RoomMember m WHERE m.roomId IN :roomIds AND m.leftAt IS NULL GROUP BY m.roomId
+            """)
+    List<RoomSeats> countActive(Collection<UUID> roomIds);
+
+    /** Rooms one of the two runs with the other one in it. */
+    @Query(
+            """
+            SELECT m FROM RoomMember m, Room r
+            WHERE r.id = m.roomId AND r.status = OPEN AND m.leftAt IS NULL
+              AND (r.hostId = :a AND m.userId = :b OR r.hostId = :b AND m.userId = :a)
+            """)
+    List<RoomMember> findTogether(UUID a, UUID b);
+
+    @Query(
+            "SELECT min(m.joinedAt) FROM RoomMember m WHERE m.roomId = :roomId AND m.userId = :userId")
+    Instant firstJoined(UUID roomId, UUID userId);
+
+    @Modifying
+    @Query(
+            "UPDATE RoomMember m SET m.lastSeenAt = :now WHERE m.roomId = :roomId AND m.userId IN :userIds AND m.leftAt IS NULL")
+    void touch(UUID roomId, Collection<UUID> userIds, Instant now);
+
+    @Modifying
+    @Query("UPDATE RoomMember m SET m.leftAt = :now WHERE m.roomId = :roomId AND m.leftAt IS NULL")
+    void endAll(UUID roomId, Instant now);
+}
