@@ -97,6 +97,18 @@ class IntakeToolsTest extends IntakeTestBase {
     }
 
     @Test
+    void argumentsOfTheWrongKindSayNothingAboutTheCode() {
+        String token = token("learner", false);
+        var request = JSON.createObjectNode().put("type", "DECK").put("items", "one");
+        assertThat(refused(token, "check_package", request))
+                .containsIgnoringCase("items")
+                .doesNotContain("com.bandup", "tools.jackson", "java.");
+        request.putArray("items").addObject().put("ref", "one").put("data", "words");
+        assertThat(refused(token, "check_package", request))
+                .doesNotContain("com.bandup", "tools.jackson", "java.");
+    }
+
+    @Test
     void sendsADeckAndReadsWhatBecameOfIt() {
         String token = token("learner", false);
         var none = JSON.createObjectNode();
