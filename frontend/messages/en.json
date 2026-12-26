@@ -3458,7 +3458,9 @@
             "position": "Item {number} of {total}",
             "next": "Next item",
             "back": "Back to the package",
-            "keys": "Shortcuts"
+            "keys": "Shortcuts",
+            "selectAll": "Select all",
+            "selectNone": "Clear selection"
         }
     }
 }

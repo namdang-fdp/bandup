@@ -3456,7 +3456,9 @@
             "position": "Mục {number}/{total}",
             "next": "Mục tiếp theo",
             "back": "Về lô",
-            "keys": "Phím tắt"
+            "keys": "Phím tắt",
+            "selectAll": "Chọn tất cả",
+            "selectNone": "Bỏ chọn"
         }
     }
 }

@@ -253,6 +253,17 @@ it('returns the chosen items with one reason', async () => {
     );
 });
 
+it('selects and clears a whole group at once', async () => {
+    get.mockResolvedValue(
+        review([waiting(1), waiting(2), waiting(3, { group: 'NEEDS_REVIEW' })]),
+    );
+    await open();
+    await click(t.selectAll);
+    expect(button('Trả về 2 mục đã chọn')).toHaveProperty('disabled', false);
+    await click(t.selectNone);
+    expect(button('Trả về 0 mục đã chọn')).toHaveProperty('disabled', true);
+});
+
 it('takes a whole package down only after a reason', async () => {
     get.mockResolvedValue(
         review([

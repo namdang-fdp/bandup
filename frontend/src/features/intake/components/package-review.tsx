@@ -114,10 +114,12 @@ function Review({ sent }: { sent: ReviewPackage }) {
         return true;
     });
 
-    const toggle = (item: string) =>
+    const toggle = (ids: string[], on: boolean) =>
         select((before) => {
             const after = new Set(before);
-            if (!after.delete(item)) after.add(item);
+            for (const one of ids)
+                if (on) after.add(one);
+                else after.delete(one);
             return after;
         });
     const button = (kind: Kind) => ({
@@ -247,17 +249,44 @@ function Review({ sent }: { sent: ReviewPackage }) {
                                 (a, b) => Number(b.sample) - Number(a.sample),
                             );
                         if (!inside.length) return null;
+                        const all = inside.every((item) =>
+                            selected.has(item.id),
+                        );
                         return (
                             <Card
                                 key={group}
                                 className="block px-5 py-4 md:px-6"
                             >
-                                <h2 className="text-xl">
-                                    {t(`group.${group}`)}{' '}
-                                    <span className="text-muted-foreground tabular-nums">
-                                        {inside.length}
-                                    </span>
-                                </h2>
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <h2 className="text-xl">
+                                        {t(`group.${group}`)}{' '}
+                                        <span className="text-muted-foreground tabular-nums">
+                                            {inside.length}
+                                        </span>
+                                    </h2>
+                                    {!own &&
+                                        inside.length > 1 &&
+                                        inside[0].revision && (
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() =>
+                                                    toggle(
+                                                        inside.map(
+                                                            (item) => item.id,
+                                                        ),
+                                                        !all,
+                                                    )
+                                                }
+                                            >
+                                                {t(
+                                                    all
+                                                        ? 'selectNone'
+                                                        : 'selectAll',
+                                                )}
+                                            </Button>
+                                        )}
+                                </div>
                                 <ul className="divide-y">
                                     {inside.map((item) => (
                                         <Item
@@ -272,7 +301,8 @@ function Review({ sent }: { sent: ReviewPackage }) {
                                             selected={selected.has(item.id)}
                                             onSelect={
                                                 item.revision && !own
-                                                    ? () => toggle(item.id)
+                                                    ? (on) =>
+                                                          toggle([item.id], on)
                                                     : undefined
                                             }
                                         />
@@ -305,7 +335,7 @@ function Item({
     href?: string;
     selected: boolean;
     /** Missing when nobody can decide about it, or not this reviewer. */
-    onSelect?: () => void;
+    onSelect?: (on: boolean) => void;
 }) {
     const t = useTranslations('intake.review');
     const { content, ref } = item;
@@ -322,7 +352,7 @@ function Item({
                 <label className="-mt-2 -ml-2 grid size-10 shrink-0 cursor-pointer place-items-center">
                     <Checkbox
                         checked={selected}
-                        onCheckedChange={onSelect}
+                        onCheckedChange={(on) => onSelect(on === true)}
                         aria-label={t('select', { title })}
                         className="size-5"
                     />
