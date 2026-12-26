@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ApiError } from '@/lib/api/errors';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
+import { cn } from '@/lib/utils';
 import type { Room, RoomPerson } from '../api/rooms';
 import { useRoomCall } from '../hooks/use-call';
 import { useFocusBack } from '../hooks/use-focus-back';
@@ -301,27 +302,40 @@ function Inside({ room }: { room: Room }) {
     );
 }
 
-/** Who is here right now, as a button. */
-const Faces = ({ people }: { people: RoomPerson[] }) => (
-    <span className="flex items-center -space-x-2">
-        {people.slice(0, 3).map(({ userId, avatarUrl }) => (
-            <LearnerAvatar
-                key={userId}
-                id={userId}
-                url={avatarUrl}
-                // The list of people renews links, this only shows what it has.
-                read={async () => null}
-                size={32}
-                className="size-8 rounded-full ring-2 ring-white/80"
-            />
-        ))}
-        {people.length > 3 && (
-            <span className="bg-foreground relative grid h-8 min-w-8 place-items-center rounded-full px-1.5 text-xs tabular-nums ring-2 ring-white/80">
-                +{people.length - 3}
+/** Who is here right now, as a button. A phone keeps the room for the name of the room. */
+function Faces({ people }: { people: RoomPerson[] }) {
+    const more = (shown: number, when: string) =>
+        people.length > shown && (
+            <span
+                className={cn(
+                    'bg-foreground relative grid h-8 min-w-8 place-items-center rounded-full px-1.5 text-xs tabular-nums ring-2 ring-white/80',
+                    when,
+                )}
+            >
+                +{people.length - shown}
             </span>
-        )}
-    </span>
-);
+        );
+    return (
+        <span className="flex items-center -space-x-2">
+            {people.slice(0, 3).map(({ userId, avatarUrl }, i) => (
+                <LearnerAvatar
+                    key={userId}
+                    id={userId}
+                    url={avatarUrl}
+                    // The list of people renews links, this only shows what it has.
+                    read={async () => null}
+                    size={32}
+                    className={cn(
+                        'size-8 rounded-full ring-2 ring-white/80',
+                        i > 0 && 'max-sm:hidden',
+                    )}
+                />
+            ))}
+            {more(1, 'sm:hidden')}
+            {more(3, 'max-sm:hidden')}
+        </span>
+    );
+}
 
 /** Only when something is wrong for longer than a moment. */
 function ConnectionNotice() {
