@@ -66,6 +66,16 @@ it('holds only pictures that exist, load fast and say who made them', () => {
     ]).toContain(firstScene);
 });
 
+it('starts with Trang An and lets learners choose another photo', async () => {
+    expect(useRoomPreferences.getInitialState().scene).toBe(
+        'photo:trang-an.webp',
+    );
+    await render(<SpacePanel />, me);
+    await click('Đà Lạt');
+    expect(scene()).toBe('photo:da-lat.webp');
+    expect(field('Độ tối')).not.toBeNull();
+});
+
 it('changes the picture and remembers it', async () => {
     await render(<SpacePanel />, me);
     expect(field('Độ tối')).toBeNull();

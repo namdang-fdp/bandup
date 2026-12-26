@@ -1,10 +1,10 @@
-# release: run-197 sha-eca9437ce136b3649f9c4bb0e622e9e1099bcbb2
+# release: run-215 sha-f25b8dc7fef6c81fed887f85a505690c48b9a048
 # The release bot rewrites the line above and every image digest. See README.md.
 
 services:
   # Service names double as DNS names on the shared network, hence the prefix.
   bandup-migrate:
-    image: ghcr.io/namdang-fdp/bandup-auth@sha256:a6615f86efaebe41a07e7b0de827af72eed39e2b2e2f757b14a18837e9d4a9d8
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:5defffc670a0d31012e516e2fae0b70b1b37117fef05d55862caa8147429bc12
     command: ["bun", "dist/migrate.js"]
     environment:
       BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
@@ -15,7 +15,7 @@ services:
     restart: "no"
 
   bandup-auth:
-    image: ghcr.io/namdang-fdp/bandup-auth@sha256:a6615f86efaebe41a07e7b0de827af72eed39e2b2e2f757b14a18837e9d4a9d8
+    image: ghcr.io/namdang-fdp/bandup-auth@sha256:5defffc670a0d31012e516e2fae0b70b1b37117fef05d55862caa8147429bc12
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
@@ -37,7 +37,7 @@ services:
     restart: unless-stopped
 
   bandup-backend:
-    image: ghcr.io/namdang-fdp/bandup-backend@sha256:aaec86c1e9c8a0a0c04008ad49379725d0cf9ec1ebc2e5c23705302003ecedfa
+    image: ghcr.io/namdang-fdp/bandup-backend@sha256:91bf3449475e99ea2c49c566d8340ea0a47120ccab99776b9f79bc19a21138fb
     environment:
       APP_URL: "${APP_URL:?Required}"
       AUTH_UPSTREAM_URL: http://bandup-auth:3001
@@ -56,17 +56,17 @@ services:
       # Without this address every AI feature is off for learners.
       AI_SERVICE_URL: http://bandup-ai:8000
       AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
-      # Study rooms, and calls inside them. README.md says what to do before turning them on.
-      ROOM_ENABLED: "false"
-      ROOM_VIDEO_ENABLED: "false"
-      # Add the values to the secrets file first, then uncomment. The last two pairs are optional.
-      # CLOUDFLARE_SFU_APP_ID: "${CLOUDFLARE_SFU_APP_ID:?Required}"
-      # CLOUDFLARE_SFU_APP_TOKEN: "${CLOUDFLARE_SFU_APP_TOKEN:?Required}"
-      # CLOUDFLARE_TURN_KEY_ID: "${CLOUDFLARE_TURN_KEY_ID:?Required}"
-      # CLOUDFLARE_TURN_TOKEN: "${CLOUDFLARE_TURN_TOKEN:?Required}"
-      # CLOUDFLARE_ANALYTICS_ACCOUNT_ID: "${CLOUDFLARE_ANALYTICS_ACCOUNT_ID:?Required}"
-      # CLOUDFLARE_ANALYTICS_TOKEN: "${CLOUDFLARE_ANALYTICS_TOKEN:?Required}"
-      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+      # Study rooms, and calls inside them. README.md says how to turn them off.
+      ROOM_ENABLED: "true"
+      ROOM_VIDEO_ENABLED: "true"
+      CLOUDFLARE_SFU_APP_ID: "${CLOUDFLARE_SFU_APP_ID:?Required}"
+      CLOUDFLARE_SFU_APP_TOKEN: "${CLOUDFLARE_SFU_APP_TOKEN:?Required}"
+      CLOUDFLARE_TURN_KEY_ID: "${CLOUDFLARE_TURN_KEY_ID:?Required}"
+      CLOUDFLARE_TURN_TOKEN: "${CLOUDFLARE_TURN_TOKEN:?Required}"
+      CLOUDFLARE_ANALYTICS_ACCOUNT_ID: "${CLOUDFLARE_ANALYTICS_ACCOUNT_ID:?Required}"
+      CLOUDFLARE_ANALYTICS_TOKEN: "${CLOUDFLARE_ANALYTICS_TOKEN:?Required}"
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=45
+      MALLOC_ARENA_MAX: "2"
     networks: [infrastructure]
     # MinIO rejects a Host header with an underscore, so core_minio needs an alias.
     external_links: ["core_minio:minio"]
@@ -77,7 +77,7 @@ services:
     restart: unless-stopped
 
   bandup-frontend:
-    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:c69b732515c40f99f95a3b3defa657a7e3c527b3f2577807ddbd2df8bb5578e6
+    image: ghcr.io/namdang-fdp/bandup-frontend@sha256:61815576dcae143e75876cf021a6e588b72d756d69a4a4f61f145e82e59b0fd6
     environment:
       AUTH_INTERNAL_URL: http://bandup-auth:3001
       SPRING_INTERNAL_URL: http://bandup-backend:8080
@@ -90,7 +90,7 @@ services:
 
   # To turn the AI service off set `scale: 0` on `bandup-ai`.
   bandup-ai-migrate:
-    image: ghcr.io/namdang-fdp/bandup-ai@sha256:4e3b47cb9b37541b3d2bc2c85e90607e986c60435275c9d9b6faf7f0029f3afe
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:bbb60fa8a9fda8581c63b9cefa54ac997f110b1535e3267a493826d10375a673
     command: ["python", "-m", "bandup_ai.migrate"]
     environment:
       AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
@@ -102,7 +102,7 @@ services:
 
   # Internal only: no ports and no proxy route. No other service may depend on it.
   bandup-ai:
-    image: ghcr.io/namdang-fdp/bandup-ai@sha256:4e3b47cb9b37541b3d2bc2c85e90607e986c60435275c9d9b6faf7f0029f3afe
+    image: ghcr.io/namdang-fdp/bandup-ai@sha256:bbb60fa8a9fda8581c63b9cefa54ac997f110b1535e3267a493826d10375a673
     environment:
       AI_PROVIDER: real
       AI_DATABASE_URL: "${AI_DATABASE_URL:?Required}"
