@@ -4,6 +4,7 @@ import com.bandup.common.config.ApiConfiguration;
 import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
+import com.bandup.modules.vocabulary.dto.request.AddIdeaQuestionsRequest;
 import com.bandup.modules.vocabulary.dto.request.ListMissingTermsRequest;
 import com.bandup.modules.vocabulary.dto.request.SubmitIdeaRequest;
 import com.bandup.modules.vocabulary.dto.response.IdeaOverviewResponse;
@@ -21,6 +22,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -104,6 +106,60 @@ public class IdeaController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @RequestBody SubmitIdeaRequest request) {
         return ApiResponse.ok(ideas.submit(actor.id(), request));
+    }
+
+    @PostMapping("/questions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Add questions",
+            description =
+                    "Learners see them at once, after the questions that are there. A question whose English text is there already is skipped, so a request without a reply can be sent again. Saves all of the others or none. Needs content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "201",
+                description = "The questions that were new, in the order sent"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Invalid body; nothing was saved"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "No content:publish, wrong Origin or CSRF token")
+    })
+    public ApiResponse<List<IdeaOverviewResponse.Question>> addQuestions(
+            @Valid @RequestBody AddIdeaQuestionsRequest request) {
+        return ApiResponse.ok(ideas.addQuestions(request));
+    }
+
+    @DeleteMapping("/questions/{questionId}")
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Delete a question",
+            description =
+                    "Only while nobody has answered it. Needs content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Deleted; there is no data"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "No content:publish, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown question"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "IDEA_QUESTION_ANSWERED")
+    })
+    public ApiResponse<Void> deleteQuestion(@PathVariable UUID questionId) {
+        ideas.deleteQuestion(questionId);
+        return ApiResponse.ok(null);
     }
 
     @GetMapping("/{ideaId}")

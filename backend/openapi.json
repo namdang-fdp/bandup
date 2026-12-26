@@ -32,6 +32,9 @@
     "description" : "Needs billing:manage: the ADMIN role with MFA and a sign-in under 12 hours old",
     "name" : "Admin billing"
   }, {
+    "description" : "Word decks for everybody. Learners study a copy of their own; sharing and taking down need content:publish.",
+    "name" : "Shared decks"
+  }, {
     "description" : "What learners reported about published tests. Needs content:review.",
     "name" : "Test reports"
   }, {
@@ -77,9 +80,6 @@
     "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
     "name" : "Word reviews"
   }, {
-    "description" : "Word decks. Only their owner sees them.",
-    "name" : "Decks"
-  }, {
     "description" : "Plans, AI quotas and payments of the caller",
     "name" : "Billing"
   }, {
@@ -88,12 +88,15 @@
   }, {
     "description" : "Create a draft from a JSON file. Needs content:write.",
     "name" : "Test import"
+  }, {
+    "description" : "My word decks. Others see one only while it is shared.",
+    "name" : "Decks"
   } ],
   "paths" : {
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
-        "operationId" : "read_19",
+        "operationId" : "read_20",
         "responses" : {
           "200" : {
             "content" : {
@@ -661,7 +664,7 @@
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_11",
+        "operationId" : "list_12",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -1171,7 +1174,7 @@
     "/api/v1/admin/lessons/{lessonId}" : {
       "get" : {
         "description" : "In any status, with a link to its file.",
-        "operationId" : "read_3",
+        "operationId" : "read_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "lessonId",
@@ -1624,7 +1627,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_10",
+        "operationId" : "list_11",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1734,7 +1737,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_18",
+        "operationId" : "read_19",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -2436,7 +2439,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_9",
+        "operationId" : "list_10",
         "parameters" : [ {
           "description" : "Only these users; unknown ids are left out",
           "in" : "query",
@@ -2885,7 +2888,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_17",
+        "operationId" : "read_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3462,7 +3465,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_16",
+        "operationId" : "read_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -4503,7 +4506,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_15",
+        "operationId" : "read_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -4950,7 +4953,7 @@
       },
       "get" : {
         "description" : "With all its cards.",
-        "operationId" : "read_2",
+        "operationId" : "read_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "deckId",
@@ -5466,7 +5469,7 @@
     "/api/v1/friends" : {
       "get" : {
         "description" : "Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.",
-        "operationId" : "list_8",
+        "operationId" : "list_9",
         "responses" : {
           "200" : {
             "content" : {
@@ -5635,7 +5638,7 @@
       },
       "get" : {
         "description" : "For the buttons on a public page.",
-        "operationId" : "read_14",
+        "operationId" : "read_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -5968,7 +5971,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_13",
+        "operationId" : "read_14",
         "responses" : {
           "200" : {
             "content" : {
@@ -6213,6 +6216,155 @@
         "tags" : [ "Ideas" ]
       }
     },
+    "/api/v1/ideas/questions" : {
+      "post" : {
+        "description" : "Learners see them at once, after the questions that are there. A question whose English text is there already is skipped, so a request without a reply can be sent again. Saves all of the others or none. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "addQuestions",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddIdeaQuestionsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIdeaQuestion"
+                }
+              }
+            },
+            "description" : "The questions that were new, in the order sent"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIdeaQuestion"
+                }
+              }
+            },
+            "description" : "Invalid body; nothing was saved"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIdeaQuestion"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIdeaQuestion"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListIdeaQuestion"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Add questions",
+        "tags" : [ "Ideas" ]
+      }
+    },
+    "/api/v1/ideas/questions/{questionId}" : {
+      "delete" : {
+        "description" : "Only while nobody has answered it. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteQuestion",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "questionId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Deleted; there is no data"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown question"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "IDEA_QUESTION_ANSWERED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Delete a question",
+        "tags" : [ "Ideas" ]
+      }
+    },
     "/api/v1/ideas/terms" : {
       "get" : {
         "description" : "What I could only say in Vietnamese, newest first, each word once. meta holds page, size, total.",
@@ -6289,7 +6441,7 @@
     "/api/v1/ideas/{ideaId}" : {
       "get" : {
         "description" : "With its feedback once that is ready.",
-        "operationId" : "read_12",
+        "operationId" : "read_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -6435,7 +6587,7 @@
     "/api/v1/league" : {
       "get" : {
         "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
-        "operationId" : "read_11",
+        "operationId" : "read_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -6583,7 +6735,7 @@
     "/api/v1/learners/{handle}" : {
       "get" : {
         "description" : "A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.",
-        "operationId" : "read_10",
+        "operationId" : "read_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "handle",
@@ -6641,7 +6793,7 @@
     "/api/v1/listening/clips" : {
       "get" : {
         "description" : "Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.",
-        "operationId" : "list_7",
+        "operationId" : "list_8",
         "parameters" : [ {
           "in" : "query",
           "name" : "source",
@@ -6740,7 +6892,7 @@
     "/api/v1/listening/clips/{clipId}" : {
       "get" : {
         "description" : "Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.",
-        "operationId" : "read_9",
+        "operationId" : "read_10",
         "parameters" : [ {
           "in" : "path",
           "name" : "clipId",
@@ -7456,7 +7608,7 @@
       },
       "get" : {
         "description" : "Ask again until it is done or failed.",
-        "operationId" : "read_8",
+        "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "generationId",
@@ -7887,7 +8039,7 @@
       },
       "get" : {
         "description" : "Ask again until it is done or failed.",
-        "operationId" : "read_7",
+        "operationId" : "read_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "importId",
@@ -8500,7 +8652,7 @@
       },
       "get" : {
         "description" : "Any status, with answers, transcripts and problems.",
-        "operationId" : "read_1",
+        "operationId" : "read_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -9247,7 +9399,7 @@
     "/api/v1/notifications" : {
       "get" : {
         "description" : "What happened last comes first. meta holds page, size, total.",
-        "operationId" : "list_6",
+        "operationId" : "list_7",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -9409,7 +9561,7 @@
     "/api/v1/notifications/{notificationId}/read" : {
       "post" : {
         "description" : "Again does no harm. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "read_4",
+        "operationId" : "read_5",
         "parameters" : [ {
           "in" : "path",
           "name" : "notificationId",
@@ -9478,7 +9630,7 @@
     "/api/v1/placement" : {
       "get" : {
         "description" : "One for each skill that has one now. Empty until a reviewer chose any.",
-        "operationId" : "read_6",
+        "operationId" : "read_7",
         "responses" : {
           "200" : {
             "content" : {
@@ -9696,7 +9848,7 @@
     "/api/v1/profile" : {
       "get" : {
         "description" : "Returns defaults when nothing was saved yet.",
-        "operationId" : "read",
+        "operationId" : "read_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -10647,6 +10799,372 @@
         "tags" : [ "Word reviews" ]
       }
     },
+    "/api/v1/shared-decks" : {
+      "get" : {
+        "description" : "Newest first. meta holds page, size, total.",
+        "operationId" : "list_6",
+        "parameters" : [ {
+          "description" : "Part of the title, in any case",
+          "in" : "query",
+          "name" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          }
+        }, {
+          "description" : "First page is 0; default 0",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100000,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Default 20",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "One page of decks"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid query, page or size"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSharedDeckSummaryResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List shared decks",
+        "tags" : [ "Shared decks" ]
+      }
+    },
+    "/api/v1/shared-decks/{deckId}" : {
+      "delete" : {
+        "description" : "Anyone's. The deck stays with its owner, and copies stay with their learners. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "unshare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Taken down; there is no data"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not shared"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Take down a shared deck",
+        "tags" : [ "Shared decks" ]
+      },
+      "get" : {
+        "description" : "With all its cards.",
+        "operationId" : "read",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSharedDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSharedDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSharedDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not shared"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSharedDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read a shared deck",
+        "tags" : [ "Shared decks" ]
+      },
+      "put" : {
+        "description" : "Shows it to everybody at once, without my name. Safe to repeat. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "share",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Shared; there is no data"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "DECK_EMPTY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Share my deck",
+        "tags" : [ "Shared decks" ]
+      }
+    },
+    "/api/v1/shared-decks/{deckId}/copy" : {
+      "post" : {
+        "description" : "Makes a deck of my own with the same cards and no progress. Later changes to the shared deck do not reach it. Every call makes one more copy. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "copy",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "My new deck"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not shared"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "TOO_MANY_DECKS"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Copy a shared deck",
+        "tags" : [ "Shared decks" ]
+      }
+    },
     "/api/v1/tests" : {
       "get" : {
         "description" : "Newest first, without replaced versions. meta holds page, size, total.",
@@ -10759,7 +11277,7 @@
     "/api/v1/tests/{testId}" : {
       "get" : {
         "description" : "Parts, times and question counts, never the questions. Replaced versions stay readable.",
-        "operationId" : "read_5",
+        "operationId" : "read_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -10849,6 +11367,20 @@
           }
         },
         "required" : [ "badges", "records", "rules", "xpThisWeek", "xpToday", "xpTotal" ]
+      },
+      "AddIdeaQuestionsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NewIdeaQuestion"
+            },
+            "maxItems" : 100,
+            "minItems" : 1
+          }
+        },
+        "required" : [ "questions" ]
       },
       "AddVocabItemsRequest" : {
         "type" : "object",
@@ -11522,6 +12054,24 @@
           }
         }
       },
+      "ApiResponseListIdeaQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IdeaQuestion"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListLessonResponse" : {
         "type" : "object",
         "properties" : {
@@ -11655,6 +12205,24 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/ReviewTodayResponse"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListSharedDeckSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SharedDeckSummaryResponse"
             }
           },
           "error" : {
@@ -12007,6 +12575,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/SentenceShadowingResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSharedDeckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SharedDeckResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -13049,9 +13632,14 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "visibility" : {
+            "type" : "string",
+            "description" : "PUBLIC: everybody can read and copy it",
+            "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "createdAt", "description", "id", "items", "title" ]
+        "required" : [ "createdAt", "description", "id", "items", "title", "visibility" ]
       },
       "DeckSummaryResponse" : {
         "type" : "object",
@@ -13082,9 +13670,14 @@
           },
           "title" : {
             "type" : "string"
+          },
+          "visibility" : {
+            "type" : "string",
+            "description" : "PUBLIC: everybody can read and copy it",
+            "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "coverTerm", "createdAt", "description", "id", "itemCount", "knownCount", "title" ]
+        "required" : [ "coverTerm", "createdAt", "description", "id", "itemCount", "knownCount", "title", "visibility" ]
       },
       "DueWordResponse" : {
         "type" : "object",
@@ -14143,6 +14736,33 @@
           }
         },
         "required" : [ "partCode", "questionId", "questionNumber", "reason" ]
+      },
+      "NewIdeaQuestion" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "SPEAKING_1", "SPEAKING_3", "WRITING" ]
+          },
+          "promptEn" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "promptVi" : {
+            "type" : "string",
+            "description" : "The same question in Vietnamese",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "topic" : {
+            "type" : "string",
+            "enum" : [ "ENVIRONMENT", "EDUCATION", "TECHNOLOGY", "HEALTH", "TRAVEL", "FAMILY" ]
+          }
+        },
+        "required" : [ "kind", "promptEn", "promptVi", "topic" ]
       },
       "NotificationResponse" : {
         "type" : "object",
@@ -15367,6 +15987,87 @@
           }
         },
         "required" : [ "ipa", "text" ]
+      },
+      "SharedCard" : {
+        "type" : "object",
+        "properties" : {
+          "collocations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "exampleEn" : {
+            "type" : [ "string", "null" ]
+          },
+          "exampleVi" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ipa" : {
+            "type" : [ "string", "null" ]
+          },
+          "meaningVi" : {
+            "type" : "string"
+          },
+          "partOfSpeech" : {
+            "type" : [ "string", "null" ]
+          },
+          "term" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "collocations", "exampleEn", "exampleVi", "id", "ipa", "meaningVi", "partOfSpeech", "term" ]
+      },
+      "SharedDeckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "items" : {
+            "type" : "array",
+            "description" : "In the order they were added",
+            "items" : {
+              "$ref" : "#/components/schemas/SharedCard"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "description", "id", "items", "title" ]
+      },
+      "SharedDeckSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "coverTerm" : {
+            "type" : [ "string", "null" ],
+            "description" : "The first card's term; null for an empty deck"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "coverTerm", "description", "id", "itemCount", "title" ]
       },
       "SkillProgressResponse" : {
         "type" : "object",
