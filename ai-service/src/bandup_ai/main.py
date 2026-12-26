@@ -31,6 +31,7 @@ from bandup_ai.room.speech import LedgerSpeech
 from bandup_ai.routes import SMOKE, costs_router, smoke_router
 from bandup_ai.speaking import PACE, SPEECH_PIECE, speaking_router
 from bandup_ai.speaking_grading import SPEAKING_GRADING, speaking_grading_router
+from bandup_ai.voices import VOICE_SAMPLE, VoiceList, voices_router
 from bandup_ai.writing import WRITING_GRADING, writing_router
 
 log = logging.getLogger(__name__)
@@ -93,6 +94,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         PART_SOLUTION,
         SPEECH_PIECE,
         SPEAKING_GRADING,
+        VOICE_SAMPLE,
         *ROOM_CASES,
     )
     targets = {target for case in cases for target in case.targets()}
@@ -121,6 +123,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
             if settings.real is None:
                 # Under every real name too, so that features run their real order for free.
                 llm, speech = FakeLlm(), FakeSpeech()
+                app.state.voices = VoiceList(speech.voices)
                 app.state.runner = OperationRunner(
                     ledger,
                     providers or dict.fromkeys(("fake", "groq", "cloudflare", "foundry"), llm),
@@ -140,6 +143,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
                     closing.push_async_callback(adapter.close)
                 azure = AzureSpeech(real.speech_region, real.speech_key.get_secret_value())
                 closing.push_async_callback(azure.close)
+                app.state.voices = VoiceList(azure.voices)
                 app.state.runner = OperationRunner(
                     ledger, llms, {"azure-speech": azure}, media, PACE
                 )
@@ -162,6 +166,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(generating_router())
     app.include_router(speaking_router())
     app.include_router(speaking_grading_router())
+    app.include_router(voices_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

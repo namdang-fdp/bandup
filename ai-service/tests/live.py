@@ -31,6 +31,7 @@ from bandup_ai.providers import (
     LlmRequest,
     Segment,
     SpeechText,
+    Voice,
     Voiced,
     audio_seconds,
     billable_characters,
@@ -101,6 +102,9 @@ class Watched:
         self, pcm: bytes, text: str, example: Callable[[], Assessment]
     ) -> Assessment | None:
         return await self._speech.assess(pcm, text, example)
+
+    async def voices(self) -> tuple[Voice, ...]:
+        return await self._speech.voices()
 
     async def voice(self, speech: SpeechText) -> Voiced:
         return await self._speech.voice(speech)

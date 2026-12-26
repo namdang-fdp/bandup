@@ -1,0 +1,8 @@
+{
+  "voices": [
+    { "code": "en-US-JennyNeural", "name": "Jenny", "locale": "en-US", "gender": "FEMALE" },
+    { "code": "en-US-GuyNeural", "name": "Guy", "locale": "en-US", "gender": "MALE" }
+  ],
+  "sample": { "voice": "en-GB-SoniaNeural", "uploadUrl": "http://minio:9000/bandup/speaking-voice/1" },
+  "result": { "sizeBytes": 31248 }
+}

@@ -7,6 +7,7 @@ import asyncio
 import base64
 import io
 import json
+import re
 import threading
 import wave
 from collections.abc import AsyncIterator, Callable
@@ -31,6 +32,7 @@ from bandup_ai.providers import (
     SpeechText,
     SpokenWord,
     Viseme,
+    Voice,
     Voiced,
     Word,
     http_error,
@@ -263,6 +265,18 @@ class AzureSpeech:
             raise ProviderUnclear("EMPTY")
         return response.content
 
+    async def voices(self) -> tuple[Voice, ...]:
+        try:
+            response = await self._client.get(f"{self._tts_url}/cognitiveservices/voices/list")
+        except httpx2.TransportError:
+            raise ProviderUnavailable("CONNECT") from None
+        if response.status_code != 200:
+            raise http_error(response.status_code)
+        try:
+            return tuple(voice for item in response.json() if (voice := _voice(item)))
+        except ValueError, KeyError, TypeError, AttributeError:
+            raise ProviderUnclear("MALFORMED") from None
+
     async def assess(
         self, pcm: bytes, text: str, example: Callable[[], Assessment]
     ) -> Assessment | None:
@@ -297,6 +311,25 @@ class AzureSpeech:
             return _assessment(body["NBest"][0])
         except Exception:  # The message could quote the learner.
             raise ProviderUnclear("UNREADABLE") from None
+
+
+# Children. Nobody takes an exam with them.
+_YOUNG = {"en-US-AnaNeural", "en-GB-MaisieNeural"}
+
+
+def _voice(item: dict[str, Any]) -> Voice | None:
+    code, gender = item["ShortName"], item["Gender"].upper()
+    if (
+        not re.fullmatch(r"en-[A-Z]{2}-[A-Za-z]{1,40}Neural", code)
+        # They change their accent with the text.
+        or "Multilingual" in code
+        or "Turbo" in code
+        or code in _YOUNG
+        or item.get("Status", "GA") != "GA"
+        or gender not in ("FEMALE", "MALE")
+    ):
+        return None
+    return Voice(code, item["DisplayName"], item["Locale"], gender)
 
 
 def _ssml(speech: SpeechText) -> str:

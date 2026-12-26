@@ -67,6 +67,16 @@ class Segment:
 
 
 @dataclass(frozen=True)
+class Voice:
+    """Somebody who can speak. The code is what Azure calls it."""
+
+    code: str
+    name: str
+    locale: str
+    gender: Literal["FEMALE", "MALE"]
+
+
+@dataclass(frozen=True)
 class SpeechText:
     text: str
     voice: str
@@ -159,6 +169,10 @@ class SpeechProvider(Protocol):
         ...
 
     async def synthesize(self, speech: SpeechText) -> bytes: ...
+
+    async def voices(self) -> tuple[Voice, ...]:
+        """Every standard voice for English."""
+        ...
 
     async def voice(self, speech: SpeechText) -> Voiced:
         """MP3 with what a face needs to say it."""
@@ -346,6 +360,18 @@ def _face(speech: SpeechText) -> tuple[tuple[Viseme, ...], tuple[SpokenWord, ...
     return tuple(shapes), tuple(words)
 
 
+FAKE_VOICES = (
+    Voice("en-US-JennyNeural", "Jenny", "en-US", "FEMALE"),
+    Voice("en-US-GuyNeural", "Guy", "en-US", "MALE"),
+    Voice("en-US-AriaNeural", "Aria", "en-US", "FEMALE"),
+    Voice("en-GB-SoniaNeural", "Sonia", "en-GB", "FEMALE"),
+    Voice("en-GB-RyanNeural", "Ryan", "en-GB", "MALE"),
+    Voice("en-AU-NatashaNeural", "Natasha", "en-AU", "FEMALE"),
+    Voice("en-AU-WilliamNeural", "William", "en-AU", "MALE"),
+    Voice("en-IE-EmilyNeural", "Emily", "en-IE", "FEMALE"),
+)
+
+
 class FakeSpeech:
     """Free provider. Scripted like FakeLlm, under "stt", "listen", "tts", "voice" and
     "pronunciation"."""
@@ -375,6 +401,10 @@ class FakeSpeech:
     async def synthesize(self, speech: SpeechText) -> bytes:
         example = _tone(speech) if speech.format == "mp3" else bytes(PCM_BYTES_PER_SECOND)
         reply: bytes = await self._play("tts", example)
+        return reply
+
+    async def voices(self) -> tuple[Voice, ...]:
+        reply: tuple[Voice, ...] = await self._play("voices", FAKE_VOICES)
         return reply
 
     async def voice(self, speech: SpeechText) -> Voiced:
