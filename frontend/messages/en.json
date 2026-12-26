@@ -2276,13 +2276,13 @@
             "emptyTitle": "No decks yet",
             "emptyText": "Gather the words you keep forgetting in a deck, then study them by flipping cards, picking answers or typing.",
             "actions": "Actions for {title}",
-            "edit": "Edit name and description",
+            "edit": "Edit deck",
             "delete": "Delete deck"
         },
         "deckForm": {
             "newTitle": "New deck",
             "newText": "Name it first, then add cards.",
-            "editTitle": "Edit name and description",
+            "editTitle": "Edit deck",
             "editText": "The cards and their history stay as they are.",
             "title": "Name",
             "titleExample": "For example: Common words in Reading",
@@ -2466,7 +2466,7 @@
                 "text": "You will see the new text next time."
             },
             "deckSaved": {
-                "title": "Name and description saved",
+                "title": "Deck saved",
                 "text": "The cards stay as they are."
             },
             "cardsAdded": {

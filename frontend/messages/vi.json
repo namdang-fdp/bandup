@@ -2274,13 +2274,13 @@
             "emptyTitle": "Chưa có bộ thẻ nào",
             "emptyText": "Gom những từ bạn hay quên vào một bộ, rồi ôn bằng cách lật thẻ, trắc nghiệm hoặc gõ từ.",
             "actions": "Thao tác với bộ {title}",
-            "edit": "Sửa tên và mô tả",
+            "edit": "Sửa bộ thẻ",
             "delete": "Xoá bộ"
         },
         "deckForm": {
             "newTitle": "Tạo bộ thẻ",
             "newText": "Đặt tên trước, bước sau thêm thẻ.",
-            "editTitle": "Sửa tên và mô tả",
+            "editTitle": "Sửa bộ thẻ",
             "editText": "Thẻ và lịch sử ôn giữ nguyên.",
             "title": "Tên bộ",
             "titleExample": "Ví dụ: Từ hay gặp trong bài Đọc",
@@ -2464,7 +2464,7 @@
                 "text": "Lần ôn tới bạn sẽ thấy nội dung mới."
             },
             "deckSaved": {
-                "title": "Đã lưu tên và mô tả",
+                "title": "Đã lưu bộ thẻ",
                 "text": "Thẻ trong bộ không đổi."
             },
             "cardsAdded": {
