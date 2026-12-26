@@ -1,4 +1,4 @@
-import { Crown, MoreHorizontal } from 'lucide-react';
+import { Crown, MoreHorizontal, UserRoundPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -15,7 +15,6 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -53,40 +52,44 @@ type Asking = { type: 'handOver' | 'remove' | 'ban'; person: RoomPerson };
 const menuId = ({ userId }: RoomPerson) => `person-${userId}`;
 
 /** Who is a member, who is here right now, and what they are doing. */
-export function PeopleCard({ room }: { room: Room }) {
+export function PeoplePanel({
+    room,
+    onInvite,
+}: {
+    room: Room;
+    onInvite: () => void;
+}) {
     const t = useTranslations('room.people');
     const people = usePeople(room.id);
     const act = useRoomAction(room.id);
     const [asking, ask] = useState<Asking | null>(null);
     const [reporting, report] = useState<RoomPerson | null>(null);
-    const present = people.data?.filter(({ present }) => present).length;
     return (
-        <Card className="enter">
-            <CardHeader>
-                <CardTitle>
-                    <h2 className="text-xl">
-                        {t('title', { count: present ?? 0 })}
-                    </h2>
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <ListState query={people} rows={1}>
-                    {(list) => (
-                        <ul className="grid gap-3">
-                            {list.map((person) => (
-                                <Person
-                                    key={person.userId}
-                                    person={person}
-                                    room={room}
-                                    refetch={people.refetch}
-                                    onAsk={(type) => ask({ type, person })}
-                                    onReport={() => report(person)}
-                                />
-                            ))}
-                        </ul>
-                    )}
-                </ListState>
-            </CardContent>
+        <div className="grid gap-5">
+            <Button
+                variant="outline"
+                className="justify-self-start"
+                onClick={onInvite}
+            >
+                <UserRoundPlus aria-hidden />
+                {t('invite')}
+            </Button>
+            <ListState query={people} rows={1}>
+                {(list) => (
+                    <ul className="grid gap-3">
+                        {list.map((person) => (
+                            <Person
+                                key={person.userId}
+                                person={person}
+                                room={room}
+                                refetch={people.refetch}
+                                onAsk={(type) => ask({ type, person })}
+                                onReport={() => report(person)}
+                            />
+                        ))}
+                    </ul>
+                )}
+            </ListState>
             {reporting && (
                 <ReportDialog
                     roomId={room.id}
@@ -133,7 +136,7 @@ export function PeopleCard({ room }: { room: Room }) {
                     </AlertDialogContent>
                 </AlertDialog>
             )}
-        </Card>
+        </div>
     );
 }
 

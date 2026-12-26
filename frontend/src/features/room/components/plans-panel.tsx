@@ -23,13 +23,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import {
     DropdownMenu,
@@ -50,7 +43,7 @@ const addId = 'plan-add';
 const menuId = (plan: Plan) => `plan-${plan.id}`;
 
 /** When the room studies together, and the scores of a test they all take. */
-export function PlansCard({ room }: { room: Room }) {
+export function PlansPanel({ room }: { room: Room }) {
     const t = useTranslations('room.plans');
     const plans = usePlans(room.id);
     const { drop } = usePlanActions(room.id);
@@ -63,48 +56,39 @@ export function PlansCard({ room }: { room: Room }) {
         )?.focus();
     };
     return (
-        <Card className="enter">
-            <CardHeader>
-                <CardTitle>
-                    <h2 className="text-xl">{t('title')}</h2>
-                </CardTitle>
-                <CardDescription>{t('text')}</CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-                <ListState query={plans} rows={1}>
-                    {(list) =>
-                        list.length ? (
-                            <ul className="grid gap-3">
-                                {list.map((plan) => (
-                                    <PlanRow
-                                        key={plan.id}
-                                        plan={plan}
-                                        room={room}
-                                        onOpen={(type) =>
-                                            setOpen({ type, plan })
-                                        }
-                                    />
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="text-muted-foreground text-sm font-semibold text-pretty">
-                                {t(room.host ? 'noneHost' : 'none')}
-                            </p>
-                        )
-                    }
-                </ListState>
-                {room.host && (
-                    <Button
-                        id={addId}
-                        variant="outline"
-                        className="justify-self-start"
-                        onClick={() => setOpen({ type: 'edit' })}
-                    >
-                        <Plus aria-hidden />
-                        {t('add')}
-                    </Button>
-                )}
-            </CardContent>
+        <div className="grid gap-4">
+            <p className="text-muted-foreground text-sm">{t('text')}</p>
+            <ListState query={plans} rows={1}>
+                {(list) =>
+                    list.length ? (
+                        <ul className="grid gap-3">
+                            {list.map((plan) => (
+                                <PlanRow
+                                    key={plan.id}
+                                    plan={plan}
+                                    room={room}
+                                    onOpen={(type) => setOpen({ type, plan })}
+                                />
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-muted-foreground text-sm font-semibold text-pretty">
+                            {t(room.host ? 'noneHost' : 'none')}
+                        </p>
+                    )
+                }
+            </ListState>
+            {room.host && (
+                <Button
+                    id={addId}
+                    variant="outline"
+                    className="justify-self-start"
+                    onClick={() => setOpen({ type: 'edit' })}
+                >
+                    <Plus aria-hidden />
+                    {t('add')}
+                </Button>
+            )}
             <Dialog
                 open={open?.type === 'edit'}
                 onOpenChange={() => setOpen(null)}
@@ -143,7 +127,7 @@ export function PlansCard({ room }: { room: Room }) {
                     </AlertDialogFooter>
                 </AlertDialogContent>
             </AlertDialog>
-        </Card>
+        </div>
     );
 }
 

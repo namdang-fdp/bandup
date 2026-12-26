@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, CornerUpLeft, Send, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -10,11 +11,10 @@ import {
 } from 'react';
 import { ListState } from '@/components/list-state';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useAccount } from '@/lib/auth/use-account';
-import { cn } from '@/lib/utils';
 import { markRead, type Message } from '../api/chat';
+import { roomKeys } from '../hooks/keys';
 import { useMessages, useSendMessage } from '../hooks/use-chat';
 import { usePeople } from '../hooks/use-rooms';
 import { useLive } from '../stores/room-session';
@@ -28,17 +28,15 @@ const typingEvery = 2_500;
 const together = 5 * 60_000;
 
 /** What the room says to each other. */
-export function ChatCard({
+export function ChatPanel({
     roomId,
     host,
     visible,
-    className,
 }: {
     roomId: string;
     host: boolean;
     /** Whether the learner has the chat in front of them. */
     visible: boolean;
-    className?: string;
 }) {
     const t = useTranslations('room.chat');
     const query = useMessages(roomId);
@@ -48,8 +46,7 @@ export function ChatCard({
     const [reporting, report] = useState<Message | null>(null);
     const input = useRef<HTMLTextAreaElement>(null);
     return (
-        <Card className={cn('enter gap-0 overflow-hidden p-0', className)}>
-            <h2 className="border-b px-5 py-4 text-xl">{t('title')}</h2>
+        <div className="flex min-h-0 flex-1 flex-col">
             <ListState query={query} rows={1}>
                 {({ pages }) => (
                     <Log
@@ -168,7 +165,7 @@ export function ChatCard({
                     </Button>
                 </div>
             </form>
-        </Card>
+        </div>
     );
 }
 
@@ -205,6 +202,7 @@ function Log({
 }) {
     const t = useTranslations('room.chat');
     const locale = useLocale();
+    const queries = useQueryClient();
     const box = useRef<HTMLDivElement>(null);
     const height = useRef(0);
     const [atEnd, setAtEnd] = useState(true);
@@ -229,7 +227,11 @@ function Log({
         if (document.visibilityState === 'hidden') return;
         seen.current = newest.id;
         // It only moves a number, so a failure waits for the next message.
-        markRead(roomId, newest.id).catch(() => (seen.current = undefined));
+        markRead(roomId, newest.id).then(
+            // The button of the chat counts what is new.
+            () => queries.invalidateQueries({ queryKey: roomKeys.lists }),
+            () => (seen.current = undefined),
+        );
     });
     useEffect(() => read(), [newest?.id, visible, atEnd]);
     useEffect(() => {

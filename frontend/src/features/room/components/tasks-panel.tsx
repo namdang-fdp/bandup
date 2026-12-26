@@ -11,13 +11,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 import { ListState } from '@/components/list-state';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useAccount } from '@/lib/auth/use-account';
@@ -29,7 +22,7 @@ import { addDays, dayText, today } from '../utils/day';
 const longest = 120;
 
 /** What the learner wants to get done, day by day, and what the others in the room show. */
-export function TasksCard({ roomId }: { roomId: string | null }) {
+export function TasksPanel({ roomId }: { roomId: string | null }) {
     const t = useTranslations('room.tasks');
     const locale = useLocale();
     const { profile } = useAccount();
@@ -41,98 +34,91 @@ export function TasksCard({ roomId }: { roomId: string | null }) {
     const input = useRef<HTMLInputElement>(null);
     const done = tasks.data?.filter((task) => task.done).length ?? 0;
     return (
-        <Card className="enter">
-            <CardHeader>
-                <CardTitle>
-                    <h2 className="text-xl">{t('title')}</h2>
-                </CardTitle>
-                <CardDescription>
-                    {tasks.data?.length
-                        ? t('done', { done, all: tasks.data.length })
-                        : t('private')}
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-                <div className="flex items-center justify-between gap-2">
-                    <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t('before')}
-                        onClick={() => open(addDays(day, -1))}
-                    >
-                        <ChevronLeft aria-hidden className="size-5" />
-                    </Button>
-                    <button
-                        type="button"
-                        className="focus-visible:ring-ring/50 min-w-0 truncate rounded-full px-3 py-1 text-sm font-bold outline-none first-letter:uppercase focus-visible:ring-[3px]"
-                        onClick={() => open(now)}
-                        aria-live="polite"
-                    >
-                        {day === now ? t('today') : dayText(day, locale)}
-                    </button>
-                    <Button
-                        size="icon"
-                        variant="ghost"
-                        aria-label={t('after')}
-                        onClick={() => open(addDays(day, 1))}
-                    >
-                        <ChevronRight aria-hidden className="size-5" />
-                    </Button>
-                </div>
-                <ListState query={tasks} rows={1}>
-                    {(list) =>
-                        list.length > 0 && (
-                            <ul className="grid gap-1">
-                                {list.map((task) => (
-                                    <Row
-                                        key={task.id}
-                                        task={task}
-                                        roomId={roomId}
-                                        actions={actions}
-                                    />
-                                ))}
-                            </ul>
-                        )
-                    }
-                </ListState>
-                <form
-                    className="flex gap-2"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        const text = title.trim();
-                        if (!text || actions.add.isPending) return;
-                        actions.add.mutate(
-                            { title: text, day, roomId: null },
-                            {
-                                onSuccess: () => {
-                                    type('');
-                                    input.current?.focus();
-                                },
-                            },
-                        );
-                    }}
+        <div className="grid gap-4">
+            <p className="text-muted-foreground text-sm">
+                {tasks.data?.length
+                    ? t('done', { done, all: tasks.data.length })
+                    : t('private')}
+            </p>
+            <div className="flex items-center justify-between gap-2">
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t('before')}
+                    onClick={() => open(addDays(day, -1))}
                 >
-                    <Input
-                        ref={input}
-                        value={title}
-                        maxLength={longest}
-                        aria-label={t('new')}
-                        placeholder={t('new')}
-                        autoComplete="off"
-                        onChange={({ target }) => type(target.value)}
-                    />
-                    <Button
-                        type="submit"
-                        size="icon"
-                        aria-label={t('add')}
-                        disabled={!title.trim() || actions.add.isPending}
-                    >
-                        <Plus aria-hidden className="size-5" />
-                    </Button>
-                </form>
-                {roomId && <Shared roomId={roomId} />}
-            </CardContent>
-        </Card>
+                    <ChevronLeft aria-hidden className="size-5" />
+                </Button>
+                <button
+                    type="button"
+                    className="focus-visible:ring-ring/50 min-w-0 truncate rounded-full px-3 py-1 text-sm font-bold outline-none first-letter:uppercase focus-visible:ring-[3px]"
+                    onClick={() => open(now)}
+                    aria-live="polite"
+                >
+                    {day === now ? t('today') : dayText(day, locale)}
+                </button>
+                <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t('after')}
+                    onClick={() => open(addDays(day, 1))}
+                >
+                    <ChevronRight aria-hidden className="size-5" />
+                </Button>
+            </div>
+            <ListState query={tasks} rows={1}>
+                {(list) =>
+                    list.length > 0 && (
+                        <ul className="grid gap-1">
+                            {list.map((task) => (
+                                <Row
+                                    key={task.id}
+                                    task={task}
+                                    roomId={roomId}
+                                    actions={actions}
+                                />
+                            ))}
+                        </ul>
+                    )
+                }
+            </ListState>
+            <form
+                className="flex gap-2"
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    const text = title.trim();
+                    if (!text || actions.add.isPending) return;
+                    actions.add.mutate(
+                        { title: text, day, roomId: null },
+                        {
+                            onSuccess: () => {
+                                type('');
+                                input.current?.focus();
+                            },
+                        },
+                    );
+                }}
+            >
+                <Input
+                    ref={input}
+                    value={title}
+                    maxLength={longest}
+                    aria-label={t('new')}
+                    placeholder={t('new')}
+                    autoComplete="off"
+                    onChange={({ target }) => type(target.value)}
+                />
+                <Button
+                    type="submit"
+                    size="icon"
+                    aria-label={t('add')}
+                    disabled={!title.trim() || actions.add.isPending}
+                >
+                    <Plus aria-hidden className="size-5" />
+                </Button>
+            </form>
+            {roomId && <Shared roomId={roomId} />}
+        </div>
     );
 }
 
@@ -173,7 +159,12 @@ function Row({
                         onBlur={({ currentTarget }) =>
                             currentTarget.form?.requestSubmit()
                         }
-                        onKeyDown={({ key }) => key === 'Escape' && edit(false)}
+                        onKeyDown={(event) => {
+                            if (event.key !== 'Escape') return;
+                            // Only the input closes, not the panel around it.
+                            event.preventDefault();
+                            edit(false);
+                        }}
                     />
                 </form>
             </li>

@@ -139,9 +139,12 @@ export function ChatMessage({
                         maxLength={1000}
                         aria-label={t('editLabel')}
                         className="field-sizing-content min-h-11"
-                        onKeyDown={({ key }) =>
-                            key === 'Escape' && setEditing(false)
-                        }
+                        onKeyDown={(event) => {
+                            if (event.key !== 'Escape') return;
+                            // Only the input closes, not the panel around it.
+                            event.preventDefault();
+                            setEditing(false);
+                        }}
                     />
                     <div className="flex gap-2">
                         <Button type="submit" size="sm">
