@@ -236,7 +236,12 @@
         "LESSON_DRAFTING": "The transcript is still being drafted. Try again when it is done.",
         "DRAFTING_UNAVAILABLE": "Drafting transcripts is turned off for now.",
         "OWN_FLAG": "This is your test, so someone else must handle its reports.",
-        "FLAG_CLOSED": "Someone else has just handled this report."
+        "FLAG_CLOSED": "Someone else has just handled this report.",
+        "AI_WORK_UNAVAILABLE": "BandUp is not reading tests right now. Try again later or use one of the other two ways.",
+        "AI_BUDGET_SPENT": "BandUp has read all it can today. No use was taken, please try again tomorrow.",
+        "AI_WORK_RUNNING": "One test is still being worked on. Start the next one when it is done.",
+        "IMPORT_FILES_TOO_LARGE": "The files together are larger than 20 MB.",
+        "IMPORT_NOT_FAILED": "This import has changed meanwhile. Please reload the page."
     },
     "status": {
         "notFoundTitle": "Oops, this page got lost",
@@ -913,7 +918,130 @@
             },
             "ways": "Ways to import",
             "ai": "With your own AI",
-            "file": "From a .json file"
+            "file": "From a .json file",
+            "read": "BandUp reads it"
+        },
+        "read": {
+            "from": "Your test is in",
+            "fromFiles": "Word, PDF, photos",
+            "fromText": "Text to paste",
+            "choose": "Drop the test and its answers here or click to choose",
+            "opening": "Opening the photos",
+            "limit": "DOCX, PDF or photos of paper pages, up to 30 pages and 20 MB together",
+            "files": "Chosen files",
+            "remove": "Remove {file}",
+            "role": "This file has",
+            "roles": {
+                "TEST": "The test (answers may be in it)",
+                "ANSWERS": "Answers only"
+            },
+            "pages": "Pages to read",
+            "fromPage": "From page",
+            "toPage": "to page",
+            "lastPage": "last",
+            "refusal": {
+                "type": "Only DOCX, PDF and JPG, PNG or WebP photos that open can be read. Save an old DOC file as DOCX first.",
+                "size": "The files together are larger than 20 MB.",
+                "count": "Up to 30 files at a time."
+            },
+            "text": "The test",
+            "textExample": "Paste the passages, the questions and their options",
+            "answers": "Answers, if you have them",
+            "answersExample": "1 A\n2 C\n3 TRUE",
+            "wrong": {
+                "source": "There is no test yet.",
+                "range": "The first page has to come before the last one.",
+                "long": "The test is longer than 120,000 characters. Import it part by part."
+            },
+            "privacy": "The files and text of the test are sent to the AI of Microsoft Azure to be read. The files are deleted after 30 days. <link>Read the privacy policy</link>",
+            "start": "Read the test",
+            "starting": "Starting",
+            "sending": "Sending the files",
+            "left": "Each test takes 1 use. You have {left} of {quota} left.",
+            "leftUntil": "Each test takes 1 use. You have {left} of {quota} left until {date}.",
+            "free": "Your own AI and .json files take no uses.",
+            "unlimited": "You are an administrator, so this takes no uses.",
+            "claimTitle": "You have no uses for reading tests yet",
+            "claimText": "Claim the free ones with a linked Google account. Your own AI and .json files take no uses.",
+            "lockedTitle": "Your plan does not include reading tests with AI",
+            "usedTitle": "You have used all {quota}",
+            "usedText": "New uses come on {date}.",
+            "off": "BandUp is not reading tests right now",
+            "offText": "The two ways next to this one still work.",
+            "status": "Progress of reading the test",
+            "state": {
+                "EXTRACTING": "BandUp is reading the test",
+                "COMPLETED": "Done, your draft is ready",
+                "FAILED": "This test could not be read"
+            },
+            "step": {
+                "waiting": "Waiting for its turn.",
+                "READING": "Taking the text from the files.",
+                "TRANSCRIBING": "Reading the words in the pictures, {done} of {total} pages done.",
+                "OUTLINE": "Finding the parts of the test.",
+                "COPYING": "Copying the parts, {done} of {total} done."
+            },
+            "leave": "You can leave this page, the reading goes on.",
+            "offline": "No update yet. The page catches up once you are online.",
+            "check": "AI can make mistakes when copying. Compare the draft with the original before you submit it.",
+            "open": "Open the draft",
+            "another": "Import another test",
+            "again": "Try again",
+            "forget": "Choose another test",
+            "returned": "This try took no use.",
+            "failure": {
+                "FILE_TYPE": "“{file}” is not a DOCX, a PDF or a photo.",
+                "FILE_BROKEN": "“{file}” is damaged and does not open.",
+                "FILE_LOCKED": "“{file}” has a password. Remove it and choose the file again.",
+                "FILE_PAGES": "“{file}” does not have the pages you chose.",
+                "FILE_TOO_LONG": "“{file}” is longer than 30 pages. Choose fewer pages.",
+                "FILE_TOO_DETAILED": "“{file}” has pictures that are too large or too much in it.",
+                "FILE_TOO_SLOW": "“{file}” took too long to open.",
+                "TOO_LONG": "The test is longer than 30 pages or 120,000 characters. Import it part by part.",
+                "NO_TEXT": "There is no text in the files.",
+                "NO_TEST": "There is no part of an exam in this content.",
+                "TOO_MANY_DRAFTS": "You have 100 drafts and tests in review. Finish or delete one first.",
+                "AI_FAILED": "AI could not read this test.",
+                "TIMEOUT": "Reading took too long and was stopped."
+            }
+        },
+        "origin": {
+            "title": "Compare with the original",
+            "text": "AI copied this test from your document. Look at the places below, as it may have copied something wrong or left something out.",
+            "clean": "Everything AI copied is in the extracted text. Still have a look whether something was left out.",
+            "scanned": "AI read the words of scans and photos itself, so compare those with the original file.",
+            "marks": "Places to check",
+            "count": "{count, plural, one {# place} other {# places}} to check",
+            "seen": "seen",
+            "open": "Open the original",
+            "close": "Close the original",
+            "panel": "The original",
+            "question": "question {number}",
+            "group": "group {number}",
+            "mark": {
+                "NOT_IN_SOURCE": "Not in the original: “{text}”",
+                "ANSWER_UNCONFIRMED": "The answer “{text}” does not stand next to its number in the original",
+                "NO_ANSWERS": "The document has no answers, please fill them in",
+                "IMAGE": "A picture belongs here, please attach it: {text}",
+                "UNREADABLE": "Some text could not be read",
+                "QUESTION_COUNT": "{text} questions were copied, the exam has another number in this part"
+            },
+            "file": "Document",
+            "pasted": "The text you pasted",
+            "pastedAnswers": "The answers you pasted",
+            "view": "How to view it",
+            "review": "AI copied this test from files, see their text",
+            "reviewHidden": "The files hold words that a reader does not see. Look at them before you decide.",
+            "original": "Original file",
+            "extracted": "Extracted text",
+            "page": "Page {number}",
+            "scan": "Read from a picture by AI",
+            "noText": "This page has no text.",
+            "hidden": "Hidden text in the file",
+            "hiddenText": "People who read the file do not see these words, but AI does:",
+            "hiddenScan": "Text that lies under the picture of the page. AI reads the picture only, not this:",
+            "download": "Download the original",
+            "gone": "The original file was deleted after 30 days. Its text is still here."
         },
         "paste": {
             "exam": "Exam",
@@ -1816,6 +1944,10 @@
                             "To review and publish tests"
                         ],
                         [
+                            "When BandUp reads a test for you: its files or text, and the text taken from each page",
+                            "AI copies it into a draft, then you and the reviewer compare it with the original"
+                        ],
+                        [
                             "Your attempts: answers, scores, time taken",
                             "To show you results and progress"
                         ],
@@ -1930,7 +2062,7 @@
             {
                 "title": "Who can see it",
                 "list": [
-                    "Tests you submit for review: reviewers see the test and your name.",
+                    "Tests you submit for review: reviewers see the test and your name. If BandUp read the test from files, they also see all the text taken from them, hidden text included, but cannot open the files.",
                     "Published tests: signed-in users can take them, and do not see your name.",
                     "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
@@ -1959,7 +2091,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. We do not send your name, email or account number with them"
                         ],
                         [
                             "Google, Facebook, GitHub",
@@ -1973,7 +2105,7 @@
                 },
                 "after": [
                     "BandUp's server is in Vietnam. Cloudflare, Microsoft, Resend, Google, Facebook and GitHub have servers outside Vietnam. We do not sell your data or share it for advertising.",
-                    "Leave private details, such as a real phone number or address, out of writing you ask AI to grade."
+                    "Leave private details, such as a real phone number or address, out of writing you ask AI to grade and tests you ask BandUp to read."
                 ]
             },
             {
@@ -1984,6 +2116,7 @@
                     "Notifications in the web app: 90 days.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
+                    "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
                     "Audio and images are not backed up yet. Keep your originals."
@@ -2782,6 +2915,11 @@
                 "name": "4-minute speaking trial",
                 "count": "{count} speaking trial",
                 "claim": "{count} speaking part of 4 minutes"
+            },
+            "AI_TEST_IMPORT": {
+                "name": "Test import by AI",
+                "count": "{count, plural, one {# AI test import} other {# AI test imports}}",
+                "claim": "{count, plural, one {# AI test import} other {# AI test imports}} a month"
             }
         },
         "claim": {
@@ -2859,7 +2997,7 @@
             {
                 "title": "What you buy",
                 "text": [
-                    "A plan lasts one month and adds AI uses for grading Writing and practising Speaking. The uses and the price of each plan are shown on My plan before you pay. The rest of BandUp stays free. It runs in a browser on a computer or a phone."
+                    "A plan lasts one month and adds AI uses for grading Writing, practising Speaking and importing tests. The uses and the price of each plan are shown on My plan before you pay. The rest of BandUp stays free. It runs in a browser on a computer or a phone."
                 ]
             },
             {

@@ -122,19 +122,41 @@ CREATE TABLE content.import_job (
   test_id        uuid REFERENCES content.test(id),
   requested_by   uuid NOT NULL,
   background_job_id uuid,
+  content_hash   text,                          -- chỉ có khi nhập bằng JSON
+  exam_code      text,                          -- có thì là nhập bằng AI
+  title          text,
+  quota_held     boolean NOT NULL,              -- có giữ lượt của gói không, chốt lúc bấm
+  step           text,                          -- READING | OUTLINE | COPYING
+  steps_done     int NOT NULL,
+  steps_total    int NOT NULL,
   error          text,
+  error_file     text,
+  marks          jsonb,                         -- chỗ cần xem lại, xoá khi đề xuất bản
   created_at     timestamptz NOT NULL,
   updated_at     timestamptz NOT NULL
 );
 
 CREATE TABLE content.import_file (
   id             uuid PRIMARY KEY,
-  import_job_id  uuid NOT NULL REFERENCES content.import_job(id),
+  import_job_id  uuid REFERENCES content.import_job(id),  -- trống: chờ job dọn xoá
   order_index    int NOT NULL,
-  object_key     text NOT NULL,
+  role           text NOT NULL,                 -- TEST | ANSWERS
+  name           text NOT NULL,
+  object_key     text,                          -- trống với chữ dán, và sau 30 ngày
   mime_type      text NOT NULL,
+  from_page      int,
+  to_page        int,
   page_count     int,
-  created_at     timestamptz NOT NULL
+  pages          jsonb,                         -- chữ từng trang, xoá khi đề xuất bản
+  created_at     timestamptz NOT NULL,
+  updated_at     timestamptz NOT NULL
+);
+
+-- Việc nhập hoặc sinh đề đang chạy, mỗi người một dòng
+CREATE TABLE content.running_ai_work (
+  user_id        uuid PRIMARY KEY,
+  job_id         uuid NOT NULL,
+  started_at     timestamptz NOT NULL
 );
 
 -- ===== generation =====

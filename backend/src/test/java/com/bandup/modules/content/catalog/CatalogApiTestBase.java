@@ -71,6 +71,7 @@ public abstract class CatalogApiTestBase {
         registry.add("bandup.ai.service-key", () -> AiServer.KEY);
         // Tests end hanging gradings, send reminders and end league weeks themselves.
         registry.add("bandup.grading.timeout-interval", () -> "P1D");
+        registry.add("bandup.content.import-interval", () -> "P1D");
         registry.add("bandup.reminders.interval", () -> "P1D");
         registry.add("bandup.league.interval", () -> "P1D");
         // Tests of sentence practice compare with content themselves.
@@ -88,7 +89,10 @@ public abstract class CatalogApiTestBase {
                         "media_asset",
                         "question",
                         "question_group",
-                        "section")) jdbc.update("DELETE FROM content." + table);
+                        "section",
+                        "running_ai_work",
+                        "import_job",
+                        "import_file")) jdbc.update("DELETE FROM content." + table);
         jdbc.update("UPDATE content.test SET derived_from_test_id = NULL");
         jdbc.update("DELETE FROM content.test");
         jdbc.update("DELETE FROM identity.user_role");

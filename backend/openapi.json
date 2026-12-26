@@ -68,6 +68,9 @@
     "description" : "Short tests that tell learners where they start",
     "name" : "Placement"
   }, {
+    "description" : "Create a draft from files or pasted text. Works in the background and takes one use of AI_TEST_IMPORT, except for administrators. Needs content:write.",
+    "name" : "Test import by AI"
+  }, {
     "description" : "Which of my words come back today, from all my decks. Answers go to POST /decks/{deckId}/reviews.",
     "name" : "Word reviews"
   }, {
@@ -77,6 +80,9 @@
     "description" : "Plans, AI quotas and payments of the caller",
     "name" : "Billing"
   }, {
+    "description" : "What AI read a test from, to check the copy against.",
+    "name" : "Test source"
+  }, {
     "description" : "Create a draft from a JSON file. Needs content:write.",
     "name" : "Test import"
   } ],
@@ -84,7 +90,7 @@
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
-        "operationId" : "read_17",
+        "operationId" : "read_18",
         "responses" : {
           "200" : {
             "content" : {
@@ -1082,7 +1088,7 @@
     "/api/v1/admin/lessons/uploads" : {
       "post" : {
         "description" : "Returns a form, valid for 10 minutes, that posts one file straight to storage. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "createUpload_1",
+        "operationId" : "createUpload_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -1725,7 +1731,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_16",
+        "operationId" : "read_17",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -2345,6 +2351,85 @@
         "tags" : [ "Admin tests" ]
       }
     },
+    "/api/v1/admin/tests/{testId}/source" : {
+      "get" : {
+        "description" : "Hidden text included, without links to the files. Needs content:review.",
+        "operationId" : "submitted",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Text and places to check"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or a draft"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "All text a submitted test was made from",
+        "tags" : [ "Test source" ]
+      }
+    },
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
@@ -2797,7 +2882,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_15",
+        "operationId" : "read_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -3284,7 +3369,7 @@
       },
       "post" : {
         "description" : "Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "start_1",
+        "operationId" : "start_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -3374,7 +3459,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_14",
+        "operationId" : "read_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -4144,7 +4229,7 @@
     "/api/v1/billing/me" : {
       "get" : {
         "description" : "The plan, when it ends, and what is left of every AI feature in it.",
-        "operationId" : "mine",
+        "operationId" : "mine_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -4415,7 +4500,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_13",
+        "operationId" : "read_14",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -5547,7 +5632,7 @@
       },
       "get" : {
         "description" : "For the buttons on a public page.",
-        "operationId" : "read_12",
+        "operationId" : "read_13",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -5880,7 +5965,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_11",
+        "operationId" : "read_12",
         "responses" : {
           "200" : {
             "content" : {
@@ -5990,7 +6075,7 @@
     "/api/v1/ideas" : {
       "get" : {
         "description" : "With my newest answer to each. There are no hints or samples here.",
-        "operationId" : "overview",
+        "operationId" : "overview_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -6201,7 +6286,7 @@
     "/api/v1/ideas/{ideaId}" : {
       "get" : {
         "description" : "With its feedback once that is ready.",
-        "operationId" : "read_10",
+        "operationId" : "read_11",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -6347,7 +6432,7 @@
     "/api/v1/league" : {
       "get" : {
         "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
-        "operationId" : "read_9",
+        "operationId" : "read_10",
         "responses" : {
           "200" : {
             "content" : {
@@ -6495,7 +6580,7 @@
     "/api/v1/learners/{handle}" : {
       "get" : {
         "description" : "A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.",
-        "operationId" : "read_8",
+        "operationId" : "read_9",
         "parameters" : [ {
           "in" : "path",
           "name" : "handle",
@@ -6652,7 +6737,7 @@
     "/api/v1/listening/clips/{clipId}" : {
       "get" : {
         "description" : "Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.",
-        "operationId" : "read_7",
+        "operationId" : "read_8",
         "parameters" : [ {
           "in" : "path",
           "name" : "clipId",
@@ -7002,6 +7087,437 @@
         },
         "summary" : "Score a spoken sentence",
         "tags" : [ "Listening practice" ]
+      }
+    },
+    "/api/v1/my/test-imports" : {
+      "get" : {
+        "description" : "Uses left, and the import that runs or failed last.",
+        "operationId" : "overview",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportOverviewResponse"
+                }
+              }
+            },
+            "description" : "Uses and import"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportOverviewResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportOverviewResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportOverviewResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Your imports by AI",
+        "tags" : [ "Test import by AI" ]
+      },
+      "post" : {
+        "description" : "Up to 30 pages, 20 MB and 120000 characters together. Forgets your last failed import. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "start_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartAiImportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "The import, which runs in the background"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Invalid field, no test in it, or an unusable upload"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token, or the plan: FEATURE_LOCKED, FREE_AI_NOT_CLAIMED"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "The upload is gone"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "AI_WORK_RUNNING, AI_BUDGET_SPENT, TOO_MANY_DRAFTS, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT"
+          },
+          "422" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "IMPORT_FILES_TOO_LARGE"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "AI_WORK_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Read a test with AI",
+        "tags" : [ "Test import by AI" ]
+      }
+    },
+    "/api/v1/my/test-imports/uploads" : {
+      "post" : {
+        "description" : "At most 20 MB. The form works for ten minutes. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "createUpload_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSourceUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Form fields and URL"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Not a kind of file AI can read"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Get a form to upload one source file",
+        "tags" : [ "Test import by AI" ]
+      }
+    },
+    "/api/v1/my/test-imports/{importId}" : {
+      "delete" : {
+        "description" : "With its files. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "delete_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Gone"
+          },
+          "401" : {
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "description" : "Missing permission, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "description" : "Unknown import, or not yours"
+          },
+          "409" : {
+            "description" : "IMPORT_NOT_FAILED"
+          },
+          "429" : {
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Forget a failed import",
+        "tags" : [ "Test import by AI" ]
+      },
+      "get" : {
+        "description" : "Ask again until it is done or failed.",
+        "operationId" : "read_7",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "The import"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Unknown import, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read one import",
+        "tags" : [ "Test import by AI" ]
+      }
+    },
+    "/api/v1/my/test-imports/{importId}/retry" : {
+      "post" : {
+        "description" : "A new import with the same files, which takes a use again. The failed one is gone. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "retry",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "importId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "The new import"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Missing permission, wrong Origin or CSRF token, or the plan: FEATURE_LOCKED, FREE_AI_NOT_CLAIMED"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "Unknown import, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "IMPORT_NOT_FAILED, AI_WORK_RUNNING, AI_BUDGET_SPENT, TOO_MANY_DRAFTS, QUOTA_EXCEEDED or FREE_AI_SOLD_OUT"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAiImportResponse"
+                }
+              }
+            },
+            "description" : "AI_WORK_UNAVAILABLE"
+          }
+        },
+        "summary" : "Try a failed import again",
+        "tags" : [ "Test import by AI" ]
       }
     },
     "/api/v1/my/tests" : {
@@ -7888,6 +8404,85 @@
         },
         "summary" : "Start a new version",
         "tags" : [ "My tests" ]
+      }
+    },
+    "/api/v1/my/tests/{testId}/source" : {
+      "get" : {
+        "description" : "Both lists are empty for a test AI did not import. The text goes once the test is published. Needs content:write.",
+        "operationId" : "mine",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Files with their text, and places to check"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Missing permission"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "Unknown test, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTestSourceResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "The files and text of your test",
+        "tags" : [ "Test source" ]
       }
     },
     "/api/v1/my/tests/{testId}/submit" : {
@@ -9725,6 +10320,116 @@
         },
         "required" : [ "amountVnd", "createdAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status", "userId" ]
       },
+      "AiImportFileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "fromPage" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Pages of a PDF to read, all of them when absent",
+            "minimum" : 1
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "TEST", "ANSWERS" ]
+          },
+          "toPage" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "uploadKey" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name", "role", "uploadKey" ]
+      },
+      "AiImportOverviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "access" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/FeatureAccess"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null for administrators, who have no limit"
+          },
+          "enabled" : {
+            "type" : "boolean",
+            "description" : "False when this server has no AI"
+          },
+          "latest" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/AiImportResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Your import that runs or failed last, null when neither"
+          }
+        },
+        "required" : [ "access", "enabled", "latest" ]
+      },
+      "AiImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "error" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "FILE_TYPE", "FILE_BROKEN", "FILE_LOCKED", "FILE_PAGES", "FILE_TOO_LONG", "FILE_TOO_DETAILED", "FILE_TOO_SLOW", "TOO_LONG", "NO_TEXT", "NO_TEST", "TOO_MANY_DRAFTS", "AI_FAILED", "TIMEOUT" ]
+          },
+          "errorFile" : {
+            "type" : [ "string", "null" ],
+            "description" : "The file that is to blame"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "EXTRACTING while it runs, then COMPLETED or FAILED",
+            "enum" : [ "UPLOADED", "EXTRACTING", "NEEDS_REVIEW", "COMPLETED", "FAILED" ]
+          },
+          "step" : {
+            "type" : [ "string", "null" ],
+            "description" : "Null before the first one starts",
+            "enum" : [ "READING", "TRANSCRIBING", "OUTLINE", "COPYING" ]
+          },
+          "stepsDone" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stepsTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "testId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The draft, once COMPLETED"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "error", "errorFile", "examCode", "id", "status", "step", "stepsDone", "stepsTotal", "testId", "title" ]
+      },
       "AnswerItemRequest" : {
         "type" : "object",
         "description" : "Without choices and text the saved answer is cleared",
@@ -9790,6 +10495,36 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/AdminOrderResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseAiImportOverviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AiImportOverviewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseAiImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/AiImportResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -10663,6 +11398,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/TestReviewResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseTestSourceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/TestSourceResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -11591,6 +12341,19 @@
           }
         },
         "required" : [ "planCode" ]
+      },
+      "CreateSourceUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "description" : "PDF, DOCX, JPEG, PNG or WebP, up to 20 MB",
+            "example" : "application/pdf",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "contentType" ]
       },
       "CreateUploadRequest" : {
         "type" : "object",
@@ -13955,6 +14718,54 @@
         },
         "required" : [ "endMs", "index", "phonemes", "score", "startMs", "status", "text" ]
       },
+      "StartAiImportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "string",
+            "description" : "Pasted answers",
+            "maxLength" : 120000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "files" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AiImportFileRequest"
+            },
+            "maxItems" : 30,
+            "minItems" : 0
+          },
+          "sourceRef" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "sourceType" : {
+            "type" : "string",
+            "enum" : [ "OFFICIAL_SAMPLE", "BOOK", "COMMUNITY", "AI_GENERATED", "CRAWLED" ]
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Pasted text of the test",
+            "maxLength" : 120000,
+            "minLength" : 0,
+            "pattern" : "[^\\x00\\p{Cs}]*"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "examCode", "sourceType", "title" ]
+      },
       "StartAttemptRequest" : {
         "type" : "object",
         "properties" : {
@@ -14809,6 +15620,109 @@
           }
         },
         "required" : [ "partCode" ]
+      },
+      "TestSourceFile" : {
+        "type" : "object",
+        "properties" : {
+          "mimeType" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string",
+            "description" : "Empty for pasted text"
+          },
+          "pageCount" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "pages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestSourcePage"
+            }
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "TEST", "ANSWERS" ]
+          },
+          "url" : {
+            "type" : [ "string", "null" ],
+            "description" : "Signed, for one hour. Null for reviewers, pasted text and files older than 30 days"
+          }
+        },
+        "required" : [ "mimeType", "name", "pageCount", "pages", "role", "url" ]
+      },
+      "TestSourceMark" : {
+        "type" : "object",
+        "description" : "A place by its position, as ids change with every save",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "enum" : [ "NOT_IN_SOURCE", "ANSWER_UNCONFIRMED", "NO_ANSWERS", "IMAGE", "UNREADABLE", "QUESTION_COUNT" ]
+          },
+          "group" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Position in the part, from 0. Null for the part itself"
+          },
+          "partCode" : {
+            "type" : "string",
+            "example" : "READING_PASSAGE_1"
+          },
+          "question" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "Number of the question. Null for the group itself"
+          },
+          "text" : {
+            "type" : [ "string", "null" ],
+            "description" : "The words in question"
+          }
+        },
+        "required" : [ "code", "group", "partCode", "question", "text" ]
+      },
+      "TestSourcePage" : {
+        "type" : "object",
+        "description" : "Plain text of strangers: never show it as HTML or Markdown",
+        "properties" : {
+          "hidden" : {
+            "type" : "array",
+            "description" : "Pieces of the text that nobody sees in the file",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "scan" : {
+            "type" : "boolean",
+            "description" : "Read from a picture by AI"
+          },
+          "text" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "hidden", "number", "scan", "text" ]
+      },
+      "TestSourceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "files" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestSourceFile"
+            }
+          },
+          "marks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TestSourceMark"
+            }
+          }
+        },
+        "required" : [ "files", "marks" ]
       },
       "TestSummaryResponse" : {
         "type" : "object",

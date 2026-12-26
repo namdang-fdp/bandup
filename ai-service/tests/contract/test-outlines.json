@@ -1,0 +1,18 @@
+{
+  "path": "/internal/v1/test-outlines",
+  "input": {
+    "examCode": "VSTEP",
+    "parts": ["READING_PASSAGE_1", "READING_PASSAGE_2"],
+    "lines": ["READING PASSAGE 1", "Rivers move sand.", "", "1. What do rivers move?", "1 A"],
+    "answersFrom": 5
+  },
+  "result": {
+    "parts": [
+      {
+        "part": "READING_PASSAGE_1",
+        "text": [{ "from": 1, "to": 4 }],
+        "answers": [{ "from": 5, "to": 5 }]
+      }
+    ]
+  }
+}

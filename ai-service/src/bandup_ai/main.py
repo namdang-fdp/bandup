@@ -17,6 +17,7 @@ from bandup_ai.chat import cloudflare, foundry, groq
 from bandup_ai.clips import CLIP_PREPARATION, TRANSCRIPT_DRAFT, clips_router
 from bandup_ai.config import RealSettings, Settings
 from bandup_ai.ideas import IDEA_FEEDBACK, ideas_router
+from bandup_ai.importing import TEST_OUTLINE, TEST_PAGE, TEST_PART, importing_router
 from bandup_ai.ledger import Ledger
 from bandup_ai.media import MediaStore
 from bandup_ai.operations import LEDGER_DOWN, OperationRunner, ledger_unavailable
@@ -77,6 +78,9 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
         CLIP_PREPARATION,
         TRANSCRIPT_DRAFT,
         SPEECH_ASSESSMENT,
+        TEST_PAGE,
+        TEST_OUTLINE,
+        TEST_PART,
     )
     targets = {target for case in cases for target in case.targets()}
 
@@ -128,6 +132,7 @@ def create_app(settings: Settings, providers: Mapping[str, LlmProvider] | None =
     app.include_router(ideas_router())
     app.include_router(clips_router())
     app.include_router(assessment_router())
+    app.include_router(importing_router())
     if settings.provider == "fake":
         app.include_router(smoke_router())
 

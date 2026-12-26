@@ -10,12 +10,14 @@ import com.bandup.infrastructure.storage.UploadPolicy;
 import com.bandup.modules.content.catalog.dto.request.CreateUploadRequest;
 import com.bandup.modules.content.catalog.dto.request.ListManagedTestsRequest;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
+import com.bandup.modules.content.catalog.dto.response.ExamPartResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.MediaAsset;
 import com.bandup.modules.content.catalog.entity.TestSection;
+import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
@@ -97,6 +99,11 @@ public class TestDraftServiceImpl implements TestDraftService {
     // instance. Authors share 256 of them, so a stranger may rarely wait a moment.
     ReentrantLock[] locks =
             Stream.generate(ReentrantLock::new).limit(256).toArray(ReentrantLock[]::new);
+
+    @Override
+    public List<ExamPartResponse> parts(ExamCode examCode) {
+        return ExamPolicy.of(policies, examCode).parts();
+    }
 
     @Override
     public UploadResponse createUpload(UUID actorId, CreateUploadRequest request) {

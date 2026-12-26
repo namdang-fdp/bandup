@@ -43,6 +43,7 @@ import {
 import { testsKey, useTestAction } from '../hooks/use-tests';
 import { useToast } from '../hooks/use-toast';
 import { ReviewHistory } from './review-history';
+import { SubmittedSource } from './submitted-source';
 import { StatusBadge, useTestText } from './test-labels';
 import { ComparedTest } from './test-changes';
 import { spotOf, TestView } from './test-view';
@@ -180,6 +181,7 @@ export function TestReview({ id }: { id: string }) {
                                 </AlertDescription>
                             </Alert>
                         )}
+                        {waiting && <SubmittedSource testId={id} />}
                         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
                             {previous ? (
                                 <ComparedTest

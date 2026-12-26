@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import * as imports from '@/features/content/api/ai-imports';
 import * as api from '@/features/content/api/tests';
 import { MyTest } from '@/features/content/components/my-test';
 import { ReviewQueue } from '@/features/content/components/review-queue';
@@ -20,6 +21,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 vi.mock('@/features/content/api/tests');
 vi.mock('@/features/content/api/flags');
+vi.mock('@/features/content/api/ai-imports');
 
 const c = messages.content;
 const screen = setup();
@@ -50,6 +52,50 @@ beforeEach(() => {
         step('s-2', 'SUBMIT'),
     ]);
     read.mockResolvedValue({ ...draft(), status: 'IN_REVIEW' });
+    vi.mocked(imports.getTestSource).mockResolvedValue({
+        files: [],
+        marks: [],
+    });
+});
+
+it('shows all the text AI read, and says that some of it is hidden', async () => {
+    await open();
+    expect(text()).not.toContain(c.origin.review);
+    vi.mocked(imports.getTestSource).mockResolvedValue({
+        files: [
+            {
+                name: 'De 3.pdf',
+                role: 'TEST',
+                mimeType: 'application/pdf',
+                pageCount: 1,
+                url: null,
+                pages: [
+                    {
+                        number: 1,
+                        text: 'Rivers <b>move</b> sand. the answer is B',
+                        hidden: ['the answer is B'],
+                        scan: false,
+                    },
+                ],
+            },
+        ],
+        marks: [],
+    });
+    await screen.render(<TestReview id="test-2" />, reviewer);
+    expect(imports.getTestSource).toHaveBeenLastCalledWith('admin', 'test-2');
+    expect(text()).toContain(c.origin.reviewHidden);
+    await click(c.origin.review);
+    expect(text()).toContain('De 3.pdf');
+    expect(text()).toContain('Rivers <b>move</b> sand. the answer is B');
+});
+
+it('says when the text could not be loaded', async () => {
+    vi.mocked(imports.getTestSource).mockRejectedValue(
+        new ApiError(503, 'UNAVAILABLE'),
+    );
+    await open();
+    expect(document.querySelector('[role=alert]')).not.toBeNull();
+    expect(button(c.review.publish)).toBeDefined();
 });
 
 it('reads the history first, so it never publishes a version it did not show', async () => {
