@@ -1,6 +1,7 @@
-import { MathUtils } from 'three';
+// Without three: the room plans its gestures before it knows whether it can draw them.
 
-export const { clamp } = MathUtils;
+export const clamp = (value: number, low: number, high: number) =>
+    Math.min(Math.max(value, low), high);
 
 /** Moves `value` towards `goal`: half of the way in `half` seconds, however fast frames come. */
 export const approach = (
