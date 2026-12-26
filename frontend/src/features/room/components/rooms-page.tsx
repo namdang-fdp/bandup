@@ -1,7 +1,17 @@
 'use client';
 
-import { Armchair, KeyRound, Plus, Search, UserRound } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import {
+    Armchair,
+    CalendarClock,
+    ChartColumn,
+    Flag,
+    KeyRound,
+    Plus,
+    Search,
+    Timer,
+    UserRound,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -22,8 +32,10 @@ import {
     useRoomAction,
     useRoomList,
 } from '../hooks/use-rooms';
+import { useMinute } from '../hooks/use-minute';
 import { useToast } from '../hooks/use-toast';
 import { toCode } from '../utils/messages';
+import { ReportDialog } from './report-dialog';
 import { privacyIcons, RoomForm } from './room-form';
 import { RoomGate } from './room-gate';
 
@@ -46,6 +58,12 @@ function Rooms() {
             description={t('text')}
             actions={
                 <>
+                    <Button variant="ghost" asChild>
+                        <Link href="/rooms/stats">
+                            <ChartColumn aria-hidden />
+                            {t('stats')}
+                        </Link>
+                    </Button>
                     <Button variant="outline" asChild>
                         <Link href="/rooms/alone">
                             <UserRound aria-hidden />
@@ -179,6 +197,14 @@ export function RoomTile({
                         })}
                     </span>
                 </p>
+                <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
+                    <Timer aria-hidden className="size-4 shrink-0" />
+                    {t('clock', {
+                        focus: room.focusMinutes,
+                        rest: room.breakMinutes,
+                    })}
+                </p>
+                {room.nextPlanAt && <NextPlan at={room.nextPlanAt} />}
                 {room.hostName && (
                     <p className="text-muted-foreground truncate text-sm">
                         {t('host', { name: room.hostName })}
@@ -189,6 +215,59 @@ export function RoomTile({
                 </div>
             </Card>
         </li>
+    );
+}
+
+function NextPlan({ at }: { at: string }) {
+    const t = useTranslations('room.list');
+    const locale = useLocale();
+    const now = useMinute();
+    const date = new Date(at);
+    return (
+        <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
+            <CalendarClock aria-hidden className="size-4 shrink-0" />
+            {date.getTime() <= now
+                ? t('now')
+                : t('next', {
+                      time: date.toLocaleString(locale, {
+                          weekday: 'short',
+                          day: 'numeric',
+                          month: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                      }),
+                  })}
+        </p>
+    );
+}
+
+/** For rooms the learner has not entered. */
+function ReportButton({ room }: { room: RoomCard }) {
+    const t = useTranslations('room.list');
+    const [open, setOpen] = useState(false);
+    const id = `report-${room.id}`;
+    return (
+        <>
+            <Button
+                id={id}
+                size="icon"
+                variant="ghost"
+                className="text-muted-foreground ml-auto size-9"
+                title={t('report', { name: room.name })}
+                aria-label={t('report', { name: room.name })}
+                onClick={() => setOpen(true)}
+            >
+                <Flag aria-hidden />
+            </Button>
+            {open && (
+                <ReportDialog
+                    roomId={room.id}
+                    target={{ name: room.name }}
+                    returnTo={id}
+                    onClose={() => setOpen(false)}
+                />
+            )}
+        </>
     );
 }
 
@@ -243,6 +322,7 @@ function InvitedRoom({ room }: { room: RoomCard }) {
             >
                 {t('decline')}
             </Button>
+            <ReportButton room={room} />
         </RoomTile>
     );
 }
@@ -289,6 +369,9 @@ function Discover() {
                                 {rooms.map((room) => (
                                     <RoomTile key={room.id} room={room}>
                                         <JoinButton room={room} />
+                                        {!room.joined && (
+                                            <ReportButton room={room} />
+                                        )}
                                     </RoomTile>
                                 ))}
                             </Grid>
