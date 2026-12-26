@@ -1,0 +1,209 @@
+package com.bandup.modules.room;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+import com.bandup.ApiClient;
+import com.bandup.ApiClient.Reply;
+import com.bandup.SocketClient;
+import com.bandup.database.PostgresTestBase;
+import com.bandup.infrastructure.auth.BetterAuthAdapter;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import tools.jackson.databind.JsonNode;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.stream.StreamSupport;
+
+/**
+ * The running application with real Postgres and real sockets, shared by the room tests. The cookie
+ * is the user's name, or "name.tab" for a second session. Sockets notice everything within seconds.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+public abstract class RoomTestBase {
+    protected static final String ORIGIN = "http://localhost:3000";
+    protected static final Duration GRACE = Duration.ofMillis(1500);
+
+    /** Cookies whose session ended. */
+    protected static final Set<String> ENDED = ConcurrentHashMap.newKeySet();
+
+    @Value("${local.server.port}")
+    protected int port;
+
+    @MockitoBean protected BetterAuthAdapter auth;
+    @Autowired protected JdbcTemplate jdbc;
+    @Autowired protected ConfigurableApplicationContext context;
+    protected ApiClient api;
+    private final List<SocketClient> sockets = new ArrayList<>();
+
+    @DynamicPropertySource
+    static void stack(DynamicPropertyRegistry registry) throws Exception {
+        PostgresTestBase.registerFresh(registry, "study_rooms");
+        registry.add("ROOM_ENABLED", () -> "true");
+        registry.add("bandup.realtime.grace", GRACE::toString);
+        registry.add("bandup.realtime.recheck", () -> "PT1S");
+        registry.add("bandup.realtime.beat", () -> "PT1S");
+        registry.add("bandup.realtime.silence", () -> "PT4S");
+        // Tests run the jobs themselves.
+        registry.add("bandup.room.keep-interval", () -> "P1D");
+        registry.add("bandup.rate-limit.user.per-minute", () -> "6000");
+    }
+
+    @BeforeEach
+    void signIn() {
+        ENDED.clear();
+        for (String table : List.of("room_invite", "room_ban", "room_member", "room"))
+            jdbc.update("DELETE FROM room." + table);
+        jdbc.update("DELETE FROM community.block");
+        jdbc.update("DELETE FROM community.friendship");
+        // New accounts for every test, so none runs into the limits the last one used up.
+        for (String table : List.of("user_role", "learner_profile", "app_user"))
+            jdbc.update("DELETE FROM identity." + table);
+        api = new ApiClient(port);
+        when(auth.verify(anyString()))
+                .thenAnswer(call -> {
+                    String cookie = call.getArgument(0);
+                    if (ENDED.contains(cookie))
+                        return new BetterAuthAdapter.Result(null, null, null, null, false, null);
+                    String id = cookie.split("\\.")[0];
+                    return new BetterAuthAdapter.Result(
+                            id, id, id + "@example.test", Instant.now(), true, null);
+                });
+    }
+
+    @AfterEach
+    void closeSockets() {
+        sockets.forEach(SocketClient::drop);
+        sockets.clear();
+    }
+
+    protected String userId(String user) {
+        return api.send("GET", "/auth/me", user, null).data().path("id").asString();
+    }
+
+    protected Reply get(String user, String path) {
+        return api.send("GET", path, user, null);
+    }
+
+    protected Reply post(String user, String path, String json) {
+        return api.send("POST", path, user, json);
+    }
+
+    protected Reply put(String user, String path, String json) {
+        return api.send("PUT", path, user, json);
+    }
+
+    protected Reply delete(String user, String path) {
+        return api.send("DELETE", path, user, null);
+    }
+
+    protected static JsonNode ok(Reply reply) {
+        assertThat(reply.status()).as(reply.body().toString()).isBetween(200, 201);
+        return reply.data();
+    }
+
+    protected static void refused(Reply reply, int status, String code) {
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(status);
+        assertThat(reply.error()).isEqualTo(code);
+    }
+
+    protected static String room(String name, String privacy, int seats) {
+        return """
+        {"name":"%s","privacy":"%s","maxMembers":%d}
+        """
+                .formatted(name, privacy, seats);
+    }
+
+    /** Opens a room and returns its id. */
+    protected String open(String host, String privacy, int seats) {
+        return ok(post(host, "/rooms", room(host + "'s room", privacy, seats)))
+                .path("id")
+                .asString();
+    }
+
+    protected Reply enter(String user, String roomId, String code) {
+        return post(
+                user,
+                "/rooms/" + roomId + "/join",
+                code == null ? "{}" : "{\"code\":\"" + code + "\"}");
+    }
+
+    /** A public room of the first one with all the others in it. */
+    protected String together(String host, String... guests) {
+        String id = open(host, "PUBLIC", 50);
+        for (String guest : guests) ok(enter(guest, id, null));
+        return id;
+    }
+
+    protected SocketClient connect(String cookie) {
+        var socket = SocketClient.open(port, ORIGIN, cookie);
+        sockets.add(socket);
+        return socket;
+    }
+
+    /** A tab with the room open. */
+    protected SocketClient visit(String cookie, String roomId) {
+        var socket = connect(cookie).join("room:" + roomId);
+        socket.await("joined");
+        return socket;
+    }
+
+    protected void befriend(String a, String b) {
+        jdbc.update(
+                "INSERT INTO community.friendship (id, requester_id, addressee_id, status, requested_at)"
+                        + " VALUES (?, ?::uuid, ?::uuid, 'ACCEPTED', now())",
+                UUID.randomUUID(),
+                userId(a),
+                userId(b));
+    }
+
+    protected void block(String a, String b) {
+        ok(put(a, "/friends/" + userId(b) + "/block", null));
+    }
+
+    protected static List<String> each(JsonNode list, String field) {
+        return StreamSupport.stream(list.spliterator(), false)
+                .map(row -> row.path(field).asString())
+                .toList();
+    }
+
+    protected static void eventually(Runnable check) {
+        long until = System.nanoTime() + Duration.ofSeconds(6).toNanos();
+        while (true) {
+            try {
+                check.run();
+                return;
+            } catch (AssertionError e) {
+                if (System.nanoTime() > until) throw e;
+                SocketClient.pause(30);
+            }
+        }
+    }
+
+    protected static <T> List<T> atOnce(List<Callable<T>> calls) throws Exception {
+        List<T> results = new ArrayList<>();
+        try (var pool = Executors.newFixedThreadPool(calls.size())) {
+            for (var result : pool.invokeAll(calls)) results.add(result.get());
+        }
+        return results;
+    }
+}
