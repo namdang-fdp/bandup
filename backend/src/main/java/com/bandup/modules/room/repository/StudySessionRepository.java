@@ -70,4 +70,10 @@ public interface StudySessionRepository extends JpaRepository<StudySession, UUID
                 OR s.lastActiveAt < :activeBefore)
             """)
     List<UUID> findStale(Instant seenBefore, Instant activeBefore, Limit limit);
+
+    @Query("SELECT coalesce(sum(s.focusSeconds), 0) FROM StudySession s WHERE s.userId = :userId")
+    long sumFocus(UUID userId);
+
+    @Query("SELECT coalesce(max(s.focusSeconds), 0) FROM StudySession s WHERE s.userId = :userId")
+    long longest(UUID userId);
 }

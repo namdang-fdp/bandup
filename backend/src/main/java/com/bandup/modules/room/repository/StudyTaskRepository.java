@@ -33,4 +33,8 @@ public interface StudyTaskRepository extends JpaRepository<StudyTask, UUID> {
     @Modifying
     @Query("UPDATE StudyTask t SET t.roomId = NULL WHERE t.roomId = :roomId AND t.userId = :userId")
     void hide(UUID roomId, UUID userId);
+
+    @Query(
+            "SELECT count(t) FROM StudyTask t WHERE t.userId = :userId AND t.completedAt IS NOT NULL")
+    long countDone(UUID userId);
 }

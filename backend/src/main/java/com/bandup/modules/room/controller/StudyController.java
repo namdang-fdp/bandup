@@ -8,7 +8,9 @@ import com.bandup.modules.room.dto.request.TimerActionRequest;
 import com.bandup.modules.room.dto.request.TimerSettingsRequest;
 import com.bandup.modules.room.dto.request.UpdateTaskRequest;
 import com.bandup.modules.room.dto.response.StudyResponse;
+import com.bandup.modules.room.dto.response.StudyStatsResponse;
 import com.bandup.modules.room.dto.response.TaskResponse;
+import com.bandup.modules.room.service.StatsService;
 import com.bandup.modules.room.service.TaskService;
 import com.bandup.modules.room.service.TimerService;
 
@@ -58,6 +60,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public class StudyController {
     TimerService timers;
     TaskService tasks;
+    StatsService stats;
 
     @GetMapping
     @Operation(
@@ -70,6 +73,19 @@ public class StudyController {
     public ApiResponse<StudyResponse> get(
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor) {
         return ApiResponse.ok(timers.alone(actor.id()));
+    }
+
+    @GetMapping("/stats")
+    @Operation(
+            summary = "Read what the learner has studied",
+            description =
+                    "Focus by day and month in their own time zone, with what runs right now.")
+    @io.swagger.v3.oas.annotations.responses.ApiResponse(
+            responseCode = "200",
+            description = "30 days, 12 months and the totals")
+    public ApiResponse<StudyStatsResponse> stats(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor) {
+        return ApiResponse.ok(stats.of(actor.id()));
     }
 
     @PostMapping("/timer")
