@@ -10,14 +10,22 @@ import {
 } from '../api/speaking';
 
 const KEY = ['speaking', 'examiners'];
+/** Milliseconds. A picture that takes longer comes with the next visit. */
+const PICTURE = 3 * 60_000;
 
 export const useExaminers = () =>
     useQuery({
         queryKey: KEY,
         queryFn: listExaminers,
-        // Blender needs seconds.
+        // Blender needs seconds for a face, and some more for its picture.
         refetchInterval: ({ state }) =>
-            state.data?.examiners.some(({ status }) => status === 'CONVERTING')
+            state.data?.examiners.some(
+                ({ status, portraitUrl, createdAt }) =>
+                    status === 'CONVERTING' ||
+                    (status === 'READY' &&
+                        !portraitUrl &&
+                        Date.now() - Date.parse(createdAt) < PICTURE),
+            )
                 ? 3_000
                 : false,
     });

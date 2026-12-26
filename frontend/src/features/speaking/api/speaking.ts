@@ -10,6 +10,8 @@ export type Answer = Session['answers'][number];
 export type Grading = NonNullable<Session['grading']>;
 export type ExaminerList = Schemas['ExaminerListResponse'];
 export type ExaminerInfo = Schemas['ExaminerResponse'];
+export type Voice = Schemas['SpeakingVoice'];
+export type TestSummary = Schemas['TestSummaryResponse'];
 type Page<T> = {
     data: T[];
     meta: { page: number; size: number; total: number };
@@ -99,3 +101,16 @@ export const shareExaminer = (id: string, shared: boolean) =>
 
 export const deleteExaminer = (id: string) =>
     apiClient.delete(`${EXAMINERS}/${id}`);
+
+export const listVoices = () =>
+    apiClient.get<{ data: Voice[] }>('/speaking/voices').then(unwrap);
+
+/** One sentence. The first request for a voice waits until Azure has spoken it. */
+export const getVoiceSample = (code: string) =>
+    apiClient
+        .get<{ data: Schemas['SpeakingVoiceSample'] }>(
+            `/speaking/voices/${encodeURIComponent(code)}/sample`,
+            { timeout: 60_000 },
+        )
+        .then(unwrap)
+        .then(({ url }) => url);
