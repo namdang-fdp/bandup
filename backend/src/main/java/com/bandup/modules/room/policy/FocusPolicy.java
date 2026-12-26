@@ -2,10 +2,12 @@ package com.bandup.modules.room.policy;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -19,6 +21,8 @@ import java.util.TreeMap;
  */
 @ConfigurationProperties("bandup.room.focus")
 public record FocusPolicy(Duration absent, Duration idle, Duration settled) {
+    private static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
+
     public Instant idleAt(Instant lastActive) {
         return lastActive.plus(idle);
     }
@@ -33,6 +37,21 @@ public record FocusPolicy(Duration absent, Duration idle, Duration settled) {
         if (idleAt(lastActive).isBefore(now) && (end == null || idleAt(lastActive).isBefore(end)))
             end = idleAt(lastActive);
         return end;
+    }
+
+    /** Monday in Vietnam, one moment for a whole room. */
+    public static Instant weekStart(Instant now) {
+        return now.atZone(ZONE)
+                .toLocalDate()
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+                .atStartOfDay(ZONE)
+                .toInstant();
+    }
+
+    /** Seconds of a stretch between two moments; one that runs has no end. */
+    public static long within(Instant start, Instant end, Instant from, Instant now) {
+        var first = start.isBefore(from) ? from : start;
+        return Math.max(0, Duration.between(first, end == null ? now : end).toSeconds());
     }
 
     /** Seconds by the learner's own days: a stretch across midnight belongs to both. */

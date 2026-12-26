@@ -9,7 +9,6 @@ import com.bandup.modules.room.dto.request.TimerSettingsRequest;
 import com.bandup.modules.room.dto.response.StudyResponse;
 import com.bandup.modules.room.dto.response.TimerResponse;
 import com.bandup.modules.room.entity.Room;
-import com.bandup.modules.room.entity.StudyInterval;
 import com.bandup.modules.room.entity.StudyTimer;
 import com.bandup.modules.room.entity.StudyTimer.Shift;
 import com.bandup.modules.room.enumType.RoomPart;
@@ -34,7 +33,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -209,15 +207,10 @@ public class TimerServiceImpl implements TimerService {
     private long today(UUID userId, Instant now) {
         var zone = identity.timeZone(userId);
         var midnight = LocalDate.ofInstant(now, zone).atStartOfDay(zone).toInstant();
-        return intervals.findSince(userId, midnight).stream()
-                .mapToLong(interval -> secondsWithin(interval, midnight, now))
+        return intervals.findSpans(userId, midnight).stream()
+                .mapToLong(
+                        span -> FocusPolicy.within(span.startedAt(), span.endedAt(), midnight, now))
                 .sum();
-    }
-
-    private static long secondsWithin(StudyInterval interval, Instant from, Instant now) {
-        var start = interval.getStartedAt().isBefore(from) ? from : interval.getStartedAt();
-        var end = interval.getEndedAt() == null ? now : interval.getEndedAt();
-        return Math.max(0, Duration.between(start, end).toSeconds());
     }
 
     /** As exact as the database, so everybody reads the same moment as whoever pressed. */
