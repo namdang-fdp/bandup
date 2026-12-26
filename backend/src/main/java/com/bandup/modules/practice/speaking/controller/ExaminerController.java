@@ -55,7 +55,7 @@ public class ExaminerController {
     @Operation(
             summary = "List examiners",
             description =
-                    "The shared ones and mine, the voices they can have, and how many more I can make. Read it again while one is CONVERTING.")
+                    "The shared ones and mine, and how many more I can make. Read it again while one is CONVERTING.")
     @ApiResponses({
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "200",

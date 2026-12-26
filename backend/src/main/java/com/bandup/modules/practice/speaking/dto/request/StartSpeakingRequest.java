@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.speaking.dto.request;
 
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
+import com.bandup.modules.practice.speaking.enumType.SpeakingRoom;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -25,4 +26,13 @@ public record StartSpeakingRequest(
                         types = {"string", "null"},
                         description =
                                 "A shared examiner or one of mine. Without one the room has no face")
-                UUID examinerId) {}
+                UUID examinerId,
+        @Size(max = 60)
+                @Schema(
+                        types = {"string", "null"},
+                        description = "One of the voices. The one of the examiner when left out")
+                String voice,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "EXAM when left out")
+                SpeakingRoom room) {}

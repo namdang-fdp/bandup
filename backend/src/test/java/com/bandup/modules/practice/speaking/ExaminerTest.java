@@ -162,6 +162,43 @@ class ExaminerTest extends SpeakingTestBase {
     }
 
     @Test
+    void aFaceGetsItsPicture() throws Exception {
+        String id = ready("learner", "Cô Lan");
+        await().atMost(Duration.ofSeconds(30))
+                .until(() -> !seen("learner", id).path("portraitUrl").isNull());
+        assertThat(heard(seen("learner", id).path("portraitUrl").asString()))
+                .isEqualTo("200 vrm of vrm of glb");
+        String picture = seen("learner", id).path("portraitUrl").asString();
+        send("learner", "DELETE", "/" + id, null);
+        assertThat(heard(picture)).startsWith("404");
+    }
+
+    @Test
+    void aFaceWithoutAPictureStillWorksAndIsAskedForAFewTimesOnly() throws Exception {
+        AVATARS.answer =
+                call ->
+                        call.path().endsWith("/portraits")
+                                ? AiServer.error(503, "BLENDER_KILLED")
+                                : blender(call);
+        String id = id(create("learner", "Shy"));
+        awaitStatus(id, "READY");
+        for (int tries = 1; tries <= 3; tries++) {
+            int now = tries;
+            await().atMost(Duration.ofSeconds(30))
+                    .until(() ->
+                            jdbc.queryForObject(
+                                            "SELECT portrait_tries FROM practice.examiner",
+                                            Integer.class)
+                                    == now);
+            upkeep.run();
+        }
+        upkeep.run();
+        assertThat(AVATARS.calls.stream().filter(call -> call.path().endsWith("/portraits")))
+                .hasSize(3);
+        assertThat(seen("learner", id).path("portraitUrl").isNull()).isTrue();
+    }
+
+    @Test
     void aPrivateFaceIsNobodyElses() throws Exception {
         String id = ready("learner", "Mine");
         assertThat(seen("somebody", id)).isNull();

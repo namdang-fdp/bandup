@@ -1,6 +1,7 @@
 package com.bandup.modules.practice.speaking.entity;
 
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
+import com.bandup.modules.practice.speaking.enumType.SpeakingRoom;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,4 +20,6 @@ public record SpeakingOrder(
         List<UUID> sectionIds,
         SpeakingMode mode,
         UUID examinerId,
+        String voice,
+        SpeakingRoom room,
         UUID attemptSectionId) {}

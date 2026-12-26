@@ -6,6 +6,7 @@ import com.bandup.modules.practice.scoring.enumType.GradingStatus;
 import com.bandup.modules.practice.speaking.enumType.EndReason;
 import com.bandup.modules.practice.speaking.enumType.SpeakingCriterion;
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
+import com.bandup.modules.practice.speaking.enumType.SpeakingRoom;
 import com.bandup.modules.practice.speaking.enumType.SpeakingStatus;
 
 import java.math.BigDecimal;
@@ -33,6 +34,8 @@ public record SpeakingSessionResponse(
                         types = {"object", "null"},
                         description = "Null for a room without a face")
                 ExaminerResponse examiner,
+        String voice,
+        SpeakingRoom room,
         List<Answer> answers,
         @Schema(
                         types = {"object", "null"},

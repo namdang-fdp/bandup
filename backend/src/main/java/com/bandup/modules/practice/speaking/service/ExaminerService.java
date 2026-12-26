@@ -39,4 +39,9 @@ public interface ExaminerService {
     void convert(UUID examinerId);
 
     void fail(UUID examinerId, String reason);
+
+    /** Has a picture taken of every face that has none, a few times at most. */
+    void enqueuePortraits();
+
+    void portrait(UUID examinerId);
 }

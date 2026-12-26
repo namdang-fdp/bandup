@@ -21,6 +21,7 @@ import com.bandup.modules.practice.speaking.dto.response.ExaminerResponse;
 import com.bandup.modules.practice.speaking.dto.response.RoomTicketResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSessionResponse;
 import com.bandup.modules.practice.speaking.dto.response.SpeakingSummaryResponse;
+import com.bandup.modules.practice.speaking.entity.Examiner;
 import com.bandup.modules.practice.speaking.entity.SpeakingAnswer;
 import com.bandup.modules.practice.speaking.entity.SpeakingOrder;
 import com.bandup.modules.practice.speaking.entity.SpeakingSession;
@@ -39,6 +40,7 @@ import com.bandup.modules.practice.speaking.service.ExaminerService;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
 import com.bandup.modules.practice.speaking.service.SpeakingRoomService;
 import com.bandup.modules.practice.speaking.service.SpeakingService;
+import com.bandup.modules.practice.speaking.service.VoiceService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -82,6 +84,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     AiServiceAdapter ai;
     ObjectStorage storage;
     RateLimiter limiter;
+    VoiceService voices;
     SpeakingMapper mapper;
     TransactionTemplate transaction;
 
@@ -100,6 +103,8 @@ public class SpeakingServiceImpl implements SpeakingService {
                         request.sectionIds(),
                         request.mode(),
                         request.examinerId(),
+                        request.voice(),
+                        request.room(),
                         null),
                 trial ? BillingApi.SPEAKING_TRIAL : BillingApi.SPEAKING_LIVE);
     }
@@ -110,6 +115,8 @@ public class SpeakingServiceImpl implements SpeakingService {
     }
 
     private SpeakingSessionResponse create(SpeakingOrder order, String feature) {
+        // Before the transaction: the list may have to come from ai-service.
+        if (order.voice() != null) voices.require(order.voice());
         try {
             return transaction.execute(status -> save(order, feature));
         } catch (DataIntegrityViolationException e) {
@@ -140,7 +147,8 @@ public class SpeakingServiceImpl implements SpeakingService {
         session.setExamCode(exam);
         session.setMode(order.mode());
         session.setExaminerId(order.examinerId());
-        session.setVoice(examiner == null ? VoicePolicy.DEFAULT : examiner.getVoice());
+        session.setVoice(voice(order, examiner));
+        if (order.room() != null) session.setRoom(order.room());
         session.setMaxSeconds(trial ? TRIAL_SECONDS : MAX_SECONDS);
         session.setFeatureCode(feature);
         // Written before the hold: billing's bulk updates may clear what is not flushed.
@@ -148,6 +156,11 @@ public class SpeakingServiceImpl implements SpeakingService {
         // In this transaction, so a refused or lost request never keeps a use.
         if (feature != null) billing.hold(session.getId(), order.userId(), feature);
         return describe(sessions.findById(session.getId()).orElseThrow());
+    }
+
+    private static String voice(SpeakingOrder order, Examiner examiner) {
+        if (order.voice() != null) return order.voice();
+        return examiner == null ? VoicePolicy.DEFAULT : examiner.getVoice();
     }
 
     private static List<UUID> parts(TestOutline outline, ExamCode exam, List<UUID> wanted) {

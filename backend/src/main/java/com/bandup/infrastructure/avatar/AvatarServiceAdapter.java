@@ -54,6 +54,17 @@ public class AvatarServiceAdapter {
      * @throws AvatarRefusedException when it cannot
      */
     public long convert(UUID id, String name, String source, String target) {
+        return make(
+                "/internal/v1/conversions",
+                Map.of("id", id, "name", name, "source", source, "target", target));
+    }
+
+    /** Takes a picture of a face that was converted before. Links and errors as above. */
+    public long portrait(UUID id, String source, String target) {
+        return make("/internal/v1/portraits", Map.of("id", id, "source", source, "target", target));
+    }
+
+    private long make(String path, Map<String, ?> order) {
         if (!configured()) throw new AvatarUnavailableException("NOT_CONFIGURED");
         var factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(TIMEOUT);
@@ -64,9 +75,9 @@ public class AvatarServiceAdapter {
                     .defaultHeaders(headers -> headers.setBearerAuth(properties.serviceKey()))
                     .build()
                     .post()
-                    .uri("/internal/v1/conversions")
+                    .uri(path)
                     .contentType(MediaType.APPLICATION_JSON)
-                    .body(Map.of("id", id, "name", name, "source", source, "target", target))
+                    .body(order)
                     .exchange((req, res) ->
                             read(res.getStatusCode().value(), res.getBody().readAllBytes()));
         } catch (AvatarUnavailableException | AvatarRefusedException e) {

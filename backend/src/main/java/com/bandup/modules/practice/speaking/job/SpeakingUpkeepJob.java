@@ -49,5 +49,6 @@ public class SpeakingUpkeepJob {
         examinerRows
                 .findIdsCreatedBefore(ExaminerStatus.CONVERTING, now.minus(CONVERSION_AGE))
                 .forEach(id -> examiners.fail(id, "TIMEOUT"));
+        examiners.enqueuePortraits();
     }
 }

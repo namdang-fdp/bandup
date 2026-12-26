@@ -4,6 +4,7 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.avatar.AvatarRefusedException;
 import com.bandup.infrastructure.avatar.AvatarServiceAdapter;
+import com.bandup.infrastructure.avatar.AvatarUnavailableException;
 import com.bandup.infrastructure.job.JobIds;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
@@ -19,10 +20,11 @@ import com.bandup.modules.practice.speaking.entity.Examiner;
 import com.bandup.modules.practice.speaking.enumType.ExaminerStatus;
 import com.bandup.modules.practice.speaking.exception.SpeakingError;
 import com.bandup.modules.practice.speaking.job.ExaminerConversionJob;
+import com.bandup.modules.practice.speaking.job.ExaminerPortraitJob;
 import com.bandup.modules.practice.speaking.mapper.SpeakingMapper;
-import com.bandup.modules.practice.speaking.policy.VoicePolicy;
 import com.bandup.modules.practice.speaking.repository.ExaminerRepository;
 import com.bandup.modules.practice.speaking.service.ExaminerService;
+import com.bandup.modules.practice.speaking.service.VoiceService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +51,7 @@ import java.util.stream.Stream;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class ExaminerServiceImpl implements ExaminerService {
     static final int MAX_EXAMINERS = 5;
+    private static final int PORTRAIT_TRIES = 3;
     private static final RateLimit CONVERSIONS = new RateLimit("speaking-examiner", 3, 10);
 
     /** Exports of Avaturn have about 13 MB. */
@@ -61,6 +64,7 @@ public class ExaminerServiceImpl implements ExaminerService {
     private static final Duration CONVERSION_TTL = Duration.ofMinutes(15);
 
     ExaminerRepository examiners;
+    VoiceService voices;
     AvatarServiceAdapter avatars;
     ObjectStorage storage;
     RateLimiter limiter;
@@ -76,7 +80,6 @@ public class ExaminerServiceImpl implements ExaminerService {
         int mine = (int) visible.stream().filter(item -> item.getOwnerId().equals(actorId)).count();
         return new ExaminerListResponse(
                 visible.stream().map(item -> response(actorId, item)).toList(),
-                VoicePolicy.VOICES,
                 avatars.configured() ? Math.max(0, MAX_EXAMINERS - mine) : 0);
     }
 
@@ -97,7 +100,7 @@ public class ExaminerServiceImpl implements ExaminerService {
     // Not @Transactional: storage must not hold a DB connection.
     @Override
     public ExaminerResponse create(UUID actorId, CreateExaminerRequest request) {
-        requireVoice(request.voice());
+        voices.require(request.voice());
         requireRoom(actorId);
         var source = storage.promote(UPLOAD, actorId, request.uploadKey());
         try {
@@ -117,19 +120,16 @@ public class ExaminerServiceImpl implements ExaminerService {
         }
     }
 
-    private static void requireVoice(String voice) {
-        if (!VoicePolicy.VOICES.contains(voice))
-            throw new ApiException(CommonError.INVALID_REQUEST, null);
-    }
-
+    // Not @Transactional: the list of voices may have to come from ai-service.
     @Override
-    @Transactional
     public ExaminerResponse save(UUID actorId, UUID examinerId, SaveExaminerRequest request) {
-        requireVoice(request.voice());
-        var examiner = mine(actorId, examinerId);
-        examiner.setName(request.name());
-        examiner.setVoice(request.voice());
-        return response(actorId, examiner);
+        voices.require(request.voice());
+        return transaction.execute(status -> {
+            var examiner = mine(actorId, examinerId);
+            examiner.setName(request.name());
+            examiner.setVoice(request.voice());
+            return response(actorId, examiner);
+        });
     }
 
     @Override
@@ -146,7 +146,7 @@ public class ExaminerServiceImpl implements ExaminerService {
     public void delete(UUID actorId, UUID examinerId) {
         var examiner = mine(actorId, examinerId);
         examiners.delete(examiner);
-        Stream.of(examiner.getSourceKey(), examiner.getModelKey())
+        Stream.of(examiner.getSourceKey(), examiner.getModelKey(), examiner.getPortraitKey())
                 .filter(Objects::nonNull)
                 .forEach(this::discard);
     }
@@ -195,9 +195,12 @@ public class ExaminerServiceImpl implements ExaminerService {
         return mapper.toResponse(
                 examiner,
                 examiner.getOwnerId().equals(userId),
-                examiner.getModelKey() == null
-                        ? null
-                        : storage.presignRead(examiner.getModelKey(), LINK_TTL));
+                link(examiner.getModelKey()),
+                link(examiner.getPortraitKey()));
+    }
+
+    private String link(String key) {
+        return key == null ? null : storage.presignRead(key, LINK_TTL);
     }
 
     @Override
@@ -237,6 +240,58 @@ public class ExaminerServiceImpl implements ExaminerService {
         discard(examiner.getSourceKey());
         // Deleted by its owner while Blender was busy.
         if (!kept) discard(model);
+        else enqueuePortrait(examinerId, 0);
+    }
+
+    @Override
+    public void enqueuePortraits() {
+        if (!avatars.configured()) return;
+        examiners
+                .findAllById(examiners.findIdsWithoutPortrait(PORTRAIT_TRIES))
+                .forEach(item -> enqueuePortrait(item.getId(), item.getPortraitTries()));
+    }
+
+    /** One job for each try: the same id again would be taken for the same work. */
+    private void enqueuePortrait(UUID examinerId, int tries) {
+        jobs.<ExaminerPortraitJob>enqueue(
+                JobIds.stable(ExaminerPortraitJob.KIND + "." + tries, examinerId),
+                job -> job.run(examinerId));
+    }
+
+    // Not @Transactional: Blender takes seconds and storage may take longer.
+    @Override
+    public void portrait(UUID examinerId) {
+        String model =
+                transaction.execute(status -> {
+                    var examiner = examiners.findLockedById(examinerId).orElse(null);
+                    if (examiner == null
+                            || examiner.getModelKey() == null
+                            || examiner.getPortraitKey() != null) return null;
+                    examiner.setPortraitTries(examiner.getPortraitTries() + 1);
+                    return examiner.getModelKey();
+                });
+        if (model == null) return;
+        String picture = ObjectStorage.keyOf("examiner-portrait", examinerId);
+        try {
+            avatars.portrait(
+                    examinerId,
+                    storage.presignInternalRead(model, CONVERSION_TTL),
+                    storage.presignInternalWrite(picture, CONVERSION_TTL));
+        } catch (AvatarRefusedException | AvatarUnavailableException e) {
+            log.warn("No picture of {}: {}", examinerId, e.getMessage());
+            return;
+        }
+        boolean kept =
+                Boolean.TRUE.equals(
+                        transaction.execute(status ->
+                                examiners
+                                        .findLockedById(examinerId)
+                                        .map(examiner -> {
+                                            examiner.setPortraitKey(picture);
+                                            return true;
+                                        })
+                                        .orElse(false)));
+        if (!kept) discard(picture);
     }
 
     @Override

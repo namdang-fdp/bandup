@@ -113,6 +113,9 @@
     "description" : "Voice, camera and screen in a study room",
     "name" : "Room call"
   }, {
+    "description" : "The voices of the examiner, from Azure Speech",
+    "name" : "Speaking voices"
+  }, {
     "description" : "Public articles. Everyone may read them, signed in or not, and gets the same answer.",
     "name" : "Blog"
   }, {
@@ -712,7 +715,7 @@
     "/api/v1/admin/blog/posts" : {
       "get" : {
         "description" : "What waits longest comes first, then the last changed.",
-        "operationId" : "list_20",
+        "operationId" : "list_21",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -1348,7 +1351,7 @@
     "/api/v1/admin/blog/reports" : {
       "get" : {
         "description" : "Oldest first, with what they are about.",
-        "operationId" : "list_19",
+        "operationId" : "list_20",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -1914,7 +1917,7 @@
     "/api/v1/admin/flags" : {
       "get" : {
         "description" : "COPYRIGHT and INAPPROPRIATE first, then the oldest. Says nowhere who sent them. meta holds page, size, total.",
-        "operationId" : "list_18",
+        "operationId" : "list_19",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -3515,7 +3518,7 @@
     "/api/v1/admin/tests" : {
       "get" : {
         "description" : "Every test but drafts, newest first. meta holds page, size, total.",
-        "operationId" : "list_17",
+        "operationId" : "list_18",
         "parameters" : [ {
           "in" : "query",
           "name" : "status",
@@ -4327,7 +4330,7 @@
     "/api/v1/admin/users" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_16",
+        "operationId" : "list_17",
         "parameters" : [ {
           "description" : "Only these users; unknown ids are left out",
           "in" : "query",
@@ -6640,7 +6643,7 @@
     "/api/v1/blog/posts" : {
       "get" : {
         "description" : "Newest first. Filters add up.",
-        "operationId" : "list_15",
+        "operationId" : "list_16",
         "parameters" : [ {
           "description" : "Address of a tag",
           "in" : "query",
@@ -8927,7 +8930,7 @@
     "/api/v1/friends" : {
       "get" : {
         "description" : "Friends first, then the newest requests, then blocked learners. Whoever is hidden is left out until they show themselves again.",
-        "operationId" : "list_14",
+        "operationId" : "list_15",
         "responses" : {
           "200" : {
             "content" : {
@@ -10251,7 +10254,7 @@
     "/api/v1/listening/clips" : {
       "get" : {
         "description" : "Lessons and the listening parts of published tests, newest first, with my progress. meta holds page, size, total.",
-        "operationId" : "list_13",
+        "operationId" : "list_14",
         "parameters" : [ {
           "in" : "query",
           "name" : "source",
@@ -13836,7 +13839,7 @@
     "/api/v1/notifications" : {
       "get" : {
         "description" : "What happened last comes first. meta holds page, size, total.",
-        "operationId" : "list_12",
+        "operationId" : "list_13",
         "parameters" : [ {
           "description" : "First page is 0; default 0",
           "in" : "query",
@@ -19505,7 +19508,7 @@
     "/api/v1/shared-decks" : {
       "get" : {
         "description" : "Newest first. meta holds page, size, total.",
-        "operationId" : "list_11",
+        "operationId" : "list_12",
         "parameters" : [ {
           "description" : "Part of the title, in any case",
           "in" : "query",
@@ -19870,7 +19873,7 @@
     },
     "/api/v1/speaking/examiners" : {
       "get" : {
-        "description" : "The shared ones and mine, the voices they can have, and how many more I can make. Read it again while one is CONVERTING.",
+        "description" : "The shared ones and mine, and how many more I can make. Read it again while one is CONVERTING.",
         "operationId" : "list_1",
         "responses" : {
           "200" : {
@@ -20727,6 +20730,114 @@
         },
         "summary" : "Get a ticket for the room",
         "tags" : [ "Speaking room" ]
+      }
+    },
+    "/api/v1/speaking/voices" : {
+      "get" : {
+        "description" : "Every standard English voice of Azure. When Azure is away, a few.",
+        "operationId" : "list_11",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSpeakingVoice"
+                }
+              }
+            },
+            "description" : "The voices"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSpeakingVoice"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSpeakingVoice"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "List the voices",
+        "tags" : [ "Speaking voices" ]
+      }
+    },
+    "/api/v1/speaking/voices/{voice}/sample" : {
+      "get" : {
+        "description" : "The first request for a voice takes a few seconds. Everybody gets the same file afterwards.",
+        "operationId" : "sample",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "voice",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingVoiceSample"
+                }
+              }
+            },
+            "description" : "A link to the sample"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingVoiceSample"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingVoiceSample"
+                }
+              }
+            },
+            "description" : "No such voice"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingVoiceSample"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpeakingVoiceSample"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE or STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Hear a voice",
+        "tags" : [ "Speaking voices" ]
       }
     },
     "/api/v1/study" : {
@@ -23182,6 +23293,24 @@
           }
         }
       },
+      "ApiResponseListSpeakingVoice" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpeakingVoice"
+            }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListStudyPlanResponse" : {
         "type" : "object",
         "properties" : {
@@ -23817,6 +23946,21 @@
         "properties" : {
           "data" : {
             "$ref" : "#/components/schemas/SpeakingSessionResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseSpeakingVoiceSample" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/SpeakingVoiceSample"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -25536,15 +25680,9 @@
             "type" : "integer",
             "format" : "int32",
             "description" : "How many more I can make. 0 also when nobody can make any now"
-          },
-          "voices" : {
-            "type" : "array",
-            "items" : {
-              "type" : "string"
-            }
           }
         },
-        "required" : [ "examiners", "left", "voices" ]
+        "required" : [ "examiners", "left" ]
       },
       "ExaminerResponse" : {
         "type" : "object",
@@ -25576,6 +25714,10 @@
           "name" : {
             "type" : "string"
           },
+          "portraitUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "Head and shoulders on a transparent background. Signed; works for one hour. Null for a while after READY"
+          },
           "shared" : {
             "type" : "boolean",
             "description" : "Everybody can choose it"
@@ -25589,7 +25731,7 @@
             "example" : "en-US-JennyNeural"
           }
         },
-        "required" : [ "createdAt", "error", "id", "mine", "modelBytes", "modelUrl", "name", "shared", "status", "voice" ]
+        "required" : [ "createdAt", "error", "id", "mine", "modelBytes", "modelUrl", "name", "portraitUrl", "shared", "status", "voice" ]
       },
       "ExaminerUploadResponse" : {
         "type" : "object",
@@ -29672,6 +29814,10 @@
               "type" : "string"
             }
           },
+          "room" : {
+            "type" : "string",
+            "enum" : [ "EXAM", "LIBRARY", "CAFE" ]
+          },
           "seconds" : {
             "type" : [ "integer", "null" ],
             "format" : "int32"
@@ -29686,9 +29832,12 @@
           },
           "testTitle" : {
             "type" : "string"
+          },
+          "voice" : {
+            "type" : "string"
           }
         },
-        "required" : [ "answers", "complete", "createdAt", "endReason", "endedAt", "examCode", "examiner", "grading", "id", "maxSeconds", "measures", "mode", "partCodes", "seconds", "status", "testId", "testTitle" ]
+        "required" : [ "answers", "complete", "createdAt", "endReason", "endedAt", "examCode", "examiner", "grading", "id", "maxSeconds", "measures", "mode", "partCodes", "room", "seconds", "status", "testId", "testTitle", "voice" ]
       },
       "SpeakingSummaryResponse" : {
         "type" : "object",
@@ -29745,6 +29894,39 @@
           }
         },
         "required" : [ "createdAt", "endReason", "examCode", "grading", "id", "maxScore", "mode", "parts", "score", "seconds", "status", "testId", "testTitle" ]
+      },
+      "SpeakingVoice" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "example" : "en-GB-SoniaNeural"
+          },
+          "gender" : {
+            "type" : "string",
+            "enum" : [ "FEMALE", "MALE" ]
+          },
+          "locale" : {
+            "type" : "string",
+            "description" : "The accent",
+            "example" : "en-GB"
+          },
+          "name" : {
+            "type" : "string",
+            "example" : "Sonia"
+          }
+        },
+        "required" : [ "code", "gender", "locale", "name" ]
+      },
+      "SpeakingVoiceSample" : {
+        "type" : "object",
+        "properties" : {
+          "url" : {
+            "type" : "string",
+            "description" : "An MP3 file. Signed; works for one hour"
+          }
+        },
+        "required" : [ "url" ]
       },
       "SpeakingWord" : {
         "type" : "object",
@@ -29953,6 +30135,11 @@
             "type" : "string",
             "enum" : [ "PRACTICE", "EXAM" ]
           },
+          "room" : {
+            "type" : [ "string", "null" ],
+            "description" : "EXAM when left out",
+            "enum" : [ "EXAM", "LIBRARY", "CAFE" ]
+          },
           "sectionIds" : {
             "type" : [ "array", "null" ],
             "description" : "Speaking parts of the test. All of them when left out",
@@ -29966,6 +30153,12 @@
           "testId" : {
             "type" : "string",
             "format" : "uuid"
+          },
+          "voice" : {
+            "type" : [ "string", "null" ],
+            "description" : "One of the voices. The one of the examiner when left out",
+            "maxLength" : 60,
+            "minLength" : 0
           }
         },
         "required" : [ "mode", "testId" ]

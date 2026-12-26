@@ -4,6 +4,7 @@ import com.bandup.infrastructure.persistence.BaseEntity;
 import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.speaking.enumType.EndReason;
 import com.bandup.modules.practice.speaking.enumType.SpeakingMode;
+import com.bandup.modules.practice.speaking.enumType.SpeakingRoom;
 import com.bandup.modules.practice.speaking.enumType.SpeakingStatus;
 
 import jakarta.persistence.CascadeType;
@@ -58,6 +59,10 @@ public class SpeakingSession extends BaseEntity {
     private UUID examinerId;
 
     private String voice;
+
+    @Enumerated(EnumType.STRING)
+    private SpeakingRoom room = SpeakingRoom.EXAM;
+
     private int maxSeconds;
     private Integer seconds;
 

@@ -29,6 +29,8 @@ public interface SpeakingMapper {
     @Mapping(target = "answers", source = "given")
     @Mapping(target = "createdAt", source = "session.createdAt")
     @Mapping(target = "examiner", source = "face")
+    @Mapping(target = "voice", source = "session.voice")
+    @Mapping(target = "room", source = "session.room")
     SpeakingSessionResponse toResponse(
             SpeakingSession session,
             String testTitle,
@@ -64,7 +66,8 @@ public interface SpeakingMapper {
             SpeakingGrading grading,
             BigDecimal maxScore);
 
-    ExaminerResponse toResponse(Examiner examiner, boolean mine, String modelUrl);
+    ExaminerResponse toResponse(
+            Examiner examiner, boolean mine, String modelUrl, String portraitUrl);
 
     ExaminerUploadResponse toResponse(ObjectStorage.Upload upload);
 

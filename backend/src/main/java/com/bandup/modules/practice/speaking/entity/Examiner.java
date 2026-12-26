@@ -33,6 +33,11 @@ public class Examiner extends BaseEntity {
     private String modelKey;
     private Long modelBytes;
 
+    /** A picture with a transparent background. Null until Blender has taken it. */
+    private String portraitKey;
+
+    private int portraitTries;
+
     /** A short code, never content. */
     private String error;
 

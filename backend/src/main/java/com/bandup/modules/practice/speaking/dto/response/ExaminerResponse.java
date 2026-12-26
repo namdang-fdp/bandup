@@ -23,4 +23,9 @@ public record ExaminerResponse(
                         description = "A VRM file. Signed; works for one hour. Null until READY")
                 String modelUrl,
         @Schema(types = {"integer", "null"}) Long modelBytes,
+        @Schema(
+                        types = {"string", "null"},
+                        description =
+                                "Head and shoulders on a transparent background. Signed; works for one hour. Null for a while after READY")
+                String portraitUrl,
         Instant createdAt) {}
