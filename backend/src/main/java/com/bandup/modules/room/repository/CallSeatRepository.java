@@ -40,4 +40,7 @@ public interface CallSeatRepository extends JpaRepository<CallSeat, UUID> {
     @Modifying
     @Query("DELETE FROM CallSeat s WHERE s.leftAt < :before")
     int deleteOld(Instant before);
+
+    @Query("SELECT count(s) FROM CallSeat s WHERE s.leftAt IS NULL")
+    int countTaken();
 }

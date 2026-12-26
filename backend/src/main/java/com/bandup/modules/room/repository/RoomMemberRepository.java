@@ -75,4 +75,7 @@ public interface RoomMemberRepository extends JpaRepository<RoomMember, UUID> {
     @Modifying
     @Query("UPDATE RoomMember m SET m.leftAt = :now WHERE m.roomId = :roomId AND m.leftAt IS NULL")
     void endAll(UUID roomId, Instant now);
+
+    @Query("SELECT count(DISTINCT m.userId) FROM RoomMember m WHERE m.leftAt IS NULL")
+    int countPeople();
 }
