@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 @Service
 @RequiredArgsConstructor
@@ -37,9 +38,8 @@ public class RoomLiveServiceImpl implements RoomLiveService {
     }
 
     @Override
-    public void publish(UUID roomId, String type, Object data, Set<UUID> except) {
-        hub.publish(
-                topic(roomId), Map.of("type", type, "topic", topic(roomId), "data", data), except);
+    public void publish(UUID roomId, String type, Object data, Predicate<UUID> to) {
+        hub.publish(topic(roomId), Map.of("type", type, "topic", topic(roomId), "data", data), to);
     }
 
     @Override

@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Work that has to happen within a second, like the end of a break. It lives in this process and is
@@ -31,8 +32,19 @@ public class RealtimeScheduler {
     }
 
     public Future<?> every(Duration pause, Runnable task) {
+        var busy = new AtomicBoolean();
+        Runnable once =
+                () -> {
+                    // A slow round is not joined by the next one.
+                    if (!busy.compareAndSet(false, true)) return;
+                    try {
+                        task.run();
+                    } finally {
+                        busy.set(false);
+                    }
+                };
         return clock.scheduleWithFixedDelay(
-                () -> run(task), pause.toMillis(), pause.toMillis(), TimeUnit.MILLISECONDS);
+                () -> run(once), pause.toMillis(), pause.toMillis(), TimeUnit.MILLISECONDS);
     }
 
     /** The clock thread only starts tasks, so a slow one does not hold up the others. */

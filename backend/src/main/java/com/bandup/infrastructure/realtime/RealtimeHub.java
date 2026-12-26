@@ -35,6 +35,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -80,14 +81,14 @@ public class RealtimeHub {
 
     /** To everybody who listens to the topic. */
     public void publish(String topic, Object frame) {
-        publish(topic, frame, Set.of());
+        publish(topic, frame, userId -> true);
     }
 
-    public void publish(String topic, Object frame, Set<UUID> except) {
+    public void publish(String topic, Object frame, Predicate<UUID> to) {
         afterCommit(() -> {
             var text = text(frame);
             for (var connection : connections.values())
-                if (connection.topics().contains(topic) && !except.contains(connection.userId()))
+                if (connection.topics().contains(topic) && to.test(connection.userId()))
                     connection.send(text);
         });
     }
