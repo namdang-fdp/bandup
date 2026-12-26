@@ -1605,7 +1605,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 25 December 2026",
+        "updated": "Last updated: 26 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -1663,6 +1663,10 @@
                         [
                             "If you claim the free AI uses: a hash of your linked Google account",
                             "Each Google account can claim once, so the hash stays when you unlink Google"
+                        ],
+                        [
+                            "When you buy a plan: the plan, amount, order number, transaction reference, time and status",
+                            "To give you the plan, check payments and make refunds"
                         ],
                         [
                             "Vocabulary decks and review history: what you typed, right or wrong, when",
@@ -1752,7 +1756,7 @@
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
-                    "Administrators see the name, roles, status and creation date of an account. They can lock it, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
+                    "Administrators see the name, roles, status, creation date, plan and plan orders of an account. They can lock it, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
                     "Whoever operates the server can access the database to run the service and fix problems."
                 ]
             },
@@ -1780,6 +1784,10 @@
                         [
                             "Google, Facebook, GitHub",
                             "Only when you choose to sign in with them"
+                        ],
+                        [
+                            "payOS",
+                            "When you buy a plan: the order number and the amount, not your name or email. You pay on the pages of payOS and your bank; BandUp does not keep the name or account number of whoever pays"
                         ]
                     ]
                 },
@@ -1793,6 +1801,7 @@
                 "list": [
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Security log: 90 days.",
+                    "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
@@ -2648,7 +2657,7 @@
     "purchasePolicy": {
         "title": "Purchase and refund policy",
         "description": "What you buy with a BandUp plan, how you pay and when you get your money back.",
-        "updated": "Last updated: 25 December 2026",
+        "updated": "Last updated: 26 December 2026",
         "sections": [
             {
                 "title": "What you buy",

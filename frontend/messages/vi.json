@@ -1596,7 +1596,7 @@
     "privacy": {
         "title": "Chính sách riêng tư",
         "description": "BandUp lưu dữ liệu gì, để làm gì, gửi cho bên nào, giữ bao lâu và cách yêu cầu xoá.",
-        "updated": "Cập nhật lần cuối: 25/12/2026",
+        "updated": "Cập nhật lần cuối: 26/12/2026",
         "summaryLabel": "Tóm tắt:",
         "summary": "BandUp chỉ lưu những gì cần để bạn đăng nhập, học và để cá nhân hoá việc học. Không quảng cáo, không bán dữ liệu, không cookie theo dõi. Muốn xem hay xoá dữ liệu, bạn gửi email cho chúng tôi.",
         "sections": [
@@ -1654,6 +1654,10 @@
                         [
                             "Nếu bạn nhận lượt AI miễn phí: mã băm của tài khoản Google đã liên kết",
                             "Mỗi tài khoản Google chỉ nhận một lần, nên mã này còn được giữ khi bạn gỡ liên kết Google"
+                        ],
+                        [
+                            "Khi bạn mua gói: gói, số tiền, mã đơn, mã giao dịch, thời điểm và trạng thái",
+                            "Cấp gói, đối soát và hoàn tiền"
                         ],
                         [
                             "Bộ thẻ từ vựng và lịch sử ôn: câu bạn gõ, đúng hay sai, thời gian",
@@ -1743,7 +1747,7 @@
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
-                    "Quản trị viên xem được tên, vai trò, trạng thái và ngày tạo tài khoản. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
+                    "Quản trị viên xem được tên, vai trò, trạng thái, ngày tạo tài khoản, gói và đơn mua gói. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
             },
@@ -1771,6 +1775,10 @@
                         [
                             "Google, Facebook, GitHub",
                             "Chỉ khi bạn chọn đăng nhập bằng họ"
+                        ],
+                        [
+                            "payOS",
+                            "Khi bạn mua gói: mã đơn và số tiền, không gửi tên hay email của bạn. Bạn trả tiền trên trang của payOS và ngân hàng; BandUp không lưu tên và số tài khoản người chuyển"
                         ]
                     ]
                 },
@@ -1784,6 +1792,7 @@
                 "list": [
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Nhật ký bảo mật: 90 ngày.",
+                    "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
                     "Một lần đăng nhập có hiệu lực 30 ngày và được gia hạn khi bạn dùng tiếp.",
                     "Sao lưu cơ sở dữ liệu: mỗi ngày một lần lúc 2 giờ sáng (giờ Việt Nam), mã hoá, giữ 7 bản theo ngày, 4 bản theo tuần, 3 bản theo tháng. Dữ liệu đã xoá vẫn nằm trong bản sao lưu tới khi bản đó hết hạn, lâu nhất khoảng 3 tháng.",
@@ -2624,7 +2633,7 @@
     "purchasePolicy": {
         "title": "Chính sách mua gói và hoàn tiền",
         "description": "Bạn mua gì khi mua gói BandUp, thanh toán ra sao và khi nào được hoàn tiền.",
-        "updated": "Cập nhật lần cuối: 25/12/2026",
+        "updated": "Cập nhật lần cuối: 26/12/2026",
         "sections": [
             {
                 "title": "Bạn mua gì",
