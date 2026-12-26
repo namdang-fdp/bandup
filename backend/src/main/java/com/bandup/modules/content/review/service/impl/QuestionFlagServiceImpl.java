@@ -23,6 +23,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -32,6 +33,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class QuestionFlagServiceImpl implements QuestionFlagService {
+    private static final Duration REPORTER_KEPT = Duration.ofDays(90);
+
     QuestionFlagRepository flags;
     QuestionFlagMapper mapper;
 
@@ -74,6 +77,12 @@ public class QuestionFlagServiceImpl implements QuestionFlagService {
     @Transactional
     public void dismiss(Principal actor, UUID flagId) {
         close(actor, flagId, FlagStatus.DISMISSED);
+    }
+
+    @Override
+    @Transactional
+    public void forgetReporters(Instant now) {
+        flags.forgetReportersClosedBefore(now.minus(REPORTER_KEPT));
     }
 
     private void close(Principal actor, UUID flagId, FlagStatus outcome) {

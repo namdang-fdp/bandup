@@ -2203,6 +2203,7 @@
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Security log: 90 days.",
                     "Notifications in the web app: 90 days.",
+                    "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",

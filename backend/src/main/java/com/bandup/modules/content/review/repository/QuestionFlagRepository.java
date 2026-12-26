@@ -56,6 +56,14 @@ public interface QuestionFlagRepository extends JpaRepository<QuestionFlag, UUID
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<QuestionFlag> findLockedById(UUID id);
 
+    @Modifying
+    @Query(
+            """
+            UPDATE QuestionFlag f SET f.reporterId = NULL
+            WHERE f.reporterId IS NOT NULL AND f.status <> OPEN AND f.resolvedAt < :before
+            """)
+    void forgetReportersClosedBefore(Instant before);
+
     /**
      * What may break the law comes first, then the oldest. The note is left out on tests of {@code
      * hiddenFrom}: authors do not read it. Only reports of learners: the table also has room for

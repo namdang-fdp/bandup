@@ -9,6 +9,7 @@ import com.bandup.modules.content.review.enumType.FlagReason;
 
 import org.springframework.data.domain.Page;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -32,4 +33,7 @@ public interface QuestionFlagService {
 
     /** The same when there is nothing to fix. */
     void dismiss(Principal actor, UUID flagId);
+
+    /** Reports closed more than 90 days ago keep what was reported, not by whom. */
+    void forgetReporters(Instant now);
 }

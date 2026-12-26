@@ -5,13 +5,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.bandup.ApiClient.Reply;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestKind;
+import com.bandup.modules.content.review.service.QuestionFlagService;
 import com.bandup.modules.practice.PracticeApiTestBase;
 import com.bandup.modules.practice.attempt.enumType.FlagReason;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import tools.jackson.databind.JsonNode;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -20,6 +24,8 @@ import java.util.concurrent.Executors;
 class FlagTestTest extends PracticeApiTestBase {
     private static final String FLAGS = "/admin/flags";
     private static final String SECRET = "<b>ring me</b> [x](https://evil.test)";
+
+    @Autowired QuestionFlagService flags;
 
     private String reading() {
         return published(vstep(TestKind.PART, Skill.READING));
@@ -236,6 +242,35 @@ class FlagTestTest extends PracticeApiTestBase {
         assertThat(close("reviewer.nomfa", second, "dismiss").status()).isEqualTo(409);
         assertThat(close("reviewer", second, "dismiss").status()).isEqualTo(200);
         assertThat(list("reviewer2").data()).isEmpty();
+    }
+
+    @Test
+    void closedReportsForgetTheReporterAfterNinetyDays() {
+        String attempt = id(started("learner", reading(), ""));
+        assertThat(flag("learner", attempt, null, "TYPO", "On page 2").status()).isEqualTo(200);
+        String closed = id(list("reviewer2").data().get(0));
+        String open = flagged("learner", attempt, null, "COPYRIGHT");
+        assertThat(close("reviewer2", closed, "resolve").status()).isEqualTo(200);
+
+        flags.forgetReporters(Instant.now().plus(Duration.ofDays(89)));
+        assertThat(reporter(closed)).isEqualTo(userId("learner"));
+
+        flags.forgetReporters(Instant.now().plus(Duration.ofDays(91)));
+        assertThat(reporter(closed)).isNull();
+        assertThat(reporter(open)).isEqualTo(userId("learner"));
+        assertThat(
+                        jdbc.queryForObject(
+                                "SELECT note FROM content.question_flag WHERE id = ?::uuid",
+                                String.class,
+                                closed))
+                .isEqualTo("On page 2");
+    }
+
+    private String reporter(String flag) {
+        return jdbc.queryForObject(
+                "SELECT reporter_id FROM content.question_flag WHERE id = ?::uuid",
+                String.class,
+                flag);
     }
 
     @Test

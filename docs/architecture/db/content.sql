@@ -101,7 +101,7 @@ CREATE TABLE content.question_flag (
   id           uuid PRIMARY KEY,
   test_id      uuid NOT NULL REFERENCES content.test(id),
   question_id  uuid REFERENCES content.question(id),   -- trống: báo cả đề
-  reporter_id  uuid,                            -- bắt buộc với lý do của người học
+  reporter_id  uuid,                            -- bắt buộc khi người học báo và còn mở; xoá 90 ngày sau khi đóng
   reason       text NOT NULL,                   -- người học: WRONG_ANSWER | TYPO | BROKEN_MEDIA | COPYRIGHT | INAPPROPRIATE
                                                 -- tự động: LOW_CORRECT_RATE | HIGH_CORRECT_RATE | DISTRACTOR_TRAP | USER_REPORT
   note         text,                            -- tối đa 500 ký tự, chỉ người duyệt đọc
