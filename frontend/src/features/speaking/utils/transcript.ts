@@ -2,7 +2,15 @@ import type { Answer } from '../api/speaking';
 
 type Phrase = NonNullable<Answer['phrases']>[number];
 export type Token =
-    | { kind: 'word'; text: string; accuracy: number | null; weak: boolean }
+    | {
+          kind: 'word';
+          text: string;
+          accuracy: number | null;
+          weak: boolean;
+          /** Seconds in the recording. */
+          at: number;
+          length: number;
+      }
     | { kind: 'pause'; seconds: number }
     | { kind: 'filler'; text: string };
 
@@ -52,8 +60,29 @@ export function tokensOf(phrases: Phrase[]): Token[] {
                     text: shown,
                     accuracy: word.accuracy,
                     weak: word.accuracy !== null && word.accuracy < WEAK,
+                    at: word.offsetMs / 1000,
+                    length: word.durationMs / 1000,
                 });
         });
     }
     return tokens;
+}
+
+/** Where a word was said the least clearly, to hear it again. */
+export function clearlyNot(answers: Answer[], wanted: string) {
+    let found: { url: string; at: number; length: number } | undefined;
+    let worst = Infinity;
+    for (const { phrases, recordingUrl } of answers)
+        for (const word of phrases?.flatMap(({ words }) => words) ?? []) {
+            const accuracy = word.accuracy ?? 100;
+            if (!recordingUrl || bare(word.text) !== bare(wanted)) continue;
+            if (accuracy >= worst) continue;
+            worst = accuracy;
+            found = {
+                url: recordingUrl,
+                at: word.offsetMs / 1000,
+                length: word.durationMs / 1000,
+            };
+        }
+    return found;
 }

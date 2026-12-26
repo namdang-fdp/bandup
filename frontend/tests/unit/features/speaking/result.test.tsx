@@ -4,6 +4,7 @@ import * as api from '@/features/speaking/api/speaking';
 import { Result } from '@/features/speaking/components/result';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
+import { apiClient } from '@/lib/api/client';
 import { button, click, settle, setup, text } from '../../render';
 import { answer, session } from './fixtures';
 
@@ -13,7 +14,11 @@ vi.mock('@/features/speaking/api/speaking');
 const t = messages.speaking.result;
 const screen = setup();
 const get = vi.mocked(api.getSession);
-beforeEach(() => vi.resetAllMocks());
+beforeEach(() => {
+    vi.resetAllMocks();
+    HTMLMediaElement.prototype.play = async () => {};
+    HTMLMediaElement.prototype.pause = () => {};
+});
 const open = async (changes = {}) => {
     get.mockResolvedValue(session(changes));
     await screen.render(<Result id="s-1" />);
@@ -23,12 +28,24 @@ it('shows the score as an estimate, the criteria and what to fix', async () => {
     await open();
     expect(text()).toContain('6.5/10');
     expect(text()).toContain('ước tính');
-    expect(text()).toContain('5 phút 12 giây');
     expect(text()).toContain(t.criterion.CONTENT);
     expect(document.querySelector('del')?.textContent).toBe(
         'I live here since',
     );
+    // The rest is one click away and not in the way.
+    expect(text()).not.toContain(t.incomplete);
+    await click(`Giải thích: ${t.estimate}`);
     expect(text()).toContain(t.incomplete);
+});
+
+it('opens the reason for the weakest criterion, and the others on a click', async () => {
+    await open();
+    const row = (name: string) => button(name)!.getAttribute('aria-expanded');
+    expect(row(t.criterion.GRAMMAR)).toBe('true');
+    expect(row(t.criterion.CONTENT)).toBe('false');
+    await click(t.criterion.CONTENT);
+    expect(row(t.criterion.CONTENT)).toBe('true');
+    expect(row(t.criterion.GRAMMAR)).toBe('false');
 });
 
 it('marks unclear words and plays every answer', async () => {
@@ -36,7 +53,18 @@ it('marks unclear words and plays every answer', async () => {
     const mark = document.querySelector('mark')!;
     expect(mark.textContent).toBe('live');
     expect(mark.title).toContain('40/100');
-    expect(document.querySelector('audio')?.getAttribute('src')).toBe('/2.mp3');
+    const sound = document.querySelector('audio')!;
+    expect(sound.getAttribute('src')).toBeNull();
+    await click(`${t.listen}: Where do you live?`);
+    expect(sound.getAttribute('src')).toBe('/2.mp3');
+    expect(sound.currentTime).toBe(0);
+    // The unclear word, a little before it begins.
+    await click(
+        [...document.querySelectorAll('button')].find(
+            (found) => found.textContent === 'live',
+        )!,
+    );
+    expect(sound.currentTime).toBeCloseTo(0.2);
 });
 
 it('separates silence from what nobody could understand', async () => {
@@ -48,10 +76,10 @@ it('separates silence from what nobody could understand', async () => {
     });
     expect(text()).toContain(t.silence);
     expect(text()).toContain(t.unheard);
-    expect(document.querySelectorAll('audio')).toHaveLength(1);
+    expect(document.querySelectorAll('input[type=range]')).toHaveLength(1);
 });
 
-it('shows one part at a time', async () => {
+it('names the parts when there are several', async () => {
     await open({
         answers: [
             answer(),
@@ -62,10 +90,11 @@ it('shows one part at a time', async () => {
             }),
         ],
     });
-    expect(text()).not.toContain('Which one?');
-    await click('Phần 2');
+    const parts = [...document.querySelectorAll('h3')].map(
+        (title) => title.textContent,
+    );
+    expect(parts).toEqual(expect.arrayContaining(['Phần 1', 'Phần 2']));
     expect(text()).toContain('Which one?');
-    expect(text()).not.toContain('Where do you live?');
 });
 
 it('waits for the grading and then shows it by itself', async () => {
@@ -143,7 +172,7 @@ it('deletes the recordings after asking', async () => {
     await click(confirm as HTMLElement);
     await settle();
     expect(api.deleteRecordings).toHaveBeenCalledWith('s-1');
-    expect(document.querySelector('audio')).toBeNull();
+    expect(document.querySelector('input[type=range]')).toBeNull();
     expect(button(t.delete)).toBeUndefined();
 });
 
@@ -151,4 +180,55 @@ it('says that somebody else’s session does not exist', async () => {
     get.mockRejectedValue(new ApiError(404, 'NOT_FOUND'));
     await screen.render(<Result id="s-1" />);
     expect(text()).toContain('404');
+});
+
+it('puts one phrase or all of them into a deck of the learner', async () => {
+    const phrases = [
+        { phrase: 'be keen on', meaning: 'rất thích' },
+        { phrase: 'in my spare time', meaning: 'lúc rảnh' },
+    ];
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+        data: { data: [{ id: 'd-1', title: 'Từ của tôi' }] },
+    });
+    const post = vi
+        .spyOn(apiClient, 'post')
+        .mockResolvedValue({ data: { data: { id: 'd-2', title: 'Mới' } } });
+    const { grading } = session();
+    await open({
+        grading: {
+            ...grading!,
+            feedback: { ...grading!.feedback!, phrases },
+        },
+    });
+    await click(t.tab.phrases);
+    await click('Lưu “be keen on” vào bộ thẻ');
+    await click('Từ của tôi');
+    expect(post.mock.calls[0]).toEqual([
+        '/decks/d-1/items',
+        { items: [expect.objectContaining({ term: 'be keen on' })] },
+    ]);
+    expect(document.querySelector('a[href="/decks/d-1"]')).not.toBeNull();
+    await click('Lưu 2 cụm vào bộ thẻ');
+    await click('Bộ mới');
+    expect(post.mock.calls[1][0]).toBe('/decks');
+    expect(post.mock.calls[1][1]).toMatchObject({
+        title: 'Luyện nói: Nói VSTEP',
+        items: [{ term: 'be keen on' }, { term: 'in my spare time' }],
+    });
+    expect(document.querySelector('a[href="/decks/d-2"]')).not.toBeNull();
+});
+
+it('prints everything under a name that says what it is', async () => {
+    document.title = 'BandUp';
+    let name = '';
+    vi.stubGlobal('print', () => {
+        name = document.title;
+        window.dispatchEvent(new Event('afterprint'));
+    });
+    await open();
+    await click(t.pdf);
+    expect(name).toBe('BandUp Kết quả Nói Nói VSTEP 26-12');
+    expect(document.title).toBe('BandUp');
+    // What is in the other tabs is in the page too.
+    expect(text()).toContain('Where do you live?');
 });

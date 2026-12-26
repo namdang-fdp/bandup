@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { tokensOf } from '@/features/speaking/utils/transcript';
+import { clearlyNot, tokensOf } from '@/features/speaking/utils/transcript';
+import { answer } from './fixtures';
 
 const word = (
     text: string,
@@ -30,13 +31,48 @@ describe('what was said', () => {
             },
         ]);
         expect(tokens).toEqual([
-            { kind: 'word', text: 'I', accuracy: 90, weak: false },
-            { kind: 'word', text: 'live,', accuracy: 40, weak: true },
+            {
+                kind: 'word',
+                text: 'I',
+                accuracy: 90,
+                weak: false,
+                at: 0,
+                length: 0.3,
+            },
+            {
+                kind: 'word',
+                text: 'live,',
+                accuracy: 40,
+                weak: true,
+                at: 0.35,
+                length: 0.3,
+            },
             { kind: 'filler', text: 'um,' },
             { kind: 'pause', seconds: 1 },
-            { kind: 'word', text: 'in', accuracy: 90, weak: false },
-            { kind: 'word', text: 'Đà', accuracy: null, weak: false },
-            { kind: 'word', text: 'Nẵng.', accuracy: 59.9, weak: true },
+            {
+                kind: 'word',
+                text: 'in',
+                accuracy: 90,
+                weak: false,
+                at: 2.4,
+                length: 0.3,
+            },
+            {
+                kind: 'word',
+                text: 'Đà',
+                accuracy: null,
+                weak: false,
+                at: 2.75,
+                length: 0.3,
+            },
+            {
+                kind: 'word',
+                text: 'Nẵng.',
+                accuracy: 59.9,
+                weak: true,
+                at: 3.1,
+                length: 0.3,
+            },
         ]);
     });
 
@@ -73,4 +109,28 @@ describe('what was said', () => {
         expect(kinds(3400)).toEqual(['word', 'pause', 'word']);
         expect(tokensOf([])).toEqual([]);
     });
+});
+
+it('finds where a word was said the least clearly', () => {
+    const said = (accuracy: number, offsetMs: number) => [
+        {
+            text: 'Live.',
+            offsetMs,
+            durationMs: 300,
+            words: [word('Live', offsetMs, accuracy)],
+        },
+    ];
+    const answers = [
+        answer({ phrases: said(55, 0), recordingUrl: '/1.mp3' }),
+        answer({ phrases: said(20, 1500), recordingUrl: '/2.mp3' }),
+        // It cannot be heard any more.
+        answer({ phrases: said(10, 0), recordingUrl: null }),
+        answer({ phrases: null }),
+    ];
+    expect(clearlyNot(answers, 'live')).toEqual({
+        url: '/2.mp3',
+        at: 1.5,
+        length: 0.3,
+    });
+    expect(clearlyNot(answers, 'here')).toBeUndefined();
 });
