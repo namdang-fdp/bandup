@@ -82,8 +82,9 @@ The server sends something every 25 seconds, so 90 seconds are enough. Cloudflar
 **Turn rooms on.**
 
 1. The study room text on `/privacy` is live.
-2. Set `ROOM_ENABLED: "true"` and merge.
-3. Open a room in two browsers. The other person has to turn up within a second, and the clock has to start on both. If a room says that it is reconnecting, the socket does not get through Nginx.
+2. Give the backend room in its 768 MB. With 200 people in rooms and today's settings it reached 746 MB, and the kernel stops it at 768. Set `JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=45` and add `MALLOC_ARENA_MAX: "2"`: the same test then stayed at 631 MB with the same speed. Imports and test generation were not measured with the smaller heap, so watch `docker stats` after the release.
+3. Set `ROOM_ENABLED: "true"` and merge.
+4. Open a room in two browsers. The other person has to turn up within a second, and the clock has to start on both. If a room says that it is reconnecting, the socket does not get through Nginx.
 
 **Turn calls on.** They send picture and sound through [Cloudflare Realtime](https://developers.cloudflare.com/realtime/sfu/), which costs money beyond 1,000 GB a month.
 
