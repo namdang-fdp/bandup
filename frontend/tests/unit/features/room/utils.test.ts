@@ -3,11 +3,19 @@ import type { Message } from '@/features/room/api/chat';
 import type { Timer } from '@/features/room/api/study';
 import { guessActivity, isTest } from '@/features/room/utils/activity';
 import { clockText, readClock, toSpan } from '@/features/room/utils/clock';
-import { addDays, today } from '@/features/room/utils/day';
+import { planSchema } from '@/features/room/schemas/room';
+import { axisTicks } from '@/features/room/utils/axis';
+import {
+    addDays,
+    nextHour,
+    today,
+    toLocalInput,
+} from '@/features/room/utils/day';
 import {
     toCode,
     withLinks,
     withMessage,
+    withoutMessage,
     type MessagePages,
 } from '@/features/room/utils/messages';
 
@@ -114,4 +122,62 @@ it('puts messages where they belong', () => {
     expect(withMessage(old, message('1'))).toBe(old);
     expect(withMessage(undefined, message('1'))).toBeUndefined();
     expect(withMessage(pages([]), message('1'))?.pages[0]).toHaveLength(1);
+});
+
+it('takes a message out of whatever page holds it', () => {
+    const pages = {
+        pages: [[{ id: 'c' }, { id: 'b' }], [{ id: 'a' }]],
+        pageParams: [undefined, 'b'],
+    } as unknown as MessagePages;
+    expect(withoutMessage(pages, 'a')!.pages.flat()).toHaveLength(2);
+    expect(withoutMessage(pages, 'x')!.pages.flat()).toHaveLength(3);
+    expect(withoutMessage(undefined, 'a')).toBeUndefined();
+});
+
+it('chooses round steps of time for an axis', () => {
+    expect(axisTicks(0)).toEqual({ ticks: [0, 300, 600], unit: 'minutes' });
+    expect(axisTicks(1_500).ticks).toEqual([0, 600, 1200, 1800]);
+    expect(axisTicks(5_400)).toEqual({
+        ticks: [0, 1800, 3600, 5400],
+        unit: 'minutes',
+    });
+    expect(axisTicks(36_000)).toEqual({
+        ticks: [0, 14_400, 28_800, 43_200],
+        unit: 'hours',
+    });
+    // However much somebody studied, the longest bar fits.
+    for (const most of [1, 299, 3_601, 86_400, 900_000, 5_000_000])
+        expect(axisTicks(most).ticks.at(-1)).toBeGreaterThanOrEqual(most);
+});
+
+it('offers the next full hour, in what an input of the browser takes', () => {
+    const at = (hours: number, minutes: number) =>
+        new Date(2026, 11, 26, hours, minutes);
+    const next = (from: Date) => toLocalInput(nextHour(from.getTime()));
+    expect(next(at(19, 30))).toBe('2026-12-26T20:00');
+    expect(next(at(19, 50))).toBe('2026-12-26T21:00');
+    expect(next(at(23, 10))).toBe('2026-12-27T00:00');
+});
+
+it('checks a plan before it is sent', () => {
+    const plan = {
+        title: ' Luyện Đọc ',
+        startsAt: '2027-01-07T20:00',
+        minutes: '60',
+        repeats: 'WEEKLY',
+        test: null,
+    };
+    expect(planSchema.parse(plan)).toMatchObject({
+        title: 'Luyện Đọc',
+        minutes: 60,
+    });
+    for (const wrong of [
+        { title: ' ' },
+        { title: 'x'.repeat(81) },
+        { startsAt: '' },
+        { minutes: 9 },
+        { minutes: 481 },
+        { minutes: 30.5 },
+    ])
+        expect(planSchema.safeParse({ ...plan, ...wrong }).success).toBe(false);
 });
