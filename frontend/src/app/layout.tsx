@@ -44,7 +44,9 @@ export default async function RootLayout({
         privacy: undefined,
     };
     return (
+        // Browser extensions write attributes here before React starts.
         <html
+            suppressHydrationWarning
             lang={await getLocale()}
             className={`${nunito.variable} ${baloo.variable} ${geistMono.variable} antialiased`}
         >
