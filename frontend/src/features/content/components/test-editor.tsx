@@ -378,12 +378,12 @@ export function TestEditor({ test }: { test: TestDraft }) {
                         className={cn(
                             'min-w-0 gap-5',
                             !beside &&
-                                'md:grid md:grid-cols-[13.5rem_minmax(0,1fr)] md:items-start',
+                                'md:grid md:grid-cols-[17rem_minmax(0,1fr)] md:items-start',
                         )}
                     >
                         <Card
                             className={cn(
-                                'min-w-0 gap-3 p-2.5',
+                                'min-w-0 gap-3 p-2.5 md:p-3.5',
                                 !beside &&
                                     'md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto',
                             )}
@@ -417,7 +417,7 @@ export function TestEditor({ test }: { test: TestDraft }) {
                                     />
                                 ))}
                             </TabsList>
-                            <p className="text-muted-foreground px-2.5 pb-1.5 text-sm font-semibold">
+                            <p className="text-muted-foreground px-2.5 pb-1.5 text-sm font-semibold md:text-base">
                                 {left
                                     ? t('editor.left', { count: left })
                                     : t('editor.allReady')}
@@ -707,11 +707,13 @@ function Tab({
     return (
         <TabsTrigger
             value={value}
-            className="hover:bg-accent data-[state=active]:bg-accent h-auto justify-between gap-3 rounded-2xl px-3 py-2 text-left data-[state=active]:shadow-none"
+            className="hover:bg-accent data-[state=active]:bg-accent h-auto justify-between gap-3 rounded-2xl px-3 py-2 text-left data-[state=active]:shadow-none md:px-4 md:py-3.5"
         >
             <span className="grid">
-                <span className="text-[0.9375rem] font-extrabold">{name}</span>
-                <span className="text-muted-foreground text-[0.8125rem] font-semibold">
+                <span className="text-[0.9375rem] font-extrabold md:text-lg">
+                    {name}
+                </span>
+                <span className="text-muted-foreground text-[0.8125rem] font-semibold md:text-[0.9375rem]">
                     {text}
                 </span>
             </span>
@@ -724,7 +726,7 @@ function Tab({
                 </span>
             ) : (
                 <span className="text-success">
-                    <CircleCheck aria-hidden className="size-5" />
+                    <CircleCheck aria-hidden className="size-5 md:size-6" />
                     <span className="sr-only">{t('ready')}</span>
                 </span>
             )}
@@ -1080,6 +1082,13 @@ function SectionEditor({
                         label={media('image')}
                     />
                 </Extras>
+            </Card>
+            <Card className="px-5 py-5 md:px-6">
+                <MediaField
+                    name={`${path}.media`}
+                    kind="COVER"
+                    label={media('cover')}
+                />
             </Card>
             {groups.fields.map(({ rowKey }, i) => (
                 <GroupEditor

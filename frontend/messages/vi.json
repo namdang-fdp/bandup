@@ -17,7 +17,8 @@
             "signIn": "Đăng nhập",
             "signUp": "Tạo tài khoản",
             "start": "Bắt đầu lên bậc",
-            "account": "Vào học"
+            "account": "Vào học",
+            "blog": "Blog"
         },
         "climb": {
             "label": "Từ B1 lên C1",
@@ -121,6 +122,11 @@
             "line": "<step>lên</step> <step>từng</step> <step>bậc</step>",
             "privacy": "Chính sách riêng tư",
             "purchasePolicy": "Chính sách mua gói và hoàn tiền"
+        },
+        "blog": {
+            "title": "Kinh nghiệm từ người đang ôn",
+            "lead": "Cách học, lỗi hay gặp, chuyện phòng thi. Đọc không cần tài khoản.",
+            "all": "Vào blog"
         }
     },
     "locale": {
@@ -248,6 +254,47 @@
         "LESSON_INCOMPLETE": "Bài cần có lời trước khi đăng.",
         "LESSON_DRAFTING": "Máy đang viết nháp lời. Đợi xong rồi thử lại.",
         "DRAFTING_UNAVAILABLE": "Tính năng viết nháp lời đang tạm tắt.",
+        "CONTENT_REFUSED": "Bài có phần định dạng chưa được hỗ trợ. Bỏ phần vừa dán rồi thử lại.",
+        "PICTURE_REFUSED": "Không dùng được ảnh này. Hãy thử ảnh khác.",
+        "POST_CHANGED": "Bài vừa được sửa ở một tab khác.",
+        "POST_NOT_EDITABLE": "Bài không còn ở trạng thái cho phép thao tác đó.",
+        "POST_INCOMPLETE": "Bài chưa đủ để gửi duyệt.",
+        "POST_OUTDATED": "Tác giả vừa gửi bản mới hơn. Hãy đọc lại trước khi đăng.",
+        "POST_NOT_SAVED": "Bài vừa rời đi chưa lưu được hết. Mở lại để xem bản đã lưu.",
+        "OWN_POST": "Đây là nội dung của bạn nên cần người khác quyết định.",
+        "TOO_MANY_POSTS": "Bạn đang có 20 bài chưa đăng. Hoàn thành hoặc xoá bớt một bài rồi thử lại.",
+        "TOO_MANY_IN_REVIEW": "Bạn đang có 3 bài chờ duyệt. Chờ một bài được duyệt rồi gửi tiếp nhé.",
+        "TOO_MANY_PICTURES": "Một bài có tối đa 40 ảnh.",
+        "TOO_MANY_FEATURED": "Đã có 3 bài nổi bật. Bỏ một bài trước khi thêm.",
+        "TAG_EXISTS": "Đã có thẻ tên này.",
+        "COMMENTS_CLOSED": "Hiện không viết bình luận ở đây được.",
+        "COMMENTS_NEED_ATTEMPT": "Nộp phần này của đề trước khi bình luận về nó.",
+        "TOO_MANY_LINKS": "Một bình luận có tối đa 2 đường dẫn.",
+        "REPORT_CLOSED": "Người khác vừa đóng báo cáo này.",
+        "ROOM_FULL": "Phòng đã đủ người. Hãy chọn phòng khác.",
+        "ROOM_BANNED": "Chủ phòng không cho bạn vào lại phòng này.",
+        "ROOM_FRIENDS_ONLY": "Phòng này chỉ dành cho bạn của chủ phòng và người được mời.",
+        "TOO_MANY_ROOMS": "Bạn đang mở 5 phòng. Đóng bớt một phòng rồi thử lại.",
+        "TOO_MANY_MEMBERSHIPS": "Bạn đang ở 30 phòng. Rời bớt một phòng rồi thử lại.",
+        "TOO_FEW_SEATS": "Phòng đang có nhiều người hơn số chỗ đó.",
+        "NOT_HOST": "Chỉ chủ phòng làm được việc này.",
+        "NOT_A_FRIEND": "Bạn chỉ mời được bạn bè. Người khác vào bằng link hoặc mã.",
+        "TIMER_MOVED": "Đồng hồ vừa được người khác bấm. Xem lại rồi thử lần nữa.",
+        "TIMER_RUNNING": "Đồng hồ đang chạy. Đặt lại đồng hồ rồi mới đổi được chế độ.",
+        "TOO_MANY_TASKS": "Một ngày có tối đa 50 việc. Xoá bớt rồi thêm lại.",
+        "MESSAGE_TOO_OLD": "Chỉ sửa được tin trong 15 phút sau khi gửi.",
+        "CALL_FULL": "Cuộc gọi đã đủ người.",
+        "CALL_SEAT_LOST": "Kết nối cuộc gọi đã đóng. Bạn vào lại nhé.",
+        "CALL_CAMERAS_FULL": "Đã đủ số camera trong cuộc gọi này.",
+        "CALL_SCREEN_TAKEN": "Có người đang chia sẻ màn hình.",
+        "CALL_AUDIO_ONLY": "Tháng này chỉ còn gọi tiếng.",
+        "CALL_MINUTES_USED": "Bạn đã dùng hết phút hình hôm nay.",
+        "CALL_LOCKED": "Tính năng gọi của bạn đang bị khoá.",
+        "CALL_PAUSED": "Cuộc gọi tạm dừng tới đầu tháng sau.",
+        "CALL_UNAVAILABLE": "Chưa nối được cuộc gọi. Thử lại sau ít phút.",
+        "TOO_MANY_PLANS": "Phòng đã có 20 lịch hẹn. Xoá bớt rồi thử lại nhé.",
+        "PLAN_TIME_INVALID": "Giờ này đã qua hoặc còn quá xa. Chọn giờ khác nhé.",
+        "ATTEMPT_NOT_PLANNED": "Bài làm này không dùng được cho lịch hẹn. Hãy chọn bài đã nộp của đúng đề.",
         "OWN_FLAG": "Đây là đề của bạn nên người khác phải xử lý báo lỗi.",
         "FLAG_CLOSED": "Người khác vừa xử lý báo lỗi này rồi.",
         "AI_WORK_UNAVAILABLE": "AI của BandUp đang tạm nghỉ nên chưa nhận việc mới. Bạn thử lại sau nhé.",
@@ -702,7 +749,8 @@
             "words": "Từ vựng",
             "together": "Thi đua",
             "write": "Soạn đề",
-            "manage": "Quản trị"
+            "manage": "Quản trị",
+            "blog": "Blog"
         },
         "privacyLink": "Chính sách riêng tư",
         "settings": "Cài đặt",
@@ -744,7 +792,9 @@
             "reportSubject": "Báo trang /u/{handle}",
             "takeDown": "Gỡ nội dung",
             "takeDownText": "Trang bị ẩn ngay. Ảnh, bìa, lời giới thiệu và đường dẫn bị xoá, tên trở về “Người học”. Không hoàn tác được. Người này vẫn tạo lại trang được, muốn chặn hẳn thì khoá tài khoản."
-        }
+        },
+        "myPosts": "Bài viết của tôi",
+        "reviewBlog": "Duyệt blog"
     },
     "home": {
         "title": "Trang chủ",
@@ -1233,7 +1283,7 @@
         "media": {
             "audio": "Audio của phần này",
             "groupAudio": "Audio riêng của nhóm câu này",
-            "image": "Ảnh",
+            "image": "Ảnh trong đề, người học thấy khi làm bài",
             "alt": "Ảnh đi kèm đề",
             "AUDIO": {
                 "choose": "Chọn hoặc kéo audio vào đây",
@@ -1252,7 +1302,13 @@
                 "remove": "Gỡ ảnh"
             },
             "sending": "Đang tải lên {percent}%",
-            "cancel": "Huỷ tải lên"
+            "cancel": "Huỷ tải lên",
+            "cover": "Ảnh bìa",
+            "coverDrawn": "Ảnh đứng cạnh tên đề trong danh sách, không hiện lúc làm bài. BandUp đã vẽ sẵn hình này, bạn thay bằng ảnh của mình cũng được.",
+            "coverOwn": "Ảnh đứng cạnh tên đề trong danh sách, không hiện lúc làm bài. Đang dùng ảnh của bạn.",
+            "coverFirst": "Đề nhiều phần lấy ảnh của phần đầu tiên có ảnh.",
+            "coverChoose": "Dùng ảnh của tôi",
+            "coverRemove": "Dùng lại hình BandUp vẽ"
         },
         "editor": {
             "parts": "Các phần của đề",
@@ -1288,7 +1344,7 @@
             "partTitle": "Tên bài đọc, không bắt buộc",
             "passage": "Bài đọc",
             "transcript": "Transcript, chỉ bạn và người duyệt thấy",
-            "partExtras": "Hướng dẫn chung của phần",
+            "partExtras": "Hướng dẫn chung và ảnh trong đề",
             "instructions": "Hướng dẫn làm bài",
             "groupTitle": "Nhóm {number} · {name}",
             "question": "Câu {number}",
@@ -1571,7 +1627,6 @@
         },
         "list": {
             "skill": "Kỹ năng",
-            "choose": "Chọn phần",
             "emptyTitle": "Chưa có đề nào",
             "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
             "noExam": "Chưa có đề {exam} nào.",
@@ -2364,8 +2419,8 @@
                             "Gửi email nhắc qua Resend. Tắt bất cứ lúc nào trong Thói quen học hoặc bằng link trong thư"
                         ],
                         [
-                            "Thông báo trong web về đề của bạn và gói của bạn: tên đề, lý do người duyệt viết, tên gói và ngày hết hạn, đã đọc hay chưa",
-                            "Cho bạn biết đề được xuất bản, trả về hay bị gỡ, và khi gói sắp hết hạn"
+                            "Thông báo trong web về đề, bài viết, bình luận, gói và phòng học của bạn: tên đề hoặc tên bài, lý do người duyệt viết, số bình luận mới, tên gói và ngày hết hạn, tên phòng, ai mời bạn, giờ học bạn đặt nhắc, đã đọc hay chưa",
+                            "Cho bạn biết đề hoặc bài viết được đăng, trả về hay bị gỡ, khi có bình luận mới, khi gói sắp hết hạn, khi có lời mời vào phòng và khi buổi học sắp bắt đầu"
                         ],
                         [
                             "XP mỗi ngày, huy hiệu và kỷ lục; thẻ, câu và đề nào đã được tính XP trong ngày",
@@ -2376,8 +2431,44 @@
                             "Để bạn và bạn bè thấy nhau, và để người bị chặn không thấy bạn"
                         ],
                         [
+                            "Khi bạn học trong phòng học: phòng bạn ở, vai trò, lời mời vào phòng, lịch học, lời nhắc bạn đặt và điểm bạn chọn chia sẻ",
+                            "Cho cả phòng hẹn giờ và học cùng nhau"
+                        ],
+                        [
+                            "Phiên học và phút tập trung theo đồng hồ, việc cần làm bạn ghi",
+                            "Cho bạn xem thống kê, tính chuỗi ngày học và xếp hạng trong phòng"
+                        ],
+                        [
+                            "Tin nhắn và cảm xúc bạn gửi trong phòng",
+                            "Cho người trong phòng đọc"
+                        ],
+                        [
+                            "Khi bạn gọi nhóm: phòng nào, vào và rời lúc nào, bật mic, camera hay màn hình lúc nào, số phút hình trong ngày. Không ghi âm, không ghi hình, không chụp lại cuộc gọi",
+                            "Giữ đúng người trong phòng nghe được nhau và giới hạn chi phí"
+                        ],
+                        [
+                            "Báo cáo bạn gửi về một phòng, một người hay một tin nhắn: lý do, ghi chú và nội dung tin bị báo cáo; những người bạn đã ẩn trong cuộc gọi",
+                            "Cho quản trị viên xử lý và để bạn không phải gặp lại nội dung đó"
+                        ],
+                        [
                             "Hạng của bạn và kết quả từng tuần, nếu bạn tham gia giải đấu",
                             "Xếp nhóm và tính lên hạng, xuống hạng"
+                        ],
+                        [
+                            "Bài viết blog, ảnh trong bài và lịch sử duyệt. Vị trí, giờ chụp và thông tin máy ảnh trong ảnh bị bỏ trước khi lưu",
+                            "Duyệt, đăng và cho bạn sửa tiếp"
+                        ],
+                        [
+                            "Bình luận dưới bài viết và dưới đề; cảm xúc bạn thả; bài bạn lưu để đọc sau",
+                            "Hiện cuộc trò chuyện, đếm cảm xúc, cho bạn mở lại bài đã lưu"
+                        ],
+                        [
+                            "Lượt xem bài viết, kể cả khi bạn chưa đăng nhập: một mã băm tạo từ tài khoản, hoặc từ địa chỉ IP và tên trình duyệt, với khoá đổi mỗi ngày. Hết ngày khoá và mã bị xoá, chỉ còn con số",
+                            "Đếm mỗi người một lần mỗi ngày. Không ai, kể cả chúng tôi, xem lại được bạn đã đọc bài nào"
+                        ],
+                        [
+                            "Báo cáo bạn gửi về bài viết hoặc bình luận",
+                            "Để người duyệt xử lý"
                         ],
                         [
                             "Loại trình duyệt và thiết bị của mỗi phiên đăng nhập",
@@ -2428,10 +2519,15 @@
                 "list": [
                     "Đề bạn gửi duyệt: người duyệt xem được đề và tên bạn. Nếu BandUp đọc đề đó từ file, họ còn xem được toàn bộ chữ lấy ra, kể cả chữ ẩn, nhưng không mở được file.",
                     "Đề đã đăng: người đã đăng nhập làm được, không hiện tên bạn cho người làm.",
+                    "Bài viết đã đăng trên blog: mọi người đọc được, kể cả người chưa đăng nhập và máy tìm kiếm, kèm tên bạn. Ảnh và đường dẫn trang của bạn chỉ hiện với người đã đăng nhập, khi bạn bật trang công khai. Bài nháp và bài “Chỉ mình tôi”: chỉ bạn. Bài gửi duyệt: người duyệt xem được bài và tên bạn.",
+                    "Bình luận dưới bài viết: mọi người đọc được cùng tên bạn, kể cả người chưa đăng nhập. Ảnh và đường dẫn trang của bạn chỉ hiện với người đã đăng nhập, khi bạn bật trang công khai. Bình luận dưới đề: chỉ người đã nộp phần đó của đề. Khi đang đăng nhập, hai người chặn nhau không thấy bình luận của nhau.",
+                    "Báo cáo bài viết hoặc bình luận: người duyệt đọc được lý do và lời nhắn, không thấy tên bạn. Người bị báo cáo không được báo.",
                     "Báo lỗi đề bạn gửi: người duyệt và quản trị viên đọc được lý do và ghi chú, không thấy tên bạn. Người đăng đề chỉ thấy câu nào bị báo và lý do, trừ khi họ là quản trị viên.",
                     "Trang công khai, chỉ khi bạn bật: người đã đăng nhập thấy tên, ảnh đại diện, ảnh bìa, lời giới thiệu và tháng bạn tham gia, tìm được bạn theo tên hoặc đường dẫn và gửi được lời mời kết bạn. Tắt thì bạn biến khỏi tìm kiếm, danh sách bạn của người khác và cả hai bảng XP.",
                     "Khi bật trang công khai, bạn bè thấy XP tuần này của bạn. Nếu bạn tham gia giải đấu, tối đa 29 người học cùng nhóm thấy tên, ảnh, hạng và XP tuần này của bạn. Rời giải thì bạn biến khỏi bảng giải đấu.",
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
+                    "Trong phòng học: người trong phòng thấy tên hiển thị, ảnh đại diện, bạn có đang ở đó không, phút tập trung tuần này trong phòng và việc bạn đang làm (bạn ẩn được). Họ đọc được tin nhắn của bạn, và nghe, thấy bạn khi bạn bật mic, camera hay chia sẻ màn hình trong cuộc gọi. Điểm chỉ hiện khi bạn bấm chia sẻ. Ai cũng tìm được phòng công khai và thấy tên phòng, mô tả, tên chủ phòng.",
+                    "Quản trị viên phòng học thấy danh sách phòng và xử lý báo cáo. Họ chỉ đọc được tin nhắn bị báo cáo, và thấy ai báo cáo. Người bị báo cáo không biết ai đã báo.",
                     "Quản trị viên xem được tên, vai trò, trạng thái, ngày tạo tài khoản, gói và đơn mua gói. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
@@ -2443,7 +2539,7 @@
                     "rows": [
                         [
                             "Cloudflare",
-                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch"
+                            "Mọi lượt truy cập đi qua Cloudflare, nên họ xử lý được địa chỉ IP và nội dung trao đổi. Bản sao lưu đã mã hoá cũng lưu ở Cloudflare. Lời của đề và bài nghe đã đăng được gửi tới AI của Cloudflare để dịch. Khi bạn gọi nhóm, tiếng, hình và màn hình bạn chia sẻ đi qua Cloudflare Realtime tới người trong phòng. Chúng tôi không gửi tên, email hay mã tài khoản của bạn, và không nhờ họ ghi lại"
                         ],
                         [
                             "Resend",
@@ -2468,6 +2564,10 @@
                         [
                             "payOS",
                             "Khi bạn mua gói: mã đơn và số tiền, không gửi tên hay email của bạn. Bạn trả tiền trên trang của payOS và ngân hàng; BandUp không lưu tên và số tài khoản người chuyển"
+                        ],
+                        [
+                            "Hãng làm trình duyệt bạn dùng (Google, Apple, Microsoft…)",
+                            "Khi bạn bấm nghe phát âm một từ mà máy bạn không có sẵn giọng tiếng Anh: chữ của từ đó. Máy có sẵn giọng thì không gửi gì"
                         ]
                     ]
                 },
@@ -2480,8 +2580,13 @@
                 "title": "Giữ bao lâu",
                 "list": [
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
+                    "Bài viết và bình luận: đến khi bạn xoá. Bình luận đã có người trả lời thì chữ bị xoá, chỉ còn chỗ trống. Báo cáo đã xử lý: sau 90 ngày không còn ghi ai gửi.",
                     "Nhật ký bảo mật: 90 ngày.",
                     "Thông báo trong web: 90 ngày.",
+                    "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
+                    "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
+                    "Thời điểm vào và rời cuộc gọi, số phút hình: 30 ngày. Không có bản ghi cuộc gọi nào.",
+                    "Báo cáo về phòng học: 90 ngày sau khi được xử lý thì xoá người gửi, ghi chú và nội dung tin nhắn.",
                     "Báo lỗi đề bạn gửi: 90 ngày sau khi được xử lý thì xoá tài khoản đã gửi. Câu bị báo, lý do và ghi chú được giữ lại.",
                     "Hồ sơ mua gói: giữ để đối soát và giải quyết hoàn tiền.",
                     "Điểm và nhận xét của AI: giữ cùng bài làm của bạn. Bản tạm ở phần xử lý AI của BandUp được xoá sau 7 ngày. Sau đó phần này chỉ còn ghi tài khoản nào dùng tính năng nào, lúc nào, tốn bao nhiêu, không có nội dung bài.",
@@ -2508,7 +2613,9 @@
                     "Chúng tôi trả lời trong 2 ngày làm việc.",
                     "Dữ liệu được xoá trong 20 ngày. Bản sao lưu còn giữ lâu nhất khoảng 3 tháng rồi tự mất."
                 ],
-                "after": ["Đề bạn đã đăng công khai cũng được xoá cùng lúc."]
+                "after": [
+                    "Đề bạn đã đăng công khai, bài viết và bình luận của bạn cũng được xoá cùng lúc."
+                ]
             },
             {
                 "title": "Người dưới 16 tuổi",
@@ -2547,13 +2654,13 @@
             "emptyTitle": "Chưa có bộ thẻ nào",
             "emptyText": "Gom những từ bạn hay quên vào một bộ, rồi ôn bằng cách lật thẻ, trắc nghiệm hoặc gõ từ.",
             "actions": "Thao tác với bộ {title}",
-            "edit": "Sửa tên và mô tả",
+            "edit": "Sửa bộ thẻ",
             "delete": "Xoá bộ"
         },
         "deckForm": {
             "newTitle": "Tạo bộ thẻ",
             "newText": "Đặt tên trước, bước sau thêm thẻ.",
-            "editTitle": "Sửa tên và mô tả",
+            "editTitle": "Sửa bộ thẻ",
             "editText": "Thẻ và lịch sử ôn giữ nguyên.",
             "title": "Tên bộ",
             "titleExample": "Ví dụ: Từ hay gặp trong bài Đọc",
@@ -2561,7 +2668,9 @@
             "create": "Tạo và thêm thẻ",
             "creating": "Đang tạo…",
             "save": "Lưu",
-            "saving": "Đang lưu…"
+            "saving": "Đang lưu…",
+            "picture": "Ảnh bìa (không có thì BandUp tự vẽ)",
+            "choosePicture": "Chọn ảnh bìa"
         },
         "errors": {
             "required": "Hãy điền ô này.",
@@ -2607,7 +2716,21 @@
                 "name": "Kiểm tra",
                 "text": "Nộp rồi mới xem điểm"
             },
-            "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
+            "locked": {
+                "options": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau",
+                "example": "Cần thẻ có câu ví dụ chứa từ đó",
+                "pairs": "Cần ít nhất 8 thẻ có từ và nghĩa khác nhau"
+            },
+            "cloze": {
+                "name": "Điền chỗ trống",
+                "text": "Gõ từ còn thiếu trong câu",
+                "some": "{count} trên {total} thẻ chơi được"
+            },
+            "match": {
+                "name": "Ghép cặp",
+                "text": "Ghép 8 cặp thật nhanh",
+                "best": "Kỷ lục {seconds, number, ::.0} giây"
+            }
         },
         "card": {
             "title": "Sửa thẻ",
@@ -2721,7 +2844,7 @@
                 "text": "Lần ôn tới bạn sẽ thấy nội dung mới."
             },
             "deckSaved": {
-                "title": "Đã lưu tên và mô tả",
+                "title": "Đã lưu bộ thẻ",
                 "text": "Thẻ trong bộ không đổi."
             },
             "cardsAdded": {
@@ -2779,6 +2902,31 @@
             "empty": "Kho chưa có bộ nào.",
             "copy": "Lưu về bộ của tôi",
             "copying": "Đang lưu…"
+        },
+        "listen": "Nghe {term}",
+        "cloze": {
+            "label": "Gõ phần còn thiếu",
+            "gap": "chỗ trống",
+            "near": "Gần đúng, so lại với câu nhé"
+        },
+        "match": {
+            "rules": "Bấm một từ rồi bấm nghĩa của nó. Ghép hết 8 cặp càng nhanh càng tốt.",
+            "best": "Kỷ lục của bạn: {seconds, number, ::.0} giây",
+            "start": "Bắt đầu",
+            "board": "Bảng ghép từ và nghĩa",
+            "time": "Thời gian",
+            "paired": "đã ghép",
+            "right": "Đúng rồi, còn {left} cặp",
+            "wrong": "Chưa đúng, chọn lại nhé",
+            "doneTitle": "Xong trong {seconds, number, ::.0} giây",
+            "doneUntimed": "Xong 8 cặp",
+            "record": "Kỷ lục mới của bạn ở bộ này.",
+            "notRecord": "Kỷ lục của bạn vẫn là {seconds, number, ::.0} giây.",
+            "away": "Bạn đã rời trang giữa ván nên ván này không tính kỷ lục.",
+            "notSaved": "Chưa lưu được kỷ lục. {reason}",
+            "missed": "{count} từ đã ghép sai",
+            "study": "Học lại các từ này",
+            "again": "Chơi ván nữa"
         }
     },
     "engagement": {
@@ -3279,8 +3427,8 @@
     "notifications": {
         "title": "Thông báo",
         "titleUnread": "Thông báo, {count} chưa đọc",
-        "readAll": "Đánh dấu tất cả đã đọc",
-        "empty": "Chưa có gì mới. Khi đề của bạn được duyệt, bạn sẽ thấy ở đây.",
+        "readAll": "Đọc hết",
+        "empty": "Chưa có gì mới. Đề và bài viết được duyệt, bình luận mới, lời mời vào phòng học và giờ học bạn đặt nhắc sẽ hiện ở đây.",
         "loading": "Đang tải thông báo…",
         "retry": "Thử lại",
         "more": "Xem thêm",
@@ -3289,8 +3437,17 @@
             "TEST_PUBLISHED": "Đề “{title}” đã được xuất bản",
             "TEST_RETURNED": "Đề “{title}” được trả về để sửa",
             "TEST_ARCHIVED": "Đề “{title}” đã bị gỡ",
-            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}"
-        }
+            "PLAN_ENDING": "Gói {plan} hết hạn lúc {when}",
+            "POST_PUBLISHED": "Bài “{title}” đã được đăng",
+            "POST_RETURNED": "Bài “{title}” được trả về để sửa",
+            "POST_REMOVED": "Bài “{title}” đã bị gỡ",
+            "POST_COMMENTED": "{count, plural, other {# bình luận mới}} dưới bài “{title}”",
+            "COMMENT_ANSWERED": "{count, plural, other {# câu trả lời mới}} cho bình luận của bạn dưới “{title}”",
+            "ROOM_INVITATION": "{person} mời bạn vào phòng {room}",
+            "STUDY_REMINDER": "{title} ở phòng {room} bắt đầu lúc {when}"
+        },
+        "today": "Hôm nay",
+        "earlier": "Trước đó"
     },
     "adminBilling": {
         "orders": "Đơn hàng",
@@ -3496,5 +3653,1046 @@
                 ]
             }
         ]
+    },
+    "blog": {
+        "title": "Blog",
+        "write": "Viết bài",
+        "edit": "Sửa bài",
+        "manage": "Quản lý bài",
+        "featured": "Nổi bật",
+        "someone": "Người học",
+        "minutes": "{count} phút đọc",
+        "updated": "cập nhật {day}",
+        "viewCount": "{count, plural, other {# lượt xem}}",
+        "reactionCount": "{count, plural, other {# cảm xúc}}",
+        "commentCount": "{count, plural, other {# bình luận}}",
+        "tags": "Thẻ",
+        "contents": "Nội dung bài",
+        "related": "Đọc tiếp",
+        "postsOf": "Bài viết",
+        "reactions": "Cảm xúc",
+        "save": "Lưu để đọc sau",
+        "share": "Chia sẻ",
+        "more": "Thao tác khác",
+        "locked": "Khoá bình luận",
+        "onlyMe": "Chỉ mình tôi",
+        "stillPublic": "Bản cũ đang hiện",
+        "returnedOn": "Người duyệt trả về, {date}:",
+        "removedOn": "Người duyệt đã gỡ bài, {date}:",
+        "steps": "Lịch sử",
+        "retry": "Thử lại",
+        "cancel": "Huỷ",
+        "reaction": {
+            "like": "Thích",
+            "insightful": "Hữu ích"
+        },
+        "list": {
+            "description": "Kinh nghiệm thi VSTEP và IELTS do người học BandUp viết.",
+            "tagTitle": "Bài viết về {tag}",
+            "search": "Tìm bài viết",
+            "tags": "Lọc theo thẻ",
+            "all": "Tất cả",
+            "found": "{count, plural, other {# bài}} cho “{q}”",
+            "empty": "Chưa có bài viết nào",
+            "emptyText": "Bạn có kinh nghiệm thi muốn kể? Bài của bạn sẽ là bài đầu tiên ở đây.",
+            "noMatch": "Không tìm thấy bài nào",
+            "clear": "Bỏ bộ lọc",
+            "pages": "Trang",
+            "previous": "Trang trước",
+            "next": "Trang sau"
+        },
+        "status": {
+            "DRAFT": "Nháp",
+            "IN_REVIEW": "Chờ duyệt",
+            "PUBLISHED": "Đã đăng",
+            "REMOVED": "Bị gỡ",
+            "RETURNED": "Cần sửa"
+        },
+        "step": {
+            "SUBMIT": "Gửi duyệt",
+            "WITHDRAW": "Rút lại",
+            "RETURN": "Trả về",
+            "PUBLISH": "Đăng",
+            "UNPUBLISH": "Chuyển thành riêng tư",
+            "REMOVE": "Gỡ"
+        },
+        "rows": {
+            "status": "Trạng thái",
+            "search": "Tìm theo tiêu đề",
+            "noMatch": "Không có bài nào khớp bộ lọc.",
+            "changedOn": "sửa {date}",
+            "actionsFor": "Thao tác với bài {title}"
+        },
+        "mine": {
+            "title": "Bài viết của tôi",
+            "description": "Bài gửi đi được một người khác đọc trước khi mọi người thấy.",
+            "starting": "Đang mở",
+            "open": "Mở bài đã đăng",
+            "delete": "Xoá bài",
+            "deleting": "Đang xoá",
+            "deleteTitle": "Xoá bài này?",
+            "deleteText": "Bài “{title}”, các ảnh và mọi bình luận dưới bài sẽ mất hẳn, không lấy lại được.",
+            "emptyTitle": "Viết bài đầu tiên của bạn",
+            "emptyText": "Kể lại cách bạn ôn, điều bạn ước mình biết sớm hơn, hoặc ngày thi của bạn. Chữ được lưu ngay khi bạn gõ."
+        },
+        "saved": {
+            "title": "Bài đã lưu",
+            "empty": "Chưa lưu bài nào",
+            "emptyText": "Bấm dấu trang ở cuối một bài để đọc lại ở đây.",
+            "open": "Xem blog"
+        },
+        "stats": {
+            "title": "Số liệu bài viết",
+            "views": "Lượt xem",
+            "saved": "Lượt lưu",
+            "comments": "Bình luận",
+            "days": "Lượt xem 30 ngày qua",
+            "noViews": "Chưa có lượt xem nào trong 30 ngày qua.",
+            "readers": "{count, plural, other {# lượt xem}}",
+            "table": "Xem dạng bảng",
+            "day": "Ngày",
+            "how": "Mỗi người được tính một lượt mỗi ngày, sau khi mở bài 10 giây. Lượt của bạn không tính. BandUp không biết ai đã đọc."
+        },
+        "editor": {
+            "newTitle": "Viết bài mới",
+            "editTitle": "Sửa bài",
+            "untitled": "Bài chưa có tiêu đề",
+            "title": "Tiêu đề",
+            "text": "Nội dung",
+            "toolbar": "Định dạng",
+            "saving": "Đang lưu",
+            "saved": "Đã lưu",
+            "savedAt": "Đã lưu nháp {time}",
+            "notSaved": "Chưa lưu",
+            "preview": "Xem trước",
+            "write": "Viết tiếp",
+            "submit": "Gửi duyệt",
+            "waiting": "Bài đang chờ duyệt nên chưa sửa được. Rút lại nếu bạn muốn sửa tiếp.",
+            "withdraw": "Rút lại để sửa",
+            "withdrawing": "Đang rút",
+            "stillPublic": "Mọi người vẫn đọc bản cũ cho tới khi bản sửa này được duyệt.",
+            "discard": "Bỏ bản sửa",
+            "discarding": "Đang bỏ",
+            "bold": "Đậm",
+            "italic": "Nghiêng",
+            "link": "Liên kết",
+            "heading": "Tiêu đề cấp {level}",
+            "bullets": "Danh sách chấm",
+            "numbers": "Danh sách số",
+            "quote": "Trích dẫn",
+            "callout": "Khung ghi chú",
+            "calloutOff": "Bỏ khung",
+            "image": "Thêm ảnh",
+            "uploading": "Đang tải ảnh lên",
+            "alt": "Mô tả ảnh cho người không nhìn thấy",
+            "caption": "Chú thích dưới ảnh",
+            "imageRemove": "Xoá ảnh",
+            "table": "Thêm bảng",
+            "tableMenu": "Sửa bảng",
+            "rowAdd": "Thêm hàng",
+            "columnAdd": "Thêm cột",
+            "rowRemove": "Xoá hàng",
+            "columnRemove": "Xoá cột",
+            "tableRemove": "Xoá bảng",
+            "line": "Đường kẻ",
+            "undo": "Hoàn tác",
+            "redo": "Làm lại",
+            "address": "Địa chỉ",
+            "addressWrong": "Chỉ nhận địa chỉ https:// hoặc đường dẫn trong BandUp, ví dụ /practice.",
+            "linkSet": "Gắn liên kết",
+            "linkRemove": "Bỏ liên kết",
+            "tags": "Thẻ, tối đa 5",
+            "cover": "Ảnh bìa",
+            "coverNow": "Ảnh bìa bài viết",
+            "coverAdd": "Chọn ảnh bìa",
+            "coverChange": "Đổi ảnh bìa",
+            "coverRemove": "Bỏ ảnh bìa",
+            "visibility": "Ai xem được",
+            "hideTitle": "Chuyển thành riêng tư?",
+            "hideText": "Bài biến mất khỏi blog ngay. Muốn hiện lại, bạn phải gửi duyệt lần nữa.",
+            "hide": "Chỉ mình tôi xem",
+            "keep": "Giữ nguyên",
+            "conflictTitle": "Bài này vừa được sửa ở tab khác",
+            "conflictText": "Lấy bản mới nhất thì mất những gì bạn chưa lưu ở tab này. Giữ bản ở tab này thì nó thay bản của tab kia.",
+            "takeLatest": "Lấy bản mới nhất",
+            "keepMine": "Giữ bản ở tab này",
+            "closed": "Bài này không còn sửa được nữa, có thể bạn đã gửi duyệt hoặc xoá ở tab khác. Cần giữ chữ nào thì chép lại trước khi rời trang.",
+            "toList": "Về danh sách bài",
+            "failed": "Chưa lưu được. {reason} Chữ bạn gõ vẫn còn trên trang này.",
+            "retry": "Lưu lại",
+            "tone": {
+                "NOTE": "Ghi chú",
+                "TIP": "Mẹo",
+                "WARNING": "Lưu ý"
+            },
+            "who": {
+                "EVERYONE": "Mọi người",
+                "ONLY_ME": "Chỉ mình tôi"
+            },
+            "whoText": {
+                "EVERYONE": "Hiện trên blog sau khi được duyệt, kể cả với người chưa đăng nhập.",
+                "ONLY_ME": "Không ai khác đọc được, không cần duyệt."
+            }
+        },
+        "submit": {
+            "title": "Gửi bài đi duyệt?",
+            "notReady": "Bài chưa gửi được",
+            "text": "Một người khác sẽ đọc bài. Trong lúc chờ, bạn không sửa được, nhưng rút lại lúc nào cũng được.",
+            "name": "Khi được đăng, bài hiện tên <b>{name}</b> cho mọi người, kể cả người chưa đăng nhập. Trang công khai của bạn không tự bật.",
+            "same": "Bài đang hiện đúng như bản này, không có gì mới để duyệt.",
+            "removed": "Người duyệt đã gỡ bài này. Bạn sửa theo lý do ở đầu trang rồi gửi lại nhé.",
+            "todo": "Chưa xong",
+            "done": "Đã xong",
+            "notSaved": "Bài chưa lưu được nên chưa gửi đi được. Đóng hộp này để xem lý do.",
+            "back": "Quay lại",
+            "send": "Gửi duyệt",
+            "sending": "Đang gửi",
+            "checking": "Đang kiểm tra",
+            "check": {
+                "TITLE_LENGTH": "Tiêu đề có ít nhất 10 ký tự",
+                "TEXT_SHORT": "Nội dung có ít nhất 300 ký tự",
+                "TAG_MISSING": "Có ít nhất một thẻ",
+                "NOT_FOR_EVERYONE": "Bài đang để “Chỉ mình tôi”. Đổi sang “Mọi người” trước khi gửi."
+            }
+        },
+        "review": {
+            "title": "Duyệt blog",
+            "empty": "Không có bài nào đang chờ duyệt",
+            "emptyText": "Khi có người gửi bài, bạn đọc và quyết định ở đây.",
+            "read": "Đọc bài",
+            "view": "Xem bài",
+            "old": "Bản đang hiện",
+            "hint": "Đăng xong, mọi người đọc được ngay, kể cả người chưa đăng nhập.",
+            "publish": "Đăng bài",
+            "publishing": "Đang đăng",
+            "return": "Trả về",
+            "remove": "Gỡ bài",
+            "returnTitle": "Trả bài về cho tác giả",
+            "returnText": "Tác giả đọc lời nhắn này để biết cần sửa gì. Tên bạn không hiện với họ.",
+            "removeTitle": "Gỡ bài khỏi blog",
+            "removeText": "Không ai đọc được bài nữa. Tác giả đọc được lý do và có thể sửa rồi gửi lại.",
+            "note": "Lý do",
+            "sending": "Đang gửi",
+            "own": "Đây là nội dung của bạn nên cần người khác quyết định.",
+            "feature": "Bài nổi bật",
+            "lock": "Khoá bình luận",
+            "notPublic": "Đang không hiện trên blog"
+        },
+        "reports": {
+            "title": "Báo cáo",
+            "empty": "Không có báo cáo nào đang mở",
+            "emptyText": "Khi có người báo cáo bài viết hoặc bình luận, bạn xử lý ở đây.",
+            "first": "Về trang đầu",
+            "post": "Bài viết",
+            "comment": "Bình luận dưới bài",
+            "testComment": "Bình luận dưới đề",
+            "by": "{author} viết",
+            "resolve": "Đã xử lý",
+            "dismiss": "Bỏ qua",
+            "count": "{count} báo cáo đang mở",
+            "urgent": "Xem trước",
+            "closing": "Đang lưu",
+            "own": "Đây là nội dung của bạn nên người khác sẽ xử lý."
+        },
+        "tagsAdmin": {
+            "title": "Thẻ",
+            "text": "Tác giả chọn từ danh sách này.",
+            "new": "Thẻ mới",
+            "add": "Thêm thẻ",
+            "adding": "Đang thêm",
+            "posts": "{count, plural, other {# bài}}",
+            "rename": "Đổi tên thẻ {name}",
+            "delete": "Xoá thẻ {name}",
+            "deleteTitle": "Xoá thẻ {name}?",
+            "deleteText": "{count, plural, other {# bài sẽ mất thẻ này. Bài vẫn còn.}}"
+        },
+        "report": {
+            "open": "Báo cáo bài viết",
+            "post": "Báo cáo bài viết",
+            "comment": "Báo cáo bình luận",
+            "text": "Người duyệt sẽ xem và không thấy tên bạn. Người viết không được báo.",
+            "reasonLabel": "Lý do",
+            "note": "Nói thêm, không bắt buộc",
+            "send": "Gửi báo cáo",
+            "sending": "Đang gửi",
+            "reason": {
+                "SPAM": "Quảng cáo, nội dung rác",
+                "OFFENSIVE": "Xúc phạm, quấy rối",
+                "WRONG": "Thông tin sai",
+                "COPYRIGHT": "Chép của người khác",
+                "PRIVATE_INFO": "Lộ thông tin riêng",
+                "OTHER": "Lý do khác"
+            }
+        },
+        "comments": {
+            "title": "Bình luận",
+            "order": "Sắp xếp",
+            "newest": "Mới nhất trước",
+            "oldest": "Cũ nhất trước",
+            "signIn": "Bạn có gì muốn nói với tác giả?",
+            "needAttempt": "Bình luận dưới đề có thể lộ đáp án. Nộp ít nhất một phần của đề để đọc và viết về phần đó.",
+            "onlyParts": "Bạn chỉ thấy bình luận về những phần mình đã nộp, để không lộ đáp án phần khác.",
+            "closed": "Hiện không viết bình luận ở đây được.",
+            "empty": "Chưa có bình luận nào. Bạn viết câu đầu tiên nhé.",
+            "write": "Viết bình luận",
+            "send": "Gửi",
+            "sending": "Đang gửi",
+            "part": "Về phần nào",
+            "left": "Còn {count} ký tự",
+            "more": "Xem thêm bình luận",
+            "moreAnswers": "Xem thêm {count} trả lời",
+            "answer": "Trả lời",
+            "answerTo": "Trả lời {name}",
+            "edit": "Sửa",
+            "saveEdit": "Lưu",
+            "edited": "đã sửa",
+            "delete": "Xoá",
+            "report": "Báo cáo",
+            "hide": "Ẩn bình luận",
+            "show": "Hiện lại",
+            "hidden": "Bình luận này đã bị ẩn.",
+            "hiddenNow": "Đang ẩn",
+            "deleted": "Bình luận này đã bị xoá.",
+            "otherVersion": "Viết ở bản khác của đề",
+            "actions": "Thao tác với bình luận của {name}",
+            "deleteTitle": "Xoá bình luận này?",
+            "deleteText": "Chữ của bạn mất hẳn. Các câu trả lời vẫn còn.",
+            "cancel": "Huỷ",
+            "retry": "Thử lại",
+            "signInButton": "Đăng nhập để bình luận",
+            "public": "Ai cũng đọc được, kể cả người chưa đăng nhập."
+        },
+        "toast": {
+            "copied": {
+                "title": "Đã chép liên kết",
+                "text": "Dán vào đâu cũng được nhé."
+            },
+            "commented": {
+                "title": "Đã gửi bình luận",
+                "text": "Mọi người thấy được rồi."
+            },
+            "reported": {
+                "title": "Đã gửi báo cáo",
+                "text": "Cảm ơn bạn, người duyệt sẽ xem."
+            },
+            "submitted": {
+                "title": "Đã gửi duyệt",
+                "text": "Một người khác sẽ đọc bài của bạn."
+            },
+            "discarded": {
+                "title": "Đã bỏ bản sửa",
+                "text": "Bài trở lại như bản mọi người đang đọc."
+            },
+            "deleted": {
+                "title": "Đã xoá bài",
+                "text": "Bài, ảnh và bình luận đã được xoá hẳn."
+            },
+            "published": {
+                "title": "Đã đăng bài",
+                "text": "Mọi người đọc được từ bây giờ."
+            },
+            "returned": {
+                "title": "Đã trả về",
+                "text": "Tác giả đọc được lý do trong danh sách bài."
+            },
+            "removed": {
+                "title": "Đã gỡ bài",
+                "text": "Bài không còn trên blog."
+            },
+            "hidden": {
+                "title": "Đã ẩn bình luận",
+                "text": "Các báo cáo về nó cũng đã đóng."
+            },
+            "reportResolved": {
+                "title": "Đã đóng báo cáo",
+                "text": "Ghi nhận là đã xử lý."
+            },
+            "reportDismissed": {
+                "title": "Đã đóng báo cáo",
+                "text": "Ghi nhận là không có gì sai."
+            },
+            "wrongPicture": {
+                "title": "Chưa mở được ảnh này",
+                "text": "Bạn thử một ảnh JPEG hoặc PNG khác nhé."
+            }
+        },
+        "read": "Đọc blog",
+        "signIn": "Đăng nhập",
+        "signUp": "Tạo tài khoản",
+        "thanks": "Bài này giúp được bạn không?",
+        "toComments": "{count, plural, other {# bình luận}}, xem ngay"
+    },
+    "room": {
+        "toast": {
+            "kicked": {
+                "title": "Bạn đã ra khỏi phòng",
+                "text": "Chủ phòng vừa mời bạn ra."
+            },
+            "banned": {
+                "title": "Bạn đã ra khỏi phòng",
+                "text": "Chủ phòng không cho bạn vào lại."
+            },
+            "closed": {
+                "title": "Phòng đã đóng",
+                "text": "Phút học của bạn vẫn được giữ."
+            },
+            "saved": {
+                "title": "Đã lưu phòng",
+                "text": "Mọi người trong phòng thấy ngay."
+            },
+            "newCode": {
+                "title": "Đã đổi mã phòng",
+                "text": "Mã và link cũ không vào được nữa."
+            },
+            "copied": {
+                "title": "Đã sao chép",
+                "text": "Gửi cho bạn học của bạn nhé."
+            },
+            "silencedMIC": {
+                "title": "Chủ phòng đã tắt mic của bạn",
+                "text": "Khi cần nói, bạn bật lại được."
+            },
+            "silencedCAMERA": {
+                "title": "Chủ phòng đã tắt camera của bạn",
+                "text": "Bạn bật lại được khi muốn."
+            },
+            "silencedSCREEN": {
+                "title": "Chủ phòng đã dừng chia sẻ màn hình",
+                "text": "Hỏi chủ phòng trước khi chia sẻ lại nhé."
+            },
+            "deniedDevice": {
+                "title": "Trình duyệt chưa cho dùng thiết bị",
+                "text": "Mở quyền mic và camera cho trang này rồi thử lại."
+            },
+            "missingDevice": {
+                "title": "Không tìm thấy thiết bị",
+                "text": "Cắm mic hoặc camera vào rồi thử lại."
+            },
+            "busyDevice": {
+                "title": "Không mở được thiết bị",
+                "text": "Có thể ứng dụng khác đang dùng nó."
+            },
+            "unsupportedDevice": {
+                "title": "Trình duyệt này không hỗ trợ",
+                "text": "Thử bằng trình duyệt mới hơn nhé."
+            },
+            "hidden": {
+                "title": "Đã ẩn",
+                "text": "Bạn không còn nghe và thấy người này. Họ không biết điều đó."
+            },
+            "blocked": {
+                "title": "Đã chặn",
+                "text": "Hai bạn không còn nghe và thấy nhau."
+            },
+            "willRemind": {
+                "title": "Đã đặt nhắc",
+                "text": "BandUp báo bạn trước 10 phút, ngay trên trang và ở chuông thông báo."
+            },
+            "reminder": {
+                "title": "{title} sắp bắt đầu",
+                "text": "Lúc {time} ở phòng {room}."
+            },
+            "reported": {
+                "title": "Đã gửi báo cáo",
+                "text": "Bạn không còn thấy nội dung này. Quản trị viên sẽ xem."
+            },
+            "moderated": {
+                "title": "Phòng đã đóng",
+                "text": "Quản trị viên đã đóng phòng này. Phút học của bạn vẫn được giữ."
+            },
+            "noPicture": {
+                "title": "Không mở được ảnh này",
+                "text": "Thử ảnh JPEG, PNG hoặc WebP nhé."
+            }
+        },
+        "validation": {
+            "name": "Hãy đặt tên phòng.",
+            "nameLong": "Tên dài tối đa 60 ký tự.",
+            "descriptionLong": "Mô tả dài tối đa 300 ký tự.",
+            "seats": "Nhập số từ 2 đến 50.",
+            "range": "Nhập số từ {min} đến {max}.",
+            "title": "Đặt tên cho buổi học.",
+            "titleLong": "Tên tối đa 80 ký tự.",
+            "time": "Chọn ngày và giờ."
+        },
+        "list": {
+            "title": "Phòng học",
+            "alone": "Học một mình",
+            "create": "Tạo phòng",
+            "invited": "Lời mời ({count})",
+            "mine": "Phòng của bạn",
+            "open": "Vào phòng",
+            "close": "Đóng",
+            "unread": "{count} tin mới",
+            "present": "{count} người đang ở đây",
+            "empty": "Chưa có ai ở đây",
+            "seats": "{members}/{max} chỗ",
+            "host": "Chủ phòng: {name}",
+            "join": "Tham gia",
+            "joinRoom": "Tham gia phòng {name}",
+            "joining": "Đang vào",
+            "decline": "Từ chối",
+            "declineRoom": "Từ chối lời mời vào {name}",
+            "discover": "Phòng đang mở",
+            "search": "Tìm theo tên, mã hoặc link phòng",
+            "more": "Xem thêm",
+            "noMatch": "Không có phòng nào khớp. Thử từ khác nhé.",
+            "nobody": "Chưa có phòng nào đang mở. Mở một phòng rồi gửi link cho bạn bè nhé.",
+            "wrongCode": "Mã phòng không đúng",
+            "wrongCodeText": "Phòng đã đóng, hoặc chủ phòng đã đổi mã. Hãy xin lại link mới.",
+            "doorTitle": "Vào phòng học",
+            "doorText": "Người trong phòng sẽ thấy tên hiển thị của bạn và bạn đang luyện phần nào.",
+            "stats": "Thống kê",
+            "clock": "{focus} phút học, {rest} phút nghỉ",
+            "next": "Buổi tới: {time}",
+            "now": "Đang trong buổi học hẹn",
+            "report": "Báo cáo phòng {name}",
+            "byCode": "Tới phòng có mã {code}",
+            "openRoom": "Vào phòng {name}",
+            "noOther": "Không có phòng nào khác khớp.",
+            "allMine": "Xem cả {count} phòng của bạn",
+            "onlyMine": "Chưa có phòng công khai nào khác. Đặt phòng của bạn ở chế độ công khai để người khác tìm thấy và vào học cùng.",
+            "createFirst": "Tạo phòng đầu tiên",
+            "focusing": "Đang tập trung",
+            "focusLeft": "Đang tập trung, còn {count} phút",
+            "restLeft": "Đang nghỉ, còn {count} phút"
+        },
+        "form": {
+            "newTitle": "Tạo phòng học",
+            "editTitle": "Cài đặt phòng",
+            "text": "Bạn là chủ phòng: bạn mời, bấm đồng hồ và đổi các mục này lúc nào cũng được.",
+            "name": "Tên phòng",
+            "nameExample": "VSTEP B2 tối thứ Năm",
+            "description": "Mô tả",
+            "descriptionExample": "Cùng luyện đọc từ 20:00 tới 22:00",
+            "privacy": "Ai vào được?",
+            "privacies": {
+                "PRIVATE": {
+                    "name": "Riêng tư",
+                    "text": "Người có link, có mã hoặc được mời."
+                },
+                "FRIENDS": {
+                    "name": "Bạn bè",
+                    "text": "Bạn của bạn thấy phòng này và tự vào."
+                },
+                "PUBLIC": {
+                    "name": "Công khai",
+                    "text": "Ai cũng tìm thấy và vào được."
+                }
+            },
+            "seats": "Số chỗ",
+            "seatsHint": "Từ 2 đến 50 người, tính cả bạn.",
+            "open": "Mở phòng",
+            "save": "Lưu",
+            "saving": "Đang lưu"
+        },
+        "page": {
+            "back": "Các phòng",
+            "invite": "Mời",
+            "settings": "Cài đặt phòng",
+            "more": "Thêm",
+            "out": "Ra ngoài",
+            "outHint": "Bạn vẫn là thành viên và quay lại lúc nào cũng được.",
+            "leave": "Rời hẳn phòng",
+            "leaveTitle": "Rời hẳn {name}?",
+            "leaveText": "Bạn nhường chỗ của mình và không đọc được tin nhắn nữa. Phút học của bạn vẫn còn.",
+            "leaveHost": "Quyền chủ phòng chuyển cho người khác. Không còn ai thì phòng đóng.",
+            "keep": "Ở lại",
+            "gone": "Không vào được phòng này",
+            "goneText": "Phòng đã đóng, hoặc bạn không ở trong phòng.",
+            "chatUnread": "Trò chuyện, {count} tin mới",
+            "close": "Đóng",
+            "reconnecting": "Mất kết nối với phòng. Đang nối lại, đồng hồ vẫn chạy.",
+            "elsewhere": "Bạn đang mở BandUp ở quá nhiều nơi nên tab này không còn cập nhật.",
+            "useHere": "Dùng ở đây",
+            "report": "Báo cáo phòng"
+        },
+        "clock": {
+            "free": "Đếm giờ tự do",
+            "lengths": "{focus} phút học, {rest} phút nghỉ, {rounds} vòng rồi nghỉ {long} phút",
+            "start": "Bắt đầu",
+            "pause": "Tạm dừng",
+            "resume": "Học tiếp",
+            "skip": "Bỏ qua",
+            "reset": "Đặt lại",
+            "stop": "Kết thúc",
+            "change": "Đổi giờ",
+            "close": "Đóng",
+            "hostOnly": "Chủ phòng bấm đồng hồ.",
+            "ready": "Sẵn sàng",
+            "paused": "Tạm dừng",
+            "phase": {
+                "FOCUS": "Đang tập trung",
+                "SHORT_BREAK": "Nghỉ ngắn",
+                "LONG_BREAK": "Nghỉ dài"
+            },
+            "left": "Còn {minutes} phút {seconds} giây",
+            "elapsed": "Đã học {minutes} phút {seconds} giây",
+            "round": "Vòng {round}/{rounds}",
+            "today": "Hôm nay bạn đã tập trung {minutes} phút",
+            "todayHours": "Hôm nay bạn đã tập trung {hours} giờ {minutes} phút",
+            "counting": "đang tính tiếp",
+            "formTitle": "Đồng hồ",
+            "formText": "Chọn cách học và độ dài mỗi giai đoạn.",
+            "formRunning": "Đồng hồ đang chạy. Độ dài mới dùng từ giai đoạn sau.",
+            "mode": "Cách học",
+            "pomodoro": "Pomodoro",
+            "freeMode": "Tự do",
+            "freeText": "Đồng hồ chỉ đếm lên tới khi bạn kết thúc.",
+            "focusMinutes": "Tập trung (phút)",
+            "shortBreakMinutes": "Nghỉ ngắn (phút)",
+            "longBreakMinutes": "Nghỉ dài (phút)",
+            "rounds": "Số vòng",
+            "guestsControl": "Ai cũng bấm được đồng hồ",
+            "guestsControlHint": "Tắt thì chỉ chủ phòng bấm.",
+            "save": "Lưu",
+            "saving": "Đang lưu",
+            "ended": {
+                "rest": {
+                    "title": "Tới giờ nghỉ",
+                    "text": "Đứng dậy, uống chút nước nhé."
+                },
+                "focus": {
+                    "title": "Tập trung nào",
+                    "text": "Vòng mới vừa bắt đầu."
+                },
+                "over": {
+                    "title": "Xong rồi!",
+                    "text": "Bạn đã học đủ các vòng. Giỏi lắm."
+                }
+            },
+            "todayShort": "Hôm nay {minutes} phút",
+            "todayHoursShort": "Hôm nay {hours} giờ {minutes} phút",
+            "presets": "Mẫu có sẵn",
+            "preset": "{focus}/{rest}",
+            "presetLong": "{focus} phút học, {rest} phút nghỉ, nghỉ dài {long} phút"
+        },
+        "stillThere": {
+            "title": "Bạn còn học chứ?",
+            "text": "Đã lâu không thấy bạn thao tác. Sau 5 phút nữa BandUp sẽ kết thúc phiên học để không tính nhầm phút.",
+            "yes": "Tôi vẫn học"
+        },
+        "tasks": {
+            "title": "Việc cần làm",
+            "private": "Chỉ bạn thấy, trừ việc bạn cho phòng xem.",
+            "done": "Xong {done}/{all} việc",
+            "before": "Ngày trước",
+            "after": "Ngày sau",
+            "today": "Hôm nay",
+            "new": "Thêm một việc",
+            "add": "Thêm việc",
+            "edit": "Sửa việc {title}",
+            "remove": "Xoá việc {title}",
+            "show": "Cho phòng xem việc {title}",
+            "shown": "Phòng đang thấy việc này",
+            "hidden": "Cho phòng xem",
+            "others": "Mọi người đang làm",
+            "finished": "đã xong",
+            "now": "Bạn định làm gì bây giờ?",
+            "finish": "Xong việc {title}"
+        },
+        "people": {
+            "title": "Trong phòng ({count})",
+            "me": "{name} (bạn)",
+            "host": "Chủ phòng",
+            "away": "Đang vắng",
+            "here": "Đang ở đây",
+            "myActivity": "Cho phòng thấy bạn đang làm gì",
+            "actions": "Thao tác với {name}",
+            "profile": "Xem trang cá nhân",
+            "keep": "Thôi",
+            "activity": {
+                "AUTO": "Tự nhận theo trang đang mở",
+                "HIDDEN": "Ẩn việc tôi đang làm",
+                "STUDYING": "Đang học",
+                "VOCABULARY": "Đang ôn từ",
+                "LISTENING": "Đang luyện Nghe",
+                "READING": "Đang luyện Đọc",
+                "WRITING": "Đang luyện Viết",
+                "SPEAKING": "Đang luyện Nói",
+                "MOCK_TEST": "Đang thi thử",
+                "RESTING": "Đang nghỉ"
+            },
+            "handOver": {
+                "action": "Chuyển quyền chủ phòng",
+                "title": "Chuyển phòng cho {name}?",
+                "text": "Bạn vẫn ở lại phòng nhưng không còn quyền chủ phòng.",
+                "yes": "Chuyển"
+            },
+            "remove": {
+                "action": "Mời ra khỏi phòng",
+                "title": "Mời {name} ra khỏi phòng?",
+                "text": "Người này vẫn vào lại được nếu có mã hoặc phòng đang công khai.",
+                "yes": "Mời ra"
+            },
+            "ban": {
+                "action": "Cấm vào lại",
+                "title": "Cấm {name} vào lại?",
+                "text": "Người này ra khỏi phòng ngay và không vào lại được, tới khi bạn gỡ cấm trong cài đặt phòng.",
+                "yes": "Cấm vào lại"
+            },
+            "report": "Báo cáo",
+            "invite": "Mời vào phòng"
+        },
+        "chat": {
+            "title": "Trò chuyện",
+            "write": "Viết tin nhắn",
+            "send": "Gửi",
+            "older": "Tin cũ hơn",
+            "beginning": "Tin nhắn được giữ 90 ngày.",
+            "empty": "Chưa có tin nào. Chào mọi người một câu nhé.",
+            "newest": "Tin mới nhất",
+            "typing": "{names} đang gõ…",
+            "manyTyping": "Nhiều người đang gõ…",
+            "nobody": "Người dùng BandUp",
+            "deleted": "Tin đã xoá",
+            "edited": "(đã sửa)",
+            "editLabel": "Sửa tin nhắn",
+            "edit": "Sửa",
+            "delete": "Xoá",
+            "more": "Thao tác khác",
+            "save": "Lưu",
+            "cancel": "Thôi",
+            "replyTo": "Trả lời {name}",
+            "noReply": "Bỏ trả lời",
+            "reactTo": "Thả cảm xúc với tin của {name}",
+            "reacted": "{kind}: {count} người",
+            "reaction": {
+                "LIKE": "Thích",
+                "LOVE": "Yêu thích",
+                "LAUGH": "Haha",
+                "WOW": "Ngạc nhiên",
+                "SAD": "Buồn",
+                "CHEER": "Chúc mừng"
+            },
+            "sending": "Đang gửi",
+            "failed": "Chưa gửi được.",
+            "again": "Gửi lại",
+            "drop": "Bỏ tin này",
+            "report": "Báo cáo tin này"
+        },
+        "space": {
+            "title": "Không gian học",
+            "scene": "Ảnh nền",
+            "scenes": {
+                "none": "Trơn",
+                "rain": "Trời mưa",
+                "cafe": "Quán cà phê",
+                "night": "Phố đêm",
+                "dusk": "Hoàng hôn"
+            },
+            "noises": {
+                "rain": "Tiếng mưa",
+                "cafe": "Quán cà phê",
+                "white": "Nhiễu trắng"
+            },
+            "volume": "Âm lượng {name}",
+            "chime": "Chuông khi hết giờ",
+            "own": "Ảnh của bạn {number}",
+            "addOwn": "Thêm ảnh của bạn",
+            "ownHint": "Ảnh chỉ nằm trong trình duyệt này, BandUp không nhận được.",
+            "removeOwn": "Xoá {name}",
+            "dim": "Độ tối",
+            "sounds": "Âm thanh",
+            "music": "Nhạc của bạn",
+            "addMusic": "Dán link YouTube, Spotify…",
+            "saveMusic": "Lưu link nhạc",
+            "removeMusic": "Xoá link {link}",
+            "musicHint": "Bấm vào link đã lưu để mở nhạc ở tab mới.",
+            "wrongMusic": "Đây chưa phải là một link."
+        },
+        "invite": {
+            "title": "Mời vào phòng",
+            "text": {
+                "PRIVATE": "Ai có link hoặc mã đều vào được.",
+                "FRIENDS": "Link chỉ dùng được với bạn của chủ phòng và người được mời.",
+                "PUBLIC": "Ai cũng vào được, link chỉ giúp tìm phòng nhanh hơn."
+            },
+            "code": "Mã phòng",
+            "link": "Link",
+            "copy": "Sao chép {label}",
+            "friends": "Mời bạn bè",
+            "none": "Không còn bạn nào để mời. Hãy gửi link.",
+            "ask": "Mời",
+            "askFriend": "Mời {name}",
+            "takeBack": "Thu hồi",
+            "takeBackFrom": "Thu hồi lời mời của {name}"
+        },
+        "settings": {
+            "code": "Mã phòng",
+            "codeText": "Đổi mã khi link bị gửi cho người lạ. Người đang trong phòng vẫn ở lại.",
+            "renewCode": "Đổi mã",
+            "bans": "Đang bị cấm",
+            "lift": "Gỡ cấm",
+            "liftFor": "Gỡ cấm cho {name}",
+            "close": "Đóng phòng",
+            "closeTitle": "Đóng {name}?",
+            "closeText": "Mọi người ra khỏi phòng và không vào lại được. Phút học vẫn được giữ.",
+            "keep": "Thôi"
+        },
+        "alone": {
+            "title": "Học một mình",
+            "back": "Phòng học"
+        },
+        "dock": {
+            "label": "Phòng học đang mở",
+            "unread": "{count} tin mới",
+            "out": "Ra ngoài"
+        },
+        "call": {
+            "title": "Gọi nhóm",
+            "inside": "{count} người đang gọi.",
+            "paused": "Cuộc gọi tạm dừng tới đầu tháng sau. Đồng hồ và chat vẫn chạy.",
+            "join": "Tham gia cuộc gọi",
+            "moveHere": "Gọi ở đây",
+            "close": "Đóng",
+            "prepare": "Chuẩn bị vào gọi",
+            "prepareText": "Thử mic và camera ở đây trước. Chưa ai nghe hay thấy bạn.",
+            "noCamera": "Camera đang tắt",
+            "enter": "Vào cuộc gọi",
+            "me": "Bạn",
+            "mic": "Mic",
+            "camera": "Camera",
+            "speaker": "Loa",
+            "turnOnFirst": "Bật lên để chọn thiết bị",
+            "level": "Độ lớn của mic",
+            "levelHint": "Nói thử vài câu, thanh này phải chạy.",
+            "levelMuted": "Mic đang tắt.",
+            "audioOnly": "Chỉ nghe tiếng",
+            "audioOnlyHint": "Không nhận hình của người khác, đỡ tốn mạng.",
+            "audioOnlyOn": "Bạn đang chỉ nghe tiếng.",
+            "showPictures": "Hiện hình",
+            "controls": "Điều khiển cuộc gọi",
+            "settings": "Cài đặt thiết bị",
+            "settingsText": "Đổi thiết bị được cả khi đang nói.",
+            "leave": "Rời cuộc gọi",
+            "entering": "Đang vào cuộc gọi…",
+            "reconnecting": "Mất kết nối, đang nối lại…",
+            "monthUsed": "Tháng này đã dùng hết phần hình, nên mọi phòng chỉ còn tiếng.",
+            "dayUsed": "Bạn đã dùng hết phút hình hôm nay. Tiếng vẫn bình thường.",
+            "minutesLeft": "Còn {count} phút hình hôm nay.",
+            "weak": "Mạng yếu, hình tạm thời mờ hơn.",
+            "weakest": "Mạng rất yếu, tạm thời chỉ còn tiếng.",
+            "cameraOf": "Camera của {name}",
+            "screenOf": "Màn hình của {name}",
+            "hiddenName": "{name} (đã ẩn)",
+            "quiet": "Mic đang tắt",
+            "actions": "Thao tác với {name}",
+            "micOff": "Tắt mic của người này",
+            "cameraOff": "Tắt camera của người này",
+            "screenOff": "Dừng chia sẻ màn hình của người này",
+            "hide": "Ẩn với mình",
+            "show": "Hiện lại",
+            "block": "Chặn",
+            "keep": "Quay lại",
+            "blockTitle": "Chặn {name}?",
+            "blockText": "Hai bạn không còn nghe, thấy và nhắn tin cho nhau, kể cả ngoài phòng này. Bỏ chặn trong trang Bạn bè.",
+            "turnOn": {
+                "MIC": "Bật mic",
+                "CAMERA": "Bật camera",
+                "SCREEN": "Chia sẻ màn hình"
+            },
+            "turnOff": {
+                "MIC": "Tắt mic",
+                "CAMERA": "Tắt camera",
+                "SCREEN": "Dừng chia sẻ"
+            },
+            "ended": {
+                "MOVED": "Bạn đang gọi ở một tab hoặc thiết bị khác.",
+                "REMOVED": "Bạn không còn trong cuộc gọi này.",
+                "LOCKED": "Tính năng gọi của bạn đang bị khoá.",
+                "PAUSED": "Cuộc gọi tạm dừng tới đầu tháng sau.",
+                "FAILED": "Không nối lại được. Kiểm tra mạng rồi vào lại nhé.",
+                "FULL": "Cuộc gọi đã đủ người. Thử lại khi có người ra."
+            },
+            "report": "Báo cáo",
+            "enlarge": "Phóng to cuộc gọi",
+            "shrink": "Thu nhỏ cuộc gọi"
+        },
+        "time": {
+            "little": "Chưa tới 1 phút",
+            "minutes": "{minutes} phút",
+            "hours": "{hours} giờ",
+            "both": "{hours} giờ {minutes} phút"
+        },
+        "plans": {
+            "title": "Lịch học chung",
+            "text": "Hẹn giờ để cả phòng ngồi học cùng nhau.",
+            "none": "Chưa có buổi nào. Chủ phòng là người đặt lịch.",
+            "noneHost": "Chưa có buổi nào. Đặt một giờ để mọi người cùng vào nhé.",
+            "add": "Đặt lịch",
+            "running": "Đang diễn ra",
+            "over": "Đã xong",
+            "actions": "Thao tác với {title}",
+            "edit": "Sửa",
+            "drop": "Xoá",
+            "dropTitle": "Xoá {title}?",
+            "dropText": "Lời nhắc và bảng điểm của buổi này cũng mất. Bài làm của mọi người vẫn còn.",
+            "keep": "Giữ lại",
+            "close": "Đóng",
+            "remind": "Đặt nhắc",
+            "reminding": "Sẽ nhắc bạn",
+            "remindOf": "Nhắc tôi về {title}",
+            "openTest": "Mở đề: {title}",
+            "repeat": {
+                "NONE": "Một lần",
+                "DAILY": "Mỗi ngày",
+                "WEEKLY": "Mỗi tuần"
+            },
+            "newTitle": "Đặt lịch học",
+            "editTitle": "Sửa lịch học",
+            "formText": "Giờ theo múi giờ trên máy của bạn.",
+            "name": "Tên buổi học",
+            "nameExample": "Luyện Đọc tối thứ Năm",
+            "start": "Bắt đầu",
+            "length": "Kéo dài (phút)",
+            "repeats": "Lặp lại",
+            "test": "Đề làm chung",
+            "pickTest": "Chọn đề làm chung",
+            "noTest": "Bỏ đề",
+            "findTest": "Tìm theo tên đề",
+            "noTests": "Không có đề nào khớp.",
+            "create": "Đặt lịch",
+            "save": "Lưu",
+            "saving": "Đang lưu",
+            "scores": "Bảng điểm",
+            "me": "Bạn",
+            "noScores": "Chưa ai chia sẻ điểm.",
+            "share": "Chia sẻ điểm",
+            "shareNewer": "Đổi sang bài mới nhất",
+            "unshare": "Gỡ điểm của tôi",
+            "shareLater": "Làm xong đề, bạn chọn có chia sẻ điểm với phòng hay không.",
+            "grading": "Đang chấm"
+        },
+        "ranking": {
+            "title": "Chăm nhất tuần này",
+            "text": "Phút tập trung trong phòng này, tính từ thứ Hai.",
+            "none": "Tuần này chưa ai bật đồng hồ.",
+            "me": "{name} (bạn)"
+        },
+        "stats": {
+            "title": "Thống kê học",
+            "text": "Thời gian bạn tập trung theo đồng hồ, trong phòng và khi học một mình.",
+            "back": "Phòng học",
+            "total": "Tổng thời gian tập trung",
+            "longest": "Phiên dài nhất",
+            "tasks": "Việc đã xong",
+            "over": "Thời gian tập trung",
+            "range": "Khoảng thời gian",
+            "week": "7 ngày",
+            "month": "30 ngày",
+            "year": "12 tháng",
+            "sum": "Tổng cộng {time}",
+            "nothing": "Chưa có phút nào trong khoảng này. Bật đồng hồ một lần là có.",
+            "byDay": "Thời gian tập trung mỗi ngày",
+            "byMonth": "Thời gian tập trung mỗi tháng",
+            "asTable": "Xem dạng bảng",
+            "when": "Khi nào",
+            "focus": "Tập trung",
+            "axisHours": "{count} giờ",
+            "axisMinutes": "{count}′"
+        },
+        "report": {
+            "room": {
+                "title": "Báo cáo phòng {name}",
+                "text": "Quản trị viên sẽ xem. Phòng này không còn hiện khi bạn tìm phòng."
+            },
+            "person": {
+                "title": "Báo cáo {name}",
+                "text": "Quản trị viên sẽ xem. Trong cuộc gọi, bạn không còn nghe và thấy người này. Họ không biết ai báo cáo."
+            },
+            "message": {
+                "title": "Báo cáo tin nhắn của {name}",
+                "text": "Quản trị viên đọc được tin này. Bạn không còn thấy nó. Người gửi không biết ai báo cáo."
+            },
+            "reason": "Lý do",
+            "reasons": {
+                "HARASSMENT": "Quấy rối, bắt nạt",
+                "SEXUAL": "Nội dung tình dục",
+                "HATE_OR_VIOLENCE": "Thù ghét, bạo lực",
+                "SPAM": "Tin rác, lừa đảo",
+                "OTHER": "Lý do khác"
+            },
+            "note": "Mô tả thêm (không bắt buộc)",
+            "noteExample": "Chuyện gì đã xảy ra?",
+            "send": "Gửi báo cáo",
+            "sending": "Đang gửi",
+            "close": "Đóng"
+        },
+        "admin": {
+            "title": "Quản lý phòng học",
+            "text": "Xử lý báo cáo, đóng phòng và theo dõi băng thông cuộc gọi. Tin nhắn chỉ hiện ở đây khi có người báo cáo.",
+            "views": "Phần đang xem",
+            "view": {
+                "reports": "Báo cáo mới",
+                "handled": "Đã xử lý",
+                "rooms": "Phòng",
+                "locks": "Khoá gọi"
+            },
+            "keep": "Thôi",
+            "state": "Trạng thái phòng",
+            "open": "Đang mở",
+            "closed": "Đã đóng",
+            "search": "Tìm theo tên phòng",
+            "noRooms": "Không có phòng nào.",
+            "room": "Phòng",
+            "host": "Chủ phòng",
+            "members": "Thành viên",
+            "active": "Hoạt động gần nhất",
+            "actions": "Thao tác",
+            "nobody": "Người dùng đã xoá",
+            "forgotten": "không còn lưu",
+            "seats": "{members}/{max}, {present} đang ở đây",
+            "openReports": "{count} báo cáo",
+            "close": "Đóng phòng",
+            "closeTitle": "Đóng phòng {name}?",
+            "closeText": "Mọi người ra khỏi phòng ngay và cuộc gọi dừng. Không mở lại được.",
+            "lock": "Khoá gọi video",
+            "unlock": "Mở khoá gọi",
+            "lockTitle": "Khoá gọi video của {name}?",
+            "lockText": "Người này rời cuộc gọi ngay và không vào được cuộc gọi nào, tới khi bạn mở khoá. Đồng hồ và chat vẫn dùng được.",
+            "lockedBy": "{name} khoá ngày {date}",
+            "noLocks": "Chưa khoá ai.",
+            "delete": "Xoá tin",
+            "deleteTitle": "Xoá tin của {name}?",
+            "deleteText": "Không ai trong phòng còn thấy tin này.",
+            "messageGone": "Tin này đã xoá.",
+            "noReports": "Không có báo cáo nào đang chờ.",
+            "noHandled": "Chưa có báo cáo nào được xử lý.",
+            "about": {
+                "ROOM": "Phòng {room}",
+                "USER": "{name} ở phòng {room}",
+                "MESSAGE": "Tin nhắn của {name} ở phòng {room}"
+            },
+            "sentBy": "Người báo: {name}, {time}",
+            "note": "Ghi chú:",
+            "handled": {
+                "RESOLVED": "{name} đã xử lý, {time}",
+                "DISMISSED": "{name} đã bỏ qua, {time}"
+            },
+            "dismiss": "Bỏ qua",
+            "resolve": "Đã xử lý",
+            "reopen": "Mở lại",
+            "total": {
+                "openRooms": "phòng đang mở",
+                "people": "chỗ có người",
+                "present": "đang trong phòng",
+                "calling": "đang gọi",
+                "focus": "tập trung trong 30 ngày",
+                "waiting": "báo cáo đang chờ"
+            },
+            "calls": {
+                "title": "Băng thông gọi, tháng {month}",
+                "mode": {
+                    "FULL": "Đủ hình và tiếng",
+                    "AUDIO_ONLY": "Chỉ còn tiếng",
+                    "OFF": "Đã tắt gọi"
+                },
+                "used": "{used} GB",
+                "caps": "Tới {video} GB thì mọi phòng chỉ còn tiếng, tới {audio} GB thì tắt gọi.",
+                "onlyEstimated": "Số này do BandUp ước tính. Nhà cung cấp chưa cho số đo.",
+                "both": "BandUp ước tính {estimated} GB, nhà cung cấp đo {measured} GB. Số lớn hơn được dùng."
+            }
+        }
     }
 }

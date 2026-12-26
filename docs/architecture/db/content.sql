@@ -64,7 +64,7 @@ CREATE TABLE content.media_asset (
   section_id   uuid REFERENCES content.section(id),
   group_id     uuid REFERENCES content.question_group(id),
   question_id  uuid REFERENCES content.question(id),
-  kind         text NOT NULL,                   -- AUDIO | IMAGE
+  kind         text NOT NULL,                   -- AUDIO | IMAGE | COVER (ảnh bìa, chỉ của section, tối đa một)
   object_key   text NOT NULL,
   mime_type    text NOT NULL,
   duration_ms  int,

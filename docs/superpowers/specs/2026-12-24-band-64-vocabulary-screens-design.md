@@ -153,7 +153,7 @@ flowchart TD
 - **Lần sau quay lại:** mở bất kỳ trang bộ thẻ nào cũng gửi nốt câu còn giữ, của mọi bộ.
 - **Thẻ vừa bị xoá ở máy khác:** server nói rõ thẻ nào không còn. Trang bỏ câu của thẻ đó, gửi lại phần còn lại rồi tải lại bộ. Nếu thẻ mất chỉ là thẻ bị chọn nhầm thì câu trả lời vẫn được gửi, bỏ mỗi chi tiết chọn nhầm.
 - **Bộ đã bị xoá:** bỏ các câu đang giữ của bộ đó và báo một lần.
-- **Server từ chối vì lý do khác (400, 403):** giữ câu, ngừng gửi lặp, hiện lỗi kèm nút thử lại. Riêng 403 được gửi lại một lần ngay: Spring đổi token XSRF ở mỗi phản hồi, nên một yêu cầu rời máy đúng lúc đó mang token cũ và bị từ chối oan.
+- **Server từ chối vì lý do khác (400, 403):** giữ câu, ngừng gửi lặp, hiện lỗi kèm nút thử lại. Token XSRF cũ do `apiClient` tự gửi lại một lần (BAND-83), hàng đợi không cần biết.
 - **Trình duyệt chặn lưu trữ:** vẫn học và gửi bình thường, đóng tab khi còn câu chưa gửi thì trình duyệt hỏi lại.
 - **Trạng thái trên màn hình** là kết quả của server, phủ thêm các câu chưa gửi.
 
@@ -232,7 +232,7 @@ Bu chỉ có ở danh sách trống và lúc xong lượt. Stripe không áp d�
 | Đang tải, rỗng | Khung chờ. Chưa có bộ nào khác với không có bộ khớp từ khoá |
 | Mất mạng, 5xx | Đang học: dải vàng ghi số câu đang giữ trên máy, vẫn học tiếp. Trang khác: báo lỗi và nút thử lại |
 | 401 | Về trang đăng nhập, câu chưa gửi còn nguyên |
-| 403 | Gửi lại một lần. Vẫn 403 thì báo không có quyền, giữ câu trả lời, ngừng gửi lặp |
+| 403 | Báo không có quyền, giữ câu trả lời, ngừng gửi lặp |
 | 404 | Trang không tìm thấy, không nói bộ có tồn tại hay không |
 | 409 | Đủ 100 bộ, bộ đủ 500 thẻ: báo ở form, giữ nguyên chữ đã nhập. Thẻ đã xoá: tự xử lý như trên |
 | 429 | Form: số giây phải chờ. Gửi câu: tự chờ rồi gửi tiếp |

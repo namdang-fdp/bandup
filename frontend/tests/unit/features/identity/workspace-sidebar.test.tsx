@@ -22,6 +22,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/lib/notifications/use-unread', () => ({ useUnread: () => 0 }));
 
+const scrolled = vi.fn();
 let root: Root;
 let container: HTMLElement;
 beforeEach(() => {
@@ -34,6 +35,7 @@ beforeEach(() => {
         addListener() {},
         removeListener() {},
     }));
+    Element.prototype.scrollIntoView = scrolled;
     container = document.body.appendChild(document.createElement('div'));
     root = createRoot(container);
 });
@@ -73,7 +75,20 @@ it('marks the open page and keeps the same sidebar between pages', async () => {
     const nav = container.querySelector('nav');
     await open('/decks', []);
     expect(current()).toEqual(['/decks']);
+    // A low window may not show it otherwise.
+    expect(scrolled.mock.contexts.at(-1)).toBe(
+        container.querySelector('a[href="/decks"]'),
+    );
     expect(container.querySelector('nav')).toBe(nav);
+});
+
+it('shows the open page again when items that come later move it', async () => {
+    await open('/decks', []);
+    scrolled.mockClear();
+    await open('/decks', []);
+    expect(scrolled).not.toHaveBeenCalled();
+    await open('/decks', ['user:manage']);
+    expect(scrolled).toHaveBeenCalledTimes(1);
 });
 
 it('offers user management to those who may manage users', async () => {
@@ -106,6 +121,17 @@ it('offers tests to authors and the queue to reviewers', async () => {
     await open('/account', ['content:review']);
     expect(links()).toContain('/admin/tests');
     expect(links()).toContain('/admin/lessons');
+});
+
+it('offers the blog to everyone, writing to authors and the queue to reviewers', async () => {
+    await open('/blog/some-article', []);
+    expect(current()).toEqual(['/blog']);
+    expect(links()).not.toContain('/my/posts');
+    await open('/my/posts/some-id', ['blog:write']);
+    expect(current()).toEqual(['/my/posts']);
+    expect(links()).not.toContain('/admin/blog');
+    await open('/admin/blog/reports', ['blog:review']);
+    expect(current()).toEqual(['/admin/blog']);
 });
 
 it('keeps the account pages in the menu of the avatar', async () => {
@@ -157,6 +183,7 @@ it('starts with the home page, for everyone', async () => {
         '/achievements',
         '/league',
         '/friends',
+        '/blog',
     ]);
     expect(current()).toEqual(['/practice']);
     await open('/listening', []);
@@ -183,6 +210,7 @@ const learner = [
     ['Luyện thi', 5],
     ['Từ vựng', 3],
     ['Thi đua', 3],
+    ['Blog', 1],
 ];
 
 it('groups the menu and leaves out groups with nothing in them', async () => {

@@ -10,6 +10,10 @@ public record SharedDeckResponse(
         UUID id,
         String title,
         @Schema(types = {"string", "null"}) String description,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The uploaded picture. Signed; works for one hour")
+                String coverUrl,
         @Schema(description = "In the order they were added") List<Card> items) {
     @Schema(name = "SharedCard")
     public record Card(

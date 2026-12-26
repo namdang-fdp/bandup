@@ -33,5 +33,18 @@ public interface ActivityRepository extends JpaRepository<Activity, Activity.Key
             Instant now,
             Instant studiedAt);
 
-    List<Activity> findByUserIdAndActivityDate(UUID userId, LocalDate day);
+    /** What gives minutes and XP: everything but focus. */
+    @Query(
+            """
+            SELECT a FROM Activity a
+            WHERE a.userId = :userId AND a.activityDate = :day AND a.source <> FOCUS
+            """)
+    List<Activity> practised(UUID userId, LocalDate day);
+
+    @Query(
+            """
+            SELECT coalesce(sum(a.seconds), 0) FROM Activity a
+            WHERE a.userId = :userId AND a.activityDate = :day AND a.source = FOCUS
+            """)
+    long focused(UUID userId, LocalDate day);
 }

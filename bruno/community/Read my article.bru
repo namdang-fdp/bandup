@@ -1,0 +1,15 @@
+meta {
+  name: Read my article
+  type: http
+  seq: 577
+}
+
+get {
+  url: http://localhost:3000/api/v1/my/posts/{{postId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs the author. Take editVersion from here.
+}

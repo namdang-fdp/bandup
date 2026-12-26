@@ -1,5 +1,6 @@
 import type { AxiosResponse } from 'axios';
 import { apiClient } from '@/lib/api/client';
+import { sendToStorage } from '@/lib/api/storage';
 import type { components, paths } from '@/lib/api/schema';
 
 type Schemas = components['schemas'];
@@ -39,6 +40,20 @@ export const createDeck = (body: SaveDeck) =>
 export const updateDeck = (id: string, body: SaveDeck) =>
     apiClient.put<{ data: Deck }>(at(id), body).then(unwrap);
 
+/** Sends the file straight to storage, then puts it on the deck. */
+export async function saveDeckPicture(id: string, file: File) {
+    const upload = await apiClient
+        .post<{ data: Schemas['DeckCoverUploadResponse'] }>('/decks/uploads', {
+            contentType: file.type,
+        })
+        .then(unwrap);
+    await sendToStorage(upload, file);
+    await apiClient.put(`${at(id)}/cover`, { uploadKey: upload.key });
+}
+
+export const deleteDeckPicture = (id: string) =>
+    apiClient.delete(`${at(id)}/cover`);
+
 export const deleteDeck = (id: string) => apiClient.delete(at(id));
 
 export const addCards = (id: string, items: SaveCard[]) =>
@@ -61,6 +76,12 @@ export const sendAnswers = (id: string, reviews: Answer[]) =>
             { reviews },
             { timeout: 30_000 },
         )
+        .then(unwrap);
+
+/** Answers with the best time on this deck, which may be an older one. */
+export const saveMatchRecord = (id: string, ms: number) =>
+    apiClient
+        .put<{ data: { bestMs: number } }>(`${at(id)}/match-record`, { ms })
         .then(unwrap);
 
 const shared = (id: string) => `/shared-decks/${encodeURIComponent(id)}`;

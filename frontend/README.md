@@ -207,6 +207,8 @@ minute.
   tells one that was cut from one that is damaged. It then goes through `importSchema` like a file.
 - A pasted part keeps the files that were attached (`keepMedia`). When its question numbers jump they are
   left alone, because the AI has probably skipped a question and the next save says where.
+- `COVER` is a third kind of file, at most one for each part, set in a card of its own that shows the drawing until then. It
+  shows in lists only: the paper of a learner never has it, while authors and reviewers see it labelled.
 - The review page reads the history before the test and never reads again by itself, so nobody
   publishes a version they did not see.
 - `utils/test-diff.ts` compares a submission with the one before, or a new version with its original.
@@ -227,12 +229,39 @@ taking down need `content:publish`.
 - `utils/long-sentences.ts` warns about sentences too long to be handed in (over 300 words).
 - [`tools/voa-lessons`](../tools/voa-lessons/README.md) adds the first forty lessons as drafts.
 
+## The blog
+
+`features/blog/` has the public pages (`/blog`, `/blog/[slug]`), the author's (`/my/posts`, `/my/saved-posts`),
+the reviewers' (`/admin/blog`) and the comments below articles and tests
+([design](../docs/superpowers/specs/2026-12-26-band-29-blog-design.md)).
+
+- `api/server.ts` reads articles **without cookies**, so the HTML is the same for everyone and works
+  without JavaScript. What belongs to one reader (reactions, saved, comments) loads in the browser.
+- `OpenShell` puts public pages in the sidebar for people with an account and under a plain header for
+  visitors. Below it `useOpenAccount()` is the account, `null` for a visitor, `undefined` until it is known.
+- An article is a tree of nodes, never HTML. `components/rich-text.tsx` draws the nodes it knows and
+  leaves out the rest. Spring refuses the same things in `RichTextPolicy`, so change both together.
+- Only `components/rich-editor.tsx` imports Tiptap, and only the editor page loads it. The smoke test
+  fails when a reading page does. `components/comments.tsx` loads the thread when the reader comes near it.
+- `hooks/use-post-autosave.ts` saves like the test editor. `POST_CHANGED` stops it until the author picks
+  a version.
+- `utils/picture.ts` turns a photo into an upright JPEG of at most 2 MB, the only kind Spring takes.
+- The page of an article is laid out by its own width (`@container`), because the sidebar changes it.
+- `components/contents.tsx` draws the line beside the headings (`utils/rail.ts`) and moves its bright part
+  to what `hooks/use-reading.ts` finds on the screen. The idea is the "clerk" contents of Fumadocs.
+- Whoever has to sign in first comes back: call `useSignInFirst()`, which remembers the page
+  (`lib/auth/return-to.ts`).
+- `components/blog-shelf.tsx` is the part of the home page with the newest articles. It shows nothing when
+  there are none or Spring does not answer.
+- `components/view-counter.tsx` reports a view after the page was visible for ten seconds.
+- An old address answers with the article and its current `slug`. The page redirects with 308.
+
 ## Notifications
 
 The bell is `features/engagement/components/notification-bell.tsx`. The `(menu)` layout hands it to `WorkspaceShell`,
-so `identity` knows nothing about it. The shell asks for the number of unread ones every minute
-(`lib/notifications/use-unread.ts`); on a phone the menu button shows a dot. A new type needs an icon, a text
-and a place to open in that one component.
+so `identity` knows nothing about it. The layout of `/blog` does the same through `OpenShell`, for signed-in readers
+only. The study room of a learner goes on there the same way (`features/room/components/room-elsewhere.tsx`). The shell asks for the number of unread ones every minute (`lib/notifications/use-unread.ts`); on a phone the
+menu button shows a dot. It opens a popover that is never higher than 32rem. A new type needs an icon, a text and a place to open in that one component.
 
 ## Taking a test
 
@@ -278,6 +307,7 @@ sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowi
 
 - A clip of the library opens a dialog to choose between dictation and shadowing (`?mode=shadowing`).
   The clip itself has no switch: each screen has one task.
+- A listening part of a test shows its uploaded cover, if any, like the poster of a lesson.
 - The filter shows only topics that have lessons (`filledTopics` in `library.tsx`). Add a topic there
   together with its first lesson.
 - The library hears of a lesson or a test within five minutes of publishing, when Spring compares
@@ -306,9 +336,10 @@ sidebar; [design](../docs/superpowers/specs/2026-12-25-band-85-dictation-shadowi
 ## Studying words
 
 `features/vocabulary/` has the decks (`/decks`), a deck and its cards (`/decks/[id]`), adding many cards
-at once (`/decks/[id]/add`) and four ways to study: `flip`, `choice`, `type` and `test`
-([design](../docs/superpowers/specs/2026-12-24-band-64-vocabulary-screens-design.md)). Studying has no
-sidebar, so those four live outside `(menu)`.
+at once (`/decks/[id]/add`) and the ways to study: `flip`, `choice`, `type`, `cloze`, `match` and
+`test` ([design](../docs/superpowers/specs/2026-12-24-band-64-vocabulary-screens-design.md),
+[games](../docs/superpowers/specs/2026-12-26-covers-and-word-games-design.md)). Studying has no sidebar, so
+those live outside `(menu)`.
 
 - `hooks/use-answer-queue.ts` keeps every answer in `localStorage` until Spring has it, and sends them
   every ten seconds, at the end of a round and when the page is left. Every page about decks uses it
@@ -320,6 +351,13 @@ sidebar, so those four live outside `(menu)`.
 - Progress on screen is the server's copy with the waiting answers on top (`utils/progress.ts`).
 - Choices need three other cards that differ in both word and meaning (`utils/choices.ts`). A card
   without them is left out, and a deck without any such card has `choice` and `test` closed.
+- `utils/cloze.ts` finds the word of a card in its example, also when it is inflected. A card without a
+  match is not asked. An irregular verb it does not know goes into its table.
+- `match` is a game against the clock and sends no answers: a pair may be right by elimination. It only
+  keeps the best time of the owner on the deck.
+- Every deck has a picture: an uploaded one (`components/deck-picture.tsx`, only for `content:publish`; a
+  copy keeps it) or the drawn stack of cards.
+- `hooks/use-voice.ts` reads words with a voice of the browser. A question never offers to read its answer.
 - `utils/text.ts` cleans text the way Spring does (`VocabItemRequest`). Change both together.
 
 ## Turning ideas into sentences
@@ -395,7 +433,8 @@ such as a container.
 
 - Text of a test is Markdown by any user. Show it only through `src/components/markdown.tsx`:
   HTML stays text, links open in a new tab, pictures from other sites do not load.
-- Render user or exam HTML only through `src/components/safe-html.tsx`. Lint
-  rejects `dangerouslySetInnerHTML` elsewhere.
+- Render user or exam HTML only through `src/components/safe-html.tsx`. The one other place with
+  `dangerouslySetInnerHTML` is `features/blog/components/json-ld.tsx`, for structured data. Lint rejects
+  it everywhere else.
 - Admin routes need a role check on the server and in the API, not only a hidden
   menu ([ADR-011](../docs/adr/011-web.md)).

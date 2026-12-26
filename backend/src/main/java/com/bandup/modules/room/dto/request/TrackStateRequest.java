@@ -1,0 +1,5 @@
+package com.bandup.modules.room.dto.request;
+
+import jakarta.validation.constraints.NotNull;
+
+public record TrackStateRequest(@NotNull Boolean muted) {}

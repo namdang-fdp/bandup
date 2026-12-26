@@ -1,10 +1,10 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
-import { IconTile, kindLooks, skillLooks } from '@/components/exam/exam-labels';
+import { TestCover } from '@/components/covers/test-cover';
+import { skillLooks } from '@/components/exam/exam-labels';
 import {
     exams,
     known,
@@ -12,20 +12,20 @@ import {
     SearchBar,
     useListFilters,
 } from '@/components/list-filters';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Workspace } from '@/components/workspace';
 import { useAccount } from '@/lib/auth/use-account';
 import type { Skill } from '@/lib/exam/exam-structure';
-import { cn } from '@/lib/utils';
 import type { TestSummary } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts, useTests } from '../hooks/use-attempts';
 import { ListState } from '@/components/list-state';
 import { OpenAttempt } from './open-attempt';
 
-const pageSize = 20;
+/** Fills rows of two and of three. */
+const pageSize = 24;
 /** Speaking cannot be practised. */
 const skills: Skill[] = ['LISTENING', 'READING', 'WRITING'];
 
@@ -114,20 +114,16 @@ function Tests() {
                 <ListState query={list}>
                     {({ data: tests }) =>
                         tests.length ? (
-                            <Card
+                            <ul
                                 aria-busy={list.isPlaceholderData}
-                                className="block px-2 py-2 transition-opacity aria-busy:opacity-60 md:px-3"
+                                className="grid gap-5 transition-opacity aria-busy:opacity-60 sm:grid-cols-2 xl:grid-cols-3"
                             >
-                                <ul className="divide-y">
-                                    {tests.map((test) => (
-                                        <Row
-                                            key={test.id}
-                                            test={test}
-                                            skill={skill}
-                                        />
-                                    ))}
-                                </ul>
-                            </Card>
+                                {tests.map((test) => (
+                                    <li key={test.id} className="min-w-0">
+                                        <TestCard test={test} skill={skill} />
+                                    </li>
+                                ))}
+                            </ul>
                         ) : title || skill || page ? (
                             <Card className="items-center gap-4 px-6 py-12 text-center">
                                 <p className="text-lg font-bold">
@@ -172,47 +168,29 @@ function Tests() {
     );
 }
 
-function Row({ test, skill }: { test: TestSummary; skill?: Skill }) {
-    const t = useTranslations('practice.list');
+function TestCard({ test, skill }: { test: TestSummary; skill?: Skill }) {
     const content = useTranslations('content');
     const text = useAttemptText();
-    const look =
-        test.kind === 'FULL'
-            ? kindLooks.FULL
-            : (skillLooks[test.skills[0]] ?? kindLooks.PART);
     return (
-        <li className="py-1">
-            <Link
-                href={`/practice/${test.id}${skill ? `?skill=${skill}` : ''}`}
-                className="group hover:bg-accent focus-visible:ring-ring/50 flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors outline-none focus-visible:ring-[3px]"
-            >
-                <IconTile {...look} />
-                <span className="min-w-0 flex-1">
-                    <span className="block text-lg leading-snug font-extrabold break-words">
-                        {test.title}
-                    </span>
-                    <span className="text-muted-foreground block text-sm font-semibold">
-                        {text.scope(test)} ·{' '}
-                        {content('view.minutes', {
-                            count: Math.round(test.durationSeconds / 60),
-                        })}
-                        {test.aiGenerated &&
-                            ` · ${content('source.AI_GENERATED')}`}
-                    </span>
+        <Link
+            href={`/practice/${test.id}${skill ? `?skill=${skill}` : ''}`}
+            className="group focus-visible:ring-ring/50 bg-card flex h-full flex-col overflow-hidden rounded-3xl shadow-sm transition-shadow outline-none hover:shadow-lg focus-visible:ring-[3px]"
+        >
+            <span className="relative block aspect-video overflow-hidden">
+                <TestCover test={test} />
+            </span>
+            <span className="grid gap-1 px-5 pt-4 pb-5">
+                <span className="group-hover:text-brand-text text-lg leading-snug font-extrabold break-words">
+                    {test.title}
                 </span>
-                <span
-                    className={cn(
-                        buttonVariants({ variant: 'secondary', size: 'sm' }),
-                        'max-md:hidden',
-                    )}
-                >
-                    {t('choose')}
+                <span className="text-muted-foreground text-sm font-semibold">
+                    {text.scope(test)} ·{' '}
+                    {content('view.minutes', {
+                        count: Math.round(test.durationSeconds / 60),
+                    })}
+                    {test.aiGenerated && ` · ${content('source.AI_GENERATED')}`}
                 </span>
-                <ChevronRight
-                    aria-hidden
-                    className="text-muted-foreground size-5 shrink-0 md:hidden"
-                />
-            </Link>
-        </li>
+            </span>
+        </Link>
     );
 }

@@ -1,0 +1,29 @@
+meta {
+  name: Report the room, somebody in it or a message
+  type: http
+  seq: 569
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/reports
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "userId": "{{userId}}",
+    "messageId": null,
+    "reason": "HARASSMENT",
+    "note": "Nói tục trong lúc gọi"
+  }
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Administrators look at it. The reader no longer hears and sees a reported person, or sees a reported message or room. The room itself can be reported from outside.
+}

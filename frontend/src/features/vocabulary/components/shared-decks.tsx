@@ -43,7 +43,11 @@ export function SharedDecks() {
                                     key={id}
                                     className="group bg-card has-[a:focus-visible]:ring-ring/50 relative overflow-hidden rounded-3xl shadow-sm transition-shadow hover:shadow-lg has-[a:focus-visible]:ring-[3px]"
                                 >
-                                    <DeckCover id={id} term={deck.coverTerm} />
+                                    <DeckCover
+                                        id={id}
+                                        term={deck.coverTerm}
+                                        url={deck.coverUrl}
+                                    />
                                     <div className="grid gap-1 px-5 pt-3 pb-5">
                                         <h2 className="truncate font-sans text-lg leading-snug font-extrabold">
                                             {/* Covers the whole tile. */}

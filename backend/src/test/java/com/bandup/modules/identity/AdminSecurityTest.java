@@ -9,10 +9,12 @@ import static org.mockito.Mockito.when;
 
 import com.bandup.ApiClient;
 import com.bandup.ApiClient.Reply;
+import com.bandup.CommittedEvents;
 import com.bandup.database.PostgresTestBase;
 import com.bandup.infrastructure.auth.BetterAuthAdapter;
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminCommand;
 import com.bandup.infrastructure.auth.BetterAuthAdapter.AdminOutcome;
+import com.bandup.modules.identity.event.AccountLockedEvent;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +23,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -38,6 +41,7 @@ class AdminSecurityTest {
 
     @MockitoBean BetterAuthAdapter auth;
     @Autowired JdbcTemplate jdbc;
+    @Autowired ConfigurableApplicationContext context;
     ApiClient api;
     String learner;
 
@@ -124,6 +128,20 @@ class AdminSecurityTest {
             assertThat(reply.status()).as(step.get(0)).isEqualTo(200);
             assertThat(reply.data().path("status").asString()).isEqualTo(step.get(1));
             assertThat(status()).isEqualTo(step.get(1));
+        }
+    }
+
+    @Test
+    void tellsOtherModulesToCloseWhatIsOpen() {
+        try (var locked = new CommittedEvents<>(context, AccountLockedEvent.class)) {
+            for (String action : List.of("UNLOCK", "RESET_TWO_FACTOR"))
+                assertThat(send("admin", learner, json(action)).status()).isEqualTo(200);
+            assertThat(locked.all()).isEmpty();
+            for (String action : List.of("LOCK", "REVOKE_SESSIONS"))
+                assertThat(send("admin", learner, json(action)).status()).isEqualTo(200);
+            assertThat(locked.all())
+                    .extracting(event -> event.userId().toString())
+                    .containsExactly(learner, learner);
         }
     }
 

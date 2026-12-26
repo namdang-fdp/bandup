@@ -4,8 +4,13 @@ import com.bandup.modules.engagement.entity.Activity;
 import com.bandup.modules.practice.api.dto.AttemptReport;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
@@ -17,6 +22,9 @@ public final class ActivityPolicy {
     private static final int WORD_MAX = 60;
     private static final int SENTENCE_UNKNOWN = 20;
     private static final int SENTENCE_MAX = 180;
+
+    /** Focus of one day that makes it a day of studying: the shortest phase of the clock. */
+    public static final int FOCUS_DAY = 5 * 60;
 
     private ActivityPolicy() {}
 
@@ -47,6 +55,19 @@ public final class ActivityPolicy {
                                         one -> one.getStudiedAt().truncatedTo(ChronoUnit.MINUTES),
                                         Collectors.summingInt(Activity::getSeconds)));
         return others + byMinute.values().stream().mapToInt(seconds -> Math.min(60, seconds)).sum();
+    }
+
+    /** The seconds of each day between two moments. */
+    public static Map<LocalDate, Integer> focus(Instant from, Instant to, ZoneId zone) {
+        var days = new TreeMap<LocalDate, Integer>();
+        for (var at = from; at.isBefore(to); ) {
+            var day = LocalDate.ofInstant(at, zone);
+            var midnight = day.plusDays(1).atStartOfDay(zone).toInstant();
+            var end = midnight.isBefore(to) ? midnight : to;
+            days.put(day, (int) Duration.between(at, end).toSeconds());
+            at = end;
+        }
+        return days;
     }
 
     /** How many questions have an answer. */

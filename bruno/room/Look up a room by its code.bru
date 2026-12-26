@@ -1,0 +1,15 @@
+meta {
+  name: Look up a room by its code
+  type: http
+  seq: 532
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/codes/{{code}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. What a link shows before entering. Case, spaces and dashes do not matter.
+}

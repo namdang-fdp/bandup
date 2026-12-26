@@ -13,7 +13,10 @@ import lombok.Getter;
 import java.time.Instant;
 import java.util.UUID;
 
-/** One thing that happened. Its id is the one of the event, never a new one. */
+/**
+ * One thing that happened. Its id is the one of the event, never a new one. Comments are different:
+ * those the learner has not read about yet share a row, see NotificationComment.
+ */
 @Entity
 @Table(schema = "engagement", name = "notification")
 @Getter
@@ -24,8 +27,13 @@ public class Notification {
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
-    /** About a test: its id, its title at that time and what the reviewer wrote. */
+    /** About a test or an article: its id, its title at that time and what the reviewer wrote. */
     private UUID testId;
+
+    private UUID postId;
+
+    /** Null when the article is not public. */
+    private String postSlug;
 
     private String title;
     private String note;
@@ -33,7 +41,21 @@ public class Notification {
     /** About a plan. */
     private String planName;
 
+    /** When the plan or the invitation ends. */
     private Instant endsAt;
+
+    /** About a study room: an invitation, or a study time that {@code title} names. */
+    private UUID roomId;
+
+    private String roomName;
+
+    /** Who invited. */
+    private String personName;
+
+    private Instant startsAt;
+
+    /** How many comments it stands for, 1 for everything else. */
+    private int amount;
 
     private Instant occurredAt;
     private Instant readAt;

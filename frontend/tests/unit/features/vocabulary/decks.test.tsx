@@ -10,7 +10,15 @@ import { SharedDecks } from '@/features/vocabulary/components/shared-decks';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
 import { router } from '../../navigation';
-import { button, click, settle, setup, text, write } from '../../render';
+import {
+    attach,
+    button,
+    click,
+    settle,
+    setup,
+    text,
+    write,
+} from '../../render';
 import { card, deck, words } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
@@ -29,6 +37,7 @@ const summary = (changes: Partial<api.DeckSummary> = {}): api.DeckSummary => ({
     itemCount: 42,
     knownCount: 18,
     coverTerm: 'commute',
+    coverUrl: null,
     ...changes,
 });
 const lists = (...decks: api.DeckSummary[]) =>
@@ -159,7 +168,7 @@ it('links to the ways to study in the chosen direction', async () => {
 it('closes the choices of a small deck and says why', async () => {
     vi.mocked(api.getDeck).mockResolvedValue(deck(words().slice(0, 3)));
     await screen.render(<DeckPage id="d-1" />);
-    expect(text()).toContain(t.modes.locked);
+    expect(text()).toContain(t.modes.locked.options);
     const links = [...document.querySelectorAll('a')].map((a) =>
         a.getAttribute('href'),
     );
@@ -425,10 +434,46 @@ it('lets only staff share a deck, and asks first', async () => {
     expect(toast.success).toHaveBeenCalled();
 });
 
+it('lets only staff change the picture of a deck, when they save', async () => {
+    URL.createObjectURL = () => 'blob:new';
+    URL.revokeObjectURL = () => {};
+    const edit = async (key: string, permissions: string[]) => {
+        await screen.render(<DeckPage key={key} id="d-1" />, { permissions });
+        await click('Thao tác với bộ Môi trường');
+        await click(t.list.edit);
+    };
+    const input = () =>
+        document.querySelector<HTMLInputElement>('input[type=file]')!;
+    await edit('learner', []);
+    expect(input()).toBeNull();
+
+    vi.mocked(api.updateDeck).mockResolvedValue(deck());
+    vi.mocked(api.getDeck).mockResolvedValue(
+        deck(words(), { coverUrl: 'https://files.test/old' }),
+    );
+    await edit('staff', ['content:publish']);
+    await attach(input(), new File(['x'], 'a.svg', { type: 'image/svg+xml' }));
+    expect(text()).toContain(messages.content.media.IMAGE.type);
+    const file = new File(['x'], 'a.png', { type: 'image/png' });
+    await attach(input(), file);
+    expect(text()).not.toContain(messages.content.media.IMAGE.type);
+    expect(document.querySelector('img[src="blob:new"]')).not.toBeNull();
+    expect(api.saveDeckPicture).not.toHaveBeenCalled();
+    await click(t.deckForm.save);
+    expect(api.saveDeckPicture).toHaveBeenCalledWith('d-1', file);
+
+    await edit('again', ['content:publish']);
+    await click(messages.content.media.IMAGE.remove);
+    await click(t.deckForm.save);
+    expect(api.deleteDeckPicture).toHaveBeenCalledWith('d-1');
+    expect(api.saveDeckPicture).toHaveBeenCalledOnce();
+});
+
 it('shows the library and saves a deck from it', async () => {
-    const { itemCount, coverTerm, id, title, description } = summary();
+    const { itemCount, coverTerm, coverUrl, id, title, description } =
+        summary();
     vi.mocked(api.listSharedDecks).mockResolvedValue({
-        data: [{ id, title, description, itemCount, coverTerm }],
+        data: [{ id, title, description, itemCount, coverTerm, coverUrl }],
         meta: { total: 1 },
     });
     await screen.render(<SharedDecks />);
@@ -441,6 +486,7 @@ it('shows the library and saves a deck from it', async () => {
         id,
         title,
         description: evil,
+        coverUrl,
         items: [card('commute', evil, { exampleEn: evil })],
     });
     vi.mocked(api.copySharedDeck)

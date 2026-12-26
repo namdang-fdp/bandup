@@ -9,10 +9,13 @@ Web / Android → Cloudflare Tunnel → core_nginx
                                     ├─ /              → Next.js
                                     ├─ /api/auth/*    → Better Auth → auth
                                     ├─ /api/v1/*      → Spring      → 9 schema nghiệp vụ
+                                    ├─ /api/v1/socket → Spring (WebSocket, phòng học)
                                     ├─ /ws/speaking   → ai-service  → ai_cost
                                     └─ host media     → MinIO (URL ký)
 
 Spring → Better Auth (xác minh phiên, thao tác bảo mật của admin)
+Spring → Cloudflare Realtime (thương lượng video của phòng học)
+Trình duyệt ↔ Cloudflare Realtime (hình và tiếng, không qua VPS)
 Spring → ai-service (REST nội bộ) → Foundry / Groq / Cloudflare / Azure Speech
 ai-service → Spring (đổi vé, kiểm lại phiên và gói, gửi câu trả lời)
 Spring → avatar-service (REST nội bộ) → Blender
@@ -26,6 +29,7 @@ Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service r
 4. **Luyện từng câu** — Practice đối chiếu với ContentApi mỗi 5 phút, cắt câu, rồi job nhờ ai-service tìm mốc câu, dịch và tra phiên âm. Chấm một câu nói là lời gọi trực tiếp, ngoài transaction, tối đa 12 giây, không lưu bản ghi. [ADR-005](../adr/005-ai.md) và [ADR-006](../adr/006-storage.md).
 5. **Nói live** (BAND-76) — Spring giữ lượt, tạo phiên và cấp vé một lần, sống 30 giây, chỉ lưu mã băm trong Postgres. Trình duyệt gửi vé trong frame đầu của `/ws/speaking`. ai-service đổi vé lấy kịch bản, điều khiển cả buổi nói, hỏi lại quyền mỗi 60 giây. Bản ghi đi thẳng vào MinIO bằng link ký, không qua Spring. Câu trả lời và lúc kết thúc gửi về `/internal/v1/speaking`, gửi hai lần vẫn đúng. Practice chốt hoặc trả lượt rồi tạo job chấm. Phiên không ai kết thúc thì job mỗi phút tự đóng. Cách gắn vào tính năng khác: [phòng nói](../integration/speaking-room.md). [ADR-002](../adr/002-session.md) và [ADR-006](../adr/006-storage.md).
 6. **Giám khảo 3D** (BAND-76) — Người học tạo gương mặt trong khung Avaturn, file GLB lên thẳng MinIO, job nhờ avatar-service đổi sang VRM bằng Blender. Phòng dựng sẵn bằng code ở [tools/rooms](../../tools/rooms/README.md), ánh sáng tính trước nên trình duyệt chỉ phải vẽ.
+7. **Phòng học** — Mọi thao tác ghi đi qua HTTP, socket chỉ đẩy thay đổi xuống. Đồng hồ nằm trong Postgres. Hình và tiếng đi thẳng giữa trình duyệt và Cloudflare, backend cấp chỗ và kiểm quyền từng luồng. [ADR-014](../adr/014-study-rooms.md).
 
 ## Dữ liệu và migration
 

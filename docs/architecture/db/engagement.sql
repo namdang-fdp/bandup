@@ -11,7 +11,7 @@ CREATE TABLE engagement.goal_setting (
 );
 
 CREATE TABLE engagement.activity (
-  source         text NOT NULL,                -- WORDS | SENTENCE | ATTEMPT
+  source         text NOT NULL,                -- WORDS | SENTENCE | ATTEMPT | FOCUS (a study room, streak only)
   source_id      uuid NOT NULL,
   activity_date  date NOT NULL,
   user_id        uuid NOT NULL,
@@ -102,16 +102,32 @@ CREATE TABLE engagement.reminder (
 );
 
 CREATE TABLE engagement.notification (
-  id           uuid PRIMARY KEY,               -- the id of what happened
+  id           uuid PRIMARY KEY,               -- the id of what happened; a new one for comments
   user_id      uuid NOT NULL,
   type         text NOT NULL,                  -- TEST_PUBLISHED | TEST_RETURNED | TEST_ARCHIVED | PLAN_ENDING
+                                               -- | POST_PUBLISHED | POST_RETURNED | POST_REMOVED | POST_COMMENTED | COMMENT_ANSWERED
+                                               -- | ROOM_INVITATION | STUDY_REMINDER
   test_id      uuid,
-  title        text,                           -- of the test, at that time
+  post_id      uuid,
+  post_slug    text,                           -- address of the article, when it was public
+  title        text,                           -- of the test, article or study time, at that time
+  amount       integer NOT NULL DEFAULT 1,     -- comments it stands for: unread ones at one place share a row
   note         text,                           -- what the reviewer wrote
   plan_name    text,
-  ends_at      timestamptz,
+  ends_at      timestamptz,                    -- of the plan or the invitation
+  room_id      uuid,
+  room_name    text,
+  person_name  text,                           -- who invited
+  starts_at    timestamptz,                    -- of the study time
   occurred_at  timestamptz NOT NULL,           -- kept for 90 days
   read_at      timestamptz
+);
+
+CREATE TABLE engagement.notification_comment ( -- comments a learner was told about, for 90 days
+  user_id      uuid NOT NULL,
+  comment_id   uuid NOT NULL,
+  occurred_at  timestamptz NOT NULL,
+  PRIMARY KEY (user_id, comment_id)
 );
 
 CREATE TABLE engagement.push_device (

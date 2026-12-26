@@ -6,7 +6,7 @@ export const promptOf = (card: VocabCard, direction: Direction) =>
 export const answerOf = (card: VocabCard, direction: Direction) =>
     direction === 'EN_VI' ? card.meaningVi : card.term;
 
-function shuffled<Item>(items: Item[], random: () => number) {
+export function shuffled<Item>(items: Item[], random: () => number) {
     const all = [...items];
     for (let i = all.length - 1; i > 0; i--) {
         const j = Math.floor(random() * (i + 1));

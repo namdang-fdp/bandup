@@ -59,4 +59,11 @@ public interface FriendshipRepository extends JpaRepository<Friendship, UUID> {
             WHERE f.status = ACCEPTED AND (f.requesterId = :userId OR f.addresseeId = :userId)
             """)
     long countFriends(UUID userId);
+
+    @Query(
+            """
+            SELECT f FROM Friendship f
+            WHERE f.status = ACCEPTED AND (f.requesterId = :userId OR f.addresseeId = :userId)
+            """)
+    List<Friendship> findAccepted(UUID userId);
 }

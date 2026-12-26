@@ -1,6 +1,8 @@
 package com.bandup;
 
+import static org.assertj.core.api.Assertions.as;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 
 import com.bandup.database.PostgresTestBase;
 
@@ -96,6 +98,26 @@ class SessionTest {
     }
 
     @Test
+    void keepsTheCsrfTokenOfTheBrowserSession() throws Exception {
+        var client = HttpClient.newHttpClient();
+        var first = client.send(request("valid"), HttpResponse.BodyHandlers.discarding());
+        assertThat(first.headers().allValues("Set-Cookie"))
+                .singleElement(as(STRING))
+                .startsWith("XSRF-TOKEN=")
+                .doesNotContain("XSRF-TOKEN=;");
+        // A second one would break every write that is on its way meanwhile.
+        var later =
+                HttpRequest.newBuilder(request("valid"), (k, v) -> !k.equalsIgnoreCase("cookie"))
+                        .header("Cookie", "bandup.session_token=valid; XSRF-TOKEN=fixture")
+                        .build();
+        assertThat(
+                        client.send(later, HttpResponse.BodyHandlers.discarding())
+                                .headers()
+                                .allValues("Set-Cookie"))
+                .isEmpty();
+    }
+
+    @Test
     void verifiesEveryRequestAndNeverTrustsBrowserIdentity() throws Exception {
         var client = HttpClient.newHttpClient();
         var body = HttpResponse.BodyHandlers.ofString();
@@ -119,7 +141,7 @@ class SessionTest {
         assertThat(a.get().statusCode()).isEqualTo(200);
         assertThat(a.get().body())
                 .contains(
-                        "\"displayName\":\"Demo\",\"permissions\":[\"content:write\"],\"adminAccess\":\"NONE\"")
+                        "\"displayName\":\"Demo\",\"permissions\":[\"blog:write\",\"content:write\"],\"adminAccess\":\"NONE\"")
                 .doesNotContain(user, "fake", "example.test")
                 .isEqualTo(b.get().body());
         assertThat(a.get().headers().allValues("Set-Cookie"))

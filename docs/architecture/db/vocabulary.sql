@@ -5,6 +5,8 @@ CREATE TABLE vocabulary.deck (
   title        text NOT NULL,
   description  text,
   visibility   text NOT NULL,                 -- PRIVATE | PUBLIC
+  match_best_ms int,                          -- kỷ lục ghép cặp của chủ bộ thẻ
+  cover_object_key text,                      -- bản chép dùng chung file
   created_at   timestamptz NOT NULL,
   updated_at   timestamptz NOT NULL
 );

@@ -48,6 +48,7 @@ const test = (changes: Partial<api.ManagedTest> = {}): api.ManagedTest => ({
     lastReview: null,
     createdAt: '2026-12-01T03:00:00Z',
     publishedAt: null,
+    coverUrl: null,
     ...changes,
 });
 const answer = (...tests: api.ManagedTest[]) =>

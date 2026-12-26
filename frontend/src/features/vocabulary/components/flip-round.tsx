@@ -42,7 +42,8 @@ const grades = [
 ] as const;
 type Rating = (typeof grades)[number]['rating'];
 
-function Flip({ study }: { study: Study }) {
+/** A round over `study.cards`. */
+export function Flip({ study }: { study: Study }) {
     const { deck, cards, direction, queue } = study;
     const round = useRound(cards, () => pickRound(cards, direction));
     const { card, step } = round;

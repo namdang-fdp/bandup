@@ -16,7 +16,9 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -35,6 +37,12 @@ public class PracticeApiServiceImpl implements PracticeApi {
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
         var scores = scoring.skillScores(List.of(attemptId)).getOrDefault(attemptId, List.of());
         return mapper.toReport(attempt, scores);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Set<String> submittedParts(UUID userId, Collection<UUID> testIds) {
+        return attempts.findSubmittedParts(userId, testIds);
     }
 
     @Override

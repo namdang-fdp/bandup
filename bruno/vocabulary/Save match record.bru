@@ -1,0 +1,25 @@
+meta {
+  name: Save match record
+  type: http
+  seq: 424
+}
+
+put {
+  url: http://localhost:3000/api/v1/decks/{{deckId}}/match-record
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"ms":42300}
+}
+
+docs {
+  Needs a session and an own deck. Keeps the time only when it beats the best one, and answers with the best. From three seconds to one hour.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Send a message
+  type: http
+  seq: 549
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/messages
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "clientId": "6f1f7a52-7d0f-4f5e-9d3b-1b1f3c2a9e10",
+    "content": "Chào cả nhà, mình học tới 9 giờ nhé",
+    "replyToId": null
+  }
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Plain text. The same clientId again returns the first message, so a lost answer is safe to repeat.
+}

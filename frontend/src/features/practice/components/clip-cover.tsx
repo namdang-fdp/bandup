@@ -1,37 +1,13 @@
-import type { ReactNode } from 'react';
-
-// Drawn like Bu: one dark outline and flat colours.
-const ink = '#351d2d';
-const cream = '#fffaf7';
-const pink = '#ef6a9b';
-const yellow = '#ffd75e';
-
-/** The head of Bu, 256 wide and high. */
-const Bu = ({ fur = cream, ear = '#ba4374', ...place }) => (
-    <g strokeWidth="9" {...place}>
-        <path d="M84 124V46" strokeWidth="49" />
-        <path d="M84 124V46" stroke={fur} strokeWidth="31" />
-        <path d="M172 124V46" strokeWidth="49" />
-        <path d="M172 124V46" stroke={ear} strokeWidth="31" />
-        <path
-            d="M48 172c0-54 34-72 80-72s80 18 80 72c0 44-34 66-80 66s-80-22-80-66z"
-            fill={fur}
-        />
-        <g stroke="none">
-            <ellipse cx="80" cy="190" rx="13" ry="8" fill="#f2a3c0" />
-            <ellipse cx="176" cy="190" rx="13" ry="8" fill="#f2a3c0" />
-            <ellipse cx="104" cy="166" rx="9" ry="12" fill={ink} />
-            <ellipse cx="152" cy="166" rx="9" ry="12" fill={ink} />
-            <path
-                d="M121 184h14a3 3 0 0 1 2 5l-7 6a2 2 0 0 1-4 0l-7-6a3 3 0 0 1 2-5z"
-                fill="#ba4374"
-            />
-        </g>
-        <path d="M116 196q6 7 12 0 6 7 12 0" fill="none" strokeWidth="6" />
-    </g>
-);
-
-type Scene = { ground: string; art: ReactNode };
+import {
+    Bu,
+    cream,
+    Drawing,
+    ink,
+    listeningBu,
+    pink,
+    yellow,
+    type Scene,
+} from '@/components/covers/drawing';
 
 // Those of tests keep to the right: the part is written on the left.
 const announcement: Scene = {
@@ -233,30 +209,7 @@ const topics: Record<string, Scene> = {
     },
 };
 
-/** Bu with headphones on. */
-const anything: Scene = {
-    ground: '#dccdf5',
-    art: (
-        <g transform="translate(76 10) scale(.66)">
-            <Bu />
-            <path
-                d="M44 162C44 78 212 78 212 162"
-                fill="none"
-                strokeWidth="24"
-            />
-            <path
-                d="M44 162C44 78 212 78 212 162"
-                fill="none"
-                stroke={yellow}
-                strokeWidth="11"
-            />
-            <g strokeWidth="8" fill={pink}>
-                <rect x="22" y="146" width="34" height="58" rx="15" />
-                <rect x="200" y="146" width="34" height="58" rx="15" />
-            </g>
-        </g>
-    ),
-};
+const anything: Scene = { ground: '#dccdf5', art: listeningBu };
 
 /** What a clip without a picture of its own shows: its topic, or what its part of the exam plays. */
 export function ClipCover({
@@ -273,19 +226,9 @@ export function ClipCover({
             ? parts[`${source}_${partCode.split('_').at(-1)}`]
             : topics[topic ?? '']) ?? anything;
     return (
-        <svg
-            aria-hidden
-            viewBox="0 0 320 180"
-            preserveAspectRatio="xMidYMid slice"
-            className="ease-smooth-out absolute inset-0 size-full transition-transform duration-250 group-hover:scale-104 motion-reduce:transition-none"
-            style={{ background: ground }}
-            stroke={ink}
-            strokeWidth="5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
+        <Drawing ground={ground}>
             {/* Clear of the length in the corner. */}
             {partCode ? art : <g transform="translate(24)">{art}</g>}
-        </svg>
+        </Drawing>
     );
 }

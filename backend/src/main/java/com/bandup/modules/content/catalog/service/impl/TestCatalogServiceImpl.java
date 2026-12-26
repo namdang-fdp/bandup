@@ -2,6 +2,7 @@ package com.bandup.modules.content.catalog.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
+import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.catalog.dto.request.ListTestsRequest;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSampleResponse;
@@ -12,6 +13,7 @@ import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
+import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
 import com.bandup.modules.content.catalog.service.TestCatalogService;
 
 import lombok.AccessLevel;
@@ -24,6 +26,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -36,7 +39,11 @@ import java.util.stream.Collectors;
 public class TestCatalogServiceImpl implements TestCatalogService {
     private static final int MAX_SAMPLES = 20;
 
+    private static final Duration READ_TTL = Duration.ofHours(1);
+
     ExamTestRepository tests;
+    MediaAssetRepository media;
+    ObjectStorage storage;
     TestMapper mapper;
 
     @Override
@@ -50,8 +57,11 @@ public class TestCatalogServiceImpl implements TestCatalogService {
                         request.title(),
                         PageRequest.of(request.page(), request.size()));
         // Read apart from the sections, whose passages are long.
-        var skills = tests.skillsOf(found.map(ExamTest::getId).getContent());
-        return found.map(test -> mapper.toSummary(test, skills.get(test.getId())));
+        var ids = found.map(ExamTest::getId).getContent();
+        var skills = tests.skillsOf(ids);
+        var covers = media.coversOf(ids);
+        return found.map(test ->
+                mapper.toSummary(test, skills.get(test.getId()), sign(covers.get(test.getId()))));
     }
 
     @Override
@@ -59,7 +69,8 @@ public class TestCatalogServiceImpl implements TestCatalogService {
     public TestOverviewResponse overview(UUID testId) {
         var test = visible(testId);
         var skills = test.getSections().stream().map(TestSection::getSkill);
-        return mapper.toOverview(test, skills.distinct().sorted().toList());
+        var cover = media.coversOf(List.of(testId)).get(testId);
+        return mapper.toOverview(test, skills.distinct().sorted().toList(), sign(cover));
     }
 
     @Override
@@ -97,6 +108,10 @@ public class TestCatalogServiceImpl implements TestCatalogService {
                                 .findFirst()
                                 .orElseThrow(TestCatalogServiceImpl::notFound))
                 .toList();
+    }
+
+    private String sign(String objectKey) {
+        return objectKey == null ? null : storage.presignRead(objectKey, READ_TTL);
     }
 
     private ExamTest visible(UUID testId) {

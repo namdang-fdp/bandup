@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FormError } from '@/components/form-error';
 import { Button } from '@/components/ui/button';
@@ -23,9 +24,16 @@ import { Input } from '@/components/ui/input';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Textarea } from '@/components/ui/textarea';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { createDeck, updateDeck, type Deck } from '../api/decks';
-import { useDeckAction } from '../hooks/use-decks';
+import {
+    createDeck,
+    deleteDeckPicture,
+    saveDeckPicture,
+    updateDeck,
+    type Deck,
+} from '../api/decks';
+import { useDeckAction, useMayPublish } from '../hooks/use-decks';
 import { deckSchema, toDeck } from '../schemas/deck';
+import { DeckPicture } from './deck-picture';
 import { FieldError } from './field-error';
 
 /** The name and description of a new deck, or of `deck`. Mounted only while it is open. */
@@ -34,7 +42,7 @@ export function DeckDialog({
     onClose,
     onSaved,
 }: {
-    deck?: Pick<Deck, 'id' | 'title' | 'description'>;
+    deck?: Pick<Deck, 'id' | 'title' | 'description' | 'coverUrl'>;
     onClose: () => void;
     onSaved: (deck: Deck) => void;
 }) {
@@ -49,9 +57,15 @@ export function DeckDialog({
             description: deck?.description ?? '',
         },
     });
-    const save = useDeckAction((body: ReturnType<typeof toDeck>) =>
-        deck ? updateDeck(deck.id, body) : createDeck(body),
-    );
+    const mayPublish = useMayPublish();
+    /** Not touched, taken away, or a new one. */
+    const [picture, setPicture] = useState<File | null>();
+    const save = useDeckAction(async (body: ReturnType<typeof toDeck>) => {
+        if (!deck) return createDeck(body);
+        if (picture) await saveDeckPicture(deck.id, picture);
+        else if (picture === null) await deleteDeckPicture(deck.id);
+        return updateDeck(deck.id, body);
+    });
     const busy = save.isPending || save.isSuccess;
     return (
         <Dialog open onOpenChange={() => !busy && onClose()}>
@@ -107,6 +121,13 @@ export function DeckDialog({
                                 </FormItem>
                             )}
                         />
+                        {deck && mayPublish && (
+                            <DeckPicture
+                                saved={deck.coverUrl}
+                                picture={picture}
+                                onChange={setPicture}
+                            />
+                        )}
                         <FormError>
                             {save.error && message(save.error)}
                         </FormError>

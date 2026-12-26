@@ -13,4 +13,8 @@ public record SharedDeckSummaryResponse(
         @Schema(
                         types = {"string", "null"},
                         description = "The first card's term; null for an empty deck")
-                String coverTerm) {}
+                String coverTerm,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The uploaded picture. Signed; works for one hour")
+                String coverUrl) {}

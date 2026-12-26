@@ -1,4 +1,6 @@
+import { Newspaper } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { AccountLink, SignInLink } from './account-links';
@@ -30,6 +32,11 @@ export function Header({
                     <a href="#exam" className="link max-lg:hidden">
                         {t('exam')}
                     </a>
+                    {/* The only one that leaves this page, and it is there on a phone too. */}
+                    <Link href="/blog" prefetch={false} className="sign">
+                        <Newspaper aria-hidden />
+                        {t('blog')}
+                    </Link>
                     {language}
                     {!signedIn && <SignInLink className="link max-md:hidden" />}
                     {/* A visitor on a phone has the big button right below. */}

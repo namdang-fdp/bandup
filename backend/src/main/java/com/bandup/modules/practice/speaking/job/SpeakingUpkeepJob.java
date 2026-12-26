@@ -5,8 +5,8 @@ import com.bandup.modules.practice.speaking.enumType.ExaminerStatus;
 import com.bandup.modules.practice.speaking.repository.ExaminerRepository;
 import com.bandup.modules.practice.speaking.repository.SpeakingGradingRepository;
 import com.bandup.modules.practice.speaking.service.ExaminerService;
-import com.bandup.modules.practice.speaking.service.RoomService;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
+import com.bandup.modules.practice.speaking.service.SpeakingRoomService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +29,7 @@ public class SpeakingUpkeepJob {
 
     private static final Duration CONVERSION_AGE = Duration.ofHours(1);
 
-    RoomService room;
+    SpeakingRoomService room;
     SpeakingGradingService gradings;
     SpeakingGradingRepository gradingRows;
     ExaminerService examiners;

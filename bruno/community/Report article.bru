@@ -1,0 +1,25 @@
+meta {
+  name: Report article
+  type: http
+  seq: 602
+}
+
+post {
+  url: http://localhost:3000/api/v1/blog/posts/{{postId}}/reports
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"reason":"WRONG","note":"Bậc B2 cần trung bình 6.0."}
+}
+
+docs {
+  Needs a session. SPAM, OFFENSIVE, WRONG, COPYRIGHT, PRIVATE_INFO or OTHER.
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Delete deck picture
+  type: http
+  seq: 427
+}
+
+delete {
+  url: http://localhost:3000/api/v1/decks/{{deckId}}/cover
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:publish and an own deck. Also succeeds without a picture.
+}

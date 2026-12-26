@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { IconTile, kindLooks, skillLooks } from '@/components/exam/exam-labels';
+import { Thumbnail } from '@/components/covers/drawing';
+import { TestCover } from '@/components/covers/test-cover';
 import { FormError } from '@/components/form-error';
 import {
     exams,
@@ -145,10 +146,6 @@ function Row({
     const text = useTestText();
     const { lastReview } = test;
     const returned = isReturned(test);
-    const look =
-        test.kind === 'FULL'
-            ? kindLooks.FULL
-            : (skillLooks[test.skills[0]] ?? kindLooks.PART);
     const when =
         test.status === 'PUBLISHED' && test.publishedAt
             ? t('list.publishedOn', { date: text.date(test.publishedAt) })
@@ -159,7 +156,9 @@ function Row({
               : t('list.createdOn', { date: text.date(test.createdAt) });
     return (
         <li className="flex items-start gap-4 py-4 md:items-center">
-            <IconTile {...look} />
+            <Thumbnail>
+                <TestCover test={test} />
+            </Thumbnail>
             <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:items-center">
                 <div className="min-w-0 flex-1">
                     <Link

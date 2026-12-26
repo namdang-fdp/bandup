@@ -91,10 +91,13 @@ it.each([
     ['AUDIO', file('a.png', 'image/png'), 'type'],
     ['AUDIO', file('a.mp3', '', 0), 'type'],
     ['IMAGE', file('a.png', '', 6 * 2 ** 20), 'size'],
+    ['COVER', file('a.png', '', 6 * 2 ** 20), 'size'],
 ] as const)('refuses a wrong %s before asking', async (kind, wrong, why) => {
     await screen.render(<Field kind={kind} />);
     await attach(input(), wrong);
-    expect(text()).toContain(messages.content.media[kind][why]);
+    expect(text()).toContain(
+        messages.content.media[kind === 'COVER' ? 'IMAGE' : kind][why],
+    );
     expect(api.createUpload).not.toHaveBeenCalled();
 });
 
@@ -121,6 +124,25 @@ it('sends every signed field, then the file, and attaches it', async () => {
         },
     ]);
     expect(hold).toHaveBeenCalledTimes(1);
+});
+
+it('sends a cover without touching the audio of the same part', async () => {
+    await screen.render(<Field kind="COVER" />);
+    const before = form.getValues('sections.0.media');
+    await attach(input(), file('cover.png', 'image/png'));
+    expect(api.createUpload).toHaveBeenCalledWith('COVER', 'image/png');
+    expect(form.getValues('sections.0.media')).toEqual([
+        ...before,
+        expect.objectContaining({ kind: 'COVER', uploadKey: 'tmp/1' }),
+    ]);
+    expect(document.querySelector('img')).not.toBeNull();
+    expect(text()).toContain(messages.content.media.coverOwn);
+    await click(messages.content.media.coverRemove);
+    expect(form.getValues('sections.0.media')).toEqual(before);
+    // The drawing that lists show takes its place again.
+    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('svg[viewBox="0 0 320 180"]')).not.toBeNull();
+    expect(text()).toContain(messages.content.media.coverDrawn);
 });
 
 it('says how long to wait after too many uploads', async () => {

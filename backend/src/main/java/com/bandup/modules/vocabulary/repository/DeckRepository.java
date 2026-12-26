@@ -26,6 +26,8 @@ public interface DeckRepository extends JpaRepository<Deck, UUID> {
     Page<Deck> findByOwnerIdAndTitleContainingIgnoreCaseOrderByIdDesc(
             UUID ownerId, String title, Pageable page);
 
+    boolean existsByCoverObjectKey(String coverObjectKey);
+
     long countByOwnerIdAndVisibility(UUID ownerId, DeckVisibility visibility);
 
     Optional<Deck> findByIdAndVisibility(UUID id, DeckVisibility visibility);

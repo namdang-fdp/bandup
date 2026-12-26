@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { Suspense } from 'react';
 import { site } from '@/config/site';
+import { BlogShelf } from '@/features/blog/components/blog-shelf';
 import { LocaleSwitcher } from '@/features/identity/components/locale-switcher';
 import { Landing } from '@/features/marketing/components/landing';
 import { hasSessionCookie } from '@/lib/auth/session';
@@ -32,6 +34,12 @@ export default async function Page() {
         <Landing
             signedIn={signedIn}
             language={<LocaleSwitcher signedIn={signedIn} />}
+            blog={
+                // Comes later in the same answer: the page does not wait for it.
+                <Suspense>
+                    <BlogShelf />
+                </Suspense>
+            }
         />
     );
 }

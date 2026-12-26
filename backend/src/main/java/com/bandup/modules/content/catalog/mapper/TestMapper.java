@@ -75,15 +75,19 @@ public interface TestMapper {
 
     @Mapping(target = "createdAt", source = "test.createdAt")
     ManagedTestResponse toManaged(
-            ExamTest test, List<Skill> skills, String createdByName, LastReviewResponse lastReview);
+            ExamTest test,
+            List<Skill> skills,
+            String createdByName,
+            LastReviewResponse lastReview,
+            String coverUrl);
 
     LastReviewResponse toLastReview(TestReview review);
 
-    TestSummaryResponse toSummary(ExamTest test, List<Skill> skills);
+    TestSummaryResponse toSummary(ExamTest test, List<Skill> skills, String coverUrl);
 
     TestSampleResponse toSample(ExamTest test);
 
-    TestOverviewResponse toOverview(ExamTest test, List<Skill> skills);
+    TestOverviewResponse toOverview(ExamTest test, List<Skill> skills, String coverUrl);
 
     @Mapping(target = "questionCount", source = "section")
     TestOverviewResponse.Section toOverview(TestSection section);
@@ -96,6 +100,7 @@ public interface TestMapper {
     TestPaper toPaper(ExamTest test, List<TestSection> chosen, @Context UnaryOperator<String> sign);
 
     @Mapping(target = "passage", source = "content.passage")
+    @Mapping(target = "media", source = "paperMedia")
     TestPaper.Section toPaper(TestSection section, @Context UnaryOperator<String> sign);
 
     @Mapping(target = "text", source = "content.text")

@@ -1,26 +1,30 @@
 'use client';
 
 import {
+    AlarmClock,
     Archive,
+    Armchair,
     Bell,
     CalendarClock,
     CheckCheck,
     CircleCheck,
+    MessageCircle,
+    Reply,
     Undo2,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
+import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { FormError } from '@/components/form-error';
 import { useExamText } from '@/components/exam/exam-labels';
+import { Button } from '@/components/ui/button';
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { SidebarMenuButton, useSidebar } from '@/components/ui/sidebar';
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+import { useSidebar } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { useUnread } from '@/lib/notifications/use-unread';
@@ -33,186 +37,276 @@ const kinds = {
     TEST_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
     TEST_ARCHIVED: { icon: Archive, tone: 'bg-muted text-muted-foreground' },
     PLAN_ENDING: { icon: CalendarClock, tone: 'bg-info-soft text-info' },
+    POST_PUBLISHED: { icon: CircleCheck, tone: 'bg-success-soft text-success' },
+    POST_RETURNED: { icon: Undo2, tone: 'bg-warning-soft text-warning' },
+    POST_REMOVED: { icon: Archive, tone: 'bg-muted text-muted-foreground' },
+    POST_COMMENTED: { icon: MessageCircle, tone: 'bg-info-soft text-info' },
+    COMMENT_ANSWERED: { icon: Reply, tone: 'bg-info-soft text-info' },
+    ROOM_INVITATION: { icon: Armchair, tone: 'bg-accent text-brand-text' },
+    STUDY_REMINDER: { icon: AlarmClock, tone: 'bg-info-soft text-info' },
 };
 
-/** The bell of the sidebar, next to the account menu. */
+/** Where it happened. */
+function placeOf({ type, testId, postId, postSlug, roomId }: Notification) {
+    switch (type) {
+        case 'PLAN_ENDING':
+            return '/account/plan';
+        case 'POST_PUBLISHED':
+            return `/blog/${postSlug}`;
+        case 'POST_RETURNED':
+        case 'POST_REMOVED':
+            return `/my/posts/${postId}`;
+        case 'POST_COMMENTED':
+        case 'COMMENT_ANSWERED':
+            return `${testId ? `/practice/${testId}` : `/blog/${postSlug}`}#comments`;
+        case 'ROOM_INVITATION':
+            return '/rooms';
+        case 'STUDY_REMINDER':
+            return `/rooms/${roomId}`;
+        default:
+            return `/my/tests/${testId}`;
+    }
+}
+
+/** The bell of the sidebar, beside the account menu. */
 export function NotificationBell() {
     const t = useTranslations('notifications');
     const unread = useUnread();
-    const { state, isMobile } = useSidebar();
-    const narrow = state === 'collapsed' && !isMobile;
-    const count = unread > 99 ? '99+' : unread;
+    const { isMobile } = useSidebar();
+    const [open, setOpen] = useState(false);
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
+        <Popover
+            open={open}
+            onOpenChange={setOpen}
+            // On a phone it lies over the open menu, which would keep the scrolling to itself.
+            modal={isMobile}
+        >
+            <PopoverTrigger asChild>
+                <Button
+                    variant="ghost"
+                    className="hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent relative size-12 rounded-full p-0 group-data-[collapsible=icon]:h-10"
                     aria-label={
                         unread
                             ? t('titleUnread', { count: unread })
                             : t('title')
                     }
-                    className="hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent h-12 gap-3 rounded-full pr-4 text-[0.9375rem] font-bold group-data-[collapsible=icon]:size-12!"
                 >
-                    <span className="relative grid size-8 shrink-0 place-items-center">
-                        <Bell className="size-5" />
-                        {narrow && unread > 0 && (
-                            <span className="bg-primary text-primary-foreground absolute -top-1 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-extrabold tabular-nums">
-                                {count}
-                            </span>
-                        )}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate text-left transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0 motion-reduce:transition-none">
-                        {t('title')}
-                    </span>
-                    {!narrow && unread > 0 && (
-                        <span className="bg-primary text-primary-foreground grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-extrabold tabular-nums">
-                            {count}
+                    <Bell className="size-5" />
+                    {unread > 0 && (
+                        <span className="bg-primary text-primary-foreground ring-sidebar absolute top-1 right-0.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs font-extrabold tabular-nums ring-2 group-data-[collapsible=icon]:top-0">
+                            {unread > 99 ? '99+' : unread}
                         </span>
                     )}
-                </SidebarMenuButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-                side={narrow ? 'right' : 'top'}
-                align={narrow ? 'end' : 'start'}
-                sideOffset={12}
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent
+                side={isMobile ? 'top' : 'right'}
+                align="end"
+                sideOffset={isMobile ? 8 : 20}
                 collisionPadding={12}
-                className="w-[min(24rem,calc(100vw-1.5rem))]"
+                aria-label={t('title')}
+                className="flex max-h-[min(32rem,var(--radix-popover-content-available-height))] w-[min(25rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-3xl p-0 shadow-lg"
             >
-                <List />
-            </DropdownMenuContent>
-        </DropdownMenu>
+                <News onLeave={() => setOpen(false)} />
+            </PopoverContent>
+        </Popover>
     );
 }
 
-/** Mounted while the menu is open, so each opening reads the list again. */
-function List() {
+/** Mounted while it is open, so each opening reads the list again. */
+function News({ onLeave }: { onLeave: () => void }) {
     const t = useTranslations('notifications');
     const message = useErrorMessage();
     const unread = useUnread();
     const list = useNotifications();
     const read = useMarkRead();
+    const format = useFormatter();
+    const now = useNow({ updateInterval: 60_000 });
+    const dayOf = (time: string | Date) =>
+        format.dateTime(new Date(time), { dateStyle: 'short' });
+    const today = dayOf(now);
+    const isToday = ({ occurredAt }: Notification) =>
+        dayOf(occurredAt) === today;
+    const groups = [
+        ['today', list.data?.filter(isToday)],
+        ['earlier', list.data?.filter((one) => !isToday(one))],
+    ] as const;
     return (
         <>
-            <DropdownMenuLabel>{t('title')}</DropdownMenuLabel>
-            {unread > 0 && (
-                <DropdownMenuItem
-                    disabled={read.isPending}
-                    onSelect={(event) => {
-                        // Stays open, so the change can be seen.
-                        event.preventDefault();
-                        read.mutate(undefined);
-                    }}
-                >
-                    <CheckCheck />
-                    {t('readAll')}
-                </DropdownMenuItem>
-            )}
-            <DropdownMenuSeparator />
-            {read.error && <FormError>{message(read.error)}</FormError>}
-            {list.data?.map((one) => (
-                <Row
-                    key={one.id}
-                    notification={one}
-                    onOpen={() => !one.read && read.mutate(one.id)}
-                />
-            ))}
-            {list.data?.length === 0 && (
-                <p className="text-muted-foreground px-3 py-6 text-center text-sm font-semibold text-pretty">
-                    {t('empty')}
-                </p>
-            )}
-            {list.isPending && (
-                <div aria-busy className="grid gap-2 p-2">
-                    <span className="sr-only">{t('loading')}</span>
-                    {[0, 1, 2].map((row) => (
-                        <Skeleton key={row} className="h-14 rounded-xl" />
-                    ))}
-                </div>
-            )}
-            {list.error && <FormError>{message(list.error)}</FormError>}
-            {(list.error || list.hasNextPage) && (
-                <DropdownMenuItem
-                    className="text-brand-text justify-center"
-                    disabled={list.isFetching}
-                    onSelect={(event) => {
-                        event.preventDefault();
-                        void (list.isFetchNextPageError || !list.error
-                            ? list.fetchNextPage()
-                            : list.refetch());
-                    }}
-                >
-                    {t(list.error ? 'retry' : 'more')}
-                </DropdownMenuItem>
-            )}
+            <header className="flex min-h-14 items-center justify-between gap-3 border-b py-2 pr-2 pl-5">
+                <h2 className="text-xl">{t('title')}</h2>
+                {unread > 0 && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-brand-text px-3"
+                        disabled={read.isPending}
+                        onClick={() => read.mutate(undefined)}
+                    >
+                        <CheckCheck />
+                        {t('readAll')}
+                    </Button>
+                )}
+            </header>
+            <div className="min-h-0 overflow-y-auto overscroll-contain px-2 pb-2">
+                {read.error && <FormError>{message(read.error)}</FormError>}
+                {groups.map(
+                    ([name, some]) =>
+                        !!some?.length && (
+                            <section
+                                key={name}
+                                aria-labelledby={`news-${name}`}
+                            >
+                                <h3
+                                    id={`news-${name}`}
+                                    className="bg-popover text-muted-foreground sticky top-0 z-10 px-3 pt-3 pb-1 font-sans text-xs font-bold"
+                                >
+                                    {t(name)}
+                                </h3>
+                                <ul>
+                                    {some.map((one) => (
+                                        <Row
+                                            key={one.id}
+                                            notification={one}
+                                            now={now}
+                                            onOpen={() => {
+                                                if (!one.read)
+                                                    read.mutate(one.id);
+                                                onLeave();
+                                            }}
+                                        />
+                                    ))}
+                                </ul>
+                            </section>
+                        ),
+                )}
+                {list.data?.length === 0 && (
+                    <div className="grid justify-items-center gap-3 px-6 py-8 text-center">
+                        <Image
+                            src="/bu-writing.svg"
+                            width={96}
+                            height={96}
+                            alt=""
+                        />
+                        <p className="text-muted-foreground font-semibold text-pretty">
+                            {t('empty')}
+                        </p>
+                    </div>
+                )}
+                {list.isPending && (
+                    <div aria-busy className="grid gap-2 p-2 pt-4">
+                        <span className="sr-only">{t('loading')}</span>
+                        {[0, 1, 2].map((row) => (
+                            <Skeleton key={row} className="h-14 rounded-2xl" />
+                        ))}
+                    </div>
+                )}
+                {list.error && (
+                    <div className="px-3 pt-4">
+                        <FormError>{message(list.error)}</FormError>
+                    </div>
+                )}
+                {(list.error || list.hasNextPage) && (
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-brand-text mt-1 w-full"
+                        disabled={list.isFetching}
+                        onClick={() =>
+                            void (list.isFetchNextPageError || !list.error
+                                ? list.fetchNextPage()
+                                : list.refetch())
+                        }
+                    >
+                        {t(list.error ? 'retry' : 'more')}
+                    </Button>
+                )}
+            </div>
         </>
     );
 }
 
+/** One line of news, two at most, with what the reviewer wrote below. */
 function Row({
     notification,
+    now,
     onOpen,
 }: {
     notification: Notification;
+    now: Date;
     onOpen: () => void;
 }) {
     const t = useTranslations('notifications');
     const text = useExamText();
+    const format = useFormatter();
     const { setOpenMobile } = useSidebar();
-    const { type, testId, title, note, planName, endsAt, occurredAt, read } =
-        notification;
+    const { type, note, occurredAt, read } = notification;
     const { icon: Icon, tone } = kinds[type];
     const when = (value: string) => `${text.time(value)}, ${text.date(value)}`;
+    const at = new Date(occurredAt);
+    const old = now.getTime() - at.getTime() > 7 * 86_400_000;
     return (
-        <DropdownMenuItem asChild>
+        <li>
             <Link
-                href={
-                    type === 'PLAN_ENDING'
-                        ? '/account/plan'
-                        : `/my/tests/${testId}`
-                }
-                className="items-start gap-3"
+                href={placeOf(notification)}
+                className="hover:bg-accent focus-visible:ring-ring/50 relative flex gap-3 rounded-2xl px-3 py-2.5 transition-colors outline-none focus-visible:ring-[3px]"
                 onClick={() => {
                     onOpen();
                     setOpenMobile(false);
                 }}
             >
                 <span
+                    aria-hidden
                     className={cn(
                         'grid size-9 shrink-0 place-items-center rounded-full',
                         tone,
                     )}
                 >
-                    <Icon className="text-current" />
+                    <Icon className="size-[1.125rem]" />
                 </span>
-                <span className="grid min-w-0 flex-1 gap-0.5">
+                <span className="grid min-w-0 flex-1 content-start gap-0.5">
                     <span
                         className={cn(
-                            'leading-snug break-words',
-                            read && 'font-semibold',
+                            'line-clamp-2 text-[0.9375rem] leading-snug break-words',
+                            read ? 'text-muted-foreground' : 'font-bold',
                         )}
                     >
-                        {type === 'PLAN_ENDING'
-                            ? t('type.PLAN_ENDING', {
-                                  plan: planName ?? '',
-                                  when: when(endsAt ?? occurredAt),
-                              })
-                            : t(`type.${type}`, { title: title ?? '' })}
+                        {t(`type.${type}`, {
+                            title: notification.title ?? '',
+                            count: notification.amount,
+                            plan: notification.planName ?? '',
+                            room: notification.roomName ?? '',
+                            person: notification.personName ?? '',
+                            when: when(
+                                notification.startsAt ??
+                                    notification.endsAt ??
+                                    occurredAt,
+                            ),
+                        })}
                     </span>
-                    {note && (
-                        <span className="text-muted-foreground line-clamp-2 text-sm font-semibold break-words">
-                            {note}
-                        </span>
-                    )}
-                    <span className="text-muted-foreground text-xs font-semibold tabular-nums">
-                        {when(occurredAt)}
+                    <span className="text-muted-foreground flex min-w-0 gap-1.5 text-[0.8125rem]">
+                        <time
+                            dateTime={occurredAt}
+                            title={when(occurredAt)}
+                            className="shrink-0"
+                        >
+                            {old
+                                ? text.date(occurredAt)
+                                : format.relativeTime(at, now)}
+                        </time>
+                        {note && (
+                            <span className="truncate" title={note}>
+                                · {note}
+                            </span>
+                        )}
                     </span>
                 </span>
                 {!read && (
-                    <span className="bg-primary mt-1.5 size-2.5 shrink-0 rounded-full">
+                    <span className="bg-primary mt-1.5 size-2 shrink-0 rounded-full">
                         <span className="sr-only">{t('unread')}</span>
                     </span>
                 )}
             </Link>
-        </DropdownMenuItem>
+        </li>
     );
 }

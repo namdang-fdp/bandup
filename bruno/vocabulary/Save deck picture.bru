@@ -1,0 +1,25 @@
+meta {
+  name: Save deck picture
+  type: http
+  seq: 426
+}
+
+put {
+  url: http://localhost:3000/api/v1/decks/{{deckId}}/cover
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"uploadKey":"{{deckCoverUploadKey}}"}
+}
+
+docs {
+  Needs content:publish and an own deck. Replaces the picture before; copies of the deck keep theirs.
+}

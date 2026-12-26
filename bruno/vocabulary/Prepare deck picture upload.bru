@@ -1,0 +1,25 @@
+meta {
+  name: Prepare deck picture upload
+  type: http
+  seq: 425
+}
+
+post {
+  url: http://localhost:3000/api/v1/decks/uploads
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"contentType":"image/png"}
+}
+
+docs {
+  Needs content:publish. Post the returned fields and then a PNG, JPEG or WebP of at most 5 MB to url. Save the picture with the returned key.
+}

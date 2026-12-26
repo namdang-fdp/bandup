@@ -1,13 +1,18 @@
 package com.bandup.modules.vocabulary.service;
 
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveDeckCoverRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
+import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
@@ -43,6 +48,17 @@ public interface DeckService {
 
     /** Records all answers or none. Returns every card that was answered once, in deck order. */
     List<VocabItemResponse> review(UUID actorId, UUID deckId, ReviewItemsRequest request);
+
+    /** Keeps the time when it beats the one before. */
+    MatchRecordResponse saveMatchRecord(UUID actorId, UUID deckId, SaveMatchRecordRequest request);
+
+    DeckCoverUploadResponse createCoverUpload(UUID actorId, CreateDeckCoverUploadRequest request);
+
+    /** Replaces the picture before. */
+    DeckResponse saveCover(UUID actorId, UUID deckId, SaveDeckCoverRequest request);
+
+    /** Also succeeds without one. */
+    DeckResponse deleteCover(UUID actorId, UUID deckId);
 
     /** Newest first. */
     Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request);

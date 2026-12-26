@@ -8,6 +8,7 @@ const kinds = {
     AUDIO: { type: 'audio/', maxSize: 50 * megabyte },
     VIDEO: { type: 'video/', maxSize: 100 * megabyte },
     IMAGE: { type: 'image/', maxSize: 5 * megabyte },
+    COVER: { type: 'image/', maxSize: 5 * megabyte },
     POSTER: { type: 'image/', maxSize: 5 * megabyte },
 };
 export type FileKind = keyof typeof kinds;

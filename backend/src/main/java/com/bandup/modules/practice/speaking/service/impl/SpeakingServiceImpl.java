@@ -36,8 +36,8 @@ import com.bandup.modules.practice.speaking.policy.VoicePolicy;
 import com.bandup.modules.practice.speaking.repository.SpeakingAnswerRepository;
 import com.bandup.modules.practice.speaking.repository.SpeakingSessionRepository;
 import com.bandup.modules.practice.speaking.service.ExaminerService;
-import com.bandup.modules.practice.speaking.service.RoomService;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
+import com.bandup.modules.practice.speaking.service.SpeakingRoomService;
 import com.bandup.modules.practice.speaking.service.SpeakingService;
 
 import lombok.AccessLevel;
@@ -75,7 +75,7 @@ public class SpeakingServiceImpl implements SpeakingService {
     SpeakingAnswerRepository answers;
     SpeakingGradingService gradings;
     ExaminerService examiners;
-    RoomService room;
+    SpeakingRoomService room;
     ContentApi content;
     BillingApi billing;
     IdentityApi identity;

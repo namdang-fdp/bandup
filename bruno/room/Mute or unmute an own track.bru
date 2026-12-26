@@ -1,0 +1,26 @@
+meta {
+  name: Mute or unmute an own track
+  type: http
+  seq: 569
+}
+
+put {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call/seats/{{seatId}}/tracks/{{trackId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "muted": false
+  }
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true. Call it first when media really flows. Before that nobody else sees it.
+}

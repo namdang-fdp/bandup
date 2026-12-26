@@ -84,8 +84,6 @@ export function useAnswerQueue() {
     const earliest = useRef(0);
     /** Decks whose answers the server refused. Sending the same again would not help. */
     const refused = useRef(new Map<string, unknown>());
-    /** The last try was denied. */
-    const denied = useRef(false);
     const turn = useRef(Promise.resolve());
     const here = useRef(false);
 
@@ -177,10 +175,7 @@ export function useAnswerQueue() {
                 });
                 return false;
             }
-            // Every reply of Spring changes the XSRF token, so a request that leaves at that very
-            // moment carries an old one and is denied. The next one is not.
-            denied.current = status === 403 && !denied.current;
-            if (!denied.current) refused.current.set(deckId, error);
+            refused.current.set(deckId, error);
             return true;
         }
         async function run() {
@@ -201,7 +196,6 @@ export function useAnswerQueue() {
                 try {
                     const cards = await mutateAsync(batch);
                     earliest.current = 0;
-                    denied.current = false;
                     arrived(batch, cards);
                 } catch (error) {
                     if (!failed(batch, error)) return;

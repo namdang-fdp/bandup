@@ -33,7 +33,9 @@ public record ReviewItemsRequest(@NotEmpty @Size(max = 100) List<@NotNull @Valid
                     ReviewRating rating,
             @Size(max = 200)
                     @Pattern(regexp = VocabItemRequest.TEXT)
-                    @Schema(description = "What was typed, right or wrong; only for TYPING")
+                    @Schema(
+                            description =
+                                    "What was typed, right or wrong; only for TYPING and CLOZE")
                     String typedAnswer,
             @Schema(
                             description =

@@ -66,7 +66,8 @@ class SharedDeckTest extends DeckApiTestBase {
         assertThat(terms(read.data())).containsExactly("commute", "cut down on");
         for (var reply : List.of(listed, read))
             assertThat(reply.body().toString())
-                    .doesNotContain("reviews", "knownCount", "owner", "secret-typed");
+                    .doesNotContain(
+                            "reviews", "knownCount", "matchBestMs", "owner", "secret-typed");
 
         var copied = call("POST", "stranger", SHARED + "/" + id(deck) + "/copy", null);
         assertThat(copied.status()).as(copied.body().toString()).isEqualTo(201);

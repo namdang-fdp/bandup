@@ -17,24 +17,34 @@ export function MediaPlayer({
 }) {
     const t = useTranslations('content.media');
     const { onError } = useRenewedMedia(url, renew);
-    return kind === 'AUDIO' ? (
-        <audio
-            controls
-            preload="metadata"
-            src={url}
-            aria-label={label ?? t('audio')}
-            onError={onError}
-            className="h-11 w-full min-w-0"
-        />
+    const file =
+        kind === 'AUDIO' ? (
+            <audio
+                controls
+                preload="metadata"
+                src={url}
+                aria-label={label ?? t('audio')}
+                onError={onError}
+                className="h-11 w-full min-w-0"
+            />
+        ) : (
+            <Image
+                unoptimized
+                src={url}
+                alt={t('alt')}
+                width={0}
+                height={0}
+                onError={onError}
+                className="h-auto max-h-96 w-auto max-w-full rounded-2xl"
+            />
+        );
+    // Learners meet it in lists only, so whoever checks the test is told what it is.
+    return kind === 'COVER' ? (
+        <figure className="grid gap-1.5">
+            <figcaption className="text-sm font-bold">{t('cover')}</figcaption>
+            {file}
+        </figure>
     ) : (
-        <Image
-            unoptimized
-            src={url}
-            alt={t('alt')}
-            width={0}
-            height={0}
-            onError={onError}
-            className="h-auto max-h-96 w-auto max-w-full rounded-2xl"
-        />
+        file
     );
 }

@@ -1,0 +1,15 @@
+meta {
+  name: List the members
+  type: http
+  seq: 546
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/people
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. Whoever is present comes first. Learners with a block between them do not see each other here.
+}

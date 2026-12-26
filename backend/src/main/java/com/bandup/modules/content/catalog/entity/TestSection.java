@@ -1,6 +1,7 @@
 package com.bandup.modules.content.catalog.entity;
 
 import com.bandup.infrastructure.persistence.BaseEntity;
+import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.Skill;
 
 import jakarta.persistence.CascadeType;
@@ -24,6 +25,7 @@ import org.hibernate.type.SqlTypes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Entity
 @Table(schema = "content", name = "section")
@@ -71,6 +73,15 @@ public class TestSection extends BaseEntity {
         asset.setSection(this);
         asset.setOrderIndex(media.size());
         media.add(asset);
+    }
+
+    public Optional<MediaAsset> cover() {
+        return media.stream().filter(asset -> asset.getKind() == MediaKind.COVER).findFirst();
+    }
+
+    /** What belongs to the questions. */
+    public List<MediaAsset> getPaperMedia() {
+        return media.stream().filter(asset -> asset.getKind() != MediaKind.COVER).toList();
     }
 
     TestSection copy() {

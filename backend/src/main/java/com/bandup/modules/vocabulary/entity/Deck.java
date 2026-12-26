@@ -25,4 +25,10 @@ public class Deck extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private DeckVisibility visibility = DeckVisibility.PRIVATE;
+
+    /** Copies of a deck name the same file. */
+    private String coverObjectKey;
+
+    /** The owner's fastest matching game; null before the first. */
+    private Integer matchBestMs;
 }

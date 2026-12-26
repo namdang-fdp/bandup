@@ -4,5 +4,7 @@ package com.bandup.modules.vocabulary.enumType;
 public enum ReviewActivity {
     FLASHCARD,
     CHOICE,
-    TYPING
+    TYPING,
+    /** Typing the word that is missing in its example sentence. */
+    CLOZE
 }

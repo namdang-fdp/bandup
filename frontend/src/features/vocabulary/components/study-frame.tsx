@@ -16,6 +16,7 @@ export function StudyFrame({
     title = study.title,
     description,
     action,
+    wide = false,
     children,
 }: {
     study: Pick<Study, 'queue' | 'title' | 'exit'>;
@@ -23,6 +24,8 @@ export function StudyFrame({
     title?: string;
     description?: string;
     action?: ReactNode;
+    /** For a board that needs the whole screen. */
+    wide?: boolean;
     children: ReactNode;
 }) {
     const t = useTranslations('vocabulary.study');
@@ -68,7 +71,12 @@ export function StudyFrame({
                 queue={queue}
                 className="mx-auto w-full max-w-3xl px-4"
             />
-            <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-5 px-4 pt-4 pb-8 md:pt-10">
+            <main
+                className={cn(
+                    'mx-auto flex w-full flex-1 flex-col gap-5 px-4 pt-4',
+                    wide ? 'max-w-7xl pb-4 md:px-6' : 'max-w-2xl pb-8 md:pt-10',
+                )}
+            >
                 {children}
             </main>
         </div>

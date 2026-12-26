@@ -1,0 +1,15 @@
+meta {
+  name: Read the clock
+  type: http
+  seq: 555
+}
+
+get {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/timer
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. The page counts on from these moments by itself. A phase that ended meanwhile is already left behind.
+}
