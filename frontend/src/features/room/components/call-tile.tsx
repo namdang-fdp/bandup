@@ -31,6 +31,7 @@ export function CallTile({
     host,
     roomId,
     refetch,
+    className,
     onAsk,
 }: {
     person: CallPerson;
@@ -40,6 +41,7 @@ export function CallTile({
     host: boolean;
     roomId: string;
     refetch: () => Promise<{ data?: RoomPerson[] }>;
+    className?: string;
     /** The dialog gives the focus back to the menu with this id. */
     onAsk: (type: 'block' | 'report', menuId: string) => void;
 }) {
@@ -66,10 +68,11 @@ export function CallTile({
             ref={tile}
             data-speaking={(speaking && !screen) || undefined}
             className={cn(
-                'bg-secondary relative isolate flex aspect-video items-center justify-center overflow-hidden rounded-2xl',
+                'group/tile bg-secondary text-foreground relative isolate flex aspect-video items-center justify-center overflow-hidden rounded-2xl',
                 // Above the picture, which would cover a border of the tile.
                 'after:border-success after:pointer-events-none after:absolute after:inset-0 after:rounded-2xl after:border-4 after:opacity-0 after:transition-opacity data-speaking:after:opacity-100',
-                screen && 'bg-foreground col-span-full',
+                screen && 'bg-foreground',
+                className,
             )}
         >
             {/* Stays below the picture, which shows nothing until something arrives. */}
@@ -97,7 +100,7 @@ export function CallTile({
                 />
             )}
             {/* Over the picture, so it reads on any background. */}
-            <span className="bg-foreground/70 text-background absolute bottom-2 left-2 z-10 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold">
+            <span className="bg-foreground/70 text-background absolute bottom-1.5 left-1.5 z-10 flex max-w-[calc(100%-0.75rem)] items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold">
                 {screen ? (
                     <ScreenShare aria-hidden className="size-3.5 shrink-0" />
                 ) : hidden ? (
@@ -127,7 +130,7 @@ export function CallTile({
                             size="icon"
                             variant="secondary"
                             aria-label={t('actions', { name })}
-                            className="absolute top-2 right-2 z-10 size-9"
+                            className="absolute top-1.5 right-1.5 z-10 size-8 opacity-0 group-hover/tile:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
                         >
                             <MoreHorizontal aria-hidden />
                         </Button>
