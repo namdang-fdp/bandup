@@ -1,0 +1,11 @@
+{
+  "path": "/internal/v1/speech-pieces",
+  "input": {
+    "text": "Good morning, and welcome to the museum.",
+    "speaker": "WOMAN_1",
+    "uploadUrl": "http://storage.test/bandup/media/generated-speech/1?signature=x"
+  },
+  "result": {
+    "sizeBytes": 38880
+  }
+}

@@ -1,8 +1,9 @@
 'use client';
 
+import { MessageSquareWarning } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Bu } from '@/components/bu';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -27,6 +28,7 @@ import { essaysOf, stateOf } from '../utils/gradings';
 import { countOf, countWords, questionsOf } from '../utils/questions';
 import { EssayGrading, Grade, GradingNews, GradingUses } from './essay-grading';
 import { lookStyles, Numbers } from './question-bar';
+import { ReportDialog, type About } from './report-dialog';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
 
@@ -74,6 +76,7 @@ function Marked({
     const t = useTranslations('practice.result');
     const identity = useTranslations('identity');
     const grading = useTranslations('practice.grading');
+    const content = useTranslations('content');
     const text = useAttemptText();
     const { sections } = paper;
     const marks = marksOf(result);
@@ -82,6 +85,7 @@ function Marked({
     const several = skills.length > 1;
     const scores = result.scores.filter(({ sectionId }) => !sectionId);
     const { missed } = totalOf(result);
+    const [reporting, report] = useState<About | null>(null);
     const kinds = new Set(marks.values());
     const writing = skills.includes('WRITING');
     const byAi = essaysOf(result).some(
@@ -96,8 +100,11 @@ function Marked({
                     ...paper,
                     partCodes: sections.map(({ partCode }) => partCode),
                 }),
+                paper.aiGenerated && content('source.AI_GENERATED'),
                 t('submitted', { when: text.when(result.submittedAt) }),
-            ].join(' · ')}
+            ]
+                .filter(Boolean)
+                .join(' · ')}
             back={{ href: '/attempts', text: identity('history') }}
         >
             <section
@@ -200,6 +207,20 @@ function Marked({
                     {grading('disclaimer')}
                 </p>
             )}
+            <Button
+                variant="ghost"
+                onClick={() => report({})}
+                className="text-muted-foreground -ml-3 justify-self-start px-3"
+            >
+                <MessageSquareWarning aria-hidden="true" />
+                {t('report')}
+            </Button>
+            <ReportDialog
+                submitted
+                attemptId={result.attemptId}
+                about={reporting}
+                onClose={() => report(null)}
+            />
             {below?.(result.testId)}
         </Workspace>
     );

@@ -190,7 +190,7 @@ class TranscriptDraftRequest(UserRequest):
     input: TranscriptDraftInput
 
 
-def _check_link(request: Request, url: str) -> None:
+def check_link(request: Request, url: str) -> None:
     """Before the operation starts: a wrong setting must not become a stored failure."""
     media: MediaStore = request.app.state.media
     if media.origin is None:
@@ -205,14 +205,14 @@ def clips_router() -> APIRouter:
 
     @router.post("/clip-preparations")
     async def prepare(request: Request, body: ClipPreparationRequest) -> dict[str, Any]:
-        _check_link(request, body.input.media_url)
+        check_link(request, body.input.media_url)
         runner: OperationRunner = request.app.state.runner
         answer = await runner.run(CLIP_PREPARATION, body.request_id, body.user_id, body.input)
         return ok({"requestId": str(body.request_id), **answer})
 
     @router.post("/transcript-drafts")
     async def draft(request: Request, body: TranscriptDraftRequest) -> dict[str, Any]:
-        _check_link(request, body.input.media_url)
+        check_link(request, body.input.media_url)
         runner: OperationRunner = request.app.state.runner
         answer = await runner.run(TRANSCRIPT_DRAFT, body.request_id, body.user_id, body.input)
         return ok({"requestId": str(body.request_id), **answer})

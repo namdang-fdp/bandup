@@ -5,5 +5,6 @@ public enum ReviewAction {
     SUBMIT,
     REQUEST_CHANGES,
     PUBLISH,
-    ARCHIVE
+    ARCHIVE,
+    WITHDRAW
 }

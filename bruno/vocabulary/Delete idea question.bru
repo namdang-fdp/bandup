@@ -1,0 +1,20 @@
+meta {
+  name: Delete idea question
+  type: http
+  seq: 351
+}
+
+delete {
+  url: http://localhost:3000/api/v1/ideas/questions/{{questionId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:publish. 409 IDEA_QUESTION_ANSWERED once somebody has answered it.
+}

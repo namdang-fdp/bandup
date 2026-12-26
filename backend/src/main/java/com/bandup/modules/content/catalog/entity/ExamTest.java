@@ -66,6 +66,11 @@ public class ExamTest extends BaseEntity {
         return status == TestStatus.PUBLISHED || status == TestStatus.ARCHIVED;
     }
 
+    /** The server decides this for good: learners must know what they practise with. */
+    public boolean isAiGenerated() {
+        return sourceType == SourceType.AI_GENERATED;
+    }
+
     /**
      * Replaces the whole tree. Hibernate inserts before it deletes, so a stored test must first be
      * emptied and flushed, or the new rows collide on their order.

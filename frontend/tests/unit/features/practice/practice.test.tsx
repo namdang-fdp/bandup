@@ -14,6 +14,7 @@ const t = messages.practice;
 const screen = setup();
 const test = (changes: Partial<api.TestSummary> = {}): api.TestSummary => ({
     id: 't-1',
+    aiGenerated: false,
     examCode: 'VSTEP',
     kind: 'SKILL',
     title: 'Chuyến tàu sớm',
@@ -144,4 +145,13 @@ it('can try again after an error', async () => {
     expect(text()).toContain(messages.errors.SERVICE_UNAVAILABLE);
     await click(messages.content.retry);
     expect(text()).toContain('Chuyến tàu sớm');
+});
+
+it('says which tests AI wrote', async () => {
+    tests.mockResolvedValue({
+        data: [test(), test({ id: 't-2', aiGenerated: true })],
+        meta: { total: 2 },
+    });
+    await open();
+    expect(text().split(messages.content.source.AI_GENERATED)).toHaveLength(2);
 });

@@ -5,6 +5,7 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
 import com.bandup.modules.content.api.dto.TestKey;
@@ -22,6 +23,8 @@ import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.lesson.service.LessonClipService;
+import com.bandup.modules.content.review.enumType.FlagReason;
+import com.bandup.modules.content.review.service.QuestionFlagService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +58,7 @@ public class ContentApiServiceImpl implements ContentApi {
 
     ExamTestRepository tests;
     LessonClipService lessons;
+    QuestionFlagService flags;
     ObjectStorage storage;
     TestMapper mapper;
 
@@ -109,6 +113,20 @@ public class ContentApiServiceImpl implements ContentApi {
                         .flatMap(List::stream)
                         .anyMatch(asset -> asset.getKind() == MediaKind.IMAGE);
         return new WritingTask(group.getQuestionType().name(), prompt, image);
+    }
+
+    @Override
+    @Transactional
+    public FlagReceipt flag(
+            UUID testId, UUID questionId, UUID reporterId, String reason, String note) {
+        var questions =
+                visible(testId).getSections().stream()
+                        .flatMap(section -> section.getGroups().stream())
+                        .flatMap(group -> group.getQuestions().stream())
+                        .map(Question::getId);
+        if (questionId != null && questions.noneMatch(questionId::equals))
+            throw new ApiException(CommonError.NOT_FOUND, null);
+        return flags.report(reporterId, testId, questionId, FlagReason.valueOf(reason), note);
     }
 
     @Override

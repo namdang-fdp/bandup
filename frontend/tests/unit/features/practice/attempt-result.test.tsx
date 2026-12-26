@@ -158,3 +158,12 @@ it('shows a placement test without offering it again', async () => {
     expect(text()).toContain(t.estimated);
     expect(button(t.again)).toBeUndefined();
 });
+
+it('says when AI wrote the test', async () => {
+    const label = messages.content.source.AI_GENERATED;
+    await open();
+    expect(text()).not.toContain(label);
+    vi.mocked(api.getPaper).mockResolvedValue(paper({ aiGenerated: true }));
+    await screen.render(<AttemptResult key="2" id="a-1" />);
+    expect(text()).toContain(label);
+});

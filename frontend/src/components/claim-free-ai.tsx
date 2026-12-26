@@ -13,7 +13,7 @@ export function ClaimFreeAi({
     onClaim,
     children,
 }: {
-    onClaim: () => void;
+    onClaim?: () => void;
     /** What there is to claim. */
     children: ReactNode;
 }) {
@@ -60,7 +60,7 @@ export function ClaimFreeAi({
                     phase={claim.isPending ? 'busy' : 'idle'}
                     busyLabel={t('claiming')}
                     onClick={() => {
-                        onClaim();
+                        onClaim?.();
                         claim.mutate();
                     }}
                 >

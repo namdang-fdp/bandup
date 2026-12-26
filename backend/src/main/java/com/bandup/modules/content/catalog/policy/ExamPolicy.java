@@ -1,5 +1,6 @@
 package com.bandup.modules.content.catalog.policy;
 
+import com.bandup.modules.content.catalog.dto.response.ExamPartResponse;
 import com.bandup.modules.content.catalog.entity.ExamTest;
 import com.bandup.modules.content.catalog.entity.MediaAsset;
 import com.bandup.modules.content.catalog.entity.Option;
@@ -55,6 +56,13 @@ public abstract class ExamPolicy {
                 .filter(policy -> policy.examCode == examCode)
                 .findFirst()
                 .orElseThrow();
+    }
+
+    public List<ExamPartResponse> parts() {
+        return parts.stream()
+                .map(part ->
+                        new ExamPartResponse(part.code(), part.min(), part.max(), part.types()))
+                .toList();
     }
 
     /** Rules only this exam has. {@code complete} is false for part practice. */

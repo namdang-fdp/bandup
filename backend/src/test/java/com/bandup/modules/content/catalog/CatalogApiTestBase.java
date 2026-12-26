@@ -29,6 +29,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,7 +39,8 @@ import java.util.UUID;
 
 /**
  * The running application with real Postgres and MinIO, shared by the catalog tests. The cookie is
- * the user's name; "reviewer" and "reviewer2" may review content, everyone else is a learner.
+ * the user's name, or "name.nomfa" and "name.old" for a session that cannot use ADMIN; "reviewer"
+ * and "reviewer2" may review content, everyone else is a learner.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class CatalogApiTestBase {
@@ -69,6 +71,7 @@ public abstract class CatalogApiTestBase {
         registry.add("bandup.ai.service-key", () -> AiServer.KEY);
         // Tests end hanging gradings, send reminders and end league weeks themselves.
         registry.add("bandup.grading.timeout-interval", () -> "P1D");
+        registry.add("bandup.content.import-interval", () -> "P1D");
         registry.add("bandup.reminders.interval", () -> "P1D");
         registry.add("bandup.league.interval", () -> "P1D");
         // Tests of sentence practice compare with content themselves.
@@ -80,8 +83,19 @@ public abstract class CatalogApiTestBase {
     @BeforeEach
     void signIn() {
         for (String table :
-                List.of("lesson", "media_asset", "question", "question_group", "section"))
-            jdbc.update("DELETE FROM content." + table);
+                List.of(
+                        "question_flag",
+                        "lesson",
+                        "media_asset",
+                        "question",
+                        "question_group",
+                        "section",
+                        "running_ai_work",
+                        "import_job",
+                        "generation_audio",
+                        "generation_job",
+                        "generation_try",
+                        "import_file")) jdbc.update("DELETE FROM content." + table);
         jdbc.update("UPDATE content.test SET derived_from_test_id = NULL");
         jdbc.update("DELETE FROM content.test");
         jdbc.update("DELETE FROM identity.user_role");
@@ -90,9 +104,15 @@ public abstract class CatalogApiTestBase {
         api = new ApiClient(port);
         when(auth.verify(anyString()))
                 .thenAnswer(call -> {
-                    String id = call.getArgument(0);
+                    String cookie = call.getArgument(0);
+                    String id = cookie.split("\\.")[0];
                     return new BetterAuthAdapter.Result(
-                            id, id, id + "@example.test", Instant.now(), true, null);
+                            id,
+                            id,
+                            id + "@example.test",
+                            Instant.now().minus(Duration.ofHours(cookie.endsWith(".old") ? 13 : 0)),
+                            !cookie.endsWith(".nomfa"),
+                            null);
                 });
         for (String reviewer : List.of("reviewer", "reviewer2"))
             grant(reviewer, "CONTENT_REVIEWER");
@@ -134,6 +154,17 @@ public abstract class CatalogApiTestBase {
                 status,
                 id);
         return id;
+    }
+
+    /** Gives {@code user} this many empty drafts, without the API. */
+    protected void addDrafts(String user, int count) {
+        jdbc.update(
+                "INSERT INTO content.test (id, exam_code, kind, title, status, source_type,"
+                        + " created_by, created_at, updated_at)"
+                        + " SELECT gen_random_uuid(), 'VSTEP', 'PART', 'Draft ' || n, 'DRAFT',"
+                        + " 'COMMUNITY', ?::uuid, now(), now() FROM generate_series(1, ?) n",
+                userId(user),
+                count);
     }
 
     /** Every part of a test, as learners get it. */

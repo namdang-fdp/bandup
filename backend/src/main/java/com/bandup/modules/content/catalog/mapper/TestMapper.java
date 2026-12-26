@@ -7,8 +7,10 @@ import com.bandup.modules.content.api.dto.TestPaper;
 import com.bandup.modules.content.catalog.dto.request.SaveTestRequest;
 import com.bandup.modules.content.catalog.dto.response.LastReviewResponse;
 import com.bandup.modules.content.catalog.dto.response.ManagedTestResponse;
+import com.bandup.modules.content.catalog.dto.response.PreviousTestResponse;
 import com.bandup.modules.content.catalog.dto.response.TestDraftResponse;
 import com.bandup.modules.content.catalog.dto.response.TestOverviewResponse;
+import com.bandup.modules.content.catalog.dto.response.TestSampleResponse;
 import com.bandup.modules.content.catalog.dto.response.TestSummaryResponse;
 import com.bandup.modules.content.catalog.dto.response.UploadResponse;
 import com.bandup.modules.content.catalog.entity.AnswerKey;
@@ -19,6 +21,7 @@ import com.bandup.modules.content.catalog.entity.Option;
 import com.bandup.modules.content.catalog.entity.Question;
 import com.bandup.modules.content.catalog.entity.QuestionGroup;
 import com.bandup.modules.content.catalog.entity.QuestionPrompt;
+import com.bandup.modules.content.catalog.entity.TestContent;
 import com.bandup.modules.content.catalog.entity.TestSection;
 import com.bandup.modules.content.catalog.enumType.Skill;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
@@ -33,6 +36,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Named;
 import org.mapstruct.NullValueMappingStrategy;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -57,6 +61,18 @@ public interface TestMapper {
     @Mapping(target = "url", source = "objectKey", qualifiedByName = "sign")
     TestDraftResponse.Media toDraft(MediaAsset asset, @Context UnaryOperator<String> sign);
 
+    TestContent toContent(ExamTest test);
+
+    PreviousTestResponse.Version toVersion(
+            TestContent content, Instant at, @Context UnaryOperator<String> sign);
+
+    @Mapping(target = "answers", source = "answerKey")
+    TestDraftResponse.Question toVersion(
+            TestContent.Item question, @Context UnaryOperator<String> sign);
+
+    @Mapping(target = "url", source = "objectKey", qualifiedByName = "sign")
+    TestDraftResponse.Media toVersion(TestContent.Media asset, @Context UnaryOperator<String> sign);
+
     @Mapping(target = "createdAt", source = "test.createdAt")
     ManagedTestResponse toManaged(
             ExamTest test, List<Skill> skills, String createdByName, LastReviewResponse lastReview);
@@ -64,6 +80,8 @@ public interface TestMapper {
     LastReviewResponse toLastReview(TestReview review);
 
     TestSummaryResponse toSummary(ExamTest test, List<Skill> skills);
+
+    TestSampleResponse toSample(ExamTest test);
 
     TestOverviewResponse toOverview(ExamTest test, List<Skill> skills);
 

@@ -144,7 +144,7 @@ function Parts({
     return (
         <Workspace
             title={test.title}
-            description={`${text.scope({ ...test, partCode: test.kind === 'PART' ? test.sections[0]?.partCode : undefined })} · ${content('view.minutes', { count: Math.round(test.durationSeconds / 60) })}`}
+            description={`${text.scope({ ...test, partCode: test.kind === 'PART' ? test.sections[0]?.partCode : undefined })} · ${content('view.minutes', { count: Math.round(test.durationSeconds / 60) })}${test.aiGenerated ? ` · ${content('source.AI_GENERATED')}` : ''}`}
             back={{ href: '/practice', text: t('title') }}
         >
             {open && <OpenAttempt attempt={open} title={t('start.open')} />}

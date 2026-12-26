@@ -50,7 +50,7 @@ public class ObjectStorage {
     public record StoredObject(String key, String contentType, long size) {}
 
     private static final Duration UPLOAD_TTL = Duration.ofMinutes(10);
-    private static final Duration MAX_READ_TTL = Duration.ofHours(1);
+    private static final Duration MAX_TTL = Duration.ofHours(1);
     private static final String MEDIA = "media/";
     private static final String ID = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 
@@ -94,7 +94,7 @@ public class ObjectStorage {
                     || upload.size() > policy.maxBytes()
                     || !policy.contentTypes().contains(upload.contentType()))
                 throw new ApiException(CommonError.INVALID_REQUEST, null);
-            String key = MEDIA + policy.purpose() + "/" + UUID.randomUUID();
+            String key = newKey(policy.purpose());
             // The ETag condition refuses an object replaced after the check above.
             var source =
                     SourceObject.builder()
@@ -154,14 +154,31 @@ public class ObjectStorage {
         return presignRead(storageClient, key, ttl);
     }
 
+    /** A place for an object that one of our own services makes. */
+    public static String newKey(String purpose) {
+        return MEDIA + purpose + "/" + UUID.randomUUID();
+    }
+
+    /**
+     * For our own services, which cannot reach the public host. Never give it to a browser: it
+     * limits neither size nor type.
+     */
+    public String presignInternalWrite(String key, Duration ttl) {
+        return presign(storageClient, Http.Method.PUT, key, ttl);
+    }
+
     private String presignRead(MinioClient signer, String key, Duration ttl) {
+        return presign(signer, Http.Method.GET, key, ttl);
+    }
+
+    private String presign(MinioClient signer, Http.Method method, String key, Duration ttl) {
         requireMediaKey(key);
-        if (ttl.toSeconds() < 1 || ttl.compareTo(MAX_READ_TTL) > 0)
+        if (ttl.toSeconds() < 1 || ttl.compareTo(MAX_TTL) > 0)
             throw new IllegalArgumentException("Expected a lifetime from one second to one hour");
         return call(() ->
                 signer.getPresignedObjectUrl(
                         GetPresignedObjectUrlArgs.builder()
-                                .method(Http.Method.GET)
+                                .method(method)
                                 .bucket(properties.bucket())
                                 .object(key)
                                 .expiry((int) ttl.toSeconds())
