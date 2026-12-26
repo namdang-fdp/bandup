@@ -1,0 +1,29 @@
+meta {
+  name: Save article
+  type: http
+  seq: 578
+}
+
+put {
+  url: http://localhost:3000/api/v1/my/posts/{{postId}}?editVersion=0
+  body: json
+  auth: none
+}
+
+params:query {
+  editVersion: 0
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"title":"Ba tuần cuối trước ngày thi","content":{"type":"doc","content":[{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"Tuần đầu"}]},{"type":"paragraph","content":[{"type":"text","text":"Mỗi ngày một phần."}]}]},"tagIds":["00000000-0000-7000-8000-000000000901"],"visibility":"EVERYONE"}
+}
+
+docs {
+  Needs the author. 409 POST_CHANGED when editVersion is not the current one.
+}

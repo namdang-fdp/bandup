@@ -1,0 +1,25 @@
+meta {
+  name: Rename tag
+  type: http
+  seq: 593
+}
+
+put {
+  url: http://localhost:3000/api/v1/admin/blog/tags/{{tagId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"name":"Ngữ pháp B2"}
+}
+
+docs {
+  Needs blog:review. The address stays.
+}

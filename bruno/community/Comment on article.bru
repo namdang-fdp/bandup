@@ -1,0 +1,25 @@
+meta {
+  name: Comment on article
+  type: http
+  seq: 604
+}
+
+post {
+  url: http://localhost:3000/api/v1/blog/posts/{{postId}}/comments
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"text":"Khung này dễ nhớ quá."}
+}
+
+docs {
+  Needs a session. With parentId it answers a comment.
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Comment on test
+  type: http
+  seq: 606
+}
+
+post {
+  url: http://localhost:3000/api/v1/tests/{{testId}}/comments
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"text":"Câu 5 có bẫy ở từ however.","partCode":"READING_PASSAGE_1"}
+}
+
+docs {
+  Needs a session and this part submitted.
+}
