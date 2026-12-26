@@ -43,7 +43,6 @@ class PaymentOffTest {
                         new BetterAuthAdapter.Result(
                                 "buyer", "buyer", "b@example.test", Instant.now(), true, null));
         var api = new ApiClient(port);
-        jdbc.update("UPDATE billing.plan SET is_active = true WHERE code = 'PRO'");
         var order = api.send("POST", "/billing/orders", "buyer", "{\"planCode\":\"PRO\"}");
         assertThat(order.status()).isEqualTo(503);
         assertThat(order.error()).isEqualTo("PAYMENT_UNAVAILABLE");

@@ -12,7 +12,5 @@ import java.util.UUID;
 public interface PlanRepository extends JpaRepository<Plan, UUID> {
     Optional<Plan> findByCode(String code);
 
-    List<Plan> findByOnSaleTrueOrderByPriceVnd();
-
     List<Plan> findByPeriodOrderByPriceVnd(PlanPeriod period);
 }

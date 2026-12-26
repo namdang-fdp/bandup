@@ -937,7 +937,7 @@ export interface paths {
         };
         /**
          * List plans on sale
-         * @description Public. Cheapest first. Empty while nothing is on sale, except for billing:manage, which sees every monthly plan.
+         * @description Public. Cheapest first.
          */
         get: operations["plans"];
         put?: never;

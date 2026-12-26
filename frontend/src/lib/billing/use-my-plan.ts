@@ -17,8 +17,8 @@ export const useMyPlan = (enabled = true) =>
         enabled,
     });
 
-/** The plans on sale. Empty while nothing is sold, except for administrators. */
-export const usePlans = (enabled = true) =>
+/** The monthly plans, cheapest first. */
+export const usePlans = () =>
     useQuery({
         queryKey: ['billing', 'plans'],
         queryFn: () =>
@@ -27,7 +27,6 @@ export const usePlans = (enabled = true) =>
                     '/billing/plans',
                 )
                 .then(({ data }) => data.data),
-        enabled,
     });
 
 /** Claims the free AI uses. Asking twice is safe: Spring answers with the plan as it is. */

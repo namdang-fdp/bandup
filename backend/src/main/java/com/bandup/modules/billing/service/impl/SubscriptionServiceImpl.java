@@ -56,12 +56,10 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PlanResponse> plans(boolean all) {
-        var found =
-                all
-                        ? plans.findByPeriodOrderByPriceVnd(PlanPeriod.MONTH)
-                        : plans.findByOnSaleTrueOrderByPriceVnd();
-        return found.stream().map(mapper::toResponse).toList();
+    public List<PlanResponse> plans() {
+        return plans.findByPeriodOrderByPriceVnd(PlanPeriod.MONTH).stream()
+                .map(mapper::toResponse)
+                .toList();
     }
 
     @Override

@@ -18,11 +18,9 @@ const skills = ['listening', 'reading', 'writing', 'speaking'] as const;
 export function Landing({
     signedIn,
     language,
-    selling = false,
 }: {
     signedIn: boolean;
     language: ReactNode;
-    selling?: boolean;
 }) {
     const c = useTranslations('landing.climb');
     return (
@@ -109,7 +107,7 @@ export function Landing({
                 <Exam />
                 <Ending signedIn={signedIn} />
             </main>
-            <Footer signedIn={signedIn} selling={selling} />
+            <Footer signedIn={signedIn} />
         </div>
     );
 }

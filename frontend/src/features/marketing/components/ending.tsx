@@ -20,14 +20,7 @@ export function Ending({ signedIn }: { signedIn: boolean }) {
 }
 
 /** Night under the street: where to go from here, and the way up once more. */
-export function Footer({
-    signedIn,
-    selling,
-}: {
-    signedIn: boolean;
-    /** The purchase policy is only linked while there is something to buy. */
-    selling: boolean;
-}) {
+export function Footer({ signedIn }: { signedIn: boolean }) {
     const t = useTranslations('landing.footer');
     const nav = useTranslations('landing.nav');
     return (
@@ -64,18 +57,14 @@ export function Footer({
                     >
                         {t('privacy')}
                     </Link>
-                    {selling && (
-                        <>
-                            {' · '}
-                            <Link
-                                href="/purchase-policy"
-                                prefetch={false}
-                                className="underline underline-offset-4"
-                            >
-                                {t('purchasePolicy')}
-                            </Link>
-                        </>
-                    )}
+                    {' · '}
+                    <Link
+                        href="/purchase-policy"
+                        prefetch={false}
+                        className="underline underline-offset-4"
+                    >
+                        {t('purchasePolicy')}
+                    </Link>
                 </p>
             </div>
             <div className="footer-stair">

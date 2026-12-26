@@ -7,7 +7,6 @@ import { useExamText } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { MorphButton } from '@/components/ui/morph-button';
-import { usePlans } from '@/lib/billing/use-my-plan';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import { cn } from '@/lib/utils';
 import {
@@ -181,9 +180,6 @@ export function GradingUses({ result }: { result: AttemptResult }) {
     const claimed = useRef(false);
     const known = uses?.status === 'AVAILABLE' || uses?.status === 'EXHAUSTED';
     const line = useRef<HTMLParagraphElement>(null);
-    const out = uses?.status === 'EXHAUSTED' || uses?.status === 'LOCKED';
-    // Only worth asking when there is a reason to buy.
-    const { data: onSale } = usePlans(asking && out);
     useEffect(() => {
         if (known && claimed.current) line.current?.focus();
         if (known) claimed.current = false;
@@ -207,14 +203,12 @@ export function GradingUses({ result }: { result: AttemptResult }) {
                 {uses.status === 'EXHAUSTED' && uses.resetsAt
                     ? t('usedText', { date: text.date(uses.resetsAt) })
                     : t('kept')}
-                {!!onSale?.length && (
-                    <Link
-                        href="/account/plan"
-                        className="text-brand-text mt-1 block font-bold underline"
-                    >
-                        {t('myPlan')}
-                    </Link>
-                )}
+                <Link
+                    href="/account/plan"
+                    className="text-brand-text mt-1 block font-bold underline"
+                >
+                    {t('myPlan')}
+                </Link>
             </Note>
         );
     return (

@@ -98,7 +98,6 @@ abstract class BillingTestBase {
                         "subscription",
                         "payment_webhook_event",
                         "payment_order")) jdbc.update("DELETE FROM billing." + table);
-        jdbc.update("UPDATE billing.plan SET is_active = period = 'MONTH'");
         jdbc.update("DELETE FROM identity.user_role");
         jdbc.update("DELETE FROM identity.app_user");
         api = new ApiClient(port);

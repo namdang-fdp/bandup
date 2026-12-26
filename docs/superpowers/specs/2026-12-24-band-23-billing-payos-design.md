@@ -305,7 +305,7 @@ Identity `V4`: quyền `billing:manage` cho `ADMIN`.
 
 Seed dev bỏ hai gói cũ, thay bằng mở bán ba gói trả tiền. Checksum của seed đổi, nên DB từng chạy profile `dev` phải tạo lại. DB chạy bằng Compose không bị ảnh hưởng.
 
-**Mở bán sau này** là một migration một dòng, làm cùng BAND-24 hoặc task màn hình.
+**Owner đổi ngày 26/12/2026 (BAND-62):** billing V5 bỏ cột `is_active`, mọi gói tháng luôn được bán. Các chỗ nói "chưa mở bán" trong spec này là lịch sử.
 
 ## Cấu hình
 

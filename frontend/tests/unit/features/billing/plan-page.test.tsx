@@ -80,16 +80,15 @@ const show = () => screen.render(<PlanPage />);
 const pay = () => button(t.buy.pay) as HTMLButtonElement;
 const box = () => document.querySelector<HTMLElement>('[role=checkbox]');
 
-it('says nothing about buying while nothing is sold', async () => {
+it('offers every plan to a learner on the free one', async () => {
     answers.me = free;
-    answers.plans = [];
     await show();
 
     expect(text()).toContain(t.free);
     expect(button(t.claim.claim)).toBeDefined();
-    for (const words of [t.plans.title, t.plans.buy, t.orders.title, '000đ'])
-        expect(text()).not.toContain(words);
-    expect(document.querySelector('a[href="/purchase-policy"]')).toBeNull();
+    expect(button(t.plans.buy)).toBeDefined();
+    expect(text()).not.toContain(t.orders.title);
+    expect(document.querySelector('a[href="/purchase-policy"]')).not.toBeNull();
 });
 
 it('leaves out a feature it has no words for', async () => {
@@ -172,7 +171,6 @@ it.each([
 });
 
 it('lists orders with their number once there are any', async () => {
-    answers.plans = [];
     answers.orders = [
         {
             id: 'o-1',

@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public interface SubscriptionService {
-    /** Cheapest first. With {@code all} also the monthly plans that are not on sale. */
-    List<PlanResponse> plans(boolean all);
+    /** The monthly plans, which anyone can buy. Cheapest first. */
+    List<PlanResponse> plans();
 
     /** The plan of each user, FREE included. */
     List<UserPlanResponse> plansOf(Set<UUID> userIds);

@@ -168,8 +168,7 @@ http://localhost:3000/alley.
 `/privacy` is the `privacy` messages, drawn by `features/legal/`
 ([design](../docs/superpowers/specs/2026-12-24-band-51-privacy-page-design.md)). It says only what
 runs today. A change to what is collected, who receives it or how long it is kept updates both
-languages and the date in the same pull request. The design lists the text waiting for AI and
-payments.
+languages and the date in the same pull request.
 
 ## Plans and payments
 
@@ -177,9 +176,7 @@ payments.
 (`/account/plan/orders/[id]`); `/purchase-policy` is the `purchasePolicy` messages
 ([design](../docs/superpowers/specs/2026-12-25-band-62-plans-billing-design.md)).
 
-- `GET /billing/plans` is the only switch. While it is empty no screen shows a price or a button to
-  buy, the footer has no link and the policy is a 404 (`lib/billing/server.ts`). Administrators with
-  `billing:manage` see plans before the sale opens, and so see all of it.
+- Every monthly plan is sold to everyone. `/purchase-policy` is public and linked from the landing page.
 - Dates and money come from `GET /billing/orders/preview`. The screens work none of them out.
 - The order page never reads its address: it asks Spring to ask payOS once, then reads the order.
 - A feature is shown only when `lib/billing/features.ts` names it and `billing.features` has its words.
@@ -190,8 +187,7 @@ payments.
 
 payOS has no test mode: with real `PAYOS_*` keys an order moves real money. payOS cannot call a
 developer machine, so there an order is settled when its page opens, or by the job that asks payOS every
-minute. Open a sale in the development database with
-`UPDATE billing.plan SET is_active = true WHERE period = 'MONTH';`.
+minute.
 
 ## Writing and reviewing tests
 

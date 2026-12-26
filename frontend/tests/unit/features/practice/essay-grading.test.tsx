@@ -252,18 +252,11 @@ it.each([
     if ('resetsAt' in access) expect(text()).toContain('24/01/2027');
 });
 
-it.each([
-    [[{ code: 'PRO' }], true],
-    [[], false],
-])('leads to My plan only while plans are sold: %o', async (sold, link) => {
+it('leads to My plan when the plan grades nothing', async () => {
     essays([{}]);
-    const answer = (data: object) => Promise.resolve({ data: { data } });
-    vi.mocked(apiClient.get).mockImplementation((url) =>
-        answer(url === '/billing/plans' ? sold : { features: [] }),
-    );
+    plan({ status: 'LOCKED', quota: 0, used: 0 });
     await open();
-    expect(text()).toContain(t.lockedTitle);
-    expect(!!document.querySelector('a[href="/account/plan"]')).toBe(link);
+    expect(document.querySelector('a[href="/account/plan"]')).not.toBeNull();
 });
 
 it('claims the free uses once and can grade right away', async () => {

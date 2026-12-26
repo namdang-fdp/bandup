@@ -27,10 +27,9 @@ class PlanTest extends BillingTestBase {
     }
 
     @Test
-    void onlyPlansOnSaleAreListedCheapestFirst() {
-        signUp("learner");
+    void anyoneSeesTheMonthlyPlansCheapestFirst() {
         List<String> plans = new ArrayList<>();
-        for (var plan : api.send("GET", "/billing/plans", "learner", null).data())
+        for (var plan : api.send("GET", "/billing/plans", null, null).data())
             plans.add(
                     plan.path("code").asString()
                             + " "
@@ -41,8 +40,7 @@ class PlanTest extends BillingTestBase {
                             + feature(plan, "AI_SPEAKING_LIVE").path("quota").asInt());
         assertThat(plans)
                 .containsExactly("PRO_LITE 79000 20 5", "PRO 99000 35 7", "PRO_MAX 129000 60 10");
-        jdbc.update("UPDATE billing.plan SET is_active = false");
-        assertThat(api.send("GET", "/billing/plans", "learner", null).data().size()).isZero();
+        assertThat(api.send("POST", "/billing/plans", null, null).status()).isNotEqualTo(200);
     }
 
     @Test
@@ -77,19 +75,5 @@ class PlanTest extends BillingTestBase {
     void guestsSeeNothing() {
         for (String path : List.of("/billing/me", "/billing/orders"))
             assertThat(api.send("GET", path, null, null).status()).as(path).isEqualTo(401);
-    }
-
-    @Test
-    void anyoneSeesWhatIsOnSaleAndAdministratorsSeeTheRest() {
-        signUp("admin", "ADMIN");
-        signUp("learner");
-        assertThat(api.send("GET", "/billing/plans", null, null).data().size()).isEqualTo(3);
-        jdbc.update("UPDATE billing.plan SET is_active = false");
-        for (String visitor : new String[] {null, "learner", "admin.nomfa"})
-            assertThat(api.send("GET", "/billing/plans", visitor, null).data().size()).isZero();
-        var all = api.send("GET", "/billing/plans", "admin", null).data();
-        assertThat(all.size()).isEqualTo(3);
-        assertThat(all.at("/0/code").asString()).isEqualTo("PRO_LITE");
-        assertThat(api.send("POST", "/billing/plans", null, null).status()).isNotEqualTo(200);
     }
 }
