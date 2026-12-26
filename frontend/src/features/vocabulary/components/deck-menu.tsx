@@ -22,7 +22,10 @@ export function DeckMenu({
     queue,
     onDeleted,
 }: {
-    deck: Pick<Deck, 'id' | 'title' | 'description' | 'visibility'>;
+    deck: Pick<
+        Deck,
+        'id' | 'title' | 'description' | 'visibility' | 'coverUrl'
+    >;
     count: number;
     queue: AnswerQueue;
     onDeleted?: () => void;

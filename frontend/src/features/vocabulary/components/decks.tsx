@@ -124,7 +124,7 @@ function DeckTile({ deck, queue }: { deck: DeckSummary; queue: AnswerQueue }) {
     const { id, title, itemCount: count, knownCount: known } = deck;
     return (
         <li className="group bg-card has-[h2_a:focus-visible]:ring-ring/50 relative overflow-hidden rounded-3xl shadow-sm transition-shadow hover:shadow-lg has-[h2_a:focus-visible]:ring-[3px]">
-            <DeckCover id={id} term={deck.coverTerm} />
+            <DeckCover id={id} term={deck.coverTerm} url={deck.coverUrl} />
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-5 pt-3 pb-5">
                 <h2 className="truncate font-sans text-lg leading-snug font-extrabold">
                     {/* Covers the whole tile, under the menu. */}

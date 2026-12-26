@@ -1223,7 +1223,7 @@
         "media": {
             "audio": "Audio của phần này",
             "groupAudio": "Audio riêng của nhóm câu này",
-            "image": "Ảnh",
+            "image": "Ảnh trong đề, người học thấy khi làm bài",
             "alt": "Ảnh đi kèm đề",
             "AUDIO": {
                 "choose": "Chọn hoặc kéo audio vào đây",
@@ -1242,7 +1242,13 @@
                 "remove": "Gỡ ảnh"
             },
             "sending": "Đang tải lên {percent}%",
-            "cancel": "Huỷ tải lên"
+            "cancel": "Huỷ tải lên",
+            "cover": "Ảnh bìa",
+            "coverDrawn": "Ảnh đứng cạnh tên đề trong danh sách, không hiện lúc làm bài. BandUp đã vẽ sẵn hình này, bạn thay bằng ảnh của mình cũng được.",
+            "coverOwn": "Ảnh đứng cạnh tên đề trong danh sách, không hiện lúc làm bài. Đang dùng ảnh của bạn.",
+            "coverFirst": "Đề nhiều phần lấy ảnh của phần đầu tiên có ảnh.",
+            "coverChoose": "Dùng ảnh của tôi",
+            "coverRemove": "Dùng lại hình BandUp vẽ"
         },
         "editor": {
             "parts": "Các phần của đề",
@@ -1278,7 +1284,7 @@
             "partTitle": "Tên bài đọc, không bắt buộc",
             "passage": "Bài đọc",
             "transcript": "Transcript, chỉ bạn và người duyệt thấy",
-            "partExtras": "Hướng dẫn chung của phần",
+            "partExtras": "Hướng dẫn chung và ảnh trong đề",
             "instructions": "Hướng dẫn làm bài",
             "groupTitle": "Nhóm {number} · {name}",
             "question": "Câu {number}",
@@ -1561,7 +1567,6 @@
         },
         "list": {
             "skill": "Kỹ năng",
-            "choose": "Chọn phần",
             "emptyTitle": "Chưa có đề nào",
             "emptyText": "Đề nào được duyệt là hiện ở đây ngay.",
             "noExam": "Chưa có đề {exam} nào.",
@@ -2191,6 +2196,10 @@
                         [
                             "payOS",
                             "Khi bạn mua gói: mã đơn và số tiền, không gửi tên hay email của bạn. Bạn trả tiền trên trang của payOS và ngân hàng; BandUp không lưu tên và số tài khoản người chuyển"
+                        ],
+                        [
+                            "Hãng làm trình duyệt bạn dùng (Google, Apple, Microsoft…)",
+                            "Khi bạn bấm nghe phát âm một từ mà máy bạn không có sẵn giọng tiếng Anh: chữ của từ đó. Máy có sẵn giọng thì không gửi gì"
                         ]
                     ]
                 },
@@ -2269,13 +2278,13 @@
             "emptyTitle": "Chưa có bộ thẻ nào",
             "emptyText": "Gom những từ bạn hay quên vào một bộ, rồi ôn bằng cách lật thẻ, trắc nghiệm hoặc gõ từ.",
             "actions": "Thao tác với bộ {title}",
-            "edit": "Sửa tên và mô tả",
+            "edit": "Sửa bộ thẻ",
             "delete": "Xoá bộ"
         },
         "deckForm": {
             "newTitle": "Tạo bộ thẻ",
             "newText": "Đặt tên trước, bước sau thêm thẻ.",
-            "editTitle": "Sửa tên và mô tả",
+            "editTitle": "Sửa bộ thẻ",
             "editText": "Thẻ và lịch sử ôn giữ nguyên.",
             "title": "Tên bộ",
             "titleExample": "Ví dụ: Từ hay gặp trong bài Đọc",
@@ -2283,7 +2292,9 @@
             "create": "Tạo và thêm thẻ",
             "creating": "Đang tạo…",
             "save": "Lưu",
-            "saving": "Đang lưu…"
+            "saving": "Đang lưu…",
+            "picture": "Ảnh bìa (không có thì BandUp tự vẽ)",
+            "choosePicture": "Chọn ảnh bìa"
         },
         "errors": {
             "required": "Hãy điền ô này.",
@@ -2329,7 +2340,21 @@
                 "name": "Kiểm tra",
                 "text": "Nộp rồi mới xem điểm"
             },
-            "locked": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau"
+            "locked": {
+                "options": "Cần ít nhất 4 thẻ có từ và nghĩa khác nhau",
+                "example": "Cần thẻ có câu ví dụ chứa từ đó",
+                "pairs": "Cần ít nhất 8 thẻ có từ và nghĩa khác nhau"
+            },
+            "cloze": {
+                "name": "Điền chỗ trống",
+                "text": "Gõ từ còn thiếu trong câu",
+                "some": "{count} trên {total} thẻ chơi được"
+            },
+            "match": {
+                "name": "Ghép cặp",
+                "text": "Ghép 8 cặp thật nhanh",
+                "best": "Kỷ lục {seconds, number, ::.0} giây"
+            }
         },
         "card": {
             "title": "Sửa thẻ",
@@ -2443,7 +2468,7 @@
                 "text": "Lần ôn tới bạn sẽ thấy nội dung mới."
             },
             "deckSaved": {
-                "title": "Đã lưu tên và mô tả",
+                "title": "Đã lưu bộ thẻ",
                 "text": "Thẻ trong bộ không đổi."
             },
             "cardsAdded": {
@@ -2501,6 +2526,31 @@
             "empty": "Kho chưa có bộ nào.",
             "copy": "Lưu về bộ của tôi",
             "copying": "Đang lưu…"
+        },
+        "listen": "Nghe {term}",
+        "cloze": {
+            "label": "Gõ phần còn thiếu",
+            "gap": "chỗ trống",
+            "near": "Gần đúng, so lại với câu nhé"
+        },
+        "match": {
+            "rules": "Bấm một từ rồi bấm nghĩa của nó. Ghép hết 8 cặp càng nhanh càng tốt.",
+            "best": "Kỷ lục của bạn: {seconds, number, ::.0} giây",
+            "start": "Bắt đầu",
+            "board": "Bảng ghép từ và nghĩa",
+            "time": "Thời gian",
+            "paired": "đã ghép",
+            "right": "Đúng rồi, còn {left} cặp",
+            "wrong": "Chưa đúng, chọn lại nhé",
+            "doneTitle": "Xong trong {seconds, number, ::.0} giây",
+            "doneUntimed": "Xong 8 cặp",
+            "record": "Kỷ lục mới của bạn ở bộ này.",
+            "notRecord": "Kỷ lục của bạn vẫn là {seconds, number, ::.0} giây.",
+            "away": "Bạn đã rời trang giữa ván nên ván này không tính kỷ lục.",
+            "notSaved": "Chưa lưu được kỷ lục. {reason}",
+            "missed": "{count} từ đã ghép sai",
+            "study": "Học lại các từ này",
+            "again": "Chơi ván nữa"
         }
     },
     "engagement": {

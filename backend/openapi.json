@@ -4883,6 +4883,86 @@
         "tags" : [ "Decks" ]
       }
     },
+    "/api/v1/decks/uploads" : {
+      "post" : {
+        "description" : "Returns a form, valid for 10 minutes, that posts one PNG, JPEG or WebP of at most 5 MB straight to storage. At most 10 a minute and 100 a day. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "createCoverUpload_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateDeckCoverUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "Signed form"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "Another type of file"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckCoverUploadResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Prepare a deck picture upload",
+        "tags" : [ "Decks" ]
+      }
+    },
     "/api/v1/decks/{deckId}" : {
       "delete" : {
         "description" : "Takes its cards and their review history along, for good. Needs Origin and X-XSRF-TOKEN.",
@@ -5093,6 +5173,172 @@
           }
         },
         "summary" : "Rename my deck",
+        "tags" : [ "Decks" ]
+      }
+    },
+    "/api/v1/decks/{deckId}/cover" : {
+      "delete" : {
+        "description" : "Copies keep it. Also succeeds without one. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "deleteCover_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Remove the picture of my deck",
+        "tags" : [ "Decks" ]
+      },
+      "put" : {
+        "description" : "Replaces the one before. Learners who copy the shared deck get it along. Needs content:publish, Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveCover_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveDeckCoverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "The deck"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Not a PNG, JPEG or WebP of at most 5 MB"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "No content:publish, wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours, or nothing was uploaded under this key"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDeckResponse"
+                }
+              }
+            },
+            "description" : "STORAGE_UNAVAILABLE"
+          }
+        },
+        "summary" : "Set the picture of my deck",
         "tags" : [ "Decks" ]
       }
     },
@@ -5364,6 +5610,95 @@
           }
         },
         "summary" : "Edit a card",
+        "tags" : [ "Decks" ]
+      }
+    },
+    "/api/v1/decks/{deckId}/match-record" : {
+      "put" : {
+        "description" : "The time of one finished game, measured by the browser. Kept only when it beats my best on this deck, so it is safe to repeat. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "saveMatchRecord",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "deckId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMatchRecordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "My best time"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Under three seconds or over an hour"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Unknown deck, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMatchRecordResponse"
+                }
+              }
+            },
+            "description" : "Wrote too fast"
+          }
+        },
+        "summary" : "Save my matching time",
         "tags" : [ "Decks" ]
       }
     },
@@ -11748,6 +12083,21 @@
           }
         }
       },
+      "ApiResponseDeckCoverUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/DeckCoverUploadResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseDeckResponse" : {
         "type" : "object",
         "properties" : {
@@ -12350,6 +12700,21 @@
             "items" : {
               "$ref" : "#/components/schemas/WordResponse"
             }
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMatchRecordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MatchRecordResponse"
           },
           "error" : {
             "$ref" : "#/components/schemas/ApiError"
@@ -13464,6 +13829,19 @@
         },
         "required" : [ "confidence", "questionId" ]
       },
+      "CreateDeckCoverUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "contentType" : {
+            "type" : "string",
+            "description" : "image/png, image/jpeg or image/webp",
+            "example" : "image/png",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "contentType" ]
+      },
       "CreateDeckRequest" : {
         "type" : "object",
         "properties" : {
@@ -13597,21 +13975,48 @@
         "properties" : {
           "contentType" : {
             "type" : "string",
-            "description" : "AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE: image/png, image/jpeg or image/webp, up to 5 MB.",
+            "description" : "AUDIO: audio/mpeg or audio/mp4, up to 50 MB. IMAGE and COVER: image/png, image/jpeg or image/webp, up to 5 MB.",
             "example" : "audio/mpeg",
             "maxLength" : 100,
             "minLength" : 0
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           }
         },
         "required" : [ "contentType", "kind" ]
       },
+      "DeckCoverUploadResponse" : {
+        "type" : "object",
+        "properties" : {
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "fields" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "key" : {
+            "type" : "string",
+            "description" : "Send it back as uploadKey when saving the picture"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "expiresAt", "fields", "key", "url" ]
+      },
       "DeckResponse" : {
         "type" : "object",
         "properties" : {
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -13630,6 +14035,11 @@
               "$ref" : "#/components/schemas/VocabItemResponse"
             }
           },
+          "matchBestMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "description" : "My fastest matching game; null before the first"
+          },
           "title" : {
             "type" : "string"
           },
@@ -13639,7 +14049,7 @@
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "createdAt", "description", "id", "items", "title", "visibility" ]
+        "required" : [ "coverUrl", "createdAt", "description", "id", "items", "matchBestMs", "title", "visibility" ]
       },
       "DeckSummaryResponse" : {
         "type" : "object",
@@ -13647,6 +14057,10 @@
           "coverTerm" : {
             "type" : [ "string", "null" ],
             "description" : "The first card's term; null for an empty deck"
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
           },
           "createdAt" : {
             "type" : "string",
@@ -13677,7 +14091,7 @@
             "enum" : [ "PRIVATE", "PUBLIC" ]
           }
         },
-        "required" : [ "coverTerm", "createdAt", "description", "id", "itemCount", "knownCount", "title", "visibility" ]
+        "required" : [ "coverTerm", "coverUrl", "createdAt", "description", "id", "itemCount", "knownCount", "title", "visibility" ]
       },
       "DueWordResponse" : {
         "type" : "object",
@@ -14600,6 +15014,10 @@
       "ManagedTestResponse" : {
         "type" : "object",
         "properties" : {
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -14658,7 +15076,18 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
+        "required" : [ "coverUrl", "createdAt", "createdBy", "createdByName", "derivedFromTestId", "examCode", "id", "kind", "lastReview", "publishedAt", "skills", "sourceType", "status", "title" ]
+      },
+      "MatchRecordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "bestMs" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The best time now, whether this game set it or not"
+          }
+        },
+        "required" : [ "bestMs" ]
       },
       "MissingTermResponse" : {
         "type" : "object",
@@ -15590,7 +16019,7 @@
         "properties" : {
           "activity" : {
             "type" : "string",
-            "enum" : [ "FLASHCARD", "CHOICE", "TYPING" ]
+            "enum" : [ "FLASHCARD", "CHOICE", "TYPING", "CLOZE" ]
           },
           "answerId" : {
             "type" : "string",
@@ -15628,7 +16057,7 @@
           },
           "typedAnswer" : {
             "type" : "string",
-            "description" : "What was typed, right or wrong; only for TYPING",
+            "description" : "What was typed, right or wrong; only for TYPING and CLOZE",
             "maxLength" : 200,
             "minLength" : 0,
             "pattern" : "[^\\x00\\p{Cs}]*"
@@ -15674,6 +16103,31 @@
           }
         },
         "required" : [ "answers" ]
+      },
+      "SaveDeckCoverRequest" : {
+        "type" : "object",
+        "properties" : {
+          "uploadKey" : {
+            "type" : "string",
+            "description" : "The key of the finished upload",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "uploadKey" ]
+      },
+      "SaveMatchRecordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "ms" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "How long the whole board took. Nobody finds eight pairs in under three seconds",
+            "maximum" : 3600000,
+            "minimum" : 3000
+          }
+        },
+        "required" : [ "ms" ]
       },
       "SavePictureRequest" : {
         "type" : "object",
@@ -16025,6 +16479,10 @@
       "SharedDeckResponse" : {
         "type" : "object",
         "properties" : {
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
+          },
           "description" : {
             "type" : [ "string", "null" ]
           },
@@ -16043,7 +16501,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "description", "id", "items", "title" ]
+        "required" : [ "coverUrl", "description", "id", "items", "title" ]
       },
       "SharedDeckSummaryResponse" : {
         "type" : "object",
@@ -16051,6 +16509,10 @@
           "coverTerm" : {
             "type" : [ "string", "null" ],
             "description" : "The first card's term; null for an empty deck"
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture. Signed; works for one hour"
           },
           "description" : {
             "type" : [ "string", "null" ]
@@ -16067,7 +16529,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "coverTerm", "description", "id", "itemCount", "title" ]
+        "required" : [ "coverTerm", "coverUrl", "description", "id", "itemCount", "title" ]
       },
       "SkillProgressResponse" : {
         "type" : "object",
@@ -16392,7 +16854,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           },
           "mimeType" : {
             "type" : "string"
@@ -16680,7 +17142,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           },
           "uploadKey" : {
             "type" : "string",
@@ -16714,6 +17176,10 @@
           "aiGenerated" : {
             "type" : "boolean",
             "description" : "Written by AI, then checked by a person"
+          },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
           },
           "description" : {
             "type" : [ "string", "null" ]
@@ -16755,7 +17221,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "aiGenerated", "description", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "description", "durationSeconds", "examCode", "id", "kind", "publishedAt", "sections", "skills", "title" ]
       },
       "TestOverviewSection" : {
         "type" : "object",
@@ -16870,7 +17336,7 @@
           },
           "kind" : {
             "type" : "string",
-            "enum" : [ "AUDIO", "IMAGE" ]
+            "enum" : [ "AUDIO", "IMAGE", "COVER" ]
           },
           "mimeType" : {
             "type" : "string"
@@ -17243,6 +17709,10 @@
             "type" : "boolean",
             "description" : "Written by AI, then checked by a person"
           },
+          "coverUrl" : {
+            "type" : [ "string", "null" ],
+            "description" : "The uploaded picture of its first part with one. Signed; works for one hour"
+          },
           "durationSeconds" : {
             "type" : "integer",
             "format" : "int32"
@@ -17274,7 +17744,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "aiGenerated", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
+        "required" : [ "aiGenerated", "coverUrl", "durationSeconds", "examCode", "id", "kind", "publishedAt", "skills", "title" ]
       },
       "UnreadCountResponse" : {
         "type" : "object",

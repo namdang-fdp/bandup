@@ -10,6 +10,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { Thumbnail } from '@/components/covers/drawing';
+import { TestCover } from '@/components/covers/test-cover';
 import { FormError } from '@/components/form-error';
 import { OpenPage } from '@/components/open-page';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -172,6 +174,27 @@ export function TestReview({ id }: { id: string }) {
                         title={test.title}
                         description={text.about(test)}
                         back={back}
+                        cover={
+                            <Thumbnail>
+                                <TestCover
+                                    test={{
+                                        ...test,
+                                        coverUrl: test.sections
+                                            .flatMap(({ media }) => media)
+                                            .find(
+                                                ({ kind }) => kind === 'COVER',
+                                            )?.url,
+                                        skills: [
+                                            ...new Set(
+                                                test.sections.map(
+                                                    ({ skill }) => skill,
+                                                ),
+                                            ),
+                                        ],
+                                    }}
+                                />
+                            </Thumbnail>
+                        }
                         actions={<StatusBadge status={test.status} />}
                     >
                         {changed && (

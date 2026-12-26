@@ -17,7 +17,7 @@ import {
 } from '../api/decks';
 import { useAccount } from '@/lib/auth/use-account';
 import type { PendingAnswer } from '../utils/answer-store';
-import { askable } from '../utils/choices';
+import { playable, type Need } from '../utils/playable';
 import { withPending } from '../utils/progress';
 
 export const decksKey = ['vocabulary', 'decks'];
@@ -58,11 +58,15 @@ export const useStudied = (deck: Deck, pending: PendingAnswer[]) =>
         [deck, pending],
     );
 
-/** The ids of the cards that can be asked with four options. Answers change no text, so give it the deck as it was read. */
-export const useAskable = (cards: VocabCard[], direction: Direction) =>
+/** The ids of the cards that have what a way to study needs. Answers change no text, so give it the deck as it was read. */
+export const usePlayable = (
+    cards: VocabCard[],
+    direction: Direction,
+    need?: Need,
+) =>
     useMemo(
-        () => new Set(askable(cards, direction).map(({ id }) => id)),
-        [cards, direction],
+        () => new Set(playable(cards, direction, need).map(({ id }) => id)),
+        [cards, direction, need],
     );
 
 /** A change to a deck or its cards. What `queryKey` covers is read again after it. */

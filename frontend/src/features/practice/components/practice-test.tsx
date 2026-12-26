@@ -4,6 +4,8 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { Thumbnail } from '@/components/covers/drawing';
+import { TestCover } from '@/components/covers/test-cover';
 import { IconTile, skillLooks } from '@/components/exam/exam-labels';
 import { FormError } from '@/components/form-error';
 import { Markdown } from '@/components/markdown';
@@ -129,6 +131,20 @@ function Parts({ test }: { test: TestOverview }) {
             title={test.title}
             description={`${text.scope({ ...test, partCode: test.kind === 'PART' ? test.sections[0]?.partCode : undefined })} · ${content('view.minutes', { count: Math.round(test.durationSeconds / 60) })}${test.aiGenerated ? ` · ${content('source.AI_GENERATED')}` : ''}`}
             back={{ href: '/practice', text: t('title') }}
+            cover={
+                <Thumbnail>
+                    <TestCover
+                        test={{
+                            ...test,
+                            skills: [
+                                ...new Set(
+                                    test.sections.map(({ skill }) => skill),
+                                ),
+                            ],
+                        }}
+                    />
+                </Thumbnail>
+            }
         >
             {open && <OpenAttempt attempt={open} title={t('start.open')} />}
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">

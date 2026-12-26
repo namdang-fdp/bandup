@@ -1,8 +1,17 @@
 import { FileAudio, ImagePlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useEffectEvent, useId, useState } from 'react';
+import Image from 'next/image';
+import {
+    useEffect,
+    useEffectEvent,
+    useId,
+    useState,
+    type DragEvent,
+} from 'react';
 import { useFormContext, type FieldPathByValue } from 'react-hook-form';
+import { TestCover } from '@/components/covers/test-cover';
 import { MediaPlayer } from '@/components/exam/media-player';
+import { useRenewedMedia } from '@/components/exam/use-renewed-media';
 import { FormError } from '@/components/form-error';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,7 +25,7 @@ import { useEditor, useValue } from '../hooks/use-editor';
 import { useUpload } from '../hooks/use-upload';
 import { freshUrl, type MediaForm, type TestForm } from '../utils/test-form';
 
-const accept: Record<MediaKind, string> = {
+const accept = {
     AUDIO: '.mp3,.m4a',
     IMAGE: '.png,.jpg,.jpeg,.webp',
 };
@@ -38,6 +47,7 @@ export function MediaField({
     const { getValues } = useFormContext<TestForm>();
     const [list, change] = useValue(name);
     const { upload, progress, cancel, error } = useUpload([kind], createUpload);
+    const file = kind === 'AUDIO' ? kind : 'IMAGE';
     const [over, setOver] = useState(false);
     const files = list.filter((media) => media.kind === kind);
     const busy = progress !== null;
@@ -88,7 +98,7 @@ export function MediaField({
         <Input
             id={id}
             type="file"
-            accept={accept[kind]}
+            accept={accept[file]}
             className="sr-only"
             onChange={({ target }) => {
                 void send(target.files?.[0]);
@@ -97,6 +107,115 @@ export function MediaField({
             }}
         />
     );
+    const drop = {
+        onDragOver(event: DragEvent) {
+            event.preventDefault();
+            setOver(true);
+        },
+        onDragLeave: () => setOver(false),
+        onDrop(event: DragEvent) {
+            event.preventDefault();
+            setOver(false);
+            void send(event.dataTransfer.files[0]);
+        },
+    };
+    const remove = () => change(list.filter((media) => media.kind !== kind));
+    const sending = busy && (
+        <div className="flex items-center gap-4">
+            <div className="grid flex-1 gap-1.5">
+                <span className="text-muted-foreground text-sm font-semibold tabular-nums">
+                    {t('sending', { percent: Math.round(progress) })}
+                </span>
+                <Progress value={progress} aria-label={label} />
+            </div>
+            <Button type="button" variant="ghost" size="sm" onClick={cancel}>
+                {t('cancel')}
+            </Button>
+        </div>
+    );
+    const refusal = (
+        <FormError>
+            {error === 'type' || error === 'size'
+                ? t(`${file}.${error}`)
+                : error && message(error)}
+        </FormError>
+    );
+    if (kind === 'COVER')
+        return (
+            <div
+                {...drop}
+                className={cn(
+                    'grid items-center gap-4 rounded-2xl transition-colors sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-6',
+                    over && 'bg-accent',
+                )}
+            >
+                <div className="relative aspect-video overflow-hidden rounded-2xl">
+                    <TestCover
+                        test={{
+                            id: test.id,
+                            skills: [
+                                ...new Set(test.sections.map((s) => s.skill)),
+                            ],
+                        }}
+                    />
+                    {files.map(({ localId, url }) => (
+                        <Uploaded
+                            key={localId}
+                            url={url}
+                            renew={() => void renew(url)}
+                        />
+                    ))}
+                </div>
+                <div className="grid min-w-0 gap-3">
+                    <div className="grid gap-1">
+                        <h3 className="text-lg font-extrabold">{label}</h3>
+                        <p className="text-muted-foreground text-pretty">
+                            {t(files.length ? 'coverOwn' : 'coverDrawn')}
+                            {test.kind !== 'PART' && ` ${t('coverFirst')}`}
+                        </p>
+                    </div>
+                    {sending || (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <Label
+                                className={cn(
+                                    buttonVariants({
+                                        variant: 'outline',
+                                        size: 'sm',
+                                    }),
+                                    'focus-within:ring-ring/50 cursor-pointer focus-within:ring-[3px]',
+                                )}
+                            >
+                                <ImagePlus aria-hidden />
+                                {t(
+                                    files.length
+                                        ? 'IMAGE.replace'
+                                        : 'coverChoose',
+                                )}
+                                {input}
+                            </Label>
+                            {files.length > 0 && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-muted-foreground"
+                                    onClick={remove}
+                                >
+                                    {t('coverRemove')}
+                                </Button>
+                            )}
+                        </div>
+                    )}
+                    <p className="text-muted-foreground text-sm font-semibold">
+                        {t('IMAGE.limit')}
+                    </p>
+                    {tooLarge && files.some((media) => media.uploadKey) && (
+                        <FormError>{message(saveError)}</FormError>
+                    )}
+                    {refusal}
+                </div>
+            </div>
+        );
     const Icon = kind === 'AUDIO' ? FileAudio : ImagePlus;
     return (
         <div className="grid min-w-0 gap-2">
@@ -104,7 +223,7 @@ export function MediaField({
             {files.map((media) => (
                 <div key={media.localId} className="grid gap-2">
                     <MediaPlayer
-                        kind={kind}
+                        kind={file}
                         url={media.url}
                         label={label}
                         renew={() => void renew(media.url)}
@@ -115,22 +234,7 @@ export function MediaField({
                 </div>
             ))}
             {busy ? (
-                <div className="flex items-center gap-4">
-                    <div className="grid flex-1 gap-1.5">
-                        <span className="text-muted-foreground text-sm font-semibold tabular-nums">
-                            {t('sending', { percent: Math.round(progress) })}
-                        </span>
-                        <Progress value={progress} aria-label={label} />
-                    </div>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={cancel}
-                    >
-                        {t('cancel')}
-                    </Button>
-                </div>
+                sending
             ) : files.length ? (
                 <div className="flex flex-wrap gap-2">
                     <Label
@@ -139,7 +243,7 @@ export function MediaField({
                             'text-brand-text focus-within:ring-ring/50 cursor-pointer focus-within:ring-[3px]',
                         )}
                     >
-                        {t(`${kind}.replace`)}
+                        {t(`${file}.replace`)}
                         {input}
                     </Label>
                     <Button
@@ -147,25 +251,14 @@ export function MediaField({
                         variant="ghost"
                         size="sm"
                         className="text-muted-foreground"
-                        onClick={() =>
-                            change(list.filter((media) => media.kind !== kind))
-                        }
+                        onClick={remove}
                     >
-                        {t(`${kind}.remove`)}
+                        {t(`${file}.remove`)}
                     </Button>
                 </div>
             ) : (
                 <Label
-                    onDragOver={(event) => {
-                        event.preventDefault();
-                        setOver(true);
-                    }}
-                    onDragLeave={() => setOver(false)}
-                    onDrop={(event) => {
-                        event.preventDefault();
-                        setOver(false);
-                        void send(event.dataTransfer.files[0]);
-                    }}
+                    {...drop}
                     className={cn(
                         'focus-within:border-ring focus-within:ring-ring/50 hover:border-ring hover:bg-accent border-input flex cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed px-4 py-3 transition-colors focus-within:ring-[3px]',
                         over && 'border-primary bg-accent',
@@ -177,20 +270,32 @@ export function MediaField({
                     />
                     <span className="grid gap-0.5">
                         <span className="font-extrabold">
-                            {t(`${kind}.choose`)}
+                            {t(`${file}.choose`)}
                         </span>
                         <span className="text-muted-foreground text-sm font-semibold">
-                            {t(`${kind}.limit`)}
+                            {t(`${file}.limit`)}
                         </span>
                     </span>
                     {input}
                 </Label>
             )}
-            <FormError>
-                {error === 'type' || error === 'size'
-                    ? t(`${kind}.${error}`)
-                    : error && message(error)}
-            </FormError>
+            {refusal}
         </div>
+    );
+}
+
+/** On top of the drawing, which stays in sight while a link that ran out is renewed. */
+function Uploaded({ url, renew }: { url: string; renew: () => void }) {
+    const t = useTranslations('content.media');
+    const { onError } = useRenewedMedia(url, renew);
+    return (
+        <Image
+            unoptimized
+            fill
+            src={url}
+            alt={t('cover')}
+            onError={onError}
+            className="object-cover"
+        />
     );
 }

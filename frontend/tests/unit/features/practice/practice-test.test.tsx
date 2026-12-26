@@ -30,6 +30,7 @@ const overview = (
 ): api.TestOverview => ({
     id: 't-1',
     aiGenerated: false,
+    coverUrl: null,
     examCode: 'VSTEP',
     kind: 'FULL',
     title: 'Chuyến tàu sớm',

@@ -3,12 +3,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useEffectEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import type { Round } from '../hooks/use-round';
 import { isKnown, roundSize } from '../utils/progress';
 import { FocusedTitle } from './focused-title';
 import { StudyFrame } from './study-frame';
 import type { Study } from './study-page';
+import { WordList } from './word-list';
 
 /** What a round brought, and the next one. */
 export function RoundDone({
@@ -42,29 +42,10 @@ export function RoundDone({
                 </p>
             </div>
             {missed.length > 0 && (
-                <Card className="enter gap-2 px-5 py-5 [--i:3]">
-                    <h3 className="font-extrabold">
-                        {t('done.again', { count: missed.length })}
-                    </h3>
-                    <ul className="divide-y border-t">
-                        {missed.map((card) => (
-                            <li
-                                key={card.id}
-                                className="flex flex-wrap justify-between gap-x-6 py-2.5"
-                            >
-                                <span
-                                    lang="en"
-                                    className="max-w-full font-bold break-words"
-                                >
-                                    {card.term}
-                                </span>
-                                <span className="text-muted-foreground max-w-full break-words">
-                                    {card.meaningVi}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </Card>
+                <WordList
+                    title={t('done.again', { count: missed.length })}
+                    cards={missed}
+                />
             )}
             <div className="enter flex flex-wrap justify-center gap-3 [--i:4]">
                 <Button variant="outline" asChild>

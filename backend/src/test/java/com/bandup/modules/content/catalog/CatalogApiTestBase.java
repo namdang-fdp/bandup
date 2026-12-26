@@ -201,7 +201,11 @@ public abstract class CatalogApiTestBase {
                         user,
                         "{\"kind\":\"" + kind + "\",\"contentType\":\"" + type + "\"}");
         assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
-        var form = reply.data();
+        return send(reply.data(), text);
+    }
+
+    /** Posts a file with a signed form and returns its key. */
+    protected static String send(JsonNode form, String text) throws IOException {
         Map<String, String> fields = new HashMap<>();
         form.path("fields")
                 .properties()

@@ -4,14 +4,21 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
+import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.infrastructure.storage.UploadPolicy;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveDeckCoverRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
+import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
@@ -36,28 +43,39 @@ import com.bandup.modules.vocabulary.service.ReviewService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class DeckServiceImpl implements DeckService {
     private static final RateLimit WRITE_LIMIT = new RateLimit("vocabulary-write", 60, 2000);
+    private static final RateLimit UPLOAD_LIMIT = new RateLimit("vocabulary-cover-upload", 10, 100);
+    private static final UploadPolicy COVER =
+            new UploadPolicy(
+                    "deck-cover", Set.of("image/png", "image/jpeg", "image/webp"), 5L << 20);
+    private static final Duration READ_TTL = Duration.ofHours(1);
     private static final int MAX_DECKS = 100;
     static final int MAX_ITEMS = 500;
 
@@ -68,6 +86,8 @@ public class DeckServiceImpl implements DeckService {
     DeckMapper mapper;
     RateLimiter limiter;
     ApplicationEventPublisher events;
+    ObjectStorage storage;
+    TransactionTemplate transaction;
 
     @Override
     @Transactional(readOnly = true)
@@ -84,13 +104,18 @@ public class DeckServiceImpl implements DeckService {
                         .collect(Collectors.toMap(DeckCover::deckId, DeckCover::term));
         return found.map(deck -> {
             var count = counts.getOrDefault(deck.getId(), new DeckCount(deck.getId(), 0, 0));
-            return mapper.toSummary(deck, count.items(), count.known(), covers.get(deck.getId()));
+            return mapper.toSummary(
+                    deck, count.items(), count.known(), covers.get(deck.getId()), coverUrl(deck));
         });
     }
 
     @Override
     @Transactional
     public DeckResponse create(UUID actorId, CreateDeckRequest request) {
+        return create(actorId, request, null);
+    }
+
+    private DeckResponse create(UUID actorId, CreateDeckRequest request, String coverKey) {
         limiter.check(WRITE_LIMIT, actorId);
         // shortcut: requests at the same moment can pass this together and end a few decks over the
         // limit, lock the owner once that matters.
@@ -101,9 +126,10 @@ public class DeckServiceImpl implements DeckService {
         deck.setOwnerId(actorId);
         deck.setTitle(request.title());
         deck.setDescription(request.description());
+        deck.setCoverObjectKey(coverKey);
         // Flushed, so the reply has its creation time.
         decks.saveAndFlush(deck);
-        return mapper.toResponse(deck, add(deck, request.items()));
+        return mapper.toResponse(deck, add(deck, request.items()), coverUrl(deck));
     }
 
     @Override
@@ -112,7 +138,7 @@ public class DeckServiceImpl implements DeckService {
         var deck =
                 decks.findByIdAndOwnerId(deckId, actorId)
                         .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
-        return mapper.toResponse(deck, items.findByDeckIdOrderById(deckId));
+        return response(deck);
     }
 
     @Override
@@ -121,13 +147,18 @@ public class DeckServiceImpl implements DeckService {
         var deck = locked(actorId, deckId);
         deck.setTitle(request.title());
         deck.setDescription(request.description());
-        return mapper.toResponse(deck, items.findByDeckIdOrderById(deckId));
+        return response(deck);
     }
 
     @Override
-    @Transactional
     public void delete(UUID actorId, UUID deckId) {
-        decks.delete(locked(actorId, deckId));
+        var deck =
+                transaction.execute(status -> {
+                    var found = locked(actorId, deckId);
+                    decks.delete(found);
+                    return found;
+                });
+        deleteUnused(deck.getCoverObjectKey());
     }
 
     @Override
@@ -232,6 +263,78 @@ public class DeckServiceImpl implements DeckService {
     }
 
     @Override
+    @Transactional
+    public MatchRecordResponse saveMatchRecord(
+            UUID actorId, UUID deckId, SaveMatchRecordRequest request) {
+        var deck = locked(actorId, deckId);
+        limiter.check(WRITE_LIMIT, actorId);
+        if (deck.getMatchBestMs() == null || request.ms() < deck.getMatchBestMs())
+            deck.setMatchBestMs(request.ms());
+        return new MatchRecordResponse(deck.getMatchBestMs());
+    }
+
+    @Override
+    public DeckCoverUploadResponse createCoverUpload(
+            UUID actorId, CreateDeckCoverUploadRequest request) {
+        limiter.check(UPLOAD_LIMIT, actorId);
+        return mapper.toResponse(storage.presignUpload(COVER, actorId, request.contentType()));
+    }
+
+    @Override
+    public DeckResponse saveCover(UUID actorId, UUID deckId, SaveDeckCoverRequest request) {
+        if (decks.findByIdAndOwnerId(deckId, actorId).isEmpty())
+            throw new ApiException(CommonError.NOT_FOUND, null);
+        // Outside the transaction: copying a file can take seconds.
+        String key = storage.promote(COVER, actorId, request.uploadKey()).key();
+        try {
+            return replaceCover(actorId, deckId, key);
+        } catch (RuntimeException e) {
+            deleteUnused(key);
+            throw e;
+        }
+    }
+
+    @Override
+    public DeckResponse deleteCover(UUID actorId, UUID deckId) {
+        return replaceCover(actorId, deckId, null);
+    }
+
+    private DeckResponse replaceCover(UUID actorId, UUID deckId, String key) {
+        var replaced = new AtomicReference<String>();
+        var saved =
+                transaction.execute(status -> {
+                    var deck = locked(actorId, deckId);
+                    replaced.set(deck.getCoverObjectKey());
+                    deck.setCoverObjectKey(key);
+                    return response(deck);
+                });
+        deleteUnused(replaced.get());
+        return saved;
+    }
+
+    /** After the commit, or a rollback could leave a deck without its file. */
+    private void deleteUnused(String coverKey) {
+        try {
+            // shortcut: a copy made at this very moment can lose the file and falls back to the
+            // drawn cover, lock the shared deck while copying if anyone ever notices.
+            if (coverKey != null && !decks.existsByCoverObjectKey(coverKey))
+                storage.delete(coverKey);
+        } catch (RuntimeException e) {
+            // The change already succeeded or failed on its own; an orphan only costs space.
+            log.warn("Could not delete an unused deck cover: {}", e.getClass().getName());
+        }
+    }
+
+    private DeckResponse response(Deck deck) {
+        return mapper.toResponse(deck, items.findByDeckIdOrderById(deck.getId()), coverUrl(deck));
+    }
+
+    private String coverUrl(Deck deck) {
+        String key = deck.getCoverObjectKey();
+        return key == null ? null : storage.presignRead(key, READ_TTL);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Page<SharedDeckSummaryResponse> listShared(ListDecksRequest request) {
         var found =
@@ -248,13 +351,17 @@ public class DeckServiceImpl implements DeckService {
                         .collect(Collectors.toMap(DeckCover::deckId, DeckCover::term));
         return found.map(deck ->
                 mapper.toSharedSummary(
-                        deck, counts.getOrDefault(deck.getId(), 0L), covers.get(deck.getId())));
+                        deck,
+                        counts.getOrDefault(deck.getId(), 0L),
+                        covers.get(deck.getId()),
+                        coverUrl(deck)));
     }
 
     @Override
     @Transactional(readOnly = true)
     public SharedDeckResponse getShared(UUID deckId) {
-        return mapper.toShared(shared(deckId), items.findByDeckIdOrderById(deckId));
+        var deck = shared(deckId);
+        return mapper.toShared(deck, items.findByDeckIdOrderById(deckId), coverUrl(deck));
     }
 
     @Override
@@ -268,7 +375,8 @@ public class DeckServiceImpl implements DeckService {
                         deck.getDescription(),
                         items.findByDeckIdOrderById(deckId).stream()
                                 .map(mapper::toRequest)
-                                .toList()));
+                                .toList()),
+                deck.getCoverObjectKey());
     }
 
     @Override
@@ -296,8 +404,9 @@ public class DeckServiceImpl implements DeckService {
 
     /** The details fit the way the answer was given, so the history can be trusted later. */
     private static boolean makesSense(ReviewItemsRequest.Review review) {
-        if (review.typedAnswer() != null && review.activity() != ReviewActivity.TYPING)
-            return false;
+        if (review.typedAnswer() != null
+                && review.activity() != ReviewActivity.TYPING
+                && review.activity() != ReviewActivity.CLOZE) return false;
         return review.confusedItemId() == null
                 || review.activity() == ReviewActivity.CHOICE
                         && review.rating() == ReviewRating.AGAIN

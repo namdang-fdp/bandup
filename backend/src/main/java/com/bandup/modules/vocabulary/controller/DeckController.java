@@ -5,13 +5,18 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.vocabulary.dto.request.AddVocabItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.CreateDeckCoverUploadRequest;
 import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.ListDecksRequest;
 import com.bandup.modules.vocabulary.dto.request.ReviewItemsRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveDeckCoverRequest;
+import com.bandup.modules.vocabulary.dto.request.SaveMatchRecordRequest;
 import com.bandup.modules.vocabulary.dto.request.UpdateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
+import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
+import com.bandup.modules.vocabulary.dto.response.MatchRecordResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
 import com.bandup.modules.vocabulary.service.DeckService;
 
@@ -308,5 +313,128 @@ public class DeckController {
             @PathVariable UUID deckId,
             @Valid @RequestBody ReviewItemsRequest request) {
         return ApiResponse.ok(decks.review(actor.id(), deckId, request));
+    }
+
+    @PutMapping("/{deckId}/match-record")
+    @Operation(
+            summary = "Save my matching time",
+            description =
+                    "The time of one finished game, measured by the browser. Kept only when it beats my best on this deck, so it is safe to repeat. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "My best time"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Under three seconds or over an hour"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "Wrote too fast")
+    })
+    public ApiResponse<MatchRecordResponse> saveMatchRecord(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId,
+            @Valid @RequestBody SaveMatchRecordRequest request) {
+        return ApiResponse.ok(decks.saveMatchRecord(actor.id(), deckId, request));
+    }
+
+    @PostMapping("/uploads")
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Prepare a deck picture upload",
+            description =
+                    "Returns a form, valid for 10 minutes, that posts one PNG, JPEG or WebP of at most 5 MB straight to storage. At most 10 a minute and 100 a day. Needs content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Signed form"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Another type of file"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "No content:publish, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "RATE_LIMITED with details.retryAfterSeconds"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "STORAGE_UNAVAILABLE")
+    })
+    public ApiResponse<DeckCoverUploadResponse> createCoverUpload(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @Valid @RequestBody CreateDeckCoverUploadRequest request) {
+        return ApiResponse.ok(decks.createCoverUpload(actor.id(), request));
+    }
+
+    @PutMapping("/{deckId}/cover")
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Set the picture of my deck",
+            description =
+                    "Replaces the one before. Learners who copy the shared deck get it along. Needs content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The deck"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Not a PNG, JPEG or WebP of at most 5 MB"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "No content:publish, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or not yours, or nothing was uploaded under this key"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "STORAGE_UNAVAILABLE")
+    })
+    public ApiResponse<DeckResponse> saveCover(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId,
+            @Valid @RequestBody SaveDeckCoverRequest request) {
+        return ApiResponse.ok(decks.saveCover(actor.id(), deckId, request));
+    }
+
+    @DeleteMapping("/{deckId}/cover")
+    @PreAuthorize("hasAuthority('content:publish')")
+    @Operation(
+            summary = "Remove the picture of my deck",
+            description =
+                    "Copies keep it. Also succeeds without one. Needs content:publish, Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The deck"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "No content:publish, wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown deck, or not yours")
+    })
+    public ApiResponse<DeckResponse> deleteCover(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID deckId) {
+        return ApiResponse.ok(decks.deleteCover(actor.id(), deckId));
     }
 }

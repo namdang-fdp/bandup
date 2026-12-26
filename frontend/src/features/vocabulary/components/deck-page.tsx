@@ -35,12 +35,7 @@ import {
     type VocabCard,
 } from '../api/decks';
 import { useAnswerQueue, type AnswerQueue } from '../hooks/use-answer-queue';
-import {
-    useAskable,
-    useDeck,
-    useDeckAction,
-    useStudied,
-} from '../hooks/use-decks';
+import { useDeck, useDeckAction, useStudied } from '../hooks/use-decks';
 import { directionQuery, useDirection } from '../hooks/use-direction';
 import { useToast } from '../hooks/use-toast';
 import {
@@ -56,6 +51,7 @@ import { DeleteDialog } from './delete-dialog';
 import { FlipCard } from './flip-card';
 import { ModeTiles } from './mode-tiles';
 import { QueueNotice } from './queue-notice';
+import { SpeakButton } from './speak-button';
 
 /** One deck: a look at its cards, the ways to study it, and every card with its progress. */
 export function DeckPage({ id }: { id: string }) {
@@ -74,7 +70,6 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
     const router = useRouter();
     const direction = useDirection();
     const { items } = useStudied(deck, queue.pending);
-    const locked = !useAskable(deck.items, direction).size;
     const count = items.length;
     const add = (
         <Button variant={count ? 'secondary' : 'default'} asChild>
@@ -134,11 +129,7 @@ function Content({ deck, queue }: { deck: Deck; queue: AnswerQueue }) {
                                     }
                                 />
                             </div>
-                            <ModeTiles
-                                deckId={deck.id}
-                                direction={direction}
-                                locked={locked}
-                            />
+                            <ModeTiles deck={deck} direction={direction} />
                         </section>
                     </div>
                     <Cards deckId={deck.id} cards={items} add={add} />
@@ -329,6 +320,7 @@ const Row = memo(function Row({
                             {card.ipa}
                         </span>
                     )}
+                    <SpeakButton text={card.term} className="-my-2 ml-1" />
                 </p>
                 <p className="text-muted-foreground line-clamp-3 break-words">
                     {card.meaningVi}

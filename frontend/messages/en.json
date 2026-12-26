@@ -1223,7 +1223,7 @@
         "media": {
             "audio": "Audio for this part",
             "groupAudio": "Audio for this group only",
-            "image": "Picture",
+            "image": "Picture in the test, learners see it while answering",
             "alt": "Picture that comes with the test",
             "AUDIO": {
                 "choose": "Choose or drop an audio file",
@@ -1242,7 +1242,13 @@
                 "remove": "Remove picture"
             },
             "sending": "Uploading {percent}%",
-            "cancel": "Cancel upload"
+            "cancel": "Cancel upload",
+            "cover": "Cover",
+            "coverDrawn": "The picture next to the test's name in lists. It is not shown while answering. BandUp drew this one, and you can use your own instead.",
+            "coverOwn": "The picture next to the test's name in lists. It is not shown while answering. Your own picture is in use.",
+            "coverFirst": "A test with several parts uses the first part that has one.",
+            "coverChoose": "Use my own picture",
+            "coverRemove": "Back to BandUp's drawing"
         },
         "editor": {
             "parts": "Parts of the test",
@@ -1278,7 +1284,7 @@
             "partTitle": "Title of the passage, optional",
             "passage": "Passage",
             "transcript": "Transcript, only you and reviewers see it",
-            "partExtras": "Instructions for the whole part",
+            "partExtras": "Instructions and picture of the part",
             "instructions": "Instructions",
             "groupTitle": "Group {number} · {name}",
             "question": "Question {number}",
@@ -1561,7 +1567,6 @@
         },
         "list": {
             "skill": "Skill",
-            "choose": "Choose parts",
             "emptyTitle": "No tests yet",
             "emptyText": "Every test shows up here as soon as it is approved.",
             "noExam": "No {exam} tests yet.",
@@ -2191,6 +2196,10 @@
                         [
                             "payOS",
                             "When you buy a plan: the order number and the amount, not your name or email. You pay on the pages of payOS and your bank; BandUp does not keep the name or account number of whoever pays"
+                        ],
+                        [
+                            "The maker of your browser (Google, Apple, Microsoft…)",
+                            "When you listen to a word and your device has no English voice of its own: the text of that word. With a voice on the device, nothing is sent"
                         ]
                     ]
                 },
@@ -2271,13 +2280,13 @@
             "emptyTitle": "No decks yet",
             "emptyText": "Gather the words you keep forgetting in a deck, then study them by flipping cards, picking answers or typing.",
             "actions": "Actions for {title}",
-            "edit": "Edit name and description",
+            "edit": "Edit deck",
             "delete": "Delete deck"
         },
         "deckForm": {
             "newTitle": "New deck",
             "newText": "Name it first, then add cards.",
-            "editTitle": "Edit name and description",
+            "editTitle": "Edit deck",
             "editText": "The cards and their history stay as they are.",
             "title": "Name",
             "titleExample": "For example: Common words in Reading",
@@ -2285,7 +2294,9 @@
             "create": "Create and add cards",
             "creating": "Creating…",
             "save": "Save",
-            "saving": "Saving…"
+            "saving": "Saving…",
+            "picture": "Cover (BandUp draws one if you skip it)",
+            "choosePicture": "Choose a cover"
         },
         "errors": {
             "required": "Fill this in.",
@@ -2331,7 +2342,21 @@
                 "name": "Test",
                 "text": "Submit to see your score"
             },
-            "locked": "Needs at least 4 cards with different words and meanings"
+            "locked": {
+                "options": "Needs at least 4 cards with different words and meanings",
+                "example": "Needs cards whose example contains the word",
+                "pairs": "Needs at least 8 cards with different words and meanings"
+            },
+            "cloze": {
+                "name": "Fill the gap",
+                "text": "Type the word a sentence is missing",
+                "some": "{count} of {total} cards can be asked"
+            },
+            "match": {
+                "name": "Match",
+                "text": "Pair up 8 words, fast",
+                "best": "Best time {seconds, number, ::.0} seconds"
+            }
         },
         "card": {
             "title": "Edit card",
@@ -2445,7 +2470,7 @@
                 "text": "You will see the new text next time."
             },
             "deckSaved": {
-                "title": "Name and description saved",
+                "title": "Deck saved",
                 "text": "The cards stay as they are."
             },
             "cardsAdded": {
@@ -2503,6 +2528,31 @@
             "empty": "There are no decks in the library.",
             "copy": "Save to my decks",
             "copying": "Saving…"
+        },
+        "listen": "Listen to {term}",
+        "cloze": {
+            "label": "Type what is missing",
+            "gap": "blank",
+            "near": "Almost. Compare it with the sentence"
+        },
+        "match": {
+            "rules": "Pick a word, then its meaning. Pair up all 8 as fast as you can.",
+            "best": "Your best: {seconds, number, ::.0} seconds",
+            "start": "Start",
+            "board": "Words and meanings to pair up",
+            "time": "Time",
+            "paired": "paired",
+            "right": "Right, {left} to go",
+            "wrong": "Not a pair, try again",
+            "doneTitle": "Done in {seconds, number, ::.0} seconds",
+            "doneUntimed": "All 8 pairs done",
+            "record": "A new best for you on this deck.",
+            "notRecord": "Your best is still {seconds, number, ::.0} seconds.",
+            "away": "You left the page during this game, so it does not count as a best time.",
+            "notSaved": "Your best time was not saved. {reason}",
+            "missed": "{count, plural, one {# word} other {# words}} paired wrongly",
+            "study": "Study these words",
+            "again": "Play again"
         }
     },
     "engagement": {

@@ -29,4 +29,9 @@ public record ManagedTestResponse(
                         description = "Null until the test is submitted")
                 LastReviewResponse lastReview,
         Instant createdAt,
-        @Schema(types = {"string", "null"}) Instant publishedAt) {}
+        @Schema(types = {"string", "null"}) Instant publishedAt,
+        @Schema(
+                        types = {"string", "null"},
+                        description =
+                                "The uploaded picture of its first part with one. Signed; works for one hour")
+                String coverUrl) {}

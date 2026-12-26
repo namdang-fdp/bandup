@@ -296,4 +296,31 @@ class DeckTest extends DeckApiTestBase {
         assertThat(statuses).contains(429);
         created("calm", deck("Mine"));
     }
+
+    @Test
+    void keepsOnlyTheFastestMatchingGameOfTheOwner() {
+        var deck = created("learner", deck("Mine", "commute", "đi lại"));
+        String path = DECKS + "/" + id(deck) + "/match-record";
+        assertThat(deck.path("matchBestMs").isNull()).isTrue();
+        for (var game :
+                List.of(
+                        List.of(50_000, 50_000),
+                        List.of(60_000, 50_000),
+                        List.of(42_300, 42_300))) {
+            var reply =
+                    call("PUT", "learner", path, JSON.createObjectNode().put("ms", game.get(0)));
+            assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
+            assertThat(reply.data().path("bestMs").asInt()).isEqualTo(game.get(1));
+        }
+        for (String other : OTHERS)
+            assertThat(call("PUT", other, path, JSON.createObjectNode().put("ms", 5_000)).status())
+                    .isEqualTo(404);
+        for (int absurd : List.of(-1, 0, 2_999, 3_600_001))
+            assertThat(
+                            call("PUT", "learner", path, JSON.createObjectNode().put("ms", absurd))
+                                    .status())
+                    .isEqualTo(400);
+        assertThat(call("PUT", "learner", path, JSON.createObjectNode()).status()).isEqualTo(400);
+        assertThat(opened("learner", id(deck)).path("matchBestMs").asInt()).isEqualTo(42_300);
+    }
 }

@@ -6,7 +6,8 @@ import { StatusScreen } from '@/components/status-screen';
 import { Button } from '@/components/ui/button';
 import type { Deck, Direction, VocabCard } from '../api/decks';
 import { useAnswerQueue, type AnswerQueue } from '../hooks/use-answer-queue';
-import { useAskable, useDeck, useStudied } from '../hooks/use-decks';
+import { usePlayable, useDeck, useStudied } from '../hooks/use-decks';
+import type { Need } from '../utils/playable';
 
 export type Study = {
     /** With the answers that still wait in this browser. */
@@ -22,17 +23,17 @@ export type Study = {
     again: () => void;
 };
 
-/** What the four ways to study share: the deck, the queue, and a deck that cannot be studied. */
+/** What the ways to study share: the deck, the queue, and a deck that cannot be studied. */
 export function StudyPage({
     id,
     direction,
-    withOptions = false,
+    need,
     children,
 }: {
     id: string;
     direction: Direction;
-    /** Leaves out cards for which the deck has too few other answers. */
-    withOptions?: boolean;
+    /** Leaves out the cards without it. */
+    need?: Need;
     children: (study: Study) => ReactNode;
 }) {
     const t = useTranslations('vocabulary');
@@ -50,7 +51,7 @@ export function StudyPage({
                     key={round}
                     deck={data}
                     direction={direction}
-                    withOptions={withOptions}
+                    need={need}
                     queue={queue}
                     again={() => setRound(round + 1)}
                 >
@@ -63,26 +64,28 @@ export function StudyPage({
 
 function Ready({
     deck,
-    withOptions,
+    need,
     children,
     ...rest
 }: Omit<Study, 'cards' | 'title' | 'exit'> & {
-    withOptions: boolean;
+    need?: Need;
     children: (study: Study) => ReactNode;
 }) {
     const t = useTranslations('vocabulary');
     const { direction, queue } = rest;
     const studied = useStudied(deck, queue.pending);
-    const askableIds = useAskable(deck.items, direction);
-    const cards = withOptions
-        ? studied.items.filter(({ id }) => askableIds.has(id))
-        : studied.items;
+    const ids = usePlayable(deck.items, direction, need);
+    const cards = studied.items.filter(({ id }) => ids.has(id));
     if (!cards.length)
         return (
             <StatusScreen
                 mood="sad"
                 title={t('study.emptyTitle')}
-                text={t(deck.items.length ? 'modes.locked' : 'study.emptyText')}
+                text={t(
+                    need && deck.items.length
+                        ? `modes.locked.${need}`
+                        : 'study.emptyText',
+                )}
             >
                 <Button asChild>
                     <Link href={`/decks/${deck.id}`}>{t('back')}</Link>

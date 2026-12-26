@@ -32,7 +32,7 @@ import { StudyPage, type Study } from './study-page';
 export function DeckTest({ id }: { id: string }) {
     const direction = useDirection();
     return (
-        <StudyPage id={id} direction={direction} withOptions>
+        <StudyPage id={id} direction={direction} need="options">
             {(study) => <Test study={study} />}
         </StudyPage>
     );

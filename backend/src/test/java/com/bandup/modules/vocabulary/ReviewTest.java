@@ -127,7 +127,10 @@ class ReviewTest extends DeckApiTestBase {
                 answer(item, "EN_VI", "AGAIN")
                         .put("activity", "CHOICE")
                         .put("confusedItemId", other),
-                answer(item, "EN_VI", "GOOD"));
+                answer(item, "EN_VI", "GOOD"),
+                answer(item, "VI_EN", "HARD")
+                        .put("activity", "CLOZE")
+                        .put("typedAnswer", "commute"));
 
         var log = jdbc.queryForList(LOG);
         assertThat(log.stream().map(Map::toString))
@@ -136,12 +139,13 @@ class ReviewTest extends DeckApiTestBase {
                         "{activity=CHOICE, rating=AGAIN, typed_answer=null, confused_item_id="
                                 + other
                                 + ", duration_ms=null}",
-                        "{activity=FLASHCARD, rating=GOOD, typed_answer=null, confused_item_id=null, duration_ms=null}");
+                        "{activity=FLASHCARD, rating=GOOD, typed_answer=null, confused_item_id=null, duration_ms=null}",
+                        "{activity=CLOZE, rating=HARD, typed_answer=commute, confused_item_id=null, duration_ms=null}");
 
         String path = DECKS + "/" + id(deck) + "/items/" + other;
         assertThat(call("DELETE", "learner", path, null).status()).isEqualTo(200);
         assertThat(jdbc.queryForList(LOG))
-                .hasSize(3)
+                .hasSize(4)
                 .allSatisfy(row -> assertThat(row.get("confused_item_id")).isNull());
     }
 
