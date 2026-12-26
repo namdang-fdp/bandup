@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { notificationsKey } from '@/lib/notifications/use-unread';
 import { featuresKey, useRoomFeatures } from '@/lib/rooms/use-room-features';
 import type { CallSource } from '../api/call';
 import type { Message } from '../api/chat';
@@ -166,6 +167,7 @@ function useFrames(roomId: string | null) {
                 }),
             });
             void queries.invalidateQueries({ queryKey: featuresKey });
+            void queries.invalidateQueries({ queryKey: [notificationsKey] });
         }
         if (!roomId) return;
         const refresh = (queryKey: string[]) =>

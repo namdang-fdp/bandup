@@ -26,6 +26,10 @@ const one = (id: string, more: Partial<Notification> = {}): Notification => ({
     note: null,
     planName: null,
     endsAt: null,
+    roomId: null,
+    roomName: null,
+    personName: null,
+    startsAt: null,
     ...more,
 });
 const page = (data: Notification[], total = data.length, at = 0) => ({
@@ -146,4 +150,36 @@ it('tells a phone on the button that opens the menu', async () => {
     );
     await settle();
     expect(button('Mở menu. Thông báo, 2 chưa đọc')).toBeDefined();
+});
+
+it('names the friend, the room and the study time', async () => {
+    api.listNotifications.mockResolvedValue(
+        page([
+            one('a', {
+                type: 'ROOM_INVITATION',
+                testId: null,
+                title: null,
+                roomId: 'room-1',
+                roomName: 'Tối thứ Năm',
+                personName: 'Bình',
+                endsAt: '2027-01-02T03:00:00Z',
+            }),
+            one('b', {
+                type: 'STUDY_REMINDER',
+                testId: null,
+                title: 'Luyện Đọc',
+                roomId: 'room-1',
+                roomName: 'Tối thứ Năm',
+                startsAt: '2026-12-26T13:00:00Z',
+            }),
+        ]),
+    );
+    await render(bell);
+    await click('Thông báo, 2 chưa đọc');
+    expect(text()).toContain('Bình mời bạn vào phòng Tối thứ Năm');
+    expect(text()).toContain('Luyện Đọc ở phòng Tối thứ Năm bắt đầu lúc');
+    expect(button('Bình mời bạn')!.getAttribute('href')).toBe('/rooms');
+    expect(button('Luyện Đọc ở phòng')!.getAttribute('href')).toBe(
+        '/rooms/room-1',
+    );
 });
