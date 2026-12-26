@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import io.swagger.v3.core.converter.AnnotatedType;
@@ -67,6 +68,14 @@ public class IntakeTypeServiceImpl implements IntakeTypeService {
                 .filter(handler -> handler.type().equals(code))
                 .findFirst()
                 .orElseThrow(() -> new ApiException(IntakeError.UNKNOWN_TYPE, null));
+    }
+
+    @Override
+    public List<String> reviewable(Set<String> permissions) {
+        return handlers.stream()
+                .filter(handler -> permissions.contains(handler.reviewPermission()))
+                .map(IntakeHandler::type)
+                .toList();
     }
 
     /**

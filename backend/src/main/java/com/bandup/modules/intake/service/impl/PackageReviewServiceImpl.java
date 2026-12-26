@@ -82,9 +82,11 @@ public class PackageReviewServiceImpl implements PackageReviewService {
     PackageMapper mapper;
 
     @Override
-    public Page<ReviewPackageSummaryResponse> list(ListReviewPackagesRequest request) {
+    public Page<ReviewPackageSummaryResponse> list(
+            Principal actor, ListReviewPackagesRequest request) {
         var found =
-                packages.findBySubmitTrueOrderByIdDesc(
+                packages.findBySubmitTrueAndTypeInOrderByIdDesc(
+                        types.reviewable(actor.permissions()),
                         PageRequest.of(request.page(), request.size()));
         var inside =
                 items.summaries(found.map(IntakePackage::getId).getContent()).stream()
@@ -127,9 +129,12 @@ public class PackageReviewServiceImpl implements PackageReviewService {
                                 .toList());
     }
 
-    private IntakePackage require(UUID packageId) {
+    private IntakePackage require(Principal actor, UUID packageId) {
         return packages.findById(packageId)
                 .filter(IntakePackage::isSubmit)
+                .filter(sent ->
+                        actor.permissions()
+                                .contains(types.require(sent.getType()).reviewPermission()))
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
     }
 
@@ -186,7 +191,7 @@ public class PackageReviewServiceImpl implements PackageReviewService {
 
     @Override
     public ReviewPackageResponse get(Principal actor, UUID packageId) {
-        var sent = require(packageId);
+        var sent = require(actor, packageId);
         var seen = look(actor.id(), sent);
         boolean own = sent.getSenderId().equals(actor.id());
         boolean decides = mayDecide(actor, types.require(sent.getType()));
@@ -240,20 +245,20 @@ public class PackageReviewServiceImpl implements PackageReviewService {
 
     @Override
     @Transactional
-    public void view(UUID actorId, UUID packageId, UUID itemId, UUID revision) {
-        var sent = require(packageId);
+    public void view(Principal actor, UUID packageId, UUID itemId, UUID revision) {
+        var sent = require(actor, packageId);
         if (!items.existsByIdAndPackageId(itemId, packageId))
             throw new ApiException(CommonError.NOT_FOUND, null);
         var content = types.require(sent.getType()).contents(List.of(itemId)).get(itemId);
         if (!ItemPolicy.waiting(content) || !revision.equals(content.revision()))
             throw new ApiException(IntakeError.ITEM_CHANGED, null);
-        views.insert(itemId, actorId, revision, Instant.now());
+        views.insert(itemId, actor.id(), revision, Instant.now());
     }
 
     @Override
     public PackageActionResponse publish(
             Principal actor, UUID packageId, List<PackageItemsRequest.Item> chosen) {
-        var sent = require(packageId);
+        var sent = require(actor, packageId);
         requireDecider(actor, sent);
         if (sent.getSenderId().equals(actor.id()) && !admin(actor))
             throw new ApiException(IntakeError.OWN_PACKAGE, null);
@@ -269,14 +274,14 @@ public class PackageReviewServiceImpl implements PackageReviewService {
     @Override
     public PackageActionResponse giveBack(
             Principal actor, UUID packageId, List<PackageItemsRequest.Item> chosen, String note) {
-        var sent = require(packageId);
+        var sent = require(actor, packageId);
         var all = items.summaries(packageId);
         return start(actor, sent, ActionKind.RETURN, all, targets(all, chosen), note, id -> {});
     }
 
     @Override
     public PackageActionResponse retract(Principal actor, UUID packageId, String note) {
-        var sent = require(packageId);
+        var sent = require(actor, packageId);
         requireDecider(actor, sent);
         var all = items.summaries(packageId);
         var contents = contents(sent, all);
@@ -299,7 +304,7 @@ public class PackageReviewServiceImpl implements PackageReviewService {
     @Override
     public SolveCostResponse solveCost(
             Principal actor, UUID packageId, List<PackageItemsRequest.Item> chosen) {
-        var sent = require(packageId);
+        var sent = require(actor, packageId);
         var solver = requireSolver(sent);
         limiter.check(COSTS, actor.id());
         var all = items.summaries(packageId);
@@ -319,7 +324,7 @@ public class PackageReviewServiceImpl implements PackageReviewService {
     @Override
     public PackageActionResponse solve(
             Principal actor, UUID packageId, List<PackageItemsRequest.Item> chosen) {
-        var sent = require(packageId);
+        var sent = require(actor, packageId);
         var solver = requireSolver(sent);
         var all = items.summaries(packageId);
         var targets = targets(all, chosen);

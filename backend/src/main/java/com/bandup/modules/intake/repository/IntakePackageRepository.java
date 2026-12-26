@@ -19,7 +19,8 @@ public interface IntakePackageRepository extends JpaRepository<IntakePackage, UU
     Optional<IntakePackage> findByIdAndSenderId(UUID id, UUID senderId);
 
     /** For reviewers: what stays with its sender is not here. */
-    Page<IntakePackage> findBySubmitTrueOrderByIdDesc(Pageable page);
+    Page<IntakePackage> findBySubmitTrueAndTypeInOrderByIdDesc(
+            Collection<String> types, Pageable page);
 
     @Query(
             """

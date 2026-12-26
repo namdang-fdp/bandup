@@ -29,6 +29,11 @@ public interface IntakeHandler<T> {
     /** What the sender must hold when the package arrives, for example {@code content:write}. */
     String sendPermission();
 
+    /** What a reviewer must hold to see its packages and return items. */
+    default String reviewPermission() {
+        return "content:review";
+    }
+
     /** What a reviewer must hold to publish or take down, for example {@code content:publish}. */
     String publishPermission();
 

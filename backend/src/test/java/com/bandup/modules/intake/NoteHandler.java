@@ -42,6 +42,8 @@ public class NoteHandler implements IntakeHandler<NoteHandler.Note> {
     /** Publishing waits for this one, so a test can look while it runs. */
     static volatile CountDownLatch gate = new CountDownLatch(0);
 
+    static volatile String reviewPermission = "content:review";
+
     record Note(@NotBlank @Size(max = 100_000) String text, Integer number) {}
 
     record Stored(UUID senderId, boolean limited, IntakeContent content) {}
@@ -67,6 +69,11 @@ public class NoteHandler implements IntakeHandler<NoteHandler.Note> {
     @Override
     public String sendPermission() {
         return "content:write";
+    }
+
+    @Override
+    public String reviewPermission() {
+        return reviewPermission;
     }
 
     @Override

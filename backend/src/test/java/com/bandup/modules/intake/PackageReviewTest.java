@@ -43,6 +43,7 @@ class PackageReviewTest extends PackageReviewTestBase {
     @AfterEach
     void openTheGate() {
         NoteHandler.gate.countDown();
+        NoteHandler.reviewPermission = "content:review";
     }
 
     /** Sends it as {@code sender} and returns its id. */
@@ -95,6 +96,21 @@ class PackageReviewTest extends PackageReviewTestBase {
 
     private static JsonNode note() {
         return JSON.createObjectNode().put("text", "a note");
+    }
+
+    @Test
+    void aTypeMayAskForAnotherPermission() {
+        String id = notes("sender", "one");
+        NoteHandler.reviewPermission = "user:manage";
+        assertThat(api.send("GET", REVIEWS, "reviewer", null).data()).isEmpty();
+        assertThat(api.send("GET", REVIEWS + "/" + id, "reviewer", null).status()).isEqualTo(404);
+        grant("admin", "ADMIN");
+        assertThat(api.send("GET", REVIEWS, "admin", null).data()).hasSize(1);
+        var seen = review("admin", id);
+        assertThat(view("reviewer", id, item(seen, "n0")).status()).isEqualTo(404);
+        for (String action : List.of("return", "publish"))
+            assertThat(act("reviewer", id, action, seen, "no").status()).as(action).isEqualTo(404);
+        assertThat(act("reviewer", id, "retract", null, "no").status()).isEqualTo(404);
     }
 
     @Test
@@ -221,6 +237,7 @@ class PackageReviewTest extends PackageReviewTestBase {
             assertThat(second.error()).as(action).isEqualTo("PACKAGE_BUSY");
         }
         NoteHandler.gate.countDown();
+        NoteHandler.reviewPermission = "content:review";
         assertThat(count(finished("reviewer2", id), "PUBLISHED")).isEqualTo(1);
     }
 

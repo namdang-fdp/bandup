@@ -15,17 +15,18 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * For reviewers. They reach only packages that ask for a review; any other id answers NOT_FOUND.
- * Actions run in the background, one at a time for each package: PACKAGE_BUSY meanwhile.
+ * For reviewers. They reach only packages that ask for a review and whose type they may review; any
+ * other id answers NOT_FOUND. Actions run in the background, one at a time for each package:
+ * PACKAGE_BUSY meanwhile.
  */
 public interface PackageReviewService {
     /** Newest first. */
-    Page<ReviewPackageSummaryResponse> list(ListReviewPackagesRequest request);
+    Page<ReviewPackageSummaryResponse> list(Principal actor, ListReviewPackagesRequest request);
 
     ReviewPackageResponse get(Principal actor, UUID packageId);
 
     /** Remembers that the reviewer opened an item. ITEM_CHANGED when this revision is gone. */
-    void view(UUID actorId, UUID packageId, UUID itemId, UUID revision);
+    void view(Principal actor, UUID packageId, UUID itemId, UUID revision);
 
     /** SAMPLES_UNREAD until the reviewer opened every sample, OWN_PACKAGE for their own one. */
     PackageActionResponse publish(

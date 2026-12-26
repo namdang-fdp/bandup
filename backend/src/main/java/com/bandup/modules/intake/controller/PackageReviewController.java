@@ -75,8 +75,9 @@ public class PackageReviewController {
                 description = "Missing permission")
     })
     public ApiResponse<List<ReviewPackageSummaryResponse>> list(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @ModelAttribute @ParameterObject ListReviewPackagesRequest request) {
-        var found = reviews.list(request);
+        var found = reviews.list(actor, request);
         return ApiResponse.ok(
                 found.getContent(),
                 new PageResponse(request.page(), request.size(), found.getTotalElements()));
@@ -134,7 +135,7 @@ public class PackageReviewController {
             @PathVariable UUID id,
             @PathVariable UUID itemId,
             @Valid @RequestBody ViewItemRequest request) {
-        reviews.view(actor.id(), id, itemId, request.revision());
+        reviews.view(actor, id, itemId, request.revision());
         return ApiResponse.ok(null);
     }
 

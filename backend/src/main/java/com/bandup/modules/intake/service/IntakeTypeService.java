@@ -8,6 +8,7 @@ import com.bandup.modules.intake.dto.response.IntakeTypeResponse;
 import tools.jackson.databind.JsonNode;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /** The types of content other modules declared, and how JSON becomes one of them. */
@@ -27,6 +28,9 @@ public interface IntakeTypeService {
 
     /** Throws UNKNOWN_TYPE. */
     IntakeHandler<?> require(String code);
+
+    /** The codes of the types these permissions let somebody review. */
+    List<String> reviewable(Set<String> permissions);
 
     /** Reads each item alone, so one with a wrong type or a missing field spoils no other. */
     <T> List<Checked<T>> read(IntakeHandler<T> handler, List<JsonNode> items);
