@@ -1,0 +1,15 @@
+meta {
+  name: List speaking voices
+  type: http
+  seq: 503
+}
+
+get {
+  url: http://localhost:3000/api/v1/speaking/voices
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Every standard English voice of Azure Speech, or a few when Azure is away.
+}
