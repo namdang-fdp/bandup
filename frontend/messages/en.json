@@ -3387,7 +3387,7 @@
             },
             "willRemind": {
                 "title": "Reminder set",
-                "text": "We tell you 10 minutes before, while BandUp is open."
+                "text": "BandUp tells you 10 minutes before, on the page and in the bell."
             },
             "reminder": {
                 "title": "{title} starts soon",

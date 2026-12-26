@@ -3385,7 +3385,7 @@
             },
             "willRemind": {
                 "title": "Đã đặt nhắc",
-                "text": "Khi bạn đang mở BandUp, chúng tôi báo trước 10 phút."
+                "text": "BandUp báo bạn trước 10 phút, ngay trên trang và ở chuông thông báo."
             },
             "reminder": {
                 "title": "{title} sắp bắt đầu",
