@@ -72,7 +72,7 @@ public class AdminRoomController {
 
     @GetMapping
     @Operation(
-            summary = "List rooms",
+            summary = "List rooms to moderate",
             description = "The latest active first. meta holds page, size, total.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",
@@ -87,7 +87,7 @@ public class AdminRoomController {
 
     @DeleteMapping("/{roomId}")
     @Operation(
-            summary = "Close a room",
+            summary = "Close the room of somebody",
             description = "Everybody leaves, and it does not open again.")
     @io.swagger.v3.oas.annotations.responses.ApiResponse(
             responseCode = "200",

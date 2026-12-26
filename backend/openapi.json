@@ -1748,7 +1748,7 @@
             "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
-        "summary" : "List rooms",
+        "summary" : "List rooms to moderate",
         "tags" : [ "Admin rooms" ]
       }
     },
@@ -2282,7 +2282,7 @@
             "description" : "RATE_LIMITED with details.retryAfterSeconds"
           }
         },
-        "summary" : "Close a room",
+        "summary" : "Close the room of somebody",
         "tags" : [ "Admin rooms" ]
       }
     },

@@ -344,7 +344,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List rooms
+         * List rooms to moderate
          * @description The latest active first. meta holds page, size, total.
          */
         get: operations["rooms"];
@@ -491,7 +491,7 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Close a room
+         * Close the room of somebody
          * @description Everybody leaves, and it does not open again.
          */
         delete: operations["close_2"];
