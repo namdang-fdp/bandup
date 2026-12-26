@@ -6,5 +6,6 @@ public enum RoomPart {
     PEOPLE,
     TIMER,
     TASKS,
-    CALL
+    CALL,
+    PLANS
 }
