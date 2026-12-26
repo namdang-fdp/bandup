@@ -11,7 +11,7 @@ from bandup_ai.providers import PCM_BYTES_PER_SECOND, Segment, SpokenWord, Visem
 from bandup_ai.room.backend import Answer, End, Refused, Unreachable
 from bandup_ai.room.follow_up import Answered
 from bandup_ai.room.machine import Pace, Room
-from bandup_ai.room.protocol import About, Close, Leave, Ready
+from bandup_ai.room.protocol import About, Close, Hold, Leave, Ready
 from bandup_ai.room.script import Part, Plan, Turn
 
 # 50 times as fast: a second of the script takes 20 ms.
@@ -113,6 +113,7 @@ class Speech:
         self.follow_ups: list[str | None] = []
         self.answered: list[Answered] = []
         self.batches: list[bytes] = []
+        self.easier: str | None = "In other words, why?"
 
     def prepare(self, lines: Iterable[str]) -> None:
         pass
@@ -142,6 +143,9 @@ class Speech:
     async def follow_up(self, answered: Answered) -> str | None:
         self.answered.append(answered)
         return self.follow_ups.pop(0) if self.follow_ups else None
+
+    async def explain(self, question: str) -> str | None:
+        return self.easier
 
     async def close(self) -> None:
         pass
@@ -200,6 +204,8 @@ class Browser:
         if kind in ("ready", "leave"):
             told = Ready(type="ready") if kind == "ready" else Leave(type="leave")
             return self.room.receive(told)
+        if kind in ("hold", "go on"):
+            return self.room.receive(Hold(type="hold", on=kind == "hold"))
         turn = next(m["turn"] for m in reversed(self.told) if "turn" in m and m["type"] != "sync")
         self.room.receive(About(type=kind, turn=turn))  # type: ignore[arg-type]
 

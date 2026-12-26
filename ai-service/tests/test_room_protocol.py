@@ -3,7 +3,17 @@ from typing import Any
 
 import pytest
 
-from bandup_ai.room.protocol import About, Join, Leave, Ping, ProtocolError, Ready, parse, sound
+from bandup_ai.room.protocol import (
+    About,
+    Hold,
+    Join,
+    Leave,
+    Ping,
+    ProtocolError,
+    Ready,
+    parse,
+    sound,
+)
 
 TICKET = "a" * 43
 
@@ -18,6 +28,9 @@ TICKET = "a" * 43
         ({"type": "played", "turn": 1}, About(type="played", turn=1)),
         ({"type": "begin", "turn": 2}, About(type="begin", turn=2)),
         ({"type": "done", "turn": 3}, About(type="done", turn=3)),
+        ({"type": "repeat", "turn": 3}, About(type="repeat", turn=3)),
+        ({"type": "explain", "turn": 3}, About(type="explain", turn=3)),
+        ({"type": "hold", "on": True}, Hold(type="hold", on=True)),
     ],
 )
 def test_messages(message: dict[str, Any], expected: object) -> None:

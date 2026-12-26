@@ -48,13 +48,21 @@ class Ping(ApiModel):
 
 
 class About(ApiModel):
-    """The browser heard the examiner, wants to begin early, or finished speaking."""
+    """The browser heard the examiner, wants to begin early, finished speaking, or did not
+    understand the question."""
 
-    type: Literal["played", "begin", "done"]
+    type: Literal["played", "begin", "done", "repeat", "explain"]
     turn: Annotated[int, Field(ge=1)]
 
 
-ClientMessage = Join | Ready | Leave | Ping | About
+class Hold(ApiModel):
+    """Stops the clock of an answer, or lets it go on."""
+
+    type: Literal["hold"]
+    on: bool
+
+
+ClientMessage = Join | Ready | Leave | Ping | About | Hold
 _message: TypeAdapter[ClientMessage] = TypeAdapter(
     Annotated[ClientMessage, Field(discriminator="type")]
 )

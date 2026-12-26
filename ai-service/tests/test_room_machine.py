@@ -10,6 +10,7 @@ from room_doubles import (
     Media,
     Speech,
     Spring,
+    loud,
     part,
     plan,
     question,
@@ -65,7 +66,8 @@ async def test_an_exam_from_the_first_question_to_the_last_word() -> None:
     assert visit.browser.of("part")[1]["part"]["card"]["options"] == ["Bins", "Fines"]
     assert visit.browser.closed is Close.DONE
 
-    first, why, best = visit.spring.answers
+    # Each is stored on its own, so a short one may arrive first.
+    first, why, best = sorted(visit.spring.answers, key=lambda answer: answer.turn)
     assert (first.turn, first.part, first.question) == (2, "SPEAKING_PART_1", "Where do you live?")
     assert (best.part, best.question_id) == ("SPEAKING_PART_2", second.question_id)
     assert why.phrases is not None
@@ -363,3 +365,100 @@ async def test_practice_goes_on_when_nobody_can_think_of_a_question() -> None:
     visit.browser.says("ready")
     assert await visit.ends() is Reason.COMPLETED
     assert visit.speech.spoken == ["Why?", "Where?", "That is the end."]
+
+
+async def listening(mode: str = "PRACTICE", pace: Pace = FAST, answer: int = 60) -> Visit:
+    """At the first question, with the learner about to speak."""
+    script = plan(part(1, question("Why?", answer=answer)), mode=mode)
+    visit = Visit(script, pace, by_hand=True)
+    visit.room.attach(visit.browser)
+    visit.browser.says("ready")
+    await visit.browser.sees("say")
+    visit.browser.says("played")
+    await visit.browser.sees("listen")
+    return visit
+
+
+@pytest.mark.parametrize("mode", ["PRACTICE", "EXAM"])
+async def test_the_examiner_repeats_a_question(mode: str) -> None:
+    visit = await listening(mode)
+    visit.browser.talk(0.4)
+    visit.browser.says("repeat")
+    again = await visit.browser.sees("say", 2)
+    first = visit.browser.of("say")[0]
+    assert (again["turn"], again["take"], again["text"]) == (first["turn"], 2, "Why?")
+    # Sound from the loudspeaker is not an answer.
+    visit.room.hear(again["turn"], loud(0.3))
+    visit.browser.says("played")
+    listen = await visit.browser.sees("listen", 2)
+    assert listen["turn"] == first["turn"]
+    # In an exam the time to answer went on.
+    assert (listen["left"] < visit.browser.of("listen")[0]["left"]) is True
+    visit.browser.talk(0.2)
+    visit.browser.says("done")
+    await visit.browser.sees("over")
+    visit.browser.says("leave")
+    await visit.ends()
+    [answer] = visit.spring.answers
+    assert answer.question == "Why?"
+    assert len(visit.speech.heard[0]) == len(loud(0.4)) + len(loud(0.2))
+
+
+async def test_a_question_in_easier_words() -> None:
+    visit = await listening()
+    visit.browser.says("explain")
+    assert (await visit.browser.sees("think"))["turn"] == 1
+    assert (await visit.browser.sees("say", 2))["text"] == "In other words, why?"
+    visit.browser.says("played")
+    await visit.browser.sees("listen", 2)
+    # Nobody could think of other words.
+    visit.speech.easier = None
+    visit.browser.says("explain")
+    assert (await visit.browser.sees("say", 3))["text"] == "Why?"
+    visit.browser.says("leave")
+    await visit.ends()
+    assert visit.spring.answers[0].question == "Why?"
+
+
+async def test_an_exam_explains_nothing_and_does_not_wait() -> None:
+    visit = await listening("EXAM")
+    visit.browser.says("hold")
+    visit.browser.says("explain")
+    assert (await visit.browser.sees("say", 2))["text"] == "Why?"
+    assert visit.browser.of("think") == visit.browser.of("held") == []
+    visit.browser.says("leave")
+    await visit.ends()
+
+
+async def test_the_clock_of_an_answer_can_wait() -> None:
+    visit = await listening(answer=20)
+    visit.browser.says("hold")
+    held = await visit.browser.sees("held")
+    assert held["on"] is True
+    visit.browser.talk(0.5)
+    # Longer than the answer and the longest silence.
+    await asyncio.sleep(30 * FAST.second)
+    assert visit.browser.of("over") == visit.browser.of("silence") == []
+    # A page that comes back knows that it waits.
+    visit.room.attach(visit.browser)
+    assert visit.browser.of("sync")[-1]["held"] is True
+    visit.browser.says("go on")
+    assert (await visit.browser.sees("held", 2))["left"] > 10
+    visit.browser.talk(0.2)
+    visit.browser.says("done")
+    await visit.browser.sees("over")
+    visit.browser.says("leave")
+    await visit.ends()
+    # Nothing was heard while it waited.
+    assert len(visit.speech.heard[0]) == len(loud(0.2))
+
+
+async def test_nobody_keeps_the_room_by_waiting() -> None:
+    visit = await listening(pace=replace(FAST, hold=5 * FAST.second))
+    visit.browser.says("hold")
+    assert (await visit.browser.sees("held", 2))["on"] is False
+    visit.browser.says("hold")
+    await asyncio.sleep(0.02)
+    assert len(visit.browser.of("held")) == 2
+    visit.browser.says("leave")
+    await visit.ends()

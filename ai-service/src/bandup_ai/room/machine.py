@@ -15,7 +15,15 @@ from bandup_ai.media import MediaStore
 from bandup_ai.providers import PCM_BYTES_PER_SECOND, ProviderError, Segment, Voiced
 from bandup_ai.room.backend import Answer, Backend, End, Refused, Unreachable, insist, phrase
 from bandup_ai.room.follow_up import Answered
-from bandup_ai.room.protocol import About, ClientMessage, Close, Leave, ProtocolError, Ready
+from bandup_ai.room.protocol import (
+    About,
+    ClientMessage,
+    Close,
+    Hold,
+    Leave,
+    ProtocolError,
+    Ready,
+)
 from bandup_ai.room.script import Part, Plan, Turn
 from bandup_ai.room.silence import Silence
 from bandup_ai.room.speech import MP3, RoomSpeech, recording
@@ -56,6 +64,8 @@ class Pace:
     before: float = 10
     after: float = 6
     warning: float = 3
+    # The clock of an answer may stop this long, all together: somebody else may want the room.
+    hold: float = 180
     # A breath between an answer and the next question.
     breath: float = 0.6
     # When a script runs far over, for whatever reason.
@@ -105,6 +115,10 @@ class Room:
         self._played = asyncio.Event()
         self._begun = asyncio.Event()
         self._done = asyncio.Event()
+        self._repeat = asyncio.Event()
+        self._explain = asyncio.Event()
+        self._held = False
+        self._hold_left = self._pace.hold
         self._listening: Listening | None = None
         # Work that must be finished before the session is over for Spring.
         self._kept: list[asyncio.Task[None]] = []
@@ -115,6 +129,7 @@ class Room:
         self._part: Part | None = None
         self._part_ends = math.inf
         self._turn = 0
+        self._take_number = 1
         self._phase = "WAITING"
         self._phase_ends = math.inf
         self._saying: dict[str, Any] | None = None
@@ -145,13 +160,32 @@ class Room:
             self._leaving.set()
         elif isinstance(message, About) and message.turn == self._turn:
             # Others are about a turn that is over.
-            {"played": self._played, "begin": self._begun, "done": self._done}[message.type].set()
+            {
+                "played": self._played,
+                "begin": self._begun,
+                "done": self._done,
+                "repeat": self._repeat,
+                "explain": self._explain,
+            }[message.type].set()
+        elif isinstance(message, Hold):
+            self._hold(message.on)
+
+    def _hold(self, on: bool) -> None:
+        """An exam does not wait."""
+        if self.plan.mode == "EXAM" or self._listening is None or on == self._held:
+            return
+        if on and self._hold_left <= 0:
+            return
+        self._held = on
+        self._tell("held", turn=self._turn, on=on, left=self._left(self._phase_ends))
 
     def hear(self, turn: int, pcm: bytes) -> None:
         listening = self._listening
         if listening is None or turn != listening.turn:
             if turn > self._turn:
                 raise ProtocolError
+            return
+        if self._held:
             return
         # Sound cannot come faster than time passes, except for what waited in the network.
         if len(listening.pcm) > self.plan.seconds * PCM_BYTES_PER_SECOND:
@@ -173,6 +207,7 @@ class Room:
             "turn": self._turn,
             "left": self._left(self._session_ends),
             "seconds": self.plan.seconds,
+            "held": self._held,
             "parts": [{"number": part.number, "code": part.code} for part in self.plan.parts],
             "part": self._part_state(),
         }
@@ -301,15 +336,23 @@ class Room:
             return None
         return await hearing
 
-    async def _say(self, text: str) -> None:
+    async def _say(self, text: str, *, again: bool = False) -> None:
+        """again: another line of the same turn, so the answer to it goes on afterwards."""
         self._enter("THINKING", math.inf)
         voiced = await self._speech.say(text)
-        self._turn += 1
-        for event in (self._played, self._begun, self._done):
+        if again:
+            self._take_number += 1
+        else:
+            self._turn += 1
+            self._take_number = 1
+            for event in (self._begun, self._done):
+                event.clear()
+        for event in (self._played, self._repeat, self._explain):
             event.clear()
         seconds = _length(text, voiced)
         self._saying = {
             "turn": self._turn,
+            "take": self._take_number,
             "text": text,
             "seconds": seconds,
             "audio": b64encode(voiced.audio).decode() if voiced else None,
@@ -336,10 +379,11 @@ class Room:
         self._enter("LISTENING", seconds)
         self._tell("listen", turn=number, left=self._left(self._phase_ends))
         try:
-            await self._speaking(listening)
+            await self._speaking(listening, question)
         finally:
             # Also when the learner leaves in the middle of an answer: what was said counts.
             self._listening = None
+            self._held = False
             listening.pieces.put_nowait(None)
             answer = Answer(
                 turn=number,
@@ -368,9 +412,21 @@ class Room:
             listening.stream(first), heard, math.ceil(seconds / self._pace.second) + 1
         )
 
-    async def _speaking(self, listening: Listening) -> None:
+    async def _speaking(self, listening: Listening, question: str) -> None:
         warned = False
+        last = self._now()
         while not self._done.is_set() and self._now() < self._phase_ends:
+            if self._repeat.is_set() or self._explain.is_set():
+                await self._speak_again(listening, question)
+                warned = False
+                last = self._now()
+            now, passed, last = self._now(), self._now() - last, self._now()
+            if self._held:
+                self._phase_ends += passed
+                self._hold_left -= passed
+                listening.silence.restart(now)
+                if self._hold_left <= 0:
+                    self._hold(False)
             if self._gone_since is not None:
                 listening.silence.restart(self._now())
             left = listening.silence.left(self._now())
@@ -380,6 +436,28 @@ class Room:
                 warned = not warned
                 self._tell("silence", turn=listening.turn, left=round(left, 1) if warned else None)
             await self._pause(self._done)
+
+    async def _speak_again(self, listening: Listening, question: str) -> None:
+        """What was said before stays part of the answer."""
+        started, left = self._now(), self._phase_ends - self._now()
+        easier = self._explain.is_set() and self.plan.mode == "PRACTICE"
+        self._repeat.clear()
+        self._explain.clear()
+        self._held = False
+        # Nobody listens while the examiner speaks.
+        self._listening = None
+        text = question
+        if easier:
+            self._enter("THINKING", math.inf)
+            self._tell("think", turn=self._turn)
+            text = await self._speech.explain(question) or question
+        await self._say(text, again=True)
+        self._listening = listening
+        # The clock of an exam goes on.
+        lost = self._now() - started if self.plan.mode == "EXAM" else 0
+        self._enter("LISTENING", max(0, min(left - lost, self._time())))
+        listening.silence.restart(self._now())
+        self._tell("listen", turn=self._turn, left=self._left(self._phase_ends))
 
     def _enter(self, phase: str, seconds: float) -> None:
         self._phase = phase

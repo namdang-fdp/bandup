@@ -15,6 +15,7 @@ from pydantic import BaseModel
 from bandup_ai.api import ApiError
 from bandup_ai.operations import NoAnswer, OperationRunner, Route, Steps, UseCase
 from bandup_ai.providers import Segment, SpeechText, Voiced, audio_seconds
+from bandup_ai.room.explain import EXPLAIN, Unclear
 from bandup_ai.room.follow_up import FOLLOW_UP, Answered
 from bandup_ai.room.script import Plan
 from bandup_ai.routes import STT, TTS
@@ -24,6 +25,7 @@ log = logging.getLogger(__name__)
 # One session may not cost more than this, whatever its script says.
 MAX_CHARACTERS = 6000
 MAX_FOLLOW_UPS = 8
+MAX_EXPLAINED = 6
 VOICE_SECONDS = 8
 # Behind an answer of somebody else, such as a sentence to repeat.
 PATIENCE = 10
@@ -65,7 +67,7 @@ AGAIN = UseCase(
     routes={"again": Route({STT: AGAIN_SECONDS})},
     run=_unset,
 )
-CASES = (SAY, HEAR, AGAIN, FOLLOW_UP)
+CASES = (SAY, HEAR, AGAIN, FOLLOW_UP, EXPLAIN)
 
 
 class RoomSpeech(Protocol):
@@ -83,6 +85,8 @@ class RoomSpeech(Protocol):
 
     async def follow_up(self, answered: Answered) -> str | None: ...
 
+    async def explain(self, question: str) -> str | None: ...
+
     async def close(self) -> None: ...
 
 
@@ -93,6 +97,7 @@ class LedgerSpeech:
         self._calls = 0
         self._characters = 0
         self._follow_ups = 0
+        self._explained = 0
         self._ready: dict[str, asyncio.Task[Voiced | None]] = {}
         self._preparing: asyncio.Task[None] | None = None
 
@@ -182,6 +187,18 @@ class LedgerSpeech:
             )
             question: str | None = answer["result"]["question"]
             return question
+        return None
+
+    async def explain(self, question: str) -> str | None:
+        if self._explained == MAX_EXPLAINED:
+            return None
+        self._explained += 1
+        with suppress(ApiError):
+            answer = await self._runner.run(
+                EXPLAIN, self._request(), self._plan.user_id, Unclear(question=question)
+            )
+            text: str = answer["result"]["text"]
+            return text
         return None
 
     async def _run(
