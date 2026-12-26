@@ -24,6 +24,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 MAX_SOURCE_BYTES = 50 * 1024 * 1024
 MAX_RESULT_BYTES = 40 * 1024 * 1024
 STORAGE_SECONDS = 60.0
+MODEL, PICTURE = "model/gltf-binary", "image/webp"
 BLENDER_SECONDS = 180.0
 # Blender needs no more. The key of this service is not among them.
 ENVIRONMENT = ("PATH", "HOME", "TMPDIR", "LANG", "BLENDER_USER_EXTENSIONS")
@@ -51,6 +52,14 @@ class Conversion(BaseModel):
 
     id: UUID
     name: Annotated[str, StringConstraints(min_length=1, max_length=60)]
+    source: Link
+    target: Link
+
+
+class Portrait(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
     source: Link
     target: Link
 
@@ -97,17 +106,32 @@ class Studio:
         await self._client.aclose()
 
     async def convert(self, order: Conversion) -> int:
+        """An export of Avaturn becomes a face for the room."""
+        return await self._make(order, "convert", ("source.glb", "target.vrm"), MODEL, order.name)
+
+    async def portrait(self, order: Portrait) -> int:
+        """A picture of a face that was converted before."""
+        return await self._make(order, "portrait", ("source.vrm", "target.webp"), PICTURE)
+
+    async def _make(
+        self,
+        order: Conversion | Portrait,
+        module: str,
+        names: tuple[str, str],
+        kind: str,
+        *arguments: str,
+    ) -> int:
         if not all(url.startswith(f"{self._origin}/") for url in (order.source, order.target)):
             raise Failure(422, "MEDIA_ORIGIN")
         async with self._turn:
             with tempfile.TemporaryDirectory(prefix="avatar-") as directory:
-                source, target = Path(directory, "source.glb"), Path(directory, "target.vrm")
+                source, target = (Path(directory, name) for name in names)
                 await self._fetch(order.source, source)
-                size = await self._blender(source, target, order.name)
+                size = await self._blender(module, source, target, *arguments)
                 if size > MAX_RESULT_BYTES:
                     raise Failure(422, "TOO_COMPLEX")
-                await self._store(order.target, target)
-        log.info("Converted %s: %d bytes", order.id, size)
+                await self._store(order.target, target, kind)
+        log.info("%s %s: %d bytes", module, order.id, size)
         return size
 
     async def _fetch(self, url: str, path: Path) -> None:
@@ -126,22 +150,29 @@ class Studio:
         except (httpx2.HTTPError, httpx2.InvalidURL, TimeoutError):  # The message has the link.
             raise Failure(503, "MEDIA_CONNECTION") from None
 
-    async def _store(self, url: str, path: Path) -> None:
+    async def _store(self, url: str, path: Path, kind: str) -> None:
         try:
             async with asyncio.timeout(STORAGE_SECONDS):
                 answer = await self._client.put(
                     url,
                     content=path.read_bytes(),
-                    headers={"Content-Type": "model/gltf-binary"},
+                    headers={"Content-Type": kind},
                 )
         except (httpx2.HTTPError, httpx2.InvalidURL, TimeoutError):
             raise Failure(503, "MEDIA_CONNECTION") from None
         if answer.status_code != 200:
             raise Failure(503, f"MEDIA_HTTP_{answer.status_code}")
 
-    async def _blender(self, source: Path, target: Path, name: str) -> int:
+    async def _blender(self, module: str, source: Path, target: Path, *arguments: str) -> int:
         process = await asyncio.create_subprocess_exec(
-            *(sys.executable, "-m", "bandup_avatar.convert", str(source), str(target), name),
+            *(
+                sys.executable,
+                "-m",
+                f"bandup_avatar.{module}",
+                str(source),
+                str(target),
+                *arguments,
+            ),
             stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE,
             # It may quote the file.
@@ -207,5 +238,11 @@ def create_app(env: Mapping[str, str] | None = None) -> FastAPI:
         order: Conversion, studio: Annotated[Studio, Depends(studio)]
     ) -> dict[str, Any]:
         return {"success": True, "data": {"bytes": await studio.convert(order)}}
+
+    @app.post("/internal/v1/portraits")
+    async def portrait(
+        order: Portrait, studio: Annotated[Studio, Depends(studio)]
+    ) -> dict[str, Any]:
+        return {"success": True, "data": {"bytes": await studio.portrait(order)}}
 
     return app

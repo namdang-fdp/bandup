@@ -26,6 +26,10 @@ Codes for the owner of the file: `INVALID_FILE`, `UNSUPPORTED_FILE` (compressed)
 
 A result of an earlier conversion, for example an examiner of RoleCue, can go in again.
 
+`POST /internal/v1/portraits` takes the same body without `name`. The source is a file that this service
+made before. The result is a WebP picture of head and shoulders, 480 × 600, with a transparent
+background. The answers are the same.
+
 ## What it does with a file
 
 1. Downloads it: at most 50 MB, and only from `AI_MEDIA_ORIGIN`.

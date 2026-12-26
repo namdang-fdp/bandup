@@ -12,7 +12,7 @@ import httpx2
 import pytest
 import pytest_asyncio
 
-from bandup_avatar import checks, glb, main
+from bandup_avatar import checks, glb, main, portrait
 
 KEY = "k" * 32
 ID = "01890000-0000-7000-8000-000000000000"
@@ -120,6 +120,25 @@ async def test_an_export_becomes_an_examiner(
             name: len(x.get("morphTargetBinds", ()))
             for name, x in extension["expressions"][kind].items()
         }
+
+
+async def test_a_face_gets_its_picture(
+    client: httpx2.AsyncClient, storage: Storage, mannequin: Path
+) -> None:
+    storage.files["/bucket/source"] = mannequin.read_bytes()
+    await client.post("/internal/v1/conversions", json=order(storage))
+    links = order(storage, source=f"{storage.origin}/bucket/target")
+    links["target"] = f"{storage.origin}/bucket/picture?signature=secret-link"
+    del links["name"]
+    answer = await client.post("/internal/v1/portraits", json=links)
+    assert answer.status_code == 200, answer.text
+    picture = storage.files["/bucket/picture"]
+    assert answer.json()["data"]["bytes"] == len(picture)
+    assert (picture[:4], picture[8:16]) == (b"RIFF", b"WEBPVP8X")
+    width, height = (int.from_bytes(picture[i : i + 3], "little") + 1 for i in (24, 27))
+    assert (width, height) == portrait.SIZE
+    # The page behind it chooses the colour.
+    assert picture[20] & 0x10
 
 
 async def test_what_can_never_work_is_not_tried_again(
