@@ -83,6 +83,7 @@ const checks: Check[] = [
         contains: ['<html lang="vi"', vi.landing.climb.name],
     },
     { path: '/', status: 200, excludes: threeChunks },
+    { path: '/', status: 200, contains: ['href="/purchase-policy"'] },
     {
         path: '/',
         status: 200,

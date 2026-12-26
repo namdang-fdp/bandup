@@ -10,6 +10,7 @@ import com.bandup.modules.identity.service.RoleService;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -53,7 +55,7 @@ public class AdminUserController {
                 description = "One page of users"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "400",
-                description = "Invalid page or size"),
+                description = "Invalid ids, page or size"),
         @io.swagger.v3.oas.annotations.responses.ApiResponse(
                 responseCode = "401",
                 description = "Invalid session"),
@@ -62,13 +64,17 @@ public class AdminUserController {
                 description = "Missing permission")
     })
     public ApiResponse<List<UserResponse>> list(
+            @Parameter(description = "Only these users; unknown ids are left out")
+                    @RequestParam(required = false)
+                    @Size(min = 1, max = 100)
+                    Set<UUID> ids,
             @Parameter(description = "First page is 0")
                     @RequestParam(defaultValue = "0")
                     @Min(0)
                     @Max(100_000)
                     int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-        var users = roles.list(page, size);
+        var users = roles.list(ids, page, size);
         return ApiResponse.ok(
                 users.getContent(), new PageResponse(page, size, users.getTotalElements()));
     }

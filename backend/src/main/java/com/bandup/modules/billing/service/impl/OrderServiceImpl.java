@@ -7,13 +7,17 @@ import com.bandup.infrastructure.payment.PayOsUnavailableException;
 import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.billing.dto.response.AdminOrderResponse;
+import com.bandup.modules.billing.dto.response.OrderPreviewResponse;
 import com.bandup.modules.billing.dto.response.OrderResponse;
+import com.bandup.modules.billing.dto.response.RefundCheckResponse;
 import com.bandup.modules.billing.entity.PaymentOrder;
 import com.bandup.modules.billing.entity.Plan;
 import com.bandup.modules.billing.entity.Subscription;
 import com.bandup.modules.billing.enumType.OrderStatus;
 import com.bandup.modules.billing.exception.BillingError;
 import com.bandup.modules.billing.mapper.OrderMapper;
+import com.bandup.modules.billing.policy.PlanPolicy;
+import com.bandup.modules.billing.repository.FeatureHoldRepository;
 import com.bandup.modules.billing.repository.PaymentOrderRepository;
 import com.bandup.modules.billing.repository.PlanRepository;
 import com.bandup.modules.billing.service.OrderService;
@@ -42,6 +46,9 @@ import java.util.concurrent.ThreadLocalRandom;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class OrderServiceImpl implements OrderService {
     private static final RateLimit LIMIT = new RateLimit("billing-order", 5, 30);
+    private static final RateLimit CHECK_LIMIT = new RateLimit("billing-order-check", 10, 500);
+    private static final Duration GRACE = Duration.ofMinutes(5);
+    private static final int REFUND_DAYS = 7;
     private static final Duration TIME_TO_PAY = Duration.ofMinutes(15);
 
     /** The largest number that JavaScript, and so payOS, keeps exact. */
@@ -49,6 +56,7 @@ public class OrderServiceImpl implements OrderService {
 
     PaymentOrderRepository orders;
     PlanRepository plans;
+    FeatureHoldRepository holds;
     SubscriptionService subscriptions;
     PayOsAdapter payOs;
     RateLimiter limiter;
@@ -59,20 +67,7 @@ public class OrderServiceImpl implements OrderService {
     // a payment can never arrive for an order we do not know.
     @Override
     public OrderResponse create(UUID userId, String planCode) {
-        if (!payOs.configured()) throw new ApiException(BillingError.PAYMENT_UNAVAILABLE, null);
-        var plan =
-                plans.findByCode(planCode)
-                        .filter(Plan::isOnSale)
-                        .orElseThrow(() -> new ApiException(BillingError.PLAN_NOT_FOR_SALE, null));
-        subscriptions
-                .current(userId)
-                .map(Subscription::getPlan)
-                .ifPresent(current -> {
-                    if (current.isLifetime())
-                        throw new ApiException(BillingError.PLAN_NOT_NEEDED, null);
-                    if (current.getPriceVnd() > plan.getPriceVnd())
-                        throw new ApiException(BillingError.PLAN_DOWNGRADE, null);
-                });
+        var plan = buyable(userId, planCode);
         var open =
                 orders
                         .findFirstByUserIdAndPlanIdAndAmountVndAndStatusAndCheckoutUrlNotNullAndExpiresAtAfterOrderByIdDesc(
@@ -110,6 +105,46 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public OrderPreviewResponse preview(UUID userId, String planCode) {
+        return subscriptions.preview(userId, buyable(userId, planCode));
+    }
+
+    private Plan buyable(UUID userId, String planCode) {
+        if (!payOs.configured()) throw new ApiException(BillingError.PAYMENT_UNAVAILABLE, null);
+        var plan =
+                plans.findByCode(planCode)
+                        .filter(found -> !found.isLifetime())
+                        .orElseThrow(() -> new ApiException(BillingError.PLAN_NOT_FOR_SALE, null));
+        subscriptions
+                .current(userId)
+                .map(Subscription::getPlan)
+                .ifPresent(current -> {
+                    if (current.isLifetime())
+                        throw new ApiException(BillingError.PLAN_NOT_NEEDED, null);
+                    if (current.getPriceVnd() > plan.getPriceVnd())
+                        throw new ApiException(BillingError.PLAN_DOWNGRADE, null);
+                });
+        return plan;
+    }
+
+    // Not @Transactional either, for the same reason.
+    @Override
+    public OrderResponse check(UUID userId, UUID orderId) {
+        var order =
+                orders.findByIdAndUserId(orderId, userId)
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        if (order.getStatus() == OrderStatus.PENDING && payOs.configured()) {
+            limiter.check(CHECK_LIMIT, userId);
+            try {
+                reconcile(order);
+            } catch (PayOsUnavailableException e) {
+                log.warn("Order {} was not checked: {}", orderId, e.getMessage());
+            }
+        }
+        return get(userId, orderId);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public Page<OrderResponse> list(UUID userId, int page, int size) {
         return orders.findByUserIdOrderByIdDesc(userId, PageRequest.of(page, size))
@@ -126,9 +161,23 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<AdminOrderResponse> listAll(OrderStatus status, int page, int size) {
-        return orders.findAllByStatus(status, PageRequest.of(page, size))
+    public Page<AdminOrderResponse> listAll(
+            OrderStatus status, Long orderCode, int page, int size) {
+        return orders.search(status, orderCode, PageRequest.of(page, size))
                 .map(mapper::toAdminResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public RefundCheckResponse refundCheck(UUID orderId) {
+        var order =
+                orders.findById(orderId)
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        if (order.getStatus() != OrderStatus.PAID)
+            throw new ApiException(BillingError.ORDER_NOT_PAID, null);
+        long days = PlanPolicy.daysBetween(order.getPaidAt(), Instant.now());
+        long uses = holds.countUsedSince(order.getUserId(), order.getPaidAt());
+        return new RefundCheckResponse(days, uses, days <= REFUND_DAYS && uses == 0);
     }
 
     @Override
@@ -167,6 +216,24 @@ public class OrderServiceImpl implements OrderService {
         order.setPaidAt(Instant.now());
         subscriptions.pay(order);
         log.info("Order {} was paid", orderId);
+    }
+
+    @Override
+    public void reconcile(PaymentOrder order) {
+        var link = payOs.find(order.getOrderCode());
+        switch (link.status()) {
+            case PAID -> {
+                if (link.amountPaid() >= order.getAmountVnd()) settle(order.getId());
+                else log.error("Order {} was paid in part; check by hand", order.getId());
+            }
+            case CANCELLED -> close(order.getId(), OrderStatus.CANCELLED);
+            case EXPIRED -> close(order.getId(), OrderStatus.EXPIRED);
+            case FAILED -> close(order.getId(), OrderStatus.FAILED);
+            case OPEN, UNKNOWN -> {
+                if (order.getExpiresAt().plus(GRACE).isBefore(Instant.now()))
+                    close(order.getId(), OrderStatus.EXPIRED);
+            }
+        }
     }
 
     @Override

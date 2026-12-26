@@ -34,6 +34,15 @@ let container: HTMLElement;
 let client: ReturnType<typeof makeQueryClient>;
 let sent: { url?: string; data: unknown }[];
 let refusal: { status: number; code: string } | null;
+const plans: object[] = [
+    {
+        userId: 'active',
+        planCode: 'PRO',
+        planName: 'Pro',
+        endsAt: '2099-04-10T00:00:00Z',
+    },
+    { userId: 'me', planCode: 'FREE', planName: 'Free', endsAt: null },
+];
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 20));
 beforeEach(async () => {
@@ -61,12 +70,19 @@ beforeEach(async () => {
     apiClient.defaults.adapter = async (config) => {
         const response = (status: number, data: object) =>
             ({ config, data, status, statusText: '', headers: {} }) as never;
+        if (config.url === '/admin/billing/plans')
+            return response(200, { data: plans });
+        if (config.url === '/billing/plans')
+            return response(200, { data: [{ code: 'PRO', name: 'Pro' }] });
         if (config.method === 'get')
             return response(200, {
                 data: users,
                 meta: { page: 0, size: 20, total: users.length },
             });
-        sent.push({ url: config.url, data: JSON.parse(config.data) });
+        sent.push({
+            url: config.url,
+            data: config.data && JSON.parse(config.data),
+        });
         if (refusal)
             throw new AxiosError(
                 '',
@@ -81,8 +97,11 @@ beforeEach(async () => {
     client.setQueryData(sessionKey, { id: 'me' });
     container = document.body.appendChild(document.createElement('div'));
     root = createRoot(container);
+    await render(['user:manage']);
+});
+async function render(permissions: string[]) {
     const account = {
-        session: { id: 'me', permissions: ['user:manage'] },
+        session: { id: 'me', permissions },
         profile: { displayName: 'me' },
     } as unknown as React.ContextType<typeof AccountContext>;
     await act(async () => {
@@ -102,7 +121,7 @@ beforeEach(async () => {
         await act(wait);
         expect(trigger('active')).not.toBeNull();
     });
-});
+}
 afterEach(async () => {
     await act(async () => root.unmount());
     container.remove();
@@ -238,4 +257,44 @@ it('stays open with an empty code after a wrong one', async () => {
             .value,
     ).toBe('');
     expect(client.getQueryData(sessionKey)).toEqual({ id: 'me' });
+});
+
+const billing = messages.adminBilling;
+const press = (label: string) =>
+    act(async () => {
+        [...document.querySelectorAll<HTMLElement>('[role=dialog] button')]
+            .find((item) => item.textContent === label)!
+            .click();
+        await wait();
+    });
+
+it('grants and takes plans only with the billing permission', async () => {
+    expect(container.textContent).not.toContain(billing.free);
+    await render(['user:manage', 'billing:manage']);
+    await vi.waitFor(async () => {
+        await act(wait);
+        expect(container.textContent).toContain(billing.free);
+    });
+    // Your own account can have a plan, but not another role.
+    expect(await menu('me')).toEqual([billing.editPlan]);
+    await key(items()[0], 'Escape');
+
+    await choose('active', billing.editPlan);
+    await press(billing.takeAway);
+    expect(sent).toEqual([
+        { url: '/admin/billing/users/active/plan', data: undefined },
+    ]);
+    expect(dialog()).toBeNull();
+
+    await choose('active', billing.editPlan);
+    await press(billing.grant);
+    expect(sent[1]).toEqual({
+        url: '/admin/billing/users/active/plan',
+        data: { planCode: 'PRO', endsAt: '2099-04-10T23:59:59+07:00' },
+    });
+
+    await choose('me', billing.editPlan);
+    expect(dialog()!.textContent).not.toContain(billing.takeAway);
+    await press(billing.grant);
+    expect(sent[2].data).toEqual({ planCode: 'PRO_LIFETIME' });
 });

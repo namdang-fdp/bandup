@@ -22,3 +22,13 @@ it('draws every section and turns each {email} into a link', async () => {
     ).toHaveLength(marks);
     expect(text()).not.toContain('{email}');
 });
+
+it('draws the purchase policy from its own texts', async () => {
+    await screen.render(<PolicyPage language={null} name="purchasePolicy" />);
+
+    expect(
+        [...document.querySelectorAll('h2')].map((h) => h.textContent),
+    ).toEqual(messages.purchasePolicy.sections.map((section) => section.title));
+    expect(text()).toContain(site.email);
+    expect(text()).not.toContain(messages.privacy.summaryLabel);
+});

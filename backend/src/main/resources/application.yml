@@ -63,9 +63,11 @@ bandup:
     url: ${AI_SERVICE_URL:}
     service-key: ${AI_SERVICE_KEY:}
   billing:
+    plan-notice-interval: PT1H # How often ending plans are looked for.
     free-ai: # Per day for all free users together, so extra accounts cannot raise the bill.
       writing-per-day: 20
       speaking-per-day: 3
+      import-per-day: 3
   reminders:
     interval: PT5M
     per-day: 50 # For all learners together: Resend's free plan sends 100 mails a day, sign-up mails included.

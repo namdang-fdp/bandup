@@ -2,17 +2,27 @@ package com.bandup.modules.billing.service;
 
 import com.bandup.modules.billing.dto.request.GrantPlanRequest;
 import com.bandup.modules.billing.dto.response.MyPlanResponse;
+import com.bandup.modules.billing.dto.response.OrderPreviewResponse;
 import com.bandup.modules.billing.dto.response.PlanResponse;
+import com.bandup.modules.billing.dto.response.UserPlanResponse;
 import com.bandup.modules.billing.entity.PaymentOrder;
 import com.bandup.modules.billing.entity.Plan;
 import com.bandup.modules.billing.entity.Subscription;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface SubscriptionService {
-    List<PlanResponse> onSale();
+    /** The monthly plans, which anyone can buy. Cheapest first. */
+    List<PlanResponse> plans();
+
+    /** The plan of each user, FREE included. */
+    List<UserPlanResponse> plansOf(Set<UUID> userIds);
+
+    /** What paying for this plan now would do. Changes nothing. */
+    OrderPreviewResponse preview(UUID userId, Plan plan);
 
     MyPlanResponse mine(UUID userId);
 

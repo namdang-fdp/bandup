@@ -64,6 +64,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/billing/orders/{orderId}/refund-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check an order against the refund policy
+         * @description Only advice: a refund outside the policy can still be recorded.
+         */
+        get: operations["refundCheck"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the plans of several users
+         * @description For a list of users. An unknown id looks like a user without a plan.
+         */
+        get: operations["plans_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/billing/users/{userId}": {
         parameters: {
             query?: never;
@@ -808,6 +848,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billing/orders/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview an order
+         * @description What paying now would do: the new end, the days kept and the unused AI uses that would be gone. Changes nothing.
+         */
+        get: operations["preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/billing/orders/{orderId}": {
         parameters: {
             query?: never;
@@ -822,6 +882,26 @@ export interface paths {
         get: operations["read_12"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/orders/{orderId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask payOS about my order now
+         * @description For the return from payOS: an order that was cancelled or paid shows it at once. When payOS does not answer the order comes back unchanged. Needs Origin and X-XSRF-TOKEN.
+         */
+        post: operations["check"];
         delete?: never;
         options?: never;
         head?: never;
@@ -857,7 +937,7 @@ export interface paths {
         };
         /**
          * List plans on sale
-         * @description Cheapest first. Empty while nothing is on sale.
+         * @description Public. Cheapest first.
          */
         get: operations["plans"];
         put?: never;
@@ -1945,6 +2025,7 @@ export interface components {
             paidAt: string | null;
             /** @example PRO */
             planCode: string;
+            planName: string;
             /** Format: date-time */
             refundedAt: string | null;
             /** @enum {string} */
@@ -2147,6 +2228,12 @@ export interface components {
             meta?: unknown;
             success?: boolean;
         };
+        ApiResponseListUserPlanResponse: {
+            data?: components["schemas"]["UserPlanResponse"][];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
         ApiResponseListUserResponse: {
             data?: components["schemas"]["UserResponse"][];
             error?: components["schemas"]["ApiError"];
@@ -2179,6 +2266,12 @@ export interface components {
         };
         ApiResponseOpenSentenceResponse: {
             data?: components["schemas"]["OpenSentenceResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseOrderPreviewResponse: {
+            data?: components["schemas"]["OrderPreviewResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -2221,6 +2314,12 @@ export interface components {
         };
         ApiResponsePublicPageResponse: {
             data?: components["schemas"]["PublicPageResponse"];
+            error?: components["schemas"]["ApiError"];
+            meta?: unknown;
+            success?: boolean;
+        };
+        ApiResponseRefundCheckResponse: {
+            data?: components["schemas"]["RefundCheckResponse"];
             error?: components["schemas"]["ApiError"];
             meta?: unknown;
             success?: boolean;
@@ -3034,6 +3133,12 @@ export interface components {
              */
             transcriptStatus: "IDLE" | "DRAFTING" | "FAILED";
         };
+        LostUse: {
+            /** @example AI_WRITING_GRADING */
+            feature: string;
+            /** Format: int32 */
+            left: number;
+        };
         ManagedTestResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -3105,6 +3210,33 @@ export interface components {
             /** @description The boxes to fill in, in order */
             words: components["schemas"]["SentenceWordResponse"][];
         };
+        OrderPreviewResponse: {
+            /**
+             * Format: int64
+             * @description What those days are worth on the new plan
+             */
+            daysKept: number;
+            /**
+             * Format: int64
+             * @description Whole days left on the current plan; 0 without one
+             */
+            daysLeft: number;
+            /**
+             * Format: date-time
+             * @description When the plan would end
+             */
+            endsAt: string;
+            /** @description Unused AI uses of the current paid plan that would be gone */
+            lostUses: components["schemas"]["LostUse"][];
+            /** @example PRO */
+            planCode: string;
+            planName: string;
+            /**
+             * Format: int64
+             * @example 99000
+             */
+            priceVnd: number;
+        };
         OrderResponse: {
             /**
              * Format: int64
@@ -3119,11 +3251,18 @@ export interface components {
             expiresAt: string;
             /** Format: uuid */
             id: string;
+            /**
+             * Format: int64
+             * @description The number payOS shows; support asks for it
+             */
+            orderCode: number;
             /** Format: date-time */
             paidAt: string | null;
             /** @example PRO */
             planCode: string;
             planName: string;
+            /** Format: date-time */
+            refundedAt: string | null;
             /**
              * @description Ask again until it is no longer PENDING
              * @enum {string}
@@ -3336,6 +3475,20 @@ export interface components {
             /** Format: uuid */
             attemptId: string;
             events: components["schemas"]["AttemptEventRequest"][];
+        };
+        RefundCheckResponse: {
+            /**
+             * Format: int64
+             * @description Calendar days in Vietnam
+             */
+            daysSincePaid: number;
+            /**
+             * Format: int64
+             * @description AI uses of the buyer since then, without those given back
+             */
+            usesSincePaid: number;
+            /** @description Within 7 days and nothing used. A refund outside it is allowed */
+            withinPolicy: boolean;
         };
         ReportScoresRequest: {
             /** @enum {string} */
@@ -4016,6 +4169,18 @@ export interface components {
             key: string;
             url: string;
         };
+        UserPlanResponse: {
+            /**
+             * Format: date-time
+             * @description Null on the free plan and on a lifetime plan
+             */
+            endsAt: string | null;
+            /** @example PRO */
+            planCode: string;
+            planName: string;
+            /** Format: uuid */
+            userId: string;
+        };
         UserResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -4153,6 +4318,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "PENDING" | "PAID" | "CANCELLED" | "EXPIRED" | "FAILED" | "REFUNDED";
+                /** @description The number payOS shows */
+                orderCode?: number;
                 /** @description First page is 0; default 0 */
                 page?: number;
                 /** @description Default 20 */
@@ -4274,6 +4441,131 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAdminOrderResponse"];
+                };
+            };
+        };
+    };
+    refundCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Days and AI uses since the payment */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRefundCheckResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRefundCheckResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRefundCheckResponse"];
+                };
+            };
+            /** @description Unknown order */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRefundCheckResponse"];
+                };
+            };
+            /** @description ORDER_NOT_PAID */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRefundCheckResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseRefundCheckResponse"];
+                };
+            };
+        };
+    };
+    plans_1: {
+        parameters: {
+            query: {
+                userIds: string[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One plan per user */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserPlanResponse"];
+                };
+            };
+            /** @description No id, or more than 100 */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserPlanResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserPlanResponse"];
+                };
+            };
+            /** @description Missing permission */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserPlanResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListUserPlanResponse"];
                 };
             };
         };
@@ -5558,6 +5850,8 @@ export interface operations {
     list_8: {
         parameters: {
             query?: {
+                /** @description Only these users; unknown ids are left out */
+                ids?: string[];
                 /** @description First page is 0 */
                 page?: number;
                 size?: number;
@@ -5577,7 +5871,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListUserResponse"];
                 };
             };
-            /** @description Invalid page or size */
+            /** @description Invalid ids, page or size */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -7088,6 +7382,64 @@ export interface operations {
             };
         };
     };
+    preview: {
+        parameters: {
+            query: {
+                planCode: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The effect of the order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderPreviewResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderPreviewResponse"];
+                };
+            };
+            /** @description PLAN_NOT_FOR_SALE, PLAN_NOT_NEEDED or PLAN_DOWNGRADE */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderPreviewResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderPreviewResponse"];
+                };
+            };
+            /** @description PAYMENT_UNAVAILABLE */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderPreviewResponse"];
+                };
+            };
+        };
+    };
     read_12: {
         parameters: {
             query?: never;
@@ -7127,6 +7479,64 @@ export interface operations {
                 };
             };
             /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The order */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+            /** @description Unknown order, or not yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseOrderResponse"];
+                };
+            };
+            /** @description Too many checks */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -7197,7 +7607,7 @@ export interface operations {
                     "*/*": components["schemas"]["ApiResponseListPlanResponse"];
                 };
             };
-            /** @description Invalid session */
+            /** @description The session cookie is not valid */
             401: {
                 headers: {
                     [name: string]: unknown;

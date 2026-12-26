@@ -8,10 +8,13 @@ import com.bandup.modules.billing.dto.request.GrantPlanRequest;
 import com.bandup.modules.billing.dto.request.ListOrdersRequest;
 import com.bandup.modules.billing.dto.response.AdminOrderResponse;
 import com.bandup.modules.billing.dto.response.MyPlanResponse;
+import com.bandup.modules.billing.dto.response.RefundCheckResponse;
+import com.bandup.modules.billing.dto.response.UserPlanResponse;
 import com.bandup.modules.billing.service.OrderService;
 import com.bandup.modules.billing.service.SubscriptionService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -28,9 +31,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -71,7 +76,9 @@ public class AdminBillingController {
     })
     public ApiResponse<List<AdminOrderResponse>> orders(
             @Valid @ModelAttribute @ParameterObject ListOrdersRequest request) {
-        var found = orders.listAll(request.status(), request.page(), request.size());
+        var found =
+                orders.listAll(
+                        request.status(), request.orderCode(), request.page(), request.size());
         return ApiResponse.ok(
                 found.getContent(),
                 new PageResponse(request.page(), request.size(), found.getTotalElements()));
@@ -103,6 +110,54 @@ public class AdminBillingController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID orderId) {
         return ApiResponse.ok(orders.refund(actor.id(), orderId));
+    }
+
+    @GetMapping("/orders/{orderId}/refund-check")
+    @Operation(
+            summary = "Check an order against the refund policy",
+            description = "Only advice: a refund outside the policy can still be recorded.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Days and AI uses since the payment"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown order"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "ORDER_NOT_PAID")
+    })
+    public ApiResponse<RefundCheckResponse> refundCheck(@PathVariable UUID orderId) {
+        return ApiResponse.ok(orders.refundCheck(orderId));
+    }
+
+    @GetMapping("/plans")
+    @Operation(
+            summary = "Read the plans of several users",
+            description = "For a list of users. An unknown id looks like a user without a plan.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "One plan per user"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "No id, or more than 100"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Missing permission")
+    })
+    public ApiResponse<List<UserPlanResponse>> plans(
+            @RequestParam @Size(min = 1, max = 100) Set<UUID> userIds) {
+        return ApiResponse.ok(subscriptions.plansOf(userIds));
     }
 
     @GetMapping("/users/{userId}")

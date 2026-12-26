@@ -1,6 +1,7 @@
 package com.bandup.modules.billing.repository;
 
 import com.bandup.modules.billing.entity.Plan;
+import com.bandup.modules.billing.enumType.PlanPeriod;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -11,5 +12,5 @@ import java.util.UUID;
 public interface PlanRepository extends JpaRepository<Plan, UUID> {
     Optional<Plan> findByCode(String code);
 
-    List<Plan> findByOnSaleTrueOrderByPriceVnd();
+    List<Plan> findByPeriodOrderByPriceVnd(PlanPeriod period);
 }

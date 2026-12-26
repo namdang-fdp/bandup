@@ -97,12 +97,14 @@ class FreeAiTest extends BillingTestBase {
     void allFreeUsersShareADailyLimit() throws Exception {
         usedToday(WRITING, 19);
         usedToday(TRIAL, 3);
+        usedToday(BillingApi.TEST_IMPORT, 3);
         var users = Stream.generate(UUID::randomUUID).limit(8).toList();
         users.forEach(this::claimFreeAi);
         var results = together(8, i -> hold(users.get(i), WRITING));
         assertThat(Collections.frequency(results, "")).isEqualTo(1);
         assertThat(Collections.frequency(results, "FREE_AI_SOLD_OUT")).isEqualTo(7);
         assertThat(hold(users.getFirst(), TRIAL)).isEqualTo("FREE_AI_SOLD_OUT");
+        assertThat(hold(users.getFirst(), BillingApi.TEST_IMPORT)).isEqualTo("FREE_AI_SOLD_OUT");
         assertThat(users.stream().mapToInt(user -> billing.access(user, WRITING).used()).sum())
                 .as("nobody loses a use of their own")
                 .isEqualTo(1);

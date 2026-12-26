@@ -168,7 +168,7 @@ Chưa đưa lên trang.
 
 **AI và lượt miễn phí:** đã lên trang ngày 25/12/2026 cùng PR của BAND-78. Groq chưa nhận dữ liệu nào nên không có trong bảng.
 
-**Khi mở bán gói (BAND-62):** thanh toán qua payOS.
+**Mua gói (BAND-62):** đã lên trang ngày 26/12/2026.
 
 ## Nguồn
 

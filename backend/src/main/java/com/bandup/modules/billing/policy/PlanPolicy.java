@@ -4,6 +4,7 @@ import com.bandup.modules.billing.enumType.QuotaPeriod;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -41,6 +42,11 @@ public final class PlanPolicy {
         if (!start.plusMonths(passed + 1).toInstant().isAfter(now)) passed++;
         return new Period(
                 start.plusMonths(passed).toInstant(), start.plusMonths(passed + 1).toInstant());
+    }
+
+    public static long daysBetween(Instant from, Instant to) {
+        return ChronoUnit.DAYS.between(
+                LocalDate.ofInstant(from, ZONE), LocalDate.ofInstant(to, ZONE));
     }
 
     /** What time on one plan is worth on another. */

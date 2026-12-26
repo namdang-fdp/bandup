@@ -60,9 +60,8 @@ class OrderTest extends BillingTestBase {
     }
 
     @Test
-    void onlyPlansOnSaleCanBeBought() {
-        jdbc.update("UPDATE billing.plan SET is_active = false WHERE code = 'PRO_MAX'");
-        for (String plan : List.of("PRO_MAX", "FREE", "PRO_LIFETIME", "GOLD")) {
+    void onlyMonthlyPlansCanBeBought() {
+        for (String plan : List.of("FREE", "PRO_LIFETIME", "GOLD")) {
             var reply = buy(plan);
             assertThat(reply.status()).as(plan).isEqualTo(409);
             assertThat(reply.error()).isEqualTo("PLAN_NOT_FOR_SALE");
@@ -128,5 +127,76 @@ class OrderTest extends BillingTestBase {
         }
         assertThat(buy("PRO").status()).isEqualTo(429);
         assertThat(count("payment_order")).isEqualTo(5);
+    }
+
+    Reply preview(String user, String plan) {
+        return api.send("GET", "/billing/orders/preview?planCode=" + plan, user, null);
+    }
+
+    @Test
+    void thePreviewSaysWhatTheOrderThenDoes() {
+        subscribe(buyer, "PRO", "now() - interval '10 days'", "now() + interval '220 hours'");
+        use(buyer, "AI_WRITING_GRADING", 12);
+        use(buyer, "AI_SPEAKING_LIVE", 7);
+        use(buyer, "AI_TEST_IMPORT", 4);
+
+        var same = preview("buyer", "PRO").data();
+        assertThat(same.path("daysLeft").asInt()).isEqualTo(9);
+        assertThat(same.path("daysKept").asInt()).isEqualTo(9);
+        var up = preview("buyer", "PRO_MAX").data();
+        assertThat(up.path("priceVnd").asLong()).isEqualTo(129_000);
+        // 220 hours x 99 / 129
+        assertThat(up.path("daysKept").asInt()).isEqualTo(7);
+        assertThat(up.path("lostUses").size()).as("the used up quota is no loss").isEqualTo(1);
+        assertThat(up.at("/lostUses/0/feature").asString()).isEqualTo("AI_WRITING_GRADING");
+        assertThat(up.at("/lostUses/0/left").asInt()).isEqualTo(23);
+        assertThat(count("payment_order")).isZero();
+
+        var order = UUID.fromString(buy("PRO_MAX").data().path("id").asString());
+        PAYOS.links.put(code(order), new Object[] {"PAID", 129_000L});
+        api.send("POST", "/billing/orders/" + order + "/check", "buyer", null);
+        assertThat(Instant.parse(mine("buyer").path("endsAt").asString()))
+                .isBetween(
+                        Instant.parse(up.path("endsAt").asString()),
+                        Instant.parse(up.path("endsAt").asString()).plusSeconds(30));
+    }
+
+    @Test
+    void thePreviewLosesNothingWithoutAPaidPlan() {
+        claimFreeAi(buyer);
+        var preview = preview("buyer", "PRO").data();
+        assertThat(preview.path("lostUses").size()).isZero();
+        assertThat(preview.path("daysLeft").asInt()).isZero();
+        subscribe(buyer, "PRO", "now()", "now() + interval '1 month'");
+        assertThat(preview("buyer", "PRO_LITE").error()).isEqualTo("PLAN_DOWNGRADE");
+        assertThat(preview("buyer", "GOLD").error()).isEqualTo("PLAN_NOT_FOR_SALE");
+        assertThat(preview("buyer", "").status()).isEqualTo(400);
+        assertThat(preview(null, "PRO").status()).isEqualTo(401);
+    }
+
+    @Test
+    void aCheckShowsACancelledPaymentAtOnce() {
+        signUp("other");
+        var first = buy("PRO").data();
+        var id = UUID.fromString(first.path("id").asString());
+        assertThat(first.path("orderCode").asLong()).isEqualTo(code(id));
+        String path = "/billing/orders/" + id + "/check";
+        assertThat(api.send("POST", path, "other", null).status()).isEqualTo(404);
+        assertThat(api.send("POST", path, null, null).status()).isEqualTo(401);
+        assertThat(api.send("POST", path, "buyer", null).data().path("status").asString())
+                .isEqualTo("PENDING");
+
+        PAYOS.status = 500;
+        var unanswered = api.send("POST", path, "buyer", null);
+        assertThat(unanswered.status()).isEqualTo(200);
+        assertThat(unanswered.data().path("status").asString()).isEqualTo("PENDING");
+
+        PAYOS.status = 200;
+        PAYOS.links.put(code(id), new Object[] {"CANCELLED", 0L});
+        assertThat(api.send("POST", path, "buyer", null).data().path("status").asString())
+                .isEqualTo("CANCELLED");
+        assertThat(buy("PRO").data().path("id").asString())
+                .as("a new link, not the cancelled one")
+                .isNotEqualTo(id.toString());
     }
 }

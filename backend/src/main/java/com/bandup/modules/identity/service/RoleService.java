@@ -4,6 +4,7 @@ import com.bandup.modules.identity.dto.response.UserResponse;
 
 import org.springframework.data.domain.Page;
 
+import java.util.Set;
 import java.util.UUID;
 
 public interface RoleService {
@@ -12,8 +13,8 @@ public interface RoleService {
      */
     void bootstrapAdmin(UUID userId);
 
-    /** Newest accounts first. */
-    Page<UserResponse> list(int page, int size);
+    /** Newest accounts first. Without ids it is everybody. */
+    Page<UserResponse> list(Set<UUID> ids, int page, int size);
 
     /** One user with current roles. */
     UserResponse get(UUID userId);

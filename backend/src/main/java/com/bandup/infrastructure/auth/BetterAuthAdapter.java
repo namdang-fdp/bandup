@@ -67,6 +67,21 @@ public class BetterAuthAdapter {
             String time,
             String token) {}
 
+    /**
+     * Says that a plan ends soon. The id stops the mail service from delivering it twice.
+     *
+     * @param subject Better Auth's id of the account
+     * @param lastDay less than 24 hours are left
+     */
+    public record PlanEndingMail(
+            UUID id,
+            String subject,
+            String name,
+            String locale,
+            String plan,
+            Instant endsAt,
+            boolean lastDay) {}
+
     public enum AdminOutcome {
         DONE,
         INVALID_CODE,
@@ -164,11 +179,20 @@ public class BetterAuthAdapter {
      * known; asking again with the same id is safe.
      */
     public boolean remind(ReminderMail mail) {
+        return mail("/internal/reminder", mail);
+    }
+
+    /** As {@link #remind}. */
+    public boolean planEnding(PlanEndingMail mail) {
+        return mail("/internal/plan-ending", mail);
+    }
+
+    private boolean mail(String path, Object mail) {
         String key = properties.serviceKey();
         if (key.isBlank()) throw new IllegalStateException();
         return betterAuthClient
                 .post()
-                .uri("/internal/reminder")
+                .uri(path)
                 .header("X-Auth-Service", key)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(mail)

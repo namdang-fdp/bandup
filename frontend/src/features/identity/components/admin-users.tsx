@@ -42,8 +42,10 @@ import {
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { Member, Role, SecurityAction } from '../api/admin';
 import { useAccount } from '@/lib/auth/use-account';
+import { useUserPlans, type UserPlan } from '@/lib/billing/admin';
 import { useChangeRole, useUsers } from '../hooks/use-admin';
 import { useToast } from '../hooks/use-toast';
+import { AdminPlanDialog } from './admin-plan-dialog';
 import { AdminSecurityDialog } from './admin-security-dialog';
 import { FormError } from '@/components/form-error';
 import { Workspace } from '@/components/workspace';
@@ -62,6 +64,7 @@ function securityActions({ status, roles }: Member): SecurityAction[] {
 
 export function AdminUsers() {
     const t = useTranslations('identity');
+    const billing = useTranslations('adminBilling');
     const toast = useToast();
     const locale = useLocale();
     const message = useErrorMessage();
@@ -71,6 +74,14 @@ export function AdminUsers() {
     const list = useUsers(session.id, page, pageSize, allowed);
     const users = list.data?.data ?? [];
     const total = list.data?.meta.total ?? 0;
+    const managesPlans = session.permissions.includes('billing:manage');
+    const plans = useUserPlans(
+        users.map(({ id }) => id),
+        managesPlans,
+    );
+    const [planned, plan] = useState<{ user: Member; plan: UserPlan } | null>(
+        null,
+    );
     const [selected, select] = useState<Member | null>(null);
     const [security, secure] = useState<{
         user: Member;
@@ -115,6 +126,9 @@ export function AdminUsers() {
                                 <TableHead>{t('user')}</TableHead>
                                 <TableHead>{t('status')}</TableHead>
                                 <TableHead>{t('roles')}</TableHead>
+                                {managesPlans && (
+                                    <TableHead>{billing('plan')}</TableHead>
+                                )}
                                 <TableHead>{t('created')}</TableHead>
                                 <TableHead>{t('actions')}</TableHead>
                             </TableRow>
@@ -122,14 +136,14 @@ export function AdminUsers() {
                         <TableBody>
                             {list.isPending && (
                                 <TableRow>
-                                    <TableCell colSpan={5}>
+                                    <TableCell colSpan={managesPlans ? 6 : 5}>
                                         <Skeleton className="h-11" />
                                     </TableCell>
                                 </TableRow>
                             )}
                             {list.isSuccess && !total && (
                                 <TableRow>
-                                    <TableCell colSpan={5}>
+                                    <TableCell colSpan={managesPlans ? 6 : 5}>
                                         {t('noUsersYet')}
                                     </TableCell>
                                 </TableRow>
@@ -171,6 +185,14 @@ export function AdminUsers() {
                                                 : '—'}
                                         </span>
                                     </TableCell>
+                                    {managesPlans && (
+                                        <TableCell>
+                                            <PlanCell
+                                                plan={plans.data?.get(user.id)}
+                                                failed={plans.isError}
+                                            />
+                                        </TableCell>
+                                    )}
                                     <TableCell>
                                         <time dateTime={user.createdAt}>
                                             {new Date(
@@ -179,55 +201,96 @@ export function AdminUsers() {
                                         </time>
                                     </TableCell>
                                     <TableCell>
-                                        {user.id === session.id ? (
-                                            t('you')
-                                        ) : (
-                                            <DropdownMenu>
-                                                <DropdownMenuTrigger asChild>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        aria-label={`${t('actions')}: ${user.displayName}`}
+                                        <span className="flex items-center gap-1">
+                                            {user.id === session.id && t('you')}
+                                            {(user.id !== session.id ||
+                                                plans.data?.has(user.id)) && (
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger
+                                                        asChild
                                                     >
-                                                        <Ellipsis />
-                                                    </Button>
-                                                </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
-                                                    <DropdownMenuItem
-                                                        onSelect={() => {
-                                                            pick(
-                                                                'CONTENT_REVIEWER',
-                                                            );
-                                                            change.reset();
-                                                            select(user);
-                                                        }}
-                                                    >
-                                                        {t('editRoles')}
-                                                    </DropdownMenuItem>
-                                                    {securityActions(user)
-                                                        .length > 0 && (
-                                                        <DropdownMenuSeparator />
-                                                    )}
-                                                    {securityActions(user).map(
-                                                        (action) => (
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="icon"
+                                                            aria-label={`${t('actions')}: ${user.displayName}`}
+                                                        >
+                                                            <Ellipsis />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        {plans.data?.has(
+                                                            user.id,
+                                                        ) && (
                                                             <DropdownMenuItem
-                                                                key={action}
                                                                 onSelect={() =>
-                                                                    secure({
+                                                                    plan({
                                                                         user,
-                                                                        action,
+                                                                        plan: plans.data.get(
+                                                                            user.id,
+                                                                        )!,
                                                                     })
                                                                 }
                                                             >
-                                                                {t(
-                                                                    `securityActions.${action}.title`,
+                                                                {billing(
+                                                                    'editPlan',
                                                                 )}
                                                             </DropdownMenuItem>
-                                                        ),
-                                                    )}
-                                                </DropdownMenuContent>
-                                            </DropdownMenu>
-                                        )}
+                                                        )}
+                                                        {user.id !==
+                                                            session.id && (
+                                                            <>
+                                                                <DropdownMenuItem
+                                                                    onSelect={() => {
+                                                                        pick(
+                                                                            'CONTENT_REVIEWER',
+                                                                        );
+                                                                        change.reset();
+                                                                        select(
+                                                                            user,
+                                                                        );
+                                                                    }}
+                                                                >
+                                                                    {t(
+                                                                        'editRoles',
+                                                                    )}
+                                                                </DropdownMenuItem>
+                                                                {securityActions(
+                                                                    user,
+                                                                ).length >
+                                                                    0 && (
+                                                                    <DropdownMenuSeparator />
+                                                                )}
+                                                                {securityActions(
+                                                                    user,
+                                                                ).map(
+                                                                    (
+                                                                        action,
+                                                                    ) => (
+                                                                        <DropdownMenuItem
+                                                                            key={
+                                                                                action
+                                                                            }
+                                                                            onSelect={() =>
+                                                                                secure(
+                                                                                    {
+                                                                                        user,
+                                                                                        action,
+                                                                                    },
+                                                                                )
+                                                                            }
+                                                                        >
+                                                                            {t(
+                                                                                `securityActions.${action}.title`,
+                                                                            )}
+                                                                        </DropdownMenuItem>
+                                                                    ),
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            )}
+                                        </span>
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -323,6 +386,44 @@ export function AdminUsers() {
                     )}
                 </DialogContent>
             </Dialog>
+            <Dialog
+                open={!!planned}
+                onOpenChange={(open) => !open && plan(null)}
+            >
+                <DialogContent closeLabel={t('close')}>
+                    {planned && (
+                        <AdminPlanDialog
+                            {...planned}
+                            onDone={(granted) => {
+                                toast.success(
+                                    granted ? 'planGranted' : 'planTaken',
+                                    { user: planned.user.displayName },
+                                );
+                                plan(null);
+                            }}
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
         </Workspace>
+    );
+}
+
+function PlanCell({ plan, failed }: { plan?: UserPlan; failed: boolean }) {
+    const t = useTranslations('adminBilling');
+    const locale = useLocale();
+    if (!plan) return failed ? '—' : <Skeleton className="h-5 w-16" />;
+    if (plan.planCode === 'FREE') return t('free');
+    return (
+        <>
+            <span className="block font-bold">{plan.planName}</span>
+            {plan.endsAt && (
+                <span className="text-muted-foreground">
+                    {t('until', {
+                        date: new Date(plan.endsAt).toLocaleDateString(locale),
+                    })}
+                </span>
+            )}
+        </>
     );
 }

@@ -1,0 +1,15 @@
+meta {
+  name: Admin check refund
+  type: http
+  seq: 422
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/billing/orders/{{orderId}}/refund-check
+  body: none
+  auth: none
+}
+
+docs {
+  Needs billing:manage. Days and AI uses since the payment.
+}

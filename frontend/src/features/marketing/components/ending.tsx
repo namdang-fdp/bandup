@@ -57,6 +57,14 @@ export function Footer({ signedIn }: { signedIn: boolean }) {
                     >
                         {t('privacy')}
                     </Link>
+                    {' · '}
+                    <Link
+                        href="/purchase-policy"
+                        prefetch={false}
+                        className="underline underline-offset-4"
+                    >
+                        {t('purchasePolicy')}
+                    </Link>
                 </p>
             </div>
             <div className="footer-stair">

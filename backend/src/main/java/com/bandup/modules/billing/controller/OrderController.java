@@ -5,12 +5,14 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.response.PageResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.billing.dto.request.CreateOrderRequest;
+import com.bandup.modules.billing.dto.response.OrderPreviewResponse;
 import com.bandup.modules.billing.dto.response.OrderResponse;
 import com.bandup.modules.billing.service.OrderService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -106,6 +108,59 @@ public class OrderController {
         var found = orders.list(actor.id(), page, size);
         return ApiResponse.ok(
                 found.getContent(), new PageResponse(page, size, found.getTotalElements()));
+    }
+
+    @GetMapping("/preview")
+    @Operation(
+            summary = "Preview an order",
+            description =
+                    "What paying now would do: the new end, the days kept and the unused AI uses that would be gone. Changes nothing.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The effect of the order"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "PLAN_NOT_FOR_SALE, PLAN_NOT_NEEDED or PLAN_DOWNGRADE"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "PAYMENT_UNAVAILABLE")
+    })
+    public ApiResponse<OrderPreviewResponse> preview(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @RequestParam @NotBlank String planCode) {
+        return ApiResponse.ok(orders.preview(actor.id(), planCode));
+    }
+
+    @PostMapping("/{orderId}/check")
+    @Operation(
+            summary = "Ask payOS about my order now",
+            description =
+                    "For the return from payOS: an order that was cancelled or paid shows it at once. When payOS does not answer the order comes back unchanged. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The order"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown order, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "Too many checks")
+    })
+    public ApiResponse<OrderResponse> check(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID orderId) {
+        return ApiResponse.ok(orders.check(actor.id(), orderId));
     }
 
     @GetMapping("/{orderId}")

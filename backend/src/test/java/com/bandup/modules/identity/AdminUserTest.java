@@ -190,4 +190,21 @@ class AdminUserTest {
                     .as(bad)
                     .isEqualTo(400);
     }
+
+    @Test
+    void listsOnlyTheUsersAskedFor() {
+        signUp("admin", "ADMIN");
+        String wanted = signUp("wanted", "CONTENT_REVIEWER");
+        signUp("someone");
+        var found =
+                api.send(
+                        "GET",
+                        "/admin/users?ids=" + wanted + "&ids=" + UUID.randomUUID(),
+                        "admin",
+                        null);
+        assertThat(found.data().size()).isEqualTo(1);
+        assertThat(found.data().at("/0/id").asString()).isEqualTo(wanted);
+        assertThat(found.data().at("/0/roles").size()).isEqualTo(2);
+        assertThat(api.send("GET", "/admin/users", "admin", null).data().size()).isEqualTo(3);
+    }
 }
