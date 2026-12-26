@@ -1,0 +1,20 @@
+meta {
+  name: Enter the call
+  type: http
+  seq: 569
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call/seats
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true. A person has one seat, so another page of theirs loses its own. Microphone and camera start later.
+}

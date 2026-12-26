@@ -1,0 +1,26 @@
+meta {
+  name: Answer the offer of the views
+  type: http
+  seq: 569
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call/seats/{{seatId}}/answer
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "sdp": "v=0"
+  }
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true.
+}

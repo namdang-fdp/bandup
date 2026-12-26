@@ -1,0 +1,26 @@
+meta {
+  name: Turn off somebody's microphone, camera or screen
+  type: http
+  seq: 568
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms/{{roomId}}/call/people/{{userId}}/silence
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "source": "MIC"
+  }
+}
+
+docs {
+  Needs a session, ROOM_ENABLED=true and ROOM_VIDEO_ENABLED=true. Only for the host. The person can turn it on again.
+}

@@ -1,0 +1,29 @@
+meta {
+  name: Open a room
+  type: http
+  seq: 531
+}
+
+post {
+  url: http://localhost:3000/api/v1/rooms
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "name": "Học VSTEP buổi tối",
+    "description": "Tập trung, ít nói chuyện",
+    "privacy": "PUBLIC",
+    "maxMembers": 8
+  }
+}
+
+docs {
+  Needs a session and ROOM_ENABLED=true. The learner becomes its host and first member.
+}

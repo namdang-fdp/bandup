@@ -19,4 +19,11 @@ public interface ActivityService {
      * once, however often and in whatever order it arrives.
      */
     void record(ActivitySource source, UUID sourceId, UUID userId, List<Piece> pieces);
+
+    /**
+     * Focus on the clock of a study room, split at midnight on the learner's clock. Once a day
+     * holds a few minutes of it, the learner studied that day. It gives no minutes and no XP, as
+     * words and tests done meanwhile count on their own.
+     */
+    void recordFocus(UUID sourceId, UUID userId, Instant startedAt, Instant endedAt);
 }

@@ -9,10 +9,13 @@ Web / Android → Cloudflare Tunnel → core_nginx
                                     ├─ /              → Next.js
                                     ├─ /api/auth/*    → Better Auth → auth
                                     ├─ /api/v1/*      → Spring      → 9 schema nghiệp vụ
+                                    ├─ /api/v1/socket → Spring (WebSocket, phòng học)
                                     ├─ /ws/speaking   → ai-service  → ai_cost
                                     └─ host media     → MinIO (URL ký)
 
 Spring → Better Auth (xác minh phiên, thao tác bảo mật của admin)
+Spring → Cloudflare Realtime (thương lượng video của phòng học)
+Trình duyệt ↔ Cloudflare Realtime (hình và tiếng, không qua VPS)
 Spring → ai-service (REST nội bộ) → Foundry / Groq / Cloudflare / Azure Speech
 ai-service → Spring (đổi vé, kiểm lại phiên và gói)
 ```
@@ -24,6 +27,7 @@ Chỉ proxy các route công khai. Hai API nội bộ dùng danh tính service r
 3. **Chấm bất đồng bộ** — Practice kiểm điều kiện, ghi việc chờ và giữ lượt ở billing trong cùng một transaction, vì hai module chung một Postgres. Hỏng một bên thì huỷ cả hai, không cần bù. ID của việc chờ cũng là khoá yêu cầu cho billing và ai-service. Listener tạo job gọi AI ngoài transaction. AI ghi chi phí từng lần thử. Practice lưu kết quả, phát event trong cùng transaction. Listener của practice nghe event đó và gọi billing chốt hoặc trả lượt, vì billing ở tầng dưới, không biết practice. Việc chờ quá 2 giờ bị đánh hỏng và trả lượt. [ADR-003](../adr/003-jobs.md) và [ADR-005](../adr/005-ai.md).
 4. **Luyện từng câu** — Practice đối chiếu với ContentApi mỗi 5 phút, cắt câu, rồi job nhờ ai-service tìm mốc câu, dịch và tra phiên âm. Chấm một câu nói là lời gọi trực tiếp, ngoài transaction, tối đa 12 giây, không lưu bản ghi. [ADR-005](../adr/005-ai.md) và [ADR-006](../adr/006-storage.md).
 5. **Nói live** — Spring cấp vé theo phòng. AI đổi vé, kiểm quyền định kỳ và lưu audio bằng quyền giới hạn. Practice nhận kết quả theo ID phiên qua API nội bộ có chống trùng. [ADR-006](../adr/006-storage.md).
+6. **Phòng học** — Mọi thao tác ghi đi qua HTTP, socket chỉ đẩy thay đổi xuống. Đồng hồ nằm trong Postgres. Hình và tiếng đi thẳng giữa trình duyệt và Cloudflare, backend cấp chỗ và kiểm quyền từng luồng. [ADR-014](../adr/014-study-rooms.md).
 
 ## Dữ liệu và migration
 

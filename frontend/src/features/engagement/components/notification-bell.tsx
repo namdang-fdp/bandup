@@ -1,7 +1,9 @@
 'use client';
 
 import {
+    AlarmClock,
     Archive,
+    Armchair,
     Bell,
     CalendarClock,
     CheckCheck,
@@ -42,6 +44,8 @@ const kinds = {
         tone: 'bg-muted text-muted-foreground',
     },
     PLAN_ENDING: { icon: CalendarClock, tone: 'bg-info-soft text-info' },
+    ROOM_INVITATION: { icon: Armchair, tone: 'bg-accent text-brand-text' },
+    STUDY_REMINDER: { icon: AlarmClock, tone: 'bg-info-soft text-info' },
 };
 
 /** The bell of the sidebar, next to the account menu. */
@@ -157,6 +161,24 @@ function List() {
     );
 }
 
+/** Invitations wait in the list of rooms; a member can go right in. */
+function target({ type, testId, packageId, roomId }: Notification) {
+    switch (type) {
+        case 'PLAN_ENDING':
+            return '/account/plan';
+        case 'ROOM_INVITATION':
+            return '/rooms';
+        case 'STUDY_REMINDER':
+            return `/rooms/${roomId}`;
+        case 'PACKAGE_PUBLISHED':
+        case 'PACKAGE_RETURNED':
+        case 'PACKAGE_RETRACTED':
+            return `/my/packages/${packageId}`;
+        default:
+            return `/my/tests/${testId}`;
+    }
+}
+
 function Row({
     notification,
     onOpen,
@@ -167,30 +189,13 @@ function Row({
     const t = useTranslations('notifications');
     const text = useExamText();
     const { setOpenMobile } = useSidebar();
-    const {
-        type,
-        testId,
-        packageId,
-        itemCount,
-        title,
-        note,
-        planName,
-        endsAt,
-        occurredAt,
-        read,
-    } = notification;
+    const { type, note, occurredAt, read } = notification;
     const { icon: Icon, tone } = kinds[type];
     const when = (value: string) => `${text.time(value)}, ${text.date(value)}`;
     return (
         <DropdownMenuItem asChild>
             <Link
-                href={
-                    type === 'PLAN_ENDING'
-                        ? '/account/plan'
-                        : packageId
-                          ? `/my/packages/${packageId}`
-                          : `/my/tests/${testId}`
-                }
+                href={target(notification)}
                 className="items-start gap-3"
                 onClick={() => {
                     onOpen();
@@ -212,15 +217,18 @@ function Row({
                             read && 'font-semibold',
                         )}
                     >
-                        {type === 'PLAN_ENDING'
-                            ? t('type.PLAN_ENDING', {
-                                  plan: planName ?? '',
-                                  when: when(endsAt ?? occurredAt),
-                              })
-                            : t(`type.${type}`, {
-                                  title: title ?? '',
-                                  count: itemCount ?? 0,
-                              })}
+                        {t(`type.${type}`, {
+                            title: notification.title ?? '',
+                            count: notification.itemCount ?? 0,
+                            plan: notification.planName ?? '',
+                            room: notification.roomName ?? '',
+                            person: notification.personName ?? '',
+                            when: when(
+                                notification.startsAt ??
+                                    notification.endsAt ??
+                                    occurredAt,
+                            ),
+                        })}
                     </span>
                     {note && (
                         <span className="text-muted-foreground line-clamp-2 text-sm font-semibold break-words">

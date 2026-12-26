@@ -8,7 +8,7 @@ BAND-11 chặn mọi phụ thuộc tới và từ `community` cho đến khi có
 
 ## Quyết định
 
-`community` vào tầng quan sát, cùng `analytics` và `engagement`. Module được gọi xuống qua API công khai, và trao đổi với module cùng tầng bằng event. Chỉ mở phần quan hệ bạn bè (`friendship`). Bài viết và bình luận vẫn chờ BAND-29. `room` vẫn bị chặn như cũ.
+`community` vào tầng quan sát, cùng `analytics` và `engagement`. Module được gọi xuống qua API công khai, và trao đổi với module cùng tầng bằng event. Chỉ mở phần quan hệ bạn bè (`friendship`). Bài viết và bình luận vẫn chờ BAND-29. `room` vẫn bị chặn như cũ, cho tới [ADR-014](014-study-rooms.md).
 
 Giải đấu nằm ở `engagement`. Module đó nghe event kết bạn và giữ bản sao danh sách bạn, không gọi `community`.
 

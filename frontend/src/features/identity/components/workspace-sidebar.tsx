@@ -18,6 +18,7 @@ import { usePathname } from 'next/navigation';
 import { useRef, type ReactNode } from 'react';
 import { Logo } from '@/components/logo';
 import { leastLeft, PlanMeters, PlanRing } from '@/components/plan-meters';
+import { ArmchairIcon } from '@/components/ui/armchair';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -65,6 +66,7 @@ import { cn } from '@/lib/utils';
 import { useAccount } from '@/lib/auth/use-account';
 import { shownFeatures } from '@/lib/billing/features';
 import { useMyPlan } from '@/lib/billing/use-my-plan';
+import { useRoomFeatures } from '@/lib/rooms/use-room-features';
 import { useChangeLocale } from '../hooks/use-change-locale';
 import { useSignOut } from '../hooks/use-sign-out';
 import { OtherLocaleItem } from './locale-switcher';
@@ -84,6 +86,8 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const lessons = useTranslations('content.lessons');
     const packages = useTranslations('intake.review');
     const billing = useTranslations('adminBilling');
+    const room = useTranslations('room');
+    const { rooms } = useRoomFeatures();
     const { session } = useAccount();
     const path = usePathname();
     const may = (permission: string) =>
@@ -124,6 +128,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                 },
                 { href: '/league', text: league('title'), icon: TrophyIcon },
                 { href: '/friends', text: t('friends'), icon: UsersRoundIcon },
+                ...(rooms
+                    ? [
+                          {
+                              href: '/rooms',
+                              text: room('list.title'),
+                              icon: ArmchairIcon,
+                          },
+                      ]
+                    : []),
             ],
         },
         {
@@ -175,6 +188,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                               href: '/admin/orders',
                               text: billing('orders'),
                               icon: HandCoinsIcon,
+                          },
+                      ]
+                    : []),
+                ...(rooms && may('room:moderate')
+                    ? [
+                          {
+                              href: '/admin/rooms',
+                              text: room('admin.title'),
+                              icon: ArmchairIcon,
                           },
                       ]
                     : []),
