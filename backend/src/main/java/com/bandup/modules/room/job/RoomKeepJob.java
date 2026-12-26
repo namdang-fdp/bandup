@@ -2,6 +2,7 @@ package com.bandup.modules.room.job;
 
 import com.bandup.modules.room.service.CallBudgetService;
 import com.bandup.modules.room.service.PlanService;
+import com.bandup.modules.room.service.ReportService;
 import com.bandup.modules.room.service.RoomService;
 
 import lombok.AccessLevel;
@@ -22,6 +23,7 @@ public class RoomKeepJob {
     RoomService rooms;
     CallBudgetService calls;
     PlanService plans;
+    ReportService reports;
 
     @Recurring(id = "room.keep", interval = "${bandup.room.keep-interval}")
     @Job(name = "Keep study rooms tidy", retries = 0)
@@ -29,5 +31,6 @@ public class RoomKeepJob {
         rooms.keep(Instant.now());
         calls.keep(Instant.now());
         plans.keep(Instant.now());
+        reports.keep(Instant.now());
     }
 }

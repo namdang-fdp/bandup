@@ -65,4 +65,7 @@ public interface RoomService {
 
     /** Closes rooms nobody has come to for long. */
     void keep(Instant now);
+
+    /** Closes a room in the name of an administrator. */
+    void moderate(UUID roomId);
 }

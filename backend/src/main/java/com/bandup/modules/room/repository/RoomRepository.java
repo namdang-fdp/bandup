@@ -59,6 +59,9 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
                 WHERE m.roomId = r.id AND m.userId = :userId AND m.leftAt IS NULL)
               AND NOT EXISTS (
                 SELECT 1 FROM RoomBan b WHERE b.roomId = r.id AND b.userId = :userId)
+              AND NOT EXISTS (
+                SELECT 1 FROM RoomReport x
+                WHERE x.roomId = r.id AND x.reporterId = :userId AND x.kind = ROOM)
             ORDER BY r.lastActiveAt DESC, r.id
             """)
     Page<Room> discover(
@@ -74,4 +77,15 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
     @Modifying
     @Query("UPDATE Room r SET r.lastActiveAt = :now WHERE r.id IN :ids")
     void touch(Collection<UUID> ids, Instant now);
+
+    int countByStatus(RoomStatus status);
+
+    @Query(
+            """
+            SELECT r FROM Room r
+            WHERE r.status = :status
+              AND (lower(r.name) LIKE :text ESCAPE '!' OR lower(r.description) LIKE :text ESCAPE '!')
+            ORDER BY r.lastActiveAt DESC, r.id
+            """)
+    Page<Room> search(RoomStatus status, String text, Pageable page);
 }

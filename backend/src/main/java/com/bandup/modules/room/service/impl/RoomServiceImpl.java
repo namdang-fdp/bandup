@@ -30,6 +30,7 @@ import com.bandup.modules.room.exception.RoomError;
 import com.bandup.modules.room.mapper.RoomMapper;
 import com.bandup.modules.room.policy.RoomCodePolicy;
 import com.bandup.modules.room.policy.RoomPolicy;
+import com.bandup.modules.room.policy.RoomSearchPolicy;
 import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.RoomBanRepository;
 import com.bandup.modules.room.repository.RoomInviteRepository;
@@ -130,12 +131,7 @@ public class RoomServiceImpl implements RoomService {
                                 actorId,
                                 friends,
                                 hidden(actorId),
-                                "%"
-                                        + request.q()
-                                                .strip()
-                                                .toLowerCase()
-                                                .replaceAll("[!%_]", "!$0")
-                                        + "%",
+                                RoomSearchPolicy.pattern(request.q()),
                                 PageRequest.of(request.page(), PAGE_SIZE));
                 yield new PageImpl<>(
                         cards(found.getContent(), false, Map.of()),
@@ -353,6 +349,16 @@ public class RoomServiceImpl implements RoomService {
         calls.leave(member.getRoomId(), member.getUserId(), CallEnd.REMOVED);
         live.remove(member.getRoomId(), member.getUserId(), reason);
         live.changed(member.getRoomId(), RoomPart.PEOPLE);
+    }
+
+    @Override
+    @Transactional
+    public void moderate(UUID roomId) {
+        close(
+                rooms.findLockedById(roomId)
+                        .filter(Room::isOpen)
+                        .orElseThrow(RoomServiceImpl::notFound),
+                "MODERATED");
     }
 
     private void close(Room room, String reason) {
