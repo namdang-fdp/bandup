@@ -1,6 +1,7 @@
 package com.bandup.infrastructure.video;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.bandup.infrastructure.video.VideoProvider.Incoming;
@@ -179,6 +180,15 @@ class CloudflareVideoAdapterTest {
                 {"tracks":[{"mid":"0"}],"force":true}
                 """);
         assertThat(SFU.sent(line)).isEmpty();
+    }
+
+    @Test
+    void aForgottenLineIsAsGoodAsCut() {
+        SFU.override = call -> SfuServer.error(410, "session_error");
+
+        assertThatCode(() -> video.cut("line-1", Set.of("0"))).doesNotThrowAnyException();
+        assertThatThrownBy(() -> video.close("line-1", "v=0", List.of("0")))
+                .isInstanceOf(VideoUnavailableException.class);
     }
 
     @Test
