@@ -1,0 +1,20 @@
+meta {
+  name: Admin try failed work again
+  type: http
+  seq: 680
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/system/jobs/{{jobId}}/retry
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs Origin and X-XSRF-TOKEN.
+}

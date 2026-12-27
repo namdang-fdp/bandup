@@ -1,0 +1,15 @@
+meta {
+  name: Admin read one account
+  type: http
+  seq: 674
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/people/{{userId}}
+  body: none
+  auth: none
+}
+
+docs {
+  With its devices, active days and last pages. Never what they wrote.
+}

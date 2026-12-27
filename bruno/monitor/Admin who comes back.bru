@@ -1,0 +1,15 @@
+meta {
+  name: Admin who comes back
+  type: http
+  seq: 687
+}
+
+get {
+  url: http://localhost:3000/api/v1/admin/traffic/retention
+  body: none
+  auth: none
+}
+
+docs {
+  The last eight weeks by the week of joining. back starts with that week itself.
+}
