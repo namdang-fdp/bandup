@@ -18,7 +18,7 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { fromIsoDate, toIsoDate } from '../utils/date';
+import { fromIsoDate, toIsoDate } from '@/lib/dates';
 
 export function DateField({ name, label }: { name: string; label: string }) {
     const t = useTranslations('identity');

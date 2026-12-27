@@ -6,7 +6,7 @@ import {
     validGoal,
     validZone,
 } from '@/features/identity/schemas/identity';
-import { fromIsoDate, toIsoDate } from '@/features/identity/utils/date';
+import { fromIsoDate, toIsoDate } from '@/lib/dates';
 import { describeDevice } from '@/features/identity/utils/device';
 import { describeProviders } from '@/features/identity/utils/providers';
 import { toUpdate, toValues } from '@/features/identity/utils/profile';
