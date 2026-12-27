@@ -1,7 +1,9 @@
 package com.bandup.modules.practice.event.listener;
 
 import com.bandup.modules.practice.event.ExaminerUploadedEvent;
+import com.bandup.modules.practice.event.SpeakingFinishedEvent;
 import com.bandup.modules.practice.event.SpeakingGradingRequestedEvent;
+import com.bandup.modules.practice.mockexam.service.ExamSpeakingService;
 import com.bandup.modules.practice.speaking.service.ExaminerService;
 import com.bandup.modules.practice.speaking.service.SpeakingGradingService;
 
@@ -12,13 +14,14 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
-/** Both handlers may run twice for one event. */
+/** Every handler may run twice for one event. */
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class SpeakingListener {
     SpeakingGradingService gradings;
     ExaminerService examiners;
+    ExamSpeakingService exams;
 
     @ApplicationModuleListener
     void on(SpeakingGradingRequestedEvent event) {
@@ -28,5 +31,11 @@ public class SpeakingListener {
     @ApplicationModuleListener
     void on(ExaminerUploadedEvent event) {
         examiners.enqueue(event.examinerId());
+    }
+
+    @ApplicationModuleListener
+    void on(SpeakingFinishedEvent event) {
+        if (event.attemptSectionId() != null)
+            exams.settle(event.userId(), event.attemptSectionId(), event.sessionId());
     }
 }

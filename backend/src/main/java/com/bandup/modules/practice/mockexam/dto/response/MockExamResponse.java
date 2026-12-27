@@ -32,4 +32,8 @@ public record MockExamResponse(
                 Instant startsAt,
         @Schema(types = {"string", "null"}) Instant deadlineAt,
         @Schema(description = "The parts of the open skill with what was saved")
-                List<AttemptResponse.Section> sections) {}
+                List<AttemptResponse.Section> sections,
+        @Schema(
+                        types = {"object", "null"},
+                        description = "Null until the papers are handed in")
+                MockExamSpeakingResponse speaking) {}

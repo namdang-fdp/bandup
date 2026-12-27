@@ -44,6 +44,10 @@ public interface MockExamRunRepository extends JpaRepository<MockExamRun, UUID> 
             """)
     Set<UUID> findUnspokenTests(UUID userId, Instant now);
 
+    /** The exam a part belongs to. */
+    @Query("SELECT s.attempt.id FROM AttemptSection s WHERE s.id = :attemptSectionId")
+    Optional<UUID> findExamOf(UUID attemptSectionId);
+
     /** Exams with a part that ended before {@code time}, the longest wait first. */
     @Query(
             """

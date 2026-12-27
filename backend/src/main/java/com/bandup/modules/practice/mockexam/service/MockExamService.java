@@ -6,6 +6,7 @@ import com.bandup.modules.practice.mockexam.dto.response.MockExamAudioResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamLobbyResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamPaperResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamResponse;
+import com.bandup.modules.practice.mockexam.dto.response.MockExamResultResponse;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -38,6 +39,9 @@ public interface MockExamService {
     MockExamResponse goOn(UUID actorId, UUID examId);
 
     MockExamResponse abandon(UUID actorId, UUID examId);
+
+    /** EXAM_NOT_SUBMITTED until the papers are handed in. */
+    MockExamResultResponse result(UUID actorId, UUID examId);
 
     /** For the job: closes what is over, with what was saved. */
     void closeOverdue(UUID examId);

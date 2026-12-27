@@ -5,11 +5,15 @@ import com.bandup.common.response.ApiResponse;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.practice.attempt.dto.request.SaveAnswersRequest;
 import com.bandup.modules.practice.mockexam.dto.request.FinishSkillRequest;
+import com.bandup.modules.practice.mockexam.dto.request.OpenSpeakingRequest;
 import com.bandup.modules.practice.mockexam.dto.request.StartMockExamRequest;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamAudioResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamLobbyResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamPaperResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamResponse;
+import com.bandup.modules.practice.mockexam.dto.response.MockExamResultResponse;
+import com.bandup.modules.practice.mockexam.dto.response.MockExamSpeakingResponse;
+import com.bandup.modules.practice.mockexam.service.ExamSpeakingService;
 import com.bandup.modules.practice.mockexam.service.MockExamService;
 
 import jakarta.validation.Valid;
@@ -47,6 +51,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public class MockExamController {
     MockExamService exams;
+    ExamSpeakingService speaking;
 
     @GetMapping("/tests/{testId}")
     @Operation(
@@ -316,5 +321,98 @@ public class MockExamController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @PathVariable UUID examId) {
         return ApiResponse.ok(exams.abandon(actor.id(), examId));
+    }
+
+    @PostMapping("/{examId}/speaking")
+    @Operation(
+            summary = "Open the speaking room of my exam",
+            description =
+                    "Once the papers are handed in, and within a day. Holds one use of AI_SPEAKING_LIVE, which comes back when the room is busy, breaks down or nothing was said. Get a ticket for sessionId to enter. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The speaking part, with the new session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "INVALID_REQUEST: an unknown voice"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token, FEATURE_LOCKED or FREE_AI_NOT_CLAIMED"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown exam or examiner, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description =
+                        "EXAM_NOT_SUBMITTED, EXAM_CLOSED, EXAM_PART_CLOSED once spoken, skipped or too late, SPEAKING_RUNNING with details.sessionId, or EXAMINER_NOT_READY"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "429",
+                description = "Too many tries, or QUOTA_EXCEEDED"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "503",
+                description = "SPEAKING_UNAVAILABLE or FREE_AI_SOLD_OUT")
+    })
+    public ApiResponse<MockExamSpeakingResponse> openSpeaking(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID examId,
+            @Valid @RequestBody OpenSpeakingRequest request) {
+        return ApiResponse.ok(speaking.open(actor.id(), examId, request));
+    }
+
+    @PostMapping("/{examId}/speaking/skip")
+    @Operation(
+            summary = "Leave the speaking part out",
+            description =
+                    "For good: the exam gets no overall score. Doing it again changes nothing. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The speaking part"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown exam, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description =
+                        "EXAM_NOT_SUBMITTED, EXAM_CLOSED, or EXAM_PART_CLOSED while you are in the room, once spoken or too late")
+    })
+    public ApiResponse<MockExamSpeakingResponse> skipSpeaking(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID examId) {
+        return ApiResponse.ok(speaking.skip(actor.id(), examId));
+    }
+
+    @GetMapping("/{examId}/result")
+    @Operation(
+            summary = "Result of my exam",
+            description =
+                    "The score of each skill, and the overall score once there are four. /attempts/{examId}/result has the answers and the essays.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "The result so far"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "404",
+                description = "Unknown exam, or not yours"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "409",
+                description = "EXAM_NOT_SUBMITTED")
+    })
+    public ApiResponse<MockExamResultResponse> result(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID examId) {
+        return ApiResponse.ok(exams.result(actor.id(), examId));
     }
 }

@@ -22,6 +22,7 @@ import com.bandup.modules.practice.mockexam.dto.response.MockExamAudioResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamLobbyResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamPaperResponse;
 import com.bandup.modules.practice.mockexam.dto.response.MockExamResponse;
+import com.bandup.modules.practice.mockexam.dto.response.MockExamResultResponse;
 import com.bandup.modules.practice.mockexam.entity.AudioPlay;
 import com.bandup.modules.practice.mockexam.entity.MockExamRun;
 import com.bandup.modules.practice.mockexam.enumType.MockExamStage;
@@ -29,7 +30,10 @@ import com.bandup.modules.practice.mockexam.exception.MockExamError;
 import com.bandup.modules.practice.mockexam.mapper.MockExamMapper;
 import com.bandup.modules.practice.mockexam.policy.ExamClockPolicy;
 import com.bandup.modules.practice.mockexam.repository.MockExamRunRepository;
+import com.bandup.modules.practice.mockexam.service.ExamSpeakingService;
 import com.bandup.modules.practice.mockexam.service.MockExamService;
+import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
+import com.bandup.modules.practice.scoring.service.ScoringService;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -44,6 +48,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -71,6 +76,8 @@ public class MockExamServiceImpl implements MockExamService {
 
     MockExamRunRepository runs;
     AttemptService attempts;
+    ExamSpeakingService speaking;
+    ScoringService scoring;
     ContentApi content;
     MockExamMapper mapper;
     RateLimiter limiter;
@@ -88,7 +95,8 @@ public class MockExamServiceImpl implements MockExamService {
                 Arrays.stream(Skill.values()).map(skill -> paper(outline, exam, skill)).toList(),
                 Math.toIntExact(ExamClockPolicy.BREAK.toSeconds()),
                 Math.toIntExact(ExamClockPolicy.SPEAKING_WINDOW.toSeconds()),
-                attempts.took(actorId, content.versions(testId)));
+                attempts.took(actorId, content.versions(testId), now()),
+                speaking.access(actorId));
     }
 
     private static MockExamLobbyResponse.Paper paper(
@@ -333,7 +341,31 @@ public class MockExamServiceImpl implements MockExamService {
                 title(exam.attempt().getTestId()),
                 stage,
                 exam.now(),
-                attempts.saved(exam.attempt(), exam.run().getCurrentSkill()));
+                attempts.saved(exam.attempt(), exam.run().getCurrentSkill()),
+                speaking.describe(exam.attempt(), exam.run()));
+    }
+
+    @Override
+    @Transactional
+    public MockExamResultResponse result(UUID actorId, UUID examId) {
+        var exam = enter(actorId, examId);
+        var attempt = exam.attempt();
+        if (attempt.getSubmittedAt() == null)
+            throw new ApiException(MockExamError.EXAM_NOT_SUBMITTED, null);
+        var scores =
+                scoring.skillScores(Set.of(examId)).getOrDefault(examId, List.of()).stream()
+                        .sorted(Comparator.comparing(ScoreResponse::skill))
+                        .toList();
+        var scored = scores.stream().map(ScoreResponse::skill).toList();
+        return mapper.toResult(
+                attempt,
+                title(attempt.getTestId()),
+                attempts.took(
+                        actorId, content.versions(attempt.getTestId()), attempt.getStartedAt()),
+                scores,
+                Arrays.stream(Skill.values()).filter(skill -> !scored.contains(skill)).toList(),
+                scoring.overall(examId).orElse(null),
+                speaking.describe(attempt, exam.run()));
     }
 
     private String title(UUID testId) {

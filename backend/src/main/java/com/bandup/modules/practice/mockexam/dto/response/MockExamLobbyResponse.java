@@ -2,6 +2,7 @@ package com.bandup.modules.practice.mockexam.dto.response;
 
 import com.bandup.modules.practice.enumType.ExamCode;
 import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.mockexam.enumType.ExamSpeakingAccess;
 
 import java.util.List;
 import java.util.UUID;
@@ -16,7 +17,9 @@ public record MockExamLobbyResponse(
         List<Paper> papers,
         int breakSeconds,
         int speakingWindowSeconds,
-        boolean takenBefore) {
+        boolean takenBefore,
+        @Schema(description = "Whether the speaking part can be taken now, and if not, why")
+                ExamSpeakingAccess speaking) {
 
     /** One skill. The time of speaking is about what the examiner needs. */
     @Schema(name = "MockExamPaper")
