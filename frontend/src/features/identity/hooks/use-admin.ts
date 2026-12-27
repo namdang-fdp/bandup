@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
     applySecurityAction,
     clearPublicPage,
-    getUsers,
+    getMember,
     grantRole,
     revokeRole,
     type Role,
@@ -10,17 +10,16 @@ import {
 import { publicPageKey } from './use-identity';
 
 const usersKey = 'users';
+/** The pages for managing show the same person. */
+const refresh = (queries: ReturnType<typeof useQueryClient>) => {
+    for (const key of [usersKey, 'admin'])
+        void queries.invalidateQueries({ queryKey: [key] });
+};
 
-export const useUsers = (
-    adminId: string,
-    page: number,
-    size: number,
-    enabled: boolean,
-) =>
+export const useMember = (id: string) =>
     useQuery({
-        queryKey: [usersKey, adminId, page],
-        enabled,
-        queryFn: () => getUsers(page, size),
+        queryKey: [usersKey, 'one', id],
+        queryFn: () => getMember(id),
     });
 
 export function useChangeRole() {
@@ -31,8 +30,7 @@ export function useChangeRole() {
                 change.userId,
                 change.role,
             ),
-        onSuccess: () =>
-            void queries.invalidateQueries({ queryKey: [usersKey] }),
+        onSuccess: () => refresh(queries),
     });
 }
 
@@ -41,7 +39,7 @@ export function useClearPublicPage() {
     return useMutation({
         mutationFn: clearPublicPage,
         onSuccess: () => {
-            void queries.invalidateQueries({ queryKey: [usersKey] });
+            refresh(queries);
             void queries.invalidateQueries({ queryKey: [publicPageKey] });
         },
     });
@@ -52,6 +50,6 @@ export function useSecurityAction(userId: string) {
     const queries = useQueryClient();
     return async (request: Parameters<typeof applySecurityAction>[1]) => {
         await applySecurityAction(userId, request);
-        void queries.invalidateQueries({ queryKey: [usersKey] });
+        refresh(queries);
     };
 }
