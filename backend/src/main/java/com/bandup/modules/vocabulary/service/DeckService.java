@@ -76,6 +76,17 @@ public interface DeckService {
      */
     void createFromIntake(UUID ownerId, boolean limited, UUID itemId, CreateDeckRequest request);
 
+    /** The owner's deck as they would send it again. */
+    CreateDeckRequest toRequest(UUID ownerId, UUID deckId);
+
+    /**
+     * Replaces the whole deck. A card whose word stays keeps its progress.
+     *
+     * @param before what {@link #toRequest} gave
+     * @return false when the deck is no longer that; nothing was changed then
+     */
+    boolean replace(UUID ownerId, UUID deckId, CreateDeckRequest before, CreateDeckRequest data);
+
     /** Deletes the file unless a deck or a submission still has it. Never fails. */
     void deleteUnusedCover(String coverKey);
 }

@@ -18,7 +18,7 @@ import com.bandup.modules.content.catalog.service.DuplicateService;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.importing.exception.ImportError;
 import com.bandup.modules.content.review.service.TestReviewService;
-import com.bandup.modules.intake.api.IntakeHandler;
+import com.bandup.modules.intake.api.IntakeEditor;
 import com.bandup.modules.intake.api.dto.IntakeActor;
 import com.bandup.modules.intake.api.dto.IntakeCheck;
 import com.bandup.modules.intake.api.dto.IntakeContent;
@@ -46,7 +46,7 @@ import java.util.stream.IntStream;
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
+public class TestIntakeServiceImpl implements IntakeEditor<SaveTestRequest> {
     /** "path CODE". The path leads to a section, group or question, or else names a part. */
     private static final Pattern PROBLEM =
             Pattern.compile(
@@ -127,7 +127,7 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
 
     @Override
     public List<List<IntakeFinding>> check(IntakeCheck check, List<SaveTestRequest> items) {
-        var findings = items.stream().map(test -> check(check.submit(), test)).toList();
+        var findings = items.stream().map(test -> check(check, test)).toList();
         // A refused test will not exist, so nothing is a copy of it.
         var kept =
                 IntStream.range(0, items.size())
@@ -165,10 +165,10 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
     }
 
     /** A draft may be incomplete, as on the web. */
-    private List<IntakeFinding> check(boolean submit, SaveTestRequest test) {
+    private List<IntakeFinding> check(IntakeCheck check, SaveTestRequest test) {
         try {
-            return drafts.check(test).stream()
-                    .map(problem -> finding(submit, test, problem))
+            return drafts.check(test, check.itemIds()).stream()
+                    .map(problem -> finding(check.submit(), test, problem))
                     .collect(Collectors.toCollection(ArrayList::new));
         } catch (ApiException e) {
             return List.of(
@@ -207,14 +207,55 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
 
     @Override
     public void create(UUID senderId, boolean limited, UUID itemId, SaveTestRequest data) {
+        storing(() -> drafts.createFromIntake(senderId, limited, itemId, data));
+    }
+
+    private static void storing(Runnable save) {
         try {
-            drafts.createFromIntake(senderId, limited, itemId, data);
+            save.run();
         } catch (ApiException e) {
             // Only storage answers these here, and "not found" alone would tell the sender nothing.
             if (e.code() == CommonError.NOT_FOUND || e.code() == CommonError.FORBIDDEN)
                 throw new ApiException(ImportError.UPLOAD_MISSING, null);
             throw e;
         }
+    }
+
+    @Override
+    public SaveTestRequest read(UUID senderId, UUID itemId) {
+        return drafts.getRequest(senderId, current(itemId).getId());
+    }
+
+    @Override
+    public boolean replace(
+            UUID senderId,
+            boolean limited,
+            UUID itemId,
+            SaveTestRequest before,
+            SaveTestRequest data) {
+        return drafts.oneAtATime(
+                senderId,
+                () -> {
+                    // First its version, then its content: a save in between is noticed.
+                    var test = current(itemId);
+                    var id = test.getId();
+                    if (!drafts.getRequest(senderId, id).equals(before)) return false;
+                    boolean waiting = test.getStatus() == TestStatus.IN_REVIEW;
+                    if (waiting) reviews.withdraw(senderId, id);
+                    try {
+                        storing(() ->
+                                drafts.replace(senderId, limited, id, test.getEditVersion(), data));
+                    } finally {
+                        // Also when it stays as it was: it does not lose its place in silence.
+                        if (waiting) reviews.submit(senderId, id);
+                    }
+                    return true;
+                });
+    }
+
+    @Override
+    public void delete(UUID senderId, UUID itemId) {
+        drafts.delete(senderId, current(itemId).getId());
     }
 
     @Override

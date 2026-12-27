@@ -51,6 +51,17 @@ public interface IntakeItemRepository extends JpaRepository<IntakeItem, UUID> {
     @Query("UPDATE IntakeItem i SET i.findings = :findings, i.updatedAt = :now WHERE i.id = :id")
     void note(UUID id, List<IntakeFinding> findings, Instant now);
 
+    /** The content was replaced, and the machine looked at it again. */
+    @Modifying
+    @Transactional
+    @Query(
+            """
+            UPDATE IntakeItem i
+            SET i.findings = :findings, i.checkedVersion = :version, i.updatedAt = :now
+            WHERE i.id = :id
+            """)
+    void changed(UUID id, List<IntakeFinding> findings, Integer version, Instant now);
+
     /** AI has solved all of this version. */
     @Modifying
     @Transactional

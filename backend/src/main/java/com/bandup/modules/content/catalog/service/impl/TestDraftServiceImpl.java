@@ -232,7 +232,16 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public List<String> check(SaveTestRequest request) {
+    @Transactional(readOnly = true)
+    public SaveTestRequest getRequest(UUID actorId, UUID testId) {
+        var test = own(tests.findById(testId), actorId);
+        seals.checkUntilSpoken(actorId, testId);
+        return mapper.toRequest(test);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> check(SaveTestRequest request, Collection<UUID> itemIds) {
         requireCovers(request);
         if (request.sourceType() == SourceType.AI_GENERATED) throw invalid();
         // Whether the files are really there shows when they are copied.
@@ -245,24 +254,31 @@ public class TestDraftServiceImpl implements TestDraftService {
                                 Collectors.toMap(
                                         Function.identity(),
                                         u -> new StoredObject(u.key(), "", 0)));
+        Map<UUID, MediaAsset> kept =
+                media(request).allMatch(m -> m.id() == null)
+                        ? Map.of()
+                        : tests.findByIntakeItemIdInOrderById(itemIds).stream()
+                                .flatMap(TestDraftServiceImpl::media)
+                                .collect(Collectors.toMap(MediaAsset::getId, Function.identity()));
         return ExamPolicy.of(policies, request.examCode())
-                .validate(unsaved(request, files))
+                .validate(unsaved(request, kept, files))
                 .stream()
                 .map(problem -> problem.path() + " " + problem.code())
                 .toList();
     }
 
-    private ExamTest unsaved(SaveTestRequest request, Map<Upload, StoredObject> files) {
+    private ExamTest unsaved(
+            SaveTestRequest request, Map<UUID, MediaAsset> kept, Map<Upload, StoredObject> files) {
         var test = new ExamTest();
         mapper.update(test, request);
         test.replaceSections(
-                request.sections().stream().map(s -> section(s, Map.of(), files)).toList());
+                request.sections().stream().map(s -> section(s, kept, files)).toList());
         return test;
     }
 
     @Override
     public List<String> problems(SaveTestRequest part) {
-        var test = unsaved(part, Map.of());
+        var test = unsaved(part, Map.of(), Map.of());
         // The rules of part practice are weaker, so take those of a paper without its other parts.
         test.setKind(TestKind.FULL);
         return ExamPolicy.of(policies, part.examCode()).validate(test).stream()

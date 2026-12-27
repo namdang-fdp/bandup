@@ -33,6 +33,13 @@ public interface IntakeTypeService {
     /** Throws UNKNOWN_TYPE. */
     IntakeHandler<?> require(String code);
 
+    /**
+     * What this person may send. Throws BULK_TOKEN_REQUIRED or FORBIDDEN when they may not.
+     *
+     * @param bulk as for {@link #list}
+     */
+    IntakeHandler<?> requireSendable(UUID senderId, boolean bulk, String code);
+
     /** The codes of the types these permissions let somebody review. */
     List<String> reviewable(Set<String> permissions);
 

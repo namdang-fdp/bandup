@@ -1,6 +1,7 @@
 package com.bandup.modules.intake.service.impl;
 
 import com.bandup.common.exception.ApiException;
+import com.bandup.common.exception.CommonError;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.intake.api.IntakeHandler;
 import com.bandup.modules.intake.api.dto.IntakeCheck;
@@ -71,6 +72,16 @@ public class IntakeTypeServiceImpl implements IntakeTypeService {
                 .filter(handler -> handler.type().equals(code))
                 .findFirst()
                 .orElseThrow(() -> new ApiException(IntakeError.UNKNOWN_TYPE, null));
+    }
+
+    @Override
+    public IntakeHandler<?> requireSendable(UUID senderId, boolean bulk, String code) {
+        var handler = require(code);
+        if (handler.bulkOnly() && !bulk)
+            throw new ApiException(IntakeError.BULK_TOKEN_REQUIRED, null);
+        if (!identity.hasPermission(senderId, handler.sendPermission()))
+            throw new ApiException(CommonError.FORBIDDEN, null);
+        return handler;
     }
 
     @Override

@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ItemPolicy {
+    private static final String DRAFT = "DRAFT";
     private static final String IN_REVIEW = "IN_REVIEW";
     private static final String PUBLISHED = "PUBLISHED";
 
@@ -41,6 +42,11 @@ public final class ItemPolicy {
 
     public static boolean waiting(IntakeContent content) {
         return content != null && IN_REVIEW.equals(content.state());
+    }
+
+    /** Only its sender sees it, or reviewers too. */
+    public static boolean unpublished(IntakeContent content) {
+        return DRAFT.equals(content.state()) || IN_REVIEW.equals(content.state());
     }
 
     public static boolean published(IntakeContent content) {

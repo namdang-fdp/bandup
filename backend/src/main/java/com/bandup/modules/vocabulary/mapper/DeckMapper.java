@@ -2,6 +2,7 @@ package com.bandup.modules.vocabulary.mapper;
 
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.intake.api.dto.IntakePackageRef;
+import com.bandup.modules.vocabulary.dto.request.CreateDeckRequest;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckFlagResponse;
@@ -50,6 +51,10 @@ public interface DeckMapper {
 
     /** The same words for a new card. */
     VocabItemRequest toRequest(SubmittedCard card);
+
+    VocabItemRequest toRequest(VocabItem item);
+
+    CreateDeckRequest toRequest(Deck deck, List<VocabItem> items);
 
     List<SharedDeckResponse.Card> toCards(List<SubmittedCard> cards);
 
