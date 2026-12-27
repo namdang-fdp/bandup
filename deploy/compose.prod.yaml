@@ -55,6 +55,7 @@ services:
       PAYOS_CHECKSUM_KEY: "${PAYOS_CHECKSUM_KEY:?Required}"
       # Without this address every AI feature is off for learners.
       AI_SERVICE_URL: http://bandup-ai:8000
+      AVATAR_SERVICE_URL: http://bandup-avatar:8000
       AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
       # Study rooms, and calls inside them. README.md says how to turn them off.
       ROOM_ENABLED: "true"
@@ -132,6 +133,23 @@ services:
     mem_limit: 384m
     # 25 seconds for requests, then up to 10 for a speech call that hangs.
     stop_grace_period: 40s
+    restart: unless-stopped
+
+  # Blender, for learners who create an examiner. Internal only.
+  bandup-avatar:
+    image: ghcr.io/namdang-fdp/bandup-avatar@sha256:7d73e841734e190ca2f6f77103263f7c0b7d954082e38ddca87cf4149c8047da
+    environment:
+      AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      AI_MEDIA_ORIGIN: http://minio:9000
+    networks: [infrastructure]
+    # The backend signs links to this name.
+    external_links: ["core_minio:minio"]
+    read_only: true
+    tmpfs: ["/tmp:size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1
     restart: unless-stopped
 
 networks:
