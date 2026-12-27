@@ -133,6 +133,21 @@ class IntakeToolsTest extends IntakeTestBase {
     }
 
     @Test
+    void sendsNotesForThePersonWhoReviews() {
+        String token = token("learner", false);
+        var request = deck("a", "Trees");
+        var notes = ((ObjectNode) request.at("/items/0")).putArray("notes");
+        notes.addObject().put("text", "The page was cut off");
+        var id = used(token, "send_package", request).path("id").asString();
+        packageJob.run(UUID.fromString(id));
+        var finding = done(token, id).at("/items/0/findings/0");
+        assertThat(finding.path("code").asString()).isEqualTo("SENDER_NOTE");
+        assertThat(finding.path("text").asString()).isEqualTo("The page was cut off");
+        notes.addObject().put("text", "");
+        assertThat(refused(token, "check_package", request)).contains("items[0].notes[1].text");
+    }
+
+    @Test
     void refusalsSayWhatToRepair() {
         String token = token("learner", false);
         var broken = deck("a", "Trees");

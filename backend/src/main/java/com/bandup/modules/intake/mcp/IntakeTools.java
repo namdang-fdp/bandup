@@ -49,6 +49,9 @@ class IntakeTools {
                     + " with everybody, and needs source. Use true only when the person asked for it";
     private static final String ITEMS =
             "1 to 20 items, up to 200 with a bulk token. data has the shape from describe_type";
+    private static final String NOTES =
+            "What you are not sure of, up to 50 for an item: a word you could not read, a missing"
+                    + " answer. A person looks at an item with a note before it is published";
     private static final String SOURCE = "Where the content comes from. Needed when submit is true";
 
     private final IntakeTypeService types;
@@ -62,8 +65,20 @@ class IntakeTools {
     /** Plain JSON, so that the schema an AI reads stays small. */
     record Item(
             @McpToolParam(description = "Your own name for it, unique in the package") String ref,
-            @McpToolParam(description = "In the shape from describe_type")
-                    Map<String, Object> data) {}
+            @McpToolParam(description = "In the shape from describe_type") Map<String, Object> data,
+            @McpToolParam(description = NOTES, required = false) List<Note> notes) {}
+
+    record Note(
+            @McpToolParam(description = "What to look at and why, up to 500 characters")
+                    String text,
+            @McpToolParam(
+                            description = "Code of the part, such as READING_PASSAGE_1",
+                            required = false)
+                    String part,
+            @McpToolParam(description = "Counted from 0 within the part", required = false)
+                    Integer group,
+            @McpToolParam(description = "The number printed in the test", required = false)
+                    Integer question) {}
 
     record Source(
             @McpToolParam(description = "OFFICIAL_SAMPLE, BOOK, COMMUNITY, AI_GENERATED or CRAWLED")
