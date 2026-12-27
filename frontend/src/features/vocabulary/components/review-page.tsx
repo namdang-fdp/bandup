@@ -37,7 +37,7 @@ export function ReviewPage() {
     });
     if (list.data?.meta.total === 0 && !title && chosen === 'ALL')
         return (
-            <Workspace title={t('title')}>
+            <Workspace title={t('title')} intro="REVIEW">
                 <Card className="enter items-center gap-4 px-6 py-14 text-center">
                     <Image
                         src="/bu-hello.svg"
@@ -56,7 +56,7 @@ export function ReviewPage() {
             </Workspace>
         );
     return (
-        <Workspace title={t('title')}>
+        <Workspace title={t('title')} intro="REVIEW">
             <QueueNotice queue={queue} />
             <DueTiles />
             <Card className="gap-4 px-5 py-5 md:px-7">

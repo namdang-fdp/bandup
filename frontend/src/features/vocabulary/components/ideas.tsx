@@ -44,6 +44,7 @@ export function Ideas() {
     return (
         <Workspace
             title={t('title')}
+            intro="IDEAS"
             actions={mayManage && <AddQuestions />}
             description={
                 ideas.data?.available &&

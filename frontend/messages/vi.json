@@ -5922,5 +5922,262 @@
             "shown": "Đã đăng thông báo",
             "shownText": "Mọi người thấy trong vài giây."
         }
+    },
+    "welcome": {
+        "name": "Bắt đầu",
+        "back": "Quay lại",
+        "skip": "Bỏ qua",
+        "next": "Tiếp tục",
+        "home": "Về trang chủ",
+        "progress": "Bước {step} trên {count}",
+        "exam": {
+            "line": "Chào {name}, mình là Bu!",
+            "title": "Bạn chuẩn bị cho kỳ thi nào?"
+        },
+        "level": {
+            "line": "Đích càng rõ càng dễ học.",
+            "title": "Bạn muốn đạt mức nào?"
+        },
+        "habit": {
+            "line": "Chọn mức vừa sức thôi."
+        },
+        "start": {
+            "line": "Biết chỗ đứng thì dễ chọn bài.",
+            "title": "Bạn đang ở đâu?",
+            "TEST": {
+                "title": "Kiểm tra nhanh",
+                "text": "{skills}, khoảng {minutes} phút, không tính giờ"
+            },
+            "SCORES": {
+                "title": "Mình có điểm thi cũ",
+                "text": "Nhập điểm trong 2 năm gần đây"
+            },
+            "LATER": {
+                "title": "Để sau",
+                "text": "Vào học luôn"
+            }
+        },
+        "task": {
+            "line": "Xong rồi! Mình bắt đầu thôi.",
+            "choosing": "Bu đang chọn bài cho bạn",
+            "WEAKEST": {
+                "title": "Bắt đầu với phần {skill} nhé!",
+                "text": "Đây là kỹ năng thấp điểm nhất của bạn.",
+                "open": "Mở đề {skill}"
+            },
+            "SPEAKING": {
+                "title": "Bắt đầu với phần Nói nhé!",
+                "text": "Đây là kỹ năng thấp điểm nhất của bạn.",
+                "open": "Vào Phòng nói"
+            },
+            "MOCK_EXAM": {
+                "title": "Thi thử một lần nhé!",
+                "text": "{days, plural, =0 {Hôm nay bạn thi rồi.} other {Còn # ngày là tới ngày thi.}} Ngồi trọn một buổi để biết mình đang ở đâu.",
+                "open": "Chọn đề thi thử"
+            },
+            "READING": {
+                "title": "Làm thử một đề Đọc nhé!",
+                "text": "Nộp xong là thấy đáp án đúng kèm lời giải.",
+                "open": "Mở đề Đọc"
+            },
+            "DECKS": {
+                "title": "Lấy một bộ thẻ từ vựng nhé!",
+                "text": "Học vài từ đầu tiên chỉ mất ít phút.",
+                "open": "Mở kho bộ thẻ"
+            }
+        }
+    },
+    "intro": {
+        "show": "Xem giới thiệu",
+        "close": "Đóng",
+        "skip": "Bỏ qua",
+        "next": "Tiếp",
+        "start": "Bắt đầu",
+        "picture": "Hình {number} trên {count}",
+        "PRACTICE": {
+            "answer": {
+                "title": "Sai câu nào, hiểu ngay câu đó",
+                "text": "Nộp xong là thấy đáp án đúng kèm lời giải."
+            },
+            "sure": {
+                "title": "Tìm ra những câu bạn chắc mà vẫn sai",
+                "text": "Đó là những chỗ bạn hiểu nhầm mà không tự biết. Xem lại chúng trước."
+            },
+            "essay": {
+                "title": "Bài Viết được Bu chữa từng chỗ",
+                "text": "Có điểm ước tính, bốn tiêu chí và bản viết lại hay hơn."
+            }
+        },
+        "MOCK_EXAM": {
+            "whole": {
+                "title": "Ngồi trọn một buổi thi",
+                "text": "Đủ Nghe, Đọc, Viết, Nói. Đúng thứ tự, đúng thời gian, đồng hồ không dừng."
+            },
+            "level": {
+                "title": "Biết mình đang ở bậc nào",
+                "text": "Bốn điểm gộp thành điểm chung và bậc ước tính, trước ngày thi thật."
+            }
+        },
+        "LISTENING": {
+            "dictation": {
+                "title": "Tai bạn sót từ nào, lộ ngay từ đó",
+                "text": "Nghe từng câu rồi gõ lại. Từ sai hiện đỏ, từ đúng nằm ngay bên cạnh."
+            },
+            "shadowing": {
+                "title": "Sửa phát âm tới từng âm",
+                "text": "Nói theo câu mẫu. Bu chỉ ra âm bạn đọc lệch và cách đặt miệng cho đúng."
+            }
+        },
+        "SPEAKING": {
+            "examiner": {
+                "title": "Ngồi đối diện giám khảo",
+                "text": "Giám khảo hỏi bằng giọng nói, nghe bạn trả lời rồi hỏi tiếp."
+            },
+            "places": {
+                "title": "Chọn phòng, chọn giọng, rồi vào",
+                "text": "Quen nhiều giọng tiếng Anh trước khi gặp giám khảo thật."
+            },
+            "better": {
+                "title": "Nói xong là biết sửa gì",
+                "text": "Có điểm ước tính năm tiêu chí và câu của chính bạn được nói lại hay hơn."
+            }
+        },
+        "REVIEW": {
+            "curve": {
+                "title": "Từ quay lại đúng lúc bạn sắp quên",
+                "text": "Mỗi lần nhớ được, lịch ôn giãn ra xa hơn. Bạn ôn ít mà nhớ lâu."
+            },
+            "both": {
+                "title": "Nhớ để hiểu, và nhớ để dùng",
+                "text": "Nhìn từ thì nhớ nghĩa. Nhìn nghĩa thì gõ ra được từ."
+            }
+        },
+        "DECKS": {
+            "library": {
+                "title": "Lấy một bộ về là học được ngay",
+                "text": "Kho bộ thẻ có sẵn nhiều chủ đề. Lưu về là thành của bạn, sửa thoải mái."
+            },
+            "match": {
+                "title": "Một bộ thẻ, sáu cách học",
+                "text": "Lật thẻ, trắc nghiệm, gõ từ, điền chỗ trống, kiểm tra và ghép cặp tính giờ."
+            },
+            "paste": {
+                "title": "Có sẵn danh sách từ? Dán vào là xong",
+                "text": "Chép hai cột trong Excel hoặc Google Sheets, mỗi dòng thành một thẻ."
+            }
+        },
+        "IDEAS": {
+            "swap": {
+                "title": "Bí từ thì cứ viết tiếng Việt",
+                "text": "Viết hết ý của bạn trước. Bu thay từng chỗ bằng tiếng Anh đúng ngữ cảnh."
+            },
+            "up": {
+                "title": "Vẫn ý đó, lên một bậc",
+                "text": "Bạn thấy câu của mình ở bậc mục tiêu, rồi ở bậc cao hơn."
+            },
+            "again": {
+                "title": "Lần sau hết bí",
+                "text": "Lưu từ thiếu thành thẻ, viết lại, và thấy mình dùng được nó."
+            }
+        },
+        "ROOMS": {
+            "together": {
+                "title": "Học cùng nhau, dù mỗi người một nơi",
+                "text": "Chung một đồng hồ tập trung, có gọi nhóm và trò chuyện.",
+                "textNoCalls": "Chung một đồng hồ tập trung, có danh sách việc và trò chuyện."
+            },
+            "places": {
+                "title": "Đổi chỗ ngồi học trong một giây",
+                "text": "Mở tiếng mưa, chọn cảnh, hoặc dùng ảnh của riêng bạn."
+            },
+            "plans": {
+                "title": "Có hẹn thì khó bỏ",
+                "text": "Đặt lịch học chung và xem tuần này ai chăm nhất."
+            }
+        },
+        "LEAGUE": {
+            "race": {
+                "title": "Mỗi tuần một cuộc đua mới",
+                "text": "Nhóm tối đa 30 người. Một phần năm dẫn đầu được lên hạng."
+            },
+            "divisions": {
+                "title": "Từ Đồng lên Bạc, rồi Vàng",
+                "text": "Hết tuần chốt hạng. Bạn cũng xem được riêng bảng của bạn bè."
+            },
+            "xp": {
+                "title": "Mỗi từ, mỗi câu đều thành XP",
+                "text": "Trả lời sai vẫn có XP. Mỗi ngày tối đa 200 XP."
+            }
+        },
+        "scene": {
+            "you": "Bạn",
+            "score": "Điểm ước tính",
+            "why": "Lời giải",
+            "reason": "Đoạn 2 viết <mark>the sea air helped her breathe</mark>. Họ chuyển đi vì sức khoẻ của con, không phải vì công việc.",
+            "sure": "Chắc mà sai",
+            "criteria": {
+                "task": "Hoàn thành yêu cầu",
+                "order": "Tổ chức bài",
+                "words": "Từ vựng",
+                "grammar": "Ngữ pháp",
+                "sounds": "Phát âm",
+                "flow": "Độ lưu loát",
+                "content": "Phát triển nội dung"
+            },
+            "minutes": "{count} phút",
+            "level": "Bậc 4 (B2)",
+            "heard": "Đúng <b>9/10</b> từ",
+            "model": "Mẫu",
+            "sound": "<word>means</word> bạn đọc <bad>/ɪ/</bad> cần <good>/iː/</good>",
+            "mouth": "Âm này dài: kéo môi sang hai bên như đang cười, giữ thêm một nhịp.",
+            "part": "Phần 1",
+            "listening": "Đang nghe bạn nói",
+            "rooms": {
+                "exam": "Phòng thi",
+                "library": "Thư viện",
+                "cafe": "Quán cà phê"
+            },
+            "voices": {
+                "GB": "Giọng Anh",
+                "US": "Giọng Mỹ",
+                "AU": "Giọng Úc",
+                "CA": "Giọng Canada",
+                "IN": "Giọng Ấn Độ"
+            },
+            "said": "Bạn nói",
+            "better": "Nói lại hay hơn",
+            "days3": "3 ngày",
+            "days11": "11 ngày",
+            "month": "1 tháng",
+            "onTime": "Ôn đúng lúc",
+            "once": "Học một lần rồi thôi",
+            "type": "Gõ từ tiếng Anh",
+            "right": "Đúng rồi",
+            "seconds": "Xong trong <b>12,4</b> giây",
+            "wrote": "Bạn viết",
+            "sample": "Câu mẫu bậc B2",
+            "up": "Lên bậc C1",
+            "first": "Lần đầu",
+            "second": "Viết lại",
+            "unstuck": "Lần này bạn không bí nữa",
+            "focus": "Đang tập trung",
+            "places": {
+                "ha-long": "Vịnh Hạ Long",
+                "da-lat": "Đà Lạt",
+                "trang-an": "Tràng An",
+                "sai-gon": "Sài Gòn",
+                "phu-yen": "Phú Yên"
+            },
+            "plan": "Lịch học chung",
+            "planName": "Luyện Đọc tối thứ Năm",
+            "planTime": "20:00, mỗi tuần",
+            "planMail": "Sẽ nhắc bạn",
+            "xp": {
+                "card": "Ôn một thẻ từ",
+                "sentence": "Chép hoặc nói một câu",
+                "question": "Trả lời một câu Nghe, Đọc",
+                "essay": "Nộp một bài Viết"
+            }
+        }
     }
 }

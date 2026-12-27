@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api/errors';
+import { profileKey, useProfileMutation } from '@/lib/auth/profile';
 import { sessionKey } from '@/providers/query-client';
 import { sendToStorage } from '@/lib/api/storage';
 import {
@@ -13,11 +14,8 @@ import {
     updatePublicPage,
     updateUiLocale,
     updateVisibility,
-    type Profile,
 } from '../api/identity';
 import type { PictureKind } from '../utils/picture';
-
-const profileKey = ['profile'];
 
 /** The signed-in user, or null for a guest. */
 export function useSession() {
@@ -46,20 +44,6 @@ export function useReadProfile() {
             queryFn: getProfile,
             staleTime: 0,
         });
-}
-
-function useProfileMutation<T>(mutationFn: (value: T) => Promise<Profile>) {
-    const queries = useQueryClient();
-    return useMutation({
-        mutationFn,
-        // One write at a time, so the last choice wins.
-        scope: { id: 'profile' },
-        onSuccess: async (profile) => {
-            // A read that started before this write would bring the old values back.
-            await queries.cancelQueries({ queryKey: profileKey });
-            queries.setQueryData(profileKey, profile);
-        },
-    });
 }
 
 export const useUpdateProfile = () => useProfileMutation(updateProfile);

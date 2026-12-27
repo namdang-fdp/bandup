@@ -34,7 +34,7 @@ const skills: Skill[] = ['LISTENING', 'READING', 'WRITING'];
 export function Practice() {
     const t = useTranslations('practice');
     return (
-        <Workspace title={t('title')}>
+        <Workspace title={t('title')} intro="PRACTICE">
             <Unfinished />
             <Tests />
         </Workspace>

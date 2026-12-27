@@ -16,6 +16,7 @@ export function Home() {
     return (
         <Workspace
             title={t('title')}
+            intro="SPEAKING"
             actions={
                 <Button variant="outline" asChild>
                     <Link href="/speaking/examiners">

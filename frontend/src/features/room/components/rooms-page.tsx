@@ -57,6 +57,7 @@ function Rooms() {
     return (
         <Workspace
             title={t('title')}
+            intro="ROOMS"
             actions={
                 <>
                     <Button variant="ghost" className="max-sm:px-3" asChild>
