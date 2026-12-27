@@ -20,6 +20,8 @@ services:
       APP_URL: "${APP_URL:?Required}"
       AUTH_SERVICE_KEY: "${AUTH_SERVICE_KEY:?Required}"
       BETTER_AUTH_SECRET: "${BETTER_AUTH_SECRET:?Required}"
+      # Asked whether new accounts are open. While it does not answer nobody can sign up.
+      BACKEND_URL: http://bandup-backend:8080
       BETTER_AUTH_DATABASE_URL: "${BETTER_AUTH_DATABASE_URL:?Required}"
       EMAIL_FROM: "${EMAIL_FROM:?Required}"
       RESEND_API_KEY: "${RESEND_API_KEY:?Required}"

@@ -53,6 +53,8 @@ services:
       <<: *auth-db
       AUTH_SERVICE_KEY: ${AUTH_SERVICE_KEY}
       APP_URL: http://localhost:${PROXY_PORT:-3000}
+      # Asked whether new accounts are open. Without it they always are.
+      BACKEND_URL: http://backend:8080
       MAILPIT_HOST: mailpit
     depends_on:
       migrate:
