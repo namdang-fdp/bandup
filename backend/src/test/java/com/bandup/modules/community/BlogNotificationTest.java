@@ -130,6 +130,7 @@ class BlogNotificationTest extends PostTestBase {
                             "slug",
                             "note",
                             "byAuthor",
+                            "packageId",
                             "publishedAt",
                             "returnedAt",
                             "removedAt");

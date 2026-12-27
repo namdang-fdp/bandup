@@ -141,6 +141,7 @@ function DeckTile({ deck, queue }: { deck: DeckSummary; queue: AnswerQueue }) {
                 <p className="text-muted-foreground col-span-2 text-sm font-semibold tabular-nums">
                     {t('counts', { count, known })}
                     {deck.visibility === 'PUBLIC' && ` · ${t('share.on')}`}
+                    {deck.inReview && ` · ${t('share.waits')}`}
                 </p>
                 <Progress
                     value={count ? (known / count) * 100 : 0}

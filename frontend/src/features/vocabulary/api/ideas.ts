@@ -10,6 +10,8 @@ export type Idea = Schemas['IdeaResponse'];
 export type IdeaFeedback = Schemas['IdeaFeedback'];
 export type MissingTerm = Schemas['MissingTermResponse'];
 export type NewIdeaQuestion = Schemas['NewIdeaQuestion'];
+/** A question whatever its status is. */
+export type ManagedQuestion = Schemas['ManagedIdeaQuestionResponse'];
 export type SubmitIdea = Schemas['SubmitIdeaRequest'];
 
 const unwrap = <T>({ data }: AxiosResponse<{ data: T }>) => data.data;
@@ -33,6 +35,19 @@ export const addQuestions = (questions: NewIdeaQuestion[]) =>
 
 export const deleteQuestion = (id: string) =>
     apiClient.delete(`/ideas/questions/${encodeURIComponent(id)}`);
+
+const managed = (id: string) =>
+    `/admin/idea-questions/${encodeURIComponent(id)}`;
+
+export const getManaged = (id: string) =>
+    apiClient.get<{ data: ManagedQuestion }>(managed(id)).then(unwrap);
+
+export const publishQuestion = (id: string) =>
+    apiClient.post(`${managed(id)}/publish`);
+
+/** Works for answered questions too: learners keep their answers. */
+export const archiveQuestion = (id: string) =>
+    apiClient.post(`${managed(id)}/archive`);
 
 /** Newest first. */
 export const listMissing = (params: { page: number; size: number }) =>

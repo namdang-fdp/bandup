@@ -1,0 +1,15 @@
+meta {
+  name: List deck reviews
+  type: http
+  seq: 651
+}
+
+get {
+  url: http://localhost:3000/api/v1/decks/{{deckId}}/reviews
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Every step oldest first, without who reviewed.
+}

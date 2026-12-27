@@ -17,6 +17,7 @@ public final class ModuleMigrations {
     public static final List<String> MODULES =
             List.of(
                     "identity",
+                    "intake",
                     "billing",
                     "content",
                     "practice",

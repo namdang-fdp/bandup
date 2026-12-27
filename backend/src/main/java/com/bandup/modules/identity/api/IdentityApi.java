@@ -47,4 +47,10 @@ public interface IdentityApi {
 
     /** Whom to write to and how. Empty unless the account is active. */
     Optional<MailRecipient> mailRecipient(UUID userId);
+
+    /**
+     * What an active account may do without a session. Permissions that come from ADMIN do not
+     * count, since those need a second factor.
+     */
+    boolean hasPermission(UUID userId, String permission);
 }

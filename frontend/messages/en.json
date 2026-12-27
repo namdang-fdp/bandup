@@ -306,6 +306,28 @@
         "GENERATION_NOT_FAILED": "This test has changed meanwhile. Please reload the page.",
         "DECK_EMPTY": "This deck has no cards yet. Add some, then share it.",
         "IDEA_QUESTION_ANSWERED": "Somebody has answered this question, so it can no longer be deleted.",
+        "UNKNOWN_TYPE": "BandUp does not take this type of content.",
+        "TOO_MANY_ITEMS": "The package has too many items.",
+        "DUPLICATE_REF": "Two items of the package have the same reference.",
+        "SOURCE_REQUIRED": "A package that asks to be published needs a source.",
+        "SENDER_REF_USED": "This package reference belongs to a package with other content.",
+        "TOO_MANY_TOKENS": "You have 10 tokens that still work. Revoke one and try again.",
+        "LENGTH_REQUIRED": "The request does not say how long it is.",
+        "CONTENT_TOO_LARGE": "This is too large to send.",
+        "UPLOAD_MISSING": "A file of this item was not uploaded, or by someone else.",
+        "PACKAGE_BUSY": "This package is being worked on. Try again when that is done.",
+        "SAMPLES_UNREAD": "Read all samples of this package before you publish.",
+        "OWN_PACKAGE": "This is your own package, so somebody else will review it.",
+        "ITEM_CHANGED": "This item was just edited or decided. Reload the page and read the new version.",
+        "DECK_FLAG_CLOSED": "Somebody else has just closed this report.",
+        "DECK_IN_REVIEW": "This deck is already waiting for review.",
+        "DECK_NOT_IN_REVIEW": "This deck is no longer waiting for review.",
+        "DECK_NOT_SHARED": "This deck is no longer in the library.",
+        "DECK_OUTDATED": "The sender has just sent a newer version. Read it again before you decide.",
+        "IDEA_QUESTION_DECIDED": "Somebody else has decided about this question.",
+        "LESSON_CHANGED": "The lesson was just edited or is no longer waiting. Read it again.",
+        "OWN_DECK": "Somebody else must review your own deck.",
+        "OWN_DECK_FLAG": "This is your own deck, so somebody else must handle the report.",
         "SPEAKING_UNAVAILABLE": "The speaking room is closed for a while. Please try again later.",
         "NO_SPEAKING_PART": "This test does not have that speaking part.",
         "TRIAL_ONE_PART": "The trial covers one part. Please choose one.",
@@ -415,7 +437,8 @@
             "level": "Choose the level or band you want.",
             "reason": "Write a reason, up to 200 characters.",
             "handle": "Use 3 to 30 unaccented letters, digits or single hyphens in between.",
-            "bio": "An introduction has at most 160 characters."
+            "bio": "An introduction has at most 160 characters.",
+            "tokenName": "Give the token a name, up to 60 characters."
         },
         "checkInbox": "Check your inbox",
         "checkInboxText": "Open the link we sent to <b>{email}</b> and you’re in.",
@@ -734,6 +757,10 @@
             "planTaken": {
                 "title": "Plan taken away",
                 "text": "{user} is back on the free plan."
+            },
+            "tokenRevoked": {
+                "title": "Token revoked",
+                "text": "Scripts that use it can no longer send."
             }
         },
         "practice": "Practice",
@@ -793,8 +820,76 @@
             "takeDown": "Take down",
             "takeDownText": "The page is hidden at once. Its picture, cover, introduction and address are deleted and the name goes back to “Người học”. This cannot be undone. The learner can set up a page again; lock the account to stop that."
         },
+        "tokens": {
+            "tab": "Tokens",
+            "title": "Tokens for scripts and agents",
+            "text": "A token lets Claude Code, Codex or your own script send content to BandUp for you. It cannot read your work, review or publish anything.",
+            "new": "Create a token",
+            "newText": "Name it after the place you will use it, so you know later which one to revoke.",
+            "name": "Name",
+            "lifetime": "Works for",
+            "days": "{count} days",
+            "bulk": "Large amounts",
+            "bulkText": "Up to 200 items a package, and no limit on drafts.",
+            "create": "Create and show",
+            "creating": "Creating",
+            "secretTitle": "Copy this token now",
+            "secretText": "It is shown only once. Anyone who has it can send content in your name, so keep it out of code and share it with no one.",
+            "copy": "Copy token",
+            "copied": "Copied",
+            "saved": "I saved it",
+            "emptyTitle": "You have no tokens",
+            "emptyText": "Create one when you want an agent or a script to send tests for you.",
+            "expiresOn": "expires {date}",
+            "expired": "Expired",
+            "usedOn": "last used {date}",
+            "neverUsed": "never used",
+            "revoke": "Revoke",
+            "revokeTitle": "Revoke this token?",
+            "revokeText": "Scripts that use “{name}” can no longer send. What they already sent stays.",
+            "revokeNow": "Revoke token",
+            "revoking": "Revoking"
+        },
         "myPosts": "My articles",
-        "reviewBlog": "Review the blog"
+        "reviewBlog": "Review the blog",
+        "reviewDecks": "Review decks",
+        "connect": {
+            "title": "Connect your AI",
+            "text": "The AI you already use can send decks, tests and articles straight to BandUp. You still look them over, and a reviewer still decides what is published.",
+            "back": "Tokens",
+            "before": "Before you connect",
+            "beforeText": "Create a token and use it in place of bup_… below. An AI with the token can only send content and read the results of what you sent.",
+            "address": "Address",
+            "toTokens": "Create a token",
+            "command": "Run this command",
+            "copy": "Copy",
+            "copied": "Copied",
+            "claudeCode": {
+                "title": "Claude Code",
+                "text": "Run it once in a terminal. BandUp is there the next time you open Claude Code."
+            },
+            "codex": {
+                "title": "Codex",
+                "text": "Put the token in the environment variable BANDUP_TOKEN first, then run the command. Codex reads the variable whenever it starts."
+            },
+            "claudeWeb": {
+                "title": "Claude on the web",
+                "text": "From the instructions of Claude. The free plan can add one connector.",
+                "open": "In Claude, open Customize, Connectors, then choose Add custom connector.",
+                "url": "Paste the address above and press Continue.",
+                "key": "Under Sign-in method choose API key, paste the token, send it as “Authorization: Bearer”, then press Add."
+            },
+            "say": {
+                "title": "What to say to the AI",
+                "text": "A few sentences to start with. Change them as you like.",
+                "deckLabel": "Make a deck",
+                "deck": "Make me a deck of 20 B2 words about the environment, with examples and Vietnamese meanings, and send it to BandUp.",
+                "testLabel": "Bring in a test",
+                "test": "Read this test file, turn it into the format of BandUp, check it first, then send it to BandUp as a draft of mine.",
+                "fixLabel": "Mend refused items",
+                "fix": "Look at the package you just sent to BandUp, mend the items that were refused and send those again."
+            }
+        }
     },
     "home": {
         "title": "Home",
@@ -1424,7 +1519,8 @@
             "changed": "The author has just submitted a newer version. It is loaded now, please read it again before you decide.",
             "withdrawn": "The author has just withdrawn this test",
             "withdrawnText": "They want to change it, so your decision was not recorded. It returns to the queue when they submit it again.",
-            "toQueue": "Back to the queue"
+            "toQueue": "Back to the queue",
+            "askTitle": "Publish this test?"
         },
         "lessons": {
             "title": "Short lessons",
@@ -1607,7 +1703,8 @@
             "closing": "Saving",
             "own": "This is your test, so someone else will handle it.",
             "mine": "Reported by learners",
-            "mineText": "Reviewers see these reports too. To fix something, start a new version."
+            "mineText": "Reviewers see these reports too. To fix something, start a new version.",
+            "package": "Package “{title}”"
         },
         "helpAbout": "Explanation: {about}",
         "saveCards": {
@@ -2394,7 +2491,7 @@
     "privacy": {
         "title": "Privacy policy",
         "description": "What data BandUp keeps, why, who receives it, for how long, and how to ask for deletion.",
-        "updated": "Last updated: 26 December 2026",
+        "updated": "Last updated: 27 December 2026",
         "summaryLabel": "In short:",
         "summary": "BandUp keeps only what you need to sign in and study, and to personalise your study. No ads, no selling of data, no tracking cookies. To see or delete your data, email us.",
         "sections": [
@@ -2442,12 +2539,24 @@
                             "To write the draft and count the tries of the day"
                         ],
                         [
+                            "Tokens you create for a script or agent: name, permission, when it was created, when it expires and when it was last used. A token is shown once; we keep a hash of it",
+                            "To recognise a script that sends for you, and to let you revoke it"
+                        ],
+                        [
+                            "Packages you send with a token: title, source, the content of each item, its files and what the checks found; who opened the samples, what they decided and why",
+                            "To make drafts, review a whole package and tell you what became of each item"
+                        ],
+                        [
                             "Your attempts: answers, scores, time taken",
                             "To show you results and progress"
                         ],
                         [
                             "Mistakes you report in a test: the test, the question, the reason, your note, the account that sent it and what the reviewer decided",
                             "So reviewers can check and fix the test, and to stop repeated or abusive reports"
+                        ],
+                        [
+                            "Decks you ask to share: a copy of the deck as you sent it, the steps of its review and the reasons. Shared decks you report: the deck, the reason, your note, the account that sent it and what the reviewer decided",
+                            "So reviewers can read a deck before it is shared, and take down one with mistakes"
                         ],
                         [
                             "Writing and sentences you ask AI to grade or comment on, with the scores, comments and corrections it returns",
@@ -2502,7 +2611,7 @@
                             "To send reminder emails through Resend. Turn them off any time in Study habit or with the link in the email"
                         ],
                         [
-                            "Notifications in the web app about your tests, articles, comments, plan and study rooms: the title of the test or article, the reason the reviewer wrote, how many comments are new, the name of the plan and when it ends, the name of the room, who invited you, the study time you want to be reminded of, and whether you read them",
+                            "Notifications in the web app about your tests, decks, articles, comments, packages, plan and study rooms: the title of the test, article or package, the reason the reviewer wrote, how many comments are new, the name of the plan and when it ends, the name of the room, who invited you, the study time you want to be reminded of, and whether you read them",
                             "To tell you that a test or an article was published, returned or taken down, that there are new comments, that your plan is about to end, that a friend invited you to a room and that a study time starts soon"
                         ],
                         [
@@ -2601,11 +2710,13 @@
                 "title": "Who can see it",
                 "list": [
                     "Tests you submit for review: reviewers see the test and your name. If BandUp read the test from files, they also see all the text taken from them, hidden text included, but cannot open the files.",
+                    "Packages you send with a token: only when you ask to publish do reviewers see the package, your name, the name of the token, the source and what is in it. They do not see a package you keep for yourself.",
                     "Published tests: signed-in users can take them, and do not see your name.",
                     "Articles published on the blog: everyone can read them, also people without an account and search engines, together with your name. Your picture and the address of your page show only to people who are signed in, while your public page is on. Drafts and “Only me” articles: only you. Submitted articles: reviewers see the article and your name.",
                     "Comments below articles: everyone reads them with your name, also people without an account. Your picture and the way to your page only show to people who are signed in, while your public page is on. Comments below a test: only people who submitted that part of the test. While they are signed in, two people, one of whom blocked the other, do not see each other's comments.",
                     "Reports about articles and comments: reviewers read the reason and your note, and do not see your name. The person you reported is not told.",
                     "Mistakes you report in a test: reviewers and administrators read the reason and your note, and do not see your name. The author only sees which question was reported and why, unless they are an administrator.",
+                    "Decks you ask to share: reviewers see the copy you sent and your name. Once it is published, people who are signed in can read and copy it, and do not see your name. Nobody sees your review results. Reports about decks: reviewers read the reason and your note, and do not see your name; whoever shared the deck is not told.",
                     "Your public page, only while it is on: people who are signed in see your name, picture, cover, introduction and the month you joined, can find you by name or address and can send you friend requests. Turning it off removes you from search, from other people's friend lists and from both XP boards.",
                     "While your public page is on, your friends see your XP for this week. If you join the league, up to 29 learners in your group see your name, picture, division and XP for this week. Leaving the league removes you from the league board.",
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
@@ -2634,7 +2745,7 @@
                         ],
                         [
                             "Microsoft Azure",
-                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
+                            "When you ask AI to grade or comment: the task and what you wrote. When you practise shadowing: the model sentence and the recording of your voice. When an author asks for a transcript or publishes a listening: its audio and transcript. When a reviewer generates a test with AI: the topic they typed and the text of published sample tests. When a reviewer lets AI solve tests of a package that wait for review: the text of the test, without its answers. When BandUp reads a test for you: the text of the test and its answers, and pictures of pages that are only pictures. When you use the speaking room: your voice while you answer, the questions and what you said. We do not send your name, email or account number with them"
                         ],
                         [
                             "Avaturn (avaturn.me)",
@@ -2671,10 +2782,12 @@
                     "When you came into and left calls, and your video minutes: 30 days. There is no recording of any call.",
                     "Reports about study rooms: 90 days after they are handled, the sender, the note and the text of the message are removed.",
                     "Mistakes you report in a test: the account that sent one is removed 90 days after it is closed. The question, the reason and your note stay.",
+                    "The shared copy of a deck and the history of its review: until you delete the deck. Copies other people made are theirs. Reports about decks: the account that sent one is removed 90 days after it is closed.",
                     "Purchase records: kept to check payments and settle refunds.",
                     "Scores and comments from AI: kept with your attempt. The temporary copy in the part of BandUp that handles AI is deleted after 7 days. After that, this part only records which account used which feature, when and at what cost, not what you wrote.",
                     "Recordings of speaking sessions: 30 days, or until you delete them. Their words, scores and comments: kept like your attempts.",
                     "Test files BandUp reads for you: 30 days, or until you delete the draft. The text taken from them: until the test is published or deleted. After a failed reading both are kept for 7 days, or until you choose another test. The temporary copy in the part that handles AI is deleted after 7 days too.",
+                    "Packages sent with a token: the original content is deleted after 30 days. The title, source, result of each item and the decisions stay until you ask us to delete them. Tests, decks and articles made from a package are kept like those you write yourself. Files that were uploaded but not used are deleted after 1 day.",
                     "A sign-in lasts 30 days and is extended while you keep using the site.",
                     "Database backups: once a day at 2 a.m. Vietnam time, encrypted, keeping 7 daily, 4 weekly and 3 monthly copies. Deleted data stays in a backup until that copy expires, about 3 months at most.",
                     "Audio and images are not backed up yet. Keep your originals."
@@ -2938,10 +3051,6 @@
                 "title": "This deck was deleted",
                 "text": "A few unsaved answers for it were dropped too."
             },
-            "deckShared": {
-                "title": "Deck shared",
-                "text": "Everybody can find it in the deck library."
-            },
             "deckUnshared": {
                 "title": "No longer shared",
                 "text": "The deck is gone from the library."
@@ -2961,6 +3070,42 @@
             "questionDeleted": {
                 "title": "Question deleted",
                 "text": "Learners no longer see it."
+            },
+            "deckSubmitted": {
+                "title": "Deck sent for review",
+                "text": "You will get a notification with the result."
+            },
+            "deckWithdrawn": {
+                "title": "Deck withdrawn",
+                "text": "Edit it and send it again whenever you like."
+            },
+            "deckReported": {
+                "title": "Report sent",
+                "text": "Thank you. Reviewers will look at it."
+            },
+            "deckPublished": {
+                "title": "Deck published",
+                "text": "Everybody sees it in the deck library."
+            },
+            "deckReturned": {
+                "title": "Deck returned",
+                "text": "The sender can read your reason."
+            },
+            "deckArchived": {
+                "title": "Deck taken down",
+                "text": "Whoever copied it keeps their copy."
+            },
+            "flagClosed": {
+                "title": "Report closed",
+                "text": "It is no longer in the list."
+            },
+            "questionPublished": {
+                "title": "Question published",
+                "text": "Learners see it now."
+            },
+            "questionArchived": {
+                "title": "Question taken down",
+                "text": "Learners no longer see it."
             }
         },
         "stats": {
@@ -2972,11 +3117,20 @@
             "start": "Share with everybody",
             "stop": "Stop sharing",
             "startTitle": "Share \"{title}\"?",
-            "startText": "Everybody on BandUp can read and copy this deck. Your name and your progress stay hidden. If you edit a card later, readers see it at once, while copies stay as they are.",
+            "startText": "A reviewer reads the deck as it is now. Once it is published, everybody on BandUp can read and copy it. Learners do not see your name or your progress.",
             "stopTitle": "Stop sharing \"{title}\"?",
             "stopText": "The deck leaves the library. Whoever copied it keeps their copy.",
             "busy": "Saving…",
-            "on": "Shared"
+            "on": "Shared",
+            "again": "Send a new version",
+            "withdraw": "Withdraw",
+            "waits": "Waiting for review",
+            "againTitle": "Send a new version of \"{title}\"?",
+            "againText": "Everybody keeps seeing the old version until the new one is approved.",
+            "withdrawTitle": "Withdraw \"{title}\"?",
+            "withdrawText": "Reviewers no longer see it. Edit it and send it again whenever you like.",
+            "REQUEST_CHANGES": "A reviewer returned it for changes",
+            "ARCHIVE": "A reviewer took this deck out of the library"
         },
         "shared": {
             "title": "Deck library",
@@ -3010,6 +3164,58 @@
             "missed": "{count, plural, one {# word} other {# words}} paired wrongly",
             "study": "Study these words",
             "again": "Play again"
+        },
+        "review": {
+            "title": "Review decks",
+            "open": "Open the review page",
+            "read": "Read the deck",
+            "readTitle": "Read the deck: {title}",
+            "empty": "No decks are waiting",
+            "emptyText": "When somebody asks to share a deck, you read it and decide here.",
+            "sent": "Sent on {date} at {time}",
+            "again": "Everybody sees an older version now. Publishing this one replaces it.",
+            "copies": "The library has a similar deck",
+            "same": "{same} of {total} words are the same",
+            "publish": "Publish",
+            "publishing": "Publishing",
+            "publishHint": "All learners see the deck at once.",
+            "return": "Return",
+            "archive": "Take down",
+            "sending": "Sending",
+            "note": "Reason",
+            "returnTitle": "Return the deck to its sender",
+            "returnText": "The sender reads this to know what to change. They do not see your name.",
+            "archiveTitle": "Take the deck out of the library",
+            "archiveText": "Nobody finds the deck in the library any more. Whoever copied it keeps their copy. The sender can read the reason.",
+            "refused": "That did not work",
+            "step": {
+                "SUBMIT": "{name} sent it for review",
+                "WITHDRAW": "{name} withdrew it",
+                "REQUEST_CHANGES": "{name} returned it",
+                "PUBLISH": "{name} published it",
+                "ARCHIVE": "{name} took it down"
+            }
+        },
+        "flags": {
+            "title": "Deck reports",
+            "count": "{count, plural, one {# open report} other {# open reports}}",
+            "empty": "No open reports",
+            "emptyText": "When learners find a mistake in a shared deck, their reports are here."
+        },
+        "report": {
+            "open": "Report",
+            "title": "Report this deck",
+            "text": "Reviewers will look at it and do not see your name. Whoever shared it is not told.",
+            "reasonLabel": "Reason",
+            "reason": {
+                "WRONG_MEANING": "Wrong meaning",
+                "TYPO": "Typing mistake",
+                "COPYRIGHT": "Copied from somebody else",
+                "INAPPROPRIATE": "Not appropriate"
+            },
+            "note": "Tell us more, such as which card is wrong",
+            "send": "Send report",
+            "sending": "Sending"
         }
     },
     "engagement": {
@@ -3505,6 +3711,13 @@
             "busy": "Adding…",
             "delete": "Delete question: {question}",
             "deleteTitle": "Delete this question?"
+        },
+        "review": {
+            "title": "Review a question",
+            "publish": "Publish",
+            "archive": "Take down",
+            "archiveHint": "Whoever answered it can still read their answer.",
+            "busy": "Saving"
         }
     },
     "notifications": {
@@ -3520,6 +3733,9 @@
             "TEST_PUBLISHED": "Your test “{title}” was published",
             "TEST_RETURNED": "Your test “{title}” was returned for changes",
             "TEST_ARCHIVED": "Your test “{title}” was taken down",
+            "DECK_PUBLISHED": "Your deck “{title}” was published",
+            "DECK_RETURNED": "Your deck “{title}” was returned for changes",
+            "DECK_ARCHIVED": "Your deck “{title}” was taken out of the library",
             "PLAN_ENDING": "End of your {plan} plan: {when}",
             "POST_PUBLISHED": "Your article “{title}” was published",
             "POST_RETURNED": "Your article “{title}” was returned for changes",
@@ -3527,7 +3743,10 @@
             "POST_COMMENTED": "{count, plural, one {# new comment} other {# new comments}} below “{title}”",
             "COMMENT_ANSWERED": "{count, plural, one {# new answer} other {# new answers}} to your comment below “{title}”",
             "ROOM_INVITATION": "{person} invites you to {room}",
-            "STUDY_REMINDER": "{title} in {room} starts at {when}"
+            "STUDY_REMINDER": "{title} in {room} starts at {when}",
+            "PACKAGE_PUBLISHED": "{count, plural, one {# item} other {# items}} of “{title}” published",
+            "PACKAGE_RETURNED": "{count, plural, one {# item} other {# items}} of “{title}” returned for changes",
+            "PACKAGE_RETRACTED": "{count, plural, one {# item} other {# items}} of “{title}” taken down"
         },
         "today": "Today",
         "earlier": "Earlier"
@@ -4776,6 +4995,152 @@
                 "onlyEstimated": "BandUp estimates this number. The provider has not given one.",
                 "both": "BandUp estimates {estimated} GB, the provider measured {measured} GB. The larger one counts."
             }
+        }
+    },
+    "intake": {
+        "processing": "Working on it",
+        "items": "{count, plural, one {# item} other {# items}}",
+        "broken": "{count} refused",
+        "question": "Question {number}",
+        "group": "Group {number}",
+        "state": {
+            "PENDING": "Waiting",
+            "REJECTED": "Refused",
+            "DELETED": "Deleted",
+            "DRAFT": "Draft",
+            "IN_REVIEW": "In review",
+            "PUBLISHED": "Published",
+            "ARCHIVED": "Taken down",
+            "RETURNED": "Waiting for you to resend"
+        },
+        "finding": {
+            "INVALID_DATA": "The data has the wrong shape. {text}",
+            "INVALID_REQUEST": "BandUp does not take this item. {text}",
+            "NOT_PROCESSED": "It could not be processed within a day. Send it again with another package reference.",
+            "DUPLICATE": "Something like it is published already. {text}",
+            "DUPLICATE_IN_PACKAGE": "Much like another item of the same package. {text}",
+            "DUPLICATE_TERM": "This word is in the deck more than once: {text}",
+            "DECK_EMPTY": "A deck to be shared needs at least one card.",
+            "SUBMIT_REQUIRED": "This type can only ask to be published (submit: true).",
+            "LESSON_INCOMPLETE": "The lesson has no transcript.",
+            "TAG_UNKNOWN": "There is no such tag. The one you sent, then those you can use: {text}",
+            "CONTENT_REFUSED": "The article holds something that is not supported. {text}",
+            "TITLE_LENGTH": "The title is too short.",
+            "TEXT_SHORT": "The article is too short.",
+            "TAG_MISSING": "The article has no tags."
+        },
+        "mine": {
+            "title": "Sent by AI",
+            "text": "What your AI or scripts sent to BandUp, and the result of each item.",
+            "toConnect": "Connect your AI",
+            "emptyTitle": "Nothing sent yet",
+            "emptyText": "Connect your AI to BandUp. The result of each item it sends then shows up here.",
+            "emptyType": "You have not sent any of these.",
+            "types": "Type of content",
+            "all": "All",
+            "kept": "only for me"
+        },
+        "reason": {
+            "NEEDS_REVIEW": "Something to look at was just noticed, or the item was edited.",
+            "CHANGED": "There is a newer version than the one you saw.",
+            "NOT_WAITING": "It is no longer waiting for review.",
+            "DELETED": "It was deleted.",
+            "ALREADY_PUBLISHED": "It was published before.",
+            "DUPLICATE": "Much like something that was just published.",
+            "NOT_SOLVED": "Today's AI money ran out before this item.",
+            "NO_TRANSCRIPT": "Listening parts without a transcript, which AI cannot solve:",
+            "AI_FAILED": "AI gave no usable answer. Try again later."
+        },
+        "review": {
+            "title": "Review packages",
+            "text": "A package is what one script or agent sent. Learners see it only after somebody publishes it.",
+            "emptyTitle": "No packages yet",
+            "emptyText": "When a package asks to be published, you read its samples and decide about all of it here.",
+            "from": "{name} sent it with the token “{token}”",
+            "source": "Source",
+            "passed": "{count} passed",
+            "needsReview": "{count} to look at",
+            "published": "{count} published",
+            "samples": "{read} of {needed} samples read",
+            "samplesText": "Publishing unlocks when you have read them all. BandUp picks them at random.",
+            "nextSample": "Open the next sample",
+            "nextItem": "Open an item to look at",
+            "group": {
+                "NEEDS_REVIEW": "To look at",
+                "PASSED": "Passed",
+                "PENDING": "Waiting for the checks",
+                "REJECTED": "Refused",
+                "DONE": "Decided"
+            },
+            "sample": "Sample",
+            "read": "Read",
+            "solved": "Solved by AI",
+            "edited": "Edited after the checks",
+            "select": "Select {title}",
+            "selectHint": "Select items in the list to return them with one reason.",
+            "do": {
+                "PUBLISH": "Publish {count} passed",
+                "SOLVE": "Let AI solve {count} passed",
+                "RETURN": "Return {count} selected",
+                "RETRACT": "Take down {count} published"
+            },
+            "ask": {
+                "PUBLISH": {
+                    "title": "Publish {count, plural, one {# item} other {# items}}?",
+                    "text": "All learners see them at once. An item that was edited meanwhile is left for you to look at.",
+                    "confirm": "Publish"
+                },
+                "SOLVE": {
+                    "title": "Let AI solve {count, plural, one {# item} other {# items}}?",
+                    "text": "AI works without seeing the key. Where its answer differs, the item moves to “To look at”. The text of the tests goes to Microsoft.",
+                    "confirm": "Solve"
+                },
+                "RETURN": {
+                    "title": "Return {count, plural, one {# item} other {# items}}?",
+                    "text": "The sender reads this reason to know what to change. They do not see your name.",
+                    "confirm": "Return"
+                },
+                "RETRACT": {
+                    "title": "Take down {count, plural, one {# item} other {# items}}?",
+                    "text": "Learners no longer see these items, newer versions included. Finished attempts stay.",
+                    "confirm": "Take down"
+                }
+            },
+            "working": "Sending",
+            "note": "Reason",
+            "noteRequired": "Please write a reason.",
+            "cost": "About {expected}, at most {most}",
+            "costLeft": "Packages may still use {left} today. AI stops there, and what is not solved stays as it is.",
+            "costBusy": "Working out the price…",
+            "running": {
+                "PUBLISH": "Publishing {done} of {total}",
+                "SOLVE": "AI is solving {done} of {total}",
+                "RETURN": "Returning {done} of {total}",
+                "RETRACT": "Taking down {done} of {total}"
+            },
+            "done": {
+                "PUBLISH": "Published {done} of {total}",
+                "SOLVE": "AI solved {done} of {total}",
+                "RETURN": "Returned {done} of {total}",
+                "RETRACT": "Took down {done} of {total}"
+            },
+            "stopped": "This stopped halfway. Press again to go on with the rest.",
+            "left": "Left behind",
+            "checking": "The checks are still running. You can decide when they are done.",
+            "nothing": "The checks noticed nothing.",
+            "position": "Item {number} of {total}",
+            "next": "Next item",
+            "back": "Back to the package",
+            "keys": "Shortcuts",
+            "selectAll": "Select all",
+            "selectNone": "Clear selection"
+        },
+        "type": {
+            "TEST": "Tests",
+            "DECK": "Decks",
+            "POST": "Posts",
+            "LESSON": "Lessons",
+            "IDEA_QUESTION": "Idea questions"
         }
     }
 }

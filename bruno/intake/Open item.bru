@@ -1,0 +1,27 @@
+meta {
+  name: Open item
+  type: http
+  seq: 632
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/intake/packages/{{id}}/items/{{itemId}}/view
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "revision": "00000000-0000-0000-0000-000000000000"
+  }
+}
+
+docs {
+  Counts for your samples. 409 ITEM_CHANGED when this revision is gone.
+}

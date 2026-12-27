@@ -1,0 +1,25 @@
+meta {
+  name: Archive shared deck
+  type: http
+  seq: 644
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/decks/{{deckId}}/archive
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  Content-Type: application/json
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {"note":"Bộ thẻ chép từ sách có bản quyền."}
+}
+
+docs {
+  Needs content:publish. The owner reads the note. Copies stay.
+}

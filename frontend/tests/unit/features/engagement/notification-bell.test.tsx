@@ -22,6 +22,9 @@ const one = (id: string, more: Partial<Notification> = {}): Notification => ({
     occurredAt: '2026-12-25T03:00:00Z',
     read: false,
     testId: `test-${id}`,
+    packageId: null,
+    deckId: null,
+    itemCount: null,
     title: `Đề ${id}`,
     note: null,
     postId: null,
@@ -65,6 +68,13 @@ it('counts what is unread and opens the right page', async () => {
         page([
             one('a', { note: '<b>Câu 3</b> sai' }),
             one('b', { type: 'TEST_ARCHIVED', read: true }),
+            one('d', {
+                type: 'PACKAGE_RETRACTED',
+                testId: null,
+                packageId: 'p-1',
+                itemCount: 38,
+                title: 'Sách X',
+            }),
             one('c', {
                 type: 'PLAN_ENDING',
                 testId: null,
@@ -77,6 +87,7 @@ it('counts what is unread and opens the right page', async () => {
     await render(bell);
     await click('Thông báo, 2 chưa đọc');
     expect(text()).toContain('Đề “Đề a” được trả về để sửa');
+    expect(text()).toContain('38 mục của lô “Sách X” đã bị gỡ');
     // What a reviewer wrote is text, never markup.
     expect(text()).toContain('<b>Câu 3</b> sai');
     expect(text()).toMatch(/Gói Pro hết hạn lúc .*29\/12/);
@@ -84,6 +95,7 @@ it('counts what is unread and opens the right page', async () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
         '/my/tests/test-a',
         '/my/tests/test-b',
+        '/my/packages/p-1',
         '/account/plan',
     ]);
     await click(links[1] as HTMLElement);

@@ -20,6 +20,7 @@ class ModulesTest {
         assertThat(modules.stream().map(m -> m.getIdentifier().toString()))
                 .containsExactlyInAnyOrder(
                         "identity",
+                        "intake",
                         "billing",
                         "content",
                         "practice",

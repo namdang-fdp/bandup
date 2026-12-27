@@ -27,9 +27,13 @@ public class Notification {
     @Enumerated(EnumType.STRING)
     private NotificationType type;
 
-    /** About a test or an article: its id, its title at that time and what the reviewer wrote. */
+    /**
+     * About a test, a deck or an article: its id, its title at that time and what the reviewer
+     * wrote.
+     */
     private UUID testId;
 
+    private UUID deckId;
     private UUID postId;
 
     /** Null when the article is not public. */
@@ -37,6 +41,11 @@ public class Notification {
 
     private String title;
     private String note;
+
+    /** About a package: its id, its title and note as above, and how many items it is about. */
+    private UUID packageId;
+
+    private Integer itemCount;
 
     /** About a plan. */
     private String planName;

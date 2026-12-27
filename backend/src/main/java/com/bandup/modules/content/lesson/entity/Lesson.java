@@ -51,4 +51,18 @@ public class Lesson extends BaseEntity {
 
     private UUID createdBy;
     private Instant publishedAt;
+
+    /** Null when it was made on the web. */
+    private UUID intakeItemId;
+
+    /** What a reviewer reads; null unless it came in a package and waits for a review. */
+    private UUID reviewRevision;
+
+    private int editVersion;
+
+    /** Whoever read it before has to read it again. */
+    public void edited() {
+        editVersion++;
+        if (reviewRevision != null) reviewRevision = UUID.randomUUID();
+    }
 }

@@ -20,7 +20,7 @@ import {
 import { Workspace } from '@/components/workspace';
 import { cn } from '@/lib/utils';
 import { deleteQuestion, type IdeaQuestion } from '../api/ideas';
-import { useDeckAction, useMayPublish } from '../hooks/use-decks';
+import { useDeckAction, useMay } from '../hooks/use-decks';
 import { useIdeas, useMissing } from '../hooks/use-ideas';
 import { useToast } from '../hooks/use-toast';
 import { kinds, topics } from '../utils/ai-prompt';
@@ -40,11 +40,11 @@ export function Ideas() {
     const kind = known(params.get('kind'), kinds);
     const topic = known(params.get('topic'), topics);
     const ideas = useIdeas();
-    const mayPublish = useMayPublish();
+    const mayManage = useMay('idea:manage');
     return (
         <Workspace
             title={t('title')}
-            actions={mayPublish && <AddQuestions />}
+            actions={mayManage && <AddQuestions />}
             description={
                 ideas.data?.available &&
                 t('left', { count: ideas.data.leftToday })
@@ -110,7 +110,7 @@ export function Ideas() {
                                         <Question
                                             key={question.id}
                                             question={question}
-                                            deletable={mayPublish}
+                                            deletable={mayManage}
                                         />
                                     ))}
                             </ul>

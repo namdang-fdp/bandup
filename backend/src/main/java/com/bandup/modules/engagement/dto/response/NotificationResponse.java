@@ -22,17 +22,29 @@ public record NotificationResponse(
                 UUID postId,
         @Schema(
                         types = {"string", "null"},
+                        description = "The deck it is about; it may be gone by now")
+                UUID deckId,
+        @Schema(
+                        types = {"string", "null"},
                         description = "Address of the article, when it was public at that time")
                 String postSlug,
         @Schema(
                         types = {"string", "null"},
                         description =
-                                "Title of the test, the article or the study time, at that time")
+                                "Title of the test, the article, the deck, the package or the study time, at that time")
                 String title,
         @Schema(
                         types = {"string", "null"},
                         description = "What the reviewer wrote")
                 String note,
+        @Schema(
+                        types = {"string", "null"},
+                        description = "The package it is about")
+                UUID packageId,
+        @Schema(
+                        types = {"integer", "null"},
+                        description = "How many items of the package")
+                Integer itemCount,
         @Schema(
                         types = {"string", "null"},
                         description = "The plan that ends")

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import * as reviews from '@/features/vocabulary/api/deck-reviews';
 import * as api from '@/features/vocabulary/api/decks';
 import { AddCards } from '@/features/vocabulary/components/add-cards';
 import { DeckPage } from '@/features/vocabulary/components/deck-page';
@@ -23,6 +24,7 @@ import { card, deck, words } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
 vi.mock('@/features/vocabulary/api/decks');
+vi.mock('@/features/vocabulary/api/deck-reviews');
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('@/components/ui/goey-toaster', () => ({ gooeyToast: toast }));
 
@@ -33,6 +35,7 @@ const summary = (changes: Partial<api.DeckSummary> = {}): api.DeckSummary => ({
     title: 'Môi trường',
     description: 'Tuần 1',
     visibility: 'PRIVATE',
+    inReview: false,
     createdAt: '2026-12-24T01:00:00Z',
     itemCount: 42,
     knownCount: 18,
@@ -52,6 +55,7 @@ const offline = new ApiError(null, 'NETWORK_ERROR');
 
 beforeEach(() => {
     vi.resetAllMocks();
+    vi.mocked(reviews.listSteps).mockResolvedValue([]);
     router.push.mockImplementation((href: string) =>
         history.replaceState(null, '', href),
     );
@@ -414,24 +418,60 @@ it('fills the table with what an AI answered, below what is typed', async () => 
     });
 });
 
-it('lets only staff share a deck, and asks first', async () => {
+it('asks a reviewer before a deck is shared', async () => {
+    vi.mocked(reviews.submitDeck).mockRejectedValueOnce(offline);
     await screen.render(<DeckPage id="d-1" />);
     await click('Thao tác với bộ Môi trường');
-    expect(button(t.share.start)).toBeUndefined();
-
-    vi.mocked(api.shareDeck).mockRejectedValueOnce(offline);
-    await screen.render(<DeckPage key="staff" id="d-1" />, {
-        permissions: ['content:publish'],
-    });
-    await click('Thao tác với bộ Môi trường');
+    expect(button(t.share.stop)).toBeUndefined();
     await click(t.share.start);
     expect(text()).toContain(t.share.startText);
-    expect(api.shareDeck).not.toHaveBeenCalled();
+    expect(reviews.submitDeck).not.toHaveBeenCalled();
     await click(t.share.start);
     expect(text()).toContain(messages.errors.NETWORK_ERROR);
     await click(t.share.start);
-    expect(api.shareDeck).toHaveBeenLastCalledWith('d-1');
+    expect(reviews.submitDeck).toHaveBeenLastCalledWith('d-1');
     expect(toast.success).toHaveBeenCalled();
+});
+
+it('withdraws a new version while the old one stays shared', async () => {
+    vi.mocked(api.getDeck).mockResolvedValue(
+        deck(words(), { visibility: 'PUBLIC', inReview: true }),
+    );
+    await screen.render(<DeckPage id="d-1" />);
+    expect(text()).toContain(`${t.share.on} · ${t.share.waits}`);
+    await click('Thao tác với bộ Môi trường');
+    expect(button(t.share.again)).toBeUndefined();
+    expect(button(t.share.stop)).toBeDefined();
+    await click(t.share.withdraw);
+    await click(t.share.withdraw);
+    expect(reviews.withdrawDeck).toHaveBeenCalledWith('d-1');
+    expect(api.unshareDeck).not.toHaveBeenCalled();
+});
+
+it('shows why a deck came back until it is sent again', async () => {
+    const step = (
+        id: string,
+        action: reviews.DeckStep['action'],
+        note: string | null = null,
+    ) => ({
+        id,
+        action,
+        note,
+        actorName: null,
+        createdAt: '2026-12-26T03:00:00Z',
+    });
+    vi.mocked(reviews.listSteps).mockResolvedValue([
+        step('1', 'SUBMIT'),
+        step('2', 'REQUEST_CHANGES', 'Thẻ 3 sai nghĩa'),
+    ]);
+    await screen.render(<DeckPage id="d-1" />);
+    expect(text()).toContain('Thẻ 3 sai nghĩa');
+    vi.mocked(reviews.listSteps).mockResolvedValue([
+        step('2', 'REQUEST_CHANGES', 'Thẻ 3 sai nghĩa'),
+        step('3', 'SUBMIT'),
+    ]);
+    await screen.render(<DeckPage key="again" id="d-1" />);
+    expect(text()).not.toContain('Thẻ 3 sai nghĩa');
 });
 
 it('lets only staff change the picture of a deck, when they save', async () => {

@@ -3,6 +3,7 @@ import axios from 'axios';
 import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import * as api from '@/features/content/api/lessons';
+import { ReadingContext } from '@/components/reading';
 import { LessonEditor } from '@/features/content/components/lesson-editor';
 import { Lessons } from '@/features/content/components/lessons';
 import { NewLesson } from '@/features/content/components/new-lesson';
@@ -42,6 +43,7 @@ const lesson = (changes: Partial<api.Lesson> = {}): api.Lesson => ({
     transcript: 'In a classroom, you start again.',
     transcriptStatus: 'IDLE',
     status: 'DRAFT',
+    reviewRevision: null,
     createdAt: '2026-12-25T03:00:00Z',
     publishedAt: null,
     ...changes,
@@ -239,7 +241,7 @@ it('publishes the typed text after saying what it does to results', async () => 
     expect(api.publishLesson).not.toHaveBeenCalled();
     await answer(t.publish);
     expect(api.updateLesson).toHaveBeenCalledTimes(1);
-    expect(api.publishLesson).toHaveBeenCalledWith('l-1');
+    expect(api.publishLesson).toHaveBeenCalledWith('l-1', null);
     expect(toast.success).toHaveBeenCalledWith(
         t.toast.published.title,
         t.toast.published.text,
@@ -284,4 +286,83 @@ it('counts words the way learners write them', () => {
     expect(longSentences(`Hi there. A ${words(300)} – .`)).toEqual([
         { start: expect.stringMatching(/^A well-known/), words: 301 },
     ]);
+});
+
+it('publishes only the version that is in the form', async () => {
+    vi.mocked(api.publishLesson).mockRejectedValue(
+        new ApiError(409, 'LESSON_CHANGED'),
+    );
+    await open(lesson({ reviewRevision: 'r-1' }));
+    vi.mocked(api.getLesson).mockResolvedValue(
+        lesson({ reviewRevision: 'r-2', transcript: 'Edited by another.' }),
+    );
+    await click(t.publish);
+    await answer(t.publish);
+    expect(api.publishLesson).toHaveBeenLastCalledWith('l-1', 'r-1');
+    expect(text()).toContain(messages.errors.LESSON_CHANGED);
+    await settle();
+    expect(transcript().value).toBe('Edited by another.');
+    await answer(t.publish);
+    expect(api.publishLesson).toHaveBeenLastCalledWith('l-1', 'r-2');
+});
+
+it('keeps typed text, and publishes what saving it gave', async () => {
+    const onRead = vi.fn();
+    vi.mocked(api.getLesson).mockResolvedValue(
+        lesson({ reviewRevision: 'r-1' }),
+    );
+    await screen.render(
+        <ReadingContext
+            value={{
+                back: { href: '/p', text: 'Về lô' },
+                onward: '/p',
+                bar: null,
+                onRead,
+            }}
+        >
+            <LessonEditor id="l-1" />
+        </ReadingContext>,
+        reviewer,
+    );
+    await write(transcript(), 'Typed by hand.');
+    vi.mocked(api.getLesson).mockResolvedValue(
+        lesson({ reviewRevision: 'r-2', transcript: 'Edited by another.' }),
+    );
+    document.querySelector('video')!.dispatchEvent(new Event('error'));
+    await settle();
+    expect(transcript().value).toBe('Typed by hand.');
+    expect(document.querySelector('form[data-unsaved]')).not.toBeNull();
+    expect(onRead.mock.calls).toEqual([['r-1']]);
+    vi.mocked(api.updateLesson).mockImplementation(async (_, body) =>
+        lesson({ ...body, reviewRevision: 'r-3' }),
+    );
+    vi.mocked(api.publishLesson).mockResolvedValue(
+        lesson({ status: 'PUBLISHED' }),
+    );
+    await click(t.publish);
+    await answer(t.publish);
+    expect(api.publishLesson).toHaveBeenCalledWith('l-1', 'r-3');
+});
+
+it('tells a package which version of a lesson was read', async () => {
+    const onRead = vi.fn();
+    vi.mocked(api.getLesson).mockResolvedValue(
+        lesson({ reviewRevision: 'r-1' }),
+    );
+    await screen.render(
+        <ReadingContext
+            value={{
+                back: { href: '/admin/intake/p-1', text: 'Về lô' },
+                onward: '/admin/intake/p-1',
+                bar: <p>Máy thấy</p>,
+                onRead,
+            }}
+        >
+            <LessonEditor id="l-1" />
+        </ReadingContext>,
+        reviewer,
+    );
+    expect(onRead.mock.calls).toEqual([['r-1']]);
+    expect(text()).toContain('Máy thấy');
+    expect(button('Về lô')!.getAttribute('href')).toBe('/admin/intake/p-1');
 });

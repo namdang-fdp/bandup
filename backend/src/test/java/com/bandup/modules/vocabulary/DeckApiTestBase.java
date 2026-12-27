@@ -74,4 +74,32 @@ public abstract class DeckApiTestBase extends CatalogApiTestBase {
     protected int rows(String table) {
         return jdbc.queryForObject("SELECT count(*) FROM vocabulary." + table, Integer.class);
     }
+
+    protected Reply submit(String user, String deck) {
+        return call("POST", user, DECKS + "/" + deck + "/submit", null);
+    }
+
+    /** As a reviewer reads it. */
+    protected JsonNode submitted(String user, String deck) {
+        var reply = call("GET", user, "/admin/decks/" + deck, null);
+        assertThat(reply.status()).as(reply.body().toString()).isEqualTo(200);
+        return reply.data();
+    }
+
+    protected Reply decide(
+            String user, String deck, String action, String submission, String note) {
+        var body = JSON.createObjectNode();
+        if (submission != null) body.put("submissionId", submission);
+        if (note != null) body.put("note", note);
+        return call("POST", user, "/admin/decks/" + deck + "/" + action, body);
+    }
+
+    /** The whole way into the library. */
+    protected void share(String owner, String deck) {
+        var asked = submit(owner, deck);
+        assertThat(asked.status()).as(asked.body().toString()).isEqualTo(200);
+        String submission = submitted("boss", deck).path("submissionId").asString();
+        var done = decide("boss", deck, "publish", submission, null);
+        assertThat(done.status()).as(done.body().toString()).isEqualTo(200);
+    }
 }

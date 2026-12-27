@@ -5,6 +5,7 @@ import * as imports from '@/features/content/api/ai-imports';
 import * as api from '@/features/content/api/tests';
 import { MyTest } from '@/features/content/components/my-test';
 import { ReviewQueue } from '@/features/content/components/review-queue';
+import { ReadingContext } from '@/components/reading';
 import { TestReview } from '@/features/content/components/test-review';
 import { ApiError } from '@/lib/api/errors';
 import messages from '../../../../messages/vi.json';
@@ -330,4 +331,72 @@ it('opens a draft in the editor', async () => {
     read.mockResolvedValue(draft());
     await screen.render(<MyTest id="test-2" />);
     expect(button(c.editor.submit)).toBeDefined();
+});
+
+const press = async (key: string) => {
+    await act(
+        async () =>
+            void document.body.dispatchEvent(
+                new KeyboardEvent('keydown', { key, bubbles: true }),
+            ),
+    );
+    await settle();
+};
+
+it('tells a package what was read, and goes on in it', async () => {
+    const onRead = vi.fn();
+    vi.mocked(api.publishTest).mockResolvedValue({} as never);
+    await screen.render(
+        <ReadingContext
+            value={{
+                back: { href: '/admin/intake/p-1', text: 'Về lô' },
+                onward: '/admin/tests/test-2',
+                bar: <p>Máy thấy</p>,
+                onRead,
+            }}
+        >
+            <TestReview id="test-1" />
+        </ReadingContext>,
+        reviewer,
+    );
+    expect(onRead.mock.calls).toEqual([['s-2']]);
+    expect(text()).toContain('Máy thấy');
+    expect(button('Về lô')!.getAttribute('href')).toBe('/admin/intake/p-1');
+    // One key is not enough to publish.
+    await press('p');
+    expect(api.publishTest).not.toHaveBeenCalled();
+    const asked = document.querySelector('[role=alertdialog]')!;
+    await click(
+        [...asked.querySelectorAll('button')].find(
+            (one) => one.textContent === c.review.publish,
+        )!,
+    );
+    expect(api.publishTest).toHaveBeenCalledWith('test-1', 's-2');
+    expect(router.push).toHaveBeenCalledWith('/admin/tests/test-2');
+});
+
+it('returns with R in a package, and has no keys outside of one', async () => {
+    await open();
+    await press('r');
+    await press('p');
+    expect(document.querySelector('[role=dialog], [role=alertdialog]')).toBe(
+        null,
+    );
+    await screen.render(
+        <ReadingContext
+            value={{
+                back: { href: '/admin/intake/p-1', text: 'Về lô' },
+                onward: '/admin/intake/p-1',
+                bar: null,
+                onRead: vi.fn(),
+            }}
+        >
+            <TestReview id="test-2" />
+        </ReadingContext>,
+        reviewer,
+    );
+    await press('r');
+    expect(document.querySelector('[role=dialog]')!.textContent).toContain(
+        c.review.returnTitle,
+    );
 });

@@ -2,8 +2,6 @@ package com.bandup.modules.vocabulary;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.bandup.ApiClient.Reply;
-
 import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.JsonNode;
@@ -14,10 +12,6 @@ import java.util.UUID;
 
 class SharedDeckTest extends DeckApiTestBase {
     private static final String SHARED = "/shared-decks";
-
-    private Reply share(String user, String deck) {
-        return call("PUT", user, SHARED + "/" + deck, null);
-    }
 
     private List<String> titles(String query) {
         return call("GET", "stranger", SHARED + query, null)
@@ -54,8 +48,7 @@ class SharedDeckTest extends DeckApiTestBase {
         var deck = created("reviewer", request);
         answer("reviewer", deck);
         assertThat(deck.path("visibility").asString()).isEqualTo("PRIVATE");
-        assertThat(share("reviewer", id(deck)).status()).isEqualTo(200);
-        assertThat(share("reviewer", id(deck)).status()).isEqualTo(200);
+        share("reviewer", id(deck));
         assertThat(opened("reviewer", id(deck)).path("visibility").asString()).isEqualTo("PUBLIC");
 
         var listed = call("GET", "stranger", SHARED + "?query=môi", null);
@@ -96,8 +89,7 @@ class SharedDeckTest extends DeckApiTestBase {
             if (wasShared) {
                 share("reviewer", deck);
                 // Another member of staff takes it down.
-                assertThat(call("DELETE", "boss", SHARED + "/" + deck, null).status())
-                        .isEqualTo(200);
+                assertThat(decide("boss", deck, "archive", null, "Sai").status()).isEqualTo(200);
             }
             assertThat(titles("")).isEmpty();
             for (String user : List.of("stranger", "boss", "reviewer")) {
@@ -105,30 +97,26 @@ class SharedDeckTest extends DeckApiTestBase {
                 assertThat(call("POST", user, SHARED + "/" + deck + "/copy", null).status())
                         .isEqualTo(404);
             }
-            assertThat(call("DELETE", "boss", SHARED + "/" + deck, null).status()).isEqualTo(404);
+            assertThat(decide("boss", deck, "archive", null, "Sai").status())
+                    .isEqualTo(wasShared ? 409 : 404);
         }
         assertThat(terms(opened("reviewer", deck))).containsExactly("secret");
     }
 
     @Test
-    void learnersShareNothingAndTakeNothingDown() {
-        String own = id(created("learner", deck("Của tôi", "a", "b")));
-        assertThat(share("learner", own).status()).isEqualTo(403);
-        assertThat(share("boss", own).status()).isEqualTo(404);
-
-        String shared = id(created("reviewer", deck("Chung", "a", "b")));
-        share("reviewer", shared);
-        assertThat(call("DELETE", "learner", SHARED + "/" + shared, null).status()).isEqualTo(403);
-        assertThat(call("GET", "learner", DECKS + "/" + shared, null).status()).isEqualTo(404);
-        assertThat(call("DELETE", "learner", DECKS + "/" + shared, null).status()).isEqualTo(404);
-        assertThat(call("GET", null, SHARED, null).status()).isEqualTo(401);
+    void onlyTheOwnerTakesADeckOutWithoutAReviewer() {
+        String shared = id(created("learner", deck("Chung", "a", "b")));
+        share("learner", shared);
         assertThat(titles("")).containsExactly("Chung");
-    }
-
-    @Test
-    void anEmptyDeckIsNotShared() {
-        var reply = share("reviewer", id(created("reviewer", deck("Trống"))));
-        assertThat(reply.status()).isEqualTo(409);
-        assertThat(reply.body().toString()).contains("DECK_EMPTY");
+        for (String user : List.of("stranger", "boss")) {
+            assertThat(call("DELETE", user, SHARED + "/" + shared, null).status()).isEqualTo(404);
+            assertThat(call("GET", user, DECKS + "/" + shared, null).status()).isEqualTo(404);
+            assertThat(call("DELETE", user, DECKS + "/" + shared, null).status()).isEqualTo(404);
+        }
+        assertThat(call("GET", null, SHARED, null).status()).isEqualTo(401);
+        assertThat(call("DELETE", "learner", SHARED + "/" + shared, null).status()).isEqualTo(200);
+        assertThat(titles("")).isEmpty();
+        assertThat(call("DELETE", "learner", SHARED + "/" + shared, null).status()).isEqualTo(409);
+        assertThat(terms(opened("learner", shared))).containsExactly("a");
     }
 }

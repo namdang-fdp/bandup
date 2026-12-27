@@ -23,10 +23,14 @@ public class Deck extends BaseEntity {
     private String title;
     private String description;
 
+    /** The item of a package it came in; null for a deck made on the web. */
+    private UUID intakeItemId;
+
+    /** PUBLIC while learners see a copy of it, see {@link DeckSubmission}. */
     @Enumerated(EnumType.STRING)
     private DeckVisibility visibility = DeckVisibility.PRIVATE;
 
-    /** Copies of a deck name the same file. */
+    /** Copies and submissions of a deck name the same file. */
     private String coverObjectKey;
 
     /** The owner's fastest matching game; null before the first. */

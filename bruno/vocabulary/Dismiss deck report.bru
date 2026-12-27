@@ -1,0 +1,20 @@
+meta {
+  name: Dismiss deck report
+  type: http
+  seq: 647
+}
+
+post {
+  url: http://localhost:3000/api/v1/admin/deck-flags/{{flagId}}/dismiss
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs content:review.
+}

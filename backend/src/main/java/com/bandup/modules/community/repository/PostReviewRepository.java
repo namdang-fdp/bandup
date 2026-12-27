@@ -18,6 +18,9 @@ public interface PostReviewRepository extends JpaRepository<PostReview, UUID> {
     Optional<PostReview> findFirstByPostIdAndActionOrderByIdDesc(
             UUID postId, PostReviewAction action);
 
+    List<PostReview> findByPostIdInAndActionOrderById(
+            Collection<UUID> postIds, PostReviewAction action);
+
     /** The newest step of each article, if it has one. */
     @Query(
             """

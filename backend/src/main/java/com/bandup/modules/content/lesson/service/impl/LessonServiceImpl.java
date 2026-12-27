@@ -39,6 +39,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -65,6 +66,9 @@ public class LessonServiceImpl implements LessonService {
     /** Room for a batch of about forty lessons, each with a file and a picture. */
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-lesson-upload", 30, 200);
 
+    private static final RateLimit BULK_UPLOAD_LIMIT =
+            new RateLimit("content-lesson-bulk-upload", 100, 1000);
+
     private static final RateLimit DRAFT_LIMIT = new RateLimit("content-lesson-draft", 20, 100);
     private static final Duration READ_TTL = Duration.ofHours(1);
 
@@ -83,16 +87,25 @@ public class LessonServiceImpl implements LessonService {
     }
 
     @Override
-    public UploadResponse createUpload(UUID actorId, CreateLessonUploadRequest request) {
-        limiter.check(UPLOAD_LIMIT, actorId);
+    public UploadResponse createUpload(
+            UUID actorId, boolean bulk, CreateLessonUploadRequest request) {
+        limiter.check(bulk ? BULK_UPLOAD_LIMIT : UPLOAD_LIMIT, actorId);
         return mapper.toResponse(
                 storage.presignUpload(UPLOADS.get(request.kind()), actorId, request.contentType()));
     }
 
     @Override
     public LessonResponse create(UUID actorId, CreateLessonRequest request) {
+        return get(create(actorId, null, request));
+    }
+
+    @Override
+    public void createFromIntake(UUID actorId, UUID itemId, CreateLessonRequest request) {
+        if (!lessons.existsByIntakeItemId(itemId)) create(actorId, itemId, request);
+    }
+
+    private UUID create(UUID actorId, UUID itemId, CreateLessonRequest request) {
         List<String> stored = new ArrayList<>();
-        UUID id;
         try {
             // Outside a transaction: copying a file can take seconds.
             var kind = LessonFileKind.valueOf(request.mediaKind().name());
@@ -105,12 +118,11 @@ public class LessonServiceImpl implements LessonService {
                                     actorId,
                                     request.posterUploadKey(),
                                     stored);
-            id = lessons.save(mapper.toEntity(request, actorId, media, poster)).getId();
+            return lessons.save(mapper.toEntity(request, actorId, itemId, media, poster)).getId();
         } catch (RuntimeException e) {
             deleteUnused(stored);
             throw e;
         }
-        return get(id);
     }
 
     private String promote(LessonFileKind kind, UUID actorId, String key, List<String> stored) {
@@ -143,6 +155,7 @@ public class LessonServiceImpl implements LessonService {
                             requireNotPublished(lesson);
                             mapper.update(lesson, request);
                             lesson.setTranscriptStatus(TranscriptStatus.IDLE);
+                            lesson.edited();
                         }));
     }
 
@@ -166,22 +179,72 @@ public class LessonServiceImpl implements LessonService {
     }
 
     @Override
-    public LessonResponse publish(UUID lessonId) {
+    public LessonResponse publish(UUID lessonId, UUID revision) {
         return response(
                 change(
                         lessonId,
                         lesson -> {
                             requireNotPublished(lesson);
-                            if (lesson.getTranscript().isBlank())
-                                throw new ApiException(LessonError.LESSON_INCOMPLETE, null);
-                            lesson.setStatus(LessonStatus.PUBLISHED);
-                            lesson.setPublishedAt(Instant.now());
+                            if (!Objects.equals(revision, lesson.getReviewRevision()))
+                                throw new ApiException(LessonError.LESSON_CHANGED, null);
+                            publish(lesson);
                         }));
+    }
+
+    private static void publish(Lesson lesson) {
+        requireNotPublished(lesson);
+        if (lesson.getTranscript().isBlank())
+            throw new ApiException(LessonError.LESSON_INCOMPLETE, null);
+        lesson.setStatus(LessonStatus.PUBLISHED);
+        lesson.setPublishedAt(Instant.now());
+        lesson.setReviewRevision(null);
+    }
+
+    @Override
+    public void submit(UUID lessonId) {
+        change(
+                lessonId,
+                lesson -> {
+                    if (lesson.getStatus() == LessonStatus.DRAFT
+                            && lesson.getReviewRevision() == null)
+                        lesson.setReviewRevision(UUID.randomUUID());
+                });
+    }
+
+    @Override
+    public void publishReviewed(UUID lessonId, UUID revision) {
+        change(
+                lessonId,
+                lesson -> {
+                    requireWaiting(lesson, revision);
+                    publish(lesson);
+                });
+    }
+
+    @Override
+    public void giveBack(UUID lessonId, UUID revision) {
+        change(
+                lessonId,
+                lesson -> {
+                    requireWaiting(lesson, revision);
+                    lesson.setReviewRevision(null);
+                });
+    }
+
+    private static void requireWaiting(Lesson lesson, UUID revision) {
+        if (revision == null || !revision.equals(lesson.getReviewRevision()))
+            throw new ApiException(LessonError.LESSON_CHANGED, null);
     }
 
     @Override
     public LessonResponse archive(UUID lessonId) {
-        return response(change(lessonId, lesson -> lesson.setStatus(LessonStatus.ARCHIVED)));
+        return response(
+                change(
+                        lessonId,
+                        lesson -> {
+                            lesson.setStatus(LessonStatus.ARCHIVED);
+                            lesson.setReviewRevision(null);
+                        }));
     }
 
     /** One change at a time, and none while a draft is on its way. Returns what was stored. */

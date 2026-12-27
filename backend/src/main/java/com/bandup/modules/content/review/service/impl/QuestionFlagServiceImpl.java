@@ -7,12 +7,14 @@ import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.review.dto.request.ListFlagsRequest;
 import com.bandup.modules.content.review.dto.response.FlagResponse;
 import com.bandup.modules.content.review.dto.response.MyTestFlagResponse;
+import com.bandup.modules.content.review.entity.OpenFlag;
 import com.bandup.modules.content.review.enumType.FlagReason;
 import com.bandup.modules.content.review.enumType.FlagStatus;
 import com.bandup.modules.content.review.exception.ReviewError;
 import com.bandup.modules.content.review.mapper.QuestionFlagMapper;
 import com.bandup.modules.content.review.repository.QuestionFlagRepository;
 import com.bandup.modules.content.review.service.QuestionFlagService;
+import com.bandup.modules.intake.api.IntakeApi;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +29,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -37,6 +40,7 @@ public class QuestionFlagServiceImpl implements QuestionFlagService {
 
     QuestionFlagRepository flags;
     QuestionFlagMapper mapper;
+    IntakeApi intake;
 
     @Override
     @Transactional
@@ -56,8 +60,17 @@ public class QuestionFlagServiceImpl implements QuestionFlagService {
     @Override
     @Transactional(readOnly = true)
     public Page<FlagResponse> list(Principal actor, ListFlagsRequest request) {
-        return flags.findOpen(
-                admin(actor) ? null : actor.id(), PageRequest.of(request.page(), request.size()));
+        var found =
+                flags.findOpen(
+                        admin(actor) ? null : actor.id(),
+                        PageRequest.of(request.page(), request.size()));
+        var sent =
+                intake.packagesOf(
+                        found.stream()
+                                .map(OpenFlag::intakeItemId)
+                                .filter(Objects::nonNull)
+                                .toList());
+        return found.map(flag -> mapper.toResponse(flag, sent.get(flag.intakeItemId())));
     }
 
     @Override

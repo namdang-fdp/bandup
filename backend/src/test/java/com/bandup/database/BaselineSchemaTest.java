@@ -22,15 +22,17 @@ class BaselineSchemaTest {
     private static final Map<String, Integer> TABLES =
             Map.of(
                     "identity",
-                    7,
+                    8,
+                    "intake",
+                    4,
                     "billing",
                     10,
                     "content",
-                    21,
+                    22,
                     "practice",
                     15,
                     "vocabulary",
-                    8,
+                    12,
                     "analytics",
                     7,
                     "engagement",
@@ -65,11 +67,11 @@ class BaselineSchemaTest {
                                         r -> (String) r.get("s"),
                                         r -> ((Number) r.get("n")).intValue()));
         assertThat(perSchema).isEqualTo(TABLES);
-        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(120);
+        assertThat(perSchema.values().stream().mapToInt(Integer::intValue).sum()).isEqualTo(130);
     }
 
     @Test
-    void onlyPlatformLivesOutsideTheNineSchemasAndNoTablesOwnedByOtherComponents() {
+    void onlyPlatformLivesOutsideTheModuleSchemasAndNoTablesOwnedByOtherComponents() {
         assertThat(
                         jdbc.queryForList(
                                 "SELECT table_schema || '.' || table_name FROM information_schema.tables"
@@ -106,17 +108,21 @@ class BaselineSchemaTest {
                     .as(module)
                     .isEqualTo(
                             switch (module) {
-                                case "identity" -> List.of("1", "2", "3", "4", "5", "6", "7", "8");
-                                case "engagement" -> List.of("1", "2", "3", "4", "5", "6", "7");
+                                case "identity" ->
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
                                 case "practice" ->
                                         List.of("1", "2", "3", "4", "5", "6", "7", "8", "9", "10");
-                                case "vocabulary", "community" ->
-                                        List.of("1", "2", "3", "4", "5", "6");
+                                case "community" -> List.of("1", "2", "3", "4", "5", "6", "7");
+                                case "vocabulary" ->
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8");
+                                case "engagement" ->
+                                        List.of("1", "2", "3", "4", "5", "6", "7", "8", "9");
                                 case "billing", "room" -> List.of("1", "2", "3", "4", "5");
                                 case "content" ->
                                         List.of(
                                                 "1", "2", "3", "4", "5", "6", "7", "8", "9", "10",
-                                                "11", "12");
+                                                "11", "12", "13", "14", "15");
+                                case "intake" -> List.of("1");
                                 case "analytics" -> List.of("1", "2", "3");
                                 default -> List.of("1");
                             });
@@ -134,7 +140,7 @@ class BaselineSchemaTest {
                                         + " GROUP BY r.code ORDER BY r.code",
                                 String.class))
                 .containsExactly(
-                        "ADMIN:billing:manage,blog:review,content:publish,content:review,room:moderate,user:manage",
+                        "ADMIN:billing:manage,blog:review,content:publish,content:review,idea:manage,room:moderate,user:manage",
                         "CONTENT_REVIEWER:blog:review,content:publish,content:review",
                         "USER:blog:write,content:write");
     }

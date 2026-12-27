@@ -13,7 +13,10 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
-/** Tells authors what became of their tests, unless they did it themselves. */
+/**
+ * Tells authors what became of their tests, unless they did it themselves. Tests decided with their
+ * whole package are left to {@link PackageDecidedListener}.
+ */
 @Component
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -22,7 +25,7 @@ public class TestReviewListener {
 
     @ApplicationModuleListener
     void on(TestPublishedEvent event) {
-        if (event.byAuthor()) return;
+        if (event.byAuthor() || event.packageId() != null) return;
         notifications.addTest(
                 event.id(),
                 event.authorId(),
@@ -35,7 +38,7 @@ public class TestReviewListener {
 
     @ApplicationModuleListener
     void on(TestReturnedEvent event) {
-        if (event.byAuthor()) return;
+        if (event.byAuthor() || event.packageId() != null) return;
         notifications.addTest(
                 event.id(),
                 event.authorId(),
@@ -48,7 +51,7 @@ public class TestReviewListener {
 
     @ApplicationModuleListener
     void on(TestArchivedEvent event) {
-        if (event.byAuthor()) return;
+        if (event.byAuthor() || event.packageId() != null) return;
         notifications.addTest(
                 event.id(),
                 event.authorId(),

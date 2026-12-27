@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 @Slf4j
 @Service
@@ -35,21 +36,35 @@ public class AiWorkServiceImpl implements AiWorkService {
 
     @Override
     public void requireReady(UUID userId) {
+        var spent = usd(costsOfToday(), AiBudgetPolicy::counts);
+        if (budget.spent(spent)) throw new ApiException(AiWorkError.AI_BUDGET_SPENT, null);
+        if (running.existsById(userId)) throw new ApiException(AiWorkError.AI_WORK_RUNNING, null);
+    }
+
+    @Override
+    public BigDecimal leftForPackages() {
+        var costs = costsOfToday();
+        return budget.usdPerDay()
+                .subtract(usd(costs, AiBudgetPolicy::counts))
+                .min(budget.packagesUsdPerDay().subtract(usd(costs, AiBudgetPolicy::ofPackages)))
+                .max(BigDecimal.ZERO);
+    }
+
+    private List<AiServiceAdapter.Cost> costsOfToday() {
         var now = Instant.now();
-        List<AiServiceAdapter.Cost> costs;
         try {
-            costs = ai.costs(AiBudgetPolicy.startOfDay(now), now);
+            return ai.costs(AiBudgetPolicy.startOfDay(now), now);
         } catch (AiUnavailableException e) {
             log.warn("The costs of today cannot be read: {}", e.getMessage());
             throw new ApiException(AiWorkError.AI_WORK_UNAVAILABLE, null);
         }
-        var spent =
-                costs.stream()
-                        .filter(cost -> AiBudgetPolicy.counts(cost.feature()))
-                        .map(AiServiceAdapter.Cost::usd)
-                        .reduce(BigDecimal.ZERO, BigDecimal::add);
-        if (budget.spent(spent)) throw new ApiException(AiWorkError.AI_BUDGET_SPENT, null);
-        if (running.existsById(userId)) throw new ApiException(AiWorkError.AI_WORK_RUNNING, null);
+    }
+
+    private static BigDecimal usd(List<AiServiceAdapter.Cost> costs, Predicate<String> features) {
+        return costs.stream()
+                .filter(cost -> features.test(cost.feature()))
+                .map(AiServiceAdapter.Cost::usd)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Override

@@ -1,0 +1,28 @@
+meta {
+  name: Prepare upload
+  type: http
+  seq: 629
+}
+
+post {
+  url: http://localhost:3000/api/v1/intake/uploads
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+}
+
+body:json {
+  {
+    "type": "TEST",
+    "kind": "AUDIO",
+    "contentType": "audio/mpeg"
+  }
+}
+
+docs {
+  Returns a signed form. Post its fields and the file to url, then put key in the item as uploadKey. An unused file is deleted after a day.
+}

@@ -102,6 +102,5 @@ export const getSharedDeck = (id: string) =>
 export const copySharedDeck = (id: string) =>
     apiClient.post<{ data: Deck }>(`${shared(id)}/copy`).then(unwrap);
 
-export const shareDeck = (id: string) => apiClient.put(shared(id));
-
+/** Takes my own deck out of the library. */
 export const unshareDeck = (id: string) => apiClient.delete(shared(id));

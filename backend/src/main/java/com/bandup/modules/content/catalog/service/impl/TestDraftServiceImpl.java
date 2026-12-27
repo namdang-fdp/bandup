@@ -82,6 +82,8 @@ public class TestDraftServiceImpl implements TestDraftService {
                             Set.of("image/png", "image/jpeg", "image/webp"),
                             5 * MEGABYTE));
     private static final RateLimit UPLOAD_LIMIT = new RateLimit("content-upload", 20, 30);
+    private static final RateLimit BULK_UPLOAD_LIMIT =
+            new RateLimit("content-bulk-upload", 100, 1000);
     private static final int MAX_UNFINISHED = 100;
     private static final Set<TestStatus> UNFINISHED =
             Set.of(TestStatus.DRAFT, TestStatus.IN_REVIEW);
@@ -113,8 +115,8 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public UploadResponse createUpload(UUID actorId, CreateUploadRequest request) {
-        limiter.check(UPLOAD_LIMIT, actorId);
+    public UploadResponse createUpload(UUID actorId, boolean bulk, CreateUploadRequest request) {
+        limiter.check(bulk ? BULK_UPLOAD_LIMIT : UPLOAD_LIMIT, actorId);
         return mapper.toResponse(
                 storage.presignUpload(UPLOADS.get(request.kind()), actorId, request.contentType()));
     }
@@ -190,13 +192,72 @@ public class TestDraftServiceImpl implements TestDraftService {
     }
 
     @Override
-    public List<String> problems(SaveTestRequest part) {
+    public void createFromIntake(
+            UUID actorId, boolean limited, UUID itemId, SaveTestRequest request) {
+        oneAtATime(
+                actorId,
+                () -> {
+                    if (tests.existsByIntakeItemId(itemId)) return null;
+                    var test = new ExamTest();
+                    test.setIntakeItemId(itemId);
+                    return create(actorId, limited, request, test, Map.of());
+                });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, ExamTest> findByIntakeItems(Collection<UUID> itemIds) {
+        return tests.findByIntakeItemIdInOrderById(itemIds).stream()
+                .collect(
+                        Collectors.toMap(
+                                ExamTest::getIntakeItemId,
+                                Function.identity(),
+                                (older, newer) ->
+                                        older.getStatus() == TestStatus.PUBLISHED ? older : newer));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public SaveTestRequest toRequest(UUID testId) {
+        return tests.findById(testId)
+                .map(mapper::toRequest)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    public List<String> check(SaveTestRequest request) {
+        requireCovers(request);
+        if (request.sourceType() == SourceType.AI_GENERATED) throw invalid();
+        // Whether the files are really there shows when they are copied.
+        Map<Upload, StoredObject> files =
+                media(request)
+                        .filter(m -> m.uploadKey() != null)
+                        .map(m -> new Upload(m.kind(), m.uploadKey()))
+                        .distinct()
+                        .collect(
+                                Collectors.toMap(
+                                        Function.identity(),
+                                        u -> new StoredObject(u.key(), "", 0)));
+        return ExamPolicy.of(policies, request.examCode())
+                .validate(unsaved(request, files))
+                .stream()
+                .map(problem -> problem.path() + " " + problem.code())
+                .toList();
+    }
+
+    private ExamTest unsaved(SaveTestRequest request, Map<Upload, StoredObject> files) {
         var test = new ExamTest();
-        mapper.update(test, part);
+        mapper.update(test, request);
+        test.replaceSections(
+                request.sections().stream().map(s -> section(s, Map.of(), files)).toList());
+        return test;
+    }
+
+    @Override
+    public List<String> problems(SaveTestRequest part) {
+        var test = unsaved(part, Map.of());
         // The rules of part practice are weaker, so take those of a paper without its other parts.
         test.setKind(TestKind.FULL);
-        test.replaceSections(
-                part.sections().stream().map(s -> section(s, Map.of(), Map.of())).toList());
         return ExamPolicy.of(policies, part.examCode()).validate(test).stream()
                 .filter(problem -> problem.path().startsWith("sections["))
                 .filter(problem -> !problem.code().equals("AUDIO_MISSING"))

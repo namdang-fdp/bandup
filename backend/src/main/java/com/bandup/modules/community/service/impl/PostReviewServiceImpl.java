@@ -2,7 +2,6 @@ package com.bandup.modules.community.service.impl;
 
 import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
-import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.community.dto.response.PostDraftResponse;
 import com.bandup.modules.community.entity.Post;
 import com.bandup.modules.community.entity.PostReview;
@@ -47,13 +46,12 @@ public class PostReviewServiceImpl implements PostReviewService {
 
     @Override
     @Transactional
-    public PostDraftResponse publish(Principal actor, UUID postId, UUID submissionId) {
-        var post = waiting(actor, postId);
-        reviews.findFirstByPostIdAndActionOrderByIdDesc(postId, PostReviewAction.SUBMIT)
-                .filter(last -> last.getId().equals(submissionId))
-                .orElseThrow(() -> new ApiException(CommunityError.POST_OUTDATED, null));
+    public PostDraftResponse publish(
+            UUID actorId, boolean ownAllowed, UUID postId, UUID submissionId, UUID packageId) {
+        var post = waiting(actorId, ownAllowed, postId);
+        requireLast(postId, submissionId);
         publishing.publish(post);
-        var step = record(post, PostReviewAction.PUBLISH, actor, null);
+        var step = record(post, PostReviewAction.PUBLISH, actorId, null);
         events.publishEvent(
                 new PostPublishedEvent(
                         step.getId(),
@@ -61,18 +59,26 @@ public class PostReviewServiceImpl implements PostReviewService {
                         post.getAuthorId(),
                         post.getTitle(),
                         post.getSlug(),
-                        post.getAuthorId().equals(actor.id()),
-                        step.getCreatedAt()));
+                        post.getAuthorId().equals(actorId),
+                        step.getCreatedAt(),
+                        packageId));
         return drafts.getSubmitted(postId);
     }
 
     @Override
     @Transactional
-    public void sendBack(Principal actor, UUID postId, String note) {
-        var post = waiting(actor, postId);
+    public void sendBack(
+            UUID actorId,
+            boolean ownAllowed,
+            UUID postId,
+            UUID submissionId,
+            String note,
+            UUID packageId) {
+        var post = waiting(actorId, ownAllowed, postId);
+        if (submissionId != null) requireLast(postId, submissionId);
         post.setStatus(PostStatus.DRAFT);
         post.changed();
-        var step = record(post, PostReviewAction.RETURN, actor, note);
+        var step = record(post, PostReviewAction.RETURN, actorId, note);
         events.publishEvent(
                 new PostReturnedEvent(
                         step.getId(),
@@ -80,15 +86,17 @@ public class PostReviewServiceImpl implements PostReviewService {
                         post.getAuthorId(),
                         post.getTitle(),
                         note,
-                        post.getAuthorId().equals(actor.id()),
-                        step.getCreatedAt()));
+                        post.getAuthorId().equals(actorId),
+                        step.getCreatedAt(),
+                        packageId));
     }
 
     @Override
     @Transactional
-    public PostDraftResponse remove(Principal actor, UUID postId, String note) {
+    public PostDraftResponse remove(
+            UUID actorId, boolean ownAllowed, UUID postId, String note, UUID packageId) {
         var post = lock(postId);
-        requireMayDecide(actor, post);
+        requireMayDecide(actorId, ownAllowed, post);
         // The title readers knew: the author may be working on another one.
         String title =
                 publications
@@ -99,8 +107,8 @@ public class PostReviewServiceImpl implements PostReviewService {
         post.setStatus(PostStatus.REMOVED);
         // An editor that is still open must not save over this without noticing.
         post.changed();
-        reports.resolveAbout(postId, actor.id(), Instant.now());
-        var step = record(post, PostReviewAction.REMOVE, actor, note);
+        reports.resolveAbout(postId, actorId, Instant.now());
+        var step = record(post, PostReviewAction.REMOVE, actorId, note);
         events.publishEvent(
                 new PostRemovedEvent(
                         step.getId(),
@@ -108,8 +116,9 @@ public class PostReviewServiceImpl implements PostReviewService {
                         post.getAuthorId(),
                         title,
                         note,
-                        post.getAuthorId().equals(actor.id()),
-                        step.getCreatedAt()));
+                        post.getAuthorId().equals(actorId),
+                        step.getCreatedAt(),
+                        packageId));
         return drafts.getSubmitted(postId);
     }
 
@@ -138,17 +147,22 @@ public class PostReviewServiceImpl implements PostReviewService {
         return drafts.getSubmitted(postId);
     }
 
-    private Post waiting(Principal actor, UUID postId) {
+    private Post waiting(UUID actorId, boolean ownAllowed, UUID postId) {
         var post = lock(postId);
         if (post.getStatus() != PostStatus.IN_REVIEW)
             throw new ApiException(CommunityError.POST_NOT_EDITABLE, null);
-        requireMayDecide(actor, post);
+        requireMayDecide(actorId, ownAllowed, post);
         return post;
     }
 
-    private static void requireMayDecide(Principal actor, Post post) {
-        // Only administrators have this permission.
-        if (post.getAuthorId().equals(actor.id()) && !actor.permissions().contains("user:manage"))
+    private void requireLast(UUID postId, UUID submissionId) {
+        reviews.findFirstByPostIdAndActionOrderByIdDesc(postId, PostReviewAction.SUBMIT)
+                .filter(last -> last.getId().equals(submissionId))
+                .orElseThrow(() -> new ApiException(CommunityError.POST_OUTDATED, null));
+    }
+
+    private static void requireMayDecide(UUID actorId, boolean ownAllowed, Post post) {
+        if (!ownAllowed && post.getAuthorId().equals(actorId))
             throw new ApiException(CommunityError.OWN_POST, null);
     }
 
@@ -160,8 +174,8 @@ public class PostReviewServiceImpl implements PostReviewService {
         return new ApiException(CommunityError.POST_NOT_EDITABLE, null);
     }
 
-    private PostReview record(Post post, PostReviewAction action, Principal actor, String note) {
-        return reviews.saveAndFlush(new PostReview(post.getId(), action, actor.id(), note));
+    private PostReview record(Post post, PostReviewAction action, UUID actorId, String note) {
+        return reviews.saveAndFlush(new PostReview(post.getId(), action, actorId, note));
     }
 
     private Post lock(UUID postId) {

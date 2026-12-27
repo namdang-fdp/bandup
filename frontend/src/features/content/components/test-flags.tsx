@@ -156,6 +156,18 @@ function Row({
                         {flag.testTitle} · {place(flag)}
                     </Link>
                 </p>
+                {flag.packageId && (
+                    <p className="min-w-0 text-sm font-semibold break-words">
+                        <Link
+                            href={`/admin/intake/${flag.packageId}`}
+                            className="text-brand-text focus-visible:ring-ring/50 rounded-md underline underline-offset-4 outline-none focus-visible:ring-[3px]"
+                        >
+                            {t('flags.package', {
+                                title: flag.packageTitle ?? '',
+                            })}
+                        </Link>
+                    </p>
+                )}
                 {flag.note && (
                     <p className="bg-muted rounded-2xl px-4 py-2.5 break-words whitespace-pre-line">
                         {flag.note}

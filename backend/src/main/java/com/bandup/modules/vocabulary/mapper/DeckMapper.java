@@ -1,14 +1,22 @@
 package com.bandup.modules.vocabulary.mapper;
 
 import com.bandup.infrastructure.storage.ObjectStorage;
+import com.bandup.modules.intake.api.dto.IntakePackageRef;
 import com.bandup.modules.vocabulary.dto.request.VocabItemRequest;
 import com.bandup.modules.vocabulary.dto.response.DeckCoverUploadResponse;
+import com.bandup.modules.vocabulary.dto.response.DeckFlagResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckResponse;
+import com.bandup.modules.vocabulary.dto.response.DeckReviewResponse;
 import com.bandup.modules.vocabulary.dto.response.DeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckResponse;
 import com.bandup.modules.vocabulary.dto.response.SharedDeckSummaryResponse;
 import com.bandup.modules.vocabulary.dto.response.VocabItemResponse;
+import com.bandup.modules.vocabulary.dto.response.WaitingDeckResponse;
 import com.bandup.modules.vocabulary.entity.Deck;
+import com.bandup.modules.vocabulary.entity.DeckReview;
+import com.bandup.modules.vocabulary.entity.DeckSubmission;
+import com.bandup.modules.vocabulary.entity.OpenDeckFlag;
+import com.bandup.modules.vocabulary.entity.SubmittedCard;
 import com.bandup.modules.vocabulary.entity.VocabItem;
 
 import org.mapstruct.Mapper;
@@ -18,23 +26,55 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface DeckMapper {
-    DeckResponse toResponse(Deck deck, List<VocabItem> items, String coverUrl);
+    DeckResponse toResponse(Deck deck, List<VocabItem> items, boolean inReview, String coverUrl);
 
     DeckSummaryResponse toSummary(
-            Deck deck, long itemCount, long knownCount, String coverTerm, String coverUrl);
+            Deck deck,
+            long itemCount,
+            long knownCount,
+            String coverTerm,
+            boolean inReview,
+            String coverUrl);
 
     DeckCoverUploadResponse toResponse(ObjectStorage.Upload upload);
 
-    SharedDeckResponse toShared(Deck deck, List<VocabItem> items, String coverUrl);
+    /** Everybody knows a shared deck by the id of the deck itself. */
+    @Mapping(target = "id", source = "submission.deck.id")
+    @Mapping(target = "title", source = "submission.title")
+    @Mapping(target = "description", source = "submission.description")
+    SharedDeckResponse toShared(
+            DeckSubmission submission, List<SubmittedCard> items, String coverUrl);
 
-    SharedDeckSummaryResponse toSharedSummary(
-            Deck deck, long itemCount, String coverTerm, String coverUrl);
+    @Mapping(target = "id", source = "submission.deck.id")
+    SharedDeckSummaryResponse toSharedSummary(DeckSubmission submission, String coverUrl);
 
     /** The same words for a new card. */
-    VocabItemRequest toRequest(VocabItem item);
+    VocabItemRequest toRequest(SubmittedCard card);
 
-    @Mapping(target = "collocations", defaultExpression = "java(List.of())")
-    SharedDeckResponse.Card toCard(VocabItem item);
+    List<SharedDeckResponse.Card> toCards(List<SubmittedCard> cards);
+
+    DeckReviewResponse toResponse(DeckReview step, String actorName);
+
+    /**
+     * @param sent null for a deck made on the web
+     */
+    @Mapping(target = "id", source = "submission.deck.id")
+    @Mapping(target = "title", source = "submission.title")
+    @Mapping(target = "submittedAt", source = "submission.createdAt")
+    @Mapping(target = "packageId", source = "sent.id")
+    @Mapping(target = "packageTitle", source = "sent.title")
+    WaitingDeckResponse toWaiting(
+            DeckSubmission submission,
+            String ownerName,
+            boolean own,
+            IntakePackageRef sent,
+            String coverUrl);
+
+    @Mapping(target = "id", source = "flag.id")
+    @Mapping(target = "note", source = "note")
+    @Mapping(target = "packageId", source = "sent.id")
+    @Mapping(target = "packageTitle", source = "sent.title")
+    DeckFlagResponse toResponse(OpenDeckFlag flag, boolean own, String note, IntakePackageRef sent);
 
     @Mapping(target = "reviews", source = "states")
     // The column may be null, and every reader of a card expects a list.

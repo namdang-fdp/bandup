@@ -25,7 +25,7 @@ public class BlogListener {
 
     @ApplicationModuleListener
     void on(PostPublishedEvent event) {
-        if (event.byAuthor()) return;
+        if (event.byAuthor() || event.packageId() != null) return;
         notifications.addPost(
                 event.id(),
                 event.authorId(),
@@ -39,7 +39,7 @@ public class BlogListener {
 
     @ApplicationModuleListener
     void on(PostReturnedEvent event) {
-        if (event.byAuthor()) return;
+        if (event.byAuthor() || event.packageId() != null) return;
         notifications.addPost(
                 event.id(),
                 event.authorId(),
@@ -53,7 +53,7 @@ public class BlogListener {
 
     @ApplicationModuleListener
     void on(PostRemovedEvent event) {
-        if (event.byAuthor()) return;
+        if (event.byAuthor() || event.packageId() != null) return;
         notifications.addPost(
                 event.id(),
                 event.authorId(),

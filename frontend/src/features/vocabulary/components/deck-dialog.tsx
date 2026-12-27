@@ -31,7 +31,7 @@ import {
     updateDeck,
     type Deck,
 } from '../api/decks';
-import { useDeckAction, useMayPublish } from '../hooks/use-decks';
+import { useDeckAction, useMay } from '../hooks/use-decks';
 import { deckSchema, toDeck } from '../schemas/deck';
 import { DeckPicture } from './deck-picture';
 import { FieldError } from './field-error';
@@ -57,7 +57,7 @@ export function DeckDialog({
             description: deck?.description ?? '',
         },
     });
-    const mayPublish = useMayPublish();
+    const mayPublish = useMay('content:publish');
     /** Not touched, taken away, or a new one. */
     const [picture, setPicture] = useState<File | null>();
     const save = useDeckAction(async (body: ReturnType<typeof toDeck>) => {

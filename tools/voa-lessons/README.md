@@ -19,6 +19,8 @@ python3 tools/voa-lessons/load.py --limit 3   # bỏ --limit để nạp cả 40
 - Khi AI bật, mỗi bài được đăng dùng thêm một lượt nhận giọng nói để chia câu, tổng cộng khoảng 50 phút cho 40 bài.
 - `python3 tools/voa-lessons/load.py --check` chỉ kiểm danh sách. `python3 -m unittest discover tools/voa-lessons` chạy test của script.
 
+Từ BAND-102 còn một đường khác: gửi bài nghe thành lô bằng [`tools/intake/send.py`](../intake/README.md) với `--type LESSON`, cần token nạp lớn. Script ở đây vẫn dùng được như cũ.
+
 ## Lời bài
 
 Ngày 25/12/2026, Azure nghe cả 40 video rồi lời được sửa theo phụ đề in sẵn trong hình. Chỗ khác với phụ đề: "Dr." viết thành "Doctor", số viết thành chữ, bỏ dấu ngoặc và chú thích hành động, vì người học chép những gì nghe được. Câu chỉ hiện bằng chữ minh hoạ thì lấy từ bản máy nghe. **Chưa có người nghe lại**: owner duyệt trước khi đăng.
