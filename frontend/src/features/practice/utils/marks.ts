@@ -43,12 +43,13 @@ export const formatScore = ({ scaledScore, scale }: Score) =>
         : scaledScore.toFixed(1) + (scale === 'VSTEP_10' ? '/10' : '');
 
 /**
- * The marks of all skills together. What is missing is what was not right. Writing is left out: its
- * points are a grade, not a number of questions.
+ * The marks of all skills together. What is missing is what was not right. Writing and
+ * speaking are left out: their points are a grade, not a number of questions.
  */
 export function totalOf({ scores }: AttemptResult) {
     const whole = scores.filter(
-        ({ sectionId, skill }) => !sectionId && skill !== 'WRITING',
+        ({ sectionId, skill }) =>
+            !sectionId && skill !== 'WRITING' && skill !== 'SPEAKING',
     );
     const sum = (key: 'rawScore' | 'maxScore') =>
         whole.reduce((all, score) => all + score[key], 0);

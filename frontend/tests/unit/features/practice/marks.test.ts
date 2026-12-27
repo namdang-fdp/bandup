@@ -75,6 +75,9 @@ it('never counts a grade of writing as questions', () => {
         total: '10',
         missed: 3,
     });
+    // Neither is speaking.
+    const spoken = score({ skill: 'SPEAKING', rawScore: 6.5, maxScore: 9 });
+    expect(totalOf(result({ scores: [score(), spoken] })).missed).toBe(3);
     expect(writingScore(essay)).toBe('6.0/10');
     const marks = marksOf(
         result({}, { 'w-1': { ...ungraded, grading: succeeded() } }),
