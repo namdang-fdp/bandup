@@ -7,12 +7,14 @@ import com.bandup.modules.identity.dto.response.ProfileResponse;
 import com.bandup.modules.identity.dto.response.PublicPageResponse;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.LearnerProfile;
+import com.bandup.modules.identity.enumType.OnboardingMark;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 import java.time.Instant;
+import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ProfileMapper {
@@ -22,7 +24,8 @@ public interface ProfileMapper {
             LearnerProfile profile,
             String avatarUrl,
             String coverUrl,
-            Instant handleChangeableAt);
+            Instant handleChangeableAt,
+            List<OnboardingMark> onboarding);
 
     PublicPageResponse toPublicPage(
             AppUser user, String avatarUrl, String coverUrl, String joinedMonth);

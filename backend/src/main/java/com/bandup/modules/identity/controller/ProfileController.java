@@ -10,6 +10,7 @@ import com.bandup.modules.identity.dto.request.UpdateUiLocaleRequest;
 import com.bandup.modules.identity.dto.request.UpdateVisibilityRequest;
 import com.bandup.modules.identity.dto.response.PictureUploadResponse;
 import com.bandup.modules.identity.dto.response.ProfileResponse;
+import com.bandup.modules.identity.enumType.OnboardingMark;
 import com.bandup.modules.identity.service.ProfileService;
 
 import jakarta.validation.Valid;
@@ -22,6 +23,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -317,5 +319,30 @@ public class ProfileController {
             @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
             @Valid @RequestBody UpdateVisibilityRequest request) {
         return ApiResponse.ok(profiles.updateVisibility(user.id(), request.visible()));
+    }
+
+    @PutMapping("/onboarding/{mark}")
+    @Operation(
+            summary = "Mark a step of the first visit or an introduction as seen",
+            description =
+                    "Applies to every device. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "200",
+                description = "Saved profile"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "400",
+                description = "Unknown mark"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "401",
+                description = "Invalid session"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(
+                responseCode = "403",
+                description = "Wrong Origin or CSRF token")
+    })
+    public ApiResponse<ProfileResponse> markOnboarding(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal user,
+            @PathVariable OnboardingMark mark) {
+        return ApiResponse.ok(profiles.mark(user.id(), mark));
     }
 }

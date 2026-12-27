@@ -20828,6 +20828,75 @@
         "tags" : [ "Profile" ]
       }
     },
+    "/api/v1/profile/onboarding/{mark}" : {
+      "put" : {
+        "description" : "Applies to every device. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "markOnboarding",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "mark",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "GOAL", "HABIT", "START", "PRACTICE", "MOCK_EXAM", "LISTENING", "SPEAKING", "REVIEW", "DECKS", "IDEAS", "ROOMS", "LEAGUE" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Saved profile"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Unknown mark"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfileResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Mark a step of the first visit or an introduction as seen",
+        "tags" : [ "Profile" ]
+      }
+    },
     "/api/v1/profile/public-page" : {
       "put" : {
         "description" : "Does not show the page to anybody. The first change of a handle is free, later ones wait 30 days. At most 10 tries a minute and 30 a day. Needs Origin and X-XSRF-TOKEN.",
@@ -36632,6 +36701,14 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "onboarding" : {
+            "type" : "array",
+            "description" : "Steps of the first visit that are done or skipped, and features that were introduced",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "GOAL", "HABIT", "START", "PRACTICE", "MOCK_EXAM", "LISTENING", "SPEAKING", "REVIEW", "DECKS", "IDEAS", "ROOMS", "LEAGUE" ]
+            }
+          },
           "targetExam" : {
             "type" : [ "string", "null" ],
             "enum" : [ "VSTEP", "IELTS" ]
@@ -36651,7 +36728,7 @@
             "description" : "Whether other learners see the public page"
           }
         },
-        "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "examDate", "explanationLocale", "handle", "handleChangeableAt", "joinedAt", "targetExam", "targetLevel", "timezone", "uiLocale", "visible" ]
+        "required" : [ "avatarUrl", "bio", "coverUrl", "displayName", "examDate", "explanationLocale", "handle", "handleChangeableAt", "joinedAt", "onboarding", "targetExam", "targetLevel", "timezone", "uiLocale", "visible" ]
       },
       "ProgressPointResponse" : {
         "type" : "object",

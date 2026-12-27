@@ -6,6 +6,7 @@ import com.bandup.modules.identity.dto.request.UpdatePublicPageRequest;
 import com.bandup.modules.identity.dto.response.PictureUploadResponse;
 import com.bandup.modules.identity.dto.response.ProfileResponse;
 import com.bandup.modules.identity.dto.response.PublicPageResponse;
+import com.bandup.modules.identity.enumType.OnboardingMark;
 
 import java.util.UUID;
 
@@ -16,6 +17,9 @@ public interface ProfileService {
     ProfileResponse update(UUID userId, UpdateProfileRequest request);
 
     ProfileResponse updateUiLocale(UUID userId, String uiLocale);
+
+    /** Keeps the first time; repeating it changes nothing. */
+    ProfileResponse mark(UUID userId, OnboardingMark mark);
 
     PictureUploadResponse createAvatarUpload(UUID userId);
 

@@ -4763,6 +4763,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profile/onboarding/{mark}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark a step of the first visit or an introduction as seen
+         * @description Applies to every device. Repeating it changes nothing. Needs Origin and X-XSRF-TOKEN.
+         */
+        put: operations["markOnboarding"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile/public-page": {
         parameters: {
             query?: never;
@@ -10032,6 +10052,8 @@ export interface components {
             handleChangeableAt: string | null;
             /** Format: date-time */
             joinedAt: string;
+            /** @description Steps of the first visit that are done or skipped, and features that were introduced */
+            onboarding: ("GOAL" | "HABIT" | "START" | "PRACTICE" | "MOCK_EXAM" | "LISTENING" | "SPEAKING" | "REVIEW" | "DECKS" | "IDEAS" | "ROOMS" | "LEAGUE")[];
             /** @enum {string|null} */
             targetExam: "VSTEP" | "IELTS" | null;
             targetLevel: string | null;
@@ -29179,6 +29201,64 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponsePictureUploadResponse"];
+                };
+            };
+        };
+    };
+    markOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mark: "GOAL" | "HABIT" | "START" | "PRACTICE" | "MOCK_EXAM" | "LISTENING" | "SPEAKING" | "REVIEW" | "DECKS" | "IDEAS" | "ROOMS" | "LEAGUE";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved profile */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Unknown mark */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Invalid session */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description Wrong Origin or CSRF token */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
+                };
+            };
+            /** @description RATE_LIMITED with details.retryAfterSeconds */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseProfileResponse"];
                 };
             };
         };

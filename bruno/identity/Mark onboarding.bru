@@ -1,0 +1,22 @@
+meta {
+  name: Mark onboarding
+  type: http
+  seq: 623
+}
+
+put {
+  url: http://localhost:3000/api/v1/profile/onboarding/PRACTICE
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Marks a step of the first visit (GOAL, HABIT, START) or an
+  introduction (PRACTICE, MOCK_EXAM, LISTENING, SPEAKING, REVIEW, DECKS, IDEAS,
+  ROOMS, LEAGUE) as seen. Repeating it changes nothing.
+}
