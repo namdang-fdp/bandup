@@ -11,6 +11,7 @@ import com.bandup.modules.room.enumType.CallCut;
 import com.bandup.modules.room.enumType.CallEnd;
 import com.bandup.modules.room.enumType.RoomPart;
 import com.bandup.modules.room.policy.CallPolicy;
+import com.bandup.modules.room.policy.RoomSwitchPolicy;
 import com.bandup.modules.room.repository.CallSeatRepository;
 import com.bandup.modules.room.repository.CallTrackRepository;
 import com.bandup.modules.room.repository.CallViewRepository;
@@ -54,6 +55,7 @@ public class CallExitServiceImpl implements CallExitService {
     CallViewRepository views;
     RoomRepository rooms;
     CallPolicy policy;
+    RoomSwitchPolicy switches;
     RoomLiveService live;
     VideoProvider video;
     RealtimeScheduler scheduler;
@@ -158,6 +160,14 @@ public class CallExitServiceImpl implements CallExitService {
                         scheduler.at(Instant.now(), CallExitServiceImpl.this::cut);
                     }
                 });
+    }
+
+    @Override
+    @Transactional
+    public void leaveClosed() {
+        seats.findTaken().stream()
+                .filter(seat -> !switches.calling(seat.getUserId()))
+                .forEach(seat -> leave(seat, CallEnd.PAUSED));
     }
 
     @Override
