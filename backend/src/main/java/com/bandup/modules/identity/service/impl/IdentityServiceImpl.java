@@ -9,6 +9,10 @@ import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.identity.api.dto.LearnerCard;
 import com.bandup.modules.identity.api.dto.MailRecipient;
+import com.bandup.modules.identity.api.dto.PeoplePage;
+import com.bandup.modules.identity.api.dto.PeopleQuery;
+import com.bandup.modules.identity.api.dto.Person;
+import com.bandup.modules.identity.api.dto.SignIn;
 import com.bandup.modules.identity.entity.AppUser;
 import com.bandup.modules.identity.entity.LearnerProfile;
 import com.bandup.modules.identity.entity.Permission;
@@ -22,6 +26,7 @@ import com.bandup.modules.identity.repository.AppUserRepository;
 import com.bandup.modules.identity.repository.LearnerProfileRepository;
 import com.bandup.modules.identity.repository.RoleRepository;
 import com.bandup.modules.identity.repository.UserRoleRepository;
+import com.bandup.modules.identity.service.PeopleService;
 import com.bandup.modules.identity.service.RoleService;
 
 import lombok.AccessLevel;
@@ -53,6 +58,7 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
     UserRoleRepository userRoles;
     LearnerProfileRepository profiles;
     RoleService roleService;
+    PeopleService people;
     AdminAccessPolicy adminPolicy;
     TransactionTemplate transaction;
     AppUserMapper mapper;
@@ -173,6 +179,36 @@ public class IdentityServiceImpl implements SessionAuthenticator, IdentityApi {
                         .filter(role -> !role.getCode().equals(Role.ADMIN))
                         .flatMap(role -> role.getPermissions().stream())
                         .anyMatch(granted -> granted.getCode().equals(permission));
+    }
+
+    @Override
+    public PeoplePage people(PeopleQuery query) {
+        return people.find(query);
+    }
+
+    @Override
+    public Optional<Person> person(UUID userId) {
+        return people.get(userId);
+    }
+
+    @Override
+    public List<SignIn> signIns(UUID userId) {
+        return people.signIns(userId);
+    }
+
+    @Override
+    public Map<UUID, Instant> joined(Instant from, Instant to) {
+        return users.findByCreatedAtGreaterThanEqualAndCreatedAtLessThan(from, to).stream()
+                .collect(Collectors.toMap(AppUser::getId, AppUser::getCreatedAt));
+    }
+
+    @Override
+    public int refusedSignIns(int minutes) {
+        try {
+            return auth.refusedSignIns(minutes);
+        } catch (RuntimeException e) {
+            throw new ApiException(CommonError.AUTH_UNAVAILABLE, null);
+        }
     }
 
     private Principal principal(AppUser user, BetterAuthAdapter.Result session) {

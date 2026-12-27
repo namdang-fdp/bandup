@@ -2,7 +2,12 @@ package com.bandup.modules.identity.api;
 
 import com.bandup.modules.identity.api.dto.LearnerCard;
 import com.bandup.modules.identity.api.dto.MailRecipient;
+import com.bandup.modules.identity.api.dto.PeoplePage;
+import com.bandup.modules.identity.api.dto.PeopleQuery;
+import com.bandup.modules.identity.api.dto.Person;
+import com.bandup.modules.identity.api.dto.SignIn;
 
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
@@ -53,4 +58,18 @@ public interface IdentityApi {
      * count, since those need a second factor.
      */
     boolean hasPermission(UUID userId, String permission);
+
+    /** For administrators only, like everything below. */
+    PeoplePage people(PeopleQuery query);
+
+    Optional<Person> person(UUID userId);
+
+    /** Empty when the auth service does not answer. */
+    List<SignIn> signIns(UUID userId);
+
+    /** Who joined in this window, and when. */
+    Map<UUID, Instant> joined(Instant from, Instant to);
+
+    /** Refused sign-ins of all accounts together. AUTH_UNAVAILABLE when nobody can tell. */
+    int refusedSignIns(int minutes);
 }
