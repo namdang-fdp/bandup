@@ -8038,9 +8038,29 @@ export interface components {
             state: "DRAFT" | "IN_REVIEW" | "PUBLISHED" | "ARCHIVED";
             title: string;
         };
+        PackageItemNoteRequest: {
+            /**
+             * Format: int32
+             * @description Counted from 0 within the part
+             */
+            group?: number;
+            /**
+             * @description Code of the part, for a test
+             * @example READING_PASSAGE_1
+             */
+            part?: string;
+            /**
+             * Format: int32
+             * @description The number printed in the test
+             */
+            question?: number;
+            text: string;
+        };
         PackageItemRequest: {
             /** @description In the shape of GET /intake/types/{code} */
             data: unknown;
+            /** @description What a person has to look at, such as an answer you are not sure of. An item with a note is never published together with a whole package */
+            notes?: components["schemas"]["PackageItemNoteRequest"][];
             /** @description Your own name for it, unique in the package */
             ref: string;
         };

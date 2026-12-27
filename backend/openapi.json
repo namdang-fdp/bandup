@@ -30518,11 +30518,54 @@
         },
         "required" : [ "contentId", "state", "title" ]
       },
+      "PackageItemNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "group" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Counted from 0 within the part",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "part" : {
+            "type" : "string",
+            "description" : "Code of the part, for a test",
+            "example" : "READING_PASSAGE_1",
+            "maxLength" : 60,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          },
+          "question" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "The number printed in the test",
+            "maximum" : 1000,
+            "minimum" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0,
+            "pattern" : "[^\\p{Cntrl}\\p{Cs}]*"
+          }
+        },
+        "required" : [ "text" ]
+      },
       "PackageItemRequest" : {
         "type" : "object",
         "properties" : {
           "data" : {
             "description" : "In the shape of GET /intake/types/{code}"
+          },
+          "notes" : {
+            "type" : "array",
+            "description" : "What a person has to look at, such as an answer you are not sure of. An item with a note is never published together with a whole package",
+            "items" : {
+              "$ref" : "#/components/schemas/PackageItemNoteRequest"
+            },
+            "maxItems" : 50,
+            "minItems" : 0
           },
           "ref" : {
             "type" : "string",
