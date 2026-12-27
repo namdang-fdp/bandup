@@ -119,6 +119,8 @@ Trong lúc thi, mọi phiên bản của đề đó bị niêm phong **với ri�
 
 **Không chặn được:** tài khoản thứ hai, người khác đọc đáp án cho, và đề do người khác chép lại thành đề mới. Buổi nói cũ trên cùng đề vẫn xem được vì không chứa đáp án.
 
+**Còn hở, chờ owner quyết:** nhận xét của AI trong lô nạp (`/intake/packages/{id}` và trang duyệt lô) có thể nêu đáp án AI cho là đúng. Chỉ người gửi lô và người duyệt xem được. Muốn chặn phải sửa module `intake`, ngoài phạm vi task này.
+
 ## Phần Nói
 
 1. Trang phần Nói hiện thông báo ghi âm và thử micro, rồi gọi `POST /{id}/speaking`.
