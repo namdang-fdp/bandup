@@ -848,8 +848,7 @@
             "revokeTitle": "Revoke this token?",
             "revokeText": "Scripts that use “{name}” can no longer send. What they already sent stays.",
             "revokeNow": "Revoke token",
-            "revoking": "Revoking",
-            "toPackages": "See sent packages"
+            "revoking": "Revoking"
         },
         "myPosts": "My articles",
         "reviewBlog": "Review the blog",
@@ -859,7 +858,7 @@
             "text": "The AI you already use can send decks, tests and articles straight to BandUp. You still look them over, and a reviewer still decides what is published.",
             "back": "Tokens",
             "before": "Before you connect",
-            "beforeText": "Create a token and use it in place of bup_… below. An AI with the token can only send content and read the results of packages you sent.",
+            "beforeText": "Create a token and use it in place of bup_… below. An AI with the token can only send content and read the results of what you sent.",
             "address": "Address",
             "toTokens": "Create a token",
             "command": "Run this command",
@@ -5011,7 +5010,8 @@
             "DRAFT": "Draft",
             "IN_REVIEW": "In review",
             "PUBLISHED": "Published",
-            "ARCHIVED": "Taken down"
+            "ARCHIVED": "Taken down",
+            "RETURNED": "Waiting for you to resend"
         },
         "finding": {
             "INVALID_DATA": "The data has the wrong shape. {text}",
@@ -5030,14 +5030,15 @@
             "TAG_MISSING": "The article has no tags."
         },
         "mine": {
-            "title": "Sent packages",
-            "text": "What your scripts and agents sent with a token.",
-            "toTokens": "Manage tokens",
-            "emptyTitle": "No packages yet",
-            "emptyText": "Create a token and give it to your script or agent. The result of each item then shows up here.",
-            "submitted": "asks to be published",
-            "kept": "only for me",
-            "ref": "reference {ref}"
+            "title": "Sent by AI",
+            "text": "What your AI or scripts sent to BandUp, and the result of each item.",
+            "toConnect": "Connect your AI",
+            "emptyTitle": "Nothing sent yet",
+            "emptyText": "Connect your AI to BandUp. The result of each item it sends then shows up here.",
+            "emptyType": "You have not sent any of these.",
+            "types": "Type of content",
+            "all": "All",
+            "kept": "only for me"
         },
         "reason": {
             "NEEDS_REVIEW": "Something to look at was just noticed, or the item was edited.",
@@ -5133,6 +5134,13 @@
             "keys": "Shortcuts",
             "selectAll": "Select all",
             "selectNone": "Clear selection"
+        },
+        "type": {
+            "TEST": "Tests",
+            "DECK": "Decks",
+            "POST": "Posts",
+            "LESSON": "Lessons",
+            "IDEA_QUESTION": "Idea questions"
         }
     }
 }

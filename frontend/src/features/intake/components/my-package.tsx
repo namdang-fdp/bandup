@@ -1,28 +1,15 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useExamText } from '@/components/exam/exam-labels';
 import { ListState } from '@/components/list-state';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
-import type { PackageItem } from '../api/packages';
 import { usePackage } from '../hooks/use-packages';
-import { Findings } from './findings';
-import { StateBadge } from './state-badge';
+import { SentItems } from './sent-items';
 
-/** Where the sender goes on with what they sent. */
-const homes: Record<string, string> = {
-    TEST: '/my/tests',
-    DECK: '/decks',
-    POST: '/my/posts',
-};
-
-/** What the sender has to mend first, then what was only noticed, then the rest. */
-const rank = ({ state, findings }: PackageItem) =>
-    state === 'REJECTED' ? 0 : findings.length ? 1 : 2;
-
+/** One package on its own, for news and for the link an AI gets back. */
 export function MyPackage({ id }: { id: string }) {
     const t = useTranslations('intake');
     const text = useExamText();
@@ -36,9 +23,10 @@ export function MyPackage({ id }: { id: string }) {
                 [
                     t('items', { count: data.items.length }),
                     `${text.date(data.createdAt)} ${text.time(data.createdAt)}`,
-                    t(data.submit ? 'mine.submitted' : 'mine.kept'),
-                    t('mine.ref', { ref: data.senderRef }),
-                ].join(' · ')
+                    !data.submit && t('mine.kept'),
+                ]
+                    .filter(Boolean)
+                    .join(' · ')
             }
             back={{ href: '/my/packages', text: t('mine.title') }}
             actions={
@@ -52,55 +40,12 @@ export function MyPackage({ id }: { id: string }) {
             }
         >
             <ListState query={sent}>
-                {({ type, items }) => (
+                {(found) => (
                     <Card className="block px-5 py-2 md:px-6">
-                        <ul className="divide-y">
-                            {items
-                                .toSorted((a, b) => rank(a) - rank(b))
-                                .map((item) => (
-                                    <Item
-                                        key={item.id}
-                                        item={item}
-                                        home={homes[type]}
-                                    />
-                                ))}
-                        </ul>
+                        <SentItems sent={found} />
                     </Card>
                 )}
             </ListState>
         </Workspace>
-    );
-}
-
-function Item({ item, home }: { item: PackageItem; home?: string }) {
-    const { content } = item;
-    const state =
-        item.state === 'CREATED' ? (content?.state ?? 'DELETED') : item.state;
-    return (
-        <li className="grid gap-2 py-4">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <div className="min-w-0 flex-1 basis-48">
-                    {content && (
-                        <p className="font-extrabold break-words">
-                            {home ? (
-                                <Link
-                                    href={`${home}/${content.contentId}`}
-                                    className="hover:text-brand-text focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-[3px]"
-                                >
-                                    {content.title}
-                                </Link>
-                            ) : (
-                                content.title
-                            )}
-                        </p>
-                    )}
-                    <p className="text-muted-foreground font-mono text-sm break-all">
-                        {item.ref}
-                    </p>
-                </div>
-                <StateBadge state={state} />
-            </div>
-            <Findings findings={item.findings} />
-        </li>
     );
 }

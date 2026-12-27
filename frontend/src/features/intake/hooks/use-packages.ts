@@ -17,10 +17,10 @@ export const packagesKey = 'packages';
 /** The server works in the background, so a page looks again until it is done. */
 export const lookAgain = 2500;
 
-export const usePackages = (page: number, size: number) =>
+export const usePackages = (page: number, size: number, type?: string) =>
     useQuery({
-        queryKey: [packagesKey, 'my', page, size],
-        queryFn: () => listPackages({ page, size }),
+        queryKey: [packagesKey, 'my', page, size, type],
+        queryFn: () => listPackages({ page, size, type }),
         placeholderData: keepPreviousData,
         refetchInterval: ({ state }) =>
             state.data?.data.some(({ pending }) => pending) ? lookAgain : false,

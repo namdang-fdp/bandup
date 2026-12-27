@@ -18,7 +18,11 @@ export type SeenItem = Schemas['ReviewedItemRequest'];
 const unwrap = <T>({ data }: AxiosResponse<{ data: T }>) => data.data;
 
 /** Packages of the caller, newest first. */
-export const listPackages = (params: { page: number; size: number }) =>
+export const listPackages = (params: {
+    page: number;
+    size: number;
+    type?: string;
+}) =>
     apiClient
         .get<{
             data: PackageSummary[];

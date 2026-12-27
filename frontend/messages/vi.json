@@ -848,8 +848,7 @@
             "revokeTitle": "Thu hồi token này?",
             "revokeText": "Script dùng token “{name}” sẽ không gửi được nữa. Những gì đã gửi vẫn còn.",
             "revokeNow": "Thu hồi token",
-            "revoking": "Đang thu hồi",
-            "toPackages": "Xem các lô đã gửi"
+            "revoking": "Đang thu hồi"
         },
         "myPosts": "Bài viết của tôi",
         "reviewBlog": "Duyệt blog",
@@ -859,7 +858,7 @@
             "text": "AI bạn đang dùng gửi được bộ thẻ, đề và bài viết thẳng vào BandUp. Bạn vẫn là người xem lại, và người duyệt vẫn là người bấm đăng.",
             "back": "Token",
             "before": "Trước khi nối",
-            "beforeText": "Tạo một token rồi dùng nó thay cho bup_… ở dưới. AI cầm token chỉ gửi được nội dung và xem kết quả các lô bạn đã gửi.",
+            "beforeText": "Tạo một token rồi dùng nó thay cho bup_… ở dưới. AI cầm token chỉ gửi được nội dung và xem kết quả các bài bạn đã gửi.",
             "address": "Địa chỉ",
             "toTokens": "Tạo token",
             "command": "Chạy lệnh này",
@@ -5011,7 +5010,8 @@
             "DRAFT": "Nháp",
             "IN_REVIEW": "Chờ duyệt",
             "PUBLISHED": "Đã xuất bản",
-            "ARCHIVED": "Đã gỡ"
+            "ARCHIVED": "Đã gỡ",
+            "RETURNED": "Chờ bạn gửi lại"
         },
         "finding": {
             "INVALID_DATA": "Dữ liệu sai dạng. {text}",
@@ -5030,14 +5030,15 @@
             "TAG_MISSING": "Bài chưa có nhãn nào."
         },
         "mine": {
-            "title": "Lô đã gửi",
-            "text": "Những gì script và agent của bạn đã gửi bằng token.",
-            "toTokens": "Quản lý token",
-            "emptyTitle": "Chưa có lô nào",
-            "emptyText": "Tạo token, đưa cho script hoặc agent của bạn, rồi kết quả từng mục sẽ hiện ở đây.",
-            "submitted": "xin đăng",
-            "kept": "giữ cho riêng tôi",
-            "ref": "mã lô {ref}"
+            "title": "Bài gửi bằng AI",
+            "text": "Những gì AI hoặc script của bạn đã gửi vào BandUp, và kết quả từng bài.",
+            "toConnect": "Nối AI của bạn",
+            "emptyTitle": "Chưa gửi bài nào",
+            "emptyText": "Nối AI của bạn với BandUp, rồi kết quả từng bài AI gửi sẽ hiện ở đây.",
+            "emptyType": "Bạn chưa gửi loại này.",
+            "types": "Loại nội dung",
+            "all": "Tất cả",
+            "kept": "giữ cho riêng tôi"
         },
         "reason": {
             "NEEDS_REVIEW": "Máy vừa thấy chỗ cần xem, hoặc mục đã được sửa.",
@@ -5133,6 +5134,13 @@
             "keys": "Phím tắt",
             "selectAll": "Chọn tất cả",
             "selectNone": "Bỏ chọn"
+        },
+        "type": {
+            "TEST": "Đề",
+            "DECK": "Bộ thẻ",
+            "POST": "Bài viết",
+            "LESSON": "Bài nghe",
+            "IDEA_QUESTION": "Câu ý tưởng"
         }
     }
 }

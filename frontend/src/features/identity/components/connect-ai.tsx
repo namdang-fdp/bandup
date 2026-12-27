@@ -2,7 +2,6 @@
 
 import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,6 +12,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
+import { TokenDialog } from './token-dialog';
 
 const token = 'bup_…';
 const wishes = ['deck', 'test', 'fix'] as const;
@@ -21,6 +21,7 @@ const wishes = ['deck', 'test', 'fix'] as const;
 export function ConnectAi() {
     const t = useTranslations('identity.connect');
     const url = `${useOrigin()}/api/v1/mcp`;
+    const [creating, create] = useState(false);
     return (
         <Workspace
             title={t('title')}
@@ -36,8 +37,11 @@ export function ConnectAi() {
                 </CardHeader>
                 <CardContent className="grid gap-4">
                     <Code label={t('address')} text={url} />
-                    <Button asChild className="justify-self-start">
-                        <Link href="/account/tokens">{t('toTokens')}</Link>
+                    <Button
+                        className="justify-self-start"
+                        onClick={() => create(true)}
+                    >
+                        {t('toTokens')}
                     </Button>
                 </CardContent>
             </Card>
@@ -78,6 +82,7 @@ export function ConnectAi() {
                     ))}
                 </CardContent>
             </Card>
+            <TokenDialog open={creating} onOpenChange={create} />
         </Workspace>
     );
 }

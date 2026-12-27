@@ -124,3 +124,12 @@ it('gives the address of this site to an AI', async () => {
     );
     expect(copied).toHaveBeenCalledWith(url);
 });
+
+it('makes a token without leaving the page about connecting', async () => {
+    await screen.render(<ConnectAi />);
+    await create();
+    expect(text()).toContain(secret);
+    await click(t.saved);
+    expect(text()).not.toContain(secret);
+    expect(text()).toContain(messages.identity.connect.title);
+});

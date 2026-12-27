@@ -5,7 +5,7 @@ import * as api from '@/features/intake/api/packages';
 import { MyPackage } from '@/features/intake/components/my-package';
 import { MyPackages } from '@/features/intake/components/my-packages';
 import messages from '../../../../messages/vi.json';
-import { button, settle, setup, text } from '../../render';
+import { button, click, settle, setup, text } from '../../render';
 import { finding, item, sent } from './fixtures';
 
 vi.mock('next/navigation', () => import('../../navigation'));
@@ -20,38 +20,89 @@ beforeEach(() => {
 });
 afterEach(() => void vi.useRealTimers());
 
-it('lists what was sent and what went wrong', async () => {
-    vi.mocked(api.listPackages).mockResolvedValue({
-        data: [
-            {
-                id: 'p-1',
-                type: 'TEST',
-                title: 'Sách X',
-                senderRef: 'x',
-                submit: true,
-                createdAt: '2026-12-26T03:00:00Z',
-                total: 40,
-                pending: 0,
-                rejected: 2,
-            },
-        ],
-        meta: { total: 1 },
-    });
+const summary = (
+    changes: Partial<api.PackageSummary> = {},
+): api.PackageSummary => ({
+    id: 'p-1',
+    type: 'DECK',
+    title: 'Từ vựng',
+    senderRef: 'x',
+    submit: true,
+    createdAt: '2026-12-26T03:00:00Z',
+    total: 1,
+    pending: 0,
+    rejected: 0,
+    drafts: 0,
+    inReview: 0,
+    published: 1,
+    archived: 0,
+    ...changes,
+});
+const listed = (...data: api.PackageSummary[]) =>
+    vi
+        .mocked(api.listPackages)
+        .mockResolvedValue({ data, meta: { total: data.length } });
+const row = (title: string) =>
+    [...document.querySelectorAll('button')].find((one) =>
+        one.textContent.includes(title),
+    )!;
+
+it('unfolds a package to its items', async () => {
+    listed(summary());
+    vi.mocked(api.getPackage).mockResolvedValue(
+        sent(
+            [
+                item({
+                    content: {
+                        contentId: 'd-1',
+                        title: 'Du lịch',
+                        state: 'PUBLISHED',
+                    },
+                }),
+            ],
+            { type: 'DECK', submit: true },
+        ),
+    );
     await screen.render(<MyPackages />);
-    expect(button('Sách X')!.getAttribute('href')).toBe('/my/packages/p-1');
-    expect(text()).toContain('40 mục');
-    expect(text()).toContain('2 hỏng');
+    expect(row('Từ vựng').textContent).toContain(t.state.PUBLISHED);
+    expect(api.getPackage).not.toHaveBeenCalled();
+    await click(row('Từ vựng'));
+    expect(button('Du lịch')!.getAttribute('href')).toBe('/decks/d-1');
+    // The name of a file means nothing once there is a title.
+    expect(text()).not.toContain('de-1.json');
+});
+
+it('opens what the sender has to mend', async () => {
+    listed(
+        summary({ id: 'p-2', title: 'Trả về', published: 0, drafts: 1 }),
+        summary({ id: 'p-3', title: 'Riêng', submit: false, drafts: 1 }),
+    );
+    vi.mocked(api.getPackage).mockResolvedValue(
+        sent([item()], { submit: true }),
+    );
+    await screen.render(<MyPackages />);
+    expect(api.getPackage).toHaveBeenCalledExactlyOnceWith('p-2');
+    expect(row('Trả về').textContent).toContain(t.state.RETURNED);
+    expect(row('Riêng').textContent).toContain(t.state.DRAFT);
+});
+
+it('shows one type of content', async () => {
+    history.replaceState(null, '', '/my/packages?type=DECK');
+    listed();
+    await screen.render(<MyPackages />);
+    expect(vi.mocked(api.listPackages).mock.lastCall![0]).toMatchObject({
+        type: 'DECK',
+    });
+    expect(text()).toContain(t.mine.emptyType);
+    expect(text()).not.toContain(t.type.LESSON);
 });
 
 it('says how to start when nothing was sent', async () => {
-    vi.mocked(api.listPackages).mockResolvedValue({
-        data: [],
-        meta: { total: 0 },
-    });
+    listed();
     await screen.render(<MyPackages />);
     expect(text()).toContain(t.mine.emptyTitle);
-    expect(button(t.mine.toTokens)!.getAttribute('href')).toBe(
-        '/account/tokens',
+    expect(button(t.mine.toConnect)!.getAttribute('href')).toBe(
+        '/account/tokens/connect',
     );
 });
 
@@ -100,9 +151,8 @@ it('says where an item is wrong and why', async () => {
     expect(text()).toContain('18/40 · <b>Đề Y</b>');
     expect(text()).toContain('SOMETHING_NEW');
     // What the sender has to mend comes first.
-    expect(text().indexOf('de-2.json')).toBeLessThan(
-        text().indexOf('de-1.json'),
-    );
+    expect(text().indexOf('de-2.json')).toBeGreaterThan(-1);
+    expect(text().indexOf('de-2.json')).toBeLessThan(text().indexOf('Đề số 1'));
     expect(button('Đề số 1')!.getAttribute('href')).toBe('/my/tests/test-1');
 });
 

@@ -87,6 +87,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const speaking = useTranslations('speaking');
     const lessons = useTranslations('content.lessons');
     const packages = useTranslations('intake.review');
+    const sent = useTranslations('intake.mine');
     const billing = useTranslations('adminBilling');
     const blog = useTranslations('blog');
     const room = useTranslations('room');
@@ -166,6 +167,11 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
                           href: '/my/tests',
                           text: t('myTests'),
                           icon: SquarePenIcon,
+                      },
+                      {
+                          href: '/my/packages',
+                          text: sent('title'),
+                          icon: BoxesIcon,
                       },
                   ]
                 : [],
