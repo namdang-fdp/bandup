@@ -5,6 +5,7 @@ import type { GenericEndpointContext } from "@better-auth/core";
 import type { Pool } from "pg";
 import type { Send } from "../auth";
 import { actor, notice } from "../audit";
+import { signUpsOpen } from "../account/sign-up";
 import { transaction } from "../db";
 import { token, deny, challenge, consume } from "../security/challenge";
 import { lockedUser, checkFactor } from "../security/factor";
@@ -44,6 +45,10 @@ export async function login(
     ).rows[0]?.userId;
     let created = false;
     if (!owner && !info.target && !pending && provider !== "credential") {
+      const known = await db.query('select 1 from "user" where email=$1', [
+        email,
+      ]);
+      if (!known.rowCount && !(await signUpsOpen())) return { closed: true };
       const inserted = await db.query(
         'insert into "user"(id,email,name,"emailVerified") values($1,$2,$3,true) on conflict(email) do nothing',
         [randomUUID(), email, info.name || "BandUp"],
@@ -119,6 +124,7 @@ export async function login(
       firstDevice: created || !!info.firstDevice,
     };
   });
+  if ("closed" in result) return ctx.json({ signUpClosed: true });
   if ("pending" in result) {
     ctx.setCookie(cookie.name, result.pending!, cookie.attributes);
     return ctx.json({ twoFactorRequired: true });

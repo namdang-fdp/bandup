@@ -6,9 +6,9 @@ const internal = [
   "admin",
   "devices",
   "google-account",
-  "health",
   "people",
   "plan-ending",
+  "refused-sign-ins",
   "reminder",
   "session",
 ].map((v) => "/internal/" + v);
