@@ -190,13 +190,13 @@ class TranscriptDraftRequest(UserRequest):
     input: TranscriptDraftInput
 
 
-def check_link(request: Request, url: str) -> None:
+def check_link(request: Request, url: str, field: str = "mediaUrl") -> None:
     """Before the operation starts: a wrong setting must not become a stored failure."""
     media: MediaStore = request.app.state.media
     if media.origin is None:
         raise ApiError(503, "MEDIA_OFF", "AI_MEDIA_ORIGIN is not set", retry_after=300)
     if not media.owns(url):
-        details = [{"field": "body.input.mediaUrl", "type": "origin"}]
+        details = [{"field": f"body.input.{field}", "type": "origin"}]
         raise ApiError(400, "INVALID_REQUEST", "Invalid request", details)
 
 
