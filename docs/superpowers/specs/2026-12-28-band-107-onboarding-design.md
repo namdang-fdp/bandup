@@ -1,10 +1,10 @@
 # BAND-107: Lần đầu vào web và lần đầu mở từng tính năng
 
-**Chờ owner duyệt, chưa code · 28/12/2026** · Kaneo BAND-107
+**Owner duyệt ngày 28/12/2026** · Kaneo BAND-107
 
 ## Mục đích
 
-Người mới trả lời vài câu ngắn rồi vào ngay một việc hợp với mình. Sau đó, mỗi tính năng tự giới thiệu ở lần mở đầu tiên, ngay cạnh nút cần bấm. Không có tour dài qua cả web.
+Người mới trả lời vài câu ngắn rồi vào ngay một việc hợp với mình. Sau đó, mỗi tính năng tự giới thiệu ở lần mở đầu tiên, bằng một dialog có hình chuyển động. Không có tour dài qua cả web.
 
 Owner đã chốt: hai lớp như trên, 9 tính năng có hướng dẫn, tài khoản cũ chỉ thấy lớp 2.
 
@@ -44,50 +44,57 @@ Lấy dòng đầu tiên khớp:
 - Chỉ `/home` chuyển hướng. Link mời vào phòng, link bộ thẻ và bài đang làm mở thẳng như cũ.
 - Trang đã ghi để quay lại sau khi liên kết Google (`takeReturn`) được ưu tiên trước.
 - Admin không gặp: họ đã được đưa sang `/admin`.
-- `/account/goal` giữ nguyên để đổi mục tiêu. Hai chỗ đang đưa người mới tới đó chuyển sang `/welcome`: `check-inbox.tsx` và `auth/src/http/navigation.ts`.
+- `/account/goal` giữ nguyên để đổi mục tiêu. Hai chỗ đang đưa người mới tới đó chuyển sang `/home`, để chỉ có một nơi quyết định: `check-inbox.tsx` và `auth/src/http/navigation.ts`.
 
 ## Lớp 2: lần đầu mở từng tính năng
 
-Bu hiện một thẻ nhỏ cạnh nút thật, nút đó có viền sáng. Không phủ tối trang, nên người học bấm luôn vào nút cũng được. Nút **?** cạnh tiêu đề trang mở lại hướng dẫn bất cứ lúc nào.
+Bản đầu chỉ vào từng nút trên trang. Owner bỏ hướng đó: nút đã rõ, cái người học chưa biết là bấm vào thì **nhận được gì**. Nay mỗi tính năng có một dialog lớn với 2 hoặc 3 hình, mỗi hình diễn lại một kết quả thật của tính năng.
 
-Tên và chữ dưới đây khớp chữ đang có trên trang. Hướng dẫn không nhắc lại câu trang đã ghi sẵn.
+| Trang | Hình | Tiêu đề |
+|---|---|---|
+| Luyện đề `/practice` | Câu sai và lời giải | Sai câu nào, hiểu ngay câu đó |
+| | 40 ô câu hỏi, ba ô "chắc mà sai" | Tìm ra những câu bạn chắc mà vẫn sai |
+| | Bài viết được sửa, bốn tiêu chí | Bài Viết được Bu chữa từng chỗ |
+| Thi thử `/mock-exams` | Đồng hồ và bốn phần thi | Ngồi trọn một buổi thi |
+| | Bốn điểm thành điểm chung và bậc | Biết mình đang ở bậc nào |
+| Luyện nghe `/listening` | Câu được chép lại, từ sai hiện đỏ | Tai bạn sót từ nào, lộ ngay từ đó |
+| | Sóng âm, phiên âm, âm cần sửa | Sửa phát âm tới từng âm |
+| Phòng nói `/speaking` | Giám khảo đặt câu hỏi | Ngồi đối diện giám khảo |
+| | Ba phòng và các giọng | Chọn phòng, chọn giọng, rồi vào |
+| | Câu của người học được nói lại hay hơn | Nói xong là biết sửa gì |
+| Từ vựng `/review` | Đường nhớ và ba lần ôn | Từ quay lại đúng lúc bạn sắp quên |
+| | Lật thẻ và gõ từ | Nhớ để hiểu, và nhớ để dùng |
+| Bộ thẻ `/decks` | Năm bộ thẻ | Lấy một bộ về là học được ngay |
+| | Ghép cặp | Một bộ thẻ, sáu cách học |
+| | Hai cột thành thẻ | Có sẵn danh sách từ? Dán vào là xong |
+| Biến ý thành câu `/ideas` | Từ tiếng Việt lật thành tiếng Anh | Bí từ thì cứ viết tiếng Việt |
+| | Ba câu cùng một ý | Vẫn ý đó, lên một bậc |
+| | Hai lần viết | Lần sau hết bí |
+| Phòng học `/rooms` | Hạ Long, đồng hồ, bốn người | Học cùng nhau, dù mỗi người một nơi |
+| | Năm cảnh, ba tiếng nền | Đổi chỗ ngồi học trong một giây |
+| | Bảng chăm nhất và lịch hẹn | Có hẹn thì khó bỏ |
+| Giải đấu tuần `/league` | Người học vượt lên nhóm thăng hạng | Mỗi tuần một cuộc đua mới |
+| | Ba huy hiệu | Từ Đồng lên Bạc, rồi Vàng |
+| | Bốn cách có XP | Mỗi từ, mỗi câu đều thành XP |
 
-| Trang | Bước | Chỉ vào | Tiêu đề | Lời |
-|---|---|---|---|---|
-| Luyện đề `/practice` | 1 | Hàng kỹ năng | Chọn kỹ năng muốn luyện | Bấm một kỹ năng để chỉ xem đề của phần đó. |
-| | 2 | Đề đầu tiên | Không cần làm hết cả đề | Mở đề ra, bạn chọn phần muốn làm và có tính giờ hay không. |
-| Thi thử `/mock-exams` | 1 | Đề đầu tiên | Rảnh trọn buổi rồi hãy thi | Vào thi là đồng hồ chạy, kể cả khi bạn đóng trang. Trước đó có sảnh để thử tai nghe. |
-| Luyện nghe `/listening` | 1 | Bài đầu tiên | Hai cách luyện một đoạn | Nghe chép: gõ lại từng câu. Nói theo: AI chấm phát âm của bạn. |
-| | 2 | Ô chọn bậc | Khó quá thì đổi bậc | Chọn bậc để chỉ thấy đoạn vừa sức. |
-| Phòng nói `/speaking` | 1 | Bắt đầu | Chưa vào phòng ngay đâu | Bạn chọn chủ đề, giám khảo, giọng rồi thử micro. Chưa nói gì thì không mất lượt. |
-| Từ vựng `/review` | 1 | Ô có nút Ôn ngay | Mỗi từ ôn theo hai chiều | Nhớ nghĩa và gõ lại từ. Mỗi chiều có lịch ôn riêng. |
-| | 2 | Bộ lọc danh sách | Xem riêng từ khó | Chọn Từ khó để ôn những từ bạn hay vấp. |
-| Bộ thẻ `/decks` | 1 | Kho bộ thẻ | Lấy sẵn một bộ | Lưu một bộ về là có từ để ôn ngay. |
-| | 2 | Tạo bộ | Hoặc gom từ của riêng bạn | Từ sắp quên sẽ tự hiện ở trang Từ vựng. |
-| Biến ý thành câu `/ideas` | 1 | Câu hỏi đầu tiên | Viết vài câu là đủ | Bu sửa bài và chỉ từ tiếng Anh cho chỗ bạn viết tiếng Việt. |
-| | 2 | Từ bạn còn thiếu | Từ thiếu gom về đây | Bấm Lưu để đưa từ đó vào bộ thẻ. |
-| Phòng học `/rooms` | 1 | Tạo phòng | Rủ bạn vào học cùng | Tạo phòng rồi gửi link hoặc mã cho bạn bè. |
-| | 2 | Ô tìm phòng | Bạn có mã phòng? | Dán mã hoặc link vào đây để vào thẳng. |
-| | 3 | Học một mình | Muốn học một mình? | Vào đây, không ai khác vào phòng của bạn. |
-| Giải đấu tuần `/league` | 1 | Tab Bạn bè | Chỉ muốn đua với bạn bè? | Mở tab này để so XP với riêng bạn của bạn. |
-| | 2 | XP tính thế nào? | XP đến từ đâu? | Bấm vào đây để xem việc nào được bao nhiêu XP. |
-
-Khi code, từng câu phải được so lại với hành vi thật của trang, nhất là "Từ khó" và "Học một mình".
+- **Không dùng chữ "AI"** trong các dialog. Chỗ nào cần người làm thì là Bu. Điểm vẫn ghi "ước tính". Các ghi chú "AI ước tính" ở trang kết quả và trang riêng tư giữ nguyên.
+- **Hình dựng bằng code**, không phải ảnh chụp màn hình: đổi theo ngôn ngữ, nét trên mọi máy. Ảnh giám khảo, phòng nói và cảnh học là file web đang dùng. Câu mẫu, tên và điểm là ví dụ.
+- Mã của dialog chỉ tải khi mở, nên không làm nặng 9 trang.
 
 ### Luật hiện
 
-- Tự hiện một lần cho mỗi tài khoản, trên mọi máy. **Ghi mốc ngay khi thẻ hiện ra**, nên rời trang giữa chừng cũng không bị nhắc lại.
-- Chỗ cần chỉ không có trên trang thì bỏ qua bước đó. Không còn bước nào thì không hiện, không ghi mốc và không có nút ?.
-- Trang trống của Từ vựng đã tự giải thích, nên chưa hiện. Có từ đến hạn thì mới hiện.
-- Tính năng đang tắt với người đó (`SPEAKING_ROOM`, `IDEA_FEEDBACK`, `ROOMS`, `MOCK_EXAM`) thì không có hướng dẫn. Chờ máy chủ trả lời xong rồi mới xét, vì `useOpen` tạm coi là mở. `SHADOWING` tắt thì lời của Luyện nghe bỏ câu "Nói theo".
-- Hướng dẫn chỉ gắn vào 9 trang danh sách. Trang làm bài, thi thử, phòng nói và phòng học không có nên không thể hiện nhầm.
+- Tự hiện một lần cho mỗi tài khoản, trên mọi máy. **Ghi mốc ngay khi dialog mở**, nên rời trang giữa chừng cũng không bị nhắc lại.
+- Nút **?** cạnh tiêu đề trang mở lại từ hình đầu.
+- "Bỏ qua", dấu đóng, Esc và "Bắt đầu" đều chỉ đóng dialog, người học đứng ngay ở trang đó.
+- Tính năng đang tắt với người đó (`SPEAKING_ROOM`, `IDEA_FEEDBACK`, `ROOMS`, `MOCK_EXAM`) thì không có dialog và không có nút ?. Chờ máy chủ trả lời xong rồi mới xét, vì `useOpen` tạm coi là mở. Riêng từng hình cũng vậy: `WRITING_GRADING` tắt thì bỏ hình bài Viết, `SHADOWING` tắt thì bỏ hình phát âm, `CALLS` tắt thì lời không nhắc gọi nhóm.
+- Dialog chỉ gắn vào 9 trang danh sách. Trang làm bài, thi thử, phòng nói và phòng học không có nên không thể hiện nhầm.
 
 ### Dùng được với mọi người
 
-- Thẻ là hộp thoại không chặn trang. Focus vào thẻ khi người học chưa đứng ở ô nào. Esc hoặc "Bỏ qua" để đóng, rồi focus về nút đang được chỉ.
-- Trình đọc màn hình đọc "Bước 1 trên 2", tiêu đề và lời.
-- Ở 390 px, thẻ nằm dưới hoặc trên nút, không tràn màn hình. Nút ? cạnh tiêu đề, không chen vào hàng nút.
-- Bật giảm chuyển động thì màn đổi ngay, Bu đứng yên, viền sáng không nhấp nháy.
+- Dùng Dialog sẵn có: giữ focus bên trong, Esc đóng, đóng xong focus về nút ?.
+- Trình đọc màn hình đọc "Hình 1 trên 3", tiêu đề và lời. Hình là trang trí nên bị ẩn với trình đọc.
+- Ở 390 px, hình nằm trên, lời nằm dưới, nút không tràn.
+- Bật giảm chuyển động thì hình hiện ngay trạng thái cuối.
 - Đủ tiếng Việt và tiếng Anh.
 
 ## Lưu trạng thái
@@ -115,15 +122,15 @@ CREATE TABLE identity.onboarding_mark (
 - Đọc: `ProfileResponse` thêm danh sách `onboarding`, chỉ trả ra. Hồ sơ đã được tải trước mọi trang, nên không thêm lượt gọi và `/home` không nháy. `PUT /profile` không nhận trường này nên không xoá được mốc.
 - Ghi: `PUT /api/v1/profile/onboarding/{mark}`, gọi lại không sao. Ghi mốc hỏng thì trang vẫn dùng bình thường.
 
-## Quyết định tôi tự chọn, xin owner xem
+## Các quyết định owner đã duyệt
 
 | # | Câu hỏi | Chọn | Lý do, phương án khác |
 |---|---|---|---|
 | Q1 | Nhắc qua email bật sẵn hay tắt sẵn? | Tắt sẵn | Người học tự đồng ý nhận thư. Bật sẵn thì nhiều người quay lại hơn nhưng dễ bị coi là thư rác |
 | Q2 | Số phút mỗi ngày | 10, 20, 40 | Đúng ba mức đang có. Bản vẽ cũ có 5 phút, cần đổi cả luật lưu |
 | Q3 | Có bắt buộc trả lời không? | Không | Màn nào cũng bỏ qua được, như bước mục tiêu hiện nay |
-| Q4 | Khi nào coi là đã xem hướng dẫn? | Ngay khi thẻ hiện | Không làm phiền lần hai. Đổi lại, ai rời giữa chừng phải bấm ? để xem tiếp |
-| Q5 | Có phủ tối trang không? | Không | Người đã biết dùng thì bấm luôn |
+| Q4 | Khi nào coi là đã xem? | Ngay khi dialog mở | Không làm phiền lần hai. Đổi lại, ai rời giữa chừng phải bấm ? để xem tiếp |
+| Q5 | Gom 9 tính năng vào một tour? | Không | Lúc vừa đăng ký người ta chưa cần, sẽ bỏ qua hết |
 | Q6 | Sát ngày thi là bao lâu? | 30 ngày | Đủ để thi thử rồi còn thời gian sửa |
 
 ## Không làm
@@ -134,6 +141,6 @@ CREATE TABLE identity.onboarding_mark (
 ## Kiểm thử
 
 - Backend: thêm mốc hai lần, mốc lạ bị từ chối, tài khoản cũ đủ ba mốc sau migration, `PUT /profile` không đổi mốc, chỉ đọc và ghi mốc của mình.
-- Frontend: tiếp tục đúng màn, Google vào `/home` thì sang `/welcome`, người cũ và người có trang quay lại không bị chuyển, IELTS không có bài kiểm tra nhanh, đủ bốn dòng gợi ý, thiếu chỗ chỉ thì không hiện, tính năng tắt thì không hiện, Esc trả focus, nút ? mở lại.
-- Auth: link xác minh email đưa tới `/welcome`.
-- Smoke: đi hết lớp 1 và một hướng dẫn, ở 390 px và máy tính.
+- Frontend: tiếp tục đúng màn, Google vào `/home` thì sang `/welcome`, người cũ và người có trang quay lại không bị chuyển, IELTS không có bài kiểm tra nhanh, đủ bốn dòng gợi ý, dialog tự mở đúng một lần, tính năng tắt thì không hiện, bỏ hình của phần đang tắt, nút ? mở lại, mọi hình có đủ lời.
+- Auth: link xác minh email đưa tới `/home`.
+- Xem bằng mắt cả 24 hình ở máy tính và 390 px, hai ngôn ngữ.
