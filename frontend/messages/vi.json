@@ -5365,7 +5365,7 @@
             "noEmail": "Chưa rõ email"
         },
         "limit": {
-            "none": "Không giới hạn",
+            "none": "Chưa đặt",
             "save": "Lưu",
             "saving": "Đang lưu",
             "saved": "Đã lưu hạn mức",
@@ -5669,7 +5669,6 @@
             "failedWorkHint": "Đã thử nhiều lần mà không được.",
             "retry": "Chạy lại",
             "giveUp": "Bỏ",
-            "noFailedWork": "Không có việc nào bị hỏng.",
             "notice": "Thông báo toàn web",
             "noticeHint": "Hiện ở đầu mọi trang cho người đã đăng nhập.",
             "errors": "Lỗi gần đây",

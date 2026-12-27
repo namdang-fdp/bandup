@@ -92,7 +92,7 @@ export function SystemPage() {
                     </ListState>
                 </Panel>
                 <FailedWork />
-                <Panel title={t('notice')} hint={t('noticeHint')} span={3}>
+                <Panel title={t('notice')} hint={t('noticeHint')}>
                     <AnnouncementForm />
                 </Panel>
                 <Errors />
@@ -107,57 +107,55 @@ function FailedWork() {
     const { time } = useFormats();
     const jobs = useFailedJobs();
     const act = useJobAction();
+    // Its count is above, so an empty list says nothing new.
+    if (jobs.data?.length === 0) return null;
     return (
-        <Panel title={t('failedWork')} hint={t('failedWorkHint')} span={3}>
+        <Panel title={t('failedWork')} hint={t('failedWorkHint')}>
             <FormError>{act.error && message(act.error)}</FormError>
             <ListState query={jobs} rows={1}>
-                {(all) =>
-                    all.length ? (
-                        <ul className="grid max-h-96 divide-y overflow-y-auto">
-                            {all.map(({ id, name, error, failedAt }) => (
-                                <li
-                                    key={id}
-                                    className="flex flex-wrap items-center gap-3 py-3 first:pt-0"
+                {(all) => (
+                    <ul className="grid max-h-96 divide-y overflow-y-auto">
+                        {all.map(({ id, name, error, failedAt }) => (
+                            <li
+                                key={id}
+                                className="flex flex-wrap items-center gap-3 py-3 first:pt-0"
+                            >
+                                <div className="min-w-0 flex-1 basis-48">
+                                    <p className="font-bold break-words">
+                                        {name}
+                                    </p>
+                                    <p className="text-muted-foreground font-medium break-words">
+                                        {[time(failedAt), error]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                    </p>
+                                </div>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={act.isPending}
+                                    aria-label={`${t('retry')}: ${name}`}
+                                    onClick={() =>
+                                        act.mutate({ id, again: true })
+                                    }
                                 >
-                                    <div className="min-w-0 flex-1 basis-48">
-                                        <p className="font-bold break-words">
-                                            {name}
-                                        </p>
-                                        <p className="text-muted-foreground font-medium break-words">
-                                            {[time(failedAt), error]
-                                                .filter(Boolean)
-                                                .join(' · ')}
-                                        </p>
-                                    </div>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={act.isPending}
-                                        aria-label={`${t('retry')}: ${name}`}
-                                        onClick={() =>
-                                            act.mutate({ id, again: true })
-                                        }
-                                    >
-                                        {t('retry')}
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        disabled={act.isPending}
-                                        aria-label={`${t('giveUp')}: ${name}`}
-                                        onClick={() =>
-                                            act.mutate({ id, again: false })
-                                        }
-                                    >
-                                        {t('giveUp')}
-                                    </Button>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <Nothing>{t('noFailedWork')}</Nothing>
-                    )
-                }
+                                    {t('retry')}
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    disabled={act.isPending}
+                                    aria-label={`${t('giveUp')}: ${name}`}
+                                    onClick={() =>
+                                        act.mutate({ id, again: false })
+                                    }
+                                >
+                                    {t('giveUp')}
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </ListState>
         </Panel>
     );

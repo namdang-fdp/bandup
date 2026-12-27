@@ -5365,7 +5365,7 @@
             "noEmail": "Email unknown"
         },
         "limit": {
-            "none": "No limit",
+            "none": "Not set",
             "save": "Save",
             "saving": "Saving",
             "saved": "Limits saved",
@@ -5669,7 +5669,6 @@
             "failedWorkHint": "Tried several times without success.",
             "retry": "Try again",
             "giveUp": "Give up",
-            "noFailedWork": "No work has failed.",
             "notice": "Announcement",
             "noticeHint": "Shows on top of every page to whoever is signed in.",
             "errors": "Recent errors",
