@@ -25,6 +25,7 @@ import {
     useWatch,
 } from 'react-hook-form';
 import { chip } from '@/components/exam/exam-labels';
+import { AboutSelect } from '@/components/exam/test-about';
 import { FormError } from '@/components/form-error';
 import {
     AlertDialog,
@@ -797,6 +798,8 @@ function TestInfo({ onAddPart }: { onAddPart: (code: string) => void }) {
     const [seconds, setSeconds] = useValue('durationSeconds');
     const [source, setSource] = useValue('sourceType');
     const [sourceRef, setSourceRef] = useValue('sourceRef');
+    const [topic, setTopic] = useValue('topic');
+    const [difficulty, setDifficulty] = useValue('difficulty');
     const wrong = !titleSchema.safeParse(title).success;
     const missing = problems.filter(({ code }) => code === 'PART_MISSING');
     // Without a code no part is known yet, so any can be the first.
@@ -907,6 +910,34 @@ function TestInfo({ onAddPart }: { onAddPart: (code: string) => void }) {
                         placeholder={t('field.sourceRefExample')}
                         onChange={({ target }) => setSourceRef(target.value)}
                     />
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="grid gap-2">
+                        <Label htmlFor={`${id}-topic`}>
+                            {t('field.topic')}
+                        </Label>
+                        <AboutSelect
+                            name="topic"
+                            id={`${id}-topic`}
+                            className="w-full"
+                            value={topic}
+                            none={t('field.unsaid')}
+                            onChange={(next) => setTopic(next ?? null)}
+                        />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor={`${id}-difficulty`}>
+                            {t('field.difficulty')}
+                        </Label>
+                        <AboutSelect
+                            name="difficulty"
+                            id={`${id}-difficulty`}
+                            className="w-full"
+                            value={difficulty}
+                            none={t('field.unsaid')}
+                            onChange={(next) => setDifficulty(next ?? null)}
+                        />
+                    </div>
                 </div>
                 <MarkdownField
                     name="description"
