@@ -1,6 +1,10 @@
 package com.bandup.modules.vocabulary.entity;
 
+import com.bandup.modules.vocabulary.enumType.WordLevel;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -46,6 +50,25 @@ public class SubmittedCard {
     @JdbcTypeCode(SqlTypes.JSON)
     private List<String> collocations;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> wordFamily;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> synonyms;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> antonyms;
+
+    @Enumerated(EnumType.STRING)
+    private WordLevel level;
+
+    private String topic;
+
+    /** Where the word was met, and in which book or page. */
+    private String sourceSentence;
+
+    private String sourceRef;
+
     public SubmittedCard(DeckSubmission submission, VocabItem item) {
         this.submission = submission;
         term = item.getTerm();
@@ -55,5 +78,12 @@ public class SubmittedCard {
         exampleEn = item.getExampleEn();
         exampleVi = item.getExampleVi();
         collocations = item.getCollocations() == null ? List.of() : item.getCollocations();
+        wordFamily = item.getWordFamily();
+        synonyms = item.getSynonyms();
+        antonyms = item.getAntonyms();
+        level = item.getLevel();
+        topic = item.getTopic();
+        sourceSentence = item.getSourceSentence();
+        sourceRef = item.getSourceRef();
     }
 }

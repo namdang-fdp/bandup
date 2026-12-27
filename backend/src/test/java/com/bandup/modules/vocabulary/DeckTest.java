@@ -64,8 +64,15 @@ class DeckTest extends DeckApiTestBase {
                         .put("partOfSpeech", "cụm động từ")
                         .put("ipa", "/kʌt daʊn ɒn/")
                         .put("exampleEn", "I cut down on plastic.")
-                        .put("exampleVi", "Em hạn chế đồ nhựa.");
+                        .put("exampleVi", "Em hạn chế đồ nhựa.")
+                        .put("level", "B2")
+                        .put("topic", "Environment")
+                        .put("sourceSentence", "Cities must cut down on waste.")
+                        .put("sourceRef", "Book X, test 2");
         full.putArray("collocations").add("cut down on waste").add("cut down on sugar");
+        full.putArray("wordFamily").add("cutback");
+        full.putArray("synonyms").add("reduce").add("lessen");
+        full.putArray("antonyms").add("increase");
         var blank =
                 card(" commute ", " đi lại ")
                         .put("partOfSpeech", " ")
@@ -79,9 +86,18 @@ class DeckTest extends DeckApiTestBase {
 
         assertThat(fields(items.get(0))).isEqualTo(full);
         for (var item : List.of(items.get(1), items.get(2))) {
-            for (String field : List.of("partOfSpeech", "ipa", "exampleEn", "exampleVi"))
-                assertThat(item.path(field).isNull()).as(field).isTrue();
-            assertThat(item.path("collocations").toString()).isEqualTo("[]");
+            for (String field :
+                    List.of(
+                            "partOfSpeech",
+                            "ipa",
+                            "exampleEn",
+                            "exampleVi",
+                            "level",
+                            "topic",
+                            "sourceSentence",
+                            "sourceRef")) assertThat(item.path(field).isNull()).as(field).isTrue();
+            for (String list : List.of("collocations", "wordFamily", "synonyms", "antonyms"))
+                assertThat(item.path(list).toString()).as(list).isEqualTo("[]");
         }
         assertThat(items.at("/1/term").asString()).isEqualTo("commute");
         assertThat(items.at("/1/meaningVi").asString()).isEqualTo("đi lại");
@@ -107,7 +123,14 @@ class DeckTest extends DeckApiTestBase {
                         "ipa",
                         "exampleEn",
                         "exampleVi",
-                        "collocations");
+                        "collocations",
+                        "wordFamily",
+                        "synonyms",
+                        "antonyms",
+                        "level",
+                        "topic",
+                        "sourceSentence",
+                        "sourceRef");
     }
 
     @Test
@@ -260,6 +283,13 @@ class DeckTest extends DeckApiTestBase {
                             var many = c.putArray("collocations");
                             for (int i = 0; i < 21; i++) many.add("cut " + i);
                         }),
+                        withCard(c -> c.putArray("synonyms").add("x".repeat(201))),
+                        withCard(c -> c.putArray("antonyms").addNull()),
+                        withCard(c -> c.putArray("wordFamily").add("nul\u0000")),
+                        withCard(c -> c.put("level", "D1")),
+                        withCard(c -> c.put("topic", "x".repeat(101))),
+                        withCard(c -> c.put("sourceSentence", "x".repeat(1001))),
+                        withCard(c -> c.put("sourceRef", "x".repeat(301))),
                         deck("Too big", 501));
         for (var request : bad) {
             var reply = call("POST", "learner", DECKS, request);

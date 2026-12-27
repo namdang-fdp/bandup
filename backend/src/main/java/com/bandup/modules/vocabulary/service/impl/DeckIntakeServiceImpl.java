@@ -17,6 +17,7 @@ import com.bandup.modules.vocabulary.entity.DeckSubmission;
 import com.bandup.modules.vocabulary.entity.SubmittedCard;
 import com.bandup.modules.vocabulary.enumType.DeckReviewAction;
 import com.bandup.modules.vocabulary.enumType.SubmissionStatus;
+import com.bandup.modules.vocabulary.enumType.WordLevel;
 import com.bandup.modules.vocabulary.exception.VocabularyError;
 import com.bandup.modules.vocabulary.repository.DeckRepository;
 import com.bandup.modules.vocabulary.repository.DeckReviewRepository;
@@ -82,7 +83,14 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
                                 "/ˈplætfɔːm/",
                                 "The train leaves from platform two.",
                                 "Tàu chạy từ sân ga số hai.",
-                                List.of("railway platform")),
+                                List.of("railway platform"),
+                                List.of(),
+                                List.of(),
+                                List.of(),
+                                WordLevel.A2,
+                                "Travel",
+                                null,
+                                null),
                         new VocabItemRequest(
                                 "delay",
                                 "sự chậm trễ",
@@ -90,7 +98,14 @@ public class DeckIntakeServiceImpl implements IntakeHandler<CreateDeckRequest> {
                                 "/dɪˈleɪ/",
                                 "There is a delay of ten minutes.",
                                 "Tàu bị chậm mười phút.",
-                                List.of("a long delay", "without delay"))));
+                                List.of("a long delay", "without delay"),
+                                List.of("delayed"),
+                                List.of("hold-up"),
+                                List.of(),
+                                WordLevel.B1,
+                                "Travel",
+                                "We are sorry for the delay to your train.",
+                                "Written for this example")));
     }
 
     @Override

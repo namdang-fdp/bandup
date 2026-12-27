@@ -279,7 +279,20 @@ public class IdeaServiceImpl implements IdeaService {
 
     private static VocabItemRequest asCard(IdeaResult.Missing missing) {
         return new VocabItemRequest(
-                missing.english(), missing.vietnamese(), null, null, null, null, null);
+                missing.english(),
+                missing.vietnamese(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     /** The service checks its answers too, but what is stored here is shown and saved for years. */

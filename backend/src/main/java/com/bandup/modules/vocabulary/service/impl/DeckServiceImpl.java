@@ -464,6 +464,13 @@ public class DeckServiceImpl implements DeckService {
         item.setExampleEn(request.exampleEn());
         item.setExampleVi(request.exampleVi());
         item.setCollocations(request.collocations());
+        item.setWordFamily(request.wordFamily());
+        item.setSynonyms(request.synonyms());
+        item.setAntonyms(request.antonyms());
+        item.setLevel(request.level());
+        item.setTopic(request.topic());
+        item.setSourceSentence(request.sourceSentence());
+        item.setSourceRef(request.sourceRef());
         return item;
     }
 
