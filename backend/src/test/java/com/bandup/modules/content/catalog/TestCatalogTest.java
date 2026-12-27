@@ -110,6 +110,36 @@ class TestCatalogTest extends CatalogApiTestBase {
     }
 
     @Test
+    void filtersByTopicAndDifficulty() {
+        stored(
+                vstep(TestKind.PART, Skill.READING, "Rivers")
+                        .put("topic", "NATURE")
+                        .put("difficulty", "HARD"),
+                "PUBLISHED");
+        stored(
+                vstep(TestKind.PART, Skill.READING, "Forests")
+                        .put("topic", "NATURE")
+                        .put("difficulty", "EASY"),
+                "PUBLISHED");
+        String unsaid =
+                stored(
+                        vstep(TestKind.PART, Skill.READING, "Unsaid")
+                                .putNull("topic")
+                                .putNull("difficulty"),
+                        "PUBLISHED");
+        assertThat(titles(Map.of())).hasSize(3);
+        assertThat(titles(Map.of("topic", "NATURE")))
+                .containsExactlyInAnyOrder("Rivers", "Forests");
+        assertThat(titles(Map.of("topic", "NATURE", "difficulty", "EASY")))
+                .containsExactly("Forests");
+        assertThat(titles(Map.of("difficulty", "MEDIUM"))).isEmpty();
+        var overview = api.send("GET", "/tests/" + unsaid, "learner", null).data();
+        assertThat(overview.path("topic").isNull()).isTrue();
+        assertThat(api.send("GET", "/tests?topic=FOOTBALL", "learner", null).status())
+                .isEqualTo(400);
+    }
+
+    @Test
     void hidesUnpublished() {
         var unknown = api.send("GET", "/tests/" + unknownId(), "learner", null);
         assertThat(unknown.status()).isEqualTo(404);

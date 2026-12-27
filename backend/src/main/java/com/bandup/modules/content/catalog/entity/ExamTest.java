@@ -3,8 +3,10 @@ package com.bandup.modules.content.catalog.entity;
 import com.bandup.infrastructure.persistence.BaseEntity;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
@@ -54,6 +56,14 @@ public class ExamTest extends BaseEntity {
     private SourceType sourceType;
 
     private String sourceRef;
+
+    /** Null when nobody said. A full test is often about many things. */
+    @Enumerated(EnumType.STRING)
+    private TestTopic topic;
+
+    @Enumerated(EnumType.STRING)
+    private TestDifficulty difficulty;
+
     private UUID derivedFromTestId;
     private UUID createdBy;
     private Instant publishedAt;
@@ -123,6 +133,8 @@ public class ExamTest extends BaseEntity {
         draft.durationSeconds = durationSeconds;
         draft.sourceType = sourceType;
         draft.sourceRef = sourceRef;
+        draft.topic = topic;
+        draft.difficulty = difficulty;
         draft.derivedFromTestId = getId();
         draft.createdBy = author;
         draft.intakeItemId = intakeItemId;

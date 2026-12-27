@@ -10,8 +10,10 @@ import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.MediaKind;
 import com.bandup.modules.content.catalog.enumType.QuestionType;
 import com.bandup.modules.content.catalog.enumType.SourceType;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 import com.bandup.modules.content.catalog.service.DuplicateService;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.importing.exception.ImportError;
@@ -108,6 +110,8 @@ public class TestIntakeServiceImpl implements IntakeHandler<SaveTestRequest> {
                 600,
                 SourceType.COMMUNITY,
                 "Written for this example",
+                TestTopic.SOCIETY,
+                TestDifficulty.EASY,
                 List.of(section));
     }
 

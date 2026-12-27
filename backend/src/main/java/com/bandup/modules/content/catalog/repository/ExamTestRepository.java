@@ -6,8 +6,10 @@ import com.bandup.modules.content.catalog.entity.SharedQuestions;
 import com.bandup.modules.content.catalog.entity.TestSkill;
 import com.bandup.modules.content.catalog.enumType.ExamCode;
 import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestDifficulty;
 import com.bandup.modules.content.catalog.enumType.TestKind;
 import com.bandup.modules.content.catalog.enumType.TestStatus;
+import com.bandup.modules.content.catalog.enumType.TestTopic;
 import com.bandup.modules.content.review.entity.TestReview;
 
 import jakarta.persistence.LockModeType;
@@ -38,13 +40,21 @@ public interface ExamTestRepository extends JpaRepository<ExamTest, UUID> {
             WHERE t.status = PUBLISHED
               AND (:examCode IS NULL OR t.examCode = :examCode)
               AND (:kind IS NULL OR t.kind = :kind)
+              AND (:topic IS NULL OR t.topic = :topic)
+              AND (:difficulty IS NULL OR t.difficulty = :difficulty)
               AND (:skill IS NULL
                    OR EXISTS (SELECT 1 FROM TestSection s WHERE s.test = t AND s.skill = :skill))
               AND LOCATE(LOWER(:title), LOWER(t.title)) > 0
             ORDER BY t.publishedAt DESC, t.id DESC
             """)
     Page<ExamTest> findPublished(
-            ExamCode examCode, TestKind kind, Skill skill, String title, Pageable page);
+            ExamCode examCode,
+            TestKind kind,
+            Skill skill,
+            TestTopic topic,
+            TestDifficulty difficulty,
+            String title,
+            Pageable page);
 
     @Query("SELECT t.derivedFromTestId FROM ExamTest t WHERE t.id = :id")
     Optional<UUID> findDerivedFrom(UUID id);
