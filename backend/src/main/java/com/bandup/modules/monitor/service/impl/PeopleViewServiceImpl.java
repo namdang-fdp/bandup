@@ -117,7 +117,8 @@ public class PeopleViewServiceImpl implements PeopleViewService {
                                         at.device(), at.signedInAt(), at.renewedAt()))
                         .toList(),
                 days.findByUserIdOrderByDay(userId).stream()
-                        .map(day -> new AccountViewResponse.ActiveDay(day.getDay(), day.getSeconds()))
+                        .map(day ->
+                                new AccountViewResponse.ActiveDay(day.getDay(), day.getSeconds()))
                         .toList(),
                 visits.findByUserIdOrderByStartedAtDesc(userId, Limit.of(STAYS)).stream()
                         .map(visit ->
