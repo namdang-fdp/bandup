@@ -1,0 +1,15 @@
+meta {
+  name: Read mock exam paper
+  type: http
+  seq: 704
+}
+
+get {
+  url: http://localhost:3000/api/v1/mock-exams/{{examId}}/paper
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Only the open skill, and recordings without a link.
+}

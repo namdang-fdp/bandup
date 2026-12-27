@@ -1,0 +1,15 @@
+meta {
+  name: Read mock exam
+  type: http
+  seq: 703
+}
+
+get {
+  url: http://localhost:3000/api/v1/mock-exams/{{examId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Count down from serverNow to deadlineAt.
+}

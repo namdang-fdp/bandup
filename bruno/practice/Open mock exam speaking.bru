@@ -1,0 +1,28 @@
+meta {
+  name: Open mock exam speaking
+  type: http
+  seq: 710
+}
+
+post {
+  url: http://localhost:3000/api/v1/mock-exams/{{examId}}/speaking
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+body:json {
+  {
+    "examinerId": null,
+    "voice": null,
+    "room": "EXAM"
+  }
+}
+
+docs {
+  Needs a session. After the papers and within a day. Then get a ticket for sessionId.
+}

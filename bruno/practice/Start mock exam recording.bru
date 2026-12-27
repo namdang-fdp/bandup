@@ -1,0 +1,20 @@
+meta {
+  name: Start mock exam recording
+  type: http
+  seq: 705
+}
+
+post {
+  url: http://localhost:3000/api/v1/mock-exams/{{examId}}/audio/{{mediaId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. The first start counts: calling again tells where the recording is now. In order only.
+}
