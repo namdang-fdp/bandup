@@ -1,6 +1,7 @@
 package com.bandup.modules.content.api;
 
 import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.ExamPaper;
 import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
@@ -29,6 +30,9 @@ public interface ContentApi {
      */
     TestPaper paper(UUID testId, Set<UUID> sectionIds);
 
+    /** The same for a mock exam: whoever asks decides when a recording may be heard. */
+    ExamPaper examPaper(UUID testId, Set<UUID> sectionIds);
+
     /** Answers, explanations and transcripts. Learners may see them only after submitting. */
     TestKey key(UUID testId);
 
@@ -50,6 +54,18 @@ public interface ContentApi {
      * version of a test has its own id.
      */
     List<UUID> versions(UUID testId);
+
+    /**
+     * Refuses with TEST_UNDER_EXAM while this learner is taking any version of the test as a mock
+     * exam. For everything that shows answers, or questions the learner has not reached.
+     */
+    void checkExamSeal(UUID userId, UUID testId);
+
+    /** Whether {@link #checkExamSeal} would refuse, for a list where only one entry is affected. */
+    boolean underExam(UUID userId, UUID testId);
+
+    /** Like {@link #checkExamSeal}, until the speaking part of that exam is over too. */
+    void checkSpeakingSeal(UUID userId, UUID testId);
 
     /** Every open test with a listening part and every published lesson. */
     List<ListeningSource> listeningSources();

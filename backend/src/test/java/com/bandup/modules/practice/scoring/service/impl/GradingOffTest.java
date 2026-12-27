@@ -26,6 +26,7 @@ import com.bandup.modules.practice.scoring.repository.AiGradingRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.BeanUtils;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -78,14 +79,17 @@ class GradingOffTest {
     }
 
     @Test
-    void takesNoUseWhenAiIsOffOrNeedsToSeeAPicture() {
-        assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", false)))
+    void takesNoUseWhenAiIsOffOrCannotSeeWhatTheTaskIsAbout() {
+        var pictures = Collections.nCopies(4, "http://minio/picture");
+        assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", List.of())))
                 .isEqualTo(GradingError.GRADING_UNAVAILABLE);
-        assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", true)))
+        assertThat(refusal(new WritingTask("WRITING_TASK1_ACADEMIC", "Topic", pictures)))
                 .isEqualTo(GradingError.GRADING_UNAVAILABLE);
         when(gate.accepting()).thenReturn(true);
         when(control.open(any(), any())).thenReturn(true);
-        assertThat(refusal(new WritingTask("WRITING_ESSAY", "Topic", true)))
+        assertThat(refusal(new WritingTask("WRITING_TASK1_ACADEMIC", "Topic", List.of())))
+                .isEqualTo(GradingError.GRADING_NOT_SUPPORTED);
+        assertThat(refusal(new WritingTask("WRITING_TASK1_ACADEMIC", "Topic", pictures)))
                 .isEqualTo(GradingError.GRADING_NOT_SUPPORTED);
     }
 }

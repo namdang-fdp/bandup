@@ -38,7 +38,7 @@ public interface AiImportService {
     TestSourceResponse source(UUID actorId, UUID testId);
 
     /** All text of a submitted test, for its reviewer, who gets no files. */
-    TestSourceResponse submittedSource(UUID testId);
+    TestSourceResponse submittedSource(UUID actorId, UUID testId);
 
     // For the jobs. Whoever comes first ends an import, later calls do nothing.
 

@@ -47,5 +47,5 @@ public interface TestReviewService {
     List<TestReviewResponse> myHistory(UUID actorId, UUID testId);
 
     /** Oldest first; any test but a draft. */
-    List<TestReviewResponse> history(UUID testId);
+    List<TestReviewResponse> history(UUID actorId, UUID testId);
 }

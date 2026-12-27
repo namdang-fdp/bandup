@@ -161,7 +161,7 @@ Provider giả hiện chỉ lặp lại chữ gửi vào nên không ra bài ch�
 | Phòng nói, WebSocket, chấm Nói | BAND-76 |
 | Đưa ai-service lên VPS, SOPS | BAND-75 |
 | Mở bán gói | Khi AI chạy thật trên production |
-| Chấm đề có ảnh | Sau khi ai-service nhận ảnh |
+| Chấm đề có ảnh | Đã làm ở [BAND-53](2026-12-27-band-53-mock-exam-design.md) |
 | So điểm AI với người chấm | Owner làm sau |
 
 ## Kiểm thử

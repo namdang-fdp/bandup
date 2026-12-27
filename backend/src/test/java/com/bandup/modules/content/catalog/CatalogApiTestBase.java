@@ -80,6 +80,8 @@ public abstract class CatalogApiTestBase {
         registry.add("bandup.reminders.interval", () -> "P1D");
         registry.add("bandup.intake.upkeep-interval", () -> "P1D");
         registry.add("bandup.league.interval", () -> "P1D");
+        // Tests of mock exams let their time pass themselves.
+        registry.add("bandup.mock-exam.clock-interval", () -> "P1D");
         // It asks every service each minute, and stand-ins count their calls.
         registry.add("bandup.monitor.interval", () -> "P1D");
         // Tests of the speaking room clean up themselves.

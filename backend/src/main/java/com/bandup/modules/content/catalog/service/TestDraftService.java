@@ -111,7 +111,7 @@ public interface TestDraftService {
     Page<ManagedTestResponse> listMine(UUID actorId, ListManagedTestsRequest request);
 
     /** For reviewers: any test but a draft. */
-    TestDraftResponse getSubmitted(UUID testId);
+    TestDraftResponse getSubmitted(UUID actorId, UUID testId);
 
     /** For reviewers: every test but drafts. */
     Page<ManagedTestResponse> listSubmitted(ListManagedTestsRequest request);

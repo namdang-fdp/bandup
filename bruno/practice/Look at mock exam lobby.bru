@@ -1,0 +1,15 @@
+meta {
+  name: Look at mock exam lobby
+  type: http
+  seq: 700
+}
+
+get {
+  url: http://localhost:3000/api/v1/mock-exams/tests/{{testId}}
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. Only a test of kind FULL: TEST_NOT_FULL otherwise.
+}

@@ -14,6 +14,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -54,8 +55,12 @@ public interface AttemptRepository extends JpaRepository<Attempt, UUID> {
             WHERE s.attempt.userId = :userId
               AND s.attempt.testId IN :testIds
               AND s.attempt.submittedAt IS NOT NULL
+              AND s.submittedAt IS NOT NULL
             """)
     Set<String> findSubmittedParts(UUID userId, Collection<UUID> testIds);
+
+    boolean existsByUserIdAndTestIdInAndSubmittedAtBefore(
+            UUID userId, Collection<UUID> testIds, Instant time);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Attempt> findLockedByIdAndUserId(UUID id, UUID userId);

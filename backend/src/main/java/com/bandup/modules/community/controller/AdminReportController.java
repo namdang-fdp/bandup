@@ -68,8 +68,9 @@ public class AdminReportController {
                 description = "Missing permission, wrong Origin or CSRF token")
     })
     public ApiResponse<List<ReportResponse>> list(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
             @Valid @ModelAttribute @ParameterObject ListPageRequest request) {
-        var page = reports.list(request);
+        var page = reports.list(actor, request);
         return ApiResponse.ok(
                 page.getContent(),
                 new PageResponse(page.getNumber(), page.getSize(), page.getTotalElements()));

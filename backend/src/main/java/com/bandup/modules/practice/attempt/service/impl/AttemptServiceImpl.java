@@ -53,11 +53,14 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -89,6 +92,7 @@ public class AttemptServiceImpl implements AttemptService {
         limiter.check(START_LIMIT, actorId);
         var outline = content.outline(request.testId());
         if (!outline.open()) throw new ApiException(PracticeError.TEST_NOT_OPEN, null);
+        content.checkExamSeal(actorId, outline.id());
         // In the order of the paper, whatever order the request had.
         var chosen =
                 outline.sections().stream()
@@ -99,37 +103,48 @@ public class AttemptServiceImpl implements AttemptService {
         if (chosen.stream().anyMatch(section -> skill(section) == Skill.SPEAKING))
             throw new ApiException(AttemptError.SPEAKING_NOT_AVAILABLE, null);
 
+        var attempt = attempt(actorId, outline, chosen, mode);
+        attempt.setTimeLimitSeconds(request.timeLimitSeconds());
+        attempt.getSections().forEach(part -> part.setStartedAt(attempt.getStartedAt()));
+        return mapper.toResponse(attempts.save(attempt));
+    }
+
+    private static Attempt attempt(
+            UUID actorId, TestOutline outline, List<TestOutline.Section> chosen, AttemptMode mode) {
         var attempt = new Attempt();
         attempt.setUserId(actorId);
         attempt.setTestId(outline.id());
         attempt.setExamCode(ExamCode.valueOf(outline.examCode()));
         attempt.setMode(mode);
-        attempt.setTimeLimitSeconds(request.timeLimitSeconds());
         attempt.setStartedAt(now());
         for (var section : chosen) {
             var part = new AttemptSection();
             part.setSectionId(section.id());
             part.setSkill(skill(section));
             part.setPartCode(section.partCode());
-            part.setStartedAt(attempt.getStartedAt());
             section.questionIds().forEach(question -> part.addAnswer(new Answer(question)));
             attempt.addSection(part);
         }
-        return mapper.toResponse(attempts.save(attempt));
+        return attempt;
     }
 
     @Override
     @Transactional(readOnly = true)
     public AttemptResponse get(UUID actorId, UUID attemptId) {
-        return mapper.toResponse(owned(actorId, attemptId));
+        var attempt = owned(actorId, attemptId);
+        // Old choices and an old score together tell the right answers.
+        if (!runningExam(attempt)) checkSeal(attempt);
+        return mapper.toResponse(attempt);
     }
 
     @Override
     @Transactional(readOnly = true)
     public AttemptPaperResponse paper(UUID actorId, UUID attemptId) {
         var attempt = owned(actorId, attemptId);
+        refuseRunningExam(attempt);
+        checkSeal(attempt);
         var sections =
-                attempt.getSections().stream()
+                papers(attempt).stream()
                         .map(AttemptSection::getSectionId)
                         .collect(Collectors.toSet());
         return new AttemptPaperResponse(attemptId, content.paper(attempt.getTestId(), sections));
@@ -143,11 +158,18 @@ public class AttemptServiceImpl implements AttemptService {
         var deadline = attempt.getDeadlineAt();
         if (deadline != null && now.isAfter(deadline.plus(GRACE)))
             throw new ApiException(AttemptError.ATTEMPT_EXPIRED, null);
+        write(attempt.getSections().stream(), request.answers(), now);
+        return mapper.toResponse(attempt);
+    }
+
+    private static void write(
+            Stream<AttemptSection> sections,
+            List<SaveAnswersRequest.AnswerItem> items,
+            Instant now) {
         var answers =
-                attempt.getSections().stream()
-                        .flatMap(section -> section.getAnswers().stream())
+                sections.flatMap(section -> section.getAnswers().stream())
                         .collect(Collectors.toMap(Answer::getQuestionId, Function.identity()));
-        for (var item : request.answers()) {
+        for (var item : items) {
             var answer = answers.get(item.questionId());
             if (answer == null) throw new ApiException(CommonError.INVALID_REQUEST, null);
             boolean cleared =
@@ -156,31 +178,34 @@ public class AttemptServiceImpl implements AttemptService {
             answer.setAnsweredAt(cleared ? null : now);
             answer.setMarkedForReview(item.markedForReview());
         }
-        return mapper.toResponse(attempt);
     }
 
     @Override
     @Transactional
     public AttemptResultResponse submit(UUID actorId, UUID attemptId) {
         var attempt = locked(actorId, attemptId);
+        refuseRunningExam(attempt);
+        checkSeal(attempt);
         if (attempt.getStatus() == AttemptStatus.ABANDONED)
             throw new ApiException(AttemptError.ATTEMPT_CLOSED, null);
         var key = content.key(attempt.getTestId());
-        if (attempt.getStatus() == AttemptStatus.IN_PROGRESS) close(attempt, key);
+        if (attempt.getStatus() == AttemptStatus.IN_PROGRESS) {
+            var now = now();
+            var deadline = attempt.getDeadlineAt();
+            // Nothing was saved after the deadline, so a late click still counts as on time.
+            close(attempt, key, deadline != null && now.isAfter(deadline) ? deadline : now);
+        }
         return toResult(attempt, key);
     }
 
-    private void close(Attempt attempt, TestKey key) {
+    private void close(Attempt attempt, TestKey key, Instant submittedAt) {
         var marks =
                 scoring.grade(attempt, content.outline(attempt.getTestId()), key).stream()
                         .collect(Collectors.toMap(AnswerMark::questionId, Function.identity()));
-        var now = now();
-        var deadline = attempt.getDeadlineAt();
-        // Nothing was saved after the deadline, so a late click still counts as on time.
-        var submittedAt = deadline != null && now.isAfter(deadline) ? deadline : now;
-        for (var section : attempt.getSections()) {
+        for (var section : papers(attempt)) {
             section.setStatus(SectionStatus.SUBMITTED);
-            section.setSubmittedAt(submittedAt);
+            // The skills of a mock exam end one after the other.
+            if (section.getSubmittedAt() == null) section.setSubmittedAt(submittedAt);
             for (var answer : section.getAnswers()) {
                 var mark = marks.get(answer.getQuestionId());
                 if (mark == null) continue;
@@ -192,7 +217,7 @@ public class AttemptServiceImpl implements AttemptService {
                 attempt.getSections().stream().anyMatch(s -> s.getSkill() == Skill.WRITING);
         attempt.setStatus(written ? AttemptStatus.SUBMITTED : AttemptStatus.GRADED);
         attempt.setSubmittedAt(submittedAt);
-        if (!written) attempt.setGradedAt(now);
+        if (!written) attempt.setGradedAt(now());
         events.publishEvent(
                 new AttemptSubmittedEvent(
                         attempt.getId(),
@@ -208,6 +233,7 @@ public class AttemptServiceImpl implements AttemptService {
         var attempt = owned(actorId, attemptId);
         if (attempt.getSubmittedAt() == null)
             throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
+        checkSeal(attempt);
         return toResult(attempt, content.key(attempt.getTestId()));
     }
 
@@ -217,6 +243,7 @@ public class AttemptServiceImpl implements AttemptService {
         var attempt = locked(actorId, attemptId);
         if (attempt.getSubmittedAt() == null)
             throw new ApiException(AttemptError.ATTEMPT_NOT_SUBMITTED, null);
+        checkSeal(attempt);
         return gradings.request(attempt, questionId);
     }
 
@@ -266,13 +293,13 @@ public class AttemptServiceImpl implements AttemptService {
         var essays = gradings.latest(attempt);
         var refusals = gradings.refusals(attempt);
         var ungraded =
-                attempt.getSections().stream()
+                papers(attempt).stream()
                         .map(AttemptSection::getSkill)
                         .distinct()
                         .filter(skill -> !graded.contains(skill))
                         .toList();
         var sections =
-                attempt.getSections().stream()
+                papers(attempt).stream()
                         .map(section ->
                                 toResult(
                                         section,
@@ -339,6 +366,85 @@ public class AttemptServiceImpl implements AttemptService {
         open(actorId, attemptId).setStatus(AttemptStatus.ABANDONED);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean took(UUID actorId, Collection<UUID> testIds, Instant then) {
+        return attempts.existsByUserIdAndTestIdInAndSubmittedAtBefore(actorId, testIds, then);
+    }
+
+    @Override
+    @Transactional
+    public Attempt startExam(UUID actorId, UUID testId) {
+        var outline = content.outline(testId);
+        var attempt = attempt(actorId, outline, outline.sections(), AttemptMode.MOCK_EXAM);
+        attempt.getSections().forEach(part -> part.setStatus(SectionStatus.NOT_STARTED));
+        // Right now, so that a second running exam fails here and not at the end.
+        return attempts.saveAndFlush(attempt);
+    }
+
+    @Override
+    @Transactional
+    public Attempt lockExam(UUID actorId, UUID attemptId) {
+        return exam(attempts.findLockedByIdAndUserId(attemptId, actorId));
+    }
+
+    @Override
+    @Transactional
+    public Attempt lockExam(UUID attemptId) {
+        return exam(attempts.findLockedById(attemptId));
+    }
+
+    private static Attempt exam(Optional<Attempt> found) {
+        return found.filter(attempt -> attempt.getMode() == AttemptMode.MOCK_EXAM)
+                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttemptResponse.Section> saved(Attempt attempt, Skill skill) {
+        return attempt.getSections().stream()
+                .filter(section -> section.getSkill() == skill)
+                .map(mapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public void write(Attempt attempt, Skill skill, List<SaveAnswersRequest.AnswerItem> answers) {
+        write(attempt.getSections().stream().filter(s -> s.getSkill() == skill), answers, now());
+    }
+
+    @Override
+    @Transactional
+    public void finish(Attempt attempt, Instant submittedAt) {
+        if (attempt.getStatus() != AttemptStatus.IN_PROGRESS) return;
+        close(attempt, content.key(attempt.getTestId()), submittedAt);
+        if (!gradings.gradeUnwritten(attempt)) return;
+        attempt.setStatus(AttemptStatus.GRADED);
+        attempt.setGradedAt(now());
+    }
+
+    /** Everything but the talk with an examiner, which has its own place in a mock exam. */
+    private static List<AttemptSection> papers(Attempt attempt) {
+        return attempt.getSections().stream()
+                .filter(section -> section.getSkill() != Skill.SPEAKING)
+                .toList();
+    }
+
+    private static boolean runningExam(Attempt attempt) {
+        return attempt.getMode() == AttemptMode.MOCK_EXAM
+                && attempt.getStatus() == AttemptStatus.IN_PROGRESS;
+    }
+
+    private static void refuseRunningExam(Attempt attempt) {
+        if (runningExam(attempt)) throw new ApiException(AttemptError.EXAM_RUNNING, null);
+    }
+
+    /** What the learner did with this test before must not help in the exam that runs now. */
+    private void checkSeal(Attempt attempt) {
+        content.checkExamSeal(attempt.getUserId(), attempt.getTestId());
+    }
+
     private Attempt owned(UUID actorId, UUID attemptId) {
         return attempts.findByIdAndUserId(attemptId, actorId)
                 .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
@@ -352,6 +458,7 @@ public class AttemptServiceImpl implements AttemptService {
 
     private Attempt open(UUID actorId, UUID attemptId) {
         var attempt = locked(actorId, attemptId);
+        refuseRunningExam(attempt);
         if (attempt.getStatus() != AttemptStatus.IN_PROGRESS)
             throw new ApiException(AttemptError.ATTEMPT_CLOSED, null);
         return attempt;

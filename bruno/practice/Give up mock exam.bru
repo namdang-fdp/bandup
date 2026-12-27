@@ -1,0 +1,20 @@
+meta {
+  name: Give up mock exam
+  type: http
+  seq: 709
+}
+
+post {
+  url: http://localhost:3000/api/v1/mock-exams/{{examId}}/abandon
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. No score, but it stays in the history.
+}

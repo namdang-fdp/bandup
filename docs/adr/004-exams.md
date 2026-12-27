@@ -30,7 +30,7 @@ Bảng điểm và nguồn ở [spec BAND-22](../superpowers/specs/2026-12-23-ba
 - Bốn tiêu chí bằng nhau: hoàn thành yêu cầu, tổ chức bài, từ vựng, ngữ pháp. AI chỉ cho điểm từng tiêu chí, `ScoringPolicy` tính phần còn lại.
 - VSTEP (`VSTEP_WRITING_V1`): thang 0 đến 10, bước 0,5. IELTS (`IELTS_WRITING_V1`): band 0 đến 9, bước 1.
 - Điểm kỹ năng là (Task 1 + 2 × Task 2) / 3, làm tròn một lần tới 0,5 từ điểm tiêu chí gốc. Chỉ có khi làm đủ hai bài.
-- Bài bỏ trống tính 0 và không mất lượt. IELTS Task 1 Academic chưa chấm được vì AI chưa nhận ảnh.
+- Bài bỏ trống tính 0 và không mất lượt. IELTS Task 1 Academic chấm kèm hình của đề từ BAND-53, đề thiếu hình thì không chấm.
 - Luôn ghi là ước tính. Mỗi lần chấm lưu rubric, phiên bản prompt và model để sau này so với người chấm.
 
 Mô tả các mức điểm và nguồn ở [spec BAND-24](../superpowers/specs/2026-12-24-band-24-ai-writing-grading-design.md).

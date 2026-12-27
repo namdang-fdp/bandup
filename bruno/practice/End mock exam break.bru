@@ -1,0 +1,20 @@
+meta {
+  name: End mock exam break
+  type: http
+  seq: 708
+}
+
+post {
+  url: http://localhost:3000/api/v1/mock-exams/{{examId}}/continue
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: http://localhost:3000
+  X-XSRF-TOKEN: {{xsrf}}
+}
+
+docs {
+  Needs a session. Opens the next paper before the 60 seconds are over.
+}

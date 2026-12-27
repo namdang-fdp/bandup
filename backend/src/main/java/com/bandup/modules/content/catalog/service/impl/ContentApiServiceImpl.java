@@ -5,6 +5,7 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.ExamPaper;
 import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
@@ -23,6 +24,7 @@ import com.bandup.modules.content.catalog.enumType.TestStatus;
 import com.bandup.modules.content.catalog.mapper.TestMapper;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
+import com.bandup.modules.content.catalog.service.ExamSealService;
 import com.bandup.modules.content.lesson.service.LessonClipService;
 import com.bandup.modules.content.review.enumType.FlagReason;
 import com.bandup.modules.content.review.service.QuestionFlagService;
@@ -62,6 +64,7 @@ public class ContentApiServiceImpl implements ContentApi {
     MediaAssetRepository media;
     LessonClipService lessons;
     QuestionFlagService flags;
+    ExamSealService seals;
     ObjectStorage storage;
     TestMapper mapper;
 
@@ -84,6 +87,12 @@ public class ContentApiServiceImpl implements ContentApi {
 
     @Override
     @Transactional(readOnly = true)
+    public ExamPaper examPaper(UUID testId, Set<UUID> sectionIds) {
+        return ExamPaper.of(paper(testId, sectionIds));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public TestKey key(UUID testId) {
         return mapper.toKey(visible(testId));
     }
@@ -99,8 +108,7 @@ public class ContentApiServiceImpl implements ContentApi {
         throw new ApiException(CommonError.NOT_FOUND, null);
     }
 
-    private static WritingTask writingTask(
-            TestSection section, QuestionGroup group, Question question) {
+    private WritingTask writingTask(TestSection section, QuestionGroup group, Question question) {
         var content = group.getContent();
         String prompt =
                 Stream.of(
@@ -111,11 +119,14 @@ public class ContentApiServiceImpl implements ContentApi {
                         .filter(text -> text != null && !text.isBlank())
                         .distinct()
                         .collect(Collectors.joining("\n\n"));
-        boolean image =
+        var images =
                 Stream.of(section.getMedia(), group.getMedia(), question.getMedia())
                         .flatMap(List::stream)
-                        .anyMatch(asset -> asset.getKind() == MediaKind.IMAGE);
-        return new WritingTask(group.getQuestionType().name(), prompt, image);
+                        .filter(asset -> asset.getKind() == MediaKind.IMAGE)
+                        .map(asset ->
+                                storage.presignInternalRead(asset.getObjectKey(), AI_READ_TTL))
+                        .toList();
+        return new WritingTask(group.getQuestionType().name(), prompt, images);
     }
 
     @Override
@@ -221,6 +232,21 @@ public class ContentApiServiceImpl implements ContentApi {
         Map<UUID, String> posters = new HashMap<>(lessons.posters(clipIds));
         media.clipCoversOf(clipIds).forEach((clip, key) -> posters.put(clip, sign(key)));
         return posters;
+    }
+
+    @Override
+    public void checkExamSeal(UUID userId, UUID testId) {
+        seals.check(userId, testId);
+    }
+
+    @Override
+    public boolean underExam(UUID userId, UUID testId) {
+        return seals.sealed(userId, testId);
+    }
+
+    @Override
+    public void checkSpeakingSeal(UUID userId, UUID testId) {
+        seals.checkUntilSpoken(userId, testId);
     }
 
     private Optional<ExamTest> open(UUID testId) {

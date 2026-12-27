@@ -37,6 +37,11 @@ let ahead = 0;
 /** The time on the server, which decides when an attempt is over. */
 export const serverNow = () => Date.now() + ahead;
 
+/** Counts on from this moment on the server. */
+export const followServer = (now: string) => {
+    ahead = Date.parse(now) - Date.now();
+};
+
 function withClock<T>(response: AxiosResponse<{ data: T }>) {
     // Without the header the clock of this machine has to do.
     ahead = Date.parse(response.headers.date) - Date.now() || 0;

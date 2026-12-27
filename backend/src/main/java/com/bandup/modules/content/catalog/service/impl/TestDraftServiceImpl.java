@@ -30,6 +30,7 @@ import com.bandup.modules.content.catalog.policy.QuestionPrintPolicy;
 import com.bandup.modules.content.catalog.repository.ExamTestRepository;
 import com.bandup.modules.content.catalog.repository.MediaAssetRepository;
 import com.bandup.modules.content.catalog.repository.TestSnapshotRepository;
+import com.bandup.modules.content.catalog.service.ExamSealService;
 import com.bandup.modules.content.catalog.service.TestDraftService;
 import com.bandup.modules.content.review.entity.TestReview;
 import com.bandup.modules.identity.api.IdentityApi;
@@ -96,6 +97,7 @@ public class TestDraftServiceImpl implements TestDraftService {
     private record Upload(MediaKind kind, String key) {}
 
     ExamTestRepository tests;
+    ExamSealService seals;
     MediaAssetRepository media;
     TestSnapshotRepository snapshots;
     ObjectStorage storage;
@@ -125,16 +127,20 @@ public class TestDraftServiceImpl implements TestDraftService {
     @Override
     @Transactional(readOnly = true)
     public TestDraftResponse get(UUID actorId, UUID testId) {
-        return response(own(tests.findById(testId), actorId));
+        var test = own(tests.findById(testId), actorId);
+        seals.checkUntilSpoken(actorId, testId);
+        return response(test);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public TestDraftResponse getSubmitted(UUID testId) {
-        return response(
+    public TestDraftResponse getSubmitted(UUID actorId, UUID testId) {
+        var test =
                 tests.findById(testId)
-                        .filter(test -> test.getStatus() != TestStatus.DRAFT)
-                        .orElseThrow(TestDraftServiceImpl::notFound));
+                        .filter(found -> found.getStatus() != TestStatus.DRAFT)
+                        .orElseThrow(TestDraftServiceImpl::notFound);
+        seals.checkUntilSpoken(actorId, testId);
+        return response(test);
     }
 
     @Override

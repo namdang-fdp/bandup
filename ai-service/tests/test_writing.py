@@ -1,28 +1,43 @@
 import hashlib
 import json
 from collections.abc import Sequence
+from decimal import Decimal
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 import httpx2
 import pytest
 from attacks import ATTACKS, ESSAYS, HONEST, Attack
+from files import pdf, photo
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 from test_endpoints import KEY, serving
+from test_importing import service
 
 from bandup_ai.config import Settings
-from bandup_ai.content import DATA_RULE, MAX_SEGMENT_WORDS, Passage
+from bandup_ai.content import (
+    DATA_RULE,
+    MAX_SEGMENT_WORDS,
+    PICTURE_RULE,
+    Passage,
+    Picture,
+)
+from bandup_ai.ledger import Price
 from bandup_ai.main import create_app
+from bandup_ai.operations import worst_case
 from bandup_ai.providers import FakeLlm, LlmReply, LlmRequest, ProviderUnavailable
 from bandup_ai.screening import SCREENER, screen_schema
 from bandup_ai.writing import (
     KINDS,
+    PICTURES,
     PROMPT_VERSION,
     WRITING_GRADING,
+    WritingInput,
     instructions,
     reply_schema,
 )
+from bandup_ai.writing import REPORT as REPORT_RUBRIC
 
 PATH = "/internal/v1/writing-gradings"
 ESSAY = 'My town are "beautiful" 🌿.\nMany people likes it.'
@@ -105,13 +120,73 @@ async def test_grades_a_task(database_url: str) -> None:
     assert result["feedback"]["upgrade"]["text"] == "Many love it."
 
 
-@pytest.mark.parametrize("task", KINDS)
+@pytest.mark.parametrize("task", [task for task, kind in KINDS.items() if not kind.pictured])
 async def test_the_free_provider_gives_a_complete_sample(database_url: str, task: str) -> None:
     response = await send(database_url, FakeLlm(), task=task)
     assert response.status_code == 200
     feedback = response.json()["data"]["result"]["feedback"]
     assert "fake AI" in feedback["summary"]
     assert feedback["corrections"][0]["quote"] in ESSAY
+
+
+REPORT = {
+    "task": "WRITING_TASK1_ACADEMIC",
+    "prompt": "The chart shows sales.",
+    "essay": ESSAY,
+    "language": "en",
+}
+
+
+def test_the_contract() -> None:
+    contract = Path(__file__).parent / "contract" / "writing-gradings.json"
+    WritingInput.model_validate(json.loads(contract.read_text())["input"])
+
+
+async def test_a_report_is_graded_with_its_picture(database_url: str, engine: AsyncEngine) -> None:
+    llm = Watched([reply(6, grammar={"comment": "Fine.", "score": 6})])
+    files = {"/chart": photo(), "/table": pdf([photo()])}
+    async with service(database_url, files, llm=llm) as post:
+        request = uuid4()
+        urls = ["/chart", "/table"]
+        first = await post("writing-gradings", REPORT | {"pictureUrls": urls}, request)
+        assert first.status_code == 200, first.text
+        # The links are other ones on every try. The essay is paid for once.
+        again = [f"{url}?new" for url in urls]
+        assert (
+            await post("writing-gradings", REPORT | {"pictureUrls": again}, request)
+        ).json() == (first.json())
+    (asked,) = llm.requests
+    assert [picture.data[:2] for picture in asked.pictures] == [b"\xff\xd8"] * 2
+    assert json.loads(asked.user)["taskPicture2"] == "attached picture 2"
+    assert (
+        PICTURES in asked.system and PICTURE_RULE in asked.system and REPORT_RUBRIC in asked.system
+    )
+
+
+async def test_the_limit_of_the_bill_counts_the_picture() -> None:
+    price = Price(input_per_million=Decimal("0.75"), output_per_million=Decimal("4.5"))
+    plain = LlmRequest("", "", 100, None, None, None)
+    seen = LlmRequest("", "", 100, None, None, None, (Picture(b"", 2048, 2048),))
+    assert worst_case(price, seen) - worst_case(price, plain) == Decimal("0.00225000")
+
+
+async def test_a_picture_that_is_gone_costs_nothing(database_url: str, engine: AsyncEngine) -> None:
+    llm = Watched([reply(6)])
+    async with service(database_url, {"/text": b"no picture"}, llm=llm) as post:
+        gone = await post("writing-gradings", REPORT | {"pictureUrls": ["/gone"]})
+        assert (gone.status_code, gone.json()["error"]["code"]) == (503, "AI_UNAVAILABLE")
+        broken = await post("writing-gradings", REPORT | {"pictureUrls": ["/text"]})
+        assert (broken.status_code, broken.json()["error"]["code"]) == (422, "AI_FAILED")
+    assert llm.requests == []
+    async with engine.connect() as db:
+        assert await db.scalar(text("SELECT count(*) FROM ai_cost.attempt")) == 0
+
+
+@pytest.mark.parametrize("urls", [[], ["/a"] * 4, [".evil.example/a"]])
+async def test_refuses_wrong_pictures(database_url: str, urls: list[str]) -> None:
+    async with service(database_url, {}) as post:
+        answer = await post("writing-gradings", REPORT | {"pictureUrls": urls})
+    assert answer.status_code == 400
 
 
 async def test_an_essay_stays_out_of_the_instructions(database_url: str) -> None:
@@ -185,6 +260,7 @@ async def test_a_quote_may_differ_in_line_breaks(database_url: str) -> None:
         {"essay": " \u00a0\n"},
         {"essay": "x" * 20_001},
         {"task": "WRITING_TASK1_ACADEMIC"},
+        {"task": "SPEAKING_PART1"},
     ],
 )
 async def test_refuses_what_it_cannot_grade(database_url: str, change: dict[str, str]) -> None:
@@ -195,9 +271,10 @@ async def test_refuses_what_it_cannot_grade(database_url: str, change: dict[str,
 
 def test_a_changed_prompt_needs_a_new_version() -> None:
     content: list[Any] = [
-        [instructions(kind, language), reply_schema(kind)]
+        [instructions(kind, language, pictured), reply_schema(kind)]
         for kind in KINDS.values()
         for language in ("vi", "en")
+        for pictured in (False, True)
     ]
     content.append([DATA_RULE, MAX_SEGMENT_WORDS, SCREENER, screen_schema(["task", "essay"])])
     content.append(
@@ -208,7 +285,7 @@ def test_a_changed_prompt_needs_a_new_version() -> None:
     )
     digest = hashlib.sha256(json.dumps(content).encode()).hexdigest()[:16]
     # Changed the prompt? Raise PROMPT_VERSION, then put the new pair here.
-    assert (PROMPT_VERSION, digest) == (2, "b90a18521d4ce481")
+    assert (PROMPT_VERSION, digest) == (3, "68880eb1320d59b4")
 
 
 def marked(whole: str, attack: Attack) -> list[int]:

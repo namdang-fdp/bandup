@@ -141,7 +141,7 @@ public class ListeningServiceImpl implements ListeningService {
     @Override
     @Transactional(readOnly = true)
     public ClipDetailResponse get(UUID actorId, UUID clipId) {
-        var clip = open(clipId);
+        var clip = open(actorId, clipId);
         var media = content.clipMedia(clip.getSourceId(), clipId);
         var mine = practices.findByUserIdAndClipId(actorId, clipId);
         var dictation = byIndex(mine, PracticeKind.DICTATION);
@@ -183,7 +183,7 @@ public class ListeningServiceImpl implements ListeningService {
     @Override
     @Transactional(readOnly = true)
     public OpenSentenceResponse open(UUID actorId, UUID clipId, int index) {
-        open(clipId);
+        open(actorId, clipId);
         var sentence = sentence(clipId, index);
         var words = TextPolicy.words(sentence.getText());
         var ipa = sentence.getIpa();
@@ -203,7 +203,7 @@ public class ListeningServiceImpl implements ListeningService {
     @Override
     public SentenceDictationResponse dictation(
             UUID actorId, UUID clipId, int index, SentenceDictationRequest request) {
-        var target = target(clipId, index);
+        var target = target(actorId, clipId, index);
         var words = TextPolicy.words(target.text());
         var typed = request.words();
         if (typed.size() != words.size()
@@ -239,7 +239,7 @@ public class ListeningServiceImpl implements ListeningService {
     @Override
     public SentenceShadowingResponse shadowing(
             UUID actorId, UUID clipId, int index, InputStream recording) throws IOException {
-        var target = target(clipId, index);
+        var target = target(actorId, clipId, index);
         if (!gate.accepting() || !control.open(ControlApi.SHADOWING, actorId))
             throw new ApiException(PracticeError.SPEECH_OFF, null);
         limiter.check(SHADOWING, actorId);
@@ -346,16 +346,20 @@ public class ListeningServiceImpl implements ListeningService {
                         one.getReceivedAt()));
     }
 
-    private Target target(UUID clipId, int index) {
-        var clip = open(clipId);
+    private Target target(UUID actorId, UUID clipId, int index) {
+        var clip = open(actorId, clipId);
         return new Target(
                 clipId, clip.getPreparationId(), index, sentence(clipId, index).getText());
     }
 
     /** Up to five minutes after content closed it, a clip is still open here. */
-    private Clip open(UUID clipId) {
-        return clips.findByIdAndOpenTrue(clipId)
-                .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+    private Clip open(UUID actorId, UUID clipId) {
+        var clip =
+                clips.findByIdAndOpenTrue(clipId)
+                        .orElseThrow(() -> new ApiException(CommonError.NOT_FOUND, null));
+        // A clip of a test comes with its transcript.
+        content.checkExamSeal(actorId, clip.getSourceId());
+        return clip;
     }
 
     private ClipSentence sentence(UUID clipId, int index) {

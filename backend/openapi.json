@@ -83,6 +83,9 @@
     "description" : "My word decks. Others see one only while it is shared.",
     "name" : "Decks"
   }, {
+    "description" : "Take a whole test under exam conditions. The server keeps the time.",
+    "name" : "Mock exams"
+  }, {
     "description" : "This week's XP of the learner's group and friends",
     "name" : "League"
   }, {
@@ -323,7 +326,7 @@
     "/api/v1/achievements" : {
       "get" : {
         "description" : "Only the learner's own. What was just studied may take a moment to show.",
-        "operationId" : "read_26",
+        "operationId" : "read_27",
         "responses" : {
           "200" : {
             "content" : {
@@ -1843,7 +1846,7 @@
     "/api/v1/admin/blog/posts/{postId}" : {
       "get" : {
         "description" : "The author's copy and its history.",
-        "operationId" : "read_25",
+        "operationId" : "read_26",
         "parameters" : [ {
           "in" : "path",
           "name" : "postId",
@@ -6867,7 +6870,7 @@
       },
       "put" : {
         "description" : "All together or none. What is left out stays as it is.",
-        "operationId" : "save_4",
+        "operationId" : "save_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -7294,7 +7297,7 @@
     "/api/v1/admin/tests/{testId}" : {
       "get" : {
         "description" : "Any status but DRAFT, with answers, transcripts and problems.",
-        "operationId" : "read_24",
+        "operationId" : "read_25",
         "parameters" : [ {
           "in" : "path",
           "name" : "testId",
@@ -9059,7 +9062,7 @@
     "/api/v1/analytics/attempts/{attemptId}" : {
       "get" : {
         "description" : "A guess for every answer of a submitted attempt. PENDING until it is computed, a moment after submitting.",
-        "operationId" : "read_23",
+        "operationId" : "read_24",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -9546,7 +9549,7 @@
       },
       "post" : {
         "description" : "Takes the chosen parts of a published test. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "start_4",
+        "operationId" : "start_5",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -9636,7 +9639,7 @@
     "/api/v1/attempts/{attemptId}" : {
       "get" : {
         "description" : "State, deadline and saved answers, to carry on where the learner left.",
-        "operationId" : "read_22",
+        "operationId" : "read_23",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -9695,7 +9698,7 @@
     "/api/v1/attempts/{attemptId}/abandon" : {
       "post" : {
         "description" : "It stays in the history, without a score. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "abandon",
+        "operationId" : "abandon_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -9774,7 +9777,7 @@
     "/api/v1/attempts/{attemptId}/answers" : {
       "put" : {
         "description" : "Replaces the answers that are sent and keeps the others. Saves all of them or none. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_3",
+        "operationId" : "save_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -10069,7 +10072,7 @@
     "/api/v1/attempts/{attemptId}/paper" : {
       "get" : {
         "description" : "The chosen parts without answers. Media URLs work for one hour; call again for new ones.",
-        "operationId" : "paper",
+        "operationId" : "paper_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -10128,7 +10131,7 @@
     "/api/v1/attempts/{attemptId}/result" : {
       "get" : {
         "description" : "Scores are estimates. A new version of the test never changes them.",
-        "operationId" : "result",
+        "operationId" : "result_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "attemptId",
@@ -10677,7 +10680,7 @@
     "/api/v1/billing/orders/{orderId}" : {
       "get" : {
         "description" : "The only place that says whether an order was paid. Do not trust the parameters payOS adds to the return address.",
-        "operationId" : "read_21",
+        "operationId" : "read_22",
         "parameters" : [ {
           "in" : "path",
           "name" : "orderId",
@@ -11566,7 +11569,7 @@
       },
       "put" : {
         "description" : "Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_2",
+        "operationId" : "save_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "postId",
@@ -11687,7 +11690,7 @@
     "/api/v1/blog/posts/{slug}" : {
       "get" : {
         "description" : "An address the article had before finds it too; then summary.slug differs from the one in the request.",
-        "operationId" : "read_20",
+        "operationId" : "read_21",
         "parameters" : [ {
           "in" : "path",
           "name" : "slug",
@@ -13594,7 +13597,7 @@
       },
       "get" : {
         "description" : "For the buttons on a public page.",
-        "operationId" : "read_19",
+        "operationId" : "read_20",
         "parameters" : [ {
           "in" : "path",
           "name" : "userId",
@@ -13927,7 +13930,7 @@
     "/api/v1/habit" : {
       "get" : {
         "description" : "Today, the streak, this week and the settings. What was just studied may take a moment to show.",
-        "operationId" : "read_18",
+        "operationId" : "read_19",
         "responses" : {
           "200" : {
             "content" : {
@@ -14397,7 +14400,7 @@
     "/api/v1/ideas/{ideaId}" : {
       "get" : {
         "description" : "With its feedback once that is ready.",
-        "operationId" : "read_17",
+        "operationId" : "read_18",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -14456,7 +14459,7 @@
     "/api/v1/ideas/{ideaId}/terms/{termId}/card" : {
       "post" : {
         "description" : "Into the deck that got the last one, or a new deck. Safe to repeat. Needs Origin and X-XSRF-TOKEN.",
-        "operationId" : "save_5",
+        "operationId" : "save_6",
         "parameters" : [ {
           "in" : "path",
           "name" : "ideaId",
@@ -15067,7 +15070,7 @@
     "/api/v1/league" : {
       "get" : {
         "description" : "Only visible learners are shown, and only to visible learners. There is no way to read another group.",
-        "operationId" : "read_16",
+        "operationId" : "read_17",
         "responses" : {
           "200" : {
             "content" : {
@@ -15215,7 +15218,7 @@
     "/api/v1/learners/{handle}" : {
       "get" : {
         "description" : "A hidden page answers exactly like a handle nobody has, also to its owner. So does the page of someone who blocked the reader.",
-        "operationId" : "read_15",
+        "operationId" : "read_16",
         "parameters" : [ {
           "in" : "path",
           "name" : "handle",
@@ -15372,7 +15375,7 @@
     "/api/v1/listening/clips/{clipId}" : {
       "get" : {
         "description" : "Links to the recording and one entry per sentence. A sentence shows its text once I have a result for it.",
-        "operationId" : "read_14",
+        "operationId" : "read_15",
         "parameters" : [ {
           "in" : "path",
           "name" : "clipId",
@@ -15722,6 +15725,1023 @@
         },
         "summary" : "Score a spoken sentence",
         "tags" : [ "Listening practice" ]
+      }
+    },
+    "/api/v1/mock-exams" : {
+      "post" : {
+        "description" : "Takes the whole test. The clock of the first paper starts now, and only the server keeps it. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "start_4",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StartMockExamRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "The exam with its first paper open"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid body"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token, or FEATURE_CLOSED"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Unknown or unpublished test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN, TEST_NOT_FULL or EXAM_ALREADY_RUNNING"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Started too many exams"
+          }
+        },
+        "summary" : "Start a mock exam",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/current" : {
+      "get" : {
+        "description" : "data is null when no exam is running.",
+        "operationId" : "current",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "The running exam, or null"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Find my running exam",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/tests/{testId}" : {
+      "get" : {
+        "description" : "Its papers and their times, and whether the learner knows the test. Starts nothing.",
+        "operationId" : "lobby",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "testId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamLobbyResponse"
+                }
+              }
+            },
+            "description" : "What waits in the exam"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamLobbyResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamLobbyResponse"
+                }
+              }
+            },
+            "description" : "Unknown or unpublished test"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamLobbyResponse"
+                }
+              }
+            },
+            "description" : "TEST_NOT_OPEN or TEST_NOT_FULL"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamLobbyResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Look at a test before the exam",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}" : {
+      "get" : {
+        "description" : "Where it stands now, with the saved answers of the open paper. Papers whose time is over are closed first.",
+        "operationId" : "read_14",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "The exam"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read my exam",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/abandon" : {
+      "post" : {
+        "description" : "It stays in the history without a score. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "abandon",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "The abandoned exam"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "EXAM_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Give up my exam",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/answers" : {
+      "put" : {
+        "description" : "Replaces the answers that are sent and keeps the others. Refused from the deadline on. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "save_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveAnswersRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "The exam with everything saved so far"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or a question of another part"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "EXAM_TIME_UP, EXAM_ON_BREAK or EXAM_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Save answers of the open paper",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/audio/{mediaId}" : {
+      "post" : {
+        "description" : "The first call starts it. Later calls tell where it is by now, so nobody hears it from the start again. Recordings play in order, and one that was followed by another is gone. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "play",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "mediaId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamAudioResponse"
+                }
+              }
+            },
+            "description" : "The recording and when it was started"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamAudioResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamAudioResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamAudioResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam or recording, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamAudioResponse"
+                }
+              }
+            },
+            "description" : "AUDIO_NOT_YET, AUDIO_PASSED, EXAM_TIME_UP, EXAM_ON_BREAK or EXAM_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamAudioResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Play a recording",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/continue" : {
+      "post" : {
+        "description" : "Opens the next paper before the break is over. Changes nothing outside a break. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "goOn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "The exam"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "End the break",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/finish" : {
+      "post" : {
+        "description" : "Saves the last answers and closes the paper for good, in one step. Accepted until five seconds after the deadline, for slow networks. Doing it again changes nothing. After writing the exam is graded. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "finish",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FinishSkillRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "The exam, now on break or handed in"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid body, or a question of another part"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "EXAM_PART_CLOSED, EXAM_ON_BREAK or EXAM_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Hand in one paper",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/paper" : {
+      "get" : {
+        "description" : "The questions of the open skill only, without answers and without links to recordings.",
+        "operationId" : "paper",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamPaperResponse"
+                }
+              }
+            },
+            "description" : "The questions"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamPaperResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamPaperResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamPaperResponse"
+                }
+              }
+            },
+            "description" : "EXAM_ON_BREAK or EXAM_CLOSED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamPaperResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Read the open paper",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/result" : {
+      "get" : {
+        "description" : "The score of each skill, and the overall score once there are four. /attempts/{examId}/result has the answers and the essays.",
+        "operationId" : "result",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResultResponse"
+                }
+              }
+            },
+            "description" : "The result so far"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResultResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResultResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResultResponse"
+                }
+              }
+            },
+            "description" : "EXAM_NOT_SUBMITTED"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamResultResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Result of my exam",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/speaking" : {
+      "post" : {
+        "description" : "Once the papers are handed in, and within a day. Holds one use of AI_SPEAKING_LIVE, which comes back when the room is busy, breaks down or nothing was said. Get a ticket for sessionId to enter. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "openSpeaking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenExamSpeakingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "The speaking part, with the new session"
+          },
+          "400" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "INVALID_REQUEST: an unknown voice"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token, FEATURE_LOCKED or FREE_AI_NOT_CLAIMED"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam or examiner, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "EXAM_NOT_SUBMITTED, EXAM_CLOSED, EXAM_PART_CLOSED once spoken, skipped or too late, SPEAKING_RUNNING with details.sessionId, or EXAMINER_NOT_READY"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "Too many tries, or QUOTA_EXCEEDED"
+          },
+          "503" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "SPEAKING_UNAVAILABLE or FREE_AI_SOLD_OUT"
+          }
+        },
+        "summary" : "Open the speaking room of my exam",
+        "tags" : [ "Mock exams" ]
+      }
+    },
+    "/api/v1/mock-exams/{examId}/speaking/skip" : {
+      "post" : {
+        "description" : "For good: the exam gets no overall score. Doing it again changes nothing. Needs Origin and X-XSRF-TOKEN.",
+        "operationId" : "skipSpeaking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "examId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "The speaking part"
+          },
+          "401" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "Invalid session"
+          },
+          "403" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "Wrong Origin or CSRF token"
+          },
+          "404" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "Unknown exam, or not yours"
+          },
+          "409" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "EXAM_NOT_SUBMITTED, EXAM_CLOSED, or EXAM_PART_CLOSED while you are in the room, once spoken or too late"
+          },
+          "429" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMockExamSpeakingResponse"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED with details.retryAfterSeconds"
+          }
+        },
+        "summary" : "Leave the speaking part out",
+        "tags" : [ "Mock exams" ]
       }
     },
     "/api/v1/my/posts" : {
@@ -29461,6 +30481,96 @@
           }
         }
       },
+      "ApiResponseMockExamAudioResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MockExamAudioResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMockExamLobbyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MockExamLobbyResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMockExamPaperResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MockExamPaperResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMockExamResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MockExamResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMockExamResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MockExamResultResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMockExamSpeakingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "$ref" : "#/components/schemas/MockExamSpeakingResponse"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          },
+          "meta" : { },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseMoneyResponse" : {
         "type" : "object",
         "properties" : {
@@ -32167,7 +33277,7 @@
           },
           "feature" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
           },
           "note" : {
             "type" : [ "string", "null" ]
@@ -32184,7 +33294,7 @@
         "properties" : {
           "code" : {
             "type" : "string",
-            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
           },
           "level" : {
             "type" : "string",
@@ -32192,7 +33302,7 @@
           },
           "parent" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "SIGN_UP" ]
+            "enum" : [ "ROOMS", "CALLS", "AI", "SPEAKING_ROOM", "WRITING_GRADING", "IDEA_FEEDBACK", "SHADOWING", "TEST_IMPORT", "TEST_GENERATION", "TRANSCRIPT_DRAFT", "MOCK_EXAM", "SIGN_UP" ]
           },
           "people" : {
             "type" : "integer",
@@ -32247,6 +33357,25 @@
         },
         "required" : [ "blocking", "code", "contentId", "group", "part", "question", "text" ]
       },
+      "FinishSkillRequest" : {
+        "type" : "object",
+        "properties" : {
+          "answers" : {
+            "type" : "array",
+            "description" : "What was not saved yet. Saved in the same step, or not at all",
+            "items" : {
+              "$ref" : "#/components/schemas/AnswerItemRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        },
+        "required" : [ "skill" ]
+      },
       "FlagResponse" : {
         "type" : "object",
         "properties" : {
@@ -32260,7 +33389,7 @@
           },
           "note" : {
             "type" : [ "string", "null" ],
-            "description" : "Plain text of a learner. Null on a test you wrote yourself"
+            "description" : "Plain text of a learner. Null on a test you wrote yourself, or are taking as a mock exam"
           },
           "packageId" : {
             "type" : [ "string", "null" ],
@@ -33560,6 +34689,285 @@
         },
         "required" : [ "deckId", "exerciseId", "id", "suggestedEn", "termVi" ]
       },
+      "MockExamAudioResponse" : {
+        "type" : "object",
+        "properties" : {
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "serverNow" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "When it was started first. It goes on from there"
+          },
+          "url" : {
+            "type" : "string",
+            "description" : "Signed; works for one hour"
+          }
+        },
+        "required" : [ "mediaId", "serverNow", "startedAt", "url" ]
+      },
+      "MockExamLobbyResponse" : {
+        "type" : "object",
+        "properties" : {
+          "breakSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "papers" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MockExamPaper"
+            }
+          },
+          "speaking" : {
+            "type" : "string",
+            "description" : "Whether the speaking part can be taken now, and if not, why",
+            "enum" : [ "AVAILABLE", "OFF", "LOCKED", "EXHAUSTED", "CLAIM_REQUIRED" ]
+          },
+          "speakingWindowSeconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "takenBefore" : {
+            "type" : "boolean"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "breakSeconds", "examCode", "papers", "speaking", "speakingWindowSeconds", "takenBefore", "testId", "testTitle" ]
+      },
+      "MockExamPaper" : {
+        "type" : "object",
+        "properties" : {
+          "parts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "questions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "seconds" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skill" : {
+            "type" : "string",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          }
+        },
+        "required" : [ "parts", "questions", "seconds", "skill" ]
+      },
+      "MockExamPaperResponse" : {
+        "type" : "object",
+        "properties" : {
+          "examId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "paper" : {
+            "$ref" : "#/components/schemas/TestPaper"
+          },
+          "recordings" : {
+            "type" : "array",
+            "description" : "In the order they are played",
+            "items" : {
+              "$ref" : "#/components/schemas/MockExamRecording"
+            }
+          }
+        },
+        "required" : [ "examId", "paper", "recordings" ]
+      },
+      "MockExamRecording" : {
+        "type" : "object",
+        "properties" : {
+          "mediaId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectionId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "Null before it was started"
+          }
+        },
+        "required" : [ "mediaId", "sectionId", "startedAt" ]
+      },
+      "MockExamResponse" : {
+        "type" : "object",
+        "properties" : {
+          "deadlineAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sections" : {
+            "type" : "array",
+            "description" : "The parts of the open skill with what was saved",
+            "items" : {
+              "$ref" : "#/components/schemas/AttemptSection"
+            }
+          },
+          "serverNow" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "Count down from this, not from the clock of the device"
+          },
+          "skill" : {
+            "type" : [ "string", "null" ],
+            "description" : "The open skill, or the one after the break",
+            "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+          },
+          "speaking" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/MockExamSpeakingResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until the papers are handed in"
+          },
+          "stage" : {
+            "type" : "string",
+            "enum" : [ "SECTION", "BREAK", "SUBMITTED", "ABANDONED" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "startsAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time",
+            "description" : "In the future during a break"
+          },
+          "submittedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "deadlineAt", "examCode", "id", "sections", "serverNow", "skill", "speaking", "stage", "startedAt", "startsAt", "submittedAt", "testId", "testTitle" ]
+      },
+      "MockExamResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "examCode" : {
+            "type" : "string",
+            "enum" : [ "IELTS", "VSTEP" ]
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "missing" : {
+            "type" : "array",
+            "description" : "Skills without a score so far",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "LISTENING", "READING", "WRITING", "SPEAKING" ]
+            }
+          },
+          "overall" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/OverallScoreResponse"
+            }, {
+              "type" : "null"
+            } ],
+            "description" : "Null until all four skills have a score"
+          },
+          "scores" : {
+            "type" : "array",
+            "description" : "Whole skills in the order of the exam",
+            "items" : {
+              "$ref" : "#/components/schemas/ScoreResponse"
+            }
+          },
+          "speaking" : {
+            "$ref" : "#/components/schemas/MockExamSpeakingResponse"
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "submittedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "takenBefore" : {
+            "type" : "boolean",
+            "description" : "The learner knew this test, so the scores may be too high"
+          },
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "testTitle" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "examCode", "id", "missing", "overall", "scores", "speaking", "startedAt", "submittedAt", "takenBefore", "testId", "testTitle" ]
+      },
+      "MockExamSpeakingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "access" : {
+            "type" : "string",
+            "description" : "Whether the room can be opened, and if not, why",
+            "enum" : [ "AVAILABLE", "OFF", "LOCKED", "EXHAUSTED", "CLAIM_REQUIRED" ]
+          },
+          "deadlineAt" : {
+            "type" : "string",
+            "format" : "date-time",
+            "description" : "The room opens until then"
+          },
+          "endReason" : {
+            "type" : [ "string", "null" ],
+            "description" : "Why the latest session is over",
+            "enum" : [ "COMPLETED", "TIME_UP", "LEFT", "DISCONNECTED", "REVOKED", "BUSY", "FAILED", "EXPIRED" ]
+          },
+          "sessionId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "The latest speaking session"
+          },
+          "state" : {
+            "type" : "string",
+            "enum" : [ "READY", "OPEN", "GRADING", "GRADED", "GRADING_FAILED", "SKIPPED", "EXPIRED" ]
+          }
+        },
+        "required" : [ "access", "deadlineAt", "endReason", "sessionId", "state" ]
+      },
       "MoneyDay" : {
         "type" : "object",
         "properties" : {
@@ -33888,6 +35296,27 @@
         },
         "required" : [ "month", "online", "people", "today", "week" ]
       },
+      "OpenExamSpeakingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "examinerId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid",
+            "description" : "A shared examiner or one of mine. Without one the room has no face"
+          },
+          "room" : {
+            "type" : [ "string", "null" ],
+            "description" : "EXAM when left out",
+            "enum" : [ "EXAM", "LIBRARY", "CAFE" ]
+          },
+          "voice" : {
+            "type" : [ "string", "null" ],
+            "description" : "One of the voices. The one of the examiner when left out",
+            "maxLength" : 60,
+            "minLength" : 0
+          }
+        }
+      },
       "OpenSentenceResponse" : {
         "type" : "object",
         "properties" : {
@@ -34020,6 +35449,23 @@
           }
         },
         "required" : [ "amountVnd", "checkoutUrl", "createdAt", "expiresAt", "id", "orderCode", "paidAt", "planCode", "planName", "refundedAt", "status" ]
+      },
+      "OverallScoreResponse" : {
+        "type" : "object",
+        "properties" : {
+          "level" : {
+            "type" : [ "string", "null" ],
+            "description" : "B1, B2 or C1 for VSTEP. Null below B1 and for IELTS, which has no levels"
+          },
+          "scale" : {
+            "type" : "string",
+            "enum" : [ "IELTS_BAND_9", "VSTEP_10" ]
+          },
+          "score" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "level", "scale", "score" ]
       },
       "PackageActionResponse" : {
         "type" : "object",
@@ -35660,7 +37106,8 @@
             "format" : "uuid"
           },
           "text" : {
-            "type" : "string"
+            "type" : [ "string", "null" ],
+            "description" : "Null while you take the test it is below as a mock exam"
           }
         },
         "required" : [ "id", "text" ]
@@ -37947,6 +39394,16 @@
           }
         },
         "required" : [ "examCode", "level", "partCode", "topic" ]
+      },
+      "StartMockExamRequest" : {
+        "type" : "object",
+        "properties" : {
+          "testId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "testId" ]
       },
       "StartSpeakingRequest" : {
         "type" : "object",

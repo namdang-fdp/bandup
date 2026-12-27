@@ -4,6 +4,7 @@ import com.bandup.common.exception.ApiException;
 import com.bandup.common.exception.CommonError;
 import com.bandup.common.security.SessionAuthenticator.Principal;
 import com.bandup.modules.content.api.dto.FlagReceipt;
+import com.bandup.modules.content.catalog.service.ExamSealService;
 import com.bandup.modules.content.review.dto.request.ListFlagsRequest;
 import com.bandup.modules.content.review.dto.response.FlagResponse;
 import com.bandup.modules.content.review.dto.response.MyTestFlagResponse;
@@ -39,6 +40,7 @@ public class QuestionFlagServiceImpl implements QuestionFlagService {
     private static final Duration REPORTER_KEPT = Duration.ofDays(90);
 
     QuestionFlagRepository flags;
+    ExamSealService seals;
     QuestionFlagMapper mapper;
     IntakeApi intake;
 
@@ -70,13 +72,20 @@ public class QuestionFlagServiceImpl implements QuestionFlagService {
                                 .map(OpenFlag::intakeItemId)
                                 .filter(Objects::nonNull)
                                 .toList());
-        return found.map(flag -> mapper.toResponse(flag, sent.get(flag.intakeItemId())));
+        return found.map(flag -> {
+            var shown = mapper.toResponse(flag, sent.get(flag.intakeItemId()));
+            // Learners often write the right answer into their report.
+            return flag.note() != null && seals.sealed(actor.id(), flag.testId())
+                    ? mapper.withoutNote(shown)
+                    : shown;
+        });
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<MyTestFlagResponse> listMine(UUID actorId, UUID testId) {
         if (!flags.isAuthor(actorId, testId)) throw notFound();
+        seals.check(actorId, testId);
         return flags.findOpenOf(testId);
     }
 

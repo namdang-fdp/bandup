@@ -8,6 +8,7 @@ import com.bandup.infrastructure.ratelimit.RateLimit;
 import com.bandup.infrastructure.ratelimit.RateLimiter;
 import com.bandup.modules.billing.api.BillingApi;
 import com.bandup.modules.content.api.ContentApi;
+import com.bandup.modules.content.api.dto.WritingTask;
 import com.bandup.modules.control.api.ControlApi;
 import com.bandup.modules.identity.api.IdentityApi;
 import com.bandup.modules.practice.attempt.entity.Answer;
@@ -60,9 +61,19 @@ import java.util.stream.Collectors;
 public class GradingServiceImpl implements GradingService {
     private static final RateLimit LIMIT = new RateLimit("practice-grading", 10, 100);
 
-    /** IELTS Academic Task 1 describes a picture, which the AI does not get. */
+    /** Describes a picture, so nobody can judge it without one. */
+    private static final String REPORT = "WRITING_TASK1_ACADEMIC";
+
     private static final Set<String> SUPPORTED =
-            Set.of("WRITING_LETTER", "WRITING_ESSAY", "WRITING_TASK1_GENERAL", "WRITING_TASK2");
+            Set.of(
+                    "WRITING_LETTER",
+                    "WRITING_ESSAY",
+                    REPORT,
+                    "WRITING_TASK1_GENERAL",
+                    "WRITING_TASK2");
+
+    /** As many as the AI service takes. */
+    private static final int MAX_PICTURES = 3;
 
     ControlApi control;
     AiGate gate;
@@ -142,9 +153,15 @@ public class GradingServiceImpl implements GradingService {
         if (answer.getSection().getSkill() != Skill.WRITING)
             return Optional.of(GradingRefusal.GRADING_NOT_SUPPORTED);
         var task = content.writingTask(attempt.getTestId(), answer.getQuestionId());
-        if (!SUPPORTED.contains(task.type()) || task.hasImage())
-            return Optional.of(GradingRefusal.GRADING_NOT_SUPPORTED);
+        if (!gradable(task)) return Optional.of(GradingRefusal.GRADING_NOT_SUPPORTED);
         return blank(answer) ? Optional.of(GradingRefusal.WRITING_EMPTY) : Optional.empty();
+    }
+
+    private static boolean gradable(WritingTask task) {
+        int pictures = task.images().size();
+        return SUPPORTED.contains(task.type())
+                && pictures <= MAX_PICTURES
+                && (pictures > 0 || !task.type().equals(REPORT));
     }
 
     @Override
@@ -172,7 +189,8 @@ public class GradingServiceImpl implements GradingService {
                         task.type(),
                         task.prompt(),
                         answer.getResponse().text(),
-                        grading.getLanguage()));
+                        grading.getLanguage(),
+                        task.images()));
     }
 
     @Override
@@ -194,6 +212,12 @@ public class GradingServiceImpl implements GradingService {
         grading.setOverallScore(policy.writing(Map.of(part.getPartCode(), scores)));
         finish(grading, GradingStatus.SUCCEEDED, null);
         scoring.gradeWritingPart(attempt, part, scores);
+        return completeWriting(attempt);
+    }
+
+    @Override
+    @Transactional
+    public boolean gradeUnwritten(Attempt attempt) {
         return completeWriting(attempt);
     }
 

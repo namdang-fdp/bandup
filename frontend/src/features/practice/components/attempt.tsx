@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Check, CloudOff, Flag, TriangleAlert } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { MorphButton } from '@/components/ui/morph-button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { cn } from '@/lib/utils';
 import {
     submitAttempt,
     type Attempt as OpenAttempt,
@@ -33,6 +32,7 @@ import { useIsPast } from '../hooks/use-countdown';
 import { usePlace } from '../hooks/use-place';
 import { useRetake } from '../hooks/use-retake';
 import { useToast } from '../hooks/use-toast';
+import { openHref, resultHref } from '../utils/attempt-links';
 import {
     countOf,
     isAnswered,
@@ -40,6 +40,7 @@ import {
     sameAnswer,
 } from '../utils/questions';
 import { AnswerField } from './answer-field';
+import { MarkButton, SaveState, Unsaved } from './answer-state';
 import { AttemptClock } from './attempt-clock';
 import { PaperSection, QuestionBlock } from './paper-section';
 import { QuestionBar, type Look } from './question-bar';
@@ -62,10 +63,12 @@ export function Attempt({
     return (
         <OpenPage bare query={attempt} back={back}>
             {(attempt) =>
-                attempt.status === 'ABANDONED' ? (
+                attempt.mode === 'MOCK_EXAM' ? (
+                    <Elsewhere href={openHref(attempt)} />
+                ) : attempt.status === 'ABANDONED' ? (
                     <Abandoned attempt={attempt} />
                 ) : attempt.status !== 'IN_PROGRESS' ? (
-                    <ToResult id={id} />
+                    <Elsewhere href={resultHref(attempt)} />
                 ) : (
                     <OpenPage bare query={paper} back={back}>
                         {(data) => (
@@ -92,10 +95,11 @@ function useBack(attempt?: OpenAttempt) {
         : { href: '/practice', text: practice('title') };
 }
 
-function ToResult({ id }: { id: string }) {
+/** To the result, or to the room of a mock exam. */
+function Elsewhere({ href }: { href: string }) {
     const router = useRouter();
     // Replaced, so that going back does not lead here and forward again.
-    useEffect(() => router.replace(`/attempts/${id}/result`), [router, id]);
+    useEffect(() => router.replace(href), [router, href]);
     return null;
 }
 
@@ -425,106 +429,6 @@ function Taking({
                     error={submit.error instanceof Unsent ? undefined : problem}
                     onSubmit={() => submit.mutate()}
                 />
-            )}
-        </div>
-    );
-}
-
-function MarkButton({
-    label,
-    marked,
-    onChange,
-}: {
-    label: string;
-    marked: boolean;
-    onChange: (marked: boolean) => void;
-}) {
-    const t = useTranslations('practice.attempt');
-    return (
-        <Button
-            variant="ghost"
-            aria-pressed={marked}
-            aria-label={t('markOne', { label })}
-            onClick={() => onChange(!marked)}
-            className={cn(
-                'text-muted-foreground shrink-0 gap-1.5 px-3 text-sm',
-                marked && 'text-warning hover:text-warning',
-            )}
-        >
-            <Flag aria-hidden="true" className={cn(marked && 'fill-current')} />
-            <span className="max-sm:hidden">
-                {t(marked ? 'marked' : 'mark')}
-            </span>
-        </Button>
-    );
-}
-
-type Saving = ReturnType<typeof useAnswers>;
-
-function SaveState({ state, savedAt }: Saving) {
-    const t = useTranslations('practice.attempt');
-    const text = useAttemptText();
-    const safe = state === 'saved';
-    const moving = state === 'waiting' || state === 'saving';
-    return (
-        <p
-            aria-live="polite"
-            className={cn(
-                'flex shrink-0 items-center gap-1.5 text-sm font-bold tabular-nums',
-                safe
-                    ? 'text-success'
-                    : moving
-                      ? 'text-muted-foreground'
-                      : 'text-warning',
-            )}
-        >
-            {safe ? (
-                <Check aria-hidden="true" className="size-4" />
-            ) : (
-                !moving && <CloudOff aria-hidden="true" className="size-4" />
-            )}
-            <span className="max-sm:sr-only">
-                {safe
-                    ? savedAt
-                        ? t('savedAt', { time: text.time(savedAt) })
-                        : t('saved')
-                    : t(moving ? 'saving' : 'unsaved')}
-            </span>
-        </p>
-    );
-}
-
-/** Stays in sight until every answer has arrived. */
-function Unsaved({ state, unsent, error, durable, flush }: Saving) {
-    const t = useTranslations('practice.attempt');
-    const message = useErrorMessage();
-    const count = unsent.length;
-    const trouble = state === 'offline' || state === 'failed';
-    return (
-        <div role="status">
-            {trouble && count > 0 && (
-                <div className="bg-warning-soft text-warning flex flex-wrap items-center gap-x-3 px-4 py-1.5 text-sm font-bold md:px-6">
-                    <TriangleAlert
-                        aria-hidden="true"
-                        className="size-4 shrink-0"
-                    />
-                    <p className="min-w-0 flex-1 basis-52 py-1.5">
-                        {!durable
-                            ? t('unsafe', { count, reason: message(error) })
-                            : state === 'offline'
-                              ? t('offline', { count })
-                              : t('failed', { count, reason: message(error) })}
-                    </p>
-                    {state === 'failed' && (
-                        <Button
-                            variant="link"
-                            className="text-warning px-2 underline"
-                            onClick={() => void flush()}
-                        >
-                            {t('retry')}
-                        </Button>
-                    )}
-                </div>
             )}
         </div>
     );

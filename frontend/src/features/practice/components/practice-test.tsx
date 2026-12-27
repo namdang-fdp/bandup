@@ -29,6 +29,7 @@ import { useErrorMessage } from '@/lib/hooks/use-error-message';
 import type { AttemptSummary, TestOverview } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
 import { useAttempts, useStart, useTest } from '../hooks/use-attempts';
+import { resultHref } from '../utils/attempt-links';
 import { scopeOf } from '../utils/scope';
 import { AttemptScores } from './attempt-scores';
 import { OpenAttempt } from './open-attempt';
@@ -64,6 +65,7 @@ function Parts({
 }) {
     const t = useTranslations('practice');
     const content = useTranslations('content');
+    const exam = useTranslations('mockExam');
     const text = useAttemptText();
     const message = useErrorMessage();
     const wanted = useSearchParams().get('skill');
@@ -71,6 +73,7 @@ function Parts({
     // Speaking has a room of its own.
     const sections = test.sections.filter(({ skill }) => skill !== 'SPEAKING');
     const talks = useOpen('SPEAKING_ROOM');
+    const sitsExams = useOpen('MOCK_EXAM');
     const speaking = talks && sections.length < test.sections.length;
     const skills = [...new Set(sections.map(({ skill }) => skill))];
     const [chosen, choose] = useState(() => {
@@ -348,6 +351,21 @@ function Parts({
                             </Button>
                         </Card>
                     )}
+                    {sitsExams && test.kind === 'FULL' && (
+                        <Card className="gap-3 px-5 py-5">
+                            <h2 className="font-sans text-lg leading-snug font-extrabold">
+                                {exam('offer.title')}
+                            </h2>
+                            <p className="text-muted-foreground font-medium">
+                                {exam('offer.text')}
+                            </p>
+                            <Button variant="outline" asChild>
+                                <Link href={`/mock-exams/tests/${test.id}`}>
+                                    {exam('offer.open')}
+                                </Link>
+                            </Button>
+                        </Card>
+                    )}
                     <Earlier attempts={earlier} />
                 </div>
             </div>
@@ -376,7 +394,7 @@ function Earlier({ attempts }: { attempts: AttemptSummary[] }) {
                 {done.map((attempt) => (
                     <li key={attempt.id}>
                         <Link
-                            href={`/attempts/${attempt.id}/result`}
+                            href={resultHref(attempt)}
                             className="hover:bg-accent focus-visible:ring-ring/50 flex min-h-12 items-center gap-3 rounded-2xl px-3 py-2 transition-colors outline-none focus-visible:ring-[3px]"
                         >
                             <span className="min-w-0 flex-1">

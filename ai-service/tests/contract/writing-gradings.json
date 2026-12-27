@@ -1,0 +1,9 @@
+{
+  "input": {
+    "task": "WRITING_TASK1_ACADEMIC",
+    "prompt": "The chart below shows how much rice was sold in three towns. Summarise the information.",
+    "essay": "The chart shows rice sold in three towns.",
+    "language": "vi",
+    "pictureUrls": ["http://minio:9000/bandup-media/media/content-image/1?signed"]
+  }
+}

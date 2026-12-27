@@ -16,15 +16,17 @@ import { Button } from '@/components/ui/button';
 import { MorphButton } from '@/components/ui/morph-button';
 import { useAccount } from '@/lib/auth/use-account';
 import { useErrorMessage } from '@/lib/hooks/use-error-message';
-import { abandonAttempt } from '../api/attempts';
+import { abandonAttempt, type AttemptSummary } from '../api/attempts';
+import { abandonExam } from '../api/mock-exams';
 import { attemptKey, attemptsKey } from '../hooks/use-attempts';
+import { examKey, runningKey } from '../hooks/use-mock-exam';
 import { pendingAnswers } from '../utils/pending-answers';
 
 /** Gives an open attempt up, after asking. */
 export function AbandonButton({
-    attempt: { id, testTitle },
+    attempt: { id, testTitle, mode },
 }: {
-    attempt: { id: string; testTitle: string };
+    attempt: Pick<AttemptSummary, 'id' | 'testTitle' | 'mode'>;
 }) {
     const t = useTranslations('practice.abandon');
     const content = useTranslations('content');
@@ -33,11 +35,14 @@ export function AbandonButton({
     const queries = useQueryClient();
     const [open, setOpen] = useState(false);
     const abandon = useMutation({
-        mutationFn: () => abandonAttempt(id),
+        mutationFn: async () => {
+            await (mode === 'MOCK_EXAM' ? abandonExam : abandonAttempt)(id);
+        },
         onSuccess: () => {
             pendingAnswers(session.id, id).clear();
             setOpen(false);
-            void queries.invalidateQueries({ queryKey: attemptKey(id) });
+            for (const queryKey of [attemptKey(id), examKey(id), runningKey])
+                void queries.invalidateQueries({ queryKey });
             return queries.invalidateQueries({ queryKey: attemptsKey });
         },
     });

@@ -76,7 +76,7 @@ public class BlogReportServiceImpl implements BlogReportService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<ReportResponse> list(ListPageRequest request) {
+    public Page<ReportResponse> list(Principal actor, ListPageRequest request) {
         var page =
                 reports.findByStatusOrderById(
                         ReportStatus.OPEN, PageRequest.of(request.page(), request.size()));
@@ -116,11 +116,16 @@ public class BlogReportServiceImpl implements BlogReportService {
         return page.map(report -> {
             var comment = reported.get(report.getCommentId());
             var post = articles.get(comment == null ? report.getPostId() : comment.getPostId());
+            // Talk about the answers waits while the reviewer takes that test as a mock exam.
+            boolean sealed =
+                    comment != null
+                            && comment.getTestId() != null
+                            && content.underExam(actor.id(), comment.getTestId());
             UUID authorId = comment == null ? post.getAuthorId() : comment.getAuthorId();
             return new ReportResponse(
                     report.getId(),
                     report.getReason(),
-                    report.getNote(),
+                    sealed ? null : report.getNote(),
                     report.getCreatedAt(),
                     authorId,
                     names.getOrDefault(authorId, ""),
@@ -130,7 +135,8 @@ public class BlogReportServiceImpl implements BlogReportService {
                     post == null ? tests.getOrDefault(comment.getTestId(), "") : post.getTitle(),
                     comment == null
                             ? null
-                            : new ReportResponse.Quote(comment.getId(), comment.getContent()));
+                            : new ReportResponse.Quote(
+                                    comment.getId(), sealed ? null : comment.getContent()));
         });
     }
 

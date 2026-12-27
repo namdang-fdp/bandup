@@ -338,6 +338,17 @@
         "EXAMINER_NOT_READY": "Giám khảo này chưa sẵn sàng. Hãy chọn người khác.",
         "EXAMINER_LIMIT": "Bạn đã có đủ 5 giám khảo. Xoá bớt một người rồi thử lại.",
         "EXAMINER_UNAVAILABLE": "Chưa tạo được giám khảo mới lúc này. Vui lòng thử lại sau.",
+        "TEST_NOT_FULL": "Đề này chưa đủ bốn kỹ năng nên không thi thử được.",
+        "EXAM_ALREADY_RUNNING": "Bạn đang thi một đề khác. Thi xong hoặc bỏ lượt đó trước.",
+        "EXAM_RUNNING": "Bạn đang thi thử. Thi xong hoặc bỏ lượt thi trước.",
+        "TEST_UNDER_EXAM": "Bạn đang thi thử đề này nên chưa xem được nội dung. Thi xong thì mở lại.",
+        "EXAM_ON_BREAK": "Phần tiếp theo chưa bắt đầu.",
+        "EXAM_TIME_UP": "Phần này đã hết giờ.",
+        "EXAM_PART_CLOSED": "Phần này đã đóng.",
+        "EXAM_CLOSED": "Lượt thi này đã kết thúc.",
+        "EXAM_NOT_SUBMITTED": "Bạn chưa nộp xong bài thi.",
+        "AUDIO_PASSED": "Audio này đã phát xong.",
+        "AUDIO_NOT_YET": "Chưa tới lượt audio này.",
         "SIGN_UP_CLOSED": "BandUp đang tạm ngưng nhận tài khoản mới. Bạn quay lại sau nhé.",
         "FEATURE_CLOSED": "Tính năng này hiện chưa mở cho bạn.",
         "LEVEL_NOT_POSSIBLE": "Mục này chỉ bật hoặc tắt cho mọi người.",
@@ -2195,6 +2206,160 @@
             "noteHint": "Chỉ người duyệt đọc được, không kèm tên bạn. Tối đa 500 ký tự.",
             "send": "Gửi báo lỗi",
             "sending": "Đang gửi"
+        }
+    },
+    "mockExam": {
+        "title": "Thi thử",
+        "text": "Làm trọn bốn kỹ năng, đúng thời gian và thứ tự của kỳ thi thật.",
+        "empty": "Chưa có đề nào đủ bốn kỹ năng.",
+        "others": "Xem đề khác",
+        "offer": {
+            "title": "Thi thử cả đề này",
+            "text": "Bốn kỹ năng liền nhau, tính giờ như thi thật.",
+            "open": "Vào sảnh thi"
+        },
+        "running": {
+            "title": "Bạn đang thi: {title}",
+            "text": "Bắt đầu {when}. Đồng hồ vẫn chạy khi bạn rời trang.",
+            "goBack": "Vào thi tiếp"
+        },
+        "takenBefore": {
+            "title": "Bạn đã làm đề này rồi",
+            "text": "Điểm có thể cao hơn thực lực vì bạn đã gặp các câu hỏi."
+        },
+        "abandoned": {
+            "title": "Bạn đã bỏ lượt thi này",
+            "text": "Lượt này không có điểm. Muốn thi lại thì bắt đầu một lượt mới.",
+            "again": "Về sảnh thi"
+        },
+        "lobby": {
+            "total": "khoảng {minutes} phút, chưa tính giờ nghỉ",
+            "parts": "Các phần thi",
+            "questions": "{parts} phần · {questions} câu",
+            "sections": "{parts} phần",
+            "starting": "Đang mở đề",
+            "start": "Vào phòng thi",
+            "rulesTitle": "Trong phòng thi",
+            "rules": {
+                "clock": "Đồng hồ chạy trên máy chủ, kể cả khi bạn đóng trang. Vào lại thì làm tiếp với thời gian còn lại.",
+                "order": "Thi lần lượt Nghe, Đọc, Viết. Nộp phần nào là khoá phần đó. Giữa hai phần nghỉ {seconds} giây.",
+                "audio": "Audio phần Nghe chỉ phát một lần, không dừng và không tua lại được.",
+                "close": "Hết giờ thì hệ thống tự nộp những gì đã lưu.",
+                "answers": "Đáp án và transcript của đề này chỉ mở sau khi bạn nộp phần Viết.",
+                "speaking": "Phần Nói thi sau cùng, trong phòng nói. Bạn có {hours} giờ để vào phòng, tính từ lúc nộp phần Viết."
+            },
+            "sound": {
+                "title": "Thử tai nghe",
+                "text": "Bấm nghe thử ba nốt nhạc và chỉnh âm lượng cho vừa.",
+                "heard": "Nếu chưa nghe rõ ba nốt, kiểm tra tai nghe và âm lượng của máy rồi nghe lại.",
+                "play": "Nghe thử",
+                "again": "Nghe lại"
+            }
+        },
+        "room": {
+            "skill": "Phần {skill}",
+            "part": "Phần {number} / {total}",
+            "handIn": "Nộp phần {skill}",
+            "ofSkill": "{done}/{total} câu cả phần {skill}",
+            "sureTitle": "Nộp phần {skill}?",
+            "sureText": "Nộp rồi thì không quay lại phần {skill} được nữa.",
+            "timeUp": "Hết giờ phần {skill}",
+            "timeUpSending": "Đang nộp bài. Trang sẽ tự chuyển sang bước tiếp theo.",
+            "timeUpOffline": "Mất mạng. Các câu trả lời đã lưu hết và bài vẫn được nộp. Có mạng lại là trang tự chuyển tiếp.",
+            "timeUpUnsent": "Mất mạng khi còn {count} câu chưa gửi. Những gì đã lưu vẫn được nộp. Có mạng lại là trang tự chuyển tiếp.",
+            "handInShort": "Nộp"
+        },
+        "audio": {
+            "title": "Audio phần Nghe",
+            "playing": "Đang phát: {part}. Audio chỉ phát một lần.",
+            "once": "{part}: audio chỉ phát một lần.",
+            "openPart": "Mở {part}",
+            "start": "Bắt đầu nghe",
+            "goOn": "Tiếp tục nghe",
+            "broken": "Chưa tải được audio, đang thử lại.",
+            "done": "Đã phát hết audio. Bạn kiểm tra lại câu trả lời.",
+            "volume": "Âm lượng"
+        },
+        "break": {
+            "title": "Đã nộp phần {skill}",
+            "handedIn": "Đã nộp",
+            "next": "Tiếp theo · {minutes} phút",
+            "later": "Chưa thi",
+            "startsIn": "Phần {skill} tự bắt đầu sau <time></time>.",
+            "startNow": "Bắt đầu phần {skill}",
+            "lostTitle": "{count} câu gửi không kịp",
+            "lostText": "Câu trả lời mới nhất của các câu này đến sau khi hết giờ nên không được tính. Phần đã lưu trước đó vẫn được tính."
+        },
+        "speaking": {
+            "title": "Còn phần Nói",
+            "text": "Ba phần trên giấy đã nộp. Phòng nói mở tới {when}. Mỗi lượt thi nói một lần.",
+            "openTitle": "Buổi nói đang mở",
+            "openText": "Bạn vào lại phòng để nói tiếp. Nếu buổi nói vừa kết thúc, trang sẽ tự chuyển trong giây lát.",
+            "goBack": "Vào lại phòng",
+            "enter": "Vào phòng nói",
+            "later": "Xem kết quả trước",
+            "againTitle": "Lần trước chưa nói được",
+            "busy": "Phòng đang có người khác. Bạn không mất lượt, thử lại sau vài phút.",
+            "failed": "Phòng gặp sự cố từ phía BandUp. Bạn không mất lượt, thử lại sau vài phút.",
+            "unspoken": "Buổi trước đóng khi bạn chưa nói gì nên không mất lượt. Bạn vào lại được.",
+            "skip": {
+                "open": "Bỏ phần Nói",
+                "title": "Bỏ phần Nói?",
+                "text": "Bạn sẽ không vào phòng nói của lượt thi này được nữa, và kết quả không có điểm chung.",
+                "stay": "Quay lại"
+            },
+            "access": {
+                "plan": "Xem gói của tôi",
+                "OFF": {
+                    "title": "Phòng nói đang tắt",
+                    "text": "Bạn vẫn thi được ba phần còn lại. Kết quả sẽ ghi rõ phần Nói chưa thi."
+                },
+                "LOCKED": {
+                    "title": "Gói hiện tại không có phần Nói",
+                    "text": "Bạn vẫn thi được ba phần còn lại. Kết quả sẽ ghi rõ phần Nói chưa thi."
+                },
+                "EXHAUSTED": {
+                    "title": "Bạn đã dùng hết lượt Nói",
+                    "text": "Bạn vẫn thi được ba phần còn lại. Kết quả sẽ ghi rõ phần Nói chưa thi."
+                },
+                "CLAIM_REQUIRED": {
+                    "title": "Bạn chưa nhận lượt Nói",
+                    "text": "Nhận lượt ở trang gói của bạn trước khi vào phòng nói. Ba phần còn lại vẫn thi được."
+                }
+            }
+        },
+        "result": {
+            "overall": "Điểm chung",
+            "estimate": "Điểm chung ước tính, không phải điểm thi chính thức.",
+            "band": "Band {score}",
+            "level": {
+                "B1": "Bậc 3 (B1)",
+                "B2": "Bậc 4 (B2)",
+                "C1": "Bậc 5 (C1)",
+                "none": "Chưa đạt bậc 3"
+            },
+            "noOverall": "Chưa có điểm chung",
+            "missing": "Cần có điểm cả bốn kỹ năng. Còn thiếu: {skills}.",
+            "skills": "Điểm từng kỹ năng",
+            "byAi": "AI chấm",
+            "writingWaiting": "Đang chấm",
+            "writingOpen": "Chưa chấm. Bấm chấm từng bài ở dưới, mỗi bài tốn 1 lượt.",
+            "speaking": {
+                "READY": "Chưa thi. Phòng nói mở tới {when}.",
+                "OPEN": "Buổi nói đang mở",
+                "GRADING": "Đang chấm",
+                "GRADED": "AI chấm",
+                "GRADING_FAILED": "Đã nói nhưng chưa chấm được. Bạn yêu cầu chấm lại ở trang buổi nói.",
+                "SKIPPED": "Không thi: bạn đã bỏ phần Nói",
+                "EXPIRED": "Không thi: đã hết hạn vào phòng nói"
+            },
+            "door": {
+                "open": "Vào phần Nói",
+                "GRADED": "Xem nhận xét",
+                "GRADING_FAILED": "Mở buổi nói"
+            },
+            "answers": "Bài làm",
+            "disclaimer": "Mọi điểm quy đổi ở đây là ước tính. Điểm Viết và Nói do AI chấm, không phải điểm thi chính thức."
         }
     },
     "speaking": {
@@ -5394,6 +5559,7 @@
                 "TEST_IMPORT": "Đọc đề từ file",
                 "TEST_GENERATION": "Tạo đề bằng AI",
                 "TRANSCRIPT_DRAFT": "Chép lời bài nghe",
+                "MOCK_EXAM": "Thi thử",
                 "SIGN_UP": "Nhận đăng ký"
             },
             "text": {
@@ -5407,6 +5573,7 @@
                 "TEST_IMPORT": "Người dùng gửi file, BandUp chép thành đề nháp.",
                 "TEST_GENERATION": "Dành cho người duyệt nội dung.",
                 "TRANSCRIPT_DRAFT": "Chép lời audio khi soạn bài nghe.",
+                "MOCK_EXAM": "Thi trọn đề bốn kỹ năng. Tắt thì ai đang thi vẫn thi hết.",
                 "SIGN_UP": "Tắt thì không ai tạo được tài khoản mới. Người đã có tài khoản vẫn đăng nhập."
             }
         },

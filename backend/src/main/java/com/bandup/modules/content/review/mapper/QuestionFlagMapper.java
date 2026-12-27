@@ -13,6 +13,9 @@ import org.mapstruct.Mapping;
 public interface QuestionFlagMapper {
     FlagReceipt toReceipt(QuestionFlag flag);
 
+    @Mapping(target = "note", ignore = true)
+    FlagResponse withoutNote(FlagResponse flag);
+
     /**
      * @param sent null for a test somebody wrote on the web
      */

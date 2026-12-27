@@ -96,6 +96,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const ideas = useTranslations('ideas');
     const library = useTranslations('practice.library');
     const speaking = useTranslations('speaking');
+    const mockExam = useTranslations('mockExam');
     const lessons = useTranslations('content.lessons');
     const packages = useTranslations('intake.review');
     const sent = useTranslations('intake.mine');
@@ -105,6 +106,7 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
     const { rooms } = useRoomFeatures();
     const placement = useTranslations('placement');
     const talks = useOpen('SPEAKING_ROOM');
+    const sitsExams = useOpen('MOCK_EXAM');
     const admin = useTranslations('admin.menu');
     const { session } = useAccount();
     const path = usePathname();
@@ -170,6 +172,15 @@ export function WorkspaceSidebar({ bell }: { bell?: ReactNode }) {
             key: 'exam' as const,
             items: [
                 { href: '/practice', text: t('practice'), icon: BookTextIcon },
+                ...(sitsExams
+                    ? [
+                          {
+                              href: '/mock-exams',
+                              text: mockExam('title'),
+                              icon: ClipboardCheckIcon,
+                          },
+                      ]
+                    : []),
                 { href: '/listening', text: library('title'), icon: EarIcon },
                 ...(talks
                     ? [

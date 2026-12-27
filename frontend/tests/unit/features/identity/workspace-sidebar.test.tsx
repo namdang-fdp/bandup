@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PasswordInput } from '@/components/ui/password-input';
 import { WorkspaceShell } from '@/features/identity/components/workspace-shell';
 import { AccountContext } from '@/lib/auth/use-account';
+import { pulseKey } from '@/lib/control/use-pulse';
 import { makeQueryClient } from '@/providers/query-client';
 import messages from '../../../../messages/vi.json';
 
@@ -45,7 +46,12 @@ afterEach(async () => {
     container.remove();
 });
 
-async function open(href: string, permissions: string[], adminAccess = 'NONE') {
+async function open(
+    href: string,
+    permissions: string[],
+    adminAccess = 'NONE',
+    client = makeQueryClient(),
+) {
     path.now = href;
     const account = {
         session: { id: 'user-1', permissions, adminAccess },
@@ -54,7 +60,7 @@ async function open(href: string, permissions: string[], adminAccess = 'NONE') {
     await act(async () =>
         root.render(
             <NextIntlClientProvider locale="vi" messages={messages}>
-                <QueryClientProvider client={makeQueryClient()}>
+                <QueryClientProvider client={client}>
                     <AccountContext.Provider value={account}>
                         <WorkspaceShell>page</WorkspaceShell>
                     </AccountContext.Provider>
@@ -188,6 +194,7 @@ it('starts with the home page, for everyone', async () => {
     expect(links()).toEqual([
         '/home',
         '/practice',
+        '/mock-exams',
         '/listening',
         '/speaking',
         '/attempts',
@@ -207,6 +214,17 @@ it('starts with the home page, for everyone', async () => {
     expect(current()).toEqual(['/attempts']);
 });
 
+it('hides what an administrator closed for this person', async () => {
+    const client = makeQueryClient();
+    client.setQueryData(pulseKey, {
+        features: ['SPEAKING_ROOM'],
+        announcement: null,
+    });
+    await open('/practice', [], 'NONE', client);
+    expect(links()).toContain('/speaking');
+    expect(links()).not.toContain('/mock-exams');
+});
+
 it('offers decks to everyone and marks them on every page of a deck', async () => {
     await open('/decks/some-deck/add', []);
     expect(current()).toEqual(['/decks']);
@@ -222,7 +240,7 @@ const groups = () =>
     ]);
 const learner = [
     [undefined, 1],
-    ['Luyện thi', 5],
+    ['Luyện thi', 6],
     ['Từ vựng', 3],
     ['Thi đua', 3],
     ['Blog', 1],

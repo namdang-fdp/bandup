@@ -24,6 +24,7 @@ public abstract class PracticeApiTestBase extends CatalogApiTestBase {
     void clearPractice() {
         for (String table :
                 List.of(
+                        "mock_exam_run",
                         "placement_paper",
                         "sentence_practice",
                         "sentence_try",

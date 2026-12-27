@@ -9,8 +9,9 @@ import { useRetake } from '../hooks/use-retake';
 /** Takes the same parts again, with as much time as before. */
 export function RetakeButton({ id, label }: { id: string; label: string }) {
     const { data } = useAttempt(id);
-    // A placement test is taken once, and as practice it would say nothing new.
-    if (!data || data.mode === 'PLACEMENT') return null;
+    // A placement test is taken once, and as practice it would say nothing new. A mock exam is
+    // started from its lobby.
+    if (!data || data.mode !== 'PRACTICE') return null;
     return <Retake attempt={data} label={label} />;
 }
 

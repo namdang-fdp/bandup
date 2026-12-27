@@ -17,7 +17,7 @@ public interface BlogReportService {
     void reportComment(Principal actor, UUID commentId, BlogReportRequest request);
 
     /** Open ones, oldest first. */
-    Page<ReportResponse> list(ListPageRequest request);
+    Page<ReportResponse> list(Principal actor, ListPageRequest request);
 
     /** Something was done about it. */
     void resolve(Principal actor, UUID reportId);

@@ -169,7 +169,9 @@ public class TestReviewController {
                 responseCode = "404",
                 description = "Unknown test, or a draft")
     })
-    public ApiResponse<List<TestReviewResponse>> history(@PathVariable UUID testId) {
-        return ApiResponse.ok(reviews.history(testId));
+    public ApiResponse<List<TestReviewResponse>> history(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(reviews.history(actor.id(), testId));
     }
 }

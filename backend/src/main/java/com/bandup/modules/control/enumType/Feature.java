@@ -20,6 +20,7 @@ public enum Feature {
     TEST_IMPORT(AI, true),
     TEST_GENERATION(AI, true),
     TRANSCRIPT_DRAFT(AI, true),
+    MOCK_EXAM(null, true),
     SIGN_UP(null, false);
 
     /** Closed together with this one. */

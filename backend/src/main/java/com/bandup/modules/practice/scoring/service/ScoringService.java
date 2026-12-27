@@ -4,6 +4,7 @@ import com.bandup.modules.content.api.dto.TestKey;
 import com.bandup.modules.content.api.dto.TestOutline;
 import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.entity.AttemptSection;
+import com.bandup.modules.practice.scoring.dto.response.OverallScoreResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.entity.AnswerMark;
 
@@ -11,6 +12,7 @@ import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface ScoringService {
@@ -29,6 +31,16 @@ public interface ScoringService {
      * @param criteria the scores of every writing part that was taken, by part code
      */
     void gradeWriting(Attempt attempt, TestOutline outline, Map<String, List<BigDecimal>> criteria);
+
+    /**
+     * Stores the speaking score of a mock exam. Doing it again changes nothing.
+     *
+     * @param mean of the criteria, on the scale of the exam
+     */
+    void gradeSpeaking(Attempt attempt, BigDecimal mean);
+
+    /** The score of a whole mock exam, once all four skills have one. */
+    Optional<OverallScoreResponse> overall(UUID attemptId);
 
     /** Parts in the order of the paper, then the skills. */
     List<ScoreResponse> scores(UUID attemptId);

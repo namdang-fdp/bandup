@@ -17,7 +17,8 @@ public interface PracticeApi {
 
     /**
      * Codes of the parts this learner submitted in any of these tests. Whoever is not in here must
-     * not read what others write about a part: it may give the answers away.
+     * not read what others write about a part: it may give the answers away. For the same reason it
+     * is empty while the learner takes one of these tests as a mock exam.
      */
     Set<String> submittedParts(UUID userId, Collection<UUID> testIds);
 

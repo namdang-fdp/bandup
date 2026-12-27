@@ -5,6 +5,7 @@ import { kindLooks, skillLooks } from '@/components/exam/exam-labels';
 import { ListState } from '@/components/list-state';
 import { TaskRow } from '@/components/task-row';
 import { useAttempts } from '../hooks/use-attempts';
+import { openHref } from '../utils/attempt-links';
 import { scopeOf } from '../utils/scope';
 
 /** The newest attempt that was not handed in. Nothing when there is none. */
@@ -26,7 +27,7 @@ export function ContinueAttempt() {
                                 : kindLooks.FULL
                         }
                         title={attempt.testTitle}
-                        href={`/attempts/${attempt.id}`}
+                        href={openHref(attempt)}
                         action={t('resume')}
                     />
                 );

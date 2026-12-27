@@ -33,7 +33,7 @@ Ngoài module: `common` (không nghiệp vụ) và `infrastructure` (adapter k�
 ## 3. Quy tắc giao tiếp
 
 1. **Tầng trên gọi tầng dưới**: gọi đồng bộ, **chỉ qua API công khai** của module (`api/`: interface + DTO record). Không đụng entity/repository của module khác.
-   Khi tầng dưới cần **hỏi** tầng trên trước khi trả lời, nó khai báo interface trong `api/` của mình và tầng trên cài đặt, như `identity.api.PageGuard` do `community` cài đặt (BAND-94). `intake.api.IntakeHandler` đi xa hơn: nó có cả lệnh (tạo, đăng, gỡ), và module sở hữu nội dung cài đặt: `content` (đề, bài nghe), `vocabulary` (bộ thẻ, câu hỏi), `community` (bài blog) ([ADR-016](../adr/016-intake.md)). Code vẫn chỉ phụ thuộc một chiều.
+   Khi tầng dưới cần **hỏi** tầng trên trước khi trả lời, nó khai báo interface trong `api/` của mình và tầng trên cài đặt, như `identity.api.PageGuard` do `community` cài đặt (BAND-94) và `content.api.ExamWatch` do `practice` cài đặt (BAND-53). `intake.api.IntakeHandler` đi xa hơn: nó có cả lệnh (tạo, đăng, gỡ), và module sở hữu nội dung cài đặt: `content` (đề, bài nghe), `vocabulary` (bộ thẻ, câu hỏi), `community` (bài blog) ([ADR-016](../adr/016-intake.md)). Code vẫn chỉ phụ thuộc một chiều.
 2. **Tầng dưới báo lên, module cùng tầng báo nhau**: **chỉ bằng domain event** (record trong `event/`), nghe bằng `@ApplicationModuleListener` (chạy sau commit). Event publication registry của Spring Modulith lưu trên Postgres để không mất event khi lỗi/sập.
 3. **Không dùng broker.** Không dùng Kafka (`core_kafka` trên VPS). Đường lui khi cần tách service: event externalization của Spring Modulith.
 4. **Event khác job.** Event = chuyện đã xảy ra. Job JobRunr = việc cần làm, có retry, có lịch (gọi ai-service, sinh đề, OCR, nhắc học). Listener có thể tạo job.
@@ -93,6 +93,7 @@ Chỉ `practice` và `content`. Mỗi mảng con dùng lại đúng bộ thư m�
 | `content` | `catalog` (đề/phần/câu/media + adapter kỳ thi) · `review` (Nháp → Chờ duyệt → Xuất bản, lịch sử duyệt, cờ lỗi) · `importing` (nhập đề từ JSON, hoặc AI đọc Word, PDF, ảnh và chữ dán) · `generation` (AI sinh đề) · `topic` (bộ chủ đề VSTEP) · `lesson` (bài nghe ngắn không phải đề thi, BAND-85) |
 
 - Giữa các mảng con cùng module: gọi qua `service` interface của mảng kia; được đọc entity và dùng `dto`, `enumType` của mảng kia (để `importing` nhận đúng `SaveTestRequest` của `catalog`, không chép lại); **không** dùng `repository` của mảng khác.
+- Chặn lộ đề khi thi thử (BAND-53): mọi API trả đáp án, lời thoại hay câu hỏi của một đề phải hỏi `ContentApi.checkExamSeal` (hoặc `ExamSealService` bên trong `content`) trước khi trả lời. Đang thi thì nhận `TEST_UNDER_EXAM`, tính cả các phiên bản khác của đề.
 - Báo lỗi đề (BAND-54): route nằm ở `practice`, vì chỉ nó biết ai đã làm đề và đã nộp chưa. `ContentApi.flag` là lệnh ghi duy nhất của `ContentApi`; `catalog` kiểm câu thuộc đề rồi giao cho `review`.
 - `generation` tạo **bản nháp** qua `TestDraftService.createGenerated`, rồi đi cùng đường duyệt như `importing`. Không bao giờ tự xuất bản. Đây là đường duy nhất gắn nguồn `AI_GENERATED`; `catalog` giữ nguồn này khi lưu và khi tạo phiên bản mới (BAND-57).
 - `AiWorkService`, `running_ai_work` và trần chi phí AI mỗi ngày nằm ở tầng chung của `content` (`content/service`, `content/policy`…), vì cả `importing` lẫn `generation` dùng.

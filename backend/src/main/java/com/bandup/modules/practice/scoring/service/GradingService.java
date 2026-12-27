@@ -19,6 +19,14 @@ public interface GradingService {
      */
     GradingResponse request(Attempt attempt, UUID questionId);
 
+    /**
+     * Gives zero for the writing part of a mock exam in which nothing was written. There is nothing
+     * AI could grade, so without this the exam would never get an overall score.
+     *
+     * @return false when there is an essay to grade
+     */
+    boolean gradeUnwritten(Attempt attempt);
+
     /** The newest grading of each essay, by question. */
     Map<UUID, GradingResponse> latest(Attempt attempt);
 

@@ -3,19 +3,15 @@
 import { MessageSquareWarning } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Bu } from '@/components/bu';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { Workspace } from '@/components/workspace';
 import { cn } from '@/lib/utils';
-import type {
-    AttemptResult as Result,
-    Paper,
-    PaperSection,
-    Score,
-} from '../api/attempts';
+import type { AttemptResult as Result, Paper, Score } from '../api/attempts';
 import { useAttemptText } from '../hooks/use-attempt-text';
+import { useAttempt } from '../hooks/use-attempts';
 import {
     formatScore,
     marksOf,
@@ -25,9 +21,10 @@ import {
     type Mark,
 } from '../utils/marks';
 import { essaysOf, stateOf } from '../utils/gradings';
-import { countOf, countWords, questionsOf } from '../utils/questions';
-import { EssayGrading, Grade, GradingNews, GradingUses } from './essay-grading';
-import { lookStyles, Numbers } from './question-bar';
+import { countOf, questionsOf } from '../utils/questions';
+import { Grade, GradingNews, GradingUses } from './essay-grading';
+import { PartList } from './part-list';
+import { lookStyles } from './question-bar';
 import { ReportDialog, type About } from './report-dialog';
 import { RetakeButton } from './retake-button';
 import { Submitted } from './submitted';
@@ -44,6 +41,13 @@ export function AttemptResult({
     /** Shown below the scores. */
     children?: ReactNode;
 }) {
+    const router = useRouter();
+    const exam = useAttempt(id).data?.mode === 'MOCK_EXAM';
+    // It has a page of its own, with the overall score and the speaking part.
+    useEffect(() => {
+        if (exam) router.replace(`/mock-exams/${id}/result`);
+    }, [exam, router, id]);
+    if (exam) return null;
     return (
         <Submitted id={id}>
             {(result, paper, _renew, offline) => (
@@ -148,21 +152,12 @@ function Marked({
 
             {children}
 
-            <Card className="gap-0 px-5 py-1 md:px-7">
-                {sections.map((section) => (
-                    <PartRow
-                        key={section.id}
-                        section={section}
-                        name={text.part(section.partCode, several)}
-                        result={result}
-                        offline={offline}
-                        marks={marks}
-                        hrefOf={(question) =>
-                            `${review}?part=${section.partCode}#q-${question}`
-                        }
-                    />
-                ))}
-            </Card>
+            <PartList
+                result={result}
+                paper={paper}
+                offline={offline}
+                marks={marks}
+            />
             {writing && (
                 <>
                     <GradingUses result={result} />
@@ -324,82 +319,6 @@ function SkillScore({
                 </p>
             )}
         </div>
-    );
-}
-
-function PartRow({
-    section,
-    name,
-    result,
-    offline,
-    marks,
-    hrefOf,
-}: {
-    section: PaperSection;
-    name: string;
-    result: Result;
-    offline: boolean;
-    marks: Map<string, Mark>;
-    hrefOf: (question: string) => string;
-}) {
-    const t = useTranslations('practice');
-    const score = result.scores.find((one) => one.sectionId === section.id);
-    const items = questionsOf(section);
-    if (section.skill === 'WRITING')
-        return <EssayRow {...{ section, name, result, offline, hrefOf }} />;
-    return (
-        <section className={cn(row, 'md:grid-cols-[9rem_minmax(0,1fr)_auto]')}>
-            <h3 className="font-sans text-base font-extrabold">{name}</h3>
-            <div className="max-md:order-last max-md:col-span-2">
-                <Numbers items={items} looks={marks} hrefOf={hrefOf} />
-            </div>
-            {score && (
-                <p className="font-extrabold tabular-nums">
-                    {t('marks', {
-                        marks: `${plain(score.rawScore)}/${plain(score.maxScore)}`,
-                    })}
-                </p>
-            )}
-        </section>
-    );
-}
-
-const row =
-    'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 py-4 not-first:border-t';
-
-function EssayRow({
-    section,
-    name,
-    result,
-    offline,
-    hrefOf,
-}: {
-    section: PaperSection;
-    name: string;
-    result: Result;
-    offline: boolean;
-    hrefOf: (question: string) => string;
-}) {
-    const t = useTranslations('practice');
-    const type = useTranslations('content.type');
-    const [{ id, group }] = questionsOf(section);
-    const essay = essaysOf(result).find(({ questionId }) => questionId === id)!;
-    const graded = stateOf(essay) === 'graded';
-    const words = t('attempt.words', { count: countWords(essay.text ?? '') });
-    return (
-        <section className={cn(row, 'md:grid-cols-[9rem_minmax(0,1fr)_auto]')}>
-            <h3 className="font-sans text-base font-extrabold">{name}</h3>
-            <p className="text-muted-foreground text-right font-semibold md:text-left">
-                {`${type(group.questionType)} · ${words}`}
-            </p>
-            <EssayGrading result={result} question={essay} offline={offline}>
-                <Button variant={graded ? 'default' : 'secondary'} asChild>
-                    <Link href={hrefOf(id)}>
-                        {t(graded ? 'grading.feedback' : 'result.read')}
-                    </Link>
-                </Button>
-            </EssayGrading>
-        </section>
     );
 }
 

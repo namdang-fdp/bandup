@@ -8,6 +8,7 @@ import com.bandup.modules.practice.attempt.entity.Attempt;
 import com.bandup.modules.practice.attempt.entity.AttemptSection;
 import com.bandup.modules.practice.attempt.enumType.AttemptMode;
 import com.bandup.modules.practice.enumType.Skill;
+import com.bandup.modules.practice.scoring.dto.response.OverallScoreResponse;
 import com.bandup.modules.practice.scoring.dto.response.ScoreResponse;
 import com.bandup.modules.practice.scoring.entity.AnswerMark;
 import com.bandup.modules.practice.scoring.entity.ScoreResult;
@@ -30,6 +31,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -100,18 +103,63 @@ public class ScoringServiceImpl implements ScoringService {
             whole.setScale(policy.getScale());
         }
         scores.save(whole);
+        complete(attempt, policy);
+    }
+
+    @Override
+    @Transactional
+    public void gradeSpeaking(Attempt attempt, BigDecimal mean) {
+        if (wholes(attempt.getId()).stream().anyMatch(one -> one.getSkill() == Skill.SPEAKING))
+            return;
+        var policy = ScoringPolicy.of(policies, attempt.getExamCode());
+        var max = policy.getWritingMax(); // Both skills that AI grades use the exam's own scale.
+        var whole = score(attempt, null, Skill.SPEAKING, policy, mean, max);
+        whole.setScaledScore(policy.overall(List.of(mean)).setScale(2));
+        whole.setScale(policy.getScale());
+        scores.save(whole);
+        complete(attempt, policy);
+    }
+
+    /** Whichever skill is graded last completes a mock exam. The caller has locked the attempt. */
+    private void complete(Attempt attempt, ScoringPolicy policy) {
+        if (attempt.getMode() != AttemptMode.MOCK_EXAM) return;
+        var skills =
+                wholes(attempt.getId()).stream()
+                        .map(ScoreResult::getScaledScore)
+                        .filter(Objects::nonNull)
+                        .toList();
+        if (skills.size() < Skill.values().length) return;
+        var overall = policy.overall(skills);
+        var whole = score(attempt, null, null, policy, null, null);
+        whole.setScaledScore(overall.setScale(2));
+        whole.setScale(policy.getScale());
+        whole.setLevel(policy.level(overall));
+        scores.save(whole);
+    }
+
+    private List<ScoreResult> wholes(UUID attemptId) {
+        return scores.findByAttemptIdInAndSectionIsNullAndSkillIsNotNullOrderById(
+                List.of(attemptId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<OverallScoreResponse> overall(UUID attemptId) {
+        return scores.findByAttemptIdAndSkillIsNull(attemptId).map(mapper::toOverall);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ScoreResponse> scores(UUID attemptId) {
-        return mapper.toResponses(scores.findByAttemptIdOrderById(attemptId));
+        return mapper.toResponses(scores.findByAttemptIdAndSkillIsNotNullOrderById(attemptId));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Map<UUID, List<ScoreResponse>> skillScores(Collection<UUID> attemptIds) {
-        return scores.findByAttemptIdInAndSectionIsNullOrderById(attemptIds).stream()
+        return scores
+                .findByAttemptIdInAndSectionIsNullAndSkillIsNotNullOrderById(attemptIds)
+                .stream()
                 .collect(
                         Collectors.groupingBy(
                                 ScoreResult::getAttemptId,

@@ -98,8 +98,10 @@ public class AdminTestController {
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
     })
-    public ApiResponse<TestDraftResponse> read(@PathVariable UUID testId) {
-        return ApiResponse.ok(drafts.getSubmitted(testId));
+    public ApiResponse<TestDraftResponse> read(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(drafts.getSubmitted(actor.id(), testId));
     }
 
     @GetMapping("/{testId}/previous")
@@ -124,8 +126,10 @@ public class AdminTestController {
                 responseCode = "503",
                 description = "STORAGE_UNAVAILABLE")
     })
-    public ApiResponse<PreviousTestResponse> previous(@PathVariable UUID testId) {
-        return ApiResponse.ok(snapshots.previous(testId));
+    public ApiResponse<PreviousTestResponse> previous(
+            @Parameter(hidden = true) @AuthenticationPrincipal Principal actor,
+            @PathVariable UUID testId) {
+        return ApiResponse.ok(snapshots.previous(actor.id(), testId));
     }
 
     @PostMapping("/{testId}/revisions")

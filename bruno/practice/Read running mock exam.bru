@@ -1,0 +1,15 @@
+meta {
+  name: Read running mock exam
+  type: http
+  seq: 702
+}
+
+get {
+  url: http://localhost:3000/api/v1/mock-exams/current
+  body: none
+  auth: none
+}
+
+docs {
+  Needs a session. No data when nothing is running.
+}

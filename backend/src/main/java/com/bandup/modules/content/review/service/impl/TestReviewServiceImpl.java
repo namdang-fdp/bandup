@@ -132,8 +132,8 @@ public class TestReviewServiceImpl implements TestReviewService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TestReviewResponse> history(UUID testId) {
-        drafts.getSubmitted(testId);
+    public List<TestReviewResponse> history(UUID actorId, UUID testId) {
+        drafts.getSubmitted(actorId, testId);
         var steps = reviews.findByTestIdOrderById(testId);
         var names = identity.displayNames(steps.stream().map(TestReview::getActorId).toList());
         return steps.stream()

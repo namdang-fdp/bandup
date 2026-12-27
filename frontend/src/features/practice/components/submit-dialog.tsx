@@ -25,6 +25,9 @@ export function SubmitDialog({
     flagged,
     busy,
     error,
+    title,
+    text,
+    confirm,
     onOpen,
     onConfirm,
 }: {
@@ -35,6 +38,10 @@ export function SubmitDialog({
     flagged: Set<string>;
     busy: boolean;
     error?: string;
+    /** What is handed in, when it is not a whole attempt. */
+    title?: string;
+    text?: string;
+    confirm?: string;
     onOpen: (id: string) => void;
     onConfirm: () => void;
 }) {
@@ -76,15 +83,18 @@ export function SubmitDialog({
                 }}
             >
                 <AlertDialogHeader>
-                    <AlertDialogTitle>{t('sureTitle')}</AlertDialogTitle>
+                    <AlertDialogTitle>
+                        {title ?? t('sureTitle')}
+                    </AlertDialogTitle>
                     <AlertDialogDescription>
                         {!blank.length && (
                             <>{t('complete', { count: countOf(all) })} </>
                         )}
-                        {t('sureText')}
-                        {sections.some(({ skill }) => skill === 'WRITING') && (
-                            <> {start('writing')}</>
-                        )}
+                        {text ?? t('sureText')}
+                        {!text &&
+                            sections.some(
+                                ({ skill }) => skill === 'WRITING',
+                            ) && <> {start('writing')}</>}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 {/* Forty numbers must not push the buttons off a phone. */}
@@ -116,7 +126,7 @@ export function SubmitDialog({
                         busyLabel={t('submitting')}
                         onClick={onConfirm}
                     >
-                        {t('submit')}
+                        {confirm ?? t('submit')}
                     </MorphButton>
                 </AlertDialogFooter>
             </AlertDialogContent>
