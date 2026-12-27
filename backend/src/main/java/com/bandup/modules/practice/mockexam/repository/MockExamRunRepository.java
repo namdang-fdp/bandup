@@ -14,6 +14,15 @@ import java.util.UUID;
 public interface MockExamRunRepository extends JpaRepository<MockExamRun, UUID> {
     Optional<MockExamRun> findByAttemptId(UUID attemptId);
 
+    @Query(
+            """
+            SELECT a.id FROM Attempt a
+            WHERE a.userId = :userId
+              AND a.mode = com.bandup.modules.practice.attempt.enumType.AttemptMode.MOCK_EXAM
+              AND a.status = com.bandup.modules.practice.attempt.enumType.AttemptStatus.IN_PROGRESS
+            """)
+    Optional<UUID> findRunning(UUID userId);
+
     /** Exams with a part that ended before {@code time}, the longest wait first. */
     @Query(
             """
