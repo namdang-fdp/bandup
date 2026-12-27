@@ -203,6 +203,13 @@ it('sends every field of a card it edits', async () => {
                 exampleEn: 'I cut down on plastic.',
                 exampleVi: 'Em hạn chế đồ nhựa.',
                 collocations: ['waste', 'sugar'],
+                wordFamily: ['cutback'],
+                synonyms: ['reduce', 'lessen'],
+                antonyms: ['increase'],
+                level: 'B2',
+                topic: 'Environment',
+                sourceSentence: 'Cities must cut down on waste.',
+                sourceRef: 'Book X',
             }),
         ]),
     );
@@ -210,6 +217,11 @@ it('sends every field of a card it edits', async () => {
     await click('Thao tác với thẻ cut down on');
     await click(t.deck.edit);
     await write(field('meaningVi'), 'giảm bớt');
+    await write(field('level'), 'D9');
+    await click(t.deckForm.save);
+    expect(text()).toContain(t.errors.level);
+    expect(api.updateCard).not.toHaveBeenCalled();
+    await write(field('level'), ' c1 ');
     await click(t.deckForm.save);
     expect(api.updateCard).toHaveBeenCalledWith('d-1', 'c-cut-down-on', {
         term: 'cut down on',
@@ -219,6 +231,13 @@ it('sends every field of a card it edits', async () => {
         exampleEn: 'I cut down on plastic.',
         exampleVi: 'Em hạn chế đồ nhựa.',
         collocations: ['waste', 'sugar'],
+        wordFamily: ['cutback'],
+        synonyms: ['reduce', 'lessen'],
+        antonyms: ['increase'],
+        level: 'C1',
+        topic: 'Environment',
+        sourceSentence: 'Cities must cut down on waste.',
+        sourceRef: 'Book X',
     });
 });
 
@@ -392,6 +411,8 @@ it('fills the table with what an AI answered, below what is typed', async () => 
             meaningVi: 'đi lại',
             ipa: '/kəˈmjuːt/',
             collocations: ['daily commute', 'commute by bus'],
+            synonyms: ['travel'],
+            level: 'B1',
         },
         { term: 'landfill', meaningVi: '', ipa: null },
     ];
@@ -415,6 +436,8 @@ it('fills the table with what an AI answered, below what is typed', async () => 
     expect(sent[1]).toMatchObject({
         ipa: '/kəˈmjuːt/',
         collocations: ['daily commute', 'commute by bus'],
+        synonyms: ['travel'],
+        level: 'B1',
     });
 });
 

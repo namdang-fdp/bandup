@@ -9,6 +9,7 @@ const text = (max: number) =>
     z.string().refine((value) => tidy(value).length <= max, 'long');
 const needed = (max: number) =>
     text(max).refine((value) => tidy(value), 'required');
+const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 const lines = (value: string) => value.split('\n').map(tidy).filter(Boolean);
 
 /** The messages are keys of `vocabulary.errors`. The limits are those of VocabItemRequest.java. */
@@ -24,7 +25,23 @@ export const maxLength = {
     ipa: 200,
     exampleEn: 1000,
     exampleVi: 1000,
+    level: 10,
+    topic: 100,
+    sourceSentence: 1000,
+    sourceRef: 300,
 } as const;
+
+/** One a line. */
+const list = z
+    .string()
+    .refine(
+        (value) =>
+            lines(value).length <= 20 &&
+            lines(value).every((line) => line.length <= 200),
+        'collocations',
+    );
+const toLevel = (value: string) =>
+    levels.find((level) => level === tidy(value).toUpperCase());
 
 export const cardSchema = z.object({
     term: needed(maxLength.term),
@@ -33,17 +50,38 @@ export const cardSchema = z.object({
     ipa: text(maxLength.ipa),
     exampleEn: text(maxLength.exampleEn),
     exampleVi: text(maxLength.exampleVi),
-    /** One a line. */
-    collocations: z
+    collocations: list,
+    wordFamily: list,
+    synonyms: list,
+    antonyms: list,
+    level: z
         .string()
-        .refine(
-            (value) =>
-                lines(value).length <= 20 &&
-                lines(value).every((line) => line.length <= 200),
-            'collocations',
-        ),
+        .refine((value) => !tidy(value) || !!toLevel(value), 'level'),
+    topic: text(maxLength.topic),
+    sourceSentence: text(maxLength.sourceSentence),
+    sourceRef: text(maxLength.sourceRef),
 });
 export type CardForm = z.infer<typeof cardSchema>;
+
+/** Every field but the word and its meaning, in the order of the forms. */
+export const cardDetails = [
+    'partOfSpeech',
+    'ipa',
+    'exampleEn',
+    'exampleVi',
+    'collocations',
+    'wordFamily',
+    'synonyms',
+    'antonyms',
+    'level',
+    'topic',
+    'sourceSentence',
+    'sourceRef',
+] as const satisfies (keyof CardForm)[];
+const lists = ['collocations', 'wordFamily', 'synonyms', 'antonyms'] as const;
+/** Holds one text a line, so only the server's limits a line apply. */
+export const isList = (name: string): name is (typeof lists)[number] =>
+    lists.some((list) => list === name);
 
 export const blankCard: CardForm = {
     term: '',
@@ -53,6 +91,13 @@ export const blankCard: CardForm = {
     exampleEn: '',
     exampleVi: '',
     collocations: '',
+    wordFamily: '',
+    synonyms: '',
+    antonyms: '',
+    level: '',
+    topic: '',
+    sourceSentence: '',
+    sourceRef: '',
 };
 export const isBlank = (card: CardForm) =>
     Object.values(card).every((value) => !tidy(value));
@@ -77,6 +122,13 @@ export const toForm = (card: VocabCard): CardForm => ({
     exampleEn: card.exampleEn ?? '',
     exampleVi: card.exampleVi ?? '',
     collocations: card.collocations.join('\n'),
+    wordFamily: card.wordFamily.join('\n'),
+    synonyms: card.synonyms.join('\n'),
+    antonyms: card.antonyms.join('\n'),
+    level: card.level ?? '',
+    topic: card.topic ?? '',
+    sourceSentence: card.sourceSentence ?? '',
+    sourceRef: card.sourceRef ?? '',
 });
 
 /** Always every field: the server erases what is left out. */
@@ -88,6 +140,13 @@ export const toCard = (form: CardForm): SaveCard => ({
     exampleEn: tidy(form.exampleEn),
     exampleVi: tidy(form.exampleVi),
     collocations: lines(form.collocations),
+    wordFamily: lines(form.wordFamily),
+    synonyms: lines(form.synonyms),
+    antonyms: lines(form.antonyms),
+    level: toLevel(form.level),
+    topic: tidy(form.topic),
+    sourceSentence: tidy(form.sourceSentence),
+    sourceRef: tidy(form.sourceRef),
 });
 
 export const toDeck = (form: z.infer<typeof deckSchema>): SaveDeck => ({

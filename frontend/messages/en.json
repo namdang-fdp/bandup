@@ -2871,7 +2871,8 @@
         "errors": {
             "required": "Fill this in.",
             "long": "This is too long.",
-            "collocations": "Up to 20 phrases of at most 200 characters each."
+            "collocations": "Up to 20 phrases of at most 200 characters each.",
+            "level": "Write A1, A2, B1, B2, C1 or C2, or leave it empty."
         },
         "delete": {
             "deckTitle": "Delete this deck?",
@@ -2938,7 +2939,20 @@
             "exampleEn": "Example",
             "exampleVi": "Example in Vietnamese",
             "collocations": "Phrases it is often part of, one per line",
-            "goesWith": "Often in: {list}"
+            "goesWith": "Often in: {list}",
+            "wordFamily": "Word family, one per line",
+            "synonyms": "Synonyms, one per line",
+            "antonyms": "Antonyms, one per line",
+            "level": "Level, A1 to C2",
+            "topic": "Topic",
+            "sourceSentence": "Sentence it was found in",
+            "sourceRef": "Where that is",
+            "list": {
+                "wordFamily": "Word family: {list}",
+                "synonyms": "Synonyms: {list}",
+                "antonyms": "Antonyms: {list}",
+                "source": "Found in: {text}"
+            }
         },
         "add": {
             "title": "Add cards",

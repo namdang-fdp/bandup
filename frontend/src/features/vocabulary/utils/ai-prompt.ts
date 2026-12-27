@@ -14,6 +14,10 @@ const optional = z
     .string()
     .nullish()
     .transform((value) => value ?? '');
+const list = z
+    .array(z.string())
+    .nullish()
+    .transform((value) => (value ?? []).join('\n'));
 /** The limits of each field are checked in the table, where they can be corrected. */
 const cards = z
     .object({
@@ -26,10 +30,14 @@ const cards = z
                     ipa: optional,
                     exampleEn: optional,
                     exampleVi: optional,
-                    collocations: z
-                        .array(z.string())
-                        .nullish()
-                        .transform((value) => (value ?? []).join('\n')),
+                    collocations: list,
+                    wordFamily: list,
+                    synonyms: list,
+                    antonyms: list,
+                    level: optional,
+                    topic: optional,
+                    sourceSentence: optional,
+                    sourceRef: optional,
                 }),
             )
             .min(1)
@@ -47,7 +55,9 @@ RULES
 4. "partOfSpeech" is in Vietnamese: "danh từ", "động từ", "tính từ", "trạng từ", "cụm động từ" or "cụm từ". "ipa" is British, between slashes.
 5. "exampleEn" is a new sentence you write yourself, 8 to 15 words, that contains the word. Do not copy a sentence from the page. "exampleVi" is its translation.
 6. "collocations" holds up to 4 English phrases the word is often part of.
-7. ${rules('a card')}
+7. "wordFamily" holds up to 6 words of the same root, "synonyms" and "antonyms" up to 4 words each in the sense of the card. "level" is "A1", "A2", "B1", "B2", "C1" or "C2". "topic" is one or two English words.
+8. "sourceSentence" is the sentence of an attached text that has the word, copied word for word, and "sourceRef" says which book, test or page it is. Leave both out when the word came from no text. Never make them up.
+9. ${rules('a card')}
 
 SHAPE
 ${JSON.stringify(
@@ -61,6 +71,13 @@ ${JSON.stringify(
                 exampleEn: '<sentence>',
                 exampleVi: '<its translation>',
                 collocations: ['<phrase>', '<phrase>'],
+                wordFamily: ['<word>'],
+                synonyms: ['<word>'],
+                antonyms: ['<word>'],
+                level: '<level>',
+                topic: '<topic>',
+                sourceSentence: '<sentence of the text>',
+                sourceRef: '<book, test and page>',
             },
         ],
     },

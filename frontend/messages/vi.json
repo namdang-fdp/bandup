@@ -2871,7 +2871,8 @@
         "errors": {
             "required": "Hãy điền ô này.",
             "long": "Dài quá giới hạn của ô này.",
-            "collocations": "Tối đa 20 cụm, mỗi cụm không quá 200 ký tự."
+            "collocations": "Tối đa 20 cụm, mỗi cụm không quá 200 ký tự.",
+            "level": "Ghi A1, A2, B1, B2, C1 hoặc C2, hay để trống."
         },
         "delete": {
             "deckTitle": "Xoá bộ thẻ này?",
@@ -2938,7 +2939,20 @@
             "exampleEn": "Câu ví dụ",
             "exampleVi": "Dịch câu ví dụ",
             "collocations": "Cụm hay đi kèm, mỗi dòng một cụm",
-            "goesWith": "Hay đi với: {list}"
+            "goesWith": "Hay đi với: {list}",
+            "wordFamily": "Họ từ, mỗi dòng một từ",
+            "synonyms": "Đồng nghĩa, mỗi dòng một từ",
+            "antonyms": "Trái nghĩa, mỗi dòng một từ",
+            "level": "Bậc, từ A1 đến C2",
+            "topic": "Chủ đề",
+            "sourceSentence": "Câu gốc trong bài",
+            "sourceRef": "Lấy từ đâu",
+            "list": {
+                "wordFamily": "Họ từ: {list}",
+                "synonyms": "Đồng nghĩa: {list}",
+                "antonyms": "Trái nghĩa: {list}",
+                "source": "Gặp ở: {text}"
+            }
         },
         "add": {
             "title": "Thêm thẻ",
