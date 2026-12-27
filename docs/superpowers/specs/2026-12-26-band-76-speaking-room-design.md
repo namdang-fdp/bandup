@@ -322,7 +322,7 @@ Chưa làm bước 2 thì phòng nói báo không kết nối được và trả
 
 ![Trên điện thoại](2026-12-26-band-76-phone.jpg)
 
-Ảnh dùng AI giả. Ảnh cuối là phòng dựng bằng Blender, chưa có giám khảo: avatar là khuôn mặt thật nên không đưa vào repo công khai.
+Ảnh dùng AI giả. Ảnh cuối là phòng dựng bằng Blender, chưa có giám khảo: avatar là khuôn mặt thật nên không đưa vào repo công khai. Ngoại lệ duy nhất là ảnh trang Phòng nói (`frontend/public/speaking/examiner.webp`), owner đồng ý ngày 27/12/2026.
 
 | Đo | Kết quả |
 |---|---|
