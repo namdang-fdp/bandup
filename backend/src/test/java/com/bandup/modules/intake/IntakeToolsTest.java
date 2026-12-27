@@ -3,6 +3,9 @@ package com.bandup.modules.intake;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.bandup.ApiClient.Reply;
+import com.bandup.modules.content.catalog.TestFixtures;
+import com.bandup.modules.content.catalog.enumType.Skill;
+import com.bandup.modules.content.catalog.enumType.TestKind;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
@@ -77,7 +80,7 @@ class IntakeToolsTest extends IntakeTestBase {
     }
 
     @Test
-    void fiveToolsWithSchemas() {
+    void toolsWithSchemas() {
         var tools = result(token("learner", false), rpc("tools/list")).path("tools");
         assertThat(tools.valueStream().map(tool -> tool.path("name").asString()))
                 .containsExactlyInAnyOrder(
@@ -85,7 +88,9 @@ class IntakeToolsTest extends IntakeTestBase {
                         "describe_type",
                         "check_package",
                         "send_package",
-                        "read_package");
+                        "read_package",
+                        "list_packages",
+                        "prepare_upload");
         for (var tool : tools)
             if (tool.path("name").asString().equals("send_package")) {
                 assertThat(tool.at("/inputSchema/required").toString())
@@ -145,6 +150,52 @@ class IntakeToolsTest extends IntakeTestBase {
         assertThat(finding.path("text").asString()).isEqualTo("The page was cut off");
         notes.addObject().put("text", "");
         assertThat(refused(token, "check_package", request)).contains("items[0].notes[1].text");
+    }
+
+    @Test
+    void listsOwnPackages() {
+        String token = token("learner", false);
+        var none = JSON.createObjectNode();
+        assertThat(used(token, "list_packages", none).path("packages")).isEmpty();
+        String id = used(token, "send_package", deck("a", "Trees")).path("id").asString();
+        used(token, "send_package", deck("b", "Birds"));
+        packageJob.run(UUID.fromString(id));
+        done(token, id);
+
+        var all = used(token, "list_packages", none.deepCopy().put("type", "").put("page", 0));
+        assertThat(all.path("total").asInt()).isEqualTo(2);
+        assertThat(all.at("/packages/0/senderRef").asString()).as("newest first").isEqualTo("b");
+        var one = used(token, "list_packages", none.deepCopy().put("senderRef", "a"));
+        assertThat(one.path("packages")).hasSize(1);
+        assertThat(one.at("/packages/0/url").asString()).endsWith("/my/packages/" + id);
+        assertThat(one.at("/packages/0/drafts").asInt()).isEqualTo(1);
+
+        assertThat(used(token("learner2", false), "list_packages", none).path("total").asInt())
+                .isZero();
+        assertThat(refused(token, "list_packages", none.deepCopy().put("page", -1)))
+                .startsWith("INVALID_REQUEST");
+    }
+
+    @Test
+    void preparesAnUploadThatATestCanUse() throws IOException {
+        String token = token("learner", false);
+        var asked = JSON.createObjectNode().put("type", "TEST").put("kind", "AUDIO");
+        assertThat(refused(token, "prepare_upload", asked.deepCopy().put("contentType", "")))
+                .startsWith("INVALID_REQUEST")
+                .contains("contentType");
+        assertThat(
+                        refused(
+                                token,
+                                "prepare_upload",
+                                asked.deepCopy().put("contentType", "text/html")))
+                .doesNotContain("java.", "INTERNAL_ERROR");
+        var form = used(token, "prepare_upload", asked.deepCopy().put("contentType", "audio/mpeg"));
+        String key = send(form, "sound");
+        var test = json(TestFixtures.toRequest(TestFixtures.vstep(TestKind.PART, Skill.LISTENING)));
+        attach(test.at("/sections/0"), "AUDIO", key);
+        var item = item(sent(token, with(packageOf("TEST", "a"), "one", test)), "one");
+        assertThat(item.path("findings")).isEmpty();
+        assertThat(item.path("state").asString()).isEqualTo("CREATED");
     }
 
     @Test
