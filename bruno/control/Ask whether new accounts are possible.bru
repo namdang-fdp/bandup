@@ -1,0 +1,15 @@
+meta {
+  name: Ask whether new accounts are possible
+  type: http
+  seq: 691
+}
+
+get {
+  url: http://localhost:3000/api/v1/sign-up
+  body: none
+  auth: none
+}
+
+docs {
+  The auth service asks before it makes one, and the page before it shows the form.
+}
