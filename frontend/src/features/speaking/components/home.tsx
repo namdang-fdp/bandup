@@ -7,11 +7,12 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Workspace } from '@/components/workspace';
 import { History } from './history';
-import { UsesNote } from './uses-note';
+import { UsesNote, useSpeakingUses } from './uses-note';
 
 /** The way into the room, and the sessions before this one. */
 export function Home() {
     const t = useTranslations('speaking');
+    const { open } = useSpeakingUses();
     return (
         <Workspace
             title={t('title')}
@@ -38,12 +39,14 @@ export function Home() {
                     <h2 className="text-3xl text-balance text-white md:text-[2.75rem] md:leading-[1.1]">
                         {t('home.title')}
                     </h2>
-                    <Button size="lg" asChild>
-                        <Link href="/speaking/new">
-                            {t('home.start')}
-                            <ArrowRight aria-hidden />
-                        </Link>
-                    </Button>
+                    {open && (
+                        <Button size="lg" asChild>
+                            <Link href="/speaking/new">
+                                {t('home.start')}
+                                <ArrowRight aria-hidden />
+                            </Link>
+                        </Button>
+                    )}
                 </div>
             </section>
             <UsesNote />

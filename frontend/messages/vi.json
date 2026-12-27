@@ -2214,7 +2214,9 @@
             "allParts": "Cả bài",
             "makeOwn": "Tạo giám khảo",
             "room": "Phòng",
-            "recorded": "Buổi nói được ghi âm"
+            "recorded": "Buổi nói được ghi âm",
+            "closedTitle": "Phòng nói đang đóng",
+            "closedText": "Bạn vẫn xem lại được các buổi đã nói."
         },
         "voice": {
             "label": "Giọng của giám khảo",
@@ -5183,7 +5185,8 @@
             "minutes": "{count} phút",
             "hours": "{count} giờ",
             "hoursMinutes": "{hours} giờ {minutes} phút",
-            "now": "vừa xong"
+            "now": "vừa xong",
+            "short": "{count, number}p"
         },
         "chart": {
             "asTable": "Xem dạng bảng",

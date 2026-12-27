@@ -2214,7 +2214,9 @@
             "allParts": "All of it",
             "makeOwn": "Make an examiner",
             "room": "Room",
-            "recorded": "The session is recorded"
+            "recorded": "The session is recorded",
+            "closedTitle": "The speaking room is closed",
+            "closedText": "You can still look back at your earlier sessions."
         },
         "voice": {
             "label": "Voice of the examiner",
@@ -5183,7 +5185,8 @@
             "minutes": "{count} min",
             "hours": "{count} h",
             "hoursMinutes": "{hours} h {minutes} min",
-            "now": "just now"
+            "now": "just now",
+            "short": "{count, number}m"
         },
         "chart": {
             "asTable": "Show as a table",
