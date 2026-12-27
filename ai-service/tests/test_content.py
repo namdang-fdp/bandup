@@ -46,8 +46,14 @@ SOUND = _wav(b"\1\0" * 16_000)
 # Feature to an input with the mark in every text that a user can write.
 SAMPLES: dict[str, BaseModel] = {
     "smoke": SmokeText(text=MARK),
-    "writing-grading": WritingInput(
-        task="WRITING_ESSAY", prompt=f"Describe {MARK}.", essay=f"I like {MARK}.", language="vi"
+    "writing-grading": WritingInput.model_validate(
+        {
+            "task": "WRITING_TASK1_ACADEMIC",
+            "prompt": f"Describe {MARK}.",
+            "essay": f"I like {MARK}.",
+            "language": "vi",
+            "pictureUrls": ["http://x/y"],
+        }
     ),
     "idea-feedback": IdeaInput(
         question=f"What about {MARK}?", answer=f"I like {MARK} túi vải.", level="B2", language="vi"

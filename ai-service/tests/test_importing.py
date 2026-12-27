@@ -78,6 +78,7 @@ async def service(
     database_url: str,
     files: Mapping[str, bytes],
     script: Mapping[str, Sequence[LlmReply | Exception | float]] | None = None,
+    llm: FakeLlm | None = None,
 ) -> AsyncIterator[Any]:
     async def storage(request: Request) -> Response:
         file = files.get(request.url.path)
@@ -96,12 +97,14 @@ async def service(
         )
         async with serving(app) as client:
             app.state.runner = OperationRunner(
-                app.state.ledger, {"foundry": FakeLlm(script)}, media=app.state.media
+                app.state.ledger, {"foundry": llm or FakeLlm(script)}, media=app.state.media
             )
 
             async def post(path: str, given: Any, request: Any = None) -> httpx2.Response:
                 if "mediaUrl" in given:
                     given = given | {"mediaUrl": origin + given["mediaUrl"]}
+                if "pictureUrls" in given:
+                    given = given | {"pictureUrls": [origin + url for url in given["pictureUrls"]]}
                 ids = {"requestId": str(request or uuid4()), "userId": str(request or uuid4())}
                 return await client.post(f"/internal/v1/{path}", json=ids | {"input": given})
 
