@@ -126,7 +126,7 @@ function Voices({
                 {shown.map(({ code, name, gender: who }) => {
                     const on = code === value;
                     const playing =
-                        sample.code === code && sample.state === 'playing';
+                        sample.id === code && sample.state === 'playing';
                     return (
                         <label
                             key={code}
@@ -165,7 +165,7 @@ function Voices({
                     {t('none')}
                 </p>
             )}
-            <p role="status" className="sr-only">
+            <p role="status" className="text-destructive font-semibold">
                 {sample.state === 'failed' && t('failed')}
             </p>
         </div>

@@ -7,16 +7,19 @@ import type { VoiceSample } from '../hooks/use-voices';
 export function PlayButton({
     sample,
     code,
+    id = code,
     name,
     className,
 }: {
     sample: VoiceSample;
     code: string;
+    /** Tells it from other buttons for the same voice. */
+    id?: string;
     name: string;
     className?: string;
 }) {
     const t = useTranslations('speaking.voice');
-    const state = sample.code === code ? sample.state : 'idle';
+    const state = sample.id === id ? sample.state : 'idle';
     const Icon = {
         idle: Play,
         loading: LoaderCircle,
@@ -29,7 +32,7 @@ export function PlayButton({
             aria-label={t(state === 'playing' ? 'stop' : 'play', { name })}
             aria-busy={state === 'loading'}
             title={state === 'failed' ? t('failed') : undefined}
-            onClick={() => sample.toggle(code)}
+            onClick={() => sample.toggle(code, id)}
             className={cn(
                 'bg-skill-speaking focus-visible:ring-ring/50 relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-white transition-[scale,background-color] duration-150 outline-none hover:brightness-110 focus-visible:ring-[3px] active:scale-95',
                 state === 'failed' && 'bg-destructive',

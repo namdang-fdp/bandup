@@ -44,6 +44,7 @@ export function StepVoice() {
                         <PlayButton
                             sample={sample}
                             code={chosen}
+                            id="face"
                             name={text.name(chosen, voices)}
                         />
                         <span className="min-w-0">

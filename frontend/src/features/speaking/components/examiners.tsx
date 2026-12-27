@@ -143,12 +143,14 @@ function Item({
     const message = useErrorMessage();
     const voice = useVoiceText();
     const voices = useVoices().data;
+    const all = useTranslations('speaking');
     const { session } = useAccount();
     const share = useShareExaminer();
     const [open, setOpen] = useState<'edit' | 'delete' | null>(null);
     const { id, name, mine, shared, status, error } = examiner;
     const reason = reasons.find((code) => code === error);
     const ready = status === 'READY';
+    const unheard = sample.id === id && sample.state === 'failed';
     return (
         <li className="bg-card relative grid content-start overflow-hidden rounded-3xl border shadow-sm">
             <span className="relative block aspect-[4/5]">
@@ -213,6 +215,7 @@ function Item({
                     <PlayButton
                         sample={sample}
                         code={examiner.voice}
+                        id={id}
                         name={voice.name(examiner.voice, voices)}
                     />
                 )}
@@ -234,12 +237,14 @@ function Item({
                     </p>
                 </div>
             </div>
-            {(status === 'FAILED' || share.error) && (
+            {(status === 'FAILED' || share.error || unheard) && (
                 <div className="px-3.5 pb-3.5">
                     <FormError>
                         {share.error
                             ? message(share.error)
-                            : t(reason ? `failed.${reason}` : 'failed.other')}
+                            : unheard
+                              ? all('voice.failed')
+                              : t(reason ? `failed.${reason}` : 'failed.other')}
                     </FormError>
                 </div>
             )}

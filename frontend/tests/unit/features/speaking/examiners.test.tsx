@@ -154,3 +154,23 @@ it('offers nothing when no more can be made', async () => {
     expect(text()).toContain(t.closed);
     expect(button(t.new)).toBeUndefined();
 });
+
+it('shows only the button that was pressed as playing, when two have one voice', async () => {
+    vi.mocked(api.getVoiceSample).mockResolvedValue('/sonia.mp3');
+    vi.stubGlobal(
+        'Audio',
+        class {
+            src = '';
+            load = vi.fn();
+            pause = vi.fn();
+            play = async () => {};
+        },
+    );
+    await open([examiner(), examiner({ id: 'e-2', name: 'Cô Mai' })], 0);
+    const names = () =>
+        [...document.querySelectorAll('li button')].map((element) =>
+            element.getAttribute('aria-label'),
+        );
+    await click(document.querySelector<HTMLElement>('li button')!);
+    expect(names()).toEqual(['Dừng Sonia', 'Nghe thử Sonia']);
+});

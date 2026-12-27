@@ -12,10 +12,11 @@ export const useVoices = () =>
     });
 
 type Playing = {
-    code: string | null;
+    /** The button that was pressed: two examiners can have the same voice. */
+    id: string | null;
     state: 'idle' | 'loading' | 'playing' | 'failed';
 };
-const silent: Playing = { code: null, state: 'idle' };
+const silent: Playing = { id: null, state: 'idle' };
 
 /** Plays the sample of one voice at a time. The newest click wins. */
 export function useVoiceSample() {
@@ -27,7 +28,6 @@ export function useVoiceSample() {
     const stop = useCallback(() => {
         turn.current++;
         audio.current?.pause();
-        audio.current = null;
         setPlaying(silent);
     }, []);
     useEffect(
@@ -39,12 +39,15 @@ export function useVoiceSample() {
     );
 
     const play = useCallback(
-        async (code: string) => {
+        async (code: string, id: string) => {
             stop();
             const mine = turn.current;
+            // Safari only lets a sound start that was touched in the click itself, and the link comes later.
+            const sound = (audio.current ??= new Audio());
+            sound.load();
             const tell = (state: Playing['state']) =>
                 mine === turn.current &&
-                setPlaying(state === 'idle' ? silent : { code, state });
+                setPlaying(state === 'idle' ? silent : { id, state });
             tell('loading');
             try {
                 const url = await queries.fetchQuery({
@@ -54,8 +57,7 @@ export function useVoiceSample() {
                     staleTime: HOUR / 2,
                 });
                 if (mine !== turn.current) return;
-                const sound = new Audio(url);
-                audio.current = sound;
+                sound.src = url;
                 sound.onended = () => tell('idle');
                 sound.onerror = () => tell('failed');
                 await sound.play();
@@ -69,10 +71,12 @@ export function useVoiceSample() {
     return {
         ...playing,
         stop,
-        toggle: (code: string) =>
-            playing.code === code && playing.state !== 'failed'
-                ? stop()
-                : void play(code),
+        toggle: (code: string, id = code) => {
+            if (playing.id !== id || playing.state === 'failed')
+                void play(code, id);
+            // The first sample of a voice takes seconds. Who presses again wants to hear it, not to stop it.
+            else if (playing.state === 'playing') stop();
+        },
     };
 }
 export type VoiceSample = ReturnType<typeof useVoiceSample>;

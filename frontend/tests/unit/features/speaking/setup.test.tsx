@@ -158,11 +158,12 @@ it('plays voices and keeps the one that is chosen', async () => {
     vi.stubGlobal(
         'Audio',
         class {
-            constructor(url: string) {
-                played.push(url);
-            }
-            play = async () => {};
+            src = '';
+            load = vi.fn();
             pause = vi.fn();
+            play = async () => {
+                played.push(this.src);
+            };
         },
     );
     vi.mocked(api.getVoiceSample).mockImplementation(
@@ -184,6 +185,31 @@ it('plays voices and keeps the one that is chosen', async () => {
         )!,
     );
     expect(usePreferences.getState().voice).toBe('en-US-GuyNeural');
+});
+
+it('keeps waiting for a slow voice when it is pressed again', async () => {
+    let arrive!: (url: string) => void;
+    vi.mocked(api.getVoiceSample).mockReturnValue(
+        new Promise((resolve) => (arrive = resolve)),
+    );
+    const play = vi.fn(async () => {});
+    vi.stubGlobal(
+        'Audio',
+        class {
+            src = '';
+            load = vi.fn();
+            pause = vi.fn();
+            play = play;
+        },
+    );
+    await open('/speaking/new?step=voice');
+    await click('Nghe thử Ryan');
+    await click('Nghe thử Ryan');
+    await act(async () => arrive('/ryan.mp3'));
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(button('Dừng Ryan')).toBeDefined();
+    await click('Dừng Ryan');
+    expect(button('Dừng Ryan')).toBeUndefined();
 });
 
 it('says when a voice cannot be played', async () => {
