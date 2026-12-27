@@ -181,6 +181,24 @@ class Send(unittest.TestCase):
         self.assertEqual((self.app.packages, self.app.uploads), ({}, []))
         self.assertFalse((self.folder / send.KEPT).exists())
 
+    def test_notes_go_with_their_item(self):
+        path = self.folder / "notes.json"
+        note = {"part": "READING_PASSAGE_1", "question": 7, "text": "Hard to read"}
+        path.write_text(json.dumps({"two.json": [note], "one.json": []}))
+        said, code = self.run_script("--notes", str(path))
+        self.assertFalse(code, said)
+        items = self.app.packages["pack-1"]["body"]["items"]
+        self.assertEqual([i["ref"] for i in items], ["one.json", "two.json"])
+        self.assertNotIn("notes", items[0])
+        self.assertEqual(items[1]["notes"], [note])
+
+    def test_notes_about_no_item_are_a_mistake(self):
+        path = self.folder / "notes.json"
+        path.write_text(json.dumps({"three.json": []}))
+        said, _ = self.run_script("--notes", str(path))
+        self.assertIn("three.json", said)
+        self.assertFalse(self.app.packages)
+
     def test_never_prints_the_token(self):
         for run in ([], ["--check"]):
             self.assertNotIn(TOKEN, self.run_script(*run)[0])
