@@ -130,6 +130,8 @@ public class SecurityConfiguration {
                                 .requestMatchers(
                                         HttpMethod.GET, ApiConfiguration.V1 + "/billing/plans")
                                 .permitAll()
+                                .requestMatchers(HttpMethod.GET, ApiConfiguration.V1 + "/sign-up")
+                                .permitAll()
                                 .requestMatchers(MCP)
                                 .hasAuthority("intake:send")
                                 // The blog is open to visitors and search engines.
