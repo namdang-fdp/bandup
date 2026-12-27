@@ -2681,6 +2681,18 @@
                         [
                             "Security log: what was done (signing in, changing a password…), the outcome, IP address, browser. For an attempt we cannot tie to an account, the email is kept as a hash",
                             "To spot unusual sign-ins and stop password guessing"
+                        ],
+                        [
+                            "When you have the site open: the kind of page (such as “a test”), when and for how long. Not which test, article or room, and nothing while you are signed out",
+                            "To know which parts are used, when it is busy and whether people come back, and improve the site"
+                        ],
+                        [
+                            "Server log: for every call to the server, the kind of request, its outcome, how long it took and your account ID. No email, IP address, search words or anything you write. When the server fails, also the kind of error",
+                            "To find and fix faults"
+                        ],
+                        [
+                            "Features an administrator opened for you and uses they gave you, with an end date and a note; what administrators changed on your account",
+                            "To open features to the right people, and to know who did what"
                         ]
                     ]
                 },
@@ -2734,7 +2746,7 @@
                     "Other learners do not see your badges, personal bests, scores, earlier exam scores, goal or exam date. People you decline or block are not told.",
                     "In a study room: people in the room see your display name, picture, whether you are there, your focus minutes in that room this week and what you are doing (you can hide it). They read your messages, and hear and see you while your microphone, camera or screen is on in a call. A score shows only after you share it. Everyone can find public rooms and see their name, description and host.",
                     "Administrators of study rooms see the list of rooms and handle reports. They read only messages somebody reported, and see who reported them. The person reported does not learn who did it.",
-                    "Administrators see the name, roles, status, creation date, plan and plan orders of an account. They can lock it, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
+                    "Administrators see the name, email, roles, status, creation date, plan, plan orders and signed-in devices of an account, the kinds of pages opened and for how long, the number and cost of AI uses, and the errors met. They do not see your answers, writing or recordings there. They can lock the account, sign out every device or reset two-factor sign-in; each time they record a reason and you get an email.",
                     "Whoever operates the server can access the database to run the service and fix problems."
                 ]
             },
@@ -2788,6 +2800,7 @@
                     "Your account and what you create: until you delete it or ask us to. You can delete draft tests yourself.",
                     "Articles and comments: until you delete them. When others answered a comment, its words are deleted and an empty place stays. Handled reports: after 90 days they no longer say who sent them.",
                     "Security log: 90 days.",
+                    "The kinds of pages you opened, your time on the site per day and the errors you met: 90 days. After that only totals per day are left, which belong to nobody. Server log: overwritten when it is full.",
                     "Notifications in the web app: 90 days.",
                     "Messages in study rooms: 90 days. A message you delete is gone from the room at once.",
                     "A study time that does not repeat: 7 days after it. Scores you share: 30 days, or until you take them back.",

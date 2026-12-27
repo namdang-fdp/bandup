@@ -2681,6 +2681,18 @@
                         [
                             "Nhật ký bảo mật: việc đã làm (đăng nhập, đổi mật khẩu…), kết quả, địa chỉ IP, trình duyệt. Lần thử không gắn được với tài khoản nào thì lưu email dạng đã băm",
                             "Phát hiện đăng nhập lạ, chống dò mật khẩu"
+                        ],
+                        [
+                            "Khi bạn mở web: loại trang (ví dụ “trang làm bài”), mở lúc nào, bao lâu. Không ghi bạn mở đề, bài hay phòng nào, và không ghi khi bạn chưa đăng nhập",
+                            "Biết phần nào được dùng, giờ nào đông và có ai quay lại, để cải thiện web"
+                        ],
+                        [
+                            "Nhật ký máy chủ: mỗi lượt gọi tới máy chủ ghi loại yêu cầu, kết quả, thời gian xử lý và mã tài khoản. Không ghi email, địa chỉ IP, nội dung bạn viết hay từ khoá tìm kiếm. Khi máy chủ lỗi, ghi thêm loại lỗi",
+                            "Tìm và sửa lỗi"
+                        ],
+                        [
+                            "Tính năng quản trị viên mở riêng cho bạn, lượt được tặng, kèm ngày hết hạn và ghi chú; những gì quản trị viên đã đổi trên tài khoản của bạn",
+                            "Mở đúng tính năng cho đúng người, và biết ai đã làm gì"
                         ]
                     ]
                 },
@@ -2734,7 +2746,7 @@
                     "Người học khác không thấy huy hiệu, kỷ lục, điểm, điểm thi cũ, mục tiêu và ngày thi của bạn. Người bạn từ chối hoặc chặn không được báo.",
                     "Trong phòng học: người trong phòng thấy tên hiển thị, ảnh đại diện, bạn có đang ở đó không, phút tập trung tuần này trong phòng và việc bạn đang làm (bạn ẩn được). Họ đọc được tin nhắn của bạn, và nghe, thấy bạn khi bạn bật mic, camera hay chia sẻ màn hình trong cuộc gọi. Điểm chỉ hiện khi bạn bấm chia sẻ. Ai cũng tìm được phòng công khai và thấy tên phòng, mô tả, tên chủ phòng.",
                     "Quản trị viên phòng học thấy danh sách phòng và xử lý báo cáo. Họ chỉ đọc được tin nhắn bị báo cáo, và thấy ai báo cáo. Người bị báo cáo không biết ai đã báo.",
-                    "Quản trị viên xem được tên, vai trò, trạng thái, ngày tạo tài khoản, gói và đơn mua gói. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
+                    "Quản trị viên xem được tên, email, vai trò, trạng thái, ngày tạo tài khoản, gói, đơn mua gói, thiết bị đang đăng nhập, loại trang bạn đã mở và bao lâu, số lượt và chi phí AI, lỗi bạn gặp. Họ không xem bài làm, bài viết hay bản ghi của bạn ở đó. Họ có thể khoá tài khoản, đăng xuất mọi thiết bị hoặc đặt lại xác thực hai bước; mỗi lần đều ghi lý do và gửi email cho bạn.",
                     "Người vận hành máy chủ truy cập được cơ sở dữ liệu để chạy dịch vụ và sửa lỗi."
                 ]
             },
@@ -2788,6 +2800,7 @@
                     "Tài khoản và những gì bạn tạo: đến khi bạn xoá hoặc yêu cầu xoá. Đề nháp bạn tự xoá được.",
                     "Bài viết và bình luận: đến khi bạn xoá. Bình luận đã có người trả lời thì chữ bị xoá, chỉ còn chỗ trống. Báo cáo đã xử lý: sau 90 ngày không còn ghi ai gửi.",
                     "Nhật ký bảo mật: 90 ngày.",
+                    "Loại trang bạn đã mở, thời gian dùng web mỗi ngày và lỗi bạn gặp: 90 ngày. Sau đó chỉ còn các con số tổng theo ngày, không gắn với ai. Nhật ký máy chủ: bị ghi đè khi đầy.",
                     "Thông báo trong web: 90 ngày.",
                     "Tin nhắn trong phòng học: 90 ngày. Tin bạn xoá biến khỏi phòng ngay.",
                     "Lịch học một lần: 7 ngày sau buổi học. Điểm bạn chia sẻ: 30 ngày, hoặc tới khi bạn gỡ.",
