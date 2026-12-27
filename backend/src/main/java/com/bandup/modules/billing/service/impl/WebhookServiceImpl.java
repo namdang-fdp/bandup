@@ -3,6 +3,7 @@ package com.bandup.modules.billing.service.impl;
 import com.bandup.common.exception.ApiException;
 import com.bandup.infrastructure.payment.PayOsAdapter;
 import com.bandup.modules.billing.entity.PaymentWebhookEvent.Payload;
+import com.bandup.modules.billing.enumType.PaymentProblem;
 import com.bandup.modules.billing.exception.BillingError;
 import com.bandup.modules.billing.repository.PaymentOrderRepository;
 import com.bandup.modules.billing.repository.PaymentWebhookEventRepository;
@@ -60,6 +61,8 @@ public class WebhookServiceImpl implements WebhookService {
                 || notice.amount() != order.getAmountVnd()
                 || !"VND".equals(notice.currency())) {
             log.error("Payment for order {} does not match it; check by hand", order.getId());
+            if (SUCCESS.equals(notice.code()))
+                orderService.flag(order.getId(), PaymentProblem.MISMATCH);
             return;
         }
         orderService.settle(order.getId());
