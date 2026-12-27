@@ -64,6 +64,14 @@ Một bài thi là một `attempt` có `mode = MOCK_EXAM` cộng một dòng `mo
 - **Một kết quả, một event:** nộp và job cùng giành một khoá dòng. Ai tới sau thấy bài đã đóng.
 - **Endpoint `/attempts/{id}` thường** không đọc đề, lưu, nộp hay bỏ được bài thi đang chạy. Chúng trả `EXAM_RUNNING`.
 
+## Màn hình
+
+![Danh sách, sảnh, Nghe, Đọc, nghỉ, trước phòng nói, phòng nói, kết quả](2026-12-27-band-53-screens.jpg)
+
+![Trên điện thoại 390 px](2026-12-27-band-53-phone.jpg)
+
+Đề trong ảnh do Claude viết để chạy thử, điểm do AI giả chấm.
+
 ## API
 
 Gốc `/api/v1/mock-exams`. Bài của người khác trả 404.
