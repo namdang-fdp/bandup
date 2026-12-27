@@ -1,6 +1,7 @@
 package com.bandup.modules.content.api;
 
 import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.ExamPaper;
 import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
@@ -28,6 +29,9 @@ public interface ContentApi {
      * of other tests are ignored.
      */
     TestPaper paper(UUID testId, Set<UUID> sectionIds);
+
+    /** The same for a mock exam: whoever asks decides when a recording may be heard. */
+    ExamPaper examPaper(UUID testId, Set<UUID> sectionIds);
 
     /** Answers, explanations and transcripts. Learners may see them only after submitting. */
     TestKey key(UUID testId);

@@ -5,6 +5,7 @@ import com.bandup.common.exception.CommonError;
 import com.bandup.infrastructure.storage.ObjectStorage;
 import com.bandup.modules.content.api.ContentApi;
 import com.bandup.modules.content.api.dto.ClipMedia;
+import com.bandup.modules.content.api.dto.ExamPaper;
 import com.bandup.modules.content.api.dto.FlagReceipt;
 import com.bandup.modules.content.api.dto.ListeningClip;
 import com.bandup.modules.content.api.dto.ListeningSource;
@@ -80,6 +81,12 @@ public class ContentApiServiceImpl implements ContentApi {
                         .filter(section -> sectionIds.contains(section.getId()))
                         .toList();
         return mapper.toPaper(test, chosen, this::sign);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ExamPaper examPaper(UUID testId, Set<UUID> sectionIds) {
+        return ExamPaper.of(paper(testId, sectionIds));
     }
 
     @Override
