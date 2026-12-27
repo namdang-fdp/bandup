@@ -57,6 +57,10 @@ services:
       AI_SERVICE_URL: http://bandup-ai:8000
       AVATAR_SERVICE_URL: http://bandup-avatar:8000
       AI_SERVICE_KEY: "${AI_SERVICE_KEY:?Required}"
+      # The first budget of a new database, then the admin pages keep it.
+      AI_MONTHLY_ALERT_USD: "${AI_MONTHLY_ALERT_USD:?Required}"
+      # The Discord webhook of every alert, not only those about AI.
+      AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
       # Study rooms, and calls inside them. README.md says how to turn them off.
       ROOM_ENABLED: "true"
       ROOM_VIDEO_ENABLED: "true"
@@ -115,8 +119,6 @@ services:
       GROQ_API_KEY: "${GROQ_API_KEY:?Required}"
       CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:?Required}"
       CLOUDFLARE_AI_API_TOKEN: "${CLOUDFLARE_AI_API_TOKEN:?Required}"
-      AI_MONTHLY_ALERT_USD: "${AI_MONTHLY_ALERT_USD:?Required}"
-      AI_ALERT_WEBHOOK_URL: "${AI_ALERT_WEBHOOK_URL:?Required}"
       AI_MEDIA_ORIGIN: http://minio:9000
       # The speaking room: where sessions are kept, and the only site that may open it.
       AI_BACKEND_URL: http://bandup-backend:8080
