@@ -1,4 +1,10 @@
 package com.bandup.modules.content.api.dto;
 
-/** One writing question with everything a learner reads for it. The type is a question type. */
-public record WritingTask(String type, String prompt, boolean hasImage) {}
+import java.util.List;
+
+/**
+ * One writing question with everything a learner reads for it. The type is a question type.
+ *
+ * @param images short links to its pictures, for the AI service only
+ */
+public record WritingTask(String type, String prompt, List<String> images) {}

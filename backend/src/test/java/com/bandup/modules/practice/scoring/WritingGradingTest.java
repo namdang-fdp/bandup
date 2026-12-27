@@ -26,6 +26,10 @@ import org.springframework.context.ConfigurableApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -428,7 +432,7 @@ class WritingGradingTest extends PracticeApiTestBase {
     }
 
     @Test
-    void ieltsAcademicTaskOneKeepsTheAttemptOpen() {
+    void aReportWithoutItsPictureKeepsTheAttemptOpen() {
         AI.answer = call -> AiServer.ok(grade(6, 7, 6, 7));
         var attempt = submitted(ielts(TestKind.SKILL, Skill.WRITING), "WRITING", ESSAY, ESSAY);
         var questions = questions(attempt);
@@ -441,6 +445,36 @@ class WritingGradingTest extends PracticeApiTestBase {
         assertThat(scores(attempt)).containsExactly("part 6.5/9.0 -");
         assertThat(result(attempt).path("status").asString()).isEqualTo("SUBMITTED");
         assertThat(result(attempt).path("ungradedSkills").toString()).isEqualTo("[\"WRITING\"]");
+    }
+
+    @Test
+    void ieltsAcademicTaskOneIsGradedWithItsPicture() throws Exception {
+        AI.answer = call -> AiServer.ok(grade(6, 6, 6, 6));
+        var test = ielts(TestKind.SKILL, Skill.WRITING);
+        attach(
+                test.path("sections").get(0).path("groups").get(0),
+                "IMAGE",
+                upload("reviewer", "IMAGE", "image/png", "pixels"));
+        var attempt = submitted(test, "WRITING", ESSAY, ESSAY);
+        var questions = questions(attempt);
+        assertThat(refusal(attempt, 0)).isNull();
+        ask("learner", id(attempt), questions.get(0));
+        ended(attempt, 0, "SUCCEEDED");
+        var input = AI.calls.getFirst().body().path("input");
+        assertThat(input.path("task").asString()).isEqualTo("WRITING_TASK1_ACADEMIC");
+        assertThat(input.path("pictureUrls")).hasSize(1);
+        try (var http = HttpClient.newHttpClient()) {
+            var link = URI.create(input.path("pictureUrls").get(0).asString());
+            var picture = http.send(HttpRequest.newBuilder(link).build(), BodyHandlers.ofString());
+            assertThat(picture.body()).isEqualTo("pixels");
+        }
+
+        ask("learner", id(attempt), questions.get(1));
+        ended(attempt, 1, "SUCCEEDED");
+        assertThat(AI.calls.getLast().body().path("input").has("pictureUrls")).isFalse();
+        assertThat(scores(attempt)).contains("whole 6.0/9.0 6.0");
+        assertThat(result(attempt).path("status").asString()).isEqualTo("GRADED");
+        assertThat(used()).isEqualTo(2);
     }
 
     @Test

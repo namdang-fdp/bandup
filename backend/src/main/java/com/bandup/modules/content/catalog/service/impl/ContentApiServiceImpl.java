@@ -99,8 +99,7 @@ public class ContentApiServiceImpl implements ContentApi {
         throw new ApiException(CommonError.NOT_FOUND, null);
     }
 
-    private static WritingTask writingTask(
-            TestSection section, QuestionGroup group, Question question) {
+    private WritingTask writingTask(TestSection section, QuestionGroup group, Question question) {
         var content = group.getContent();
         String prompt =
                 Stream.of(
@@ -111,11 +110,14 @@ public class ContentApiServiceImpl implements ContentApi {
                         .filter(text -> text != null && !text.isBlank())
                         .distinct()
                         .collect(Collectors.joining("\n\n"));
-        boolean image =
+        var images =
                 Stream.of(section.getMedia(), group.getMedia(), question.getMedia())
                         .flatMap(List::stream)
-                        .anyMatch(asset -> asset.getKind() == MediaKind.IMAGE);
-        return new WritingTask(group.getQuestionType().name(), prompt, image);
+                        .filter(asset -> asset.getKind() == MediaKind.IMAGE)
+                        .map(asset ->
+                                storage.presignInternalRead(asset.getObjectKey(), AI_READ_TTL))
+                        .toList();
+        return new WritingTask(group.getQuestionType().name(), prompt, images);
     }
 
     @Override
