@@ -1,4 +1,8 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+    useMutation,
+    useQueryClient,
+    type QueryKey,
+} from '@tanstack/react-query';
 import {
     useCallback,
     useEffect,
@@ -9,7 +13,7 @@ import {
 } from 'react';
 import { ApiError } from '@/lib/api/errors';
 import { useAccount } from '@/lib/auth/use-account';
-import { saveAnswers, type Attempt } from '../api/attempts';
+import { saveAnswers, type AnswerItem, type Attempt } from '../api/attempts';
 import {
     cleanText,
     parseAnswer,
@@ -35,12 +39,44 @@ const blank: Answer = { choices: [], text: '', markedForReview: false };
 const batchSize = 100;
 const retryAfterMs = 15_000;
 
+const asItems = (answers: ReadonlyMap<string, string>): AnswerItem[] =>
+    [...answers].map(([questionId, raw]) => ({
+        questionId,
+        ...parseAnswer(raw)!,
+    }));
+
 /** One tab at a time, so an older answer never lands on top of a newer one. */
 const alone = async (name: string, run: () => Promise<boolean>) =>
     navigator.locks ? navigator.locks.request(name, run) : run();
 
+/** Whatever holds answers: an attempt, or the open skill of a mock exam. */
+type Answered = Pick<Attempt, 'id' | 'sections'>;
+
+/** Where answers are read from and sent to. Has to stay the same object. */
+export type AnswerPlace<Opened extends Answered> = {
+    key: QueryKey;
+    save: (answers: AnswerItem[]) => Promise<Opened>;
+    /** Puts what the server answered where `key` says. */
+    keep: (saved: Opened) => void;
+    /** The questions that still take answers. All of them when left out. */
+    questions?: ReadonlySet<string>;
+};
+
+/** Handed in, given up, or a part that nobody can go back to. */
+const closed = [
+    'ATTEMPT_CLOSED',
+    'EXAM_CLOSED',
+    'EXAM_PART_CLOSED',
+    'EXAM_ON_BREAK',
+];
+const expired = ['ATTEMPT_EXPIRED', 'EXAM_TIME_UP'];
+
 /** The attempt with one answer that another tab has just sent. */
-function withAnswer(attempt: Attempt, questionId: string, answer: Answer) {
+function withAnswer<Opened extends Answered>(
+    attempt: Opened,
+    questionId: string,
+    answer: Answer,
+): Opened {
     const has = (section: Attempt['sections'][number]) =>
         section.answers.some((saved) => saved.questionId === questionId);
     // Answers are looked up by question, so for a new one any section will do.
@@ -68,11 +104,32 @@ function withAnswer(attempt: Attempt, questionId: string, answer: Answer) {
     };
 }
 
+/** The answers of an open attempt. */
+export function useAnswers(opened: Attempt) {
+    const { id } = opened;
+    const queries = useQueryClient();
+    return useKeptAnswers(
+        opened,
+        useMemo(
+            () => ({
+                key: attemptKey(id),
+                save: (answers: AnswerItem[]) => saveAnswers(id, answers),
+                keep: (saved: Attempt) =>
+                    queries.setQueryData(attemptKey(id), saved),
+            }),
+            [id, queries],
+        ),
+    );
+}
+
 /**
- * The answers of an open attempt. Each change is kept in this browser first and sent a second
+ * Answers that are being given. Each change is kept in this browser first and sent a second
  * later. What the server does not have yet wins over what it answered last.
  */
-export function useAnswers(opened: Attempt) {
+export function useKeptAnswers<Opened extends Answered>(
+    opened: Opened,
+    { key, save, keep, questions }: AnswerPlace<Opened>,
+) {
     const { id } = opened;
     const userId = useAccount().session.id;
     const queries = useQueryClient();
@@ -85,17 +142,17 @@ export function useAnswers(opened: Attempt) {
                     // Another tab has sent it. This one must not fall back to what it read before.
                     if (questionId && removed) {
                         void queries.cancelQueries({
-                            queryKey: attemptKey(id),
+                            queryKey: key,
                         });
-                        queries.setQueryData<Attempt>(
-                            attemptKey(id),
+                        queries.setQueryData<Opened>(
+                            key,
                             (old) =>
                                 old && withAnswer(old, questionId, removed),
                         );
                     }
                     listener();
                 }),
-            [id, store, queries],
+            [key, store, queries],
         ),
         store.read,
     );
@@ -103,17 +160,11 @@ export function useAnswers(opened: Attempt) {
     // would show its old text for a frame, and the caret of a text field would jump.
     const attempt = useSyncExternalStore(
         queries.getQueryCache().subscribe,
-        () => queries.getQueryData<Attempt>(attemptKey(id)) ?? opened,
+        () => queries.getQueryData<Opened>(key) ?? opened,
     );
     const { mutateAsync } = useMutation({
         mutationFn: (batch: ReadonlyMap<string, string>) =>
-            saveAnswers(
-                id,
-                [...batch].map(([questionId, raw]) => ({
-                    questionId,
-                    ...parseAnswer(raw)!,
-                })),
-            ),
+            save(asItems(batch)),
         // Offline it has to fail. The default waits, and holds the lock meanwhile.
         networkMode: 'always',
     });
@@ -139,11 +190,11 @@ export function useAnswers(opened: Attempt) {
         function fail(batch: ReadonlyMap<string, string>, error: unknown) {
             const { status, code, retryAfter } =
                 error instanceof ApiError ? error : new ApiError(0, 'UNKNOWN');
-            if (code === 'ATTEMPT_CLOSED') {
+            if (closed.includes(code)) {
                 store.clear();
                 setLast({ state: 'closed', error });
-                void queries.invalidateQueries({ queryKey: attemptKey(id) });
-            } else if (code === 'ATTEMPT_EXPIRED') {
+                void queries.invalidateQueries({ queryKey: key });
+            } else if (expired.includes(code)) {
                 setLast({ state: 'expired', error });
             } else if (status === null || status === 429 || status >= 500) {
                 const wait = retryAfter ? retryAfter * 1000 : retryAfterMs;
@@ -181,8 +232,8 @@ export function useAnswers(opened: Attempt) {
                 try {
                     const saved = await mutateAsync(batch);
                     // A read that started earlier may not know these answers.
-                    void queries.cancelQueries({ queryKey: attemptKey(id) });
-                    queries.setQueryData(attemptKey(id), saved);
+                    void queries.cancelQueries({ queryKey: key });
+                    keep(saved);
                     store.settle(batch);
                 } catch (error) {
                     fail(batch, error);
@@ -209,7 +260,7 @@ export function useAnswers(opened: Attempt) {
             alone(`bandup.attempt.${id}`, run),
         );
         return turn.current;
-    }, [id, store, queries, mutateAsync]);
+    }, [id, key, keep, store, queries, mutateAsync]);
 
     const schedule = useCallback(
         (ms: number) => {
@@ -245,6 +296,7 @@ export function useAnswers(opened: Attempt) {
         window.addEventListener('online', onOnline);
         window.addEventListener('beforeunload', onClose);
         document.addEventListener('visibilitychange', onHide);
+        if (questions) store.keepOnly(questions);
         // What the last visit could not send.
         leave();
         return () => {
@@ -257,7 +309,7 @@ export function useAnswers(opened: Attempt) {
             timer.current = undefined;
             leave();
         };
-    }, [store, send, schedule]);
+    }, [store, send, schedule, questions]);
 
     const answers = useMemo(() => {
         const all = new Map<string, Answer>();
@@ -304,6 +356,8 @@ export function useAnswers(opened: Attempt) {
         state,
         savedAt,
         unsent: [...pending.keys()],
+        /** What was not sent, to hand in together with everything else. */
+        rest: () => asItems(store.read()),
         error: last.error,
         /** False when this browser keeps nothing, so closing the page loses what was not sent. */
         durable: store.durable,

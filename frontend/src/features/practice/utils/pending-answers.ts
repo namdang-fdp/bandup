@@ -101,6 +101,15 @@ export function pendingAnswers(userId: string, attemptId: string) {
             for (const id of read().keys()) drop(id);
             notify();
         },
+        /** Forgets answers to anything but these questions, which nobody can send any more. */
+        keepOnly(questionIds: ReadonlySet<string>) {
+            const others = [...read().keys()].filter(
+                (id) => !questionIds.has(id),
+            );
+            if (!others.length) return;
+            others.forEach(drop);
+            notify();
+        },
         subscribe(listener: Listener) {
             const onStorage = ({ key, oldValue, newValue }: StorageEvent) => {
                 // No key: the whole storage was cleared.
